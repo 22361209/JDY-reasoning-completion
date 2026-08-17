@@ -29,6 +29,7 @@ export function useProductInDocument(options: Parameters<typeof useDocumentModul
       if (!taskInfo?.productCode || !product) {
         return {};
       }
+      const unitPrice = Number(product.unitPrice);
       return {
         sourceOrderNo: form.sourceOrderNo ?? "",
         sourceLineNo: undefined,
@@ -38,7 +39,8 @@ export function useProductInDocument(options: Parameters<typeof useDocumentModul
         spec: taskInfo.spec ?? product.spec,
         unit: taskInfo.unit ?? product.unit,
         warehouseCode: String(taskInfo.warehouseCode ?? ""),
-        lineRemark: String(taskInfo.productLineRemark ?? "")
+        lineRemark: String(taskInfo.productLineRemark ?? ""),
+        unitPrice: Number.isFinite(unitPrice) && unitPrice > 0 ? unitPrice : 1
       };
     },
     initialForm: initialProductInForm,

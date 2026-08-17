@@ -144,6 +144,12 @@ async function confirmZeroValueSave(page) {
   await page.getByTestId("entry-zero-confirm-dialog").waitFor({ state: "hidden", timeout: 10000 });
 }
 
+async function assertZeroValueConfirmationAbsent(page, details) {
+  await page.waitForTimeout(100);
+  const dialog = page.getByTestId("entry-zero-confirm-dialog");
+  assert(!(await dialog.isVisible().catch(() => false)), "product-in save must not require zero-value confirmation", details);
+}
+
 function sourceListResponse(rows, view = "header") {
   return {
     page: 1,
@@ -375,10 +381,10 @@ function targetDetail(type, billNo) {
       spec: isIssue ? "A188-M" : "A188-F",
       unit: "PCS",
       warehouseCode: line.warehouseCode,
-      qty: isIssue ? 10 : 5,
-      unitPrice: isIssue ? 0 : 1,
+      qty: line.qty,
+      unitPrice: line.unitPrice,
       taxRate: 0,
-      amount: isIssue ? 0 : 5,
+      amount: Number(line.qty) * Number(line.unitPrice),
       stockOnHand: 50,
       stockReserved: 0,
       stockAvailable: 50,
@@ -400,15 +406,15 @@ function targetListRows(type, keyword, view) {
       sourceOrderNo: ids.taskNo,
       billDate: "2026-08-17",
       status: "DRAFT",
-      amount: isIssue ? 0 : 5,
+      amount: Number(line.qty) * Number(line.unitPrice),
       warehouse: line.warehouseCode,
       lineNo: line.lineNo ?? index + 1,
       productCode: isIssue ? ids.materialProductCode : ids.finishedProductCode,
       productName: isIssue ? "A188 子件" : "A188 成品",
       spec: isIssue ? "A188-M" : "A188-F",
       unit: "PCS",
-      qty: isIssue ? 10 : 5,
-      unitPrice: isIssue ? 0 : 1,
+      qty: line.qty,
+      unitPrice: line.unitPrice,
       lineRemark: line.lineRemark,
       sourceBillNo: ids.taskNo,
       sourceLineNo: 1
@@ -421,7 +427,7 @@ function targetListRows(type, keyword, view) {
       sourceOrderNo: ids.taskNo,
       billDate: "2026-08-17",
       status: "DRAFT",
-      amount: isIssue ? 0 : 5,
+      amount: state.lines.reduce((sum, line) => sum + Number(line.qty) * Number(line.unitPrice), 0),
       warehouse: state.lines[0]?.warehouseCode ?? warehouses.taskDefault
     }));
 }
@@ -680,8 +686,8 @@ try {
       if (type === "productIn" && ordinal === 0) {
         assert(submittedLines.length === 2, "first product-in batch must persist two finished-product warehouse rows", submittedLines);
         assert(submittedLines.every((line) => line.lineNo == null), "new product-in rows must not reuse an existing line identity", submittedLines);
-        assert(submittedLines[0].warehouseCode === warehouses.taskDefault && submittedLines[0].lineRemark === "", "first product-in row must keep explicit clear in the task default warehouse", submittedLines[0]);
-        assert(submittedLines[1].warehouseCode === warehouses.secondFinished && submittedLines[1].lineRemark === remarks.planSnapshot, "new second product-in row must accept a manual warehouse and inherit the frozen task remark", submittedLines[1]);
+        assert(submittedLines[0].warehouseCode === warehouses.taskDefault && submittedLines[0].lineRemark === "" && submittedLines[0].qty === 3 && submittedLines[0].unitPrice === 1, "first product-in row must keep its explicit clear, quantity, and unit price in the task default warehouse", submittedLines[0]);
+        assert(submittedLines[1].warehouseCode === warehouses.secondFinished && submittedLines[1].lineRemark === remarks.planSnapshot && submittedLines[1].qty === 2 && submittedLines[1].unitPrice === 1, "new second product-in row must accept its manual warehouse and preserve the inherited frozen task remark, quantity, and unit price", submittedLines[1]);
       } else {
         assert(submittedLines.length === 1, `${type} batch ${ordinal + 1} must keep its single controlled line`, submittedLines);
         if (type === "productIn") {
@@ -691,7 +697,9 @@ try {
       const lines = submittedLines.map((line, index) => ({
         lineNo: index + 1,
         warehouseCode: String(line.warehouseCode ?? warehouses.taskDefault),
-        lineRemark: String(line.lineRemark ?? "")
+        lineRemark: String(line.lineRemark ?? ""),
+        qty: line.qty,
+        unitPrice: line.unitPrice
       }));
       targetState[type].set(billNo, { lineRemark: lines[0].lineRemark, lines, sourceOrderNo: payload.sourceOrderNo });
       evidence.requests.targetDrafts.push({ type, ordinal: ordinal + 1, billNo, payload });
@@ -825,11 +833,22 @@ try {
       await page.getByTestId(`${testPrefix}-line-warehouse-2`).fill(warehouses.secondFinished);
       await page.getByTestId(`${testPrefix}-line-warehouse-2`).press("Enter");
       await waitForInputValue(page, `${testPrefix}-line-warehouse-2`, warehouses.secondFinished);
+      await page.getByTestId(`${testPrefix}-line-qty`).fill("3");
+      await page.getByTestId(`${testPrefix}-line-qty-2`).fill("2");
+      await waitForInputValue(page, `${testPrefix}-line-qty`, "3");
+      await waitForInputValue(page, `${testPrefix}-line-qty-2`, "2");
+      await waitForInputValue(page, `${testPrefix}-line-price`, "1");
+      await waitForInputValue(page, `${testPrefix}-line-price-2`, "1");
       evidence.scenarios.push({
         type: "productIn-batch-1-second-row-default",
         inheritedWarehouse: warehouses.taskDefault,
         manualWarehouse: await page.getByTestId(`${testPrefix}-line-warehouse-2`).inputValue(),
-        inheritedLineRemark: await page.getByTestId(`${testPrefix}-line-remark-2`).inputValue()
+        inheritedLineRemark: await page.getByTestId(`${testPrefix}-line-remark-2`).inputValue(),
+        splitQty: [
+          await page.getByTestId(`${testPrefix}-line-qty`).inputValue(),
+          await page.getByTestId(`${testPrefix}-line-qty-2`).inputValue()
+        ],
+        inheritedUnitPrice: await page.getByTestId(`${testPrefix}-line-price-2`).inputValue()
       });
     }
 
@@ -843,6 +862,8 @@ try {
     await page.getByTestId("save-sales-order").click();
     if (isIssue) {
       await confirmZeroValueSave(page);
+    } else {
+      await assertZeroValueConfirmationAbsent(page, { type, ordinal: ordinal + 1 });
     }
     await waitUntil(
       () => evidence.requests.targetDrafts.filter((item) => item.type === type).length === ordinal + 1,
@@ -854,6 +875,10 @@ try {
     if (!isIssue && ordinal === 0) {
       await waitForInputValue(page, `${testPrefix}-line-remark-2`, remarks.planSnapshot);
       await waitForInputValue(page, `${testPrefix}-line-warehouse-2`, warehouses.secondFinished);
+      await waitForInputValue(page, `${testPrefix}-line-qty`, "3");
+      await waitForInputValue(page, `${testPrefix}-line-qty-2`, "2");
+      await waitForInputValue(page, `${testPrefix}-line-price`, "1");
+      await waitForInputValue(page, `${testPrefix}-line-price-2`, "1");
     }
     await waitForTabDirtyState(page, formId, false);
     evidence.scenarios.push({
@@ -929,6 +954,10 @@ try {
     if (!isIssue && ordinal === 0) {
       await waitForInputValue(page, `${prefix}-line-remark-2`, remarks.planSnapshot);
       await waitForInputValue(page, `${prefix}-line-warehouse-2`, warehouses.secondFinished);
+      await waitForInputValue(page, `${prefix}-line-qty`, "3");
+      await waitForInputValue(page, `${prefix}-line-qty-2`, "2");
+      await waitForInputValue(page, `${prefix}-line-price`, "1");
+      await waitForInputValue(page, `${prefix}-line-price-2`, "1");
     }
     await waitForTabDirtyState(page, formId, false);
     if (output) {
@@ -1032,9 +1061,9 @@ try {
   assert(targetState.materialIssue.get(ids.issueBills[0])?.lineRemark === expectedFirstIssueRemark, "old material issue target must preserve manual override", [...targetState.materialIssue.entries()]);
   assert(targetState.productIn.get(ids.productInBills[0])?.lineRemark === "", "old product-in target must preserve explicit clear", [...targetState.productIn.entries()]);
   assert(JSON.stringify(targetState.productIn.get(ids.productInBills[0])?.lines) === JSON.stringify([
-    { lineNo: 1, warehouseCode: warehouses.taskDefault, lineRemark: "" },
-    { lineNo: 2, warehouseCode: warehouses.secondFinished, lineRemark: remarks.planSnapshot }
-  ]), "first product-in batch must retain per-line warehouse and remark identity after save, reopen, and source change", targetState.productIn.get(ids.productInBills[0]));
+    { lineNo: 1, warehouseCode: warehouses.taskDefault, lineRemark: "", qty: 3, unitPrice: 1 },
+    { lineNo: 2, warehouseCode: warehouses.secondFinished, lineRemark: remarks.planSnapshot, qty: 2, unitPrice: 1 }
+  ]), "first product-in batch must retain per-line warehouse, remark, quantity, and unit-price identity after save, reopen, and source change", targetState.productIn.get(ids.productInBills[0]));
   assert(targetState.materialIssue.get(ids.issueBills[1])?.lineRemark === expectedSecondIssueRemark, "second material issue must start from frozen task material snapshot", [...targetState.materialIssue.entries()]);
   assert(targetState.productIn.get(ids.productInBills[1])?.lineRemark === remarks.planSnapshot, "second product-in must start from frozen task product snapshot", [...targetState.productIn.entries()]);
   assert(evidence.requests.sourceSaves.length === 4, "BOM and plan must each save initial and later values", evidence.requests.sourceSaves);
