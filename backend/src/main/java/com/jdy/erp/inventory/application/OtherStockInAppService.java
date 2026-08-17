@@ -65,7 +65,8 @@ public class OtherStockInAppService {
                    b.business_type AS "businessType",
                    b.status,
                    b.total_amount AS "totalAmount",
-                   b.owner_name AS "ownerName"
+                   b.owner_name AS "ownerName",
+                   COALESCE(b.remark, '') AS remark
             FROM other_stock_in b
             WHERE b.bill_no = ?
             """, billNo);
@@ -107,8 +108,8 @@ public class OtherStockInAppService {
             .map(line -> positive(line.qty(), "数量").multiply(nonNegativePrice(line.unitPrice())))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var bills = jdbcTemplate.queryForList("""
-            INSERT INTO other_stock_in (bill_no, bill_date, department, business_type, status, total_amount, owner_name)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO other_stock_in (bill_no, bill_date, department, business_type, status, total_amount, owner_name, remark)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET bill_date = EXCLUDED.bill_date,
                 department = EXCLUDED.department,
@@ -116,6 +117,7 @@ public class OtherStockInAppService {
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
                 owner_name = EXCLUDED.owner_name,
+                remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = other_stock_in.version + 1
             WHERE other_stock_in.status = ?
@@ -128,6 +130,7 @@ public class OtherStockInAppService {
             BillStatus.DRAFT.name(),
             totalAmount,
             request.ownerName(),
+            validationService.optionalText(request.remark()),
             BillStatus.DRAFT.name()
         );
         if (bills.isEmpty()) {
@@ -256,7 +259,11 @@ public class OtherStockInAppService {
         return price;
     }
 
-    public record OtherStockInDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, List<OtherStockInLineRequest> lines) {
+    public record OtherStockInDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<OtherStockInLineRequest> lines) {
+        public OtherStockInDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, List<OtherStockInLineRequest> lines) {
+            this(billNo, supplierCode, billDate, department, ownerName, null, lines);
+        }
+
         public OtherStockInDraftRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "至少需要一条分录");

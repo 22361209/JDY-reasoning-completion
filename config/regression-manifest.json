@@ -74,7 +74,8 @@
       "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
       "scripts/a184-a166-usability-regression.mjs",
       "scripts/a186-selector-bom-regression.mjs",
-      "scripts/a186-production-output-regression.mjs"
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a187-standard-document-header-remark-regression.mjs"
     ],
     "finance": [
       "scripts/a85-finance-posting-regression.mjs",
@@ -391,7 +392,8 @@
     "scripts/a184-a166-usability-regression.mjs",
     "scripts/a186-selector-bom-regression.mjs",
     "scripts/a186-permission-masterdata-regression.mjs",
-    "scripts/a186-production-output-regression.mjs"
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a187-standard-document-header-remark-regression.mjs"
   ],
   "exemptions": [
     {

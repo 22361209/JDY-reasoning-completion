@@ -57,7 +57,8 @@ public class StockCountGainAppService {
                    b.business_type AS "businessType",
                    b.status,
                    b.total_amount AS "totalAmount",
-                   b.owner_name AS "ownerName"
+                   b.owner_name AS "ownerName",
+                   COALESCE(b.remark, '') AS remark
             FROM stock_count_gain b
             LEFT JOIN stock_count sc ON sc.id = b.source_bill_id
             WHERE b.bill_no = ?
@@ -97,14 +98,15 @@ public class StockCountGainAppService {
             .map(line -> positive(line.qty(), "数量").multiply(nonNegativePrice(line.unitPrice())))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var bills = jdbcTemplate.queryForList("""
-            INSERT INTO stock_count_gain (bill_no, bill_date, department, document_type, business_type, status, total_amount, owner_name)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO stock_count_gain (bill_no, bill_date, department, document_type, business_type, status, total_amount, owner_name, remark)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET bill_date = EXCLUDED.bill_date,
                 department = EXCLUDED.department,
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
                 owner_name = EXCLUDED.owner_name,
+                remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = stock_count_gain.version + 1
             WHERE stock_count_gain.status = ?
@@ -118,6 +120,7 @@ public class StockCountGainAppService {
             BillStatus.DRAFT.name(),
             totalAmount,
             request.ownerName(),
+            validationService.optionalText(request.remark()),
             BillStatus.DRAFT.name()
         );
         if (bills.isEmpty()) {
@@ -210,7 +213,11 @@ public class StockCountGainAppService {
         return price;
     }
 
-    public record StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, List<StockCountGainLineRequest> lines) {
+    public record StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<StockCountGainLineRequest> lines) {
+        public StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, List<StockCountGainLineRequest> lines) {
+            this(billNo, supplierCode, billDate, department, ownerName, null, lines);
+        }
+
         public StockCountGainDraftRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "至少需要一条分录");

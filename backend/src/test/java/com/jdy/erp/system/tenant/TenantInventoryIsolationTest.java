@@ -14,7 +14,10 @@ import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryPostingService;
 import com.jdy.erp.inventory.application.OpeningStockService;
 import com.jdy.erp.inventory.application.OtherStockInAppService;
+import com.jdy.erp.inventory.application.OtherStockOutAppService;
 import com.jdy.erp.inventory.application.StockCountAppService;
+import com.jdy.erp.inventory.application.StockCountGainAppService;
+import com.jdy.erp.inventory.application.StockCountLossAppService;
 import com.jdy.erp.inventory.application.StockTransferAppService;
 import com.jdy.erp.masterdata.api.MasterDataController;
 import com.jdy.erp.system.api.ListStubController;
@@ -61,7 +64,16 @@ class TenantInventoryIsolationTest {
     private OtherStockInAppService otherStockInAppService;
 
     @Autowired
+    private OtherStockOutAppService otherStockOutAppService;
+
+    @Autowired
     private StockCountAppService stockCountAppService;
+
+    @Autowired
+    private StockCountGainAppService stockCountGainAppService;
+
+    @Autowired
+    private StockCountLossAppService stockCountLossAppService;
 
     @Autowired
     private StockTransferAppService stockTransferAppService;
@@ -250,6 +262,155 @@ class TenantInventoryIsolationTest {
         assertHeaderRemark(stockCountAppService.detail(countNo), "A186 盘点更新备注");
         stockCountAppService.reverse(countNo);
         assertHeaderRemark(stockCountAppService.detail(countNo), "A186 盘点更新备注");
+    }
+
+    @Test
+    void remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle() {
+        var tenant = createManagedAccountSet("A187INVREM");
+        useTenant(tenant);
+        createAuditedMaterial("A187-REM", "A187 备注库存物料");
+        openingStockService.saveRows(List.of(new OpeningStockService.OpeningStockLineRequest(
+            "A187-REM",
+            "CK-001",
+            new BigDecimal("20"),
+            BigDecimal.ONE,
+            "A187 header remark fixture"
+        )));
+
+        assertOtherStockInRemarkLifecycle();
+        assertOtherStockOutRemarkLifecycle();
+        assertStockCountGainRemarkLifecycle();
+        assertStockCountLossRemarkLifecycle();
+        assertBalance("A187-REM", "20.0000", "0.0000", "20.0000");
+    }
+
+    private void assertOtherStockInRemarkLifecycle() {
+        var lines = List.of(new OtherStockInAppService.OtherStockInLineRequest(
+            null, "A187-REM", "CK-001", null, BigDecimal.ONE, BigDecimal.ONE, "A187 other-in line"
+        ));
+        var legacy = new OtherStockInAppService.OtherStockInDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", lines
+        );
+        assertThat(legacy.remark()).isNull();
+        var legacySaved = otherStockInAppService.saveDraft(legacy);
+        var legacyBillNo = String.valueOf(legacySaved.get("billNo"));
+        assertStoredRemarkNull("other_stock_in", legacyBillNo);
+        assertHeaderRemark(otherStockInAppService.detail(legacyBillNo), "");
+
+        var created = otherStockInAppService.saveDraft(new OtherStockInAppService.OtherStockInDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", "A187 其他入库创建备注", lines
+        ));
+        var billNo = String.valueOf(created.get("billNo"));
+        assertHeaderRemark(otherStockInAppService.detail(billNo), "A187 其他入库创建备注");
+        var updated = otherStockInAppService.saveDraft(new OtherStockInAppService.OtherStockInDraftRequest(
+            billNo, null, "2026-08-17", "A187", "admin", "A187 其他入库更新备注", lines
+        ));
+        assertSameDraftIdentity(created, updated);
+        assertHeaderRemark(otherStockInAppService.detail(billNo), "A187 其他入库更新备注");
+        otherStockInAppService.audit(billNo);
+        assertHeaderRemark(otherStockInAppService.detail(billNo), "A187 其他入库更新备注");
+        otherStockInAppService.reverse(billNo);
+        assertHeaderRemark(otherStockInAppService.detail(billNo), "A187 其他入库更新备注");
+    }
+
+    private void assertOtherStockOutRemarkLifecycle() {
+        var lines = List.of(new OtherStockOutAppService.OtherStockOutLineRequest(
+            null, "A187-REM", "CK-001", null, BigDecimal.ONE, BigDecimal.ONE, "A187 other-out line"
+        ));
+        var legacy = new OtherStockOutAppService.OtherStockOutDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", lines
+        );
+        assertThat(legacy.remark()).isNull();
+        var legacySaved = otherStockOutAppService.saveDraft(legacy);
+        var legacyBillNo = String.valueOf(legacySaved.get("billNo"));
+        assertStoredRemarkNull("other_stock_out", legacyBillNo);
+        assertHeaderRemark(otherStockOutAppService.detail(legacyBillNo), "");
+
+        var created = otherStockOutAppService.saveDraft(new OtherStockOutAppService.OtherStockOutDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", "A187 其他出库创建备注", lines
+        ));
+        var billNo = String.valueOf(created.get("billNo"));
+        assertHeaderRemark(otherStockOutAppService.detail(billNo), "A187 其他出库创建备注");
+        var updated = otherStockOutAppService.saveDraft(new OtherStockOutAppService.OtherStockOutDraftRequest(
+            billNo, null, "2026-08-17", "A187", "admin", "A187 其他出库更新备注", lines
+        ));
+        assertSameDraftIdentity(created, updated);
+        assertHeaderRemark(otherStockOutAppService.detail(billNo), "A187 其他出库更新备注");
+        otherStockOutAppService.audit(billNo);
+        assertHeaderRemark(otherStockOutAppService.detail(billNo), "A187 其他出库更新备注");
+        otherStockOutAppService.reverse(billNo);
+        assertHeaderRemark(otherStockOutAppService.detail(billNo), "A187 其他出库更新备注");
+    }
+
+    private void assertStockCountGainRemarkLifecycle() {
+        var lines = List.of(new StockCountGainAppService.StockCountGainLineRequest(
+            null, "A187-REM", "CK-001", null, BigDecimal.ONE, BigDecimal.ONE, "A187 gain line"
+        ));
+        var legacy = new StockCountGainAppService.StockCountGainDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", lines
+        );
+        assertThat(legacy.remark()).isNull();
+        var legacySaved = stockCountGainAppService.saveDraft(legacy);
+        var legacyBillNo = String.valueOf(legacySaved.get("billNo"));
+        assertStoredRemarkNull("stock_count_gain", legacyBillNo);
+        assertHeaderRemark(stockCountGainAppService.detail(legacyBillNo), "");
+
+        var created = stockCountGainAppService.saveDraft(new StockCountGainAppService.StockCountGainDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", "A187 盘盈创建备注", lines
+        ));
+        var billNo = String.valueOf(created.get("billNo"));
+        assertHeaderRemark(stockCountGainAppService.detail(billNo), "A187 盘盈创建备注");
+        var updated = stockCountGainAppService.saveDraft(new StockCountGainAppService.StockCountGainDraftRequest(
+            billNo, null, "2026-08-17", "A187", "admin", "A187 盘盈更新备注", lines
+        ));
+        assertSameDraftIdentity(created, updated);
+        assertHeaderRemark(stockCountGainAppService.detail(billNo), "A187 盘盈更新备注");
+        stockCountGainAppService.audit(billNo);
+        assertHeaderRemark(stockCountGainAppService.detail(billNo), "A187 盘盈更新备注");
+        stockCountGainAppService.reverse(billNo);
+        assertHeaderRemark(stockCountGainAppService.detail(billNo), "A187 盘盈更新备注");
+    }
+
+    private void assertStockCountLossRemarkLifecycle() {
+        var lines = List.of(new StockCountLossAppService.StockCountLossLineRequest(
+            null, "A187-REM", "CK-001", null, BigDecimal.ONE, BigDecimal.ONE, "A187 loss line"
+        ));
+        var legacy = new StockCountLossAppService.StockCountLossDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", lines
+        );
+        assertThat(legacy.remark()).isNull();
+        var legacySaved = stockCountLossAppService.saveDraft(legacy);
+        var legacyBillNo = String.valueOf(legacySaved.get("billNo"));
+        assertStoredRemarkNull("stock_count_loss", legacyBillNo);
+        assertHeaderRemark(stockCountLossAppService.detail(legacyBillNo), "");
+
+        var created = stockCountLossAppService.saveDraft(new StockCountLossAppService.StockCountLossDraftRequest(
+            null, null, "2026-08-17", "A187", "admin", "A187 盘亏创建备注", lines
+        ));
+        var billNo = String.valueOf(created.get("billNo"));
+        assertHeaderRemark(stockCountLossAppService.detail(billNo), "A187 盘亏创建备注");
+        var updated = stockCountLossAppService.saveDraft(new StockCountLossAppService.StockCountLossDraftRequest(
+            billNo, null, "2026-08-17", "A187", "admin", "A187 盘亏更新备注", lines
+        ));
+        assertSameDraftIdentity(created, updated);
+        assertHeaderRemark(stockCountLossAppService.detail(billNo), "A187 盘亏更新备注");
+        stockCountLossAppService.audit(billNo);
+        assertHeaderRemark(stockCountLossAppService.detail(billNo), "A187 盘亏更新备注");
+        stockCountLossAppService.reverse(billNo);
+        assertHeaderRemark(stockCountLossAppService.detail(billNo), "A187 盘亏更新备注");
+    }
+
+    private void assertSameDraftIdentity(Map<String, Object> created, Map<String, Object> updated) {
+        assertThat(updated.get("id")).isEqualTo(created.get("id"));
+        assertThat(updated.get("billNo")).isEqualTo(created.get("billNo"));
+    }
+
+    private void assertStoredRemarkNull(String table, String billNo) {
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT remark FROM " + table + " WHERE bill_no = ?",
+            String.class,
+            billNo
+        )).isNull();
     }
 
     private String createManagedAccountSet(String prefix) {

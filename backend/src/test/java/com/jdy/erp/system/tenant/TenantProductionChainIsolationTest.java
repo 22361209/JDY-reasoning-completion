@@ -288,7 +288,53 @@ class TenantProductionChainIsolationTest {
             WAREHOUSE_CODE,
             "1.0000"
         );
-        var issueNo = saveAndAuditIssue(taskBillNo);
+        var issueLines = List.of(new MaterialIssueAppService.IssueLineRequest(
+            null,
+            null,
+            null,
+            WAREHOUSE_CODE,
+            null
+        ));
+        var legacyRequest = new MaterialIssueAppService.IssueDraftRequest(
+            null,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            issueLines
+        );
+        assertThat(legacyRequest.remark()).isNull();
+        var legacySaved = materialIssueAppService.issue(
+            taskBillNo,
+            new MaterialIssueAppService.IssueRequest(null, WAREHOUSE_CODE)
+        );
+        var legacyIssueNo = generatedBillNo(legacySaved, "旧快捷入口生产领料单");
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT remark FROM production_material_issue WHERE bill_no = ?",
+            String.class,
+            legacyIssueNo
+        )).isNull();
+        assertHeaderRemark(materialIssueAppService.detail(legacyIssueNo), "");
+
+        var createdIssue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            null,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            "A187 生产领料创建备注",
+            issueLines
+        ));
+        var issueNo = generatedBillNo(createdIssue, "A187 生产领料备注单");
+        assertHeaderRemark(materialIssueAppService.detail(issueNo), "A187 生产领料创建备注");
+        var updatedIssue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            "A187 生产领料更新备注",
+            issueLines
+        ));
+        assertThat(updatedIssue.get("id")).isEqualTo(createdIssue.get("id"));
+        assertThat(updatedIssue.get("billNo")).isEqualTo(createdIssue.get("billNo"));
+        assertHeaderRemark(materialIssueAppService.detail(issueNo), "A187 生产领料更新备注");
+        materialIssueAppService.audit(issueNo);
+        assertHeaderRemark(materialIssueAppService.detail(issueNo), "A187 生产领料更新备注");
 
         assertProductionProductInfo(
             materialIssueAppService.detail(issueNo),
@@ -296,6 +342,10 @@ class TenantProductionChainIsolationTest {
             WAREHOUSE_CODE,
             "1.0000"
         );
+        materialIssueAppService.reverse(issueNo);
+        assertHeaderRemark(materialIssueAppService.detail(issueNo), "A187 生产领料更新备注");
+        materialIssueAppService.audit(issueNo);
+        assertHeaderRemark(materialIssueAppService.detail(issueNo), "A187 生产领料更新备注");
 
         var created = productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
             null,
@@ -849,6 +899,12 @@ class TenantProductionChainIsolationTest {
         var document = (Map<String, Object>) detail.get("document");
         assertThat(document.get("remark")).isEqualTo(remark);
         assertProductionProductInfo(detail, "A186 产品信息母件", WAREHOUSE_CODE, remainingQty);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertHeaderRemark(Map<String, Object> detail, String expectedRemark) {
+        var document = (Map<String, Object>) detail.get("document");
+        assertThat(document.get("remark")).isEqualTo(expectedRemark);
     }
 
     @SuppressWarnings("unchecked")

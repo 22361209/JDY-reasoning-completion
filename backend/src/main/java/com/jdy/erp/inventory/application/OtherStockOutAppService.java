@@ -65,7 +65,8 @@ public class OtherStockOutAppService {
                    b.business_type AS "businessType",
                    b.status,
                    b.total_amount AS "totalAmount",
-                   b.owner_name AS "ownerName"
+                   b.owner_name AS "ownerName",
+                   COALESCE(b.remark, '') AS remark
             FROM other_stock_out b
             WHERE b.bill_no = ?
             """, billNo);
@@ -103,8 +104,8 @@ public class OtherStockOutAppService {
             .map(line -> positive(line.qty(), "数量").multiply(nonNegativePrice(line.unitPrice())))
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var bills = jdbcTemplate.queryForList("""
-            INSERT INTO other_stock_out (bill_no, bill_date, department, business_type, status, total_amount, owner_name)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO other_stock_out (bill_no, bill_date, department, business_type, status, total_amount, owner_name, remark)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET bill_date = EXCLUDED.bill_date,
                 department = EXCLUDED.department,
@@ -112,6 +113,7 @@ public class OtherStockOutAppService {
                 status = EXCLUDED.status,
                 total_amount = EXCLUDED.total_amount,
                 owner_name = EXCLUDED.owner_name,
+                remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = other_stock_out.version + 1
             WHERE other_stock_out.status = ?
@@ -124,6 +126,7 @@ public class OtherStockOutAppService {
             BillStatus.DRAFT.name(),
             totalAmount,
             request.ownerName(),
+            validationService.optionalText(request.remark()),
             BillStatus.DRAFT.name()
         );
         if (bills.isEmpty()) {
@@ -222,7 +225,11 @@ public class OtherStockOutAppService {
         return price;
     }
 
-    public record OtherStockOutDraftRequest(String billNo, String customerCode, String billDate, String department, String ownerName, List<OtherStockOutLineRequest> lines) {
+    public record OtherStockOutDraftRequest(String billNo, String customerCode, String billDate, String department, String ownerName, String remark, List<OtherStockOutLineRequest> lines) {
+        public OtherStockOutDraftRequest(String billNo, String customerCode, String billDate, String department, String ownerName, List<OtherStockOutLineRequest> lines) {
+            this(billNo, customerCode, billDate, department, ownerName, null, lines);
+        }
+
         public OtherStockOutDraftRequest {
             if (lines == null || lines.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "至少需要一条分录");

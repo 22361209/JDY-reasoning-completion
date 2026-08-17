@@ -116,6 +116,7 @@ public class PurchaseInAppService {
                    pi.total_amount AS "totalAmount",
                    pi.currency,
                    pi.owner_name AS "ownerName",
+	                   COALESCE(pi.remark, '') AS remark,
 	                   (
 	                       SELECT red.bill_no
 	                       FROM purchase_in red
@@ -177,8 +178,8 @@ public class PurchaseInAppService {
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         var currency = settlementCurrency(request);
         var bills = jdbcTemplate.queryForList("""
-            INSERT INTO purchase_in (bill_no, source_order_id, supplier_id, bill_date, department, status, total_amount, currency, owner_name)
-            VALUES (?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?)
+            INSERT INTO purchase_in (bill_no, source_order_id, supplier_id, bill_date, department, status, total_amount, currency, owner_name, remark)
+            VALUES (?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET source_order_id = EXCLUDED.source_order_id,
                 supplier_id = EXCLUDED.supplier_id,
@@ -188,6 +189,7 @@ public class PurchaseInAppService {
                 total_amount = EXCLUDED.total_amount,
                 currency = EXCLUDED.currency,
                 owner_name = EXCLUDED.owner_name,
+                remark = EXCLUDED.remark,
                 updated_at = now(),
                 version = purchase_in.version + 1
             WHERE purchase_in.status = 'DRAFT'
@@ -201,7 +203,8 @@ public class PurchaseInAppService {
             BillStatus.DRAFT.name(),
             totalAmount,
             currency,
-            request.ownerName()
+            request.ownerName(),
+            validationService.optionalText(request.remark())
         );
         if (bills.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿采购入库单可以覆盖保存");
@@ -716,9 +719,13 @@ public class PurchaseInAppService {
         );
     }
 
-    public record PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, String currency, List<PurchaseInLineRequest> lines) {
+    public record PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, String currency, String remark, List<PurchaseInLineRequest> lines) {
+        public PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, String currency, List<PurchaseInLineRequest> lines) {
+            this(billNo, sourceOrderNo, supplierCode, billDate, department, ownerName, currency, null, lines);
+        }
+
         public PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, List<PurchaseInLineRequest> lines) {
-            this(billNo, sourceOrderNo, supplierCode, billDate, department, ownerName, "CNY", lines);
+            this(billNo, sourceOrderNo, supplierCode, billDate, department, ownerName, "CNY", null, lines);
         }
 
         public PurchaseInDraftRequest {

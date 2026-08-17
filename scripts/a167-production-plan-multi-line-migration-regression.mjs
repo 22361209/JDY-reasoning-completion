@@ -11,6 +11,15 @@ const migrationDir = path.join(rootDir, "backend/src/main/resources/db/migration
 const v119Path = path.join(migrationDir, "V119__registered_tenant_and_red_payable_reversal_hardening.sql");
 const v120Path = path.join(migrationDir, "V120__red_payable_reversal_shape_guard.sql");
 const v121Path = path.join(migrationDir, "V121__production_inventory_header_remarks.sql");
+const v122Path = path.join(migrationDir, "V122__standard_document_header_remarks.sql");
+const v122TargetTables = [
+  "purchase_in",
+  "production_material_issue",
+  "other_stock_in",
+  "other_stock_out",
+  "stock_count_gain",
+  "stock_count_loss"
+];
 const migrationHead = await currentMigrationHead(migrationDir);
 const resultPath = path.join(rootDir, "verification/a167-production-plan-multi-line-migration-regression.json");
 const container = process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres";
@@ -22,9 +31,13 @@ const freshDatabase = `jdy_a167_fresh_${token}`;
 const tenantSchema = `tenant_a167_${token}`;
 const inactiveTenantSchema = `tenant_a167_inactive_${token}`;
 const backupSchema = `bk_a167_${token}`;
+const sparseBackupSchema = `bk_a167_sparse_${token}`;
+const missingBackupSchema = `bk_a167_missing_${token}`;
 const tenantId = randomUUID();
 const inactiveTenantId = randomUUID();
 const backupId = randomUUID();
+const sparseBackupId = randomUUID();
+const missingBackupId = randomUUID();
 const supplierId = randomUUID();
 const sourceAccountId = randomUUID();
 const targetAccountId = randomUUID();
@@ -50,6 +63,11 @@ const legacyRemarkTaskId = randomUUID();
 const legacyCompletionId = randomUUID();
 const legacyTransferId = randomUUID();
 const legacyCountId = randomUUID();
+const legacyMaterialIssueId = randomUUID();
+const legacyOtherStockInId = randomUUID();
+const legacyOtherStockOutId = randomUUID();
+const legacyStockCountGainId = randomUUID();
+const legacyStockCountLossId = randomUUID();
 const legacyPlanNo = `SCJH-A167-${token.toUpperCase()}`;
 const normalPurchaseInNo = `RK-A167-${token.toUpperCase()}`;
 const redOriginalPurchaseInNo = `RK-A167-RED-SRC-${token.toUpperCase()}`;
@@ -303,6 +321,152 @@ function assertTopology(label, actual, expectedFk) {
       && normalized.fk === expectedFk
       && normalized.check === 119,
     `${label} topology mismatch`,
+    normalized
+  );
+}
+
+function v122SchemaShape(database, schema) {
+  const targetTablesSql = v122TargetTables.map(literal).join(", ");
+  return json(database, `
+    SELECT jsonb_build_object(
+      'totalTables', (
+        SELECT count(*)
+        FROM information_schema.tables
+        WHERE table_schema=${literal(schema)}
+          AND table_type='BASE TABLE'
+      ),
+      'targetTables', (
+        SELECT count(*)
+        FROM information_schema.tables
+        WHERE table_schema=${literal(schema)}
+          AND table_name IN (${targetTablesSql})
+          AND table_type='BASE TABLE'
+      ),
+      'remarkColumns', (
+        SELECT count(*)
+        FROM information_schema.columns
+        WHERE table_schema=${literal(schema)}
+          AND table_name IN (${targetTablesSql})
+          AND column_name='remark'
+      ),
+      'exactRemarkColumns', (
+        SELECT count(*)
+        FROM information_schema.columns
+        WHERE table_schema=${literal(schema)}
+          AND table_name IN (${targetTablesSql})
+          AND column_name='remark'
+          AND data_type='text'
+          AND is_nullable='YES'
+          AND column_default IS NULL
+          AND is_generated='NEVER'
+          AND is_identity='NO'
+      )
+    )::text
+  `);
+}
+
+function v122MigrationSnapshot(database) {
+  return {
+    shapes: {
+      public: v122SchemaShape(database, "public"),
+      tenant: v122SchemaShape(database, tenantSchema),
+      inactiveTenant: v122SchemaShape(database, inactiveTenantSchema),
+      backup: v122SchemaShape(database, backupSchema),
+      sparseBackup: v122SchemaShape(database, sparseBackupSchema)
+    },
+    topology: {
+      public: topology(database, "public"),
+      tenant: topology(database, tenantSchema),
+      inactiveTenant: topology(database, inactiveTenantSchema),
+      backup: topology(database, backupSchema),
+      sparseBackup: topology(database, sparseBackupSchema)
+    }
+  };
+}
+
+function v122LegacyNulls(database) {
+  return json(database, `
+    SELECT jsonb_build_object(
+      'public', (
+        SELECT count(*) FROM (
+          SELECT remark FROM public.purchase_in WHERE id=${literal(normalPurchaseInId)}::uuid
+          UNION ALL SELECT remark FROM public.production_material_issue WHERE id=${literal(legacyMaterialIssueId)}::uuid
+          UNION ALL SELECT remark FROM public.other_stock_in WHERE id=${literal(legacyOtherStockInId)}::uuid
+          UNION ALL SELECT remark FROM public.other_stock_out WHERE id=${literal(legacyOtherStockOutId)}::uuid
+          UNION ALL SELECT remark FROM public.stock_count_gain WHERE id=${literal(legacyStockCountGainId)}::uuid
+          UNION ALL SELECT remark FROM public.stock_count_loss WHERE id=${literal(legacyStockCountLossId)}::uuid
+        ) legacy_rows WHERE remark IS NULL
+      ),
+      'tenant', (
+        SELECT count(*) FROM (
+          SELECT remark FROM ${identifier(tenantSchema)}.purchase_in WHERE id=${literal(normalPurchaseInId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(tenantSchema)}.production_material_issue WHERE id=${literal(legacyMaterialIssueId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(tenantSchema)}.other_stock_in WHERE id=${literal(legacyOtherStockInId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(tenantSchema)}.other_stock_out WHERE id=${literal(legacyOtherStockOutId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(tenantSchema)}.stock_count_gain WHERE id=${literal(legacyStockCountGainId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(tenantSchema)}.stock_count_loss WHERE id=${literal(legacyStockCountLossId)}::uuid
+        ) legacy_rows WHERE remark IS NULL
+      ),
+      'inactiveTenant', (
+        SELECT count(*) FROM (
+          SELECT remark FROM ${identifier(inactiveTenantSchema)}.purchase_in WHERE id=${literal(normalPurchaseInId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(inactiveTenantSchema)}.production_material_issue WHERE id=${literal(legacyMaterialIssueId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(inactiveTenantSchema)}.other_stock_in WHERE id=${literal(legacyOtherStockInId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(inactiveTenantSchema)}.other_stock_out WHERE id=${literal(legacyOtherStockOutId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(inactiveTenantSchema)}.stock_count_gain WHERE id=${literal(legacyStockCountGainId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(inactiveTenantSchema)}.stock_count_loss WHERE id=${literal(legacyStockCountLossId)}::uuid
+        ) legacy_rows WHERE remark IS NULL
+      ),
+      'backup', (
+        SELECT count(*) FROM (
+          SELECT remark FROM ${identifier(backupSchema)}.purchase_in WHERE id=${literal(normalPurchaseInId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(backupSchema)}.production_material_issue WHERE id=${literal(legacyMaterialIssueId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(backupSchema)}.other_stock_in WHERE id=${literal(legacyOtherStockInId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(backupSchema)}.other_stock_out WHERE id=${literal(legacyOtherStockOutId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(backupSchema)}.stock_count_gain WHERE id=${literal(legacyStockCountGainId)}::uuid
+          UNION ALL SELECT remark FROM ${identifier(backupSchema)}.stock_count_loss WHERE id=${literal(legacyStockCountLossId)}::uuid
+        ) legacy_rows WHERE remark IS NULL
+      ),
+      'sparseBackup', (
+        SELECT count(*)
+        FROM ${identifier(sparseBackupSchema)}.purchase_in
+        WHERE id=${literal(normalPurchaseInId)}::uuid AND remark IS NULL
+      )
+    )::text
+  `);
+}
+
+function assertV122ExactShape(label, actual, expectedTables) {
+  const normalized = Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, Number(value)]));
+  assert(
+    normalized.targetTables === expectedTables
+      && normalized.remarkColumns === expectedTables
+      && normalized.exactRemarkColumns === expectedTables,
+    `${label} V122 remark shape mismatch`,
+    normalized
+  );
+}
+
+function assertV122AbsentShape(label, actual, expectedTables) {
+  const normalized = Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, Number(value)]));
+  assert(
+    normalized.targetTables === expectedTables
+      && normalized.remarkColumns === 0
+      && normalized.exactRemarkColumns === 0,
+    `${label} must expose the expected pre-V122 tables without a remark column`,
+    normalized
+  );
+}
+
+function assertV122LegacyNulls(actual) {
+  const normalized = Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, Number(value)]));
+  assert(
+    normalized.public === 6
+      && normalized.tenant === 6
+      && normalized.inactiveTenant === 6
+      && normalized.backup === 6
+      && normalized.sparseBackup === 1,
+    "V122 must preserve SQL NULL for every pre-existing standard-document header row",
     normalized
   );
 }
@@ -737,9 +901,235 @@ try {
     DELETE FROM ${identifier(backupSchema)}.purchase_return WHERE id=${literal(unsafePurchaseReturnId)}::uuid;
   `);
 
+  result.upgrade.flywayV121 = flyway(upgradeDatabase, 121);
+  assert(
+    psql(upgradeDatabase, "SELECT max(version::integer) FROM public.flyway_schema_history WHERE success") === "121",
+    "staged upgrade must stop at V121 before V122 fixtures"
+  );
+  psql(upgradeDatabase, `
+    INSERT INTO public.production_material_issue (id, bill_no, task_id, status)
+    VALUES (
+      ${literal(legacyMaterialIssueId)}::uuid, 'SCLL-A167-LEGACY-REMARK',
+      ${literal(legacyRemarkTaskId)}::uuid, 'DRAFT'
+    );
+    INSERT INTO public.other_stock_in (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyOtherStockInId)}::uuid, 'QTRK-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+    INSERT INTO public.other_stock_out (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyOtherStockOutId)}::uuid, 'QTCK-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+    INSERT INTO public.stock_count_gain (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyStockCountGainId)}::uuid, 'PYY-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+    INSERT INTO public.stock_count_loss (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyStockCountLossId)}::uuid, 'PKS-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+
+    INSERT INTO ${identifier(tenantSchema)}.md_product_category
+    SELECT * FROM public.md_product_category WHERE id=${literal(categoryId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.md_unit
+    SELECT * FROM public.md_unit WHERE id=${literal(unitId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.md_warehouse
+    SELECT * FROM public.md_warehouse WHERE id=${literal(warehouseId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.md_product
+    SELECT * FROM public.md_product WHERE id=${literal(productId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.prod_bom
+    SELECT * FROM public.prod_bom WHERE id=${literal(bomId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.production_plan
+    SELECT * FROM public.production_plan WHERE bill_no=${literal(legacyPlanNo)};
+    INSERT INTO ${identifier(tenantSchema)}.production_task
+    SELECT * FROM public.production_task WHERE id=${literal(legacyRemarkTaskId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.production_material_issue
+    SELECT * FROM public.production_material_issue WHERE id=${literal(legacyMaterialIssueId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.other_stock_in
+    SELECT * FROM public.other_stock_in WHERE id=${literal(legacyOtherStockInId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.other_stock_out
+    SELECT * FROM public.other_stock_out WHERE id=${literal(legacyOtherStockOutId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.stock_count_gain
+    SELECT * FROM public.stock_count_gain WHERE id=${literal(legacyStockCountGainId)}::uuid;
+    INSERT INTO ${identifier(tenantSchema)}.stock_count_loss
+    SELECT * FROM public.stock_count_loss WHERE id=${literal(legacyStockCountLossId)}::uuid;
+
+    INSERT INTO ${identifier(inactiveTenantSchema)}.md_product_category
+    SELECT * FROM public.md_product_category WHERE id=${literal(categoryId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.md_unit
+    SELECT * FROM public.md_unit WHERE id=${literal(unitId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.md_warehouse
+    SELECT * FROM public.md_warehouse WHERE id=${literal(warehouseId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.md_product
+    SELECT * FROM public.md_product WHERE id=${literal(productId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.prod_bom
+    SELECT * FROM public.prod_bom WHERE id=${literal(bomId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.production_plan
+    SELECT * FROM public.production_plan WHERE bill_no=${literal(legacyPlanNo)};
+    INSERT INTO ${identifier(inactiveTenantSchema)}.production_task
+    SELECT * FROM public.production_task WHERE id=${literal(legacyRemarkTaskId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.production_material_issue
+    SELECT * FROM public.production_material_issue WHERE id=${literal(legacyMaterialIssueId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.other_stock_in
+    SELECT * FROM public.other_stock_in WHERE id=${literal(legacyOtherStockInId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.other_stock_out
+    SELECT * FROM public.other_stock_out WHERE id=${literal(legacyOtherStockOutId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.stock_count_gain
+    SELECT * FROM public.stock_count_gain WHERE id=${literal(legacyStockCountGainId)}::uuid;
+    INSERT INTO ${identifier(inactiveTenantSchema)}.stock_count_loss
+    SELECT * FROM public.stock_count_loss WHERE id=${literal(legacyStockCountLossId)}::uuid;
+
+    INSERT INTO ${identifier(backupSchema)}.production_material_issue (id, bill_no, task_id, status)
+    VALUES (
+      ${literal(legacyMaterialIssueId)}::uuid, 'SCLL-A167-LEGACY-REMARK',
+      ${literal(legacyRemarkTaskId)}::uuid, 'DRAFT'
+    );
+    INSERT INTO ${identifier(backupSchema)}.other_stock_in (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyOtherStockInId)}::uuid, 'QTRK-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+    INSERT INTO ${identifier(backupSchema)}.other_stock_out (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyOtherStockOutId)}::uuid, 'QTCK-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+    INSERT INTO ${identifier(backupSchema)}.stock_count_gain (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyStockCountGainId)}::uuid, 'PYY-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+    INSERT INTO ${identifier(backupSchema)}.stock_count_loss (id, bill_no, bill_date, status)
+    VALUES (${literal(legacyStockCountLossId)}::uuid, 'PKS-A167-LEGACY-REMARK', DATE '2026-08-17', 'DRAFT');
+
+    CREATE SCHEMA ${identifier(sparseBackupSchema)};
+    CREATE TABLE ${identifier(sparseBackupSchema)}.purchase_in AS
+      SELECT * FROM ${identifier(backupSchema)}.purchase_in WHERE id=${literal(normalPurchaseInId)}::uuid;
+    CREATE TABLE ${identifier(sparseBackupSchema)}.purchase_return AS
+      TABLE ${identifier(backupSchema)}.purchase_return WITH NO DATA;
+    CREATE TABLE ${identifier(sparseBackupSchema)}.ap_payable AS
+      TABLE ${identifier(backupSchema)}.ap_payable WITH NO DATA;
+    INSERT INTO public.sys_account_set_backup (
+      id, account_set_id, account_set_code, account_set_name,
+      backup_name, backup_schema_name, attachment_prefix,
+      table_count, row_count, created_by
+    )
+    SELECT
+      ${literal(sparseBackupId)}::uuid, ${literal(tenantId)}::uuid,
+      'A167-MIG', 'A167 migration tenant', 'A167 sparse historical backup',
+      ${literal(sparseBackupSchema)}, '', 3, 1, id
+    FROM public.sys_user
+    WHERE username='admin';
+  `);
+
+  const v122PreMigration = v122MigrationSnapshot(upgradeDatabase);
+  assertV122AbsentShape("pre-V122 public", v122PreMigration.shapes.public, 6);
+  assertV122AbsentShape("pre-V122 tenant", v122PreMigration.shapes.tenant, 6);
+  assertV122AbsentShape("pre-V122 inactive tenant", v122PreMigration.shapes.inactiveTenant, 6);
+  assertV122AbsentShape("pre-V122 full backup", v122PreMigration.shapes.backup, 6);
+  assertV122AbsentShape("pre-V122 sparse backup", v122PreMigration.shapes.sparseBackup, 1);
+  assert(Number(v122PreMigration.shapes.sparseBackup.totalTables) === 3, "pre-V122 sparse backup must contain exactly three existing tables", v122PreMigration.shapes.sparseBackup);
+
+  psql(upgradeDatabase, `ALTER TABLE ${identifier(inactiveTenantSchema)}.stock_count_loss RENAME TO stock_count_loss_v122_missing`);
+  const v122MissingLiveBefore = v122MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v122MissingLiveTableRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v122Path,
+    /V122 required live table is missing:[\s\S]*table=stock_count_loss/
+  );
+  const v122MissingLiveAfter = v122MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v122MissingLiveAfter) === JSON.stringify(v122MissingLiveBefore),
+    "V122 missing-live-table refusal must perform zero partial DDL",
+    { before: v122MissingLiveBefore, after: v122MissingLiveAfter }
+  );
+  psql(upgradeDatabase, `ALTER TABLE ${identifier(inactiveTenantSchema)}.stock_count_loss_v122_missing RENAME TO stock_count_loss`);
+  assert(
+    JSON.stringify(v122MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v122PreMigration),
+    "V122 missing-live-table fixture cleanup must restore the baseline"
+  );
+
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(inactiveTenantSchema)}.purchase_in
+    ADD COLUMN remark TEXT NOT NULL DEFAULT ''
+  `);
+  const v122BadLiveShapeBefore = v122MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v122BadLiveShapeRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v122Path,
+    /V122 preflight live remark column contract mismatch:[\s\S]*table=purchase_in/
+  );
+  const v122BadLiveShapeAfter = v122MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v122BadLiveShapeAfter) === JSON.stringify(v122BadLiveShapeBefore),
+    "V122 bad-live-shape refusal must roll back public and tenant DDL",
+    { before: v122BadLiveShapeBefore, after: v122BadLiveShapeAfter }
+  );
+  psql(upgradeDatabase, `ALTER TABLE ${identifier(inactiveTenantSchema)}.purchase_in DROP COLUMN remark`);
+  assert(
+    JSON.stringify(v122MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v122PreMigration),
+    "V122 bad-live-shape fixture cleanup must restore the baseline"
+  );
+
+  psql(upgradeDatabase, `
+    INSERT INTO public.sys_account_set_backup (
+      id, account_set_id, account_set_code, account_set_name,
+      backup_name, backup_schema_name, attachment_prefix,
+      table_count, row_count, created_by
+    )
+    SELECT
+      ${literal(missingBackupId)}::uuid, ${literal(tenantId)}::uuid,
+      'A167-MIG', 'A167 migration tenant', 'A167 missing-namespace backup',
+      ${literal(missingBackupSchema)}, '', 0, 0, id
+    FROM public.sys_user
+    WHERE username='admin'
+  `);
+  const v122MissingBackupBefore = v122MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v122MissingBackupNamespaceRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v122Path,
+    /V122 registered backup schema is missing:[\s\S]*schema=bk_a167_missing_[a-f0-9]{12}/
+  );
+  const v122MissingBackupAfter = v122MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v122MissingBackupAfter) === JSON.stringify(v122MissingBackupBefore),
+    "V122 missing-backup-namespace refusal must perform zero partial DDL",
+    { before: v122MissingBackupBefore, after: v122MissingBackupAfter }
+  );
+  psql(upgradeDatabase, `DELETE FROM public.sys_account_set_backup WHERE id=${literal(missingBackupId)}::uuid`);
+  assert(
+    JSON.stringify(v122MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v122PreMigration),
+    "V122 missing-backup-namespace fixture cleanup must restore the baseline"
+  );
+
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(sparseBackupSchema)}.purchase_in
+    ADD COLUMN remark TEXT NOT NULL DEFAULT ''
+  `);
+  const v122BadSparseBackupBefore = v122MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v122BadSparseBackupShapeRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v122Path,
+    /V122 preflight backup remark column contract mismatch:[\s\S]*schema=bk_a167_sparse_[a-f0-9]{12}[\s\S]*table=purchase_in/
+  );
+  const v122BadSparseBackupAfter = v122MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v122BadSparseBackupAfter) === JSON.stringify(v122BadSparseBackupBefore),
+    "V122 bad-sparse-backup-shape refusal must roll back every preceding schema DDL",
+    { before: v122BadSparseBackupBefore, after: v122BadSparseBackupAfter }
+  );
+  psql(upgradeDatabase, `ALTER TABLE ${identifier(sparseBackupSchema)}.purchase_in DROP COLUMN remark`);
+  assert(
+    JSON.stringify(v122MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v122PreMigration),
+    "V122 bad-sparse-backup-shape fixture cleanup must restore the baseline"
+  );
+
   result.upgrade.flywayLatest = flyway(upgradeDatabase);
   const latestVersion = psql(upgradeDatabase, "SELECT max(version::integer) FROM public.flyway_schema_history WHERE success");
   assert(latestVersion === migrationHead.version, `upgrade must end at V${migrationHead.version}`, latestVersion);
+  const v122AfterMigration = {
+    snapshot: v122MigrationSnapshot(upgradeDatabase),
+    legacyNulls: v122LegacyNulls(upgradeDatabase)
+  };
+  assertV122ExactShape("upgrade public", v122AfterMigration.snapshot.shapes.public, 6);
+  assertV122ExactShape("upgrade tenant", v122AfterMigration.snapshot.shapes.tenant, 6);
+  assertV122ExactShape("upgrade inactive tenant", v122AfterMigration.snapshot.shapes.inactiveTenant, 6);
+  assertV122ExactShape("upgrade full backup", v122AfterMigration.snapshot.shapes.backup, 6);
+  assertV122ExactShape("upgrade sparse backup", v122AfterMigration.snapshot.shapes.sparseBackup, 1);
+  assert(
+    Number(v122AfterMigration.snapshot.shapes.sparseBackup.totalTables) === 3,
+    "V122 must evolve only the sparse backup table that already exists",
+    v122AfterMigration.snapshot.shapes.sparseBackup
+  );
+  assert(
+    JSON.stringify(v122AfterMigration.snapshot.topology) === JSON.stringify(v122PreMigration.topology),
+    "V122 must not change public, live-tenant or backup constraint topology",
+    { before: v122PreMigration.topology, after: v122AfterMigration.snapshot.topology }
+  );
+  assertV122LegacyNulls(v122AfterMigration.legacyNulls);
   assertTopology("upgrade public", topology(upgradeDatabase, "public"), 203);
   assertTopology("upgrade tenant", topology(upgradeDatabase, tenantSchema), 199);
   assertTopology("upgrade inactive tenant", topology(upgradeDatabase, inactiveTenantSchema), 199);
@@ -795,6 +1185,16 @@ try {
   await psqlFile(upgradeDatabase, v119Path);
   await psqlFile(upgradeDatabase, v120Path);
   await psqlFile(upgradeDatabase, v121Path);
+  await psqlFile(upgradeDatabase, v122Path);
+  const v122AfterReplay = {
+    snapshot: v122MigrationSnapshot(upgradeDatabase),
+    legacyNulls: v122LegacyNulls(upgradeDatabase)
+  };
+  assert(
+    JSON.stringify(v122AfterReplay) === JSON.stringify(v122AfterMigration),
+    "V122 repeated execution must preserve exact shapes, SQL NULL values and topology",
+    { afterMigration: v122AfterMigration, afterReplay: v122AfterReplay }
+  );
   const lifecycleAfterRepeat = {
     public: lifecycleSemantics(upgradeDatabase, "public"),
     tenant: lifecycleSemantics(upgradeDatabase, tenantSchema),
@@ -808,7 +1208,7 @@ try {
       inactiveTenant: inactiveTenantLifecycle,
       backup: backupLifecycle
     }),
-    "V119/V120/V121 repeated execution must preserve all-layer lifecycle semantics",
+    "V119/V120/V121/V122 repeated execution must preserve all-layer lifecycle semantics",
     lifecycleAfterRepeat
   );
 
@@ -899,6 +1299,9 @@ try {
     tenantTopology: topology(upgradeDatabase, tenantSchema),
     inactiveTenantTopology: topology(upgradeDatabase, inactiveTenantSchema),
     lifecycle: lifecycleAfterRepeat,
+    v122PreMigration,
+    v122AfterMigration,
+    v122AfterReplay,
     backfill,
     reservationReconciliation,
     reservationReconciliationAfterRepeat
@@ -926,7 +1329,15 @@ try {
       AND is_identity='NO'
   `));
   assert(freshRemarkColumns === 3, "fresh V121 migration must create all three nullable TEXT remark columns", freshRemarkColumns);
-  result.fresh = { ...result.fresh, latestVersion: migrationHead.versionNumber, topology: topology(freshDatabase, "public"), remarkColumns: freshRemarkColumns };
+  const freshV122Shape = v122SchemaShape(freshDatabase, "public");
+  assertV122ExactShape("fresh public", freshV122Shape, 6);
+  result.fresh = {
+    ...result.fresh,
+    latestVersion: migrationHead.versionNumber,
+    topology: topology(freshDatabase, "public"),
+    remarkColumns: freshRemarkColumns,
+    v122Shape: freshV122Shape
+  };
   result.ok = true;
 } catch (error) {
   primaryError = error;

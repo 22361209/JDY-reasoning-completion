@@ -218,6 +218,92 @@ class TenantPurchaseChainIsolationTest {
     }
 
     @Test
+    void purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle() {
+        var tenant = createManagedAccountSet("A187PUR");
+        useTenant(tenant);
+        createAuditedSupplier("A187 采购入库备注供应商");
+        createAuditedMaterial("A187 采购入库备注物料");
+        createAuditedPurchaseRequisition(new BigDecimal("4"));
+        var orderNo = saveAndAuditPurchaseOrder(new BigDecimal("4"));
+        var lines = List.of(new PurchaseInAppService.PurchaseInLineRequest(
+            null,
+            PRODUCT_CODE,
+            WAREHOUSE_CODE,
+            orderNo,
+            1,
+            BigDecimal.ONE,
+            new BigDecimal("10"),
+            new BigDecimal("13"),
+            "A187 purchase-in remark line"
+        ));
+
+        var legacyDefaultCurrency = new PurchaseInAppService.PurchaseInDraftRequest(
+            null,
+            orderNo,
+            SUPPLIER_CODE,
+            "2026-06-30",
+            "采购部",
+            "admin",
+            lines
+        );
+        assertThat(legacyDefaultCurrency.currency()).isEqualTo("CNY");
+        assertThat(legacyDefaultCurrency.remark()).isNull();
+        var legacyExplicitCurrency = new PurchaseInAppService.PurchaseInDraftRequest(
+            null,
+            orderNo,
+            SUPPLIER_CODE,
+            "2026-06-30",
+            "采购部",
+            "admin",
+            "CNY",
+            lines
+        );
+        assertThat(legacyExplicitCurrency.remark()).isNull();
+        var legacySaved = purchaseInAppService.saveDraft(legacyDefaultCurrency);
+        var legacyBillNo = generatedBillNo(legacySaved, "旧构造器采购入库单");
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT remark FROM purchase_in WHERE bill_no = ?",
+            String.class,
+            legacyBillNo
+        )).isNull();
+        assertHeaderRemark(purchaseInAppService.detail(legacyBillNo), "");
+
+        var created = purchaseInAppService.saveDraft(new PurchaseInAppService.PurchaseInDraftRequest(
+            null,
+            orderNo,
+            SUPPLIER_CODE,
+            "2026-06-30",
+            "采购部",
+            "admin",
+            "CNY",
+            "A187 采购入库创建备注",
+            lines
+        ));
+        var billNo = generatedBillNo(created, "A187 采购入库备注单");
+        assertHeaderRemark(purchaseInAppService.detail(billNo), "A187 采购入库创建备注");
+
+        var updated = purchaseInAppService.saveDraft(new PurchaseInAppService.PurchaseInDraftRequest(
+            billNo,
+            orderNo,
+            SUPPLIER_CODE,
+            "2026-06-30",
+            "采购部",
+            "admin",
+            "CNY",
+            "A187 采购入库更新备注",
+            lines
+        ));
+        assertThat(updated.get("id")).isEqualTo(created.get("id"));
+        assertThat(updated.get("billNo")).isEqualTo(created.get("billNo"));
+        assertHeaderRemark(purchaseInAppService.detail(billNo), "A187 采购入库更新备注");
+
+        purchaseInAppService.audit(billNo);
+        assertHeaderRemark(purchaseInAppService.detail(billNo), "A187 采购入库更新备注");
+        purchaseInAppService.reverse(billNo);
+        assertHeaderRemark(purchaseInAppService.detail(billNo), "A187 采购入库更新备注");
+    }
+
+    @Test
     void paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects() {
         var tenant = createManagedAccountSet("A181PAID");
         useTenant(tenant);
@@ -589,6 +675,12 @@ class TenantPurchaseChainIsolationTest {
 
     private void assertDecimal(Object actual, String expected) {
         assertThat((BigDecimal) actual).isEqualByComparingTo(expected);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertHeaderRemark(Map<String, Object> detail, String expectedRemark) {
+        var document = (Map<String, Object>) detail.get("document");
+        assertThat(document.get("remark")).isEqualTo(expectedRemark);
     }
 
     private String generatedBillNo(Map<String, Object> saved, String label) {

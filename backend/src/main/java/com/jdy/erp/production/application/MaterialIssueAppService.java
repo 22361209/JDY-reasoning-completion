@@ -78,6 +78,7 @@ public class MaterialIssueAppService {
 	                   i.frozen_status AS "frozenStatus",
 	                   COALESCE(SUM(l.amount), 0) AS "totalAmount",
 	                   '本地管理员' AS "ownerName",
+	                   COALESCE(i.remark, '') AS remark,
 	                   (
 	                       SELECT red.bill_no
 	                       FROM production_material_issue red
@@ -179,15 +180,16 @@ public class MaterialIssueAppService {
         }
         var materialWarehouseCode = resolveMaterialWarehouseCode(request);
         var issueRows = jdbcTemplate.queryForList("""
-            INSERT INTO production_material_issue (bill_no, task_id, status)
-            VALUES (?, ?::uuid, ?)
+            INSERT INTO production_material_issue (bill_no, task_id, status, remark)
+            VALUES (?, ?::uuid, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET task_id = EXCLUDED.task_id,
                 status = EXCLUDED.status,
+                remark = EXCLUDED.remark,
                 updated_at = now()
             WHERE production_material_issue.status = 'DRAFT'
             RETURNING id::text AS id, bill_no AS "billNo", status
-            """, issueBillNo, taskRows.get(0).get("id"), BillStatus.DRAFT.name());
+            """, issueBillNo, taskRows.get(0).get("id"), BillStatus.DRAFT.name(), validationService.optionalText(request.remark()));
         if (issueRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿生产领料单可以覆盖保存");
         }
@@ -853,7 +855,10 @@ public class MaterialIssueAppService {
     public record IssueRequest(String billNo, String materialWarehouseCode) {
     }
 
-    public record IssueDraftRequest(String billNo, String sourceOrderNo, String materialWarehouseCode, List<IssueLineRequest> lines) {
+    public record IssueDraftRequest(String billNo, String sourceOrderNo, String materialWarehouseCode, String remark, List<IssueLineRequest> lines) {
+        public IssueDraftRequest(String billNo, String sourceOrderNo, String materialWarehouseCode, List<IssueLineRequest> lines) {
+            this(billNo, sourceOrderNo, materialWarehouseCode, null, lines);
+        }
     }
 
     public record IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty) {
