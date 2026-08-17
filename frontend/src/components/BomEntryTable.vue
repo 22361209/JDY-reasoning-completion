@@ -107,6 +107,13 @@
       <input v-else-if="column.key === 'fixedLossQty'" v-model.number="line.fixedLossQty" :disabled="!isDraft" type="number" min="0" step="0.01" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'lossRate'" v-model.number="line.lossRate" :disabled="!isDraft" type="number" min="0" step="0.01" @input="emit('markDirty')" />
       <input v-else-if="column.key === 'childBomCode'" v-model.trim="line.childBomCode" :disabled="!isDraft" placeholder="可空" @input="emit('markDirty')" />
+      <input
+        v-else-if="column.key === 'lineRemark'"
+        v-model="line.lineRemark"
+        :disabled="!isDraft"
+        :data-testid="`bom-line-remark-${rowIndex + 1}`"
+        @input="emit('markDirty')"
+      />
     </template>
   </TableCore>
 
@@ -168,6 +175,7 @@ export interface BomEntryLine {
   lossRate: number;
   childBomCode: string;
   childBomVersionNo: string;
+  lineRemark: string;
 }
 
 export interface BomMaterialOption {
@@ -217,7 +225,8 @@ const defaultBomEntryColumns: BomEntryColumn[] = [
   { key: "issueWarehouseCode", title: "发料仓库", width: 130, minWidth: 96, visible: true },
   { key: "fixedLossQty", title: "固定损耗", width: 104, minWidth: 84, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "lossRate", title: "损耗率%", width: 98, minWidth: 80, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "childBomCode", title: "子件BOM", width: 136, minWidth: 96, visible: true }
+  { key: "childBomCode", title: "子件BOM", width: 136, minWidth: 96, visible: true },
+  { key: "lineRemark", title: "行备注", width: 180, minWidth: 120, visible: true }
 ];
 const bomEntryColumns = ref<BomEntryColumn[]>(loadBomColumnPreferences());
 const visibleBomEntryColumns = computed(() => bomEntryColumns.value.filter((column) => column.visible));
@@ -333,7 +342,8 @@ function bomEntryColumnValue(row: unknown, rowIndex: number, key: string) {
     issueWarehouseCode: line.issueWarehouseCode,
     fixedLossQty: String(line.fixedLossQty ?? ""),
     lossRate: String(line.lossRate ?? ""),
-    childBomCode: line.childBomCode
+    childBomCode: line.childBomCode,
+    lineRemark: line.lineRemark
   };
   return values[key] ?? "";
 }

@@ -1,11 +1,13 @@
 package com.jdy.erp.system.tenant;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.jdy.erp.testsupport.InventoryTraceAssertions.assertExactLifecycle;
 import static com.jdy.erp.testsupport.InventoryTraceAssertions.fact;
 import static com.jdy.erp.testsupport.InventoryTraceAssertions.reversal;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,7 @@ import com.jdy.erp.production.application.MaterialIssueAppService;
 import com.jdy.erp.production.application.ProductInAppService;
 import com.jdy.erp.production.application.ProductionTaskAppService;
 import com.jdy.erp.purchase.application.PurchaseRequisitionAppService;
+import com.jdy.erp.reports.api.DocumentOutputController;
 import com.jdy.erp.system.api.ListStubController;
 import com.jdy.erp.system.application.AccountSetManagementService;
 import com.jdy.erp.system.security.CurrentSessionService;
@@ -34,6 +37,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -46,6 +50,8 @@ class TenantProductionChainIsolationTest {
     private static final String WAREHOUSE_CODE = "CK-001";
     private static final String FINISHED_WAREHOUSE_CODE = "A186-PROD-FINISH";
     private static final String BOM_CODE = "BOM-A119-PROD";
+    private static final String CHILD_BOM_CODE = "BOM-A188-CHILD";
+    private static final String RAW_COMPONENT_CODE = "A188-PROD-RAW";
 
     @Autowired
     private AccountSetManagementService accountSetManagementService;
@@ -73,6 +79,9 @@ class TenantProductionChainIsolationTest {
 
     @Autowired
     private ListStubController listStubController;
+
+    @Autowired
+    private DocumentOutputController documentOutputController;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -120,13 +129,16 @@ class TenantProductionChainIsolationTest {
         useTenant(tenantA);
         createProductionSetup("A119 账套A母件", "A119 账套A子件", "A119 账套A供应商");
         saveComponentOpeningStock(new BigDecimal("30"));
-        createAuditedBom();
-        var planNoA = createPlan(new BigDecimal("5"));
+        createAuditedBom("A188-A-材料快照");
+        var planNoA = createPlan(new BigDecimal("5"), "A188-A-成品快照");
         assertKitAnalysis(planNoA, "A119 账套A子件", "10.0000", "30.0000", "0.0000");
         var taskBillNoA = pushDownPlanAndAssertPurchaseRequisition(planNoA, "A119 账套A供应商", "10.0000");
+        assertTaskRemarkSnapshots(taskBillNoA, "A188-A-成品快照", "A188-A-材料快照");
         var issueNoA = saveAndAuditIssue(taskBillNoA);
+        assertTargetLineRemark("production_material_issue", "production_material_issue_line", "issue_id", issueNoA, "A188-A-材料快照");
         assertBalance(COMPONENT_CODE, "20.0000", "0.0000", "20.0000");
         var productInNoA = completeFromIssue(issueNoA, new BigDecimal("5"));
+        assertTargetLineRemark("production_completion", "production_completion_line", "completion_id", productInNoA, "A188-A-成品快照");
         assertExactLifecycle(
             jdbcTemplate,
             productInDocument(productInNoA),
@@ -160,13 +172,16 @@ class TenantProductionChainIsolationTest {
         useTenant(tenantB);
         createProductionSetup("A119 账套B母件", "A119 账套B子件", "A119 账套B供应商");
         saveComponentOpeningStock(new BigDecimal("4"));
-        createAuditedBom();
-        var planNoB = createPlan(BigDecimal.ONE);
+        createAuditedBom("A188-B-材料快照");
+        var planNoB = createPlan(BigDecimal.ONE, "A188-B-成品快照");
         assertKitAnalysis(planNoB, "A119 账套B子件", "2.0000", "4.0000", "0.0000");
         var taskBillNoB = pushDownPlanAndAssertPurchaseRequisition(planNoB, "A119 账套B供应商", "2.0000");
+        assertTaskRemarkSnapshots(taskBillNoB, "A188-B-成品快照", "A188-B-材料快照");
         var issueNoB = saveAndAuditIssue(taskBillNoB);
+        assertTargetLineRemark("production_material_issue", "production_material_issue_line", "issue_id", issueNoB, "A188-B-材料快照");
         assertBalance(COMPONENT_CODE, "2.0000", "0.0000", "2.0000");
         var productInNoB = completeFromIssue(issueNoB, BigDecimal.ONE);
+        assertTargetLineRemark("production_completion", "production_completion_line", "completion_id", productInNoB, "A188-B-成品快照");
         assertExactLifecycle(
             jdbcTemplate,
             productInDocument(productInNoB),
@@ -183,6 +198,9 @@ class TenantProductionChainIsolationTest {
         assertKitAnalysis(planNoA, "A119 账套A子件", "10.0000", "20.0000", "0.0000");
         assertBalance(COMPONENT_CODE, "20.0000", "0.0000", "20.0000");
         assertBalance(PARENT_CODE, "5.0000", "0.0000", "5.0000");
+        assertStoredTaskRemarkSnapshots(taskBillNoA, "A188-A-成品快照", "A188-A-材料快照");
+        assertTargetLineRemark("production_material_issue", "production_material_issue_line", "issue_id", issueNoA, "A188-A-材料快照");
+        assertTargetLineRemark("production_completion", "production_completion_line", "completion_id", productInNoA, "A188-A-成品快照");
         assertThat(countProductsNamed("A119 账套B母件")).isZero();
         assertThat(countProductsNamed("A119 账套B子件")).isZero();
         assertListContainsSingle("production-plan-list", "A119 账套A母件", planNoA);
@@ -374,6 +392,377 @@ class TenantProductionChainIsolationTest {
     }
 
     @Test
+    void taskRemarkSnapshotsUseExactPlanBomChildAndManualSources() {
+        var tenant = createManagedAccountSet("A188SRC");
+        useTenant(tenant);
+        createMultilevelRemarkSetup();
+
+        var savedPlan = productionTaskAppService.createPlan(new ProductionTaskAppService.PlanRequest(
+            null,
+            null,
+            null,
+            null,
+            null,
+            "SELF",
+            null,
+            null,
+            List.of(new ProductionTaskAppService.PlanLineRequest(
+                null,
+                PARENT_CODE,
+                BOM_CODE,
+                WAREHOUSE_CODE,
+                BigDecimal.ONE,
+                DEPARTMENT_CODE,
+                "2026-08-31",
+                true,
+                true,
+                "A188-ROOT-PRODUCT"
+            ))
+        ));
+        var planNo = generatedBillNo(savedPlan, "A188 多层生产计划");
+        productionTaskAppService.auditPlan(planNo);
+        var pushed = productionTaskAppService.pushDownPlan(planNo);
+        @SuppressWarnings("unchecked")
+        var tasks = (List<Map<String, Object>>) pushed.get("productionTasks");
+        assertThat(tasks).hasSize(2);
+        var rootTask = tasks.stream()
+            .filter(task -> "PLAN_ROOT".equals(String.valueOf(task.get("sourceKind"))))
+            .findFirst()
+            .orElseThrow();
+        var childTask = tasks.stream()
+            .filter(task -> "BOM_CHILD".equals(String.valueOf(task.get("sourceKind"))))
+            .findFirst()
+            .orElseThrow();
+        var rootTaskNo = String.valueOf(rootTask.get("billNo"));
+        var childTaskNo = String.valueOf(childTask.get("billNo"));
+        assertTaskRemarkSnapshots(rootTaskNo, "A188-ROOT-PRODUCT", "A188-CHILD-PRODUCT");
+        assertTaskRemarkSnapshots(childTaskNo, "A188-CHILD-PRODUCT", "A188-CHILD-MATERIAL");
+        assertThat(jdbcTemplate.queryForObject("""
+            SELECT source_bom_line_id::text
+            FROM production_task
+            WHERE bill_no = ?
+            """, String.class, childTaskNo)).isEqualTo(jdbcTemplate.queryForObject("""
+            SELECT line.id::text
+            FROM prod_bom_line line
+            JOIN prod_bom bom ON bom.id = line.bom_id
+            WHERE bom.code = ? AND line.line_no = 1
+            """, String.class, BOM_CODE));
+
+        var manualDraftId = UUID.randomUUID().toString();
+        var manual = productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            null,
+            null,
+            CHILD_BOM_CODE,
+            WAREHOUSE_CODE,
+            BigDecimal.ONE,
+            null,
+            manualDraftId,
+            "A188-MANUAL-PRODUCT"
+        ));
+        var manualTaskNo = generatedBillNo(manual, "A188 手工生产任务");
+        assertTaskRemarkSnapshots(manualTaskNo, "A188-MANUAL-PRODUCT", "A188-CHILD-MATERIAL");
+        var legacyManualRetry = productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            manualTaskNo,
+            null,
+            CHILD_BOM_CODE,
+            WAREHOUSE_CODE,
+            BigDecimal.ONE,
+            null,
+            manualDraftId
+        ));
+        assertThat(legacyManualRetry.get("productLineRemark")).isEqualTo("A188-MANUAL-PRODUCT");
+        assertTaskRemarkSnapshots(manualTaskNo, "A188-MANUAL-PRODUCT", "A188-CHILD-MATERIAL");
+        productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            manualTaskNo,
+            null,
+            CHILD_BOM_CODE,
+            WAREHOUSE_CODE,
+            BigDecimal.ONE,
+            null,
+            manualDraftId,
+            ""
+        ));
+        assertThat(jdbcTemplate.queryForObject("""
+            SELECT product_line_remark_snapshot IS NULL
+            FROM production_task
+            WHERE bill_no = ?
+            """, Boolean.class, manualTaskNo)).isTrue();
+        @SuppressWarnings("unchecked")
+        var manualProductInfo = (Map<String, Object>) productionTaskAppService.taskDetail(manualTaskNo).get("productInfo");
+        assertThat(manualProductInfo.get("productLineRemark")).isEqualTo("");
+        productionTaskAppService.auditTask(manualTaskNo);
+        var manualIssue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            null, manualTaskNo, WAREHOUSE_CODE, null, null
+        ));
+        var manualIssueNo = generatedBillNo(manualIssue, "A188 历史空备注领料单");
+        materialIssueAppService.audit(manualIssueNo);
+        assertProductInSelectorRemark(manualTaskNo, "");
+        var manualCompletion = productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            null, manualTaskNo, null, null, null
+        ));
+        var manualCompletionNo = generatedBillNo(manualCompletion, "A188 历史空备注产品入库单");
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", manualCompletionNo))
+            .containsExactly((String) null);
+        assertDetailLineRemarks(productInAppService.detail(manualCompletionNo), "");
+
+        assertThatThrownBy(() -> productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            rootTaskNo,
+            "SCJH-NOT-THE-SOURCE",
+            BOM_CODE,
+            WAREHOUSE_CODE,
+            BigDecimal.ONE,
+            1,
+            null,
+            "SHOULD-NOT-APPLY"
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("不能更换来源计划");
+        assertTaskRemarkSnapshots(rootTaskNo, "A188-ROOT-PRODUCT", "A188-CHILD-PRODUCT");
+
+        jdbcTemplate.update("UPDATE prod_bom_line SET line_remark = 'A188-LATER-SOURCE' WHERE bom_id IN (SELECT id FROM prod_bom WHERE code IN (?, ?))", BOM_CODE, CHILD_BOM_CODE);
+        jdbcTemplate.update("UPDATE production_plan_line SET line_remark = 'A188-LATER-PLAN' WHERE plan_id = (SELECT id FROM production_plan WHERE bill_no = ?)", planNo);
+        assertTaskRemarkSnapshots(rootTaskNo, "A188-ROOT-PRODUCT", "A188-CHILD-PRODUCT");
+        assertTaskRemarkSnapshots(childTaskNo, "A188-CHILD-PRODUCT", "A188-CHILD-MATERIAL");
+    }
+
+    @Test
+    void productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace() {
+        var tenant = createManagedAccountSet("A188LRM");
+        useTenant(tenant);
+        createProductionSetup("A188 行备注母件", "A188 行备注子件", "A188 行备注供应商");
+        createAuditedWarehouse(FINISHED_WAREHOUSE_CODE, "A188 第二完工仓");
+        saveComponentOpeningStock(new BigDecimal("4"));
+        createAuditedBom("A188-MATERIAL-SNAPSHOT");
+        var planNo = createPlan(BigDecimal.ONE, "A188-PRODUCT-SNAPSHOT");
+        var taskBillNo = pushDownPlanAndAssertPurchaseRequisition(planNo, "A188 行备注供应商", "2.0000");
+        assertTaskRemarkSnapshots(taskBillNo, "A188-PRODUCT-SNAPSHOT", "A188-MATERIAL-SNAPSHOT");
+
+        jdbcTemplate.update("""
+            UPDATE production_plan_line line
+            SET line_remark = 'A188-PLAN-LATER'
+            FROM production_plan plan
+            WHERE plan.id = line.plan_id
+              AND plan.bill_no = ?
+            """, planNo);
+        jdbcTemplate.update("UPDATE prod_bom_line SET line_remark = 'A188-BOM-LATER' WHERE bom_id = (SELECT id FROM prod_bom WHERE code = ?)", BOM_CODE);
+        assertTaskRemarkSnapshots(taskBillNo, "A188-PRODUCT-SNAPSHOT", "A188-MATERIAL-SNAPSHOT");
+
+        var issue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            null, taskBillNo, WAREHOUSE_CODE, null, null
+        ));
+        var issueNo = generatedBillNo(issue, "A188 生产领料单");
+        assertTargetLineRemark("production_material_issue", "production_material_issue_line", "issue_id", issueNo, "A188-MATERIAL-SNAPSHOT");
+        assertDetailLineRemarks(materialIssueAppService.detail(issueNo), "A188-MATERIAL-SNAPSHOT");
+
+        var customIssueLine = new MaterialIssueAppService.IssueLineRequest(
+            1, 1, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, "A188-ISSUE-CUSTOM"
+        );
+        materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo, taskBillNo, WAREHOUSE_CODE, null, List.of(customIssueLine)
+        ));
+        materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+                List.of(new MaterialIssueAppService.IssueLineRequest(1, 1, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE))
+        ));
+        assertTargetLineRemark("production_material_issue", "production_material_issue_line", "issue_id", issueNo, "A188-ISSUE-CUSTOM");
+        materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            null,
+            List.of(new MaterialIssueAppService.IssueLineRequest(1, 1, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, ""))
+        ));
+        assertThat(targetLineRemarks("production_material_issue", "production_material_issue_line", "issue_id", issueNo))
+            .containsExactly((String) null);
+        assertDetailLineRemarks(materialIssueAppService.detail(issueNo), "");
+        assertListDetailLineRemarks("material-issue-list", issueNo, "");
+        materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            null,
+            List.of(new MaterialIssueAppService.IssueLineRequest(1, 1, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, "A188-ISSUE-FINAL"))
+        ));
+        materialIssueAppService.audit(issueNo);
+        assertDetailLineRemarks(materialIssueAppService.detail(issueNo), "A188-ISSUE-FINAL");
+        assertListDetailLineRemarks("material-issue-list", issueNo, "A188-ISSUE-FINAL");
+        assertProductionLineRemarkOutput("material-issue", issueNo, "A188-ISSUE-FINAL");
+        materialIssueAppService.reverse(issueNo);
+        assertDetailLineRemarks(materialIssueAppService.detail(issueNo), "A188-ISSUE-FINAL");
+        assertListDetailLineRemarks("material-issue-list", issueNo, "A188-ISSUE-FINAL");
+        materialIssueAppService.audit(issueNo);
+
+        var secondIssue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            null, taskBillNo, WAREHOUSE_CODE, null, null
+        ));
+        var secondIssueNo = generatedBillNo(secondIssue, "A188 第二批生产领料单");
+        assertTargetLineRemark(
+            "production_material_issue", "production_material_issue_line", "issue_id", secondIssueNo, "A188-MATERIAL-SNAPSHOT"
+        );
+        materialIssueAppService.audit(secondIssueNo);
+        assertProductInSelectorRemark(taskBillNo, "A188-PRODUCT-SNAPSHOT");
+
+        var completion = productInAppService.completeFromIssue(issueNo, new ProductInAppService.CompleteRequest(
+            null,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.2"), BigDecimal.ONE, null),
+                new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.3"), BigDecimal.ONE, null)
+            )
+        ));
+        var completionNo = generatedBillNo(completion, "A188 产品入库单");
+        assertDetailLineRemarks(productInAppService.detail(completionNo), "A188-PRODUCT-SNAPSHOT", "A188-PRODUCT-SNAPSHOT");
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-PRODUCT-SNAPSHOT", "A188-PRODUCT-SNAPSHOT");
+
+        var customCompletionLines = List.of(
+            new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.2"), BigDecimal.ONE, "A188-COMPLETE-ONE"),
+            new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.3"), BigDecimal.ONE, "A188-COMPLETE-TWO")
+        );
+        productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo, taskBillNo, null, null, customCompletionLines
+        ));
+        assertThatThrownBy(() -> productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo, taskBillNo, BigDecimal.ONE, null, null
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("必须提交完整分录");
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
+        assertThatThrownBy(() -> productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo,
+            taskBillNo,
+            null,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.4"), BigDecimal.ONE, null, 1
+                ),
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.6"), BigDecimal.ONE, null, 1
+                )
+            )
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("行号必须为不重复的正整数");
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
+        productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo,
+            taskBillNo,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.2"), BigDecimal.ONE),
+                new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.3"), BigDecimal.ONE)
+            )
+        ));
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
+        productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo,
+            taskBillNo,
+            null,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.2"), BigDecimal.ONE, ""),
+                new ProductInAppService.CompleteLineRequest(null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.3"), BigDecimal.ONE, "")
+            )
+        ));
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly(null, null);
+        assertDetailLineRemarks(productInAppService.detail(completionNo), "", "");
+        assertListDetailLineRemarks("product-in-list", completionNo, "", "");
+        productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo, taskBillNo, null, null, customCompletionLines
+        ));
+        productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo,
+            taskBillNo,
+            null,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.6"), BigDecimal.ONE, null, 2
+                ),
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.4"), BigDecimal.ONE, null, 1
+                )
+            )
+        ));
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-COMPLETE-TWO", "A188-COMPLETE-ONE");
+        productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo,
+            taskBillNo,
+            null,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.4"), BigDecimal.ONE, null, null
+                ),
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.6"), BigDecimal.ONE, null, 1
+                )
+            )
+        ));
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-PRODUCT-SNAPSHOT", "A188-COMPLETE-TWO");
+        productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo, taskBillNo, null, null, customCompletionLines
+        ));
+
+        var sourceIdentity = jdbcTemplate.queryForMap("""
+            SELECT task_id::text AS "taskId", source_issue_id::text AS "sourceIssueId"
+            FROM production_completion
+            WHERE bill_no = ?
+            """, completionNo);
+        assertThat(sourceIdentity.get("sourceIssueId")).isEqualTo(issue.get("id"));
+
+        var secondTask = productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            null,
+            null,
+            BOM_CODE,
+            WAREHOUSE_CODE,
+            BigDecimal.ONE,
+            null,
+            UUID.randomUUID().toString(),
+            "A188-SECOND-TASK"
+        ));
+        var secondTaskNo = generatedBillNo(secondTask, "A188 第二生产任务");
+        productionTaskAppService.auditTask(secondTaskNo);
+        assertThatThrownBy(() -> productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo, secondTaskNo, BigDecimal.ONE, null, null
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("不能更换来源任务");
+        assertThat(jdbcTemplate.queryForMap("""
+            SELECT task_id::text AS "taskId", source_issue_id::text AS "sourceIssueId"
+            FROM production_completion
+            WHERE bill_no = ?
+            """, completionNo)).isEqualTo(sourceIdentity);
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
+
+        productInAppService.audit(completionNo);
+        assertDetailLineRemarks(productInAppService.detail(completionNo), "A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
+        var secondCompletion = productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            null, taskBillNo, null, null, null
+        ));
+        var secondCompletionNo = generatedBillNo(secondCompletion, "A188 第二批产品入库单");
+        assertTargetLineRemark(
+            "production_completion", "production_completion_line", "completion_id", secondCompletionNo, "A188-PRODUCT-SNAPSHOT"
+        );
+        assertDetailLineRemarks(productInAppService.detail(secondCompletionNo), "A188-PRODUCT-SNAPSHOT");
+        productInAppService.reverse(completionNo);
+        assertDetailLineRemarks(productInAppService.detail(completionNo), "A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
+        assertListDetailLineRemarks("product-in-list", completionNo, "A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
+        assertProductionLineRemarkOutput("product-in", completionNo, "A188-COMPLETE-ONE");
+        assertProductionLineRemarkOutput("product-in", completionNo, "A188-COMPLETE-TWO");
+    }
+
+    @Test
     void materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats() {
         var tenant = createManagedAccountSet("A119DUP");
         useTenant(tenant);
@@ -407,6 +796,116 @@ class TenantProductionChainIsolationTest {
         assertDecimal(lines.get(0).get("qty"), "1.0000");
         assertThat(lines.get(1).get("sourceLineNo")).isEqualTo(2);
         assertDecimal(lines.get(1).get("qty"), "2.0000");
+
+        materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            null,
+            List.of(new MaterialIssueAppService.IssueLineRequest(
+                1, 2, COMPONENT_CODE, WAREHOUSE_CODE, new BigDecimal("2"), "A188-ONLY-SECOND"
+            ))
+        ));
+        assertThat(targetLineRemarks("production_material_issue", "production_material_issue_line", "issue_id", issueNo))
+            .containsExactly((String) null, "A188-ONLY-SECOND");
+        assertThatThrownBy(() -> materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            null,
+            List.of(new MaterialIssueAppService.IssueLineRequest(
+                null, 999, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, "SHOULD-NOT-APPLY"
+            ))
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("来源行号不存在");
+        assertThatThrownBy(() -> materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            null,
+            List.of(
+                new MaterialIssueAppService.IssueLineRequest(null, 2, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, null),
+                new MaterialIssueAppService.IssueLineRequest(null, 2, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, null)
+            )
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("不重复的正整数");
+        assertThatThrownBy(() -> materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            issueNo,
+            taskBillNo,
+            WAREHOUSE_CODE,
+            null,
+            List.of(
+                new MaterialIssueAppService.IssueLineRequest(null, null, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, null),
+                new MaterialIssueAppService.IssueLineRequest(null, null, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, null),
+                new MaterialIssueAppService.IssueLineRequest(null, null, COMPONENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, null)
+            )
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("不能超过任务用料快照行数");
+        assertThat(targetLineRemarks("production_material_issue", "production_material_issue_line", "issue_id", issueNo))
+            .containsExactly((String) null, "A188-ONLY-SECOND");
+    }
+
+    @Test
+    void redReverseCreatesExplicitNullProductionLineRemarks() {
+        var tenant = createManagedAccountSet("A188RED");
+        useTenant(tenant);
+        createProductionSetup("A188 红冲母件", "A188 红冲子件", "A188 红冲供应商");
+        saveComponentOpeningStock(new BigDecimal("20"));
+        createAuditedBom("A188-RED-SOURCE");
+
+        var issueTask = productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            null, null, BOM_CODE, WAREHOUSE_CODE, BigDecimal.ONE, null, UUID.randomUUID().toString(), "A188-RED-PRODUCT"
+        ));
+        var issueTaskNo = generatedBillNo(issueTask, "A188 红冲领料任务");
+        productionTaskAppService.auditTask(issueTaskNo);
+        var issue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            null,
+            issueTaskNo,
+            WAREHOUSE_CODE,
+            null,
+            List.of(new MaterialIssueAppService.IssueLineRequest(
+                1, 1, COMPONENT_CODE, WAREHOUSE_CODE, null, "A188-ISSUE-RED-SOURCE"
+            ))
+        ));
+        var issueNo = generatedBillNo(issue, "A188 红冲生产领料单");
+        materialIssueAppService.audit(issueNo);
+        var redIssue = materialIssueAppService.redReverse(
+            issueNo,
+            new MaterialIssueAppService.RedReverseRequest(null)
+        );
+        var redIssueNo = generatedBillNo(redIssue, "A188 生产领料红字单");
+        assertThat(targetLineRemarks("production_material_issue", "production_material_issue_line", "issue_id", redIssueNo))
+            .containsExactly((String) null);
+
+        var completionTask = productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            null, null, BOM_CODE, WAREHOUSE_CODE, BigDecimal.ONE, null, UUID.randomUUID().toString(), "A188-COMPLETE-RED-SNAPSHOT"
+        ));
+        var completionTaskNo = generatedBillNo(completionTask, "A188 红冲入库任务");
+        productionTaskAppService.auditTask(completionTaskNo);
+        var sourceIssue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
+            null, completionTaskNo, WAREHOUSE_CODE, null, null
+        ));
+        var sourceIssueNo = generatedBillNo(sourceIssue, "A188 红冲入库来源领料单");
+        materialIssueAppService.audit(sourceIssueNo);
+        var completion = productInAppService.completeFromIssue(sourceIssueNo, new ProductInAppService.CompleteRequest(
+            null,
+            BigDecimal.ONE,
+            List.of(new ProductInAppService.CompleteLineRequest(
+                null, PARENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, BigDecimal.ONE, "A188-COMPLETE-RED-SOURCE"
+            ))
+        ));
+        var completionNo = generatedBillNo(completion, "A188 红冲产品入库单");
+        productInAppService.audit(completionNo);
+        var redCompletion = productInAppService.redReverse(
+            completionNo,
+            new MaterialIssueAppService.RedReverseRequest(null)
+        );
+        var redCompletionNo = generatedBillNo(redCompletion, "A188 产品入库红字单");
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", redCompletionNo))
+            .containsExactly((String) null);
     }
 
     @Test
@@ -631,6 +1130,106 @@ class TenantProductionChainIsolationTest {
         createProductionSetup(parentName, componentName, supplierName, WAREHOUSE_CODE);
     }
 
+    private void createMultilevelRemarkSetup() {
+        masterDataController.create("productionDepartment", Map.of(
+            "code", DEPARTMENT_CODE,
+            "name", "A188 多层生产车间"
+        ));
+        masterDataController.audit("productionDepartment", DEPARTMENT_CODE);
+        masterDataController.create("supplier", Map.of(
+            "code", SUPPLIER_CODE,
+            "name", "A188 多层采购供应商"
+        ));
+        masterDataController.audit("supplier", SUPPLIER_CODE);
+
+        createAuditedProductName("PN-" + PARENT_CODE, "A188 多层母件");
+        createAuditedProductName("PN-" + COMPONENT_CODE, "A188 多层自制子件");
+        createAuditedProductName("PN-" + RAW_COMPONENT_CODE, "A188 多层采购原料");
+        masterDataController.create("product", Map.ofEntries(
+            Map.entry("code", PARENT_CODE),
+            Map.entry("name", "A188 多层母件"),
+            Map.entry("category", "RAW"),
+            Map.entry("unit", "PCS"),
+            Map.entry("defaultWarehouseCode", WAREHOUSE_CODE),
+            Map.entry("defaultWorkshop", DEPARTMENT_CODE),
+            Map.entry("isInventory", "true"),
+            Map.entry("isProduce", "true")
+        ));
+        masterDataController.audit("product", PARENT_CODE);
+        masterDataController.create("product", Map.ofEntries(
+            Map.entry("code", COMPONENT_CODE),
+            Map.entry("name", "A188 多层自制子件"),
+            Map.entry("category", "RAW"),
+            Map.entry("unit", "PCS"),
+            Map.entry("defaultWarehouseCode", WAREHOUSE_CODE),
+            Map.entry("defaultWorkshop", DEPARTMENT_CODE),
+            Map.entry("isInventory", "true"),
+            Map.entry("isProduce", "true")
+        ));
+        masterDataController.audit("product", COMPONENT_CODE);
+        masterDataController.create("product", Map.ofEntries(
+            Map.entry("code", RAW_COMPONENT_CODE),
+            Map.entry("name", "A188 多层采购原料"),
+            Map.entry("category", "RAW"),
+            Map.entry("unit", "PCS"),
+            Map.entry("defaultWarehouseCode", WAREHOUSE_CODE),
+            Map.entry("defaultSupplierCode", SUPPLIER_CODE),
+            Map.entry("isInventory", "true"),
+            Map.entry("isPurchase", "true")
+        ));
+        masterDataController.audit("product", RAW_COMPONENT_CODE);
+
+        productionTaskAppService.saveBom(new ProductionTaskAppService.BomRequest(
+            CHILD_BOM_CODE,
+            COMPONENT_CODE,
+            BigDecimal.ONE,
+            "生产BOM",
+            "A188 子 BOM",
+            List.of(new ProductionTaskAppService.BomLineRequest(
+                RAW_COMPONENT_CODE,
+                new BigDecimal("3"),
+                BigDecimal.ONE,
+                new BigDecimal("3"),
+                new BigDecimal("3"),
+                "按单领料",
+                WAREHOUSE_CODE,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                null,
+                "A188-CHILD-MATERIAL"
+            ))
+        ));
+        productionTaskAppService.auditBom(CHILD_BOM_CODE);
+        productionTaskAppService.saveBom(new ProductionTaskAppService.BomRequest(
+            BOM_CODE,
+            PARENT_CODE,
+            BigDecimal.ONE,
+            "生产BOM",
+            "A188 根 BOM",
+            List.of(new ProductionTaskAppService.BomLineRequest(
+                COMPONENT_CODE,
+                new BigDecimal("2"),
+                BigDecimal.ONE,
+                new BigDecimal("2"),
+                new BigDecimal("2"),
+                "按单领料",
+                WAREHOUSE_CODE,
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                CHILD_BOM_CODE,
+                "A188-CHILD-PRODUCT"
+            ))
+        ));
+        productionTaskAppService.auditBom(BOM_CODE);
+        openingStockService.saveRows(List.of(new OpeningStockService.OpeningStockLineRequest(
+            RAW_COMPONENT_CODE,
+            WAREHOUSE_CODE,
+            new BigDecimal("30"),
+            BigDecimal.ONE,
+            "A188 multilevel remark snapshot"
+        )));
+    }
+
     private void createProductionSetup(String parentName, String componentName, String supplierName, String defaultWarehouseCode) {
         masterDataController.create("productionDepartment", Map.of(
             "code", DEPARTMENT_CODE,
@@ -695,6 +1294,10 @@ class TenantProductionChainIsolationTest {
     }
 
     private void createAuditedBom() {
+        createAuditedBom(null);
+    }
+
+    private void createAuditedBom(String lineRemark) {
         productionTaskAppService.saveBom(new ProductionTaskAppService.BomRequest(
             BOM_CODE,
             PARENT_CODE,
@@ -711,7 +1314,8 @@ class TenantProductionChainIsolationTest {
                 WAREHOUSE_CODE,
                 BigDecimal.ZERO,
                 BigDecimal.ZERO,
-                null
+                null,
+                lineRemark
             ))
         ));
         productionTaskAppService.auditBom(BOM_CODE);
@@ -755,19 +1359,170 @@ class TenantProductionChainIsolationTest {
     }
 
     private String createPlan(BigDecimal qty) {
+        return createPlan(qty, null);
+    }
+
+    private String createPlan(BigDecimal qty, String lineRemark) {
         var saved = productionTaskAppService.createPlan(new ProductionTaskAppService.PlanRequest(
             null,
-            PARENT_CODE,
             null,
             null,
-            qty,
+            null,
+            null,
             "SELF",
             null,
-            "2026-07-05"
+            null,
+            List.of(new ProductionTaskAppService.PlanLineRequest(
+                null,
+                PARENT_CODE,
+                null,
+                null,
+                qty,
+                null,
+                "2026-07-05",
+                false,
+                true,
+                lineRemark
+            ))
         ));
         var planNo = generatedBillNo(saved, "生产计划");
         productionTaskAppService.auditPlan(planNo);
         return planNo;
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertTaskRemarkSnapshots(String taskBillNo, String productRemark, String materialRemark) {
+        assertStoredTaskRemarkSnapshots(taskBillNo, productRemark, materialRemark);
+
+        var issuePreview = materialIssueAppService.previewFromTask(taskBillNo);
+        var previewLines = (List<Map<String, Object>>) issuePreview.get("lines");
+        assertThat(previewLines).singleElement().satisfies(line -> assertThat(line.get("lineRemark")).isEqualTo(materialRemark));
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertStoredTaskRemarkSnapshots(String taskBillNo, String productRemark, String materialRemark) {
+        var snapshots = jdbcTemplate.queryForMap("""
+            SELECT task.product_line_remark_snapshot AS "productRemark",
+                   material.line_remark_snapshot AS "materialRemark"
+            FROM production_task task
+            JOIN production_task_material_snapshot material ON material.task_id = task.id
+            WHERE task.bill_no = ?
+              AND material.line_no = 1
+            """, taskBillNo);
+        assertThat(snapshots)
+            .containsEntry("productRemark", productRemark)
+            .containsEntry("materialRemark", materialRemark);
+
+        var taskDetail = productionTaskAppService.taskDetail(taskBillNo);
+        var productInfo = (Map<String, Object>) taskDetail.get("productInfo");
+        var taskLines = (List<Map<String, Object>>) taskDetail.get("lines");
+        assertThat(productInfo.get("productLineRemark")).isEqualTo(productRemark);
+        assertThat(taskLines).singleElement().satisfies(line -> assertThat(line.get("lineRemark")).isEqualTo(materialRemark));
+    }
+
+    private void assertTargetLineRemark(
+        String headerTable,
+        String lineTable,
+        String lineHeaderColumn,
+        String billNo,
+        String expectedRemark
+    ) {
+        assertThat(targetLineRemarks(headerTable, lineTable, lineHeaderColumn, billNo))
+            .containsExactly(expectedRemark);
+    }
+
+    private List<String> targetLineRemarks(
+        String headerTable,
+        String lineTable,
+        String lineHeaderColumn,
+        String billNo
+    ) {
+        assertThat(headerTable).isIn("production_material_issue", "production_completion");
+        assertThat(lineTable).isIn("production_material_issue_line", "production_completion_line");
+        assertThat(lineHeaderColumn).isIn("issue_id", "completion_id");
+        return jdbcTemplate.query(
+            "SELECT line.line_remark FROM " + lineTable + " line JOIN " + headerTable
+                + " header ON header.id = line." + lineHeaderColumn
+                + " WHERE header.bill_no = ? ORDER BY line.line_no",
+            (row, rowNum) -> row.getString(1),
+            billNo
+        );
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertDetailLineRemarks(Map<String, Object> detail, String... expectedRemarks) {
+        var lines = (List<Map<String, Object>>) detail.get("lines");
+        var actualRemarks = lines.stream()
+            .map(line -> line.get("lineRemark") == null ? null : String.valueOf(line.get("lineRemark")))
+            .toList();
+        assertThat(actualRemarks).containsExactly(expectedRemarks);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertListDetailLineRemarks(String listKey, String billNo, String... expectedRemarks) {
+        var rows = (List<Map<String, Object>>) listStubController.rows(
+            listKey,
+            billNo,
+            "",
+            1,
+            200,
+            "detail",
+            "",
+            "asc",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+        ).get("rows");
+        assertThat(rows)
+            .extracting(row -> String.valueOf(row.get("lineRemark")))
+            .containsExactly(expectedRemarks);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void assertProductInSelectorRemark(String taskBillNo, String expectedRemark) {
+        var rows = (List<Map<String, Object>>) listStubController.rows(
+            "product-in-task-source-selector",
+            taskBillNo,
+            "",
+            1,
+            200,
+            "header",
+            "",
+            "asc",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+        ).get("rows");
+        assertThat(rows)
+            .filteredOn(row -> taskBillNo.equals(String.valueOf(row.get("billNo"))))
+            .singleElement()
+            .satisfies(row -> assertThat(row.get("productLineRemark")).isEqualTo(expectedRemark));
+    }
+
+    private void assertProductionLineRemarkOutput(String documentType, String billNo, String lineRemark) {
+        assertThat(documentOutputController.exportCsv(documentType, billNo).getBody())
+            .contains(lineRemark);
+        var pdf = documentOutputController.printPdf(documentType, billNo).getBody();
+        assertThat(pdf).isNotNull().startsWith("%PDF".getBytes(StandardCharsets.US_ASCII));
+        assertThat(new String(pdf, StandardCharsets.ISO_8859_1))
+            .contains(utf16Hex("    备注：" + lineRemark));
+    }
+
+    private String utf16Hex(String value) {
+        var bytes = value.getBytes(StandardCharsets.UTF_16BE);
+        var result = new StringBuilder(bytes.length * 2);
+        for (var valueByte : bytes) {
+            result.append(String.format("%02X", valueByte & 0xff));
+        }
+        return result.toString();
     }
 
     private String pushDownPlanAndAssertPurchaseRequisition(String planNo, String supplierName, String qty) {

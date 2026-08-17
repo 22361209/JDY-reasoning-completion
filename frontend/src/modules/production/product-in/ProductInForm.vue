@@ -187,7 +187,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "taskQty", title: "任务数量", width: 100, visible: true },
   { key: "issuedSets", title: "已领套数", width: 100, visible: true },
   { key: "completedQty", title: "已完工", width: 100, visible: true },
-  { key: "completableQty", title: "可完工", width: 100, visible: true }
+  { key: "completableQty", title: "可完工", width: 100, visible: true },
+  { key: "productLineRemark", title: "行备注", width: 180, visible: true }
 ]);
 
 const sourceSelector = useSourceSelectorLifecycle<SelectableProductionTaskLine>({
@@ -305,7 +306,7 @@ async function confirmSourceSelector() {
     warehouseCode: source.warehouseCode || "",
     qty,
     unitPrice: 1,
-    lineRemark: ""
+    lineRemark: String(source.productLineRemark ?? "")
   }];
   document.batchWarehouseCode.value = source.warehouseCode || "";
   document.message.value = `已由生产任务单 ${source.billNo} 回填可完工成品`;

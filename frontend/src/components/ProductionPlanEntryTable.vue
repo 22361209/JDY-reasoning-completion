@@ -141,6 +141,13 @@
         placeholder="2026-08-31"
         @input="emit('markDirty')"
       />
+      <input
+        v-else-if="column.key === 'lineRemark'"
+        v-model="line.lineRemark"
+        :disabled="!isDraft"
+        :data-testid="`production-plan-line-remark-${rowIndex + 1}`"
+        @input="emit('markDirty')"
+      />
       <span v-else-if="column.key === 'inProgressQty'" class="entry-cell-value number-text">{{ line.inProgressQty }}</span>
       <label v-else-if="column.key === 'expandMultilevelTasks'" class="entry-checkbox">
         <input
@@ -217,6 +224,7 @@ export interface ProductionPlanEntryLine {
   remainingQty: string;
   expandMultilevelTasks: boolean;
   generatePurchaseRequisition: boolean;
+  lineRemark: string;
 }
 
 interface ProductionPlanEntryColumn extends TableCoreColumn {
@@ -260,6 +268,7 @@ const defaultPlanEntryColumns: ProductionPlanEntryColumn[] = [
   { key: "departmentCode", title: "生产车间", width: 140, minWidth: 110, visible: true },
   { key: "qty", title: "数量", width: 104, minWidth: 84, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "planDeliveryDate", title: "预计交期", width: 124, minWidth: 96, visible: true },
+  { key: "lineRemark", title: "行备注", width: 180, minWidth: 120, visible: true },
   { key: "inProgressQty", title: "在制未完工", width: 120, minWidth: 96, align: "right", visible: true, headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "expandMultilevelTasks", title: "多层生产任务", width: 120, minWidth: 104, align: "center", visible: true },
   { key: "generatePurchaseRequisition", title: "生成采购申请", width: 120, minWidth: 104, align: "center", visible: true }
@@ -330,6 +339,7 @@ function planEntryColumnValue(row: unknown, rowIndex: number, key: string) {
     departmentCode: line.departmentCode,
     qty: String(line.qty ?? ""),
     planDeliveryDate: line.planDeliveryDate,
+    lineRemark: line.lineRemark,
     inProgressQty: line.inProgressQty,
     expandMultilevelTasks: line.expandMultilevelTasks ? "是" : "否",
     generatePurchaseRequisition: line.generatePurchaseRequisition ? "是" : "否"

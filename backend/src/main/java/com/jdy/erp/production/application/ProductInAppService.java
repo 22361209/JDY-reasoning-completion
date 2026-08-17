@@ -102,7 +102,8 @@ public class ProductInAppService {
                    w.code AS "warehouseCode",
                    l.qty,
                    l.unit_price AS "unitPrice",
-                   l.amount
+                   l.amount,
+                   COALESCE(l.line_remark, '') AS "lineRemark"
             FROM production_completion_line l
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
@@ -119,7 +120,8 @@ public class ProductInAppService {
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
                    COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
-                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo"
+                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
+                   COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_completion c
             JOIN production_task t ON t.id = c.task_id
             LEFT JOIN production_plan_line plan_line
@@ -145,33 +147,47 @@ public class ProductInAppService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "产品入库单草稿不能为空");
         }
         var productInBillNo = numberingService.assignBillNo("productIn", request.billNo());
-        lockExistingDraft(productInBillNo);
+        var existingDraft = lockExistingDraft(productInBillNo);
         var sourceTaskNo = validationService.required(request.sourceOrderNo(), "生产任务单号");
         var task = completionTask(sourceTaskNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, productInBillNo, "产品入库单");
+        var taskId = String.valueOf(task.get("id"));
+        if (existingDraft != null
+            && existingDraft.sourceIssueId() != null
+            && !taskId.equals(existingDraft.taskId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "已关联生产领料单的产品入库草稿不能更换来源任务");
+        }
+        var existingLineRemarks = existingDraft != null && taskId.equals(existingDraft.taskId())
+            ? existingDraft.lineRemarks()
+            : Map.<Integer, String>of();
+        if (existingLineRemarks.size() > 1 && (request.lines() == null || request.lines().isEmpty())) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "多分录产品入库草稿覆盖保存时必须提交完整分录，不能省略分录集合"
+            );
+        }
         var defaultQty = request.qty() == null ? remainingCompletableQty(task) : positive(request.qty(), "完工数量");
         var completionRows = jdbcTemplate.queryForList("""
             INSERT INTO production_completion (bill_no, task_id, source_issue_id, qty, status, remark)
             VALUES (?, ?::uuid, NULL, ?, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET task_id = EXCLUDED.task_id,
-                source_issue_id = NULL,
                 qty = EXCLUDED.qty,
                 status = EXCLUDED.status,
                 remark = EXCLUDED.remark,
                 updated_at = now()
             WHERE production_completion.status = 'DRAFT'
             RETURNING id::text AS id, bill_no AS "billNo", qty, status
-            """, productInBillNo, task.get("id"), defaultQty, BillStatus.DRAFT.name(), validationService.optionalText(request.remark()));
+            """, productInBillNo, taskId, defaultQty, BillStatus.DRAFT.name(), validationService.optionalText(request.remark()));
         if (completionRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿产品入库单可以覆盖保存");
         }
         var completionId = String.valueOf(completionRows.get(0).get("id"));
         inventoryTraceLifecycleService.prepareForLineReplacement("PRODUCTION_COMPLETION", completionId);
         jdbcTemplate.update("DELETE FROM production_completion_line WHERE completion_id = ?::uuid", completionId);
-        var totalQty = insertDraftCompletionLines(completionId, task, defaultQty, request.lines());
-        validateCompletionLinesMatchTask(completionId, String.valueOf(task.get("id")), totalQty);
-        validateCompletionQtyWithinTask(String.valueOf(task.get("id")), totalQty);
+        var totalQty = insertDraftCompletionLines(completionId, task, defaultQty, request.lines(), existingLineRemarks);
+        validateCompletionLinesMatchTask(completionId, taskId, totalQty);
+        validateCompletionQtyWithinTask(taskId, totalQty);
         jdbcTemplate.update("""
             UPDATE production_completion
             SET qty = ?, updated_at = now()
@@ -390,11 +406,22 @@ public class ProductInAppService {
 	        return redRows.get(0);
 	    }
 
-    private void insertCompletionLine(String completionId, Object lineNo, Object productId, Object productCode, Object productName, Object spec, Object warehouseId, BigDecimal qty, BigDecimal unitPrice) {
+    private void insertCompletionLine(
+        String completionId,
+        Object lineNo,
+        Object productId,
+        Object productCode,
+        Object productName,
+        Object spec,
+        Object warehouseId,
+        BigDecimal qty,
+        BigDecimal unitPrice,
+        String lineRemark
+    ) {
         jdbcTemplate.update("""
-            INSERT INTO production_completion_line (completion_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount)
-            VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?)
-            """, completionId, lineNo, productId, productCode, productName, spec, warehouseId, qty, unitPrice, qty.multiply(unitPrice));
+            INSERT INTO production_completion_line (completion_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, line_remark)
+            VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?)
+            """, completionId, lineNo, productId, productCode, productName, spec, warehouseId, qty, unitPrice, qty.multiply(unitPrice), lineRemark);
     }
 
     private void postCompletionLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {
@@ -444,7 +471,7 @@ public class ProductInAppService {
             """, sourceBillNo);
         for (var line : lines) {
             var qty = (BigDecimal) line.get("qty");
-            insertCompletionLine(targetCompletionId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"));
+            insertCompletionLine(targetCompletionId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"), null);
         }
     }
 
@@ -455,6 +482,7 @@ public class ProductInAppService {
                    COALESCE(t.product_code_snapshot, p.code) AS product_code,
                    COALESCE(t.product_name_snapshot, p.name) AS product_name,
                    COALESCE(t.product_spec_snapshot, p.spec, '') AS spec,
+                   t.product_line_remark_snapshot AS product_line_remark_snapshot,
                    w.code AS warehouse_code,
                    t.qty,
                    t.completed_qty,
@@ -487,16 +515,45 @@ public class ProductInAppService {
         return taskRows.get(0);
     }
 
-    private void lockExistingDraft(String billNo) {
-        jdbcTemplate.queryForList("""
-            SELECT id::text AS id
+    private ExistingCompletionDraft lockExistingDraft(String billNo) {
+        var rows = jdbcTemplate.queryForList("""
+            SELECT id::text AS id,
+                   task_id::text AS "taskId",
+                   source_issue_id::text AS "sourceIssueId"
             FROM production_completion
             WHERE bill_no = ?
             FOR UPDATE
             """, billNo);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        var row = rows.get(0);
+        var lineRemarks = new LinkedHashMap<Integer, String>();
+        for (var line : jdbcTemplate.queryForList("""
+            SELECT line_no AS "lineNo", line_remark AS "lineRemark"
+            FROM production_completion_line
+            WHERE completion_id = ?::uuid
+            ORDER BY line_no
+            """, row.get("id"))) {
+            lineRemarks.put(
+                ((Number) line.get("lineNo")).intValue(),
+                line.get("lineRemark") == null ? null : String.valueOf(line.get("lineRemark"))
+            );
+        }
+        return new ExistingCompletionDraft(
+            String.valueOf(row.get("taskId")),
+            row.get("sourceIssueId") == null ? null : String.valueOf(row.get("sourceIssueId")),
+            lineRemarks
+        );
     }
 
-    private BigDecimal insertDraftCompletionLines(String completionId, Map<String, Object> task, BigDecimal defaultQty, List<CompleteLineRequest> requestLines) {
+    private BigDecimal insertDraftCompletionLines(
+        String completionId,
+        Map<String, Object> task,
+        BigDecimal defaultQty,
+        List<CompleteLineRequest> requestLines,
+        Map<Integer, String> existingLineRemarks
+    ) {
         var lineNo = 1;
         if (requestLines == null || requestLines.isEmpty()) {
             var warehouseCode = String.valueOf(task.get("warehouse_code"));
@@ -509,14 +566,23 @@ public class ProductInAppService {
                 task.get("spec"),
                 lookupService.lookupEnabledId("md_warehouse", warehouseCode, "完工仓库"),
                 defaultQty,
-                BigDecimal.ONE
+                BigDecimal.ONE,
+                resolvedCompletionLineRemark(null, lineNo, false, task, existingLineRemarks)
             );
             return defaultQty;
         }
         var totalQty = BigDecimal.ZERO;
+        var hasExplicitLineNos = requestLines.stream()
+            .filter(java.util.Objects::nonNull)
+            .anyMatch(line -> line.lineNo() != null);
+        var explicitLineNos = new java.util.HashSet<Integer>();
         for (var line : requestLines) {
             if (line == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "产品入库分录不能为空");
+            }
+            if (line.lineNo() != null
+                && (line.lineNo() <= 0 || !explicitLineNos.add(line.lineNo()))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "产品入库分录行号必须为不重复的正整数");
             }
             var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "完工商品");
             if (!String.valueOf(task.get("product_id")).equals(product.id())) {
@@ -534,12 +600,33 @@ public class ProductInAppService {
                 task.get("spec"),
                 lookupService.lookupEnabledId("md_warehouse", warehouseCode, "完工仓库"),
                 lineQty,
-                unitPrice
+                unitPrice,
+                resolvedCompletionLineRemark(line, lineNo, hasExplicitLineNos, task, existingLineRemarks)
             );
             totalQty = totalQty.add(lineQty);
             lineNo += 1;
         }
         return totalQty;
+    }
+
+    private String resolvedCompletionLineRemark(
+        CompleteLineRequest requestLine,
+        int lineNo,
+        boolean hasExplicitLineNos,
+        Map<String, Object> task,
+        Map<Integer, String> existingLineRemarks
+    ) {
+        if (requestLine != null && requestLine.lineRemark() != null) {
+            return validationService.optionalText(requestLine.lineRemark());
+        }
+        Integer existingLineNo = requestLine != null && requestLine.lineNo() != null
+            ? requestLine.lineNo()
+            : hasExplicitLineNos ? null : lineNo;
+        if (existingLineNo != null && existingLineNo > 0 && existingLineRemarks.containsKey(existingLineNo)) {
+            return existingLineRemarks.get(existingLineNo);
+        }
+        var snapshotRemark = task.get("product_line_remark_snapshot");
+        return snapshotRemark == null ? null : String.valueOf(snapshotRemark);
     }
 
     private void validateCompletionLinesMatchTask(String completionId, String taskId, BigDecimal headerQty) {
@@ -747,12 +834,30 @@ public class ProductInAppService {
     public record CompleteRequest(String billNo, BigDecimal qty, List<CompleteLineRequest> lines) {
     }
 
-    public record CompleteLineRequest(String productId, String productCode, String warehouseCode, BigDecimal qty, BigDecimal unitPrice) {
+    public record CompleteLineRequest(
+        String productId,
+        String productCode,
+        String warehouseCode,
+        BigDecimal qty,
+        BigDecimal unitPrice,
+        String lineRemark,
+        Integer lineNo
+    ) {
+        public CompleteLineRequest(String productId, String productCode, String warehouseCode, BigDecimal qty, BigDecimal unitPrice, String lineRemark) {
+            this(productId, productCode, warehouseCode, qty, unitPrice, lineRemark, null);
+        }
+
+        public CompleteLineRequest(String productId, String productCode, String warehouseCode, BigDecimal qty, BigDecimal unitPrice) {
+            this(productId, productCode, warehouseCode, qty, unitPrice, null, null);
+        }
     }
 
     public record ProductInDraftRequest(String billNo, String sourceOrderNo, BigDecimal qty, String remark, List<CompleteLineRequest> lines) {
         public ProductInDraftRequest(String billNo, String sourceOrderNo, BigDecimal qty, List<CompleteLineRequest> lines) {
             this(billNo, sourceOrderNo, qty, null, lines);
         }
+    }
+
+    private record ExistingCompletionDraft(String taskId, String sourceIssueId, Map<Integer, String> lineRemarks) {
     }
 }

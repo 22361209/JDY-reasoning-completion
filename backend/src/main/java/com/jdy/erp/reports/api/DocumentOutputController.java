@@ -561,7 +561,7 @@ public class DocumentOutputController {
                    trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                    trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                    trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
-                   '' AS "lineRemark"
+                   COALESCE(l.line_remark, '') AS "lineRemark"
             FROM %s l
             JOIN %s b ON b.id = l.%s
             JOIN md_product p ON p.id = l.product_id

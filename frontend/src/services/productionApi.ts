@@ -25,6 +25,7 @@ export interface BomPayload {
     fixedLossQty?: number;
     lossRate?: number;
     childBomCode?: string;
+    lineRemark?: string;
   }>;
 }
 
@@ -56,6 +57,7 @@ export interface ProductionPlanLinePayload {
   planDeliveryDate?: string;
   expandMultilevelTasks?: boolean;
   generatePurchaseRequisition?: boolean;
+  lineRemark?: string;
 }
 
 export interface ProductionTaskPayload {
@@ -66,6 +68,7 @@ export interface ProductionTaskPayload {
   bomCode?: string;
   warehouseCode?: string;
   qty: number;
+  productLineRemark?: string;
 }
 
 export interface SelectableProductionTaskLine {
@@ -89,6 +92,7 @@ export interface SelectableProductionTaskLine {
   requiredQty?: number | string;
   issuedQty?: number | string;
   remainingQty?: number | string;
+  productLineRemark?: string;
 }
 
 export interface MaterialIssuePreviewLine {
@@ -108,6 +112,7 @@ export interface MaterialIssuePreviewLine {
   stockAvailable?: number | string;
   stockInTransit?: number | string;
   qty?: number | string;
+  lineRemark?: string;
 }
 
 export interface MaterialIssuePreview {
@@ -138,6 +143,7 @@ export interface MaterialIssuePreview {
     remainingQty?: number | string;
     bomCode?: string;
     bomVersionNo?: number | string;
+    productLineRemark?: string;
   };
   lines?: MaterialIssuePreviewLine[];
 }
@@ -400,6 +406,9 @@ export function voidProductionTask(billNo: string, payload: { reason: string; us
 
 export function createProductionTask(payload: ProductionTaskPayload) {
   const body = compactPayload(payload as unknown as Record<string, unknown>);
+  if (Object.prototype.hasOwnProperty.call(payload, "productLineRemark")) {
+    body.productLineRemark = payload.productLineRemark ?? null;
+  }
   const planNo = typeof payload.planNo === "string" ? payload.planNo.trim() : "";
   if (planNo) {
     return postJson(`/api/production/plans/${encodeURIComponent(planNo)}/tasks`, body);

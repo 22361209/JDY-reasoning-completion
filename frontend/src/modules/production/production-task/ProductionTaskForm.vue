@@ -56,7 +56,7 @@
         </label>
         <label>
           <span>来源生产计划</span>
-          <input v-model.trim="form.planNo" data-testid="production-task-plan-no" :disabled="!isEditableTask" @input="markDirty" />
+          <input v-model.trim="form.planNo" data-testid="production-task-plan-no" :disabled="!canEditTaskSource" @input="markDirty" />
         </label>
         <label>
           <span>任务来源</span>
@@ -81,7 +81,7 @@
         <div class="form-head-fields production-task-product-fields">
           <label>
             <span>BOM 编码</span>
-            <input v-model.trim="form.bomCode" data-testid="production-task-bom-code" :disabled="!isEditableTask" @input="markDirty" />
+            <input v-model.trim="form.bomCode" data-testid="production-task-bom-code" :disabled="!canEditTaskSource" @input="markDirty" />
           </label>
           <label>
             <span>母件编码</span>
@@ -105,7 +105,7 @@
           </label>
           <label>
             <span>完工仓库</span>
-            <input v-model.trim="form.warehouseCode" data-testid="production-task-warehouse-code" placeholder="留空取母件默认仓库" :disabled="!isEditableTask" @input="markDirty" />
+            <input v-model.trim="form.warehouseCode" data-testid="production-task-warehouse-code" placeholder="留空取母件默认仓库" :disabled="!canEditTaskSource" @input="markDirty" />
           </label>
           <label class="required">
             <span>任务数量</span>
@@ -114,6 +114,15 @@
           <label>
             <span>生产剩余数量</span>
             <input :value="productInfo.remainingQty ?? ''" data-testid="production-task-remaining-qty" disabled />
+          </label>
+          <label>
+            <span>行备注</span>
+            <input
+              v-model.trim="productInfo.productLineRemark"
+              data-testid="production-task-product-line-remark"
+              :disabled="!canEditProductLineRemark"
+              @input="markDirty"
+            />
           </label>
         </div>
       </section>
@@ -145,7 +154,12 @@
           <span v-if="column.key === 'rowNo'" class="entry-row-no">
             <span class="entry-row-no__value">{{ rowIndex + 1 }}</span>
           </span>
-          <span v-else class="entry-cell-value" :class="{ 'number-text': isNumberColumn(column.key) }">
+          <span
+            v-else
+            class="entry-cell-value"
+            :class="{ 'number-text': isNumberColumn(column.key) }"
+            :data-testid="column.key === 'lineRemark' ? `production-task-material-line-remark-${rowIndex + 1}` : undefined"
+          >
             {{ materialCellText(line, column.key) }}
           </span>
         </template>
@@ -249,6 +263,7 @@ interface TaskProductInfo {
   remainingQty?: number | string;
   bomCode?: string;
   bomVersionNo?: number | string;
+  productLineRemark?: string;
 }
 
 interface TaskHeadInfo {
@@ -303,12 +318,19 @@ const materialColumns: TableCoreColumn[] = [
   { key: "stockOnHand", title: "即时库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "stockAvailable", title: "可用库存", width: 110, minWidth: 88, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
   { key: "netWeight", title: "净重", width: 90, minWidth: 76, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
-  { key: "grossWeight", title: "毛重", width: 90, minWidth: 76, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" }
+  { key: "grossWeight", title: "毛重", width: 90, minWidth: 76, align: "right", headerClass: "entry-number-cell", cellClass: "entry-number-cell" },
+  { key: "lineRemark", title: "行备注", width: 180, minWidth: 120 }
 ];
 
 const statusLabel = computed(() => backendStatusLabel(form.status, form.closeStatus, form.frozenStatus));
 const statusClass = computed(() => form.status === "AUDITED" ? "audited" : "form");
 const isEditableTask = computed(() => !saving.value && form.status === "DRAFT" && taskHead.sourceKind !== "BOM_CHILD");
+const canEditTaskSource = computed(() => isEditableTask.value && taskHead.sourceKind !== "PLAN_ROOT");
+const canEditProductLineRemark = computed(() => (
+  isEditableTask.value
+  && !form.planNo.trim()
+  && (!taskHead.sourceKind || taskHead.sourceKind === "MANUAL")
+));
 const sourceKindLabel = computed(() => taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
 const canSave = computed(() => isEditableTask.value && !saving.value);
 const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && props.hasPermission("production.task.audit"));
@@ -368,7 +390,8 @@ async function save() {
       planLineNo: form.planLineNo,
       bomCode: form.bomCode.trim(),
       warehouseCode: form.warehouseCode.trim(),
-      qty: Number(form.qty) || 0
+      qty: Number(form.qty) || 0,
+      productLineRemark: String(productInfo.productLineRemark ?? "").trim()
     });
     if (!result.ok) {
       applyError(result.message);
@@ -522,7 +545,8 @@ function clearPreview() {
     taskQty: "",
     remainingQty: "",
     bomCode: "",
-    bomVersionNo: ""
+    bomVersionNo: "",
+    productLineRemark: ""
   });
   Object.assign(taskHead, {
     id: "",

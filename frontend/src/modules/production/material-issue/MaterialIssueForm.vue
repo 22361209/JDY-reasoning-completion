@@ -415,7 +415,7 @@ function previewLineToFormLine(line: MaterialIssuePreviewLine) {
     stockAvailable: line.stockAvailable,
     stockInTransit: line.stockInTransit,
     unitPrice: 0,
-    lineRemark: ""
+    lineRemark: String(line.lineRemark ?? "")
   };
 }
 

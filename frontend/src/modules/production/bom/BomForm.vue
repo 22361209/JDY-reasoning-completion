@@ -284,7 +284,8 @@ function blankLine(): BomEntryLine {
     fixedLossQty: 0,
     lossRate: 0,
     childBomCode: "",
-    childBomVersionNo: ""
+    childBomVersionNo: "",
+    lineRemark: ""
   };
 }
 
@@ -432,7 +433,8 @@ async function save() {
       issueWarehouseCode: line.issueWarehouseCode.trim(),
       fixedLossQty: Number(line.fixedLossQty) || 0,
       lossRate: Number(line.lossRate) || 0,
-      childBomCode: line.childBomCode.trim()
+      childBomCode: line.childBomCode.trim(),
+      lineRemark: line.lineRemark.trim()
     }));
   const result = await saveBom({
     code: form.code.trim(),
@@ -580,7 +582,8 @@ function lineFromData(data: Record<string, unknown>): BomEntryLine {
     fixedLossQty: numberValue(data.fixedLossQty, 0),
     lossRate: numberValue(data.lossRate, 0),
     childBomCode: text(data.childBomCode),
-    childBomVersionNo: text(data.childBomVersionNo)
+    childBomVersionNo: text(data.childBomVersionNo),
+    lineRemark: text(data.lineRemark)
   };
 }
 

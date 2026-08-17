@@ -1,6 +1,7 @@
 package com.jdy.erp.production.application;
 
 import java.math.BigDecimal;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -122,7 +123,8 @@ public class MaterialIssueAppService {
                    0 AS "stockInTransit",
                    l.qty,
                    l.unit_price AS "unitPrice",
-                   l.amount
+                   l.amount,
+                   COALESCE(l.line_remark, '') AS "lineRemark"
             FROM production_material_issue_line l
             JOIN md_product p ON p.id = l.product_id
             JOIN md_warehouse w ON w.id = l.warehouse_id
@@ -141,7 +143,8 @@ public class MaterialIssueAppService {
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
                    COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
-                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo"
+                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
+                   COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_material_issue i
             JOIN production_task t ON t.id = i.task_id
             LEFT JOIN production_plan_line plan_line
@@ -164,7 +167,7 @@ public class MaterialIssueAppService {
     @Transactional
     public Map<String, Object> saveDraft(IssueDraftRequest request) {
         var issueBillNo = numberingService.assignBillNo("materialIssue", request.billNo());
-        lockExistingDraft(issueBillNo);
+        var existingDraft = lockExistingDraft(issueBillNo);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, issueBillNo, "生产领料单");
         var taskRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id
@@ -178,6 +181,11 @@ public class MaterialIssueAppService {
         if (taskRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务不存在或不能领料");
         }
+        var taskId = String.valueOf(taskRows.get(0).get("id"));
+        var existingLineRemarks = existingDraft != null && taskId.equals(existingDraft.taskId())
+            ? existingDraft.lineRemarks()
+            : Map.<Integer, String>of();
+        validateRequestedIssueLineKeys(request.lines());
         var materialWarehouseCode = resolveMaterialWarehouseCode(request);
         var issueRows = jdbcTemplate.queryForList("""
             INSERT INTO production_material_issue (bill_no, task_id, status, remark)
@@ -189,7 +197,7 @@ public class MaterialIssueAppService {
                 updated_at = now()
             WHERE production_material_issue.status = 'DRAFT'
             RETURNING id::text AS id, bill_no AS "billNo", status
-            """, issueBillNo, taskRows.get(0).get("id"), BillStatus.DRAFT.name(), validationService.optionalText(request.remark()));
+            """, issueBillNo, taskId, BillStatus.DRAFT.name(), validationService.optionalText(request.remark()));
         if (issueRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿生产领料单可以覆盖保存");
         }
@@ -197,7 +205,7 @@ public class MaterialIssueAppService {
         assertNoNonVoidMaterialScrap(issueId, "覆盖保存");
         inventoryTraceLifecycleService.prepareForLineReplacement("PRODUCTION_MATERIAL_ISSUE", issueId);
         jdbcTemplate.update("DELETE FROM production_material_issue_line WHERE issue_id = ?::uuid", issueId);
-        insertSnapshotIssueLines(issueId, taskRows.get(0).get("id"), materialWarehouseCode, request.lines());
+        insertSnapshotIssueLines(issueId, taskId, materialWarehouseCode, request.lines(), existingLineRemarks);
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "SAVE_ISSUE_DRAFT", "production_material_issue",
             UUID.fromString(issueId), issueBillNo, Map.of(),
@@ -206,13 +214,34 @@ public class MaterialIssueAppService {
         return issueRows.get(0);
     }
 
-    private void lockExistingDraft(String billNo) {
-        jdbcTemplate.queryForList("""
-            SELECT id::text AS id
+    private ExistingIssueDraft lockExistingDraft(String billNo) {
+        var rows = jdbcTemplate.queryForList("""
+            SELECT id::text AS id,
+                   task_id::text AS "taskId"
             FROM production_material_issue
             WHERE bill_no = ?
             FOR UPDATE
             """, billNo);
+        if (rows.isEmpty()) {
+            return null;
+        }
+        var row = rows.get(0);
+        var lineRemarks = new LinkedHashMap<Integer, String>();
+        for (var line : jdbcTemplate.queryForList("""
+            SELECT line_no AS "lineNo", line_remark AS "lineRemark"
+            FROM production_material_issue_line
+            WHERE issue_id = ?::uuid
+            ORDER BY line_no
+            """, row.get("id"))) {
+            lineRemarks.put(
+                ((Number) line.get("lineNo")).intValue(),
+                line.get("lineRemark") == null ? null : String.valueOf(line.get("lineRemark"))
+            );
+        }
+        return new ExistingIssueDraft(
+            String.valueOf(row.get("taskId")),
+            lineRemarks
+        );
     }
 
     public Map<String, Object> previewFromTask(String taskBillNo) {
@@ -249,7 +278,8 @@ public class MaterialIssueAppService {
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
                    COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
-                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo"
+                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
+                   COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_task t
             LEFT JOIN production_plan_line plan_line
               ON plan_line.id = t.plan_line_id
@@ -276,7 +306,8 @@ public class MaterialIssueAppService {
                    COALESCE(stock.qty_reserved, 0) AS "stockReserved",
                    COALESCE(stock.qty_available, 0) AS "stockAvailable",
                    0 AS "stockInTransit",
-                   GREATEST(s.required_qty - s.issued_qty, 0) AS qty
+                   GREATEST(s.required_qty - s.issued_qty, 0) AS qty,
+                   COALESCE(s.line_remark_snapshot, '') AS "lineRemark"
             FROM production_task_material_snapshot s
             JOIN md_product p ON p.id = s.product_id
             LEFT JOIN md_warehouse w ON w.id = s.issue_warehouse_id
@@ -385,7 +416,13 @@ public class MaterialIssueAppService {
         return null;
     }
 
-    private void insertSnapshotIssueLines(String issueId, Object taskId, String fallbackWarehouseCode, List<IssueLineRequest> requestedLines) {
+    private void insertSnapshotIssueLines(
+        String issueId,
+        Object taskId,
+        String fallbackWarehouseCode,
+        List<IssueLineRequest> requestedLines,
+        Map<Integer, String> existingLineRemarks
+    ) {
         var lines = jdbcTemplate.queryForList("""
             SELECT s.line_no AS "lineNo",
                    s.product_id::text AS "productId",
@@ -393,7 +430,8 @@ public class MaterialIssueAppService {
                    COALESCE(s.product_name_snapshot, p.name) AS "materialName",
                    COALESCE(s.product_spec_snapshot, p.spec, '') AS spec,
                    COALESCE(snapshot_warehouse.code, '') AS "snapshotWarehouseCode",
-                   s.required_qty - s.issued_qty AS "remainingQty"
+                   s.required_qty - s.issued_qty AS "remainingQty",
+                   s.line_remark_snapshot AS "lineRemarkSnapshot"
             FROM production_task_material_snapshot s
             JOIN md_product p ON p.id = s.product_id
             LEFT JOIN md_warehouse snapshot_warehouse ON snapshot_warehouse.id = s.issue_warehouse_id
@@ -402,6 +440,24 @@ public class MaterialIssueAppService {
             """, taskId);
         if (lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务缺少用料快照，不能领料");
+        }
+        if (requestedLines != null
+            && requestedLines.size() > lines.size()
+            && requestedLines.stream().allMatch(line -> line.sourceLineNo() == null && line.lineNo() == null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "生产领料位置匹配分录数不能超过任务用料快照行数");
+        }
+        var snapshotLineNos = lines.stream()
+            .map(line -> ((Number) line.get("lineNo")).intValue())
+            .collect(java.util.stream.Collectors.toSet());
+        if (requestedLines != null) {
+            for (var requestedLine : requestedLines) {
+                var requestedSourceLineNo = requestedLine.sourceLineNo() != null
+                    ? requestedLine.sourceLineNo()
+                    : requestedLine.lineNo();
+                if (requestedSourceLineNo != null && !snapshotLineNos.contains(requestedSourceLineNo)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "生产领料分录来源行号不存在于任务用料快照");
+                }
+            }
         }
         for (var index = 0; index < lines.size(); index++) {
             var line = lines.get(index);
@@ -420,9 +476,36 @@ public class MaterialIssueAppService {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "子件发料仓库未配置");
                 }
                 var warehouseId = lookupService.lookupEnabledId("md_warehouse", warehouseCode, "领料仓库");
-                insertIssueLine(issueId, line.get("lineNo"), line.get("productId"), line.get("materialCode"), line.get("materialName"), line.get("spec"), warehouseId, requestedQty, BigDecimal.ONE);
+                insertIssueLine(
+                    issueId,
+                    line.get("lineNo"),
+                    line.get("productId"),
+                    line.get("materialCode"),
+                    line.get("materialName"),
+                    line.get("spec"),
+                    warehouseId,
+                    requestedQty,
+                    BigDecimal.ONE,
+                    resolvedIssueLineRemark(requestLine, line, existingLineRemarks)
+                );
             }
         }
+    }
+
+    private String resolvedIssueLineRemark(
+        IssueLineRequest requestLine,
+        Map<String, Object> snapshotLine,
+        Map<Integer, String> existingLineRemarks
+    ) {
+        if (requestLine != null && requestLine.lineRemark() != null) {
+            return validationService.optionalText(requestLine.lineRemark());
+        }
+        var lineNo = ((Number) snapshotLine.get("lineNo")).intValue();
+        if (existingLineRemarks.containsKey(lineNo)) {
+            return existingLineRemarks.get(lineNo);
+        }
+        var snapshotRemark = snapshotLine.get("lineRemarkSnapshot");
+        return snapshotRemark == null ? null : String.valueOf(snapshotRemark);
     }
 
     private IssueLineRequest matchingRequestLine(List<IssueLineRequest> requestedLines, Map<String, Object> snapshotLine, int index) {
@@ -434,14 +517,46 @@ public class MaterialIssueAppService {
             if (line == null) {
                 continue;
             }
-            if (line.sourceLineNo() != null && line.sourceLineNo().intValue() == snapshotLineNo) {
-                return line;
-            }
-            if (line.lineNo() != null && line.lineNo().intValue() == snapshotLineNo) {
+            var requestedSourceLineNo = line.sourceLineNo() != null
+                ? line.sourceLineNo()
+                : line.lineNo();
+            if (requestedSourceLineNo != null && requestedSourceLineNo.intValue() == snapshotLineNo) {
                 return line;
             }
         }
-        return index < requestedLines.size() ? requestedLines.get(index) : null;
+        if (index >= requestedLines.size()) {
+            return null;
+        }
+        var positional = requestedLines.get(index);
+        return positional != null && positional.sourceLineNo() == null && positional.lineNo() == null
+            ? positional
+            : null;
+    }
+
+    private void validateRequestedIssueLineKeys(List<IssueLineRequest> requestedLines) {
+        if (requestedLines == null || requestedLines.isEmpty()) {
+            return;
+        }
+        var explicitKeys = new java.util.HashSet<Integer>();
+        var hasExplicitKey = false;
+        var hasPositionalLine = false;
+        for (var line : requestedLines) {
+            if (line == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "生产领料分录不能为空");
+            }
+            var key = line.sourceLineNo() != null ? line.sourceLineNo() : line.lineNo();
+            if (key == null) {
+                hasPositionalLine = true;
+                continue;
+            }
+            hasExplicitKey = true;
+            if (key <= 0 || !explicitKeys.add(key)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "生产领料来源行号必须为不重复的正整数");
+            }
+        }
+        if (hasExplicitKey && hasPositionalLine) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "生产领料分录不能混用显式来源行号与位置匹配");
+        }
     }
 
     private BigDecimal requestedIssueQty(IssueLineRequest requestLine, BigDecimal defaultQty) {
@@ -788,11 +903,22 @@ public class MaterialIssueAppService {
             """, taskId);
     }
 
-    private void insertIssueLine(String issueId, Object lineNo, Object productId, Object productCode, Object productName, Object spec, Object warehouseId, BigDecimal qty, BigDecimal unitPrice) {
+    private void insertIssueLine(
+        String issueId,
+        Object lineNo,
+        Object productId,
+        Object productCode,
+        Object productName,
+        Object spec,
+        Object warehouseId,
+        BigDecimal qty,
+        BigDecimal unitPrice,
+        String lineRemark
+    ) {
         jdbcTemplate.update("""
-            INSERT INTO production_material_issue_line (issue_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount)
-            VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?)
-            """, issueId, lineNo, productId, productCode, productName, spec, warehouseId, qty, unitPrice, qty.multiply(unitPrice));
+            INSERT INTO production_material_issue_line (issue_id, line_no, product_id, product_code_snapshot, product_name_snapshot, product_spec_snapshot, warehouse_id, qty, unit_price, amount, line_remark)
+            VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?, ?)
+            """, issueId, lineNo, productId, productCode, productName, spec, warehouseId, qty, unitPrice, qty.multiply(unitPrice), lineRemark);
     }
 
     private void postIssueLines(String billNo, BigDecimal sign, String txnType, PostingAction postingAction) {
@@ -844,7 +970,7 @@ public class MaterialIssueAppService {
             """, sourceBillNo);
         for (var line : lines) {
             var qty = (BigDecimal) line.get("qty");
-            insertIssueLine(targetIssueId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"));
+            insertIssueLine(targetIssueId, line.get("lineNo"), line.get("productId"), line.get("productCode"), line.get("productName"), line.get("spec"), line.get("warehouseId"), negate ? qty.negate() : qty, (BigDecimal) line.get("unitPrice"), null);
         }
     }
 
@@ -861,7 +987,13 @@ public class MaterialIssueAppService {
         }
     }
 
-    public record IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty) {
+    public record IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty, String lineRemark) {
+        public IssueLineRequest(Integer lineNo, Integer sourceLineNo, String productCode, String warehouseCode, BigDecimal qty) {
+            this(lineNo, sourceLineNo, productCode, warehouseCode, qty, null);
+        }
+    }
+
+    private record ExistingIssueDraft(String taskId, Map<Integer, String> lineRemarks) {
     }
 
     public record RedReverseRequest(String redBillNo) {

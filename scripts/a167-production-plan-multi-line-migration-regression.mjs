@@ -12,6 +12,7 @@ const v119Path = path.join(migrationDir, "V119__registered_tenant_and_red_payabl
 const v120Path = path.join(migrationDir, "V120__red_payable_reversal_shape_guard.sql");
 const v121Path = path.join(migrationDir, "V121__production_inventory_header_remarks.sql");
 const v122Path = path.join(migrationDir, "V122__standard_document_header_remarks.sql");
+const v123Path = path.join(migrationDir, "V123__production_line_remark_snapshots.sql");
 const v122TargetTables = [
   "purchase_in",
   "production_material_issue",
@@ -19,6 +20,14 @@ const v122TargetTables = [
   "other_stock_out",
   "stock_count_gain",
   "stock_count_loss"
+];
+const v123TargetPairs = [
+  ["prod_bom_line", "line_remark"],
+  ["production_plan_line", "line_remark"],
+  ["production_task", "product_line_remark_snapshot"],
+  ["production_task_material_snapshot", "line_remark_snapshot"],
+  ["production_material_issue_line", "line_remark"],
+  ["production_completion_line", "line_remark"]
 ];
 const migrationHead = await currentMigrationHead(migrationDir);
 const resultPath = path.join(rootDir, "verification/a167-production-plan-multi-line-migration-regression.json");
@@ -68,6 +77,11 @@ const legacyOtherStockInId = randomUUID();
 const legacyOtherStockOutId = randomUUID();
 const legacyStockCountGainId = randomUUID();
 const legacyStockCountLossId = randomUUID();
+const legacyBomLineId = randomUUID();
+const legacyPlanLineId = randomUUID();
+const legacyTaskMaterialSnapshotId = randomUUID();
+const legacyMaterialIssueLineId = randomUUID();
+const legacyCompletionLineId = randomUUID();
 const legacyPlanNo = `SCJH-A167-${token.toUpperCase()}`;
 const normalPurchaseInNo = `RK-A167-${token.toUpperCase()}`;
 const redOriginalPurchaseInNo = `RK-A167-RED-SRC-${token.toUpperCase()}`;
@@ -469,6 +483,207 @@ function assertV122LegacyNulls(actual) {
     "V122 must preserve SQL NULL for every pre-existing standard-document header row",
     normalized
   );
+}
+
+function v123PairValuesSql() {
+  return v123TargetPairs
+    .map(([tableName, columnName]) => `(${literal(tableName)}, ${literal(columnName)})`)
+    .join(", ");
+}
+
+function v123SchemaShape(database, schema) {
+  const targetPairsSql = v123PairValuesSql();
+  return json(database, `
+    WITH target_pairs(table_name, column_name) AS (
+      VALUES ${targetPairsSql}
+    )
+    SELECT jsonb_build_object(
+      'totalTables', (
+        SELECT count(*)
+        FROM information_schema.tables
+        WHERE table_schema=${literal(schema)}
+          AND table_type='BASE TABLE'
+      ),
+      'targetTables', (
+        SELECT count(*)
+        FROM information_schema.tables table_row
+        JOIN (SELECT DISTINCT table_name FROM target_pairs) target
+          ON target.table_name=table_row.table_name
+        WHERE table_row.table_schema=${literal(schema)}
+          AND table_row.table_type='BASE TABLE'
+      ),
+      'targetColumns', (
+        SELECT count(*)
+        FROM information_schema.columns column_row
+        JOIN target_pairs target
+          ON target.table_name=column_row.table_name
+         AND target.column_name=column_row.column_name
+        WHERE column_row.table_schema=${literal(schema)}
+      ),
+      'exactColumns', (
+        SELECT count(*)
+        FROM information_schema.columns column_row
+        JOIN target_pairs target
+          ON target.table_name=column_row.table_name
+         AND target.column_name=column_row.column_name
+        WHERE column_row.table_schema=${literal(schema)}
+          AND column_row.data_type='text'
+          AND column_row.is_nullable='YES'
+          AND column_row.column_default IS NULL
+          AND column_row.is_generated='NEVER'
+          AND column_row.is_identity='NO'
+      )
+    )::text
+  `);
+}
+
+function v123MigrationSnapshot(database) {
+  return {
+    shapes: {
+      public: v123SchemaShape(database, "public"),
+      tenant: v123SchemaShape(database, tenantSchema),
+      inactiveTenant: v123SchemaShape(database, inactiveTenantSchema),
+      backup: v123SchemaShape(database, backupSchema),
+      sparseBackup: v123SchemaShape(database, sparseBackupSchema)
+    },
+    topology: {
+      public: topology(database, "public"),
+      tenant: topology(database, tenantSchema),
+      inactiveTenant: topology(database, inactiveTenantSchema),
+      backup: topology(database, backupSchema),
+      sparseBackup: topology(database, sparseBackupSchema)
+    }
+  };
+}
+
+function v123LegacyNullCountSql(schema) {
+  const qualified = (tableName) => `${identifier(schema)}.${tableName}`;
+  return `
+    SELECT count(*)
+    FROM (
+      SELECT line_remark AS value FROM ${qualified("prod_bom_line")} WHERE id=${literal(legacyBomLineId)}::uuid
+      UNION ALL SELECT line_remark FROM ${qualified("production_plan_line")} WHERE id=${literal(legacyPlanLineId)}::uuid
+      UNION ALL SELECT product_line_remark_snapshot FROM ${qualified("production_task")} WHERE id=${literal(legacyRemarkTaskId)}::uuid
+      UNION ALL SELECT line_remark_snapshot FROM ${qualified("production_task_material_snapshot")} WHERE id=${literal(legacyTaskMaterialSnapshotId)}::uuid
+      UNION ALL SELECT line_remark FROM ${qualified("production_material_issue_line")} WHERE id=${literal(legacyMaterialIssueLineId)}::uuid
+      UNION ALL SELECT line_remark FROM ${qualified("production_completion_line")} WHERE id=${literal(legacyCompletionLineId)}::uuid
+    ) legacy_rows
+    WHERE value IS NULL
+  `;
+}
+
+function v123LegacyNulls(database) {
+  return json(database, `
+    SELECT jsonb_build_object(
+      'public', (${v123LegacyNullCountSql("public")}),
+      'tenant', (${v123LegacyNullCountSql(tenantSchema)}),
+      'inactiveTenant', (${v123LegacyNullCountSql(inactiveTenantSchema)}),
+      'backup', (${v123LegacyNullCountSql(backupSchema)}),
+      'sparseBackup', (
+        SELECT count(*)
+        FROM ${identifier(sparseBackupSchema)}.production_completion_line
+        WHERE id=${literal(legacyCompletionLineId)}::uuid
+          AND line_remark IS NULL
+      )
+    )::text
+  `);
+}
+
+function assertV123ExactShape(label, actual, expectedTables) {
+  const normalized = Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, Number(value)]));
+  assert(
+    normalized.targetTables === expectedTables
+      && normalized.targetColumns === expectedTables
+      && normalized.exactColumns === expectedTables,
+    `${label} V123 line remark snapshot shape mismatch`,
+    normalized
+  );
+}
+
+function assertV123AbsentShape(label, actual, expectedTables) {
+  const normalized = Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, Number(value)]));
+  assert(
+    normalized.targetTables === expectedTables
+      && normalized.targetColumns === 0
+      && normalized.exactColumns === 0,
+    `${label} must expose the expected pre-V123 tables without line remark snapshot columns`,
+    normalized
+  );
+}
+
+function assertV123LegacyNulls(actual) {
+  const normalized = Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, Number(value)]));
+  assert(
+    normalized.public === 6
+      && normalized.tenant === 6
+      && normalized.inactiveTenant === 6
+      && normalized.backup === 6
+      && normalized.sparseBackup === 1,
+    "V123 must preserve SQL NULL for every pre-existing source, snapshot and target line remark",
+    normalized
+  );
+}
+
+function v123LegacyFixtureStatements(schema) {
+  const target = identifier(schema);
+  return `
+    INSERT INTO ${target}.production_task (
+      id, bill_no, bom_id, product_id, warehouse_id, qty, status, plan_id
+    )
+    SELECT
+      ${literal(legacyRemarkTaskId)}::uuid, 'SCRW-A167-LEGACY-REMARK',
+      ${literal(bomId)}::uuid, ${literal(productId)}::uuid,
+      ${literal(warehouseId)}::uuid, 1, 'DRAFT', plan.id
+    FROM ${target}.production_plan plan
+    WHERE plan.bill_no=${literal(legacyPlanNo)}
+      AND NOT EXISTS (
+        SELECT 1 FROM ${target}.production_task
+        WHERE id=${literal(legacyRemarkTaskId)}::uuid
+      );
+    INSERT INTO ${target}.production_completion (id, bill_no, task_id, qty, status)
+    SELECT ${literal(legacyCompletionId)}::uuid, 'SCRK-A167-LEGACY-REMARK',
+           ${literal(legacyRemarkTaskId)}::uuid, 1, 'DRAFT'
+    WHERE NOT EXISTS (
+      SELECT 1 FROM ${target}.production_completion WHERE id=${literal(legacyCompletionId)}::uuid
+    );
+    INSERT INTO ${target}.prod_bom_line (id, bom_id, line_no, material_id, qty)
+    VALUES (
+      ${literal(legacyBomLineId)}::uuid, ${literal(bomId)}::uuid, 1,
+      ${literal(productId)}::uuid, 1
+    );
+    INSERT INTO ${target}.production_plan_line (
+      id, plan_id, line_no, bom_id, product_id,
+      product_code_snapshot, product_name_snapshot, warehouse_id,
+      bom_code_snapshot, bom_version_no, planned_qty
+    )
+    SELECT
+      ${literal(legacyPlanLineId)}::uuid, plan.id, 2, ${literal(bomId)}::uuid,
+      ${literal(productId)}::uuid, 'A167-FG', 'A167 migration product',
+      ${literal(warehouseId)}::uuid, 'A167-BOM', 1, 1
+    FROM ${target}.production_plan plan
+    WHERE plan.bill_no=${literal(legacyPlanNo)};
+    INSERT INTO ${target}.production_task_material_snapshot (
+      id, task_id, line_no, source_bom_line_id, product_id, unit_qty, required_qty
+    ) VALUES (
+      ${literal(legacyTaskMaterialSnapshotId)}::uuid,
+      ${literal(legacyRemarkTaskId)}::uuid, 1, ${literal(legacyBomLineId)}::uuid,
+      ${literal(productId)}::uuid, 1, 1
+    );
+    INSERT INTO ${target}.production_material_issue_line (
+      id, issue_id, line_no, product_id, warehouse_id, qty, unit_price, amount
+    ) VALUES (
+      ${literal(legacyMaterialIssueLineId)}::uuid,
+      ${literal(legacyMaterialIssueId)}::uuid, 1, ${literal(productId)}::uuid,
+      ${literal(warehouseId)}::uuid, 1, 1, 1
+    );
+    INSERT INTO ${target}.production_completion_line (
+      id, completion_id, line_no, product_id, warehouse_id, qty, unit_price, amount
+    ) VALUES (
+      ${literal(legacyCompletionLineId)}::uuid,
+      ${literal(legacyCompletionId)}::uuid, 1, ${literal(productId)}::uuid,
+      ${literal(warehouseId)}::uuid, 1, 1, 1
+    );
+  `;
 }
 
 async function cleanup() {
@@ -1107,9 +1322,11 @@ try {
     "V122 bad-sparse-backup-shape fixture cleanup must restore the baseline"
   );
 
-  result.upgrade.flywayLatest = flyway(upgradeDatabase);
-  const latestVersion = psql(upgradeDatabase, "SELECT max(version::integer) FROM public.flyway_schema_history WHERE success");
-  assert(latestVersion === migrationHead.version, `upgrade must end at V${migrationHead.version}`, latestVersion);
+  result.upgrade.flywayV122 = flyway(upgradeDatabase, 122);
+  assert(
+    psql(upgradeDatabase, "SELECT max(version::integer) FROM public.flyway_schema_history WHERE success") === "122",
+    "staged upgrade must stop at V122 before V123 fixtures"
+  );
   const v122AfterMigration = {
     snapshot: v122MigrationSnapshot(upgradeDatabase),
     legacyNulls: v122LegacyNulls(upgradeDatabase)
@@ -1130,6 +1347,169 @@ try {
     { before: v122PreMigration.topology, after: v122AfterMigration.snapshot.topology }
   );
   assertV122LegacyNulls(v122AfterMigration.legacyNulls);
+
+  psql(upgradeDatabase, `
+    ${v123LegacyFixtureStatements("public")}
+    ${v123LegacyFixtureStatements(tenantSchema)}
+    ${v123LegacyFixtureStatements(inactiveTenantSchema)}
+    ${v123LegacyFixtureStatements(backupSchema)}
+    CREATE TABLE ${identifier(sparseBackupSchema)}.production_completion_line AS
+      SELECT *
+      FROM ${identifier(backupSchema)}.production_completion_line
+      WHERE FALSE;
+    INSERT INTO ${identifier(sparseBackupSchema)}.production_completion_line (
+      id, completion_id, line_no, product_id, warehouse_id, qty, unit_price, amount
+    ) VALUES (
+      ${literal(legacyCompletionLineId)}::uuid,
+      ${literal(legacyCompletionId)}::uuid, 1, ${literal(productId)}::uuid,
+      ${literal(warehouseId)}::uuid, 1, 1, 1
+    );
+    UPDATE public.sys_account_set_backup
+    SET table_count = 4
+    WHERE id=${literal(sparseBackupId)}::uuid;
+  `);
+
+  const v123PreMigration = v123MigrationSnapshot(upgradeDatabase);
+  assertV123AbsentShape("pre-V123 public", v123PreMigration.shapes.public, 6);
+  assertV123AbsentShape("pre-V123 tenant", v123PreMigration.shapes.tenant, 6);
+  assertV123AbsentShape("pre-V123 inactive tenant", v123PreMigration.shapes.inactiveTenant, 6);
+  assertV123AbsentShape("pre-V123 full backup", v123PreMigration.shapes.backup, 6);
+  assertV123AbsentShape("pre-V123 sparse backup", v123PreMigration.shapes.sparseBackup, 1);
+  assert(
+    Number(v123PreMigration.shapes.sparseBackup.totalTables) === 4,
+    "pre-V123 sparse backup must contain its three V122 tables plus one existing V123 target table",
+    v123PreMigration.shapes.sparseBackup
+  );
+
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(inactiveTenantSchema)}.production_completion_line
+    RENAME TO production_completion_line_v123_missing
+  `);
+  const v123MissingLiveBefore = v123MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v123MissingLiveTableRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v123Path,
+    /V123 required live table is missing:[\s\S]*table=production_completion_line/
+  );
+  const v123MissingLiveAfter = v123MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v123MissingLiveAfter) === JSON.stringify(v123MissingLiveBefore),
+    "V123 missing-live-table refusal must perform zero partial DDL",
+    { before: v123MissingLiveBefore, after: v123MissingLiveAfter }
+  );
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(inactiveTenantSchema)}.production_completion_line_v123_missing
+    RENAME TO production_completion_line
+  `);
+  assert(
+    JSON.stringify(v123MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v123PreMigration),
+    "V123 missing-live-table fixture cleanup must restore the baseline"
+  );
+
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(inactiveTenantSchema)}.production_task
+    ADD COLUMN product_line_remark_snapshot TEXT NOT NULL DEFAULT ''
+  `);
+  const v123BadLiveShapeBefore = v123MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v123BadLiveShapeRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v123Path,
+    /V123 preflight live line remark column contract mismatch:[\s\S]*table=production_task[\s\S]*column=product_line_remark_snapshot/
+  );
+  const v123BadLiveShapeAfter = v123MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v123BadLiveShapeAfter) === JSON.stringify(v123BadLiveShapeBefore),
+    "V123 bad-live-shape refusal must roll back public and tenant DDL",
+    { before: v123BadLiveShapeBefore, after: v123BadLiveShapeAfter }
+  );
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(inactiveTenantSchema)}.production_task
+    DROP COLUMN product_line_remark_snapshot
+  `);
+  assert(
+    JSON.stringify(v123MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v123PreMigration),
+    "V123 bad-live-shape fixture cleanup must restore the baseline"
+  );
+
+  psql(upgradeDatabase, `
+    INSERT INTO public.sys_account_set_backup (
+      id, account_set_id, account_set_code, account_set_name,
+      backup_name, backup_schema_name, attachment_prefix,
+      table_count, row_count, created_by
+    )
+    SELECT
+      ${literal(missingBackupId)}::uuid, ${literal(tenantId)}::uuid,
+      'A167-MIG', 'A167 migration tenant', 'A167 V123 missing-namespace backup',
+      ${literal(missingBackupSchema)}, '', 0, 0, id
+    FROM public.sys_user
+    WHERE username='admin'
+  `);
+  const v123MissingBackupBefore = v123MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v123MissingBackupNamespaceRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v123Path,
+    /V123 registered backup schema is missing:[\s\S]*schema=bk_a167_missing_[a-f0-9]{12}/
+  );
+  const v123MissingBackupAfter = v123MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v123MissingBackupAfter) === JSON.stringify(v123MissingBackupBefore),
+    "V123 missing-backup-namespace refusal must perform zero partial DDL",
+    { before: v123MissingBackupBefore, after: v123MissingBackupAfter }
+  );
+  psql(upgradeDatabase, `DELETE FROM public.sys_account_set_backup WHERE id=${literal(missingBackupId)}::uuid`);
+  assert(
+    JSON.stringify(v123MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v123PreMigration),
+    "V123 missing-backup-namespace fixture cleanup must restore the baseline"
+  );
+
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(sparseBackupSchema)}.production_completion_line
+    ADD COLUMN line_remark TEXT NOT NULL DEFAULT ''
+  `);
+  const v123BadSparseBackupBefore = v123MigrationSnapshot(upgradeDatabase);
+  result.upgrade.v123BadSparseBackupShapeRefusal = await expectPsqlFileFailure(
+    upgradeDatabase,
+    v123Path,
+    /V123 preflight backup line remark column contract mismatch:[\s\S]*schema=bk_a167_sparse_[a-f0-9]{12}[\s\S]*table=production_completion_line[\s\S]*column=line_remark/
+  );
+  const v123BadSparseBackupAfter = v123MigrationSnapshot(upgradeDatabase);
+  assert(
+    JSON.stringify(v123BadSparseBackupAfter) === JSON.stringify(v123BadSparseBackupBefore),
+    "V123 bad-sparse-backup-shape refusal must roll back every preceding schema DDL",
+    { before: v123BadSparseBackupBefore, after: v123BadSparseBackupAfter }
+  );
+  psql(upgradeDatabase, `
+    ALTER TABLE ${identifier(sparseBackupSchema)}.production_completion_line
+    DROP COLUMN line_remark
+  `);
+  assert(
+    JSON.stringify(v123MigrationSnapshot(upgradeDatabase)) === JSON.stringify(v123PreMigration),
+    "V123 bad-sparse-backup-shape fixture cleanup must restore the baseline"
+  );
+
+  result.upgrade.flywayLatest = flyway(upgradeDatabase);
+  const latestVersion = psql(upgradeDatabase, "SELECT max(version::integer) FROM public.flyway_schema_history WHERE success");
+  assert(latestVersion === migrationHead.version, `upgrade must end at V${migrationHead.version}`, latestVersion);
+  const v123AfterMigration = {
+    snapshot: v123MigrationSnapshot(upgradeDatabase),
+    legacyNulls: v123LegacyNulls(upgradeDatabase)
+  };
+  assertV123ExactShape("upgrade public", v123AfterMigration.snapshot.shapes.public, 6);
+  assertV123ExactShape("upgrade tenant", v123AfterMigration.snapshot.shapes.tenant, 6);
+  assertV123ExactShape("upgrade inactive tenant", v123AfterMigration.snapshot.shapes.inactiveTenant, 6);
+  assertV123ExactShape("upgrade full backup", v123AfterMigration.snapshot.shapes.backup, 6);
+  assertV123ExactShape("upgrade sparse backup", v123AfterMigration.snapshot.shapes.sparseBackup, 1);
+  assert(
+    Number(v123AfterMigration.snapshot.shapes.sparseBackup.totalTables) === 4,
+    "V123 must evolve only the sparse backup target table that already exists",
+    v123AfterMigration.snapshot.shapes.sparseBackup
+  );
+  assert(
+    JSON.stringify(v123AfterMigration.snapshot.topology) === JSON.stringify(v123PreMigration.topology),
+    "V123 must not change public, live-tenant or backup constraint topology",
+    { before: v123PreMigration.topology, after: v123AfterMigration.snapshot.topology }
+  );
+  assertV123LegacyNulls(v123AfterMigration.legacyNulls);
   assertTopology("upgrade public", topology(upgradeDatabase, "public"), 203);
   assertTopology("upgrade tenant", topology(upgradeDatabase, tenantSchema), 199);
   assertTopology("upgrade inactive tenant", topology(upgradeDatabase, inactiveTenantSchema), 199);
@@ -1182,18 +1562,36 @@ try {
     DELETE FROM ${identifier(backupSchema)}.ap_payable WHERE id=${literal(unsafePayableId)}::uuid;
     DELETE FROM ${identifier(backupSchema)}.purchase_return WHERE id=${literal(unsafePurchaseReturnId)}::uuid;
   `);
+  const v122BeforeReplay = {
+    snapshot: v122MigrationSnapshot(upgradeDatabase),
+    legacyNulls: v122LegacyNulls(upgradeDatabase)
+  };
+  const v123BeforeReplay = {
+    snapshot: v123MigrationSnapshot(upgradeDatabase),
+    legacyNulls: v123LegacyNulls(upgradeDatabase)
+  };
   await psqlFile(upgradeDatabase, v119Path);
   await psqlFile(upgradeDatabase, v120Path);
   await psqlFile(upgradeDatabase, v121Path);
   await psqlFile(upgradeDatabase, v122Path);
+  await psqlFile(upgradeDatabase, v123Path);
   const v122AfterReplay = {
     snapshot: v122MigrationSnapshot(upgradeDatabase),
     legacyNulls: v122LegacyNulls(upgradeDatabase)
   };
   assert(
-    JSON.stringify(v122AfterReplay) === JSON.stringify(v122AfterMigration),
+    JSON.stringify(v122AfterReplay) === JSON.stringify(v122BeforeReplay),
     "V122 repeated execution must preserve exact shapes, SQL NULL values and topology",
-    { afterMigration: v122AfterMigration, afterReplay: v122AfterReplay }
+    { beforeReplay: v122BeforeReplay, afterReplay: v122AfterReplay }
+  );
+  const v123AfterReplay = {
+    snapshot: v123MigrationSnapshot(upgradeDatabase),
+    legacyNulls: v123LegacyNulls(upgradeDatabase)
+  };
+  assert(
+    JSON.stringify(v123AfterReplay) === JSON.stringify(v123BeforeReplay),
+    "V123 repeated execution must preserve exact shapes, SQL NULL values and topology",
+    { beforeReplay: v123BeforeReplay, afterReplay: v123AfterReplay }
   );
   const lifecycleAfterRepeat = {
     public: lifecycleSemantics(upgradeDatabase, "public"),
@@ -1208,7 +1606,7 @@ try {
       inactiveTenant: inactiveTenantLifecycle,
       backup: backupLifecycle
     }),
-    "V119/V120/V121/V122 repeated execution must preserve all-layer lifecycle semantics",
+    "V119/V120/V121/V122/V123 repeated execution must preserve all-layer lifecycle semantics",
     lifecycleAfterRepeat
   );
 
@@ -1301,7 +1699,12 @@ try {
     lifecycle: lifecycleAfterRepeat,
     v122PreMigration,
     v122AfterMigration,
+    v122BeforeReplay,
     v122AfterReplay,
+    v123PreMigration,
+    v123AfterMigration,
+    v123BeforeReplay,
+    v123AfterReplay,
     backfill,
     reservationReconciliation,
     reservationReconciliationAfterRepeat
@@ -1331,12 +1734,15 @@ try {
   assert(freshRemarkColumns === 3, "fresh V121 migration must create all three nullable TEXT remark columns", freshRemarkColumns);
   const freshV122Shape = v122SchemaShape(freshDatabase, "public");
   assertV122ExactShape("fresh public", freshV122Shape, 6);
+  const freshV123Shape = v123SchemaShape(freshDatabase, "public");
+  assertV123ExactShape("fresh public", freshV123Shape, 6);
   result.fresh = {
     ...result.fresh,
     latestVersion: migrationHead.versionNumber,
     topology: topology(freshDatabase, "public"),
     remarkColumns: freshRemarkColumns,
-    v122Shape: freshV122Shape
+    v122Shape: freshV122Shape,
+    v123Shape: freshV123Shape
   };
   result.ok = true;
 } catch (error) {

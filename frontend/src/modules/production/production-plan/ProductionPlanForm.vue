@@ -165,7 +165,8 @@ function blankLine(): ProductionPlanEntryLine {
     assignedQty: "0",
     remainingQty: "1",
     expandMultilevelTasks: false,
-    generatePurchaseRequisition: true
+    generatePurchaseRequisition: true,
+    lineRemark: ""
   };
 }
 
@@ -491,7 +492,8 @@ async function save() {
       qty: Number(line.qty) || 0,
       planDeliveryDate: line.planDeliveryDate.trim(),
       expandMultilevelTasks: line.expandMultilevelTasks,
-      generatePurchaseRequisition: line.generatePurchaseRequisition
+      generatePurchaseRequisition: line.generatePurchaseRequisition,
+      lineRemark: line.lineRemark.trim()
     }));
   if (lines.length === 0) {
     hasError.value = true;
@@ -599,7 +601,8 @@ function lineFromData(data: Record<string, unknown>): ProductionPlanEntryLine {
     assignedQty: text(data.assignedQty) || "0",
     remainingQty: text(data.remainingQty) || "0",
     expandMultilevelTasks: booleanValue(data.expandMultilevelTasks, false),
-    generatePurchaseRequisition: booleanValue(data.generatePurchaseRequisition, true)
+    generatePurchaseRequisition: booleanValue(data.generatePurchaseRequisition, true),
+    lineRemark: text(data.lineRemark)
   };
 }
 

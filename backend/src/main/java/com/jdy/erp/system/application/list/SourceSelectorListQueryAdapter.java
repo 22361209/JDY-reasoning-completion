@@ -726,6 +726,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    COALESCE(t.product_name_snapshot, product.name) AS "productName",
                    COALESCE(t.product_spec_snapshot, product.spec, '') AS spec,
                    COALESCE(t.product_unit_snapshot, product.unit, '') AS unit,
+                   COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark",
                    warehouse.code AS "warehouseCode",
                    t.bom_code_snapshot AS "bomCode",
                    t.bom_version_no AS "bomVersionNo",
@@ -762,7 +763,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
               AND GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0) > 0
             """, List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
-                "spec", "unit", "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty",
+                "spec", "unit", "productLineRemark", "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty",
                 "issuedSets", "remainingProductQty", "completableQty", "requiredQty", "issuedQty"
             ));
     }

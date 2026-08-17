@@ -577,6 +577,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
+                       COALESCE(l.line_remark, '') AS "lineRemark",
                        t.bill_no AS "sourceBillNo",
                        '' AS "sourceLineNo"
                 FROM production_material_issue i
@@ -603,6 +604,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                        trim(to_char(l.amount, 'FM9999999990.00')) AS amount,
+                       COALESCE(l.line_remark, '') AS "lineRemark",
                        t.bill_no AS "sourceBillNo",
                        '' AS "sourceLineNo"
                 FROM production_completion c

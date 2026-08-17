@@ -134,9 +134,10 @@ public class ProductionTaskAppService {
                 INSERT INTO prod_bom_line (
                     bom_id, line_no, material_id, qty, product_qty, material_qty, unit_qty,
                     issue_method, issue_warehouse_id, issue_warehouse_code, fixed_loss_qty,
-                    loss_rate, child_bom_id, child_bom_code_snapshot, child_bom_version_no
+                    loss_rate, child_bom_id, child_bom_code_snapshot, child_bom_version_no,
+                    line_remark
                 )
-                VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?)
+                VALUES (?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?::uuid, ?, ?, ?)
                 """,
                 bomId,
                 lineNo,
@@ -152,7 +153,8 @@ public class ProductionTaskAppService {
                 nonNegative(line.lossRate(), "损耗率"),
                 childBom.get("id"),
                 childBom.get("code"),
-                childBom.get("versionNo")
+                childBom.get("versionNo"),
+                validationService.optionalText(line.lineRemark())
             );
             lineNo += 1;
         }
@@ -422,7 +424,8 @@ public class ProductionTaskAppService {
                    l.fixed_loss_qty AS "fixedLossQty",
                    l.loss_rate AS "lossRate",
                    COALESCE(l.child_bom_code_snapshot, '') AS "childBomCode",
-                   l.child_bom_version_no AS "childBomVersionNo"
+                   l.child_bom_version_no AS "childBomVersionNo",
+                   COALESCE(l.line_remark, '') AS "lineRemark"
             FROM prod_bom_line l
             JOIN md_product material ON material.id = l.material_id
             LEFT JOIN md_warehouse warehouse ON warehouse.id = l.issue_warehouse_id
@@ -483,7 +486,8 @@ public class ProductionTaskAppService {
                    COALESCE(line.issue_warehouse_code, '') AS "issueWarehouseCode",
                    line.fixed_loss_qty AS "fixedLossQty",
                    line.loss_rate AS "lossRate",
-                   COALESCE(line.child_bom_code_snapshot, '') AS "childBomCode"
+                   COALESCE(line.child_bom_code_snapshot, '') AS "childBomCode",
+                   COALESCE(line.line_remark, '') AS "lineRemark"
             FROM prod_bom_line line
             JOIN md_product material ON material.id = line.material_id
             WHERE line.bom_id = ?::uuid
@@ -502,7 +506,8 @@ public class ProductionTaskAppService {
             signatureText(line.get("issueWarehouseCode")),
             normalizedDecimal(line.get("fixedLossQty")),
             normalizedDecimal(line.get("lossRate")),
-            signatureText(line.get("childBomCode"))
+            signatureText(line.get("childBomCode")),
+            signatureText(line.get("lineRemark"))
         );
     }
 
@@ -638,6 +643,7 @@ public class ProductionTaskAppService {
                    COALESCE(line.in_progress_qty, 0) AS "inProgressQty",
                    line.expand_multilevel_tasks AS "expandMultilevelTasks",
                    line.generate_purchase_requisition AS "generatePurchaseRequisition",
+                   COALESCE(line.line_remark, '') AS "lineRemark",
                    COALESCE(task_qty.assigned_qty, 0) AS "assignedQty",
                    GREATEST(line.planned_qty - COALESCE(task_qty.assigned_qty, 0), 0) AS "remainingQty"
             FROM production_plan plan
@@ -730,37 +736,14 @@ public class ProductionTaskAppService {
     public Map<String, Object> createTask(TaskRequest request) {
         var taskId = optionalUuid(request.draftId(), "生产任务草稿标识");
         var effectiveRequest = request;
+        List<Map<String, Object>> existing = List.of();
         if (taskId != null) {
             jdbcTemplate.queryForList(
                 "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))",
                 "production-task-draft:" + tenantDataScopeService.currentScopeId("production") + ":" + taskId
             );
-            var existing = jdbcTemplate.queryForList("""
-                SELECT id::text AS id, bill_no AS "billNo", status, source_kind AS "sourceKind"
-                FROM production_task
-                WHERE id = ?::uuid
-                """, taskId);
-            if (!existing.isEmpty()) {
-                var row = existing.get(0);
-                if (!BillStatus.DRAFT.name().equals(String.valueOf(row.get("status")))
-                    || "BOM_CHILD".equals(String.valueOf(row.get("sourceKind")))) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "该生产任务草稿标识已属于不可编辑任务");
-                }
-                var existingBillNo = String.valueOf(row.get("billNo"));
-                var requestedBillNo = validationService.optionalText(request.billNo());
-                if (requestedBillNo != null && !existingBillNo.equals(requestedBillNo)) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务草稿标识与单号不一致");
-                }
-                effectiveRequest = new TaskRequest(
-                    existingBillNo,
-                    request.planNo(),
-                    request.bomCode(),
-                    request.warehouseCode(),
-                    request.qty(),
-                    request.planLineNo(),
-                    taskId
-                );
-            } else {
+            existing = existingEditableTask("t.id = ?::uuid", taskId);
+            if (existing.isEmpty()) {
                 var requestedBillNo = validationService.optionalText(request.billNo());
                 if (requestedBillNo != null) {
                     var billRows = jdbcTemplate.queryForList("""
@@ -773,12 +756,74 @@ public class ProductionTaskAppService {
                     }
                 }
             }
+        } else {
+            var requestedBillNo = validationService.optionalText(request.billNo());
+            if (requestedBillNo != null) {
+                existing = existingEditableTask("t.bill_no = ?", requestedBillNo);
+            }
+        }
+        if (!existing.isEmpty()) {
+            var row = existing.get(0);
+            if (!BillStatus.DRAFT.name().equals(String.valueOf(row.get("status")))
+                || "BOM_CHILD".equals(String.valueOf(row.get("sourceKind")))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "该生产任务已属于不可编辑任务");
+            }
+            var existingBillNo = String.valueOf(row.get("billNo"));
+            var requestedBillNo = validationService.optionalText(request.billNo());
+            if (requestedBillNo != null && !existingBillNo.equals(requestedBillNo)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务草稿标识与单号不一致");
+            }
+            var existingSourceKind = String.valueOf(row.get("sourceKind"));
+            var requestedPlanNo = validationService.optionalText(request.planNo());
+            var existingPlanNo = nullableText(row.get("planNo"));
+            var effectivePlanLineNo = request.planLineNo();
+            if ("PLAN_ROOT".equals(existingSourceKind)) {
+                if (requestedPlanNo != null && !requestedPlanNo.equals(existingPlanNo)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "计划生产任务不能更换来源计划");
+                }
+                var existingPlanLineNo = row.get("planLineNo") instanceof Number value
+                    ? value.intValue()
+                    : null;
+                if (effectivePlanLineNo != null && !effectivePlanLineNo.equals(existingPlanLineNo)) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "计划生产任务不能更换来源计划分录");
+                }
+                requestedPlanNo = existingPlanNo;
+                effectivePlanLineNo = existingPlanLineNo;
+            } else if (requestedPlanNo != null) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "手工生产任务不能改绑来源计划");
+            }
+            effectiveRequest = new TaskRequest(
+                existingBillNo,
+                requestedPlanNo,
+                request.bomCode(),
+                request.warehouseCode(),
+                request.qty(),
+                effectivePlanLineNo,
+                taskId,
+                request.productLineRemark()
+            );
         }
         var source = resolveTaskSource(effectiveRequest);
         source.put("sourceKind", source.get("planId") == null ? "MANUAL" : "PLAN_ROOT");
         source.put("sourceLevel", 0);
         source.put("bomPath", source.get("planId") == null ? null : "ROOT");
         return createTaskFromSource(effectiveRequest.billNo(), source, taskId);
+    }
+
+    private List<Map<String, Object>> existingEditableTask(String predicate, Object value) {
+        return jdbcTemplate.queryForList("""
+            SELECT t.id::text AS id,
+                   t.bill_no AS "billNo",
+                   t.status,
+                   t.source_kind AS "sourceKind",
+                   plan.bill_no AS "planNo",
+                   plan_line.line_no AS "planLineNo"
+            FROM production_task t
+            LEFT JOIN production_plan plan ON plan.id = t.plan_id
+            LEFT JOIN production_plan_line plan_line ON plan_line.id = t.plan_line_id
+            WHERE %s
+            FOR UPDATE OF t
+            """.formatted(predicate), value);
     }
 
     private Map<String, Object> createTaskFromSource(String requestedBillNo, Map<String, Object> source) {
@@ -789,16 +834,19 @@ public class ProductionTaskAppService {
         var billNo = numberingService.assignBillNo("productionTask", requestedBillNo);
         var sourceKind = String.valueOf(source.getOrDefault("sourceKind", source.get("planId") == null ? "MANUAL" : "PLAN_ROOT"));
         var sourceLevel = source.get("sourceLevel") instanceof Number value ? value.intValue() : 0;
+        var productLineRemarkProvided = !"MANUAL".equals(sourceKind)
+            || Boolean.TRUE.equals(source.get("productLineRemarkProvided"));
         var rows = jdbcTemplate.queryForList("""
             INSERT INTO production_task (
                 id, bill_no, plan_id, plan_line_id, bom_id, product_id,
                 product_code_snapshot, product_name_snapshot, product_spec_snapshot,
                 product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot,
+                product_line_remark_snapshot,
                 warehouse_id, department_code, bom_code_snapshot, bom_version_no,
                 qty, status, source_kind, parent_task_id, root_task_id,
                 source_bom_line_id, source_level, bom_path
             )
-            VALUES (COALESCE(?::uuid, gen_random_uuid()), ?, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?::uuid, ?::uuid, ?, ?)
+            VALUES (COALESCE(?::uuid, gen_random_uuid()), ?, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?::uuid, ?::uuid, ?, ?)
             ON CONFLICT (bill_no) DO UPDATE
             SET plan_id = EXCLUDED.plan_id,
                 plan_line_id = EXCLUDED.plan_line_id,
@@ -810,6 +858,11 @@ public class ProductionTaskAppService {
                 product_unit_snapshot = EXCLUDED.product_unit_snapshot,
                 net_weight_snapshot = EXCLUDED.net_weight_snapshot,
                 gross_weight_snapshot = EXCLUDED.gross_weight_snapshot,
+                product_line_remark_snapshot = CASE
+                    WHEN EXCLUDED.source_kind = 'MANUAL' AND NOT ?
+                    THEN production_task.product_line_remark_snapshot
+                    ELSE EXCLUDED.product_line_remark_snapshot
+                END,
                 warehouse_id = EXCLUDED.warehouse_id,
                 department_code = EXCLUDED.department_code,
                 bom_code_snapshot = EXCLUDED.bom_code_snapshot,
@@ -825,7 +878,17 @@ public class ProductionTaskAppService {
                 updated_at = now()
             WHERE production_task.status = 'DRAFT'
               AND production_task.source_kind <> 'BOM_CHILD'
-            RETURNING id::text AS id, bill_no AS "billNo", department_code AS "departmentCode", bom_code_snapshot AS "bomCode", bom_version_no AS "bomVersionNo", qty, status, source_kind AS "sourceKind", source_level AS "sourceLevel", bom_path AS "bomPath"
+            RETURNING id::text AS id,
+                      bill_no AS "billNo",
+                      department_code AS "departmentCode",
+                      bom_code_snapshot AS "bomCode",
+                      bom_version_no AS "bomVersionNo",
+                      qty,
+                      status,
+                      source_kind AS "sourceKind",
+                      source_level AS "sourceLevel",
+                      bom_path AS "bomPath",
+                      product_line_remark_snapshot AS "productLineRemark"
             """,
             requestedTaskId,
             billNo,
@@ -839,6 +902,7 @@ public class ProductionTaskAppService {
             source.get("unit"),
             source.get("netWeight"),
             source.get("grossWeight"),
+            source.get("productLineRemark"),
             source.get("warehouseId"),
             source.get("departmentCode"),
             source.get("bomCode"),
@@ -850,7 +914,8 @@ public class ProductionTaskAppService {
             source.get("rootTaskId"),
             source.get("sourceBomLineId"),
             sourceLevel,
-            source.get("bomPath")
+            source.get("bomPath"),
+            productLineRemarkProvided
         );
         if (rows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有普通草稿生产任务单可以修改，多层 BOM 子任务不可直接改写来源");
@@ -907,6 +972,7 @@ public class ProductionTaskAppService {
                    COALESCE(root.bill_no, t.bill_no) AS "rootTaskNo",
                    to_char(t.created_at, 'YYYY-MM-DD') AS "billDate",
                    COALESCE(t.department_code, '生产部') AS department,
+                   COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark",
                    t.status,
                    t.close_status AS "closeStatus",
                    t.frozen_status AS "frozenStatus"
@@ -930,7 +996,8 @@ public class ProductionTaskAppService {
                    t.qty AS "taskQty",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingQty",
                    COALESCE(t.bom_code_snapshot, plan_line.bom_code_snapshot) AS "bomCode",
-                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo"
+                   COALESCE(t.bom_version_no, plan_line.bom_version_no) AS "bomVersionNo",
+                   COALESCE(t.product_line_remark_snapshot, '') AS "productLineRemark"
             FROM production_task t
             LEFT JOIN production_plan_line plan_line
               ON plan_line.id = t.plan_line_id
@@ -955,6 +1022,7 @@ public class ProductionTaskAppService {
                    s.required_qty AS qty,
                    GREATEST(s.required_qty - s.issued_qty, 0) AS "remainingQty",
                    s.issued_qty AS "issuedQty",
+                   COALESCE(s.line_remark_snapshot, '') AS "lineRemark",
                    COALESCE(stock.qty_on_hand, 0) AS "stockOnHand",
                    COALESCE(stock.qty_reserved, 0) AS "stockReserved",
                    COALESCE(stock.qty_available, 0) AS "stockAvailable",
@@ -985,7 +1053,8 @@ public class ProductionTaskAppService {
             request.warehouseCode(),
             request.qty(),
             request.planLineNo(),
-            request.draftId()
+            request.draftId(),
+            request.productLineRemark()
         ));
     }
 
@@ -1201,6 +1270,7 @@ public class ProductionTaskAppService {
                        line.plan_delivery_date AS "planDeliveryDateValue",
                        line.expand_multilevel_tasks AS "expandMultilevelTasks",
                        line.generate_purchase_requisition AS "generatePurchaseRequisition",
+                       line.line_remark AS "productLineRemark",
                        COALESCE(task_qty.assigned_qty, 0) AS "assignedQty",
                        GREATEST(line.planned_qty - COALESCE(task_qty.assigned_qty, 0), 0) AS "availableQty"
                 FROM production_plan_line line
@@ -1241,6 +1311,7 @@ public class ProductionTaskAppService {
             source.put("planDeliveryDateValue", plan.get("planDeliveryDateValue"));
             source.put("expandMultilevelTasks", plan.get("expandMultilevelTasks"));
             source.put("generatePurchaseRequisition", plan.get("generatePurchaseRequisition"));
+            source.put("productLineRemark", plan.get("productLineRemark"));
             source.put("assignedQty", plan.get("assignedQty"));
             source.put("availableQty", plan.get("availableQty"));
             sources.add(source);
@@ -1294,6 +1365,8 @@ public class ProductionTaskAppService {
         source.put("bomCode", bom.get("bomCode"));
         source.put("bomVersionNo", bom.get("bomVersionNo"));
         source.put("taskQty", positive(request.qty(), "任务数量"));
+        source.put("productLineRemark", validationService.optionalText(request.productLineRemark()));
+        source.put("productLineRemarkProvided", request.productLineRemark() != null);
         return source;
     }
 
@@ -1358,6 +1431,7 @@ public class ProductionTaskAppService {
             resolved.put("planDeliveryDate", deliveryDate);
             resolved.put("expandMultilevelTasks", Boolean.TRUE.equals(line.expandMultilevelTasks()));
             resolved.put("generatePurchaseRequisition", line.generatePurchaseRequisition() == null || Boolean.TRUE.equals(line.generatePurchaseRequisition()));
+            resolved.put("lineRemark", validationService.optionalText(line.lineRemark()));
             resolvedLines.add(resolved);
             lineNo += 1;
         }
@@ -1420,9 +1494,10 @@ public class ProductionTaskAppService {
                     product_name_snapshot, product_spec_snapshot, product_unit_snapshot,
                     net_weight_snapshot, gross_weight_snapshot, warehouse_id,
                     department_code, bom_code_snapshot, bom_version_no, planned_qty,
-                    plan_delivery_date, expand_multilevel_tasks, generate_purchase_requisition
+                    plan_delivery_date, expand_multilevel_tasks, generate_purchase_requisition,
+                    line_remark
                 )
-                VALUES (?::uuid, ?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?::uuid, ?, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (plan_id, line_no) DO UPDATE
                 SET bom_id = EXCLUDED.bom_id,
                     product_id = EXCLUDED.product_id,
@@ -1440,6 +1515,7 @@ public class ProductionTaskAppService {
                     plan_delivery_date = EXCLUDED.plan_delivery_date,
                     expand_multilevel_tasks = EXCLUDED.expand_multilevel_tasks,
                     generate_purchase_requisition = EXCLUDED.generate_purchase_requisition,
+                    line_remark = EXCLUDED.line_remark,
                     updated_at = now()
                 """,
                 planId,
@@ -1459,7 +1535,8 @@ public class ProductionTaskAppService {
                 resolved.get("plannedQty"),
                 resolved.get("planDeliveryDate"),
                 resolved.get("expandMultilevelTasks"),
-                resolved.get("generatePurchaseRequisition")
+                resolved.get("generatePurchaseRequisition"),
+                resolved.get("lineRemark")
             );
         }
         jdbcTemplate.update("DELETE FROM production_plan_line WHERE plan_id = ?::uuid AND line_no >= ?", planId, lineNo);
@@ -1486,7 +1563,10 @@ public class ProductionTaskAppService {
             request.warehouseCode(),
             request.qty(),
             request.departmentCode(),
-            request.planDeliveryDate()
+            request.planDeliveryDate(),
+            null,
+            null,
+            null
         ));
     }
 
@@ -1772,6 +1852,7 @@ public class ProductionTaskAppService {
                 childSource.put("unit", line.get("unit"));
                 childSource.put("netWeight", line.get("netWeight"));
                 childSource.put("grossWeight", line.get("grossWeight"));
+                childSource.put("productLineRemark", line.get("lineRemark"));
                 childSource.put("warehouseId", line.get("completionWarehouseId"));
                 childSource.put("departmentCode", line.get("completionDepartmentCode"));
                 childSource.put("bomCode", childBom.get("bomCode"));
@@ -1876,6 +1957,7 @@ public class ProductionTaskAppService {
                    material.audit_status AS "productAuditStatus",
                    material.is_produce AS "isProduce",
                    material.is_purchase AS "isPurchase",
+                   line.line_remark AS "lineRemark",
                    COALESCE(line.issue_warehouse_id, material.default_warehouse_id)::text AS "issueWarehouseId",
                    completion_warehouse.id::text AS "completionWarehouseId",
                    completion_department.code AS "completionDepartmentCode",
@@ -2056,7 +2138,8 @@ public class ProductionTaskAppService {
                 product_code_snapshot, product_name_snapshot, product_spec_snapshot,
                 product_unit_snapshot, net_weight_snapshot, gross_weight_snapshot,
                 bom_code_snapshot, bom_version_no, unit_qty, required_qty,
-                issue_warehouse_id, issue_warehouse_code_snapshot, issue_method_snapshot
+                issue_warehouse_id, issue_warehouse_code_snapshot, issue_method_snapshot,
+                line_remark_snapshot
             )
             SELECT t.id,
                    l.line_no,
@@ -2076,7 +2159,8 @@ public class ProductionTaskAppService {
                        + ((COALESCE(l.unit_qty, l.qty) * t.qty) * COALESCE(l.loss_rate, 0) / 100),
                    COALESCE(l.issue_warehouse_id, p.default_warehouse_id),
                    COALESCE(l.issue_warehouse_code, warehouse.code),
-                   COALESCE(l.issue_method, '按单领料')
+                   COALESCE(l.issue_method, '按单领料'),
+                   l.line_remark
             FROM production_task t
             JOIN prod_bom_line l ON l.bom_id = t.bom_id
             JOIN md_product p ON p.id = l.material_id
@@ -2124,8 +2208,24 @@ public class ProductionTaskAppService {
         String issueWarehouseCode,
         BigDecimal fixedLossQty,
         BigDecimal lossRate,
-        String childBomCode
+        String childBomCode,
+        String lineRemark
     ) {
+        public BomLineRequest(
+            String materialCode,
+            BigDecimal qty,
+            BigDecimal productQty,
+            BigDecimal materialQty,
+            BigDecimal unitQty,
+            String issueMethod,
+            String issueWarehouseCode,
+            BigDecimal fixedLossQty,
+            BigDecimal lossRate,
+            String childBomCode
+        ) {
+            this(materialCode, qty, productQty, materialQty, unitQty, issueMethod,
+                issueWarehouseCode, fixedLossQty, lossRate, childBomCode, null);
+        }
     }
 
     public record PlanRequest(
@@ -2162,8 +2262,24 @@ public class ProductionTaskAppService {
         String departmentCode,
         String planDeliveryDate,
         Boolean expandMultilevelTasks,
-        Boolean generatePurchaseRequisition
+        Boolean generatePurchaseRequisition,
+        String lineRemark
     ) {
+        public PlanLineRequest(
+            String productId,
+            String productCode,
+            String bomCode,
+            String warehouseCode,
+            BigDecimal qty,
+            String departmentCode,
+            String planDeliveryDate,
+            Boolean expandMultilevelTasks,
+            Boolean generatePurchaseRequisition
+        ) {
+            this(productId, productCode, bomCode, warehouseCode, qty, departmentCode,
+                planDeliveryDate, expandMultilevelTasks, generatePurchaseRequisition, null);
+        }
+
         public PlanLineRequest(
             String productId,
             String productCode,
@@ -2173,7 +2289,8 @@ public class ProductionTaskAppService {
             String departmentCode,
             String planDeliveryDate
         ) {
-            this(productId, productCode, bomCode, warehouseCode, qty, departmentCode, planDeliveryDate, null, null);
+            this(productId, productCode, bomCode, warehouseCode, qty, departmentCode,
+                planDeliveryDate, null, null, null);
         }
 
         public PlanLineRequest(
@@ -2184,17 +2301,31 @@ public class ProductionTaskAppService {
             String departmentCode,
             String planDeliveryDate
         ) {
-            this(null, productCode, bomCode, warehouseCode, qty, departmentCode, planDeliveryDate, null, null);
+            this(null, productCode, bomCode, warehouseCode, qty, departmentCode,
+                planDeliveryDate, null, null, null);
         }
     }
 
-    public record TaskRequest(String billNo, String planNo, String bomCode, String warehouseCode, BigDecimal qty, Integer planLineNo, String draftId) {
+    public record TaskRequest(
+        String billNo,
+        String planNo,
+        String bomCode,
+        String warehouseCode,
+        BigDecimal qty,
+        Integer planLineNo,
+        String draftId,
+        String productLineRemark
+    ) {
+        public TaskRequest(String billNo, String planNo, String bomCode, String warehouseCode, BigDecimal qty, Integer planLineNo, String draftId) {
+            this(billNo, planNo, bomCode, warehouseCode, qty, planLineNo, draftId, null);
+        }
+
         public TaskRequest(String billNo, String planNo, String bomCode, String warehouseCode, BigDecimal qty, Integer planLineNo) {
-            this(billNo, planNo, bomCode, warehouseCode, qty, planLineNo, null);
+            this(billNo, planNo, bomCode, warehouseCode, qty, planLineNo, null, null);
         }
 
         public TaskRequest(String billNo, String planNo, String bomCode, String warehouseCode, BigDecimal qty) {
-            this(billNo, planNo, bomCode, warehouseCode, qty, null, null);
+            this(billNo, planNo, bomCode, warehouseCode, qty, null, null, null);
         }
     }
 
