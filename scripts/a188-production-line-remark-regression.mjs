@@ -37,6 +37,10 @@ const remarks = Object.freeze({
   issueOverride: `A188 issue target override ${runShort}`,
   zeroReason: "零值原因：补录（单价为 0）"
 });
+const warehouses = Object.freeze({
+  taskDefault: "CK-001",
+  secondFinished: "CK-002"
+});
 
 const expectedFirstIssueRemark = `${remarks.issueOverride}；${remarks.zeroReason}`;
 const expectedSecondIssueRemark = `${remarks.bomSnapshot}；${remarks.zeroReason}`;
@@ -361,8 +365,8 @@ function targetDetail(type, billNo) {
       bomVersionNo: 1,
       productLineRemark: frozenTask.productLineRemark
     },
-    lines: [{
-      lineNo: 1,
+    lines: state.lines.map((line, index) => ({
+      lineNo: line.lineNo ?? index + 1,
       sourceOrderNo: ids.taskNo,
       sourceLineNo: 1,
       productId: isIssue ? ids.materialProductId : ids.finishedProductId,
@@ -370,7 +374,7 @@ function targetDetail(type, billNo) {
       productName: isIssue ? "A188 子件" : "A188 成品",
       spec: isIssue ? "A188-M" : "A188-F",
       unit: "PCS",
-      warehouseCode: "CK-001",
+      warehouseCode: line.warehouseCode,
       qty: isIssue ? 10 : 5,
       unitPrice: isIssue ? 0 : 1,
       taxRate: 0,
@@ -379,35 +383,46 @@ function targetDetail(type, billNo) {
       stockReserved: 0,
       stockAvailable: 50,
       stockInTransit: 0,
-      lineRemark: state.lineRemark
-    }]
+      lineRemark: line.lineRemark
+    }))
   };
 }
 
 function targetListRows(type, keyword, view) {
   const isIssue = type === "materialIssue";
-  return [...targetState[type].entries()]
+  const entries = [...targetState[type].entries()]
     .filter(([billNo]) => !keyword || billNo.includes(keyword))
-    .map(([billNo, state]) => ({
+    .map(([billNo, state]) => ({ billNo, state }));
+  if (view === "detail") {
+    return entries.flatMap(({ billNo, state }) => state.lines.map((line, index) => ({
+      id: `${type}-${billNo}-${line.lineNo ?? index + 1}`,
+      billNo,
+      sourceOrderNo: ids.taskNo,
+      billDate: "2026-08-17",
+      status: "DRAFT",
+      amount: isIssue ? 0 : 5,
+      warehouse: line.warehouseCode,
+      lineNo: line.lineNo ?? index + 1,
+      productCode: isIssue ? ids.materialProductCode : ids.finishedProductCode,
+      productName: isIssue ? "A188 子件" : "A188 成品",
+      spec: isIssue ? "A188-M" : "A188-F",
+      unit: "PCS",
+      qty: isIssue ? 10 : 5,
+      unitPrice: isIssue ? 0 : 1,
+      lineRemark: line.lineRemark,
+      sourceBillNo: ids.taskNo,
+      sourceLineNo: 1
+    })));
+  }
+  return entries
+    .map(({ billNo, state }) => ({
       id: `${type}-${billNo}`,
       billNo,
       sourceOrderNo: ids.taskNo,
       billDate: "2026-08-17",
       status: "DRAFT",
       amount: isIssue ? 0 : 5,
-      warehouse: "CK-001",
-      ...(view === "detail" ? {
-        lineNo: 1,
-        productCode: isIssue ? ids.materialProductCode : ids.finishedProductCode,
-        productName: isIssue ? "A188 子件" : "A188 成品",
-        spec: isIssue ? "A188-M" : "A188-F",
-        unit: "PCS",
-        qty: isIssue ? 10 : 5,
-        unitPrice: isIssue ? 0 : 1,
-        lineRemark: state.lineRemark,
-        sourceBillNo: ids.taskNo,
-        sourceLineNo: 1
-      } : {})
+      warehouse: state.lines[0]?.warehouseCode ?? warehouses.taskDefault
     }));
 }
 
@@ -416,9 +431,9 @@ function outputBody(type, billNo, format) {
   assert(target, `${type} ${format} requested before target exists`, billNo);
   const label = type === "materialIssue" ? "生产领料单" : "产品入库单";
   if (format === "csv") {
-    return `单据,单号,行备注\n${label},${billNo},${target.lineRemark}\n`;
+    return ["单据,单号,仓库,行备注", ...target.lines.map((line) => `${label},${billNo},${line.warehouseCode},${line.lineRemark}`), ""].join("\n");
   }
-  return `%PDF-1.4\n% A188 ${label} ${billNo}\n% lineRemark=${target.lineRemark}\n%%EOF\n`;
+  return `%PDF-1.4\n% A188 ${label} ${billNo}\n${target.lines.map((line) => `% warehouse=${line.warehouseCode} lineRemark=${line.lineRemark}`).join("\n")}\n%%EOF\n`;
 }
 
 const evidence = {
@@ -494,7 +509,13 @@ try {
       const billNo = decodeURIComponent(documentOutputMatch[2]);
       const format = documentOutputMatch[3] === "export.csv" ? "csv" : "pdf";
       const body = outputBody(type, billNo, format);
-      evidence.requests.outputs.push({ kind: `form-${format}`, type, billNo, targetRemark: targetState[type].get(billNo)?.lineRemark ?? "", body });
+      evidence.requests.outputs.push({
+        kind: `form-${format}`,
+        type,
+        billNo,
+        targetRemarks: targetState[type].get(billNo)?.lines.map((line) => line.lineRemark) ?? [],
+        body
+      });
       await route.fulfill({
         status: 200,
         contentType: format === "csv" ? "text/csv; charset=utf-8" : "application/pdf",
@@ -557,6 +578,14 @@ try {
           { id: ids.finishedProductId, code: ids.finishedProductCode, name: "A188 成品", spec: "A188-F", unit: "PCS", defaultWarehouseCode: "CK-001", defaultWorkshopCode: "SCB-A188", isProduce: "是", auditStatus: "已审核", status: "启用" },
           { id: ids.materialProductId, code: ids.materialProductCode, name: "A188 子件", spec: "A188-M", unit: "PCS", defaultWarehouseCode: "CK-001", isProduce: "否", auditStatus: "已审核", status: "启用" }
         ], view));
+        return;
+      }
+      if (listKey === "warehouse-master-selector") {
+        const rows = [
+          { id: "WAREHOUSE-A188-DEFAULT", code: warehouses.taskDefault, name: "A188 默认完工仓", status: "启用", auditStatus: "已审核" },
+          { id: "WAREHOUSE-A188-SECOND", code: warehouses.secondFinished, name: "A188 第二完工仓", status: "启用", auditStatus: "已审核" }
+        ].filter((row) => !keyword || `${row.code} ${row.name}`.includes(keyword));
+        await fulfillJson(route, sourceListResponse(rows, view));
         return;
       }
     }
@@ -639,14 +668,30 @@ try {
       assert(ordinal < bills.length, `${type} must create exactly two controlled batches`, evidence.requests.targetDrafts);
       const billNo = bills[ordinal];
       const payload = request.postDataJSON();
-      const submittedRemark = payload.lines?.[0]?.lineRemark;
+      const submittedLines = payload.lines;
+      const submittedRemark = submittedLines?.[0]?.lineRemark;
       const expected = type === "materialIssue"
         ? (ordinal === 0 ? expectedFirstIssueRemark : expectedSecondIssueRemark)
         : (ordinal === 0 ? "" : remarks.planSnapshot);
       assert(payload.billNo === "", `${type} batch ${ordinal + 1} must be a new target bill`, payload);
       assert(payload.sourceOrderNo === ids.taskNo, `${type} must preserve the selected production task`, payload);
       assert(submittedRemark === expected, `${type} batch ${ordinal + 1} must submit the exact target-owned lineRemark`, payload);
-      targetState[type].set(billNo, { lineRemark: submittedRemark, sourceOrderNo: payload.sourceOrderNo });
+      assert(Array.isArray(submittedLines) && submittedLines.length > 0, `${type} must submit at least one controlled target line`, payload);
+      if (type === "productIn" && ordinal === 0) {
+        assert(submittedLines.length === 2, "first product-in batch must persist two finished-product warehouse rows", submittedLines);
+        assert(submittedLines.every((line) => line.lineNo == null), "new product-in rows must not reuse an existing line identity", submittedLines);
+        assert(submittedLines[0].warehouseCode === warehouses.taskDefault && submittedLines[0].lineRemark === "", "first product-in row must keep explicit clear in the task default warehouse", submittedLines[0]);
+        assert(submittedLines[1].warehouseCode === warehouses.secondFinished && submittedLines[1].lineRemark === remarks.planSnapshot, "new second product-in row must accept a manual warehouse and inherit the frozen task remark", submittedLines[1]);
+      } else {
+        assert(submittedLines.length === 1, `${type} batch ${ordinal + 1} must keep its single controlled line`, submittedLines);
+        assert(submittedLines[0].lineNo == null, `${type} batch ${ordinal + 1} new line must not submit an existing line identity`, submittedLines[0]);
+      }
+      const lines = submittedLines.map((line, index) => ({
+        lineNo: index + 1,
+        warehouseCode: String(line.warehouseCode ?? warehouses.taskDefault),
+        lineRemark: String(line.lineRemark ?? "")
+      }));
+      targetState[type].set(billNo, { lineRemark: lines[0].lineRemark, lines, sourceOrderNo: payload.sourceOrderNo });
       evidence.requests.targetDrafts.push({ type, ordinal: ordinal + 1, billNo, payload });
       await fulfillJson(route, { id: `${type}-${billNo}`, billNo, status: "DRAFT" }, 201);
       return;
@@ -767,6 +812,21 @@ try {
     await page.getByTestId(`${testPrefix}-source-selector-dialog`).waitFor({ state: "hidden", timeout: 10000 });
     await waitForInputValue(page, remarkTestId, expectedPrefill);
 
+    if (!isIssue && ordinal === 0) {
+      await page.getByTestId(`${testPrefix}-line-insert`).click();
+      await waitForInputValue(page, `${testPrefix}-line-remark-2`, remarks.planSnapshot);
+      await waitForInputValue(page, `${testPrefix}-line-warehouse-2`, warehouses.taskDefault);
+      await page.getByTestId(`${testPrefix}-line-warehouse-2`).fill(warehouses.secondFinished);
+      await page.getByTestId(`${testPrefix}-line-warehouse-2`).press("Enter");
+      await waitForInputValue(page, `${testPrefix}-line-warehouse-2`, warehouses.secondFinished);
+      evidence.scenarios.push({
+        type: "productIn-batch-1-second-row-default",
+        inheritedWarehouse: warehouses.taskDefault,
+        manualWarehouse: await page.getByTestId(`${testPrefix}-line-warehouse-2`).inputValue(),
+        inheritedLineRemark: await page.getByTestId(`${testPrefix}-line-remark-2`).inputValue()
+      });
+    }
+
     if (isIssue && ordinal === 0) {
       await page.getByTestId(remarkTestId).fill(remarks.issueOverride);
     }
@@ -785,12 +845,17 @@ try {
     );
     await waitForInputValue(page, billNoTestId, billNo);
     await waitForInputValue(page, remarkTestId, expectedSaved);
+    if (!isIssue && ordinal === 0) {
+      await waitForInputValue(page, `${testPrefix}-line-remark-2`, remarks.planSnapshot);
+      await waitForInputValue(page, `${testPrefix}-line-warehouse-2`, warehouses.secondFinished);
+    }
     await waitForTabDirtyState(page, formId, false);
     evidence.scenarios.push({
       type: `${type}-batch-${ordinal + 1}`,
       prefill: expectedPrefill,
       explicitTargetAction: ordinal === 0 ? (isIssue ? "override" : "clear") : "keep-snapshot",
       savedLineRemark: expectedSaved,
+      savedLines: targetState[type].get(billNo)?.lines ?? [],
       billNo
     });
     await closeForm(page, formId);
@@ -855,6 +920,10 @@ try {
       `${type} target ${ordinal + 1} lock acquire`
     );
     await waitForInputValue(page, `${prefix}-line-remark`, expected);
+    if (!isIssue && ordinal === 0) {
+      await waitForInputValue(page, `${prefix}-line-remark-2`, remarks.planSnapshot);
+      await waitForInputValue(page, `${prefix}-line-warehouse-2`, warehouses.secondFinished);
+    }
     await waitForTabDirtyState(page, formId, false);
     if (output) {
       const beforeOutputCount = evidence.requests.outputs.length;
@@ -870,7 +939,14 @@ try {
         beforeOpenedUrlCount + 1
       );
     }
-    evidence.scenarios.push({ type: `${type}-target-${ordinal + 1}-reopen`, billNo, lineRemark: expected, dirty: false, outputRequests: output ? 2 : 0 });
+    evidence.scenarios.push({
+      type: `${type}-target-${ordinal + 1}-reopen`,
+      billNo,
+      lineRemark: expected,
+      lines: targetState[type].get(billNo)?.lines ?? [],
+      dirty: false,
+      outputRequests: output ? 2 : 0
+    });
     await closeForm(page, formId);
     await waitUntil(
       () => evidence.requests.documentLocks.length === lockCountBeforeOpen + 2,
@@ -908,15 +984,21 @@ try {
       10000,
       `${type} detail list request`
     );
-    const row = page.locator(".vxe-body--row", { hasText: billNo }).first();
-    await row.waitFor({ state: "visible", timeout: 10000 });
-    const rowText = (await row.innerText()).replace(/\s+/g, " ").trim();
+    const rows = page.locator(".vxe-body--row", { hasText: billNo });
+    await rows.first().waitFor({ state: "visible", timeout: 10000 });
+    const rowText = (await rows.allInnerTexts()).join(" ").replace(/\s+/g, " ").trim();
     if (expected) {
       assert(rowText.includes(expected), `${type} detail list must render target-owned lineRemark`, rowText);
     } else {
-      assert(!rowText.includes(remarks.planSnapshot) && !rowText.includes(remarks.planLater), "cleared product-in target must stay blank in detail list", rowText);
+      const clearedRow = rows.filter({ hasText: warehouses.taskDefault }).first();
+      const clearedRowText = (await clearedRow.innerText()).replace(/\s+/g, " ").trim();
+      assert(!clearedRowText.includes(remarks.planSnapshot) && !clearedRowText.includes(remarks.planLater), "cleared first product-in row must stay blank in detail list", clearedRowText);
     }
     assert(!rowText.includes(isIssue ? remarks.bomLater : remarks.planLater), `${type} detail list must not dynamically read the later source`, rowText);
+    if (!isIssue && ordinal === 0) {
+      assert(rowText.includes(remarks.planSnapshot), "multi-warehouse product-in detail list must render the second row frozen task remark", rowText);
+      assert(rowText.includes(warehouses.secondFinished), "multi-warehouse product-in detail list must render the manually selected second completion warehouse", rowText);
+    }
 
     const beforeOutputCount = evidence.requests.outputs.length;
     await page.getByTestId("list-more-actions").hover();
@@ -943,6 +1025,10 @@ try {
   assert(sourceState.bomLineRemark === remarks.bomLater && sourceState.planLineRemark === remarks.planLater, "source rows must finish on later values", sourceState);
   assert(targetState.materialIssue.get(ids.issueBills[0])?.lineRemark === expectedFirstIssueRemark, "old material issue target must preserve manual override", [...targetState.materialIssue.entries()]);
   assert(targetState.productIn.get(ids.productInBills[0])?.lineRemark === "", "old product-in target must preserve explicit clear", [...targetState.productIn.entries()]);
+  assert(JSON.stringify(targetState.productIn.get(ids.productInBills[0])?.lines) === JSON.stringify([
+    { lineNo: 1, warehouseCode: warehouses.taskDefault, lineRemark: "" },
+    { lineNo: 2, warehouseCode: warehouses.secondFinished, lineRemark: remarks.planSnapshot }
+  ]), "first product-in batch must retain per-line warehouse and remark identity after save, reopen, and source change", targetState.productIn.get(ids.productInBills[0]));
   assert(targetState.materialIssue.get(ids.issueBills[1])?.lineRemark === expectedSecondIssueRemark, "second material issue must start from frozen task material snapshot", [...targetState.materialIssue.entries()]);
   assert(targetState.productIn.get(ids.productInBills[1])?.lineRemark === remarks.planSnapshot, "second product-in must start from frozen task product snapshot", [...targetState.productIn.entries()]);
   assert(evidence.requests.sourceSaves.length === 4, "BOM and plan must each save initial and later values", evidence.requests.sourceSaves);
@@ -958,13 +1044,13 @@ try {
   assert(evidence.requests.outputs.filter((item) => item.kind === "form-pdf").length === 3, "issue plus cleared and non-empty product-in targets must request form PDF", evidence.requests.outputs);
   assert(evidence.requests.outputs.filter((item) => item.kind === "list-csv" && item.view === "detail").length === 3, "issue plus cleared and non-empty product-in detail lists must export CSV", evidence.requests.outputs);
   const formOutputs = evidence.requests.outputs.filter((item) => item.kind.startsWith("form-"));
-  assert(formOutputs.every((item) => item.body.includes(item.targetRemark)), "form CSV/PDF fixtures must carry the target-owned remark at request time", formOutputs);
+  assert(formOutputs.every((item) => item.targetRemarks.every((remark) => item.body.includes(remark))), "form CSV/PDF fixtures must carry every target-owned line remark at request time", formOutputs);
   assert(formOutputs.every((item) => !item.body.includes(remarks.bomLater) && !item.body.includes(remarks.planLater)), "form CSV/PDF must not use later source values", formOutputs);
   const issueFormOutputs = formOutputs.filter((item) => item.type === "materialIssue");
   const productInClearedFormOutputs = formOutputs.filter((item) => item.type === "productIn" && item.billNo === ids.productInBills[0]);
   const productInSnapshotFormOutputs = formOutputs.filter((item) => item.type === "productIn" && item.billNo === ids.productInBills[1]);
   assert(issueFormOutputs.every((item) => item.body.includes(expectedFirstIssueRemark) && !item.body.includes(remarks.bomSnapshot)), "material issue CSV/PDF must read manual target override instead of source snapshot", issueFormOutputs);
-  assert(productInClearedFormOutputs.length === 2 && productInClearedFormOutputs.every((item) => !item.body.includes(remarks.planSnapshot) && !item.body.includes(remarks.planLater)), "cleared product-in CSV/PDF must not rehydrate source remarks", productInClearedFormOutputs);
+  assert(productInClearedFormOutputs.length === 2 && productInClearedFormOutputs.every((item) => item.body.includes(remarks.planSnapshot) && item.body.includes(warehouses.secondFinished) && !item.body.includes(remarks.planLater)), "multi-warehouse product-in CSV/PDF must render the new row snapshot and manual warehouse without reading later source data", productInClearedFormOutputs);
   assert(productInSnapshotFormOutputs.length === 2 && productInSnapshotFormOutputs.every((item) => item.body.includes(remarks.planSnapshot) && !item.body.includes(remarks.planLater)), "non-empty second product-in CSV/PDF must render its frozen target remark", productInSnapshotFormOutputs);
   const listOutputs = evidence.requests.outputs.filter((item) => item.kind === "list-csv");
   const issueListOutput = listOutputs.find((item) => item.type === "materialIssue" && item.billNo === ids.issueBills[0]);

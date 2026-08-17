@@ -628,7 +628,7 @@ class TenantProductionChainIsolationTest {
             completionNo, taskBillNo, BigDecimal.ONE, null, null
         )))
             .isInstanceOf(ResponseStatusException.class)
-            .hasMessageContaining("必须提交完整分录");
+            .hasMessageContaining("省略分录时不能修改完工数量");
         assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
             .containsExactly("A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
         assertThatThrownBy(() -> productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
@@ -692,7 +692,7 @@ class TenantProductionChainIsolationTest {
             )
         ));
         assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
-            .containsExactly("A188-COMPLETE-TWO", "A188-COMPLETE-ONE");
+            .containsExactly("A188-COMPLETE-ONE", "A188-COMPLETE-TWO");
         productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
             completionNo,
             taskBillNo,
@@ -708,9 +708,51 @@ class TenantProductionChainIsolationTest {
             )
         ));
         assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
-            .containsExactly("A188-PRODUCT-SNAPSHOT", "A188-COMPLETE-TWO");
+            .containsExactly("A188-COMPLETE-ONE", "A188-PRODUCT-SNAPSHOT");
+        assertThatThrownBy(() -> productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo,
+            taskBillNo,
+            null,
+            null,
+            List.of(new ProductInAppService.CompleteLineRequest(
+                null, PARENT_CODE, WAREHOUSE_CODE, BigDecimal.ONE, BigDecimal.ONE, null, 999
+            ))
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("未知分录行号");
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-COMPLETE-ONE", "A188-PRODUCT-SNAPSHOT");
+        assertThatThrownBy(() -> productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
+            completionNo,
+            taskBillNo,
+            null,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.4"), BigDecimal.ONE
+                ),
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.6"), BigDecimal.ONE
+                )
+            )
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("分录结构已变化");
+        assertThat(targetLineRemarks("production_completion", "production_completion_line", "completion_id", completionNo))
+            .containsExactly("A188-COMPLETE-ONE", "A188-PRODUCT-SNAPSHOT");
         productInAppService.saveDraft(new ProductInAppService.ProductInDraftRequest(
-            completionNo, taskBillNo, null, null, customCompletionLines
+            completionNo,
+            taskBillNo,
+            null,
+            null,
+            List.of(
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, WAREHOUSE_CODE, new BigDecimal("0.2"), BigDecimal.ONE, "A188-COMPLETE-ONE", 1
+                ),
+                new ProductInAppService.CompleteLineRequest(
+                    null, PARENT_CODE, FINISHED_WAREHOUSE_CODE, new BigDecimal("0.3"), BigDecimal.ONE, "A188-COMPLETE-TWO", null
+                )
+            )
         ));
 
         var sourceIdentity = jdbcTemplate.queryForMap("""
@@ -987,6 +1029,18 @@ class TenantProductionChainIsolationTest {
         assertThat(productionTaskSequenceNumber()).isEqualTo(sequenceAfterFirstSave);
 
         productionTaskAppService.auditTask(String.valueOf(first.get("billNo")));
+        assertThatThrownBy(() -> productionTaskAppService.createTask(new ProductionTaskAppService.TaskRequest(
+            String.valueOf(first.get("billNo")),
+            null,
+            BOM_CODE,
+            WAREHOUSE_CODE,
+            BigDecimal.ONE,
+            null,
+            draftId
+        )))
+            .isInstanceOf(ResponseStatusException.class)
+            .hasMessageContaining("不可编辑任务");
+        assertTaskWarehouse(String.valueOf(first.get("billNo")), FINISHED_WAREHOUSE_CODE);
         var issueNo = saveAndAuditIssue(String.valueOf(first.get("billNo")));
         var productInNo = completeFromIssue(issueNo, BigDecimal.ONE);
         assertCompletionWarehouse(productInNo, FINISHED_WAREHOUSE_CODE);

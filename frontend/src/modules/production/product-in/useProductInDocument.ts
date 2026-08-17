@@ -1,5 +1,10 @@
 import { initialProductInForm } from "../../../app/documentModel";
+import type { OrderForm } from "../../../app/documentModel";
 import { useDocumentModule } from "../../documents/useDocumentModule";
+
+type ProductInTaskInfo = NonNullable<OrderForm["productInfo"]> & {
+  productLineRemark?: string;
+};
 
 export function useProductInDocument(options: Parameters<typeof useDocumentModule>[1]) {
   return useDocumentModule({
@@ -18,6 +23,24 @@ export function useProductInDocument(options: Parameters<typeof useDocumentModul
     showPriceAmountColumns: false,
     showProductInfoSection: true,
     reversible: true,
+    newLineDefaults: (form) => {
+      const taskInfo = form.productInfo as ProductInTaskInfo | undefined;
+      const product = form.lines.find((line) => Boolean(line.productId || line.productCode));
+      if (!taskInfo?.productCode || !product) {
+        return {};
+      }
+      return {
+        sourceOrderNo: form.sourceOrderNo ?? "",
+        sourceLineNo: undefined,
+        productId: product.productId,
+        productCode: taskInfo.productCode,
+        productName: taskInfo.productName ?? product.productName,
+        spec: taskInfo.spec ?? product.spec,
+        unit: taskInfo.unit ?? product.unit,
+        warehouseCode: String(taskInfo.warehouseCode ?? ""),
+        lineRemark: String(taskInfo.productLineRemark ?? "")
+      };
+    },
     initialForm: initialProductInForm,
     riskySummaryTitle: "产品入库单",
 	    redReverseImpact: "红冲将生成负数产品入库草稿，在原单关联红字单；审核红字单后才回写产品入库库存流水。",

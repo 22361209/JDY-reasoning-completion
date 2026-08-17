@@ -80,6 +80,7 @@ export interface DocumentModuleOptions {
   skipZeroEntryWarnings?: boolean;
   sourceLockedLines?: boolean;
   reloadAfterLifecycle?: boolean;
+  newLineDefaults?: (form: OrderForm) => Partial<OrderLineForm>;
   saveDraft?: (form: OrderForm, lines: OrderLineForm[]) => Promise<{ ok: boolean; message: string; data?: unknown }>;
 }
 
@@ -799,7 +800,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     invalidateLineTargets();
-    form.lines.splice(index + 1, 0, { ...source });
+    form.lines.splice(index + 1, 0, {
+      ...source,
+      ...(config.newLineDefaults?.(form) ?? {}),
+      lineNo: undefined
+    });
     runtime.markDirty();
     void focusLineCell(index + 1, "product", config.testPrefix);
   }
@@ -1588,7 +1593,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       customerMaterialCode: "",
       supplierMaterialCode: "",
       customerOrderNo: "",
-      planDeliveryDate: defaultPlanDeliveryDateForDocument()
+      planDeliveryDate: defaultPlanDeliveryDateForDocument(),
+      ...(config.newLineDefaults?.(form) ?? {}),
+      lineNo: undefined
     };
   }
 

@@ -283,7 +283,7 @@ async function confirmSourceSelector() {
   document.form.partyCode = "";
   document.form.partyName = "";
   document.form.department = source.department || "生产部";
-  document.form.productInfo = {
+  const productInfo = {
     productCode: source.productCode,
     productName: source.productName,
     spec: source.spec,
@@ -292,10 +292,11 @@ async function confirmSourceSelector() {
     taskQty: source.taskQty,
     remainingQty: source.completableQty,
     bomCode: source.bomCode,
-    bomVersionNo: source.bomVersionNo
+    bomVersionNo: source.bomVersionNo,
+    productLineRemark: String(source.productLineRemark ?? "")
   };
+  document.form.productInfo = productInfo;
   document.form.lines = [{
-    lineNo: 1,
     sourceOrderNo: source.billNo,
     sourceLineNo: 1,
     productId: source.productId || "",
