@@ -78,6 +78,7 @@ async function checkTaskAndSnapshot() {
   const [taskSource, snapshotSource] = await Promise.all([readFile(taskPath, "utf8"), readFile(snapshotPath, "utf8")]);
   const task = parseFrontmatter(taskSource, "current task");
   const snapshot = parseFrontmatter(snapshotSource, "current snapshot");
+  const taskBody = taskSource.replace(/^---\n[\s\S]*?\n---\n/, "");
   for (const key of ["taskKind", "roadmapItemIds", "roadmapGateId"]) {
     expect(task[key] === snapshot[key], `docs/09 and docs/12 must share ${key}`);
   }
@@ -110,7 +111,6 @@ async function checkTaskAndSnapshot() {
   } else if (Number(task.maxFullGateRuns) > 1) {
     expect(/^user_authorized_[a-z0-9_-]+$/i.test(task.fullGateAuthorization || ""),
       "a second full gate requires an explicit recorded user authorization");
-    const taskBody = taskSource.replace(/^---\n[\s\S]*?\n---\n/, "");
     const firstFullStoppedBeforeScripts = /首轮 full .*预检.*未执行脚本/.test(taskBody);
     const firstFullRunId = String(task.firstFullGateRunId || "");
     const firstFullExecutedScripts = Number(task.firstFullGateExecutedScripts);
@@ -139,6 +139,76 @@ async function checkTaskAndSnapshot() {
     || Number(task.maxTotalSubagents) >= Number(task.maxConcurrentSubagents),
   "maxTotalSubagents must be unbounded or not smaller than maxConcurrentSubagents");
   expect(task.outOfScopePolicy === "record-and-stop", "active task must use outOfScopePolicy: record-and-stop");
+  const releaseBatchKeys = Object.keys(task).filter((key) => key.startsWith("releaseBatch"));
+  if (releaseBatchKeys.length > 0) {
+    expect(Boolean(task.releaseBatchId), "any releaseBatch field requires releaseBatchId");
+    expect(/^RB-[0-9]{8}-[0-9]+$/.test(task.releaseBatchId),
+      "releaseBatchId must use RB-YYYYMMDD-N");
+    expect(/^user_authorized_[a-z0-9_-]+$/i.test(task.releaseBatchAuthorization || ""),
+      "a release batch requires explicit recorded user authorization");
+    expect(["member", "closure"].includes(task.releaseBatchRole),
+      "releaseBatchRole must be member or closure");
+    integerInRange(task.releaseBatchOrdinal, "releaseBatchOrdinal", 1, 99);
+    integerInRange(task.releaseBatchMinTasks, "releaseBatchMinTasks", 2, 4);
+    integerInRange(task.releaseBatchMaxTasks, "releaseBatchMaxTasks", 2, 4);
+    expect(Number(task.releaseBatchMinTasks) <= Number(task.releaseBatchMaxTasks),
+      "releaseBatchMinTasks must not exceed releaseBatchMaxTasks");
+    integerInRange(task.releaseBatchMaxCommits, "releaseBatchMaxCommits", 10, 20);
+    expect(task.releaseBatchPushPolicy === "explicit_user_authorization_only",
+      "a release batch must not inherit push authorization");
+    const escapedReleaseBatchId = String(task.releaseBatchId || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escapedReleaseBatchAuthorization = String(task.releaseBatchAuthorization || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(new RegExp(`\\b${escapedReleaseBatchId}(?![0-9A-Za-z_-])`).test(taskBody),
+      "the task body must name its releaseBatchId");
+    expect(new RegExp(`\\breleaseBatchAuthorization=${escapedReleaseBatchAuthorization}(?![0-9A-Za-z_-])`).test(taskBody),
+      "the task body must record its release-batch authorization");
+    if (task.releaseBatchRole === "member") {
+      expect(Number(task.releaseBatchOrdinal) <= Number(task.releaseBatchMaxTasks),
+        "a release-batch member ordinal must not exceed releaseBatchMaxTasks");
+      expect(task.releaseBatchFullGateOwner === "closure_task",
+        "a release-batch member must assign full to the closure task");
+      expect(Number(task.maxFullGateRuns) === 0, "a release-batch member must use maxFullGateRuns: 0");
+      expect(taskBody.includes("不运行 full") && taskBody.includes("不 push"),
+        "a release-batch member must explicitly forbid its own full and push");
+      expect(taskBody.includes("独立 review") && taskBody.includes("本地 commit"),
+        "a release-batch member must keep independent review and local commit delivery");
+    } else if (task.releaseBatchRole === "closure") {
+      expect(task.releaseBatchFullGateOwner === "current_task",
+        "a release-batch closure must own its full gate");
+      expect(Number(task.maxFullGateRuns) === 1, "a release-batch closure must use maxFullGateRuns: 1");
+      expect(/^(?:A[0-9]+)(?:,A[0-9]+)+$/.test(task.releaseBatchMemberTaskIds || ""),
+        "a release-batch closure must freeze at least two member task IDs");
+      const memberTaskIds = String(task.releaseBatchMemberTaskIds || "").split(",");
+      const memberCommitShas = String(task.releaseBatchMemberCommitShas || "").split(",");
+      expect(new Set(memberTaskIds).size === memberTaskIds.length,
+        "a release-batch closure must freeze unique member task IDs");
+      expect(memberCommitShas.length === memberTaskIds.length
+        && memberCommitShas.every((sha) => /^[0-9a-f]{40}$/.test(sha)),
+      "a release-batch closure must freeze one full commit SHA per member");
+      expect(new Set(memberCommitShas).size === memberCommitShas.length,
+        "a release-batch closure must freeze unique member commit SHAs");
+      expect(memberTaskIds.length >= Number(task.releaseBatchMinTasks)
+        && memberTaskIds.length <= Number(task.releaseBatchMaxTasks),
+      "a release-batch closure member count must stay within its declared range");
+      expect(Number(task.releaseBatchOrdinal) === memberTaskIds.length + 1,
+        "a release-batch closure ordinal must immediately follow its members");
+      integerInRange(task.releaseBatchCumulativeCommits, "releaseBatchCumulativeCommits", memberTaskIds.length, Number(task.releaseBatchMaxCommits));
+      expect(/^[0-9a-f]{40}$/.test(task.releaseBatchTestedHead || ""),
+        "a release-batch closure must freeze its tested HEAD");
+      expect(task.releaseBatchPushAuthorization === "pending"
+        || /^user_authorized_[a-z0-9_-]+$/i.test(task.releaseBatchPushAuthorization || ""),
+      "a release-batch closure must record pending or explicit push authorization");
+      for (const token of [
+        task.releaseBatchMemberTaskIds,
+        task.releaseBatchMemberCommitShas,
+        task.releaseBatchCumulativeCommits,
+        task.releaseBatchTestedHead,
+        task.releaseBatchPushAuthorization
+      ]) {
+        expect(taskBody.includes(String(token)), "a release-batch closure must record every frozen token in its body");
+      }
+    }
+  }
   for (const heading of ["目标", "允许路径", "明确不做", "验收"]) {
     expect(new RegExp(`^## ${heading}`, "m").test(taskSource), `active task must contain ## ${heading}`);
   }

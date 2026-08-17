@@ -42,6 +42,23 @@ owner: project-governance
 - 当前 diff 未引入的历史夹具失败，记录复现证据、影响和建议归属后停止，不得占用当前任务预算。
 - 只有用户确认的范围扩张，才能修改任务包、允许路径、预算和验收矩阵。
 
+## 用户授权的发布批次模式
+
+默认仍是“一个任务包最多一次 final full”。当用户明确要求减少小任务之间的重复 full，并授权按发布批次累计时，可以使用以下更窄合同：
+
+1. 每个成员任务仍有独立任务包、允许路径、targeted/必要 area、独立 review、验收报告、归档和本地提交；不得把多个任务混成一个无法审计的大 diff。
+2. 成员任务 frontmatter 必须声明 `releaseBatchId`、`releaseBatchRole: member`、批次序号、目标规模、full 所有者和 push 策略，并使用 `maxFullGateRuns: 0`。正文必须明确“不运行 full、不 push”。
+3. 发布批次建议累计 2–4 个独立任务或约 10–20 个提交后关闭；migration、权限、tenant、库存、资金或共享核心风险可以触发提前关闭，不为凑数量拖延门禁。
+4. 只有专门的闭包任务可以获得该批次的一次 full。它必须冻结全部成员任务与被测 HEAD，先完成各任务 targeted/必要 area、独立 review、治理检查和干净工作树，再执行一次 full。
+5. 闭包 full 失败不自动获得第二次。先归因：由批次 diff 引入的失败必须回到对应成员或独立修复任务，只有已证明与批次无关的既有失败才按范围外规则登记；无论归因如何，第二次 full 都仍需用户看到完整失败事实后另行授权。
+6. push 只在闭包 full、证据、完整 outbound 审计、fast-forward 条件和用户发布授权全部通过后执行。成员任务即使定向全绿也不能单独 push 或宣称整个批次可发布。
+
+成员任务必须声明完整字段集：`releaseBatchId`、`releaseBatchAuthorization: user_authorized_*`、`releaseBatchRole: member`、`releaseBatchOrdinal`、`releaseBatchMinTasks`、`releaseBatchMaxTasks`、`releaseBatchMaxCommits`、`releaseBatchFullGateOwner: closure_task`、`releaseBatchPushPolicy: explicit_user_authorization_only`，并使用 `maxFullGateRuns: 0`。正文须精确记录 batch ID、授权 token、“不运行 full”“不 push”“独立 review”和“本地 commit”。
+
+闭包任务使用相同的 batch ID、授权、目标规模与 push policy，并声明 `releaseBatchRole: closure`、`releaseBatchFullGateOwner: current_task`、`maxFullGateRuns: 1`、唯一的 `releaseBatchMemberTaskIds`、一一对应且唯一的 `releaseBatchMemberCommitShas`、`releaseBatchCumulativeCommits`、`releaseBatchTestedHead` 与 `releaseBatchPushAuthorization`（未获发布授权时写 `pending`）。成员数必须落在批次 min/max 内，闭包序号必须紧随最后一个成员，累计提交不得超过 `releaseBatchMaxCommits`；正文逐项冻结这些 token。少于最小成员数的风险提前闭包必须先向用户申请新的结构化授权和治理规则，不得用重复任务 ID 或 SHA 绕过。
+
+未声明上述结构化字段的任务仍按默认每任务一次 full 上限处理；发布批次模式不放宽 Goal token、提交、范围外失败或 destructive-data 边界。
+
 ## 强制停止与汇报
 
 出现任一条件时停止继续实现：
