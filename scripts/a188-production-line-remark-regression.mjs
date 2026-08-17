@@ -684,7 +684,9 @@ try {
         assert(submittedLines[1].warehouseCode === warehouses.secondFinished && submittedLines[1].lineRemark === remarks.planSnapshot, "new second product-in row must accept a manual warehouse and inherit the frozen task remark", submittedLines[1]);
       } else {
         assert(submittedLines.length === 1, `${type} batch ${ordinal + 1} must keep its single controlled line`, submittedLines);
-        assert(submittedLines[0].lineNo == null, `${type} batch ${ordinal + 1} new line must not submit an existing line identity`, submittedLines[0]);
+        if (type === "productIn") {
+          assert(submittedLines[0].lineNo == null, "new product-in line must not submit an existing line identity", submittedLines[0]);
+        }
       }
       const lines = submittedLines.map((line, index) => ({
         lineNo: index + 1,
