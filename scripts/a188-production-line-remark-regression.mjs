@@ -815,7 +815,11 @@ try {
     await waitForInputValue(page, remarkTestId, expectedPrefill);
 
     if (!isIssue && ordinal === 0) {
-      await page.getByTestId(`${testPrefix}-line-insert`).click();
+      const firstLineRemark = page.getByTestId(remarkTestId);
+      await firstLineRemark.hover();
+      const insertLine = page.getByTestId(`${testPrefix}-line-insert`);
+      await insertLine.waitFor({ state: "visible", timeout: 10000 });
+      await insertLine.click();
       await waitForInputValue(page, `${testPrefix}-line-remark-2`, remarks.planSnapshot);
       await waitForInputValue(page, `${testPrefix}-line-warehouse-2`, warehouses.taskDefault);
       await page.getByTestId(`${testPrefix}-line-warehouse-2`).fill(warehouses.secondFinished);
