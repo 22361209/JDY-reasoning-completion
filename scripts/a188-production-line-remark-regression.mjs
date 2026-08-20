@@ -837,8 +837,6 @@ try {
       await page.getByTestId(`${testPrefix}-line-qty-2`).fill("2");
       await waitForInputValue(page, `${testPrefix}-line-qty`, "3");
       await waitForInputValue(page, `${testPrefix}-line-qty-2`, "2");
-      await waitForInputValue(page, `${testPrefix}-line-price`, "1");
-      await waitForInputValue(page, `${testPrefix}-line-price-2`, "1");
       evidence.scenarios.push({
         type: "productIn-batch-1-second-row-default",
         inheritedWarehouse: warehouses.taskDefault,
@@ -847,8 +845,7 @@ try {
         splitQty: [
           await page.getByTestId(`${testPrefix}-line-qty`).inputValue(),
           await page.getByTestId(`${testPrefix}-line-qty-2`).inputValue()
-        ],
-        inheritedUnitPrice: await page.getByTestId(`${testPrefix}-line-price-2`).inputValue()
+        ]
       });
     }
 
@@ -870,6 +867,13 @@ try {
       10000,
       `${type} batch ${ordinal + 1} save`
     );
+    if (!isIssue && ordinal === 0) {
+      const submittedLines = evidence.requests.targetDrafts.at(-1)?.payload?.lines;
+      assert(Array.isArray(submittedLines) && submittedLines.map((line) => line.unitPrice).every((unitPrice) => unitPrice === 1), "hidden product-in unit prices must be observed from the persisted draft payload", submittedLines);
+      const splitScenario = evidence.scenarios.find((scenario) => scenario.type === "productIn-batch-1-second-row-default");
+      assert(splitScenario, "first product-in split scenario must exist before recording persisted unit prices", evidence.scenarios);
+      splitScenario.submittedUnitPrices = submittedLines.map((line) => line.unitPrice);
+    }
     await waitForInputValue(page, billNoTestId, billNo);
     await waitForInputValue(page, remarkTestId, expectedSaved);
     if (!isIssue && ordinal === 0) {
@@ -877,8 +881,6 @@ try {
       await waitForInputValue(page, `${testPrefix}-line-warehouse-2`, warehouses.secondFinished);
       await waitForInputValue(page, `${testPrefix}-line-qty`, "3");
       await waitForInputValue(page, `${testPrefix}-line-qty-2`, "2");
-      await waitForInputValue(page, `${testPrefix}-line-price`, "1");
-      await waitForInputValue(page, `${testPrefix}-line-price-2`, "1");
     }
     await waitForTabDirtyState(page, formId, false);
     evidence.scenarios.push({
@@ -956,8 +958,6 @@ try {
       await waitForInputValue(page, `${prefix}-line-warehouse-2`, warehouses.secondFinished);
       await waitForInputValue(page, `${prefix}-line-qty`, "3");
       await waitForInputValue(page, `${prefix}-line-qty-2`, "2");
-      await waitForInputValue(page, `${prefix}-line-price`, "1");
-      await waitForInputValue(page, `${prefix}-line-price-2`, "1");
     }
     await waitForTabDirtyState(page, formId, false);
     if (output) {
