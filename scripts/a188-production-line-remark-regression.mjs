@@ -1092,7 +1092,14 @@ try {
   const productInClearedListOutput = listOutputs.find((item) => item.type === "productIn" && item.billNo === ids.productInBills[0]);
   const productInSnapshotListOutput = listOutputs.find((item) => item.type === "productIn" && item.billNo === ids.productInBills[1]);
   assert(issueListOutput?.billNo === ids.issueBills[0] && issueListOutput.view === "detail" && issueListOutput.body.includes(expectedFirstIssueRemark), "material issue detail-list CSV must contain the target override", issueListOutput);
-  assert(productInClearedListOutput?.view === "detail" && !productInClearedListOutput.body.includes(remarks.planSnapshot) && !productInClearedListOutput.body.includes(remarks.planLater), "cleared product-in detail-list CSV must stay blank", productInClearedListOutput);
+  const clearedProductInDetailRows = productInClearedListOutput?.body.trimEnd().split("\n") ?? [];
+  assert(productInClearedListOutput?.view === "detail"
+    && JSON.stringify(clearedProductInDetailRows) === JSON.stringify([
+      "单据编号,行备注",
+      `${ids.productInBills[0]},`,
+      `${ids.productInBills[0]},${remarks.planSnapshot}`
+    ])
+    && !productInClearedListOutput.body.includes(remarks.planLater), "cleared multi-line product-in detail-list CSV must retain its explicit-empty first row and frozen-snapshot second row", productInClearedListOutput);
   assert(productInSnapshotListOutput?.view === "detail" && productInSnapshotListOutput.body.includes(remarks.planSnapshot) && !productInSnapshotListOutput.body.includes(remarks.planLater), "non-empty product-in detail-list CSV must include its frozen target remark", productInSnapshotListOutput);
   const expectedDocumentLocks = [
     `POST /api/document-locks/materialIssue/${ids.issueBills[0]}/acquire`,
