@@ -1,3 +1,4 @@
+import { encodePassword, disabledPasswordHash } from "./password-hash.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
@@ -36,8 +37,7 @@ const runtimeCredentialIdentityEnvironment = "JDY_REGRESSION_ADMIN_CREDENTIAL_ID
 const runtimeRunIdEnvironment = "JDY_REGRESSION_RUN_ID";
 const runtimeSecretReportFdEnvironment = "JDY_REGRESSION_SECRET_REPORT_FD";
 const isolatedBackendOnlyEnvironment = "JDY_REGRESSION_ISOLATED_BACKEND_ONLY";
-const fixtureOwnershipVersion = "JDY_REGRESSION_FIXTURE_V1";
-const fixtureTombstonePasswordHash = `{noop}${fixtureOwnershipVersion}_DISABLED`;
+const fixtureTombstonePasswordHash = disabledPasswordHash;
 const redisInvariantCaptureRaceCode = "REGRESSION_REDIS_INVARIANT_CAPTURE_RACE";
 const regressionRequestFenceHttpErrorCode = "REGRESSION_REQUEST_FENCE_HTTP_ERROR";
 const regressionRequestFenceGenerationPendingReason = "回归测试身份请求门代际尚未生效";
@@ -1994,6 +1994,7 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
   const username = String(options.username || `r_${label}_${randomBytes(8).toString("hex")}`).slice(0, 80);
   assert(/^r_[a-z0-9_]{1,58}_[0-9a-f]{12,32}$/.test(username), "isolated regression username is outside the owned namespace");
   const password = `R!${randomBytes(18).toString("base64url")}a1`;
+  const passwordHash = encodePassword(password);
   const displayName = String(options.displayName || `隔离回归${expectedRole} ${label}`).slice(0, 120);
   const runtimeCredentials = readRuntimeCredentials();
   const fixtureLedgerWriter = options.fixtureLedgerWriter || cachedRuntimeFixtureLedgerWriter;
@@ -2010,8 +2011,9 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
   let userId = "";
   let requestFenceGeneration = -1;
   let fixtureRegistrationId = "";
-  const sensitiveValues = new Set([password]);
+  const sensitiveValues = new Set([password, passwordHash]);
   reportSensitiveValue(password);
+  reportSensitiveValue(passwordHash);
   try {
     const ownedBeforeAdoption = options.adoptLegacySuiteTombstone === true
       ? null
@@ -2101,7 +2103,7 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
     const created = dbJson(existing ? `
       WITH created_user AS (
         UPDATE public.sys_user
-        SET password_hash=${sqlLiteral(`{noop}${password}`)},
+        SET password_hash=${sqlLiteral(passwordHash)},
             enabled=TRUE,
             failed_login_count=0,
             locked_until=NULL,
@@ -2143,7 +2145,7 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
           id, username, display_name, password_hash, enabled, default_account_set_id, created_by, updated_by
         )
         VALUES (
-          ${sqlLiteral(userId)}::uuid, ${sqlLiteral(username)}, ${sqlLiteral(displayName)}, ${sqlLiteral(`{noop}${password}`)}, TRUE,
+          ${sqlLiteral(userId)}::uuid, ${sqlLiteral(username)}, ${sqlLiteral(displayName)}, ${sqlLiteral(passwordHash)}, TRUE,
           ${sqlLiteral(defaultAccountSet.id)}::uuid, ${sqlLiteral(userId)}::uuid, ${sqlLiteral(userId)}::uuid
         )
         RETURNING id, session_generation

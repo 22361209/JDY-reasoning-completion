@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { encodePassword } from "./helpers/password-hash.mjs";
 
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -101,7 +102,7 @@ const fixtureRows = Number(scalar(`
   SELECT id, 'finance.cash_transfer.audit', TRUE
   FROM public.sys_role WHERE code=${sqlLiteral(transferOnlyFixture.roleCode)};
   INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
-  SELECT ${sqlLiteral(transferOnlyFixture.username)}, 'A183 资金转账最小权限用户', ${sqlLiteral(`{noop}${transferOnlyFixture.password}`)}, TRUE, id
+  SELECT ${sqlLiteral(transferOnlyFixture.username)}, 'A183 资金转账最小权限用户', ${sqlLiteral(encodePassword(transferOnlyFixture.password))}, TRUE, id
   FROM public.sys_account_set WHERE code='BLD-TEST' AND enabled=TRUE;
   INSERT INTO public.sys_user_role (user_id, role_id)
   SELECT app_user.id, role_row.id

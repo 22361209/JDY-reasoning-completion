@@ -1,5 +1,7 @@
 package com.jdy.erp.system.application;
 
+import com.jdy.erp.system.security.PasswordHashService;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -971,9 +973,9 @@ class EmployeeAccountLinkServiceIntegrationTest {
         var username = fixturePrefix + suffix;
         var userId = platformJdbcTemplate.queryForObject("""
             INSERT INTO sys_user (username, display_name, password_hash, enabled)
-            VALUES (?, ?, '{noop}A140-Test-Password!9', TRUE)
+            VALUES (?, ?, ?, TRUE)
             RETURNING id::text
-            """, String.class, username, "A140 " + suffix);
+            """, String.class, username, "A140 " + suffix, new PasswordHashService().encode("A140-Test-Password!9"));
         platformJdbcTemplate.update("""
             INSERT INTO sys_user_role (user_id, role_id)
             SELECT ?::uuid, id

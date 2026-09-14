@@ -1,5 +1,7 @@
 package com.jdy.erp.testsupport;
 
+import com.jdy.erp.system.security.PasswordHashService;
+
 import java.util.UUID;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,7 +20,7 @@ public final class IsolatedAdminFixture {
             SELECT ?, 'A119 isolated integration fixture', ?, TRUE, id
             FROM sys_account_set WHERE code = 'BLD-TEST'
             RETURNING id::text
-            """, String.class, username, "{noop}" + PASSWORD);
+            """, String.class, username, new PasswordHashService().encode(PASSWORD));
         platformJdbcTemplate.update("""
             INSERT INTO sys_user_role (user_id, role_id)
             SELECT ?::uuid, id FROM sys_role WHERE code = 'ADMIN'

@@ -100,7 +100,7 @@ class CurrentSessionServiceRegressionGuardTest {
         when(loginGuard.shouldTrackPotentialSharedAdminCredentialUse(request)).thenReturn(true);
         when(loginGuard.beginSharedAdminLogin("admin", request)).thenReturn(() -> leaseClosed.set(true));
         when(jdbcTemplate.queryForList(anyString(), any(Object[].class))).thenReturn(List.of(Map.of(
-            "passwordHash", "{noop}admin123"
+            "passwordHash", new PasswordHashService().encode("admin123")
         )));
         var filter = new RegressionRequestCompletionFilter(tracker, loginGuard);
 
@@ -216,7 +216,8 @@ class CurrentSessionServiceRegressionGuardTest {
             operationLogFailureService,
             transactionManager,
             tracker,
-            loginGuard
+            loginGuard,
+            new PasswordHashService()
         );
     }
 

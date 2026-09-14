@@ -93,11 +93,12 @@ function psql(statement) {
 
 function flyway(databaseName, target = null) {
   const args = [
+    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://localhost:5432/${databaseName}`,
     `-Dflyway.user=${user}`,
     `-Dflyway.password=${password}`,
-    `-Dflyway.locations=filesystem:${migrationDir}`
+    "-Dflyway.locations=classpath:db/migration"
   ];
   if (target != null) args.push(`-Dflyway.target=${target}`);
   execFileSync("./scripts/backend-test.sh", args, {

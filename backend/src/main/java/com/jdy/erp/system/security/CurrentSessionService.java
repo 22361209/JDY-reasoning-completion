@@ -40,6 +40,7 @@ public class CurrentSessionService {
     private static final String REPEATED_LOGIN_POLICY_ALLOW_CONCURRENT = "ALLOW_CONCURRENT";
 
     private final JdbcTemplate jdbcTemplate;
+    private final PasswordHashService passwordHashService;
     private final OperationLogService operationLogService;
     private final OperationLogFailureService operationLogFailureService;
     private final TransactionTemplate platformTransactions;
@@ -52,9 +53,11 @@ public class CurrentSessionService {
         OperationLogFailureService operationLogFailureService,
         @Qualifier("platformTransactionManager") PlatformTransactionManager platformTransactionManager,
         RegressionActiveRequestTracker regressionActiveRequestTracker,
-        RegressionSharedAdminLoginGuard regressionSharedAdminLoginGuard
+        RegressionSharedAdminLoginGuard regressionSharedAdminLoginGuard,
+        PasswordHashService passwordHashService
     ) {
         this.jdbcTemplate = jdbcTemplate;
+        this.passwordHashService = passwordHashService;
         this.operationLogService = operationLogService;
         this.operationLogFailureService = operationLogFailureService;
         this.platformTransactions = new TransactionTemplate(platformTransactionManager);
@@ -344,32 +347,29 @@ public class CurrentSessionService {
             throw new ResponseStatusException(HttpStatus.LOCKED, "账号已锁定，请稍后再试");
         }
         var passwordHash = String.valueOf(user.get("passwordHash"));
-        if (!passwordHash.isBlank()) {
-            var expected = passwordHash.startsWith("{noop}") ? passwordHash.substring("{noop}".length()) : passwordHash;
-            if (password == null || !expected.equals(password)) {
-                var failedCount = Number.class.cast(user.get("failedLoginCount")).intValue() + 1;
-                if (failedCount >= MAX_FAILED_LOGIN) {
-                    jdbcTemplate.update("""
-                        UPDATE sys_user
-                        SET failed_login_count = ?,
-                            locked_until = now() + interval '15 minutes',
-                            updated_at = now(),
-                            version = version + 1
-                        WHERE id = ?::uuid
-                        """, failedCount, userId);
-                    logAnonymousLogin("LOGIN_LOCKED", userId, "连续登录失败，账号锁定 15 分钟");
-                    throw new ResponseStatusException(HttpStatus.LOCKED, "连续登录失败，账号已锁定 15 分钟");
-                }
+        if (!passwordHashService.matches(password, passwordHash)) {
+            var failedCount = Number.class.cast(user.get("failedLoginCount")).intValue() + 1;
+            if (failedCount >= MAX_FAILED_LOGIN) {
                 jdbcTemplate.update("""
                     UPDATE sys_user
                     SET failed_login_count = ?,
+                        locked_until = now() + interval '15 minutes',
                         updated_at = now(),
                         version = version + 1
                     WHERE id = ?::uuid
                     """, failedCount, userId);
-                logAnonymousLogin("LOGIN", userId, "用户名或密码错误");
-                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
+                logAnonymousLogin("LOGIN_LOCKED", userId, "连续登录失败，账号锁定 15 分钟");
+                throw new ResponseStatusException(HttpStatus.LOCKED, "连续登录失败，账号已锁定 15 分钟");
             }
+            jdbcTemplate.update("""
+                UPDATE sys_user
+                SET failed_login_count = ?,
+                    updated_at = now(),
+                    version = version + 1
+                WHERE id = ?::uuid
+                """, failedCount, userId);
+            logAnonymousLogin("LOGIN", userId, "用户名或密码错误");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "用户名或密码错误");
         }
         var request = currentRequest();
         if (request == null) {
@@ -461,21 +461,31 @@ public class CurrentSessionService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "当前用户不存在或已停用");
         }
         var passwordHash = String.valueOf(rows.get(0).get("passwordHash"));
-        var expected = passwordHash.startsWith("{noop}") ? passwordHash.substring("{noop}".length()) : passwordHash;
-        if (expected.isBlank() || password == null || !expected.equals(password)) {
+        if (!passwordHashService.matches(password, passwordHash)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "当前密码不正确");
         }
     }
 
     @Transactional(transactionManager = "platformTransactionManager")
-    public void changeCurrentPassword(String newPassword) {
+    public void changeCurrentPassword(String currentPassword, String newPassword) {
         var username = currentUsername();
         var userId = currentUserId();
-        var beforeGeneration = jdbcTemplate.queryForObject(
-            "SELECT session_generation FROM sys_user WHERE id = ?::uuid",
-            Integer.class,
-            userId
-        );
+        var passwordHash = passwordHashService.encode(newPassword);
+        var user = jdbcTemplate.queryForMap("""
+            SELECT password_hash AS "passwordHash", session_generation AS "sessionGeneration", enabled
+            FROM sys_user WHERE id = ?::uuid FOR UPDATE
+            """, userId);
+        var beforeGeneration = Number.class.cast(user.get("sessionGeneration")).intValue();
+        var requestSession = currentRequest().getSession(false);
+        if (!Boolean.TRUE.equals(user.get("enabled")) || requestSession == null
+            || !Integer.valueOf(beforeGeneration).equals(requestSession.getAttribute(SESSION_GENERATION))) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "登录已失效，请重新登录");
+        }
+        // Keep the regression credential lease and verify again while the user row is locked.
+        verifyPassword(username, currentPassword);
+        if (currentPassword.equals(newPassword)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "新密码不能与当前密码相同");
+        }
         var updated = jdbcTemplate.update("""
             UPDATE sys_user
             SET password_hash = ?,
@@ -485,8 +495,8 @@ public class CurrentSessionService {
                 session_generation = session_generation + 1,
                 updated_at = now(),
                 version = version + 1
-            WHERE username = ?
-            """, "{noop}" + newPassword, username);
+            WHERE id = ?::uuid AND enabled = TRUE AND session_generation = ?
+            """, passwordHash, userId, beforeGeneration);
         if (updated == 0) {
             operationLogFailureService.logPlatformOnce(OperationLogCommand.failure(
                 "SYSTEM",
@@ -512,7 +522,7 @@ public class CurrentSessionService {
             OperationLogCommand.ActorMode.CURRENT_USER,
             null,
             OperationLogCommand.state(OperationLogCommand.StateField.SESSION_GENERATION, beforeGeneration),
-            OperationLogCommand.state(OperationLogCommand.StateField.SESSION_GENERATION, beforeGeneration == null ? null : beforeGeneration + 1),
+            OperationLogCommand.state(OperationLogCommand.StateField.SESSION_GENERATION, beforeGeneration + 1),
             null
         ));
     }

@@ -1,3 +1,4 @@
+import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -18,6 +19,7 @@ const warehouseCode = `A86-${runToken}`;
 const warehouseName = `A86 其他入库回归仓 ${runToken}`;
 const runUsername = `a86_${runToken.toLowerCase().replaceAll(/[^a-z0-9]+/g, "_")}_admin`;
 const runPassword = `A86-${runToken}-Admin1!`;
+const runPasswordHash = encodePassword(runPassword);
 const runDisplayName = `A86 ${runToken} admin`;
 const billDate = "2026-06-25";
 const productCode = "CP-001";
@@ -116,7 +118,7 @@ function createRunIdentity() {
     END;
     $a86_identity_guard$;
     INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
-    SELECT ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(`{noop}${runPassword}`)}, TRUE, account_set.id
+    SELECT ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(runPasswordHash)}, TRUE, account_set.id
     FROM public.sys_account_set account_set
     WHERE account_set.code = 'BLD-TEST' AND account_set.schema_name = 'public' AND account_set.enabled = TRUE;
     INSERT INTO public.sys_user_role (user_id, role_id)
@@ -164,7 +166,7 @@ function cleanupRunIdentity() {
     assert((!runUserId || String(user.id) === runUserId)
       && user.username === runUsername
       && user.display_name === runDisplayName
-      && user.password_hash === `{noop}${runPassword}`
+      && user.password_hash === runPasswordHash
       && user.enabled === true
       && String(user.default_account_set_id) === expectedAccountSetId,
     `A86 identity cleanup refused changed user fields ${JSON.stringify(user)}`);

@@ -55,6 +55,7 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/helpers/document-actions.mjs",
   "scripts/helpers/entry-table-actions.mjs",
   "scripts/helpers/master-data-actions.mjs",
+  "scripts/helpers/password-hash.mjs",
   "scripts/helpers/regression-auth.mjs",
   "scripts/helpers/regression-fixture-ledger.mjs",
   "scripts/helpers/regression-process-tree.mjs",

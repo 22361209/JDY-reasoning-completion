@@ -1,3 +1,4 @@
+import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -22,6 +23,7 @@ const shortageFailureEndpoint = "POST /api/stock-count-losses/{billNo}/audit";
 const shortageFailureReason = "库存不足，不能调整为负数";
 const fixtureUsername = `a88l_${compactRunId.toLowerCase()}`;
 const fixturePassword = `A88-${compactRunId.slice(-8)}-Admin!`;
+const fixturePasswordHash = encodePassword(fixturePassword);
 const fixtureDisplayName = `A88 盘亏管理员 ${runId}`;
 const billDate = "2026-06-26";
 const productCode = "CP-001";
@@ -400,7 +402,7 @@ function setupFixtureAdminUser() {
   const created = dbJson(`
     WITH created_user AS (
       INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
-      VALUES (${sqlLiteral(fixtureUsername)}, ${sqlLiteral(fixtureDisplayName)}, ${sqlLiteral(`{noop}${fixturePassword}`)}, TRUE, ${sqlLiteral(accountSetId)}::uuid) RETURNING id
+      VALUES (${sqlLiteral(fixtureUsername)}, ${sqlLiteral(fixtureDisplayName)}, ${sqlLiteral(fixturePasswordHash)}, TRUE, ${sqlLiteral(accountSetId)}::uuid) RETURNING id
     ), created_role_link AS (
       INSERT INTO public.sys_user_role (user_id, role_id) SELECT id, ${sqlLiteral(adminRoleId)}::uuid FROM created_user RETURNING user_id, role_id
     ), created_grant AS (
@@ -579,7 +581,7 @@ function fixtureUserState() {
   const users = dbJson(`SELECT COALESCE(jsonb_agg(to_jsonb(app_user) ORDER BY app_user.id), '[]'::jsonb)::text
     FROM public.sys_user app_user WHERE app_user.id=${sqlLiteral(fixtureUserId)}::uuid OR app_user.username=${sqlLiteral(fixtureUsername)}`) ?? [];
   assert(users.length === 1 && String(users[0].id) === fixtureUserId && users[0].username === fixtureUsername
-    && users[0].display_name === fixtureDisplayName && users[0].password_hash === `{noop}${fixturePassword}`
+    && users[0].display_name === fixtureDisplayName && users[0].password_hash === fixturePasswordHash
     && users[0].enabled === true && String(users[0].default_account_set_id) === accountSetId,
   "cleanup refused a fixture loss admin without exact UUID/identity", users);
   const roleLinks = dbJson(`SELECT COALESCE(jsonb_agg(jsonb_build_object('link', to_jsonb(link), 'role', to_jsonb(role_row)) ORDER BY link.user_id, link.role_id), '[]'::jsonb)::text

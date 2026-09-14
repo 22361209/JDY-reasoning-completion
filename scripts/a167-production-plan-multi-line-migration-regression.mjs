@@ -179,11 +179,12 @@ function dropDatabase(database) {
 
 function flyway(database, target = null) {
   const args = [
+    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${safeDatabase(database)}`,
     `-Dflyway.user=${databaseUser}`,
     `-Dflyway.password=${databasePassword}`,
-    `-Dflyway.locations=filesystem:${migrationDir}`
+    "-Dflyway.locations=classpath:db/migration"
   ];
   if (target != null) args.push(`-Dflyway.target=${target}`);
   try {
@@ -201,11 +202,12 @@ function flyway(database, target = null) {
 
 function expectFlywayFailure(database, messagePattern) {
   const args = [
+    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${safeDatabase(database)}`,
     `-Dflyway.user=${databaseUser}`,
     `-Dflyway.password=${databasePassword}`,
-    `-Dflyway.locations=filesystem:${migrationDir}`
+    "-Dflyway.locations=classpath:db/migration"
   ];
   try {
     execFileSync("./scripts/backend-test.sh", args, {
@@ -1712,10 +1714,8 @@ try {
 
   createDatabase(freshDatabase);
   result.fresh.flyway = flyway(freshDatabase);
-  const sourceScripts = (await readdir(migrationDir))
-    .filter((name) => /^V\d+__.+\.sql$/.test(name))
-    .sort((left, right) => Number(left.match(/^V(\d+)/)[1]) - Number(right.match(/^V(\d+)/)[1]));
-  const historyScripts = json(freshDatabase, "SELECT COALESCE(jsonb_agg(script ORDER BY installed_rank), '[]'::jsonb)::text FROM public.flyway_schema_history WHERE type='SQL'");
+  const sourceScripts = migrationHead.sourceScripts;
+  const historyScripts = json(freshDatabase, "SELECT COALESCE(jsonb_agg(script ORDER BY installed_rank), '[]'::jsonb)::text FROM public.flyway_schema_history WHERE type IN ('SQL', 'JDBC')");
   assert(JSON.stringify(historyScripts) === JSON.stringify(sourceScripts), "fresh Flyway history must equal the migration source set");
   assert(psql(freshDatabase, "SELECT max(version::integer) FROM public.flyway_schema_history WHERE success") === migrationHead.version, `fresh migration must end at V${migrationHead.version}`);
   assertTopology("fresh public", topology(freshDatabase, "public"), 203);

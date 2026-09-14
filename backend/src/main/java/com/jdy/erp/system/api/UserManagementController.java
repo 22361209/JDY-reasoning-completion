@@ -14,6 +14,7 @@ import com.jdy.erp.system.application.NotificationProviderService;
 import com.jdy.erp.system.application.PasswordResetRequestService;
 import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.security.PasswordPolicy;
+import com.jdy.erp.system.security.PasswordHashService;
 import com.jdy.erp.system.security.RequirePermission;
 import com.jdy.erp.system.security.WriteAccess;
 import com.jdy.erp.system.security.WriteAccess.Policy;
@@ -45,6 +46,7 @@ public class UserManagementController {
     private final JdbcTemplate jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final PasswordPolicy passwordPolicy;
+    private final PasswordHashService passwordHashService;
     private final NotificationProviderService notificationProviderService;
     private final PasswordResetRequestService passwordResetRequestService;
     private final OperationLogService operationLogService;
@@ -58,11 +60,13 @@ public class UserManagementController {
         NotificationProviderService notificationProviderService,
         PasswordResetRequestService passwordResetRequestService,
         OperationLogService operationLogService,
-        EmployeeAccountLinkService employeeAccountLinkService
+        EmployeeAccountLinkService employeeAccountLinkService,
+        PasswordHashService passwordHashService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.currentSessionService = currentSessionService;
         this.passwordPolicy = passwordPolicy;
+        this.passwordHashService = passwordHashService;
         this.notificationProviderService = notificationProviderService;
         this.passwordResetRequestService = passwordResetRequestService;
         this.operationLogService = operationLogService;
@@ -84,7 +88,8 @@ public class UserManagementController {
             notificationProviderService,
             passwordResetRequestService,
             operationLogService,
-            null
+            null,
+            new PasswordHashService()
         );
     }
 
@@ -282,7 +287,7 @@ public class UserManagementController {
         var username = required(request.username(), "用户名");
         var displayName = required(request.displayName(), "姓名");
         var roleCode = required(request.roleCode(), "角色");
-        var password = required(request.password(), "初始密码");
+        var password = passwordHashService.requireInput(request.password());
         passwordPolicy.validate(password);
         var roleId = roleId(roleCode);
         String userId;
@@ -291,7 +296,7 @@ public class UserManagementController {
                 INSERT INTO sys_user (username, display_name, password_hash, enabled)
                 VALUES (?, ?, ?, ?)
                 RETURNING id::text AS id
-                """, username, displayName, "{noop}" + password, request.enabled() == null || request.enabled());
+                """, username, displayName, passwordHashService.encode(password), request.enabled() == null || request.enabled());
             jdbcTemplate.update("""
                 INSERT INTO sys_user_role (user_id, role_id)
                 VALUES (?::uuid, ?::uuid)
@@ -355,7 +360,7 @@ public class UserManagementController {
     @Transactional(transactionManager = "platformTransactionManager")
     public Map<String, Object> resetPassword(@PathVariable String username, @RequestBody PasswordRequest request) {
         var normalizedUsername = required(username, "用户名");
-        var password = required(request.password(), "新密码");
+        var password = passwordHashService.requireInput(request.password());
         passwordPolicy.validate(password);
         var userId = userId(normalizedUsername);
         var beforePasswordState = jdbcTemplate.queryForMap("""
@@ -376,7 +381,7 @@ public class UserManagementController {
                 updated_at = now(),
                 version = version + 1
             WHERE id = ?::uuid
-            """, "{noop}" + password, userId);
+            """, passwordHashService.encode(password), userId);
         if (updated == 0) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "用户不存在");
         }
@@ -523,18 +528,14 @@ public class UserManagementController {
         String currentPassword;
         String newPassword;
         try {
-            currentPassword = required(request.currentPassword(), "当前密码");
-            newPassword = required(request.newPassword(), "新密码");
+            currentPassword = passwordHashService.requireInput(request.currentPassword());
+            newPassword = passwordHashService.requireInput(request.newPassword());
             passwordPolicy.validate(newPassword);
-            currentSessionService.verifyCurrentPassword(currentPassword);
-            if (currentPassword.equals(newPassword)) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "新密码不能与当前密码相同");
-            }
+            currentSessionService.changeCurrentPassword(currentPassword, newPassword);
         } catch (ResponseStatusException exception) {
             currentSessionService.logCurrentPasswordChangeFailure(exception.getReason());
             throw exception;
         }
-        currentSessionService.changeCurrentPassword(newPassword);
         return Map.of("ok", true);
     }
 

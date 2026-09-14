@@ -1,5 +1,7 @@
 package com.jdy.erp.masterdata.api;
 
+import com.jdy.erp.system.security.PasswordHashService;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -180,9 +182,9 @@ class MasterDataImportControllerIntegrationTest {
         secondAdminUsername = "a143-owner-" + UUID.randomUUID().toString().substring(0, 8).toLowerCase();
         var userId = platformJdbcTemplate.queryForObject("""
             INSERT INTO sys_user (username, display_name, password_hash, enabled)
-            VALUES (?, 'A143 第二管理员', '{noop}A143-Owner-Test!9', TRUE)
+            VALUES (?, 'A143 第二管理员', ?, TRUE)
             RETURNING id::text
-            """, String.class, secondAdminUsername);
+            """, String.class, secondAdminUsername, new PasswordHashService().encode("A143-Owner-Test!9"));
         platformJdbcTemplate.update("""
             INSERT INTO sys_user_role (user_id, role_id)
             SELECT ?::uuid, id

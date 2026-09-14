@@ -1,3 +1,4 @@
+import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
@@ -21,6 +22,7 @@ const seedSourceBillType = `A43:${runToken}`;
 const runUsername = `a43_${runToken.toLowerCase()}_admin`;
 const runDisplayName = `A43 ${runToken} admin`;
 const runPassword = `A43-${runToken}-Admin1!`;
+const runPasswordHash = encodePassword(runPassword);
 const operatorLabel = `${runDisplayName}（${runUsername}）`;
 const productCode = "CP-001";
 const customerCode = "KH-001";
@@ -626,7 +628,7 @@ function createRunIdentity() {
     WITH created_user AS (
       INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
       VALUES (
-        ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(`{noop}${runPassword}`)},
+        ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(runPasswordHash)},
         TRUE, ${sqlLiteral(artifacts.accountSet.id)}::uuid
       )
       RETURNING id

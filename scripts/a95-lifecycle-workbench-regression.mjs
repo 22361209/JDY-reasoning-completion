@@ -1,3 +1,4 @@
+import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -22,6 +23,7 @@ const seedSourceBillType = `A95:${runToken}`;
 const runUsername = `a95_${runToken.toLowerCase()}_admin`;
 const runDisplayName = `A95 ${runToken} admin`;
 const runPassword = `A95-${runToken}-Admin1!`;
+const runPasswordHash = encodePassword(runPassword);
 const billDate = "2026-06-26";
 const productCode = "CP-001";
 const qty = 2;
@@ -232,7 +234,7 @@ function createRunIdentity() {
     END;
     $a95_identity_guard$;
     INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
-    SELECT ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(`{noop}${runPassword}`)}, TRUE, account_set.id
+    SELECT ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(runPasswordHash)}, TRUE, account_set.id
     FROM public.sys_account_set account_set
     WHERE account_set.code='BLD-TEST' AND account_set.schema_name='public' AND account_set.enabled=TRUE;
     INSERT INTO public.sys_user_role (user_id, role_id)

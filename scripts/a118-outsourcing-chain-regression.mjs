@@ -1,3 +1,4 @@
+import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -24,6 +25,7 @@ const stockSource = `A118:${runToken}`;
 const runUsername = `a118_${runToken.toLowerCase()}_admin`;
 const runDisplayName = `A118 ${runToken} admin`;
 const runPassword = `A118-${runToken}-Admin1!`;
+const runPasswordHash = encodePassword(runPassword);
 const planDeliveryDate = "2026-07-15";
 const faultPhase = process.env.A118_FAULT_PHASE ?? "";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -531,7 +533,7 @@ function createRunIdentity() {
       INSERT INTO public.sys_user (
         username, display_name, password_hash, enabled, default_account_set_id
       ) VALUES (
-        ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(`{noop}${runPassword}`)},
+        ${sqlLiteral(runUsername)}, ${sqlLiteral(runDisplayName)}, ${sqlLiteral(runPasswordHash)},
         TRUE, ${sqlLiteral(artifacts.accountSet.id)}::uuid
       ) RETURNING id
     ), created_role_link AS (
@@ -1153,7 +1155,7 @@ function validateIdentityState(state) {
   assert(user.id === artifacts.identity.userId
     && user.username === runUsername
     && user.display_name === runDisplayName
-    && user.password_hash === `{noop}${runPassword}`
+    && user.password_hash === runPasswordHash
     && user.enabled === true
     && user.default_account_set_id === artifacts.accountSet.id
     && (user.active_session_token === null || user.active_session_token === artifacts.session.token),

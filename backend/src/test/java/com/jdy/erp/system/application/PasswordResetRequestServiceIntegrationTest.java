@@ -1,5 +1,7 @@
 package com.jdy.erp.system.application;
 
+import com.jdy.erp.system.security.PasswordHashService;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
@@ -379,8 +381,8 @@ class PasswordResetRequestServiceIntegrationTest {
         var username = fixturePrefix + suffix;
         jdbcTemplate.update("""
             INSERT INTO sys_user (username, display_name, password_hash, enabled)
-            VALUES (?, ?, '{noop}A135-Test-Password!', TRUE)
-            """, username, "A135 密码找回测试");
+            VALUES (?, ?, ?, TRUE)
+            """, username, "A135 密码找回测试", new PasswordHashService().encode("A135-Test-Password!"));
         return username;
     }
 

@@ -30,7 +30,8 @@ export async function currentMigrationHead(migrationDir) {
     version: String(head.version),
     versionNumber: head.version,
     script: head.script,
-    sourceScripts: Object.freeze(migrations.map((migration) => migration.script))
+    sourceScripts: Object.freeze(migrations.map((migration) => migration.script)),
+    sqlSourceScripts: Object.freeze(migrations.filter((migration) => migration.type === "SQL").map((migration) => migration.script))
   });
 }
 
@@ -69,10 +70,21 @@ async function versionedMigrations(migrationDir) {
   const migrations = (await readdir(migrationDir))
     .map((script) => {
       const match = script.match(VERSIONED_MIGRATION);
-      return match ? { script, version: Number(match[1]) } : null;
+      return match ? { script, version: Number(match[1]), type: "SQL" } : null;
     })
-    .filter(Boolean)
-    .sort((left, right) => left.version - right.version || left.script.localeCompare(right.script));
+    .filter(Boolean);
+  const javaDir = path.resolve(migrationDir, "../../../java/db/migration");
+  const javaFiles = await readdir(javaDir).catch((error) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  for (const file of javaFiles) {
+    const match = file.match(/^V([1-9]\d*)__.+\.java$/);
+    if (match) migrations.push({
+      script: `db.migration.${file.slice(0, -5)}`, version: Number(match[1]), type: "JDBC"
+    });
+  }
+  migrations.sort((left, right) => left.version - right.version || left.script.localeCompare(right.script));
 
   if (migrations.length === 0) {
     throw new Error(`no versioned migrations found in ${migrationDir}`);

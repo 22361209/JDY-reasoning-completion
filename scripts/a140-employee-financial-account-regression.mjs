@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { encodePassword } from "./helpers/password-hash.mjs";
 
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -256,7 +257,7 @@ function setupFixtures() {
   `));
   assert(existing === 0, "A140 唯一夹具前缀不得已有残留", { existing });
 
-  const values = Object.values(users).map((user) => `(${sqlLiteral(user.username)}, ${sqlLiteral(user.password)}, ${sqlLiteral(user.role)})`).join(",\n");
+  const values = Object.values(users).map((user) => `(${sqlLiteral(user.username)}, ${sqlLiteral(encodePassword(user.password))}, ${sqlLiteral(user.role)})`).join(",\n");
   const created = Number(dbScalar(`
     BEGIN;
     INSERT INTO public.sys_role (code, name, enabled)
@@ -266,13 +267,13 @@ function setupFixtures() {
     FROM public.sys_role
     WHERE code = ${sqlLiteral(masterRoleCode)};
 
-    CREATE TEMP TABLE a140_users (username text, password text, role_code text) ON COMMIT DROP;
+    CREATE TEMP TABLE a140_users (username text, password_hash text, role_code text) ON COMMIT DROP;
     INSERT INTO a140_users VALUES ${values};
 
     INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
     SELECT fixture.username,
            'A140 ' || fixture.role_code || ' ' || ${sqlLiteral(runId)},
-           '{noop}' || fixture.password,
+           fixture.password_hash,
            TRUE,
            account_set.id
     FROM a140_users fixture

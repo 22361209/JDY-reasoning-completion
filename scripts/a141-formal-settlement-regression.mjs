@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { encodePassword } from "./helpers/password-hash.mjs";
 
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -425,17 +426,17 @@ function setupFixtures() {
   assert(existing === 0, "A141 唯一夹具前缀不得已有残留", { existing });
 
   const userValues = Object.values(users)
-    .map((user) => `(${sqlLiteral(user.username)}, ${sqlLiteral(user.password)}, ${sqlLiteral(user.role)})`)
+    .map((user) => `(${sqlLiteral(user.username)}, ${sqlLiteral(encodePassword(user.password))}, ${sqlLiteral(user.role)})`)
     .join(",");
   dbScalar(`
     BEGIN;
     INSERT INTO public.sys_role (code, name, enabled) VALUES (${sqlLiteral(reportRoleCode)}, 'A141 只读财务报表', TRUE);
     INSERT INTO public.sys_permission (role_id, permission_code, enabled)
       SELECT id, 'finance.report.view', TRUE FROM public.sys_role WHERE code=${sqlLiteral(reportRoleCode)};
-    CREATE TEMP TABLE a141_users (username text, password text, role_code text) ON COMMIT DROP;
+    CREATE TEMP TABLE a141_users (username text, password_hash text, role_code text) ON COMMIT DROP;
     INSERT INTO a141_users VALUES ${userValues};
     INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
-      SELECT u.username, 'A141 '||u.role_code, '{noop}'||u.password, TRUE, a.id
+      SELECT u.username, 'A141 '||u.role_code, u.password_hash, TRUE, a.id
       FROM a141_users u JOIN public.sys_account_set a ON a.code='BLD-TEST' AND a.enabled=TRUE;
     INSERT INTO public.sys_user_role (user_id, role_id)
       SELECT u.id, r.id FROM a141_users f

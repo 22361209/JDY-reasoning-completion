@@ -93,11 +93,12 @@ function dropDatabase(database) {
 
 function flywayArgs(database, target = null) {
   const args = [
+    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${safeDatabase(database)}`,
     `-Dflyway.user=${databaseUser}`,
     `-Dflyway.password=${databasePassword}`,
-    `-Dflyway.locations=filesystem:${migrationDir}`
+    "-Dflyway.locations=classpath:db/migration"
   ];
   if (target != null) args.push(`-Dflyway.target=${target}`);
   return args;
@@ -121,7 +122,7 @@ function history(database) {
       'success', success
     ) ORDER BY installed_rank), '[]'::jsonb)::text
     FROM public.flyway_schema_history
-    WHERE type = 'SQL'
+    WHERE type IN ('SQL', 'JDBC')
   `);
 }
 

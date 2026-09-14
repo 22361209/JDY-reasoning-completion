@@ -1,5 +1,7 @@
 package com.jdy.erp.system.tenant;
 
+import com.jdy.erp.system.security.PasswordHashService;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.jdy.erp.testsupport.InventoryTraceAssertions.assertExactLifecycle;
@@ -354,7 +356,7 @@ class TenantSalesChainIsolationTest {
             FROM sys_account_set
             WHERE code = 'BLD-TEST'
             RETURNING id::text
-            """, String.class, fixtureUsername, "{noop}" + FIXTURE_PASSWORD);
+            """, String.class, fixtureUsername, new PasswordHashService().encode(FIXTURE_PASSWORD));
         platformJdbcTemplate.update("""
             INSERT INTO sys_user_role (user_id, role_id)
             SELECT ?::uuid, id

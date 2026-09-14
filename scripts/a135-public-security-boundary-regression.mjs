@@ -1,3 +1,4 @@
+import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync, spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { open, readFile, mkdir, writeFile } from "node:fs/promises";
@@ -312,7 +313,7 @@ function createPasswordResetUsers(userPrefix, count) {
     INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
     SELECT ${sqlLiteral(userPrefix)} || lpad(series_no::text, 2, '0'),
            'A135 Password Reset ' || lpad(series_no::text, 2, '0'),
-           '{noop}A135-reset-only',
+           ${sqlLiteral(encodePassword('A135-reset-only'))},
            TRUE,
            account_set.id
     FROM generate_series(1, ${count}) series_no
