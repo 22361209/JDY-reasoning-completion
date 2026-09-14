@@ -33,7 +33,8 @@
       "scripts/a149-sales-report-regression.mjs",
       "scripts/a179-warehouse-selector-regression.mjs",
       "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
-      "scripts/a186-selector-bom-regression.mjs"
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
     ],
     "purchase": [
       "scripts/a92-sales-document-fields-regression.mjs",
@@ -51,7 +52,8 @@
       "scripts/a176-purchase-plan-order-closure-regression.mjs",
       "scripts/a179-warehouse-selector-regression.mjs",
       "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
-      "scripts/a186-selector-bom-regression.mjs"
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
     ],
     "inventory": [
       "scripts/a85-finance-posting-regression.mjs",
@@ -75,7 +77,8 @@
       "scripts/a184-a166-usability-regression.mjs",
       "scripts/a186-selector-bom-regression.mjs",
       "scripts/a186-production-output-regression.mjs",
-      "scripts/a187-standard-document-header-remark-regression.mjs"
+      "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
     ],
     "finance": [
       "scripts/a85-finance-posting-regression.mjs",
@@ -87,7 +90,8 @@
       "scripts/a163-cash-transfer-regression.mjs",
       "scripts/a142-sales-return-regression.mjs",
       "scripts/a142-sales-return-migration-regression.mjs",
-      "scripts/a150-finance-report-regression.mjs"
+      "scripts/a150-finance-report-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
     ],
     "lifecycle": [
       "scripts/a95-lifecycle-workbench-regression.mjs",
@@ -177,7 +181,8 @@
       "scripts/a151-material-scrap-migration-regression.mjs",
       "scripts/a153-6e-closure-regression.mjs",
       "scripts/a167-production-plan-multi-line-migration-regression.mjs",
-      "scripts/a186-permission-masterdata-regression.mjs"
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
     ],
     "print": [
       "scripts/a38-document-pdf-output-regression.mjs",
@@ -214,7 +219,8 @@
       "scripts/a186-selector-bom-regression.mjs",
       "scripts/a186-production-output-regression.mjs",
       "scripts/a188-production-line-remark-regression.mjs",
-      "scripts/a197-kit-analysis-regression.mjs"
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
     ],
     "master-data": [
       "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
@@ -235,7 +241,8 @@
       "scripts/a179-warehouse-selector-regression.mjs",
       "scripts/a184-a166-usability-regression.mjs",
       "scripts/a186-selector-bom-regression.mjs",
-      "scripts/a186-permission-masterdata-regression.mjs"
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
     ],
     "reports": [
       "scripts/a145-report-query-foundation-regression.mjs",
@@ -402,7 +409,8 @@
     "scripts/a188-production-line-remark-regression.mjs",
     "scripts/a196-password-security-regression.mjs",
     "scripts/a196-password-migration-regression.mjs",
-    "scripts/a197-kit-analysis-regression.mjs"
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs"
   ],
   "exemptions": [
     {

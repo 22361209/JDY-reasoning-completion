@@ -9,7 +9,11 @@ public final class ProductionKitQuery {
     private ProductionKitQuery() { }
 
     public static List<Map<String, Object>> rows(JdbcTemplate jdbc, String accountSetId, String planNo, boolean list) {
-        var sql = """
+        return jdbc.queryForList(sql(list), planNo, planNo, list, accountSetId);
+    }
+
+    public static String sql(boolean list) {
+        return """
             WITH demand AS (
                 SELECT pl.id AS plan_id, pl.bill_no, pl.updated_at,
                        material.id AS material_id, material.code AS material_code,
@@ -61,7 +65,6 @@ public final class ProductionKitQuery {
             FROM analysis
             ORDER BY updated_at DESC, bill_no, material_code, warehouse_code, material_id, warehouse_id
             """.formatted(quantity("required_qty", list), quantity("available_qty", list), quantity("shortage_qty", list));
-        return jdbc.queryForList(sql, planNo, planNo, list, accountSetId);
     }
 
     private static String quantity(String column, boolean formatted) {

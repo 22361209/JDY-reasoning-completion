@@ -100,7 +100,7 @@ public class ListQueryContractRegistry {
                 "row",
                 normalizedView,
                 "default",
-                false
+                true
             );
         }
         if ("sales-order-form-list".equals(listKey)) {
@@ -176,27 +176,27 @@ public class ListQueryContractRegistry {
                 true
             );
             case "sales-quote-form-list", "delivery-notice-form-list", "sales-out-list", "sales-out-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "customerCode", "customer", "partner", "productCode", "productName", "spec", "customerMaterialCode", "customerOrderNo", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "customerCode", "customer", "partner", "productCode", "productName", "spec", "customerMaterialCode", "customerOrderNo", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
             case "sales-return-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "customerCode", "customer", "partner", "currency", "productCode", "productName", "spec", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "customerCode", "customer", "partner", "currency", "productCode", "productName", "spec", "remark", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
             case "purchase-order-form-list", "purchase-in-list", "purchase-in-form-list", "purchase-return-list", "purchase-return-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "supplierCode", "supplier", "partner", "productCode", "productName", "spec", "sourceBillNo", "lineRemark"), "billDate", "exists", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "supplierCode", "supplier", "partner", "productCode", "productName", "spec", "sourceBillNo", "lineRemark"), "billDate", "exists", normalizedView, "default", true);
             case "purchase-requisition-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourcePlanNo", "suppliers"), "billDate", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourcePlanNo", "suppliers"), "billDate", "row", normalizedView, "default", true);
             case "purchase-plan-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceRequisitionNo", "supplierCode", "supplier"), "billDate", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceRequisitionNo", "supplierCode", "supplier"), "billDate", "row", normalizedView, "default", true);
             case "ar-receipt-form-list", "ap-payment-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "partyCode", "partyName", "currency", "remark"), "billDate", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "partyCode", "partyName", "currency", "remark"), "billDate", "row", normalizedView, "default", true);
             case "inventory-query-list", "stock-alert-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("code", "name", "productCode", "productName", "spec", "warehouse", "warehouseCode", "warehouseName", "status"), "", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("code", "name", "productCode", "productName", "spec", "warehouse", "warehouseCode", "warehouseName", "status"), "", "row", normalizedView, "default", true);
             case "purchase-summary-report" ->
-                new ListQueryContract(listKey, normalizedView, List.of("supplierCode", "supplier", "productCode", "productName"), "", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("supplierCode", "supplier", "productCode", "productName"), "", "row", normalizedView, "default", true);
             case "stock-count-list", "stock-count-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "businessType", "department", "productCode", "productName", "warehouse"), "billDate", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "businessType", "department", "productCode", "productName", "warehouse"), "billDate", "row", normalizedView, "default", true);
             case "stock-count-gain-list", "stock-count-gain-form-list", "stock-count-loss-list", "stock-count-loss-form-list" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "productCode", "productName", "warehouse"), "billDate", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "sourceBillNo", "productCode", "productName", "warehouse"), "billDate", "row", normalizedView, "default", true);
             case "production-task-list", "production-task-form-list", "task-track-report" ->
-                new ListQueryContract(listKey, normalizedView, List.of("billNo", "planNo", "bomCode", "productCode", "productName", "warehouse"), "", "row", normalizedView, "default", false);
+                new ListQueryContract(listKey, normalizedView, List.of("billNo", "planNo", "bomCode", "productCode", "productName", "warehouse"), "", "row", normalizedView, "default", true);
             default -> genericContractOrThrow(listKey, normalizedView);
         };
     }
@@ -205,7 +205,7 @@ public class ListQueryContractRegistry {
         if (!GENERIC_LIST_KEYS.contains(listKey)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown list key: " + listKey);
         }
-        return new ListQueryContract(listKey, view, List.of(), "", "row", view, "default", false);
+        return new ListQueryContract(listKey, view, List.of(), "", "row", view, "default", true);
     }
 
     private ListQueryContract a140MasterContract(String listKey, String view) {
@@ -220,7 +220,7 @@ public class ListQueryContractRegistry {
             "row",
             view,
             "default",
-            false
+            true
         );
     }
 
@@ -245,7 +245,7 @@ public class ListQueryContractRegistry {
             "row",
             view,
             settlementAccount ? "snapshotPaging" : "default",
-            false
+            !settlementAccount
         );
     }
 

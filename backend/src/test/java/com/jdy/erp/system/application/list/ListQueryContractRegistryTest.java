@@ -126,6 +126,16 @@ class ListQueryContractRegistryTest {
         assertNotFound(null);
     }
 
+    @Test
+    void defaultListContractsDeclareSqlPagingWithoutChangingSnapshotRouting() {
+        for (var key : List.of("product-master-list", "employee-master-list", "warehouse-master-selector", "financial-account-master-selector",
+            "sales-quote-form-list", "purchase-order-form-list", "inventory-query-list", "production-plan-list", "kit-analysis-list", "ar-receipt-form-list")) {
+            for (var view : List.of("header", "detail")) assertThat(registry.contractFor(key, view).supportsSqlPushdown()).as(key).isTrue();
+        }
+        assertThat(registry.contractFor("financial-account-settlement-selector", "header").adapterKey()).isEqualTo("snapshotPaging");
+        assertThat(registry.contractFor("financial-account-settlement-selector", "header").supportsSqlPushdown()).isFalse();
+    }
+
     private void assertNotFound(String listKey) {
         assertThatThrownBy(() -> registry.contractFor(listKey, "header"))
             .as(String.valueOf(listKey))

@@ -22,17 +22,33 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
 
     @Override
     public List<Map<String, ?>> seedRows(String listKey, String view, int pageSize) {
-        return seedRows(listKey, view);
+        var source = sourceFor(listKey, view);
+        var rows = List.<Map<String, ?>>copyOf(jdbcTemplate.queryForList(source.sql(), source.params().toArray()));
+        return source.lifecycle() ? withLifecycleColumns(rows) : rows;
+    }
+
+    @Override
+    public ListQueryResult queryPage(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support) {
+        var source = sourceFor(request.listKey(), request.normalizedView());
+        var result = ListSqlQuery.query(jdbcTemplate, source, request, contract, support);
+        return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(),
+            result.sortOrder(), result.total(), source.lifecycle() ? withLifecycleColumns(result.rows()) : result.rows());
+    }
+
+    private ListSqlQuery.Source source(String sql, Object... params) {
+        return new ListSqlQuery.Source(sql, java.util.Arrays.asList(params), false);
     }
 
     private String normalizedView(String view) {
         return "detail".equalsIgnoreCase(view) ? "detail" : "header";
     }
 
-    private List<Map<String, ?>> seedRows(String listKey, String view) {
+    private ListSqlQuery.Source sourceFor(String listKey, String view) {
         if ("detail".equals(normalizedView(view))) {
             var detailRows = documentDetailRows(listKey);
-            if (!detailRows.isEmpty()) {
+            if (detailRows != null && Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM (" + detailRows.sql() + ") detail LIMIT 1)",
+                Boolean.class, detailRows.params().toArray()))) {
                 return detailRows;
             }
         }
@@ -89,9 +105,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             case "role-list", "user-role-list" -> roleRows();
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown list key: " + listKey);
         };
-        return isStockCountHeader(listKey) || "supplier-master-selector".equals(listKey)
-            ? rows
-            : withLifecycleColumns(rows);
+        return rows.withLifecycle(!isStockCountHeader(listKey) && !"supplier-master-selector".equals(listKey));
     }
 
     private boolean isStockCountHeader(String listKey) {
@@ -103,8 +117,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             || "stock-count-loss-form-list".equals(listKey);
     }
 
-    private List<Map<String, ?>> stockCountRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source stockCountRows() {
+        return source("""
             SELECT to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.bill_no AS "billNo",
                    b.business_type AS "businessType",
@@ -135,11 +149,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_product product ON product.id = line.product_id
             JOIN md_warehouse warehouse ON warehouse.id = line.warehouse_id
             ORDER BY b.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> stockCountDiffRows(String headerTable, String lineTable) {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source stockCountDiffRows(String headerTable, String lineTable) {
+        return source("""
             SELECT to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
                    b.bill_no AS "billNo",
                    COALESCE(source.bill_no, '') AS "sourceBillNo",
@@ -169,7 +183,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_warehouse warehouse ON warehouse.id = line.warehouse_id
             LEFT JOIN stock_count source ON source.id = COALESCE(line.source_bill_id, b.source_bill_id)
             ORDER BY b.updated_at DESC
-            """.formatted(headerTable, lineTable)));
+            """.formatted(headerTable, lineTable));
     }
 
     private List<Map<String, ?>> withLifecycleColumns(List<Map<String, ?>> rows) {
@@ -242,7 +256,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return value == null ? "" : value.toString();
     }
 
-    private List<Map<String, ?>> documentDetailRows(String listKey) {
+    private ListSqlQuery.Source documentDetailRows(String listKey) {
         return switch (listKey) {
             case "sales-quote-form-list" -> queryDetailRows("""
                 SELECT concat(sq.id::text, '-', l.line_no) AS id,
@@ -670,11 +684,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 """);
             case "stock-count-gain-list", "stock-count-gain-form-list" -> stockCountDiffDetailRows("stock_count_gain", "stock_count_gain_line");
             case "stock-count-loss-list", "stock-count-loss-form-list" -> stockCountDiffDetailRows("stock_count_loss", "stock_count_loss_line");
-            default -> List.of();
+            default -> null;
         };
     }
 
-    private List<Map<String, ?>> inventoryDetailRows(String headerTable, String lineTable, String warehouseColumn, String fallbackBusinessType) {
+    private ListSqlQuery.Source inventoryDetailRows(String headerTable, String lineTable, String warehouseColumn, String fallbackBusinessType) {
         return queryDetailRows("""
             SELECT concat(b.id::text, '-', l.line_no) AS id,
                    b.bill_no AS "billNo",
@@ -702,7 +716,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """.formatted(fallbackBusinessType, headerTable, lineTable, warehouseColumn));
     }
 
-    private List<Map<String, ?>> stockCountDiffDetailRows(String headerTable, String lineTable) {
+    private ListSqlQuery.Source stockCountDiffDetailRows(String headerTable, String lineTable) {
         return queryDetailRows("""
             SELECT concat(b.id::text, '-', l.line_no) AS id,
                    b.bill_no AS "billNo",
@@ -731,12 +745,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             """.formatted(headerTable, lineTable));
     }
 
-    private List<Map<String, ?>> queryDetailRows(String sql) {
-        return List.copyOf(jdbcTemplate.queryForList(sql));
+    private ListSqlQuery.Source queryDetailRows(String sql) {
+        return source(sql);
     }
 
-    private List<Map<String, ?>> realProductRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source realProductRows() {
+        return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
                    code,
@@ -792,11 +806,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM md_product
             ORDER BY code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realProductCategoryRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source realProductCategoryRows() {
+        return source("""
             SELECT id::text AS id,
                    code,
                    name,
@@ -808,11 +822,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM md_product_category
             ORDER BY sort_no, code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realProductNameRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source realProductNameRows() {
+        return source("""
             SELECT id::text AS id,
                    code,
                    name,
@@ -823,11 +837,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM md_product_name
             ORDER BY name
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realUnitRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source realUnitRows() {
+        return source("""
             SELECT id::text AS id,
                    code,
                    name,
@@ -840,11 +854,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM md_unit
             ORDER BY sort_no, code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realCustomerRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source realCustomerRows() {
+        return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
                    code,
@@ -865,12 +879,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
             FROM md_customer
             ORDER BY code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realSupplierRows(boolean selectorOnly) {
+    private ListSqlQuery.Source realSupplierRows(boolean selectorOnly) {
         if (selectorOnly) {
-            return List.copyOf(jdbcTemplate.queryForList("""
+            return source("""
                 SELECT id::text AS id,
                        code,
                        name,
@@ -880,9 +894,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE enabled = TRUE
                   AND audit_status = 'AUDITED'
                 ORDER BY code
-                """));
+                """);
         }
-        return List.copyOf(jdbcTemplate.queryForList("""
+        return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
                    code,
@@ -902,14 +916,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
             FROM md_supplier
             ORDER BY code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realWarehouseRows(boolean selectorOnly) {
+    private ListSqlQuery.Source realWarehouseRows(boolean selectorOnly) {
         var selectorFilter = selectorOnly
             ? "WHERE enabled = TRUE AND audit_status = 'AUDITED'"
             : "";
-        return List.copyOf(jdbcTemplate.queryForList("""
+        return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
                    code,
@@ -926,14 +940,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM md_warehouse
             %s
             ORDER BY code
-            """.formatted(selectorFilter)));
+            """.formatted(selectorFilter));
     }
 
-    private List<Map<String, ?>> employeeRows(boolean selectorOnly) {
+    private ListSqlQuery.Source employeeRows(boolean selectorOnly) {
         var selectorFilter = selectorOnly
             ? "WHERE enabled = TRUE AND audit_status = 'AUDITED'"
             : "";
-        return List.copyOf(jdbcTemplate.queryForList("""
+        return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
                    code,
@@ -950,14 +964,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM md_employee
             %s
             ORDER BY code
-            """.formatted(selectorFilter)));
+            """.formatted(selectorFilter));
     }
 
-    private List<Map<String, ?>> financialAccountRows(boolean selectorOnly) {
+    private ListSqlQuery.Source financialAccountRows(boolean selectorOnly) {
         var selectorFilter = selectorOnly
             ? "WHERE enabled = TRUE AND audit_status = 'AUDITED'"
             : "";
-        return List.copyOf(jdbcTemplate.queryForList("""
+        return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
                    code,
@@ -975,11 +989,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM md_financial_account
             %s
             ORDER BY code
-            """.formatted(selectorFilter)));
+            """.formatted(selectorFilter));
     }
 
-    private List<Map<String, ?>> financialSettlementAccountRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source financialSettlementAccountRows() {
+        return source("""
             SELECT id::text AS id,
                    code,
                    name,
@@ -992,11 +1006,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             WHERE enabled = TRUE
               AND audit_status = 'AUDITED'
             ORDER BY code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realProductionDepartmentRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source realProductionDepartmentRows() {
+        return source("""
             SELECT id::text AS id,
                    system_no::text AS "systemNo",
                    code,
@@ -1009,11 +1023,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
             FROM md_production_department
             ORDER BY code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> realInventoryRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source realInventoryRows() {
+        return source("""
             SELECT b.id::text AS id,
                    p.code,
                    p.name,
@@ -1030,11 +1044,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_warehouse w ON w.id = b.warehouse_id
             WHERE b.account_set_id = ?::uuid
             ORDER BY p.code, w.code
-            """, inventoryScopeId()));
+            """, inventoryScopeId());
     }
 
-    private List<Map<String, ?>> stockAlertRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source stockAlertRows() {
+        return source("""
             SELECT s.id::text AS id,
                    p.code AS "productCode",
                    p.name AS "productName",
@@ -1069,11 +1083,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 CASE WHEN b.qty_available < s.safety_qty THEN 0 ELSE 1 END,
                 p.code,
                 w.code
-            """, inventoryScopeId()));
+            """, inventoryScopeId());
     }
 
-    private List<Map<String, ?>> purchaseRequisitionRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source purchaseRequisitionRows() {
+        return source("""
             SELECT pr.id::text AS id,
                    pr.bill_no AS "billNo",
                    COALESCE(pr.source_plan_no, '') AS "sourcePlanNo",
@@ -1095,11 +1109,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN md_supplier supplier ON supplier.id = COALESCE(line.supplier_id, pr.supplier_id)
             GROUP BY pr.id, pr.bill_no, pr.source_plan_no, pr.bill_date, pr.status, pr.updated_at
             ORDER BY pr.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> purchasePlanRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source purchasePlanRows() {
+        return source("""
             SELECT plan.id::text AS id,
                    plan.bill_no AS "billNo",
                    plan.source_requisition_no AS "sourceRequisitionNo",
@@ -1117,11 +1131,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                      plan.supplier_code_snapshot, plan.supplier_name_snapshot,
                      supplier.code, supplier.name, plan.bill_date, plan.status, plan.updated_at
             ORDER BY plan.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> purchaseOrderRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source purchaseOrderRows() {
+        return source("""
             SELECT po.id::text AS id,
                    po.bill_no AS "billNo",
                    s.code AS "supplierCode",
@@ -1163,11 +1177,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 GROUP BY pol.order_id
             ) extra ON extra.order_id = po.id
             ORDER BY po.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> salesQuoteRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source salesQuoteRows() {
+        return source("""
             SELECT sq.id::text AS id,
                    sq.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -1201,11 +1215,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 GROUP BY quote_id
             ) extra ON extra.quote_id = sq.id
             ORDER BY sq.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> purchaseInRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source purchaseInRows() {
+        return source("""
             SELECT pi.id::text AS id,
                    pi.bill_no AS "billNo",
                    s.code AS "supplierCode",
@@ -1242,11 +1256,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) extra ON extra.bill_id = pi.id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY pi.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> purchaseReturnRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source purchaseReturnRows() {
+        return source("""
             SELECT pr.id::text AS id,
                    pr.bill_no AS "billNo",
                    s.code AS "supplierCode",
@@ -1285,11 +1299,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) extra ON extra.bill_id = pr.id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY pr.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> purchaseSummaryRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source purchaseSummaryRows() {
+        return source("""
             WITH order_lines AS (
                 SELECT s.code AS supplier_code,
                        s.name AS supplier,
@@ -1353,11 +1367,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN md_supplier s ON s.code = COALESCE(o.supplier_code, i.supplier_code, r.supplier_code)
             LEFT JOIN md_product p ON p.code = COALESCE(o.product_code, i.product_code, r.product_code)
             ORDER BY COALESCE(o.supplier_code, i.supplier_code, r.supplier_code), COALESCE(o.product_code, i.product_code, r.product_code)
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> salesOutRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source salesOutRows() {
+        return source("""
             SELECT so.id::text AS id,
                    so.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -1395,11 +1409,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) extra ON extra.bill_id = so.id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY so.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> salesReturnRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source salesReturnRows() {
+        return source("""
             SELECT sr.id::text AS id,
                    sr.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -1449,11 +1463,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 GROUP BY sales_return_id
             ) finance ON finance.sales_return_id = sr.id
             ORDER BY sr.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> deliveryNoticeRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source deliveryNoticeRows() {
+        return source("""
             SELECT dn.id::text AS id,
                    dn.bill_no AS "billNo",
                    c.code AS "customerCode",
@@ -1492,11 +1506,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) extra ON extra.bill_id = dn.id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY dn.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> otherStockInRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source otherStockInRows() {
+        return source("""
             SELECT b.id::text AS id,
                    b.bill_no AS "billNo",
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1522,11 +1536,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY b.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> otherStockOutRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source otherStockOutRows() {
+        return source("""
             SELECT b.id::text AS id,
                    b.bill_no AS "billNo",
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1552,11 +1566,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             ORDER BY b.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> stockTransferRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source stockTransferRows() {
+        return source("""
             SELECT b.id::text AS id,
                    b.bill_no AS "billNo",
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -1582,11 +1596,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN md_warehouse sw ON sw.id = l.source_warehouse_id
             LEFT JOIN md_warehouse tw ON tw.id = l.target_warehouse_id
             ORDER BY b.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> receivableRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source receivableRows() {
+        return source("""
             SELECT ar.id::text AS id,
                    ar.bill_no AS "billNo",
                    COALESCE(ar.source_bill_no, '') AS "sourceBillNo",
@@ -1603,11 +1617,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM ar_receivable ar
             JOIN md_customer c ON c.id = ar.customer_id
             ORDER BY ar.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> payableRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source payableRows() {
+        return source("""
             SELECT ap.id::text AS id,
                    ap.bill_no AS "billNo",
                    COALESCE(ap.source_bill_no, '') AS "sourceBillNo",
@@ -1625,10 +1639,10 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_supplier s ON s.id = ap.supplier_id
             WHERE ap.status IN ('OPEN', 'PART_SETTLED', 'SETTLED')
             ORDER BY ap.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> settlementDocumentRows(boolean receipt) {
+    private ListSqlQuery.Source settlementDocumentRows(boolean receipt) {
         var headerTable = receipt ? "ar_receipt" : "ap_payment";
         var partyTable = receipt ? "md_customer" : "md_supplier";
         var fundTable = receipt ? "ar_receipt_fund_line" : "ap_payment_fund_line";
@@ -1636,7 +1650,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         var sourceTable = receipt ? "ar_receivable" : "ap_payable";
         var ownerColumn = receipt ? "receipt_id" : "payment_id";
         var sourceIdColumn = receipt ? "receivable_id" : "payable_id";
-        return List.copyOf(jdbcTemplate.queryForList("""
+        return source("""
             SELECT h.id::text AS id,
                    h.bill_no AS "billNo",
                    p.id::text AS "partyId",
@@ -1671,11 +1685,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 sourceTable,
                 ownerColumn,
                 sourceIdColumn
-            )));
+            ));
     }
 
-    private List<Map<String, ?>> productionTaskRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source productionTaskRows() {
+        return source("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo",
                    COALESCE(pl.bill_no, '') AS "planNo",
@@ -1731,11 +1745,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 WHERE s.task_id = t.id
             ) issue_progress ON TRUE
             ORDER BY t.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> productionPlanRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source productionPlanRows() {
+        return source("""
             SELECT pl.id::text AS id,
                    pl.bill_no AS "billNo",
                    COUNT(plan_line.id) AS "lineCount",
@@ -1776,15 +1790,15 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             ) task_qty ON task_qty.plan_line_id = plan_line.id
             GROUP BY pl.id, pl.bill_no, pl.source_type, pl.status, pl.updated_at
             ORDER BY pl.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> kitAnalysisRows() {
-        return List.copyOf(ProductionKitQuery.rows(jdbcTemplate, inventoryScopeId(), null, true));
+    private ListSqlQuery.Source kitAnalysisRows() {
+        return source(ProductionKitQuery.sql(true), null, null, true, inventoryScopeId());
     }
 
-    private List<Map<String, ?>> materialIssueRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source materialIssueRows() {
+        return source("""
 	            SELECT i.id::text AS id,
 	                   i.bill_no AS "billNo",
 	                   t.bill_no AS "sourceOrderNo",
@@ -1813,11 +1827,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM production_material_issue i
             JOIN production_task t ON t.id = i.task_id
             ORDER BY i.created_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> productInRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source productInRows() {
+        return source("""
 	            SELECT c.id::text AS id,
 	                   c.bill_no AS "billNo",
 	                   t.bill_no AS "sourceOrderNo",
@@ -1846,11 +1860,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM production_completion c
             JOIN production_task t ON t.id = c.task_id
             ORDER BY c.created_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> outsourcingSurfaceRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source outsourcingSurfaceRows() {
+        return source("""
             SELECT o.id::text AS id,
                    o.bill_no AS "billNo",
                    COALESCE(o.source_bill_no, '') AS "sourceOrderNo",
@@ -1870,11 +1884,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_product p ON p.id = o.product_id
             LEFT JOIN md_supplier s ON s.id = o.processor_supplier_id
             ORDER BY o.updated_at DESC
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> outsourcingWorkOrderRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source outsourcingWorkOrderRows() {
+        return source("""
             SELECT h.id::text AS id,
                    h.bill_no AS "billNo",
                    COALESCE(h.source_bill_no, '') AS "sourceBillNo",
@@ -1897,12 +1911,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    END AS status
             FROM outsourcing_work_order h
             JOIN outsourcing_work_order_line l ON l.work_order_id = h.id
-            ORDER BY h.updated_at DESC
-            """));
+            ORDER BY h.updated_at DESC, h.id, l.line_no
+            """);
     }
 
-    private List<Map<String, ?>> outsourcingIssueRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source outsourcingIssueRows() {
+        return source("""
             SELECT (h.id::text || '-' || l.line_no::text) AS id,
                    h.bill_no AS "billNo",
                    h.source_work_order_no AS "sourceOrderNo",
@@ -1921,11 +1935,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM outsourcing_material_issue h
             JOIN outsourcing_material_issue_line l ON l.issue_id = h.id
             ORDER BY h.updated_at DESC, l.line_no
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> outsourcingReceiptRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source outsourcingReceiptRows() {
+        return source("""
             SELECT (h.id::text || '-' || l.line_no::text) AS id,
                    h.bill_no AS "billNo",
                    h.source_work_order_no AS "sourceOrderNo",
@@ -1944,11 +1958,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM outsourcing_receipt h
             JOIN outsourcing_receipt_line l ON l.receipt_id = h.id
             ORDER BY h.updated_at DESC, l.line_no
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> outsourcingReturnRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source outsourcingReturnRows() {
+        return source("""
             SELECT (h.id::text || '-' || l.line_no::text) AS id,
                    h.bill_no AS "billNo",
                    h.source_receipt_no AS "sourceOrderNo",
@@ -1967,11 +1981,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM outsourcing_return h
             JOIN outsourcing_return_line l ON l.return_id = h.id
             ORDER BY h.updated_at DESC, l.line_no
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> outsourcingScrapRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source outsourcingScrapRows() {
+        return source("""
             SELECT (h.id::text || '-' || l.line_no::text) AS id,
                    h.bill_no AS "billNo",
                    h.source_receipt_no AS "sourceOrderNo",
@@ -1990,11 +2004,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             FROM outsourcing_scrap h
             JOIN outsourcing_scrap_line l ON l.scrap_id = h.id
             ORDER BY h.updated_at DESC, l.line_no
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> bomRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source bomRows() {
+        return source("""
             SELECT b.id::text AS id,
                    b.code,
                    COALESCE(b.bom_category, '') AS "bomCategory",
@@ -2017,11 +2031,11 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             JOIN md_product p ON p.id = b.product_id
             LEFT JOIN public.sys_user u ON u.id = b.updated_by
             ORDER BY b.updated_at DESC, b.code
-            """));
+            """);
     }
 
-    private List<Map<String, ?>> roleRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
+    private ListSqlQuery.Source roleRows() {
+        return source("""
             SELECT r.id::text AS id,
                    r.code,
                    r.name,
@@ -2031,7 +2045,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN sys_permission p ON p.role_id = r.id
             GROUP BY r.id, r.code, r.name, r.enabled
             ORDER BY r.code
-            """));
+            """);
     }
 
     private String inventoryScopeId() {
