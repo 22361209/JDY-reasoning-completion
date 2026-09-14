@@ -454,7 +454,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "kit-analysis-list": {
     title: "齐套分析",
-    subtitle: "齐套分析按已审核生产计划和 BOM 快照查看材料需用、可用与缺料。",
+    subtitle: "按已审核计划、材料和发料仓合并总需求，与当前可用库存比较；不扣已领料，不占用库存。",
     keywordPlaceholder: "计划单号、BOM、成品、子件",
     statuses: ["齐套", "缺料"],
     columns: [
@@ -465,6 +465,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "materialCode", title: "子件编码", width: 140, visible: true },
       { field: "materialName", title: "子件名称", width: 180, visible: true },
       { field: "unit", title: "单位", width: 80, visible: true },
+      { field: "issueWarehouse", title: "发料仓库", width: 140, visible: true },
       { field: "requiredQty", title: "需求数量", width: 110, align: "right", visible: true },
       { field: "availableQty", title: "可用库存", width: 110, align: "right", visible: true },
       { field: "shortageQty", title: "缺料数量", width: 110, align: "right", visible: true },

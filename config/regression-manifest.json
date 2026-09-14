@@ -213,7 +213,8 @@
       "scripts/a184-a166-usability-regression.mjs",
       "scripts/a186-selector-bom-regression.mjs",
       "scripts/a186-production-output-regression.mjs",
-      "scripts/a188-production-line-remark-regression.mjs"
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs"
     ],
     "master-data": [
       "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
@@ -400,7 +401,8 @@
     "scripts/a187-standard-document-header-remark-regression.mjs",
     "scripts/a188-production-line-remark-regression.mjs",
     "scripts/a196-password-security-regression.mjs",
-    "scripts/a196-password-migration-regression.mjs"
+    "scripts/a196-password-migration-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs"
   ],
   "exemptions": [
     {

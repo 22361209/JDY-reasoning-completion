@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.jdy.erp.system.tenant.TenantDataScopeService;
+import com.jdy.erp.production.application.ProductionKitQuery;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -1779,35 +1780,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
     }
 
     private List<Map<String, ?>> kitAnalysisRows() {
-        return List.copyOf(jdbcTemplate.queryForList("""
-            SELECT (plan_line.id::text || '-' || s.line_no::text) AS id,
-                   pl.bill_no AS "planNo",
-                   plan_line.line_no AS "planLineNo",
-                   b.code AS "bomCode",
-                   COALESCE(plan_line.product_code_snapshot, finished.code) AS "productCode",
-                   COALESCE(plan_line.product_name_snapshot, finished.name) AS "productName",
-                   material.code AS "materialCode",
-                   material.name AS "materialName",
-                   COALESCE(material.unit, '') AS unit,
-                   trim(to_char((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) + COALESCE(s.fixed_loss_qty, 0) + ((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) * COALESCE(s.loss_rate, 0) / 100), 'FM9999999990.####')) AS "requiredQty",
-                   trim(to_char(COALESCE(stock.qty_available, 0), 'FM9999999990.####')) AS "availableQty",
-                   trim(to_char(GREATEST((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) + COALESCE(s.fixed_loss_qty, 0) + ((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) * COALESCE(s.loss_rate, 0) / 100) - COALESCE(stock.qty_available, 0), 0), 'FM9999999990.####')) AS "shortageQty",
-                   CASE WHEN COALESCE(stock.qty_available, 0) >= (COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) + COALESCE(s.fixed_loss_qty, 0) + ((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) * COALESCE(s.loss_rate, 0) / 100) THEN '齐套' ELSE '缺料' END AS status
-            FROM production_plan pl
-            JOIN production_plan_line plan_line ON plan_line.plan_id = pl.id
-            JOIN prod_bom b ON b.id = plan_line.bom_id
-            JOIN md_product finished ON finished.id = plan_line.product_id
-            JOIN prod_bom_line s ON s.bom_id = b.id
-            JOIN md_product material ON material.id = s.material_id
-            LEFT JOIN (
-                SELECT product_id, SUM(qty_available) AS qty_available
-                FROM inv_stock_balance
-                WHERE account_set_id = ?::uuid
-                GROUP BY product_id
-            ) stock ON stock.product_id = s.material_id
-            WHERE pl.status = 'AUDITED'
-            ORDER BY pl.updated_at DESC, plan_line.line_no, s.line_no
-            """, inventoryScopeId()));
+        return List.copyOf(ProductionKitQuery.rows(jdbcTemplate, inventoryScopeId(), null, true));
     }
 
     private List<Map<String, ?>> materialIssueRows() {

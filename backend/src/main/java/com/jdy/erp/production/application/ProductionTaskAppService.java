@@ -1145,40 +1145,8 @@ public class ProductionTaskAppService {
     }
 
     public List<Map<String, Object>> kitAnalysis(String planNo) {
-        return jdbcTemplate.queryForList("""
-            SELECT s.line_no AS "lineNo",
-                   plan_line.line_no AS "planLineNo",
-                   COALESCE(plan_line.product_code_snapshot, product.code) AS "planProductCode",
-                   material.code AS "materialCode",
-                   material.name AS "materialName",
-                   COALESCE(material.spec, '') AS spec,
-                   COALESCE(material.unit, '') AS unit,
-                   (COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty)
-                       + COALESCE(s.fixed_loss_qty, 0)
-                       + ((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) * COALESCE(s.loss_rate, 0) / 100) AS "requiredQty",
-                   COALESCE(stock.qty_available, 0) AS "availableQty",
-                   GREATEST((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty)
-                       + COALESCE(s.fixed_loss_qty, 0)
-                       + ((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) * COALESCE(s.loss_rate, 0) / 100)
-                       - COALESCE(stock.qty_available, 0), 0) AS "shortageQty",
-                   CASE WHEN COALESCE(stock.qty_available, 0) >= (COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty)
-                       + COALESCE(s.fixed_loss_qty, 0)
-                       + ((COALESCE(s.unit_qty, s.qty) * plan_line.planned_qty) * COALESCE(s.loss_rate, 0) / 100)
-                       THEN '齐套' ELSE '缺料' END AS status
-            FROM production_plan pl
-            JOIN production_plan_line plan_line ON plan_line.plan_id = pl.id
-            JOIN md_product product ON product.id = plan_line.product_id
-            JOIN prod_bom_line s ON s.bom_id = plan_line.bom_id
-            JOIN md_product material ON material.id = s.material_id
-            LEFT JOIN (
-                SELECT product_id, SUM(qty_available) AS qty_available
-                FROM inv_stock_balance
-                WHERE account_set_id = ?::uuid
-                GROUP BY product_id
-            ) stock ON stock.product_id = s.material_id
-            WHERE pl.bill_no = ?
-            ORDER BY plan_line.line_no, s.line_no
-            """, inventoryScopeId(), validationService.required(planNo, "生产计划单号"));
+        return ProductionKitQuery.rows(jdbcTemplate, inventoryScopeId(),
+            validationService.required(planNo, "生产计划单号"), false);
     }
 
     private Map<String, Object> resolveTaskSource(TaskRequest request) {
