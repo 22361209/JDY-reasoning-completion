@@ -321,10 +321,19 @@ def restore(pg, directory, database):
             pg.sql('DROP DATABASE ' + identifier(staging) + ' WITH (FORCE);')
 
 
+def backup_destination(pg, explicit_directory):
+    if explicit_directory is not None:
+        return explicit_directory
+    # The UI and CLI share one platform setting in the explicitly selected source DB.
+    value = pg.sql("SELECT setting_value FROM public.sys_setting WHERE setting_key='backup.default_directory';")
+    require(bool(value), 'No default backup directory configured; set it in account-set settings or pass --directory')
+    return Path(value)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['backup', 'verify', 'restore'])
-    parser.add_argument('--directory', required=True, type=Path, help='Private absolute destination directory or completed backup set')
+    parser.add_argument('--directory', type=Path, help='Backup destination (overrides configured default); required completed set for verify/restore')
     parser.add_argument('--container', help='Explicit PostgreSQL 16 Docker container; no implicit production default')
     parser.add_argument('--database', help='Source DB for backup; maintenance DB for restore')
     parser.add_argument('--user', help='PostgreSQL operator account (Docker-local connection)')
@@ -332,6 +341,8 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     try:
+        if args.action != 'backup':
+            require(args.directory is not None, 'Explicit completed backup directory required for verify/restore')
         if args.action == 'verify':
             manifest = verify(args.directory)
             result = {'ok': True, 'format': manifest['format'], 'snapshotAt': manifest['snapshotAt']}
@@ -339,7 +350,7 @@ def main():
             require(all([args.container, args.database, args.user]), 'Explicit container, database and user required')
             pg = Postgres(args.container, args.database, args.user)
             if args.action == 'backup':
-                result = backup(pg, args.directory)
+                result = backup(pg, backup_destination(pg, args.directory))
             else:
                 require(bool(args.target_database), 'Explicit new target database required')
                 result = restore(pg, args.directory, args.target_database)

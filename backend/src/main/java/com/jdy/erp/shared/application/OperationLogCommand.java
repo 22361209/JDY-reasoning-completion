@@ -76,6 +76,7 @@ public record OperationLogCommand(
         WIDTH("width"),
         LAST_NUMBER("lastNumber"),
         BACKUP_NAME("backupName"),
+        BACKUP_DIRECTORY("backupDirectory"),
         CLEARED_BUSINESS_DATA("clearedBusinessData");
 
         private final String jsonName;

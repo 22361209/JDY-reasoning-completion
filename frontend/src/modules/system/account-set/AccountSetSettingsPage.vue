@@ -59,6 +59,17 @@
         </ul>
       </section>
       <section class="settings-card">
+        <h3>完整备份文件</h3>
+        <p>设置完整备份文件在服务器上的默认保存位置，适用于全部账套。运维工具未指定目录时使用此位置。</p>
+        <label class="backup-location-field">
+          <span>默认保存位置</span>
+          <input v-model.trim="backupDirectory" :disabled="!canManage || backupLocationBusy || !backupLocationLoaded" data-testid="backup-default-directory" placeholder="服务器上已创建的目录绝对路径" />
+        </label>
+        <p>目录须由服务用户所有、权限为0700。这是服务器目录；与项目同盘保存无法防范整台主机故障。</p>
+        <ActionBar bar-class="settings-inline-actions" :actions="backupLocationActions" @action="handleBackupLocationAction" />
+        <p v-if="backupLocationMessage" class="form-message" role="status" data-testid="backup-location-message">{{ backupLocationMessage }}</p>
+      </section>
+      <section class="settings-card">
         <h3>新建账套</h3>
         <p>新账套会创建独立 tenant schema；用户和权限仍由平台统一管理。</p>
         <label>
@@ -106,6 +117,7 @@ import { defineAction, type ActionBarItem } from "../../../components/actions/ac
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import {
   backupCurrentAccountSet,
+  backupLocationSettings,
   createAccountSet,
   fetchCurrentAccountSetBackups,
   fetchManagedAccountSets,
@@ -137,6 +149,10 @@ const selectedBackupName = ref("");
 const statusReason = ref("");
 const backingUp = ref(false);
 const restoring = ref(false);
+const backupDirectory = ref("");
+const backupLocationBusy = ref(false);
+const backupLocationLoaded = ref(false);
+const backupLocationMessage = ref("");
 const createForm = reactive({
   code: "",
   name: "",
@@ -193,6 +209,26 @@ const createActions = computed<ActionBarItem[]>(() => [
     testId: "account-set-create"
   })
 ]);
+const backupLocationActions = computed<ActionBarItem[]>(() => [
+  defineAction("save", { label: "保存默认位置", enabled: props.canManage && backupLocationLoaded.value && !backupLocationBusy.value && Boolean(backupDirectory.value), testId: "backup-location-save" }),
+  defineAction("refresh", { label: "重新加载", enabled: props.canManage && !backupLocationBusy.value, testId: "backup-location-reload" })
+]);
+
+async function handleBackupLocationAction(action: string) {
+  if (!props.canManage || backupLocationBusy.value) return;
+  backupLocationBusy.value = true;
+  backupLocationMessage.value = "";
+  try {
+    const result = await backupLocationSettings(action === "save" ? backupDirectory.value : undefined);
+    backupLocationMessage.value = result.message;
+    if (result.ok) {
+      backupDirectory.value = result.directory;
+      backupLocationLoaded.value = true;
+    }
+  } finally {
+    backupLocationBusy.value = false;
+  }
+}
 
 watch(() => props.currentAccountSetCode, (code) => {
   selectedCode.value = code;
@@ -200,6 +236,7 @@ watch(() => props.currentAccountSetCode, (code) => {
 });
 
 onMounted(async () => {
+  await handleBackupLocationAction("refresh");
   await loadManagedAccountSets();
   await loadBackups();
 });
@@ -352,3 +389,16 @@ async function createNewAccountSet() {
   emit("accountSetSwitchRequested", selectedCode.value);
 }
 </script>
+
+<style scoped>
+.backup-location-field {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.backup-location-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+</style>

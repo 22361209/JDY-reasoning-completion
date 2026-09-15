@@ -403,6 +403,19 @@ export async function initializeCurrentAccountSet(payload: { clearBusinessData: 
   }
 }
 
+export async function backupLocationSettings(directory?: string): Promise<{ ok: boolean; directory: string; message: string }> {
+  try {
+    const response = await fetch("/api/system/backup-location", directory === undefined ? undefined : {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ directory })
+    });
+    if (!response.ok) return { ok: false, directory: "", message: parseErrorMessage(await response.text()) || "备份默认位置操作失败。" };
+    const result = await response.json() as { directory: string; message?: string };
+    return { ok: true, directory: result.directory, message: result.message || "" };
+  } catch {
+    return { ok: false, directory: "", message: "无法连接服务器，请重试。" };
+  }
+}
+
 export async function fetchCurrentAccountSetBackups(): Promise<{ ok: boolean; status: number; message: string; backups: AccountSetBackup[] }> {
   try {
     const response = await fetch("/api/system/account-sets/current/backups");

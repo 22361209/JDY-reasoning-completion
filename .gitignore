@@ -14,3 +14,6 @@ outputs/**/*.inspect.ndjson
 # Keep curated report evidence under docs/验收报告/ or another reviewed path.
 verification/*
 !verification/.gitkeep
+
+# Private complete database backup sets; never commit business data or hashes.
+/backups/
