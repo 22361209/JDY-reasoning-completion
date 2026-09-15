@@ -153,18 +153,19 @@ function gitOutput(rootDir, args, execFileSync) {
   });
 }
 
-function assertSafeLocalGitConfiguration(rootDir, execFileSync) {
+function assertSafeGitConfigurationScope(rootDir, scope, execFileSync) {
   const raw = execFileSync(gitExecutable, [
     ...gitSafetyArguments,
     "-C", rootDir,
-    "config", "--local", "--no-includes", "--null", "--list"
+    "config", scope, "--no-includes", "--null", "--list"
   ], {
     encoding: null,
     env: gitEnvironment,
     stdio: ["ignore", "pipe", "pipe"],
     maxBuffer: maximumBaselineBytes
   });
-  assert(raw.length <= maximumBaselineBytes, "local Git configuration is oversized");
+  const label = scope === "--local" ? "local" : "worktree";
+  assert(raw.length <= maximumBaselineBytes, `${label} Git configuration is oversized`);
   const records = trustedStringSplit(trustedBufferToString(raw, "utf8"), "\0");
   if (records[records.length - 1] === "") trustedArrayPop(records);
   for (const record of records) {
@@ -178,13 +179,20 @@ function assertSafeLocalGitConfiguration(rootDir, execFileSync) {
       || key === "core.fsmonitor"
       || key === "core.hookspath"
       || key === "core.worktree"
-      || key === "extensions.worktreeconfig"
       || trustedRegExpTest(/^filter\..+\.(?:clean|smudge|process|required)$/, key)
       || trustedRegExpTest(/^diff\..+\.(?:command|textconv)$/, key)
       || (trustedRegExpTest(/^submodule\..+\.update$/, key) && trustedStringStartsWith(value, "!"));
-    assert(!executableSetting, `local Git configuration contains an executable setting: ${key}`);
+    assert(!executableSetting, `${label} Git configuration contains an executable setting: ${key}`);
   }
   return sha256(raw);
+}
+
+function assertSafeLocalGitConfiguration(rootDir, execFileSync) {
+  // Inspect common configuration before consulting config.worktree. When the
+  // extension is disabled, Git's --worktree scope falls back to --local.
+  const localDigest = assertSafeGitConfigurationScope(rootDir, "--local", execFileSync);
+  const worktreeDigest = assertSafeGitConfigurationScope(rootDir, "--worktree", execFileSync);
+  return sha256(`${localDigest}:${worktreeDigest}`);
 }
 
 function trackedRoster(rootDir, execFileSync) {

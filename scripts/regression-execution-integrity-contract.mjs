@@ -55,6 +55,8 @@ try {
     "execution integrity must reject local fsmonitor before Git can execute it");
   git(["config", "--unset", "core.fsmonitor"]);
 
+  const worktreeContract = checkWorktreeConfiguration();
+
   const baseline = captureRegressionExecutionBaselineSync({
     rootDir: workspace,
     strictClean: true
@@ -149,6 +151,7 @@ try {
     ok: true,
     strictCleanCaptured: true,
     localFsmonitorRejectedBeforeExecution: true,
+    ...worktreeContract,
     untrackedExecutionSourceRejected: true,
     persistedBaselineVerified: true,
     persistedRunOwnershipVerified: true,
@@ -161,11 +164,95 @@ try {
   rmSync(contractRoot, { recursive: true, force: true });
 }
 
-function git(args) {
-  return execFileSync("/usr/bin/git", ["-C", workspace, ...args], {
+function git(args, directory = workspace) {
+  return execFileSync("/usr/bin/git", ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-C", directory, ...args], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"]
   });
+}
+
+function checkWorktreeConfiguration() {
+  const linked = path.join(contractRoot, "linked-worktree");
+  const verify = (directory) => {
+    const baseline = captureRegressionExecutionBaselineSync({ rootDir: directory, strictClean: true });
+    assert.equal(baseline.entries.length, 2);
+    assertRegressionExecutionBaselineSync({ rootDir: directory, baseline });
+    return baseline;
+  };
+  verify(workspace);
+  git(["config", "extensions.worktreeConfig", "false"]);
+  verify(workspace);
+  git(["config", "extensions.worktreeConfig", "true"]);
+  git(["worktree", "add", "-q", "--detach", linked, "HEAD"]);
+  git(["config", "--worktree", "codex.localEnvironmentConfigPath", "main-environment"], workspace);
+  git(["config", "--worktree", "codex.localEnvironmentConfigPath", "linked-environment"], linked);
+  verify(workspace);
+  const linkedBaseline = verify(linked);
+  const unsafe = [
+    ["include.path", path.join(contractRoot, "missing-include")],
+    ["includeIf.gitdir:/**.path", path.join(contractRoot, "missing-include")],
+    ["core.fsmonitor", fsmonitorHook],
+    ["core.hooksPath", contractRoot],
+    ["core.worktree", workspace],
+    ["filter.fixture.clean", fsmonitorHook],
+    ["filter.fixture.smudge", fsmonitorHook],
+    ["filter.fixture.process", fsmonitorHook],
+    ["filter.fixture.required", "true"],
+    ["diff.fixture.command", fsmonitorHook],
+    ["diff.fixture.textconv", fsmonitorHook],
+    ["submodule.fixture.update", `!${fsmonitorHook}`]
+  ];
+  let rejectedSettings = 0;
+  for (const scope of ["--local", "--worktree"]) {
+    // Use a fixed file so a hostile core.worktree value cannot redirect cleanup.
+    const configFile = git(["rev-parse", "--path-format=absolute", "--git-path",
+      scope === "--local" ? "config" : "config.worktree"], linked).trim();
+    for (const [key, value] of unsafe) {
+      git(["config", "--file", configFile, key, value]);
+      try {
+        const expected = scope === "--local" ? /local Git configuration contains an executable setting/
+          : /worktree Git configuration contains an executable setting/;
+        assert.throws(() => captureRegressionExecutionBaselineSync({ rootDir: linked }), expected);
+        assert.throws(() => assertRegressionExecutionBaselineSync({ rootDir: linked, baseline: linkedBaseline }), expected);
+        assert.equal(exists(fsmonitorMarker), false, `${scope} ${key} must not execute`);
+        rejectedSettings++;
+      } finally {
+        git(["config", "--file", configFile, "--unset-all", key]);
+      }
+    }
+  }
+  for (const scope of ["--local", "--worktree"]) {
+    for (const operation of ["capture", "verification"]) {
+      let changed = false;
+      const changingExec = (file, args, options) => {
+        const value = execFileSync(file, args, options);
+        if (!changed && args.includes("config") && args.includes(scope)) {
+          changed = true;
+          git(["config", scope, "codex.driftFixture", operation], linked);
+        }
+        return value;
+      };
+      try {
+        assert.throws(() => operation === "capture"
+          ? captureRegressionExecutionBaselineSync({ rootDir: linked, execFileSync: changingExec })
+          : assertRegressionExecutionBaselineSync({ rootDir: linked, baseline: linkedBaseline, execFileSync: changingExec }),
+        /local Git configuration changed during baseline/);
+        assert.equal(changed, true);
+      } finally {
+        git(["config", scope, "--unset-all", "codex.driftFixture"], linked);
+      }
+    }
+  }
+  verify(linked);
+  git(["worktree", "remove", linked]);
+  git(["config", "--unset", "extensions.worktreeConfig"]);
+  verify(workspace);
+  return {
+    ordinaryAndDisabledExtensionVerified: true,
+    mainAndLinkedWorktreeVerified: true,
+    unsafeGitScopeSettingsRejected: rejectedSettings,
+    captureAndVerificationScopeDriftRejected: 4
+  };
 }
 
 function exists(file) {
