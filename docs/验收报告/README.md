@@ -1,6 +1,6 @@
 ---
-reportCount: 206
-reportFileListSha256: 226ffa8438d32da0c9d556a64d385ab4d6e72f25a43aba54c85a51191d7b6a74
+reportCount: 207
+reportFileListSha256: 45dc0cea268a30868ec5a87ad8bceef58294a16f506a7602a8de102e24891666
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 226ffa8438d32da0c9d556a64d385ab4d6e72f25a43aba54c85a51191d
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A203 主工作树合并与本地分支清理](验收报告-A203-主工作树合并与本地分支清理-20260915.md)：7提交合入main，删除3分支和附加Git工作树，备份/证据保留并迁移专用运行；无push/full。
 
 - [A202 备份默认位置与项目内介质验证](验收报告-A202-备份默认位置与项目内介质验证-20260915.md)：页面默认位置和CLI共用、105表独立恢复通过；标准环境和同盘限制保留。
 - [A201 Git worktree回归预检兼容](验收报告-A201-Git-worktree回归预检兼容-20260915.md)：两层配置检查、24组危险配置和4组变动拒绝通过；原bootstrap阻塞解除，未执行完整smoke/full。
