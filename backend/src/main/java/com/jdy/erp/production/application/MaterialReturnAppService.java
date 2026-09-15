@@ -1,0 +1,314 @@
+package com.jdy.erp.production.application;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import com.jdy.erp.inventory.application.InventoryPostingCommand;
+import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
+import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
+import com.jdy.erp.shared.application.BillLifecycleService;
+import com.jdy.erp.shared.application.BillLifecycleService.SourceLineIdQuantityDemand;
+import com.jdy.erp.shared.application.BillLifecycleService.SourceLineIdQuantityGuard;
+import com.jdy.erp.shared.application.NumberingService;
+import com.jdy.erp.shared.application.OperationLogCommand;
+import com.jdy.erp.shared.application.OperationLogService;
+import com.jdy.erp.shared.application.PostingContext;
+import com.jdy.erp.shared.application.PostingPipeline;
+import com.jdy.erp.shared.application.ValidationService;
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+public class MaterialReturnAppService {
+    public static final String TABLE = "production_material_return";
+    private static final String SOURCE_TYPE = "PRODUCTION_MATERIAL_RETURN";
+    private static final SourceLineIdQuantityGuard QUANTITY_GUARD = new SourceLineIdQuantityGuard(
+        "production_material_issue", "production_material_issue_line", "issue_id", "id", "qty",
+        TABLE, "production_material_return_line", "return_id", "source_issue_line_id", "qty",
+        "来源领料未审核、已冻结/关闭或来源行已变化，不能退料", "退料数量不能超过来源领料行剩余可退量");
+    private final JdbcTemplate jdbc;
+    private final ValidationService validation;
+    private final NumberingService numbering;
+    private final BillLifecycleService lifecycle;
+    private final PostingPipeline posting;
+    private final OperationLogService log;
+    private final InventoryTraceLifecycleService trace;
+    private final MaterialIssueAppService issues;
+
+    public MaterialReturnAppService(JdbcTemplate jdbc, ValidationService validation, NumberingService numbering,
+            BillLifecycleService lifecycle, PostingPipeline posting, OperationLogService log,
+            InventoryTraceLifecycleService trace, MaterialIssueAppService issues) {
+        this.jdbc=jdbc; this.validation=validation; this.numbering=numbering; this.lifecycle=lifecycle;
+        this.posting=posting; this.log=log; this.trace=trace; this.issues=issues;
+    }
+
+    /** Shared by preview and SQL source selector. Aliases i (issue) and t (task) are fixed. */
+    public static String eligibleSourceSql() {
+        return """
+            i.status='AUDITED' AND i.close_status='OPEN' AND i.frozen_status='NORMAL'
+            AND i.red_source_bill_id IS NULL AND t.status='AUDITED' AND t.close_status='OPEN'
+            AND t.frozen_status='NORMAL' AND t.completed_qty=0
+            AND NOT EXISTS (SELECT 1 FROM production_material_issue red WHERE red.red_source_bill_id=i.id AND red.status<>'VOID')
+            AND NOT EXISTS (SELECT 1 FROM production_material_scrap scrap WHERE scrap.source_issue_id=i.id AND scrap.status<>'VOID')
+            AND NOT EXISTS (SELECT 1 FROM production_completion completion WHERE completion.task_id=t.id AND completion.status<>'VOID')
+            """;
+    }
+
+    public static String sourceLinesSql() {
+        return """
+            SELECT l.id::text AS id, l.id::text AS "sourceIssueLineId", i.id::text AS "sourceIssueId",
+                i.bill_no AS "billNo", i.bill_no AS "sourceOrderNo", t.bill_no AS "taskNo",
+                to_char(i.created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD') AS "billDate",
+                l.line_no AS "lineNo", l.line_no AS "sourceLineNo", l.product_id::text AS "productId",
+                l.warehouse_id::text AS "warehouseId", p.code AS "currentProductCode", w.code AS "currentWarehouseCode",
+                COALESCE(l.product_code_snapshot,p.code) AS "productCode", COALESCE(l.product_name_snapshot,p.name) AS "productName",
+                COALESCE(l.product_spec_snapshot,p.spec,'') AS spec, COALESCE(l.product_unit_snapshot,p.unit) AS unit,
+                w.code AS "warehouseCode", l.qty AS "issueQty", l.unit_price AS "unitPrice",
+                l.qty-COALESCE(returned.qty,0) AS "remainingQty", COALESCE(returned.qty,0) AS "returnedQty",
+                COALESCE(l.line_remark,'') AS "lineRemark", COALESCE(t.department_code,'生产部') AS department
+            FROM production_material_issue_line l JOIN production_material_issue i ON i.id=l.issue_id
+            JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
+            LEFT JOIN LATERAL (SELECT SUM(rl.qty) AS qty FROM production_material_return_line rl
+                JOIN production_material_return r ON r.id=rl.return_id
+                WHERE rl.source_issue_line_id=l.id AND r.status='AUDITED') returned ON TRUE
+            """;
+    }
+
+    public Map<String,Object> preview(String sourceBillNo) {
+        var source = sourceByBillNo(sourceBillNo);
+        requireEligible(source);
+        var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND l.qty-COALESCE(returned.qty,0)>0 ORDER BY l.line_no",source.get("id"));
+        if(rows.isEmpty()) throw conflict("来源领料单没有剩余可退行");
+        for(var row:rows) { row.put("qty",row.get("remainingQty")); row.put("lineRemark",""); }
+        return Map.of("action","PREVIEW","document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
+            "taskNo",source.get("taskNo"),"billDate",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),
+            "status","DRAFT","department",source.get("department")),"lines",rows);
+    }
+
+    public Map<String,Object> detail(String billNo) {
+        var header=header(billNo,false);
+        return Map.of("action","DETAIL","document",header,"lines",lines(header.get("id")));
+    }
+
+    @Transactional
+    public Map<String,Object> saveDraft(ReturnDraftRequest request) {
+        if(request==null) throw bad("退料草稿不能为空");
+        var source=sourceByBillNo(request.sourceOrderNo());
+        var requestedBillNo=validation.optionalText(request.billNo());
+        var existing=requestedBillNo==null ? List.<Map<String,Object>>of() : jdbc.queryForList(
+            "SELECT id::text AS id,source_issue_id::text AS source,status FROM production_material_return WHERE bill_no=?",requestedBillNo);
+        if(!existing.isEmpty() && (!"DRAFT".equals(existing.getFirst().get("status")) || !source.get("id").equals(existing.getFirst().get("source"))))
+            throw conflict("只能保存同一来源的退料草稿，已保存单据不能更换来源");
+        var requested=validatedLines(request.lines());
+        var currentId=existing.isEmpty()?null:String.valueOf(existing.getFirst().get("id"));
+        lockSource(source,requested.stream().map(line->new SourceLineIdQuantityDemand(line.sourceIssueLineId(),line.qty())).toList(),currentId);
+        var sourceRows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid ORDER BY l.line_no",source.get("id"));
+        var validated=new ArrayList<Map<String,Object>>();
+        for(var line:requested) {
+            var original=sourceRows.stream().filter(row->row.get("sourceIssueLineId").equals(line.sourceIssueLineId())).findFirst()
+                .orElseThrow(()->conflict("退料来源行不属于所选领料单"));
+            if(!original.get("productCode").equals(line.productCode()) || !original.get("warehouseCode").equals(line.warehouseCode()))
+                throw bad("退料物料和仓库必须保持原领料来源，不能替换");
+            var copy=new LinkedHashMap<String,Object>(original); copy.put("qty",line.qty());
+            copy.put("lineRemark",validation.optionalText(line.lineRemark())); validated.add(copy);
+        }
+        final String billNo,id;
+        if(currentId==null) {
+            billNo=numbering.assignBillNo("materialReturn",requestedBillNo);
+            id=jdbc.queryForObject("INSERT INTO production_material_return(bill_no,bill_date,source_issue_id,remark) VALUES (?,?,?::uuid,?) RETURNING id::text",
+                String.class,billNo,request.billDate()==null?LocalDate.now(ZoneId.of("Asia/Shanghai")):request.billDate(),source.get("id"),validation.optionalText(request.remark()));
+        } else {
+            var locked=header(requestedBillNo,true);
+            if(!"DRAFT".equals(locked.get("status"))) throw conflict("退料单已被其他操作审核，请刷新");
+            billNo=requestedBillNo; id=currentId;
+            trace.prepareForLineReplacement(SOURCE_TYPE,id);
+            jdbc.update("DELETE FROM production_material_return_line WHERE return_id=?::uuid",id);
+            jdbc.update("UPDATE production_material_return SET bill_date=?,remark=?,updated_at=now(),version=version+1 WHERE id=?::uuid",
+                request.billDate()==null?LocalDate.now(ZoneId.of("Asia/Shanghai")):request.billDate(),validation.optionalText(request.remark()),id);
+        }
+        int lineNo=0;
+        for(var row:validated) {
+            var qty=(BigDecimal)row.get("qty"); var price=(BigDecimal)row.get("unitPrice");
+            jdbc.update("""
+                INSERT INTO production_material_return_line(return_id,line_no,source_issue_line_id,source_line_no,product_id,warehouse_id,
+                    product_code_snapshot,product_name_snapshot,product_spec_snapshot,product_unit_snapshot,warehouse_code_snapshot,
+                    issue_qty_snapshot,qty,unit_price,amount,line_remark)
+                VALUES (?::uuid,?,?::uuid,?,?::uuid,?::uuid,?,?,?,?,?,?,?,?,?,?)
+                """,id,++lineNo,row.get("sourceIssueLineId"),row.get("sourceLineNo"),row.get("productId"),row.get("warehouseId"),
+                row.get("productCode"),row.get("productName"),row.get("spec"),row.get("unit"),row.get("warehouseCode"),row.get("issueQty"),qty,price,
+                qty.multiply(price).setScale(2,RoundingMode.HALF_UP),row.get("lineRemark"));
+        }
+        log(id,billNo,"SAVE_MATERIAL_RETURN_DRAFT", "DRAFT");
+        return header(billNo,false);
+    }
+
+    @Transactional
+    public Map<String,Object> audit(String billNo) {
+        var preliminary=header(billNo,false);
+        if("AUDITED".equals(preliminary.get("status"))) return preliminary;
+        if(!"DRAFT".equals(preliminary.get("status"))) throw conflict("只有草稿可以审核");
+        var rows=lines(preliminary.get("id"));
+        var source=sourceByBillNo(String.valueOf(preliminary.get("sourceOrderNo")));
+        lockSource(source,demands(rows,false),String.valueOf(preliminary.get("id")));
+        var locked=header(billNo,true);
+        if("AUDITED".equals(locked.get("status"))) return locked;
+        if(!"DRAFT".equals(locked.get("status")) || !locked.get("version").equals(preliminary.get("version"))) throw conflict("退料草稿已变化，请刷新");
+        rows=lines(locked.get("id"));
+        validateSavedSource(rows,source);
+        adjustTask(source.get("taskId"),rows,false);
+        post(locked,rows,false);
+        jdbc.update("UPDATE production_material_return SET status='AUDITED',audited_at=now(),updated_at=now(),version=version+1 WHERE id=?::uuid",locked.get("id"));
+        log(String.valueOf(locked.get("id")),billNo,"AUDIT_MATERIAL_RETURN","AUDITED");
+        return header(billNo,false);
+    }
+
+    @Transactional
+    public Map<String,Object> reverse(String billNo) {
+        var preliminary=header(billNo,false);
+        if(!"AUDITED".equals(preliminary.get("status"))) throw conflict("只有已审核退料单可以反审核");
+        var rows=lines(preliminary.get("id"));
+        var source=sourceByBillNo(String.valueOf(preliminary.get("sourceOrderNo")));
+        lockSource(source,demands(rows,true),String.valueOf(preliminary.get("id")));
+        var locked=header(billNo,true);
+        if(!"AUDITED".equals(locked.get("status")) || !locked.get("version").equals(preliminary.get("version"))) throw conflict("退料单状态已变化，请刷新");
+        validateSavedSource(rows,source);
+        adjustTask(source.get("taskId"),rows,true);
+        post(locked,rows,true);
+        jdbc.update("UPDATE production_material_return SET status='DRAFT',reversed_at=now(),updated_at=now(),version=version+1 WHERE id=?::uuid",locked.get("id"));
+        log(String.valueOf(locked.get("id")),billNo,"REVERSE_MATERIAL_RETURN","DRAFT");
+        return header(billNo,false);
+    }
+
+    @Transactional
+    public Map<String,Object> deleteDraft(String billNo) {
+        var row=header(billNo,true);
+        if(!"DRAFT".equals(row.get("status"))) throw conflict("只有草稿可以删除");
+        trace.assertNoPostingHistory(row.get("id"));
+        jdbc.update("DELETE FROM production_material_return WHERE id=?::uuid",row.get("id"));
+        log(String.valueOf(row.get("id")),billNo,"DELETE_MATERIAL_RETURN_DRAFT","DELETED");
+        return Map.of("billNo",billNo,"deleted",true);
+    }
+
+    private void lockSource(Map<String,Object> source,List<SourceLineIdQuantityDemand> demands,String currentId) {
+        lifecycle.guardSourceLineIdQuantities(QUANTITY_GUARD,String.valueOf(source.get("id")),demands,currentId);
+        jdbc.queryForMap("SELECT id FROM production_task WHERE id=?::uuid FOR UPDATE",source.get("taskId"));
+        requireEligible(sourceByBillNo(String.valueOf(source.get("billNo"))));
+    }
+
+    private List<SourceLineIdQuantityDemand> demands(List<Map<String,Object>> rows,boolean zero) {
+        if(rows.isEmpty()) throw conflict("退料单没有分录");
+        return rows.stream().map(row->new SourceLineIdQuantityDemand(String.valueOf(row.get("sourceIssueLineId")),
+            zero?BigDecimal.ZERO:(BigDecimal)row.get("qty"))).toList();
+    }
+
+    private List<ReturnLineRequest> validatedLines(List<ReturnLineRequest> lines) {
+        if(lines==null || lines.isEmpty()) throw bad("请选择退料来源行");
+        var ids=new HashSet<String>();
+        for(var line:lines) {
+            if(line==null || line.sourceIssueLineId()==null) throw bad("退料来源行UUID不能为空");
+            try { UUID.fromString(line.sourceIssueLineId()); } catch(IllegalArgumentException error) { throw bad("退料来源行UUID格式不正确"); }
+            if(!ids.add(line.sourceIssueLineId())) throw bad("不能重复选择同一领料来源行");
+            if(line.qty()==null || line.qty().signum()<=0 || line.qty().stripTrailingZeros().scale()>4 || line.qty().precision()-line.qty().scale()>14)
+                throw bad("退料数量必须大于0，最多4位小数且不超过14位整数");
+        }
+        return List.copyOf(lines);
+    }
+
+    private void validateSavedSource(List<Map<String,Object>> rows,Map<String,Object> source) {
+        for(var row:rows) {
+            var count=jdbc.queryForObject("""
+                SELECT count(*) FROM production_material_issue_line l
+                WHERE l.id=?::uuid AND l.issue_id=?::uuid AND l.product_id=?::uuid AND l.warehouse_id=?::uuid AND l.line_no=? AND l.qty>0
+                """,Integer.class,row.get("sourceIssueLineId"),source.get("id"),row.get("productId"),row.get("warehouseId"),row.get("sourceLineNo"));
+            if(count==null || count!=1) throw conflict("退料分录与原领料来源不一致");
+        }
+    }
+
+    private void adjustTask(Object taskId,List<Map<String,Object>> rows,boolean reverse) {
+        for(var row:rows) {
+            var qty=(BigDecimal)row.get("qty"); var delta=reverse?qty:qty.negate();
+            int updated=jdbc.update("""
+                UPDATE production_task_material_snapshot SET issued_qty=issued_qty+?
+                WHERE task_id=?::uuid AND line_no=? AND product_id=?::uuid
+                  AND issued_qty+? >= 0 AND issued_qty+? <= required_qty
+                """,delta,taskId,row.get("sourceLineNo"),row.get("productId"),delta,delta);
+            if(updated!=1) throw conflict(reverse?"退料后已再次领料或任务数量已变化，反审核会超出需领量":"任务净已领量不足或来源快照已变化，不能退料");
+        }
+        issues.refreshTaskIssuedSets(taskId);
+    }
+
+    private void post(Map<String,Object> header,List<Map<String,Object>> rows,boolean reverse) {
+        for(var row:rows) {
+            var quantity=(BigDecimal)row.get("qty");
+            posting.post(PostingContext.inventory(InventoryPostingCommand.document(
+                String.valueOf(row.get("currentProductCode")),String.valueOf(row.get("currentWarehouseCode")),
+                reverse?quantity.negate():quantity, reverse?"PRODUCTION_RETURN_REVERSE":"PRODUCTION_RETURN",SOURCE_TYPE,
+                header.get("id"),row.get("id"),String.valueOf(header.get("billNo")),header.get("billDate"),
+                reverse?PostingAction.REVERSE:PostingAction.AUDIT)));
+        }
+    }
+
+    private Map<String,Object> sourceByBillNo(String billNo) {
+        var rows=jdbc.queryForList("""
+            SELECT i.id::text AS id,i.bill_no AS "billNo",i.task_id::text AS "taskId",t.bill_no AS "taskNo",
+                COALESCE(t.department_code,'生产部') AS department,(%s) AS eligible
+            FROM production_material_issue i JOIN production_task t ON t.id=i.task_id WHERE i.bill_no=?
+            """.formatted(eligibleSourceSql()),validation.required(billNo,"来源领料单号"));
+        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"来源领料单不存在");
+        return rows.getFirst();
+    }
+
+    private void requireEligible(Map<String,Object> source) {
+        if(!Boolean.TRUE.equals(source.get("eligible"))) throw conflict("来源领料或任务未审核/已关闭/冻结，或已有完工入库、报废、红冲关联；首版只支持尚未消耗的原仓退料");
+    }
+
+    private Map<String,Object> header(String billNo,boolean lock) {
+        var rows=jdbc.queryForList("""
+            SELECT r.id::text AS id,r.bill_no AS "billNo",r.version,r.source_issue_id::text AS "sourceIssueId",
+                i.bill_no AS "sourceOrderNo",t.bill_no AS "taskNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",
+                COALESCE(t.department_code,'生产部') AS department,COALESCE(r.remark,'') AS remark,
+                r.status,r.close_status AS "closeStatus",r.frozen_status AS "frozenStatus",
+                '生产车间' AS customer,'' AS "customerCode",'本地管理员' AS "ownerName"
+            FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id
+            JOIN production_task t ON t.id=i.task_id WHERE r.bill_no=?
+            """+(lock?" FOR UPDATE OF r":""),validation.required(billNo,"退料单号"));
+        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产退料单不存在");
+        return rows.getFirst();
+    }
+
+    private List<Map<String,Object>> lines(Object id) {
+        return jdbc.queryForList("""
+            SELECT i.bill_no AS "sourceOrderNo",l.id::text AS id,l.line_no AS "lineNo",l.source_issue_line_id::text AS "sourceIssueLineId",
+                l.source_line_no AS "sourceLineNo",l.product_id::text AS "productId",l.warehouse_id::text AS "warehouseId",
+                l.product_code_snapshot AS "productCode",l.product_name_snapshot AS "productName",COALESCE(l.product_spec_snapshot,'') AS spec,
+                l.product_unit_snapshot AS unit,l.warehouse_code_snapshot AS "warehouseCode",l.issue_qty_snapshot AS "issueQty",
+                l.issue_qty_snapshot-COALESCE(used.qty,0) AS "remainingQty",l.qty,l.unit_price AS "unitPrice",l.amount,
+                COALESCE(l.line_remark,'') AS "lineRemark",p.code AS "currentProductCode",w.code AS "currentWarehouseCode"
+            FROM production_material_return_line l JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
+            JOIN production_material_return h ON h.id=l.return_id JOIN production_material_issue i ON i.id=h.source_issue_id
+            LEFT JOIN LATERAL (SELECT SUM(other.qty) AS qty FROM production_material_return_line other
+                JOIN production_material_return r ON r.id=other.return_id
+                WHERE other.source_issue_line_id=l.source_issue_line_id AND r.status='AUDITED') used ON TRUE
+            WHERE l.return_id=?::uuid ORDER BY l.line_no
+            """,id);
+    }
+
+    private void log(String id,String billNo,String action,String status) {
+        log.logCurrent(OperationLogCommand.success("PRODUCTION",action,TABLE,UUID.fromString(id),billNo,Map.of(),
+            OperationLogCommand.state(OperationLogCommand.StateField.STATUS,status)));
+    }
+    private static ResponseStatusException bad(String message) { return new ResponseStatusException(HttpStatus.BAD_REQUEST,message); }
+    private static ResponseStatusException conflict(String message) { return new ResponseStatusException(HttpStatus.CONFLICT,message); }
+    public record ReturnDraftRequest(String billNo,String sourceOrderNo,LocalDate billDate,String remark,List<ReturnLineRequest> lines) { }
+    public record ReturnLineRequest(String sourceIssueLineId,String productCode,String warehouseCode,BigDecimal qty,String lineRemark) { }
+}

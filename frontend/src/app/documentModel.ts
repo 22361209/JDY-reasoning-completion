@@ -37,6 +37,7 @@ export interface OrderLineForm {
   warehouseCode: string;
   targetWarehouseCode?: string;
   sourceOrderNo?: string;
+  sourceIssueLineId?: string;
   sourceLineNo?: number;
   sourcePurchasePlanId?: string;
   sourcePurchasePlanLineId?: string;

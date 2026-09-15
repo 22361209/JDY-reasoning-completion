@@ -29,7 +29,7 @@ export interface ListDefinition {
 
 type RawListDefinition = Omit<ListDefinition, "searchFields" | "dateField" | "supportsQuickDateFilter" | "lifecycleColumns"> & Partial<Pick<ListDefinition, "searchFields" | "dateField" | "supportsQuickDateFilter" | "lifecycleColumns">>;
 
-export type OpenableDocumentType = "salesQuote" | "salesOrder" | "deliveryNotice" | "salesOut" | "salesReturn" | "purchaseOrder" | "purchaseIn" | "purchaseReturn" | "materialIssue" | "materialScrap" | "productIn" | "otherStockIn" | "otherStockOut" | "stockTransfer" | "stockCount" | "stockCountGain" | "stockCountLoss";
+export type OpenableDocumentType = "salesQuote" | "salesOrder" | "deliveryNotice" | "salesOut" | "salesReturn" | "purchaseOrder" | "purchaseIn" | "purchaseReturn" | "materialIssue" | "materialReturn" | "materialScrap" | "productIn" | "otherStockIn" | "otherStockOut" | "stockTransfer" | "stockCount" | "stockCountGain" | "stockCountLoss";
 
 const voidableDocumentListKeys = new Set([
   "sales-quote-form-list",
@@ -44,6 +44,7 @@ const voidableDocumentListKeys = new Set([
   "purchase-return-form-list",
   "production-task-form-list",
   "material-issue-form-list",
+  "material-return-form-list",
   "material-scrap-form-list",
   "product-in-form-list",
   "other-in-form-list",
@@ -508,6 +509,23 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "status", title: "状态", width: 100, visible: true },
       { field: "amount", title: "金额", width: 120, align: "right", visible: true },
       { field: "warehouse", title: "仓库", width: 140, visible: true }
+    ]
+  },
+  "material-return-form-list": {
+    title: "生产退料单",
+    subtitle: "从已审核领料办理原仓退料，审核后回补库存并更新任务净已领量。",
+    keywordPlaceholder: "退料单号、领料单号、任务、物料、仓库",
+    statuses: ["草稿", "已审核", "已作废"],
+    columns: [
+      { field: "billNo", title: "退料单号", width: 170, fixed: "left", visible: true },
+      { field: "billDate", title: "日期", width: 120, visible: true },
+      { field: "sourceOrderNo", title: "来源领料单", width: 170, visible: true },
+      { field: "taskNo", title: "生产任务单", width: 170, visible: true },
+      { field: "productCode", title: "物料编码", width: 140, visible: true },
+      { field: "productName", title: "物料名称", width: 180, visible: true },
+      { field: "warehouse", title: "原领料仓库", width: 150, visible: true },
+      { field: "qty", title: "退料数量", width: 110, align: "right", visible: true },
+      { field: "status", title: "状态", width: 100, visible: true }
     ]
   },
   "material-scrap-form-list": {

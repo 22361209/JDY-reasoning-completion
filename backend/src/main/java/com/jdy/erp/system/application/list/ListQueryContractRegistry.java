@@ -106,6 +106,12 @@ public class ListQueryContractRegistry {
         if ("sales-order-form-list".equals(listKey)) {
             return salesOrderContract(normalizedView);
         }
+        if ("material-return-form-list".equals(listKey) || "material-return-source-selector".equals(listKey)) {
+            var returnView = "material-return-source-selector".equals(listKey) ? "detail" : normalizedView;
+            return new ListQueryContract(listKey, returnView,
+                List.of("billNo", "sourceOrderNo", "taskNo", "productCode", "productName", "spec", "warehouse", "warehouseCode", "remark"),
+                "billDate", "row", returnView, "materialReturn", true);
+        }
         if ("material-scrap-form-list".equals(listKey)) {
             return new ListQueryContract(
                 listKey,

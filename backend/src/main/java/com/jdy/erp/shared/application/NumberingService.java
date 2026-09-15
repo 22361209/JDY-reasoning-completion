@@ -34,6 +34,7 @@ public class NumberingService {
         new NumberingRule("cashTransfer", "ZJZZ", "cash_transfer", "资金转账单"),
         new NumberingRule("purchaseReturn", "CGTH", "purchase_return", "采购退货单"),
         new NumberingRule("materialIssue", "SOUT", "production_material_issue", "生产领料单"),
+        new NumberingRule("materialReturn", "SCTL", "production_material_return", "生产退料单"),
         new NumberingRule("materialScrap", "CLBF", "production_material_scrap", "材料报废单"),
         new NumberingRule("productIn", "SCRK", "production_completion", "产品入库单"),
         new NumberingRule("otherStockIn", "QTRK", "other_stock_in", "其他入库单"),
@@ -417,8 +418,8 @@ public class NumberingService {
                 throw new IllegalStateException("编号规则注册表存在重复类型：" + rule.documentType());
             }
         });
-        if (registry.size() != 29) {
-            throw new IllegalStateException("编号规则注册表必须精确包含 29 个正式单据类型");
+        if (registry.size() != 30) {
+            throw new IllegalStateException("编号规则注册表必须精确包含 30 个正式单据类型");
         }
         return Collections.unmodifiableMap(registry);
     }

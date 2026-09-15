@@ -481,3 +481,21 @@ export async function checkMaterialScrapPushEligibility(issueBillNo: string) {
     eligible
   };
 }
+
+export interface SelectableMaterialReturnLine extends MaterialIssuePreviewLine {
+  id: string;
+  billNo: string;
+  taskNo: string;
+  sourceIssueLineId: string;
+  issueQty: number | string;
+  returnedQty: number | string;
+  department?: string;
+}
+
+export async function fetchSelectableMaterialReturnSources(query: ProductionSourceSelectorQuery) {
+  const result = await fetchSourceSelectorRows({
+    listKey: "material-return-source-selector", keyword: query.keyword,
+    columnFilters: query.columnFilters, pageSize: 1000
+  });
+  return { ok: result.ok, message: result.message, data: result.rows as unknown as SelectableMaterialReturnLine[] };
+}

@@ -58,6 +58,7 @@ public class InventoryMovementReportQuerySpec {
                            WHEN 'SALES_RETURN' THEN '销售退货单'
                            WHEN 'PURCHASE_IN' THEN '采购入库单'
                            WHEN 'PURCHASE_RETURN' THEN '采购退货单'
+                           WHEN 'PRODUCTION_MATERIAL_RETURN' THEN '生产退料单'
                            WHEN 'PRODUCTION_MATERIAL_ISSUE' THEN '生产领料单'
                            WHEN 'PRODUCTION_ISSUE' THEN '生产领料单（历史）'
                            WHEN 'PRODUCTION_COMPLETE' THEN '产品入库单'
@@ -100,6 +101,7 @@ public class InventoryMovementReportQuerySpec {
                                    WHEN 'SALES_RETURN' THEN CASE WHEN sales_return_header.id IS NOT NULL AND sales_return_line.id IS NOT NULL THEN 'salesReturn' END
                                    WHEN 'PURCHASE_IN' THEN CASE WHEN purchase_in_header.id IS NOT NULL AND purchase_in_line.id IS NOT NULL THEN 'purchaseIn' END
                                    WHEN 'PURCHASE_RETURN' THEN CASE WHEN purchase_return_header.id IS NOT NULL AND purchase_return_line.id IS NOT NULL THEN 'purchaseReturn' END
+                                   WHEN 'PRODUCTION_MATERIAL_RETURN' THEN CASE WHEN material_return_header.id IS NOT NULL AND material_return_line.id IS NOT NULL THEN 'materialReturn' END
                                    WHEN 'PRODUCTION_MATERIAL_ISSUE' THEN CASE WHEN material_issue_header.id IS NOT NULL AND material_issue_line.id IS NOT NULL THEN 'materialIssue' END
                                    WHEN 'PRODUCTION_COMPLETION' THEN CASE WHEN completion_header.id IS NOT NULL AND completion_line.id IS NOT NULL THEN 'productIn' END
                                    WHEN 'OTHER_STOCK_IN' THEN CASE WHEN other_in_header.id IS NOT NULL AND other_in_line.id IS NOT NULL THEN 'otherStockIn' END
@@ -118,6 +120,7 @@ public class InventoryMovementReportQuerySpec {
                                    WHEN 'SALES_RETURN' THEN sales_return_line.line_no
                                    WHEN 'PURCHASE_IN' THEN purchase_in_line.line_no
                                    WHEN 'PURCHASE_RETURN' THEN purchase_return_line.line_no
+                                   WHEN 'PRODUCTION_MATERIAL_RETURN' THEN material_return_line.line_no
                                    WHEN 'PRODUCTION_MATERIAL_ISSUE' THEN material_issue_line.line_no
                                    WHEN 'PRODUCTION_COMPLETION' THEN completion_line.line_no
                                    WHEN 'OTHER_STOCK_IN' THEN other_in_line.line_no
@@ -168,6 +171,11 @@ public class InventoryMovementReportQuerySpec {
                 LEFT JOIN purchase_return_line purchase_return_line
                   ON purchase_return_line.id = txn.source_bill_line_id
                  AND purchase_return_line.bill_id = purchase_return_header.id
+                LEFT JOIN production_material_return material_return_header
+                  ON txn.normalized_source_type = 'PRODUCTION_MATERIAL_RETURN'
+                 AND material_return_header.id = txn.source_bill_id AND material_return_header.bill_no = txn.source_bill_no
+                LEFT JOIN production_material_return_line material_return_line
+                  ON material_return_line.id = txn.source_bill_line_id AND material_return_line.return_id = material_return_header.id
                 LEFT JOIN production_material_issue material_issue_header
                   ON txn.normalized_source_type = 'PRODUCTION_MATERIAL_ISSUE'
                  AND material_issue_header.id = txn.source_bill_id

@@ -290,6 +290,7 @@ public class DocumentOutputController {
             case "purchase-return" -> stockBillPayload("purchase_return", "purchase_return_line", "md_supplier", "供应商", billNo, "source_in_no");
             case "sales-out" -> stockBillPayload("sales_out", "sales_out_line", "md_customer", "客户", billNo);
             case "sales-return" -> stockBillPayload("sales_return", "sales_return_line", "md_customer", "客户", billNo, "source_out_no");
+            case "material-return" -> materialReturnPayload(billNo);
             case "material-issue" -> productionBillPayload("production_material_issue", "production_material_issue_line", "issue_id", "生产领料单", billNo);
             case "product-in" -> productionBillPayload("production_completion", "production_completion_line", "completion_id", "产品入库单", billNo);
             case "other-stock-in" -> inventoryBillPayload("other_stock_in", "other_stock_in_line", "其他入库单", billNo);
@@ -309,6 +310,7 @@ public class DocumentOutputController {
             case "purchase-return" -> "purchaseReturn";
             case "sales-out" -> "salesOut";
             case "sales-return" -> "salesReturn";
+            case "material-return" -> "materialReturn";
             case "material-issue" -> "materialIssue";
             case "product-in" -> "productIn";
             case "other-stock-in" -> "otherStockIn";
@@ -317,6 +319,25 @@ public class DocumentOutputController {
             case "stock-count-loss" -> "stockCountLoss";
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "暂不支持该单据输出");
         };
+    }
+
+    private DocumentPayload materialReturnPayload(String billNo) {
+        var headers = jdbcTemplate.queryForList("""
+            SELECT r.bill_no AS "billNo",to_char(r.bill_date,'YYYY-MM-DD') AS "billDate",r.status,
+                i.bill_no AS counterparty,COALESCE((SELECT SUM(amount) FROM production_material_return_line WHERE return_id=r.id),0) AS "totalAmount"
+            FROM production_material_return r JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=?
+            """,billNo);
+        if(headers.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"生产退料单不存在");
+        var lines=jdbcTemplate.queryForList("""
+            SELECT l.line_no AS "lineNo",i.bill_no AS "sourceOrderNo",l.product_code_snapshot AS "productCode",
+                l.product_name_snapshot AS "productName",COALESCE(l.product_spec_snapshot,'') AS spec,
+                l.product_unit_snapshot AS unit,l.warehouse_code_snapshot AS warehouse,
+                '' AS "netWeight",'' AS "grossWeight",l.qty::text AS qty,l.unit_price::text AS "unitPrice",
+                l.amount::text AS amount,COALESCE(l.line_remark,'') AS "lineRemark"
+            FROM production_material_return_line l JOIN production_material_return r ON r.id=l.return_id
+            JOIN production_material_issue i ON i.id=r.source_issue_id WHERE r.bill_no=? ORDER BY l.line_no
+            """,billNo);
+        return new DocumentPayload(headers.getFirst(),lines);
     }
 
     private DocumentPayload stockCountLossPayload(String billNo) {
@@ -581,6 +602,7 @@ public class DocumentOutputController {
             case "purchase-return" -> "采购退货单";
             case "sales-out" -> "销售出库单";
             case "sales-return" -> "销售退货单";
+            case "material-return" -> "生产退料单";
             case "material-issue" -> "生产领料单";
             case "product-in" -> "产品入库单";
             case "other-stock-in" -> "其他入库单";
@@ -592,7 +614,7 @@ public class DocumentOutputController {
     }
 
     private List<String> supportedDocumentTypes() {
-        return List.of("sales-quote", "sales-order", "purchase-order", "sales-out", "sales-return", "purchase-in", "purchase-return", "material-issue", "product-in", "other-stock-in", "other-stock-out", "stock-transfer", "stock-count-loss");
+        return List.of("sales-quote", "sales-order", "purchase-order", "sales-out", "sales-return", "purchase-in", "purchase-return", "material-issue", "material-return", "product-in", "other-stock-in", "other-stock-out", "stock-transfer", "stock-count-loss");
     }
 
     private Map<String, Object> templateResponse(String documentType, PrintTemplate template) {

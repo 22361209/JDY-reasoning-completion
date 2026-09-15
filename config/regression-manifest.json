@@ -158,7 +158,8 @@
       "scripts/a186-permission-masterdata-regression.mjs",
       "scripts/a196-password-security-regression.mjs",
       "scripts/a196-password-migration-regression.mjs",
-      "scripts/a199-backup-restore-regression.mjs"
+      "scripts/a199-backup-restore-regression.mjs",
+      "scripts/a200-material-return-regression.mjs"
     ],
     "system": [
       "scripts/a119-account-set-switch-ui-regression.mjs",
@@ -183,7 +184,8 @@
       "scripts/a153-6e-closure-regression.mjs",
       "scripts/a167-production-plan-multi-line-migration-regression.mjs",
       "scripts/a186-permission-masterdata-regression.mjs",
-      "scripts/a198-database-pagination-regression.mjs"
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a200-material-return-regression.mjs"
     ],
     "print": [
       "scripts/a38-document-pdf-output-regression.mjs",
@@ -221,7 +223,8 @@
       "scripts/a186-production-output-regression.mjs",
       "scripts/a188-production-line-remark-regression.mjs",
       "scripts/a197-kit-analysis-regression.mjs",
-      "scripts/a198-database-pagination-regression.mjs"
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a200-material-return-regression.mjs"
     ],
     "master-data": [
       "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
@@ -412,7 +415,8 @@
     "scripts/a196-password-migration-regression.mjs",
     "scripts/a197-kit-analysis-regression.mjs",
     "scripts/a198-database-pagination-regression.mjs",
-    "scripts/a199-backup-restore-regression.mjs"
+    "scripts/a199-backup-restore-regression.mjs",
+    "scripts/a200-material-return-regression.mjs"
   ],
   "exemptions": [
     {

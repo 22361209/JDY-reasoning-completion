@@ -587,6 +587,7 @@ public class MaterialScrapAppService {
                    i.frozen_status AS "frozenStatus",
                    i.red_source_bill_id::text AS "redSourceBillId",
                    t.department_code AS "departmentCode",
+                   EXISTS (SELECT 1 FROM production_material_return r WHERE r.source_issue_id=i.id AND r.status<>'VOID') AS "hasNonVoidReturn",
                    EXISTS (
                        SELECT 1
                        FROM production_material_issue red
@@ -601,6 +602,9 @@ public class MaterialScrapAppService {
     }
 
     private Map<String, Object> requireEligibleSource(Map<String, Object> source) {
+        if (Boolean.TRUE.equals(source.get("hasNonVoidReturn"))) {
+            throw conflict("来源领料单已有未作废退料单，首版不支持退料与材料报废混用");
+        }
         if (!"AUDITED".equals(source.get("status"))
             || !"OPEN".equals(source.get("closeStatus"))
             || !"NORMAL".equals(source.get("frozenStatus"))

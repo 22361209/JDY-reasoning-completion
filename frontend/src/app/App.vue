@@ -631,6 +631,24 @@
           @request-open-document="openDocumentFromModule"
           @request-push-material-scrap="pushMaterialScrapFromIssue"
         />
+        <MaterialReturnForm
+          v-else-if="tabs.activeTab.value.id === materialReturnTabId"
+          ref="materialReturnFormRef"
+          :title="tabs.activeTab.value.title"
+          :subtitle="pageSubtitle"
+          :status-class="tabs.activeTab.value.kind"
+          :locked="activeLockReadOnly"
+          :lock-message="activeLockMessage"
+          :can-override-lock="activeLockCanOverride"
+          :dirty="Boolean(tabs.activeTab.value.dirty)"
+          :user-name="session.userName.value"
+          :has-permission="session.hasPermission"
+          @mark-dirty="markActiveDirty"
+          @clear-dirty="clearActiveDirty"
+          @show-existing="tabs.activeTabId.value = materialReturnTabId"
+          @override-lock="overrideActiveDocumentLock"
+          @request-open-document="openDocumentFromModule"
+        />
         <MaterialScrapForm
           v-else-if="tabs.activeTab.value.id === materialScrapTabId"
           ref="materialScrapFormRef"
@@ -898,6 +916,7 @@ import OtherStockOutForm from "../modules/inventory/other-stock-out/OtherStockOu
 import StockCountForm from "../modules/inventory/stock-count/StockCountForm.vue";
 import StockTransferForm from "../modules/inventory/stock-transfer/StockTransferForm.vue";
 import MaterialIssueForm from "../modules/production/material-issue/MaterialIssueForm.vue";
+import MaterialReturnForm from "../modules/production/material-return/MaterialReturnForm.vue";
 import MaterialScrapForm from "../modules/production/material-scrap/MaterialScrapForm.vue";
 import {
   applyMaterialScrapSharedDetail,
@@ -1040,6 +1059,7 @@ const paymentTabId = "ap-payment-form";
 const cashTransferTabId = "cash-transfer-form";
 const purchaseReturnTabId = "purchase-return-form";
 const materialIssueTabId = "material-issue-form";
+const materialReturnTabId = "material-return-form";
 const materialScrapTabId = "material-scrap-form";
 const productInTabId = "product-in-form";
 const bomFormTabId = "bom-form";
@@ -1097,6 +1117,7 @@ const paymentFormRef = ref<InstanceType<typeof SettlementDocumentForm> | null>(n
 const cashTransferFormRef = ref<InstanceType<typeof CashTransferForm> | null>(null);
 const purchaseReturnFormRef = ref<InstanceType<typeof PurchaseReturnForm> | null>(null);
 const materialIssueFormRef = ref<InstanceType<typeof MaterialIssueForm> | null>(null);
+const materialReturnFormRef = ref<InstanceType<typeof MaterialReturnForm> | null>(null);
 const materialScrapFormRef = ref<InstanceType<typeof MaterialScrapForm> | null>(null);
 const materialScrapPushInFlight = ref(false);
 const materialScrapReplacementInFlight = ref(false);
@@ -1628,6 +1649,8 @@ function startNewModuleDocument(entryId: string) {
     cashTransferFormRef.value?.startNew();
   } else if (entryId === purchaseReturnTabId) {
     purchaseReturnFormRef.value?.startNew();
+  } else if (entryId === materialReturnTabId) {
+    materialReturnFormRef.value?.startNew();
   } else if (entryId === materialIssueTabId) {
     materialIssueFormRef.value?.startNew();
   } else if (entryId === productInTabId) {
@@ -2128,6 +2151,7 @@ function documentTypeByListTabId(tabId: string): OpenableDocumentType | "" {
     "purchase-return-list": "purchaseReturn",
     "purchase-return-form-list": "purchaseReturn",
     "material-issue-form-list": "materialIssue",
+    "material-return-form-list": "materialReturn",
     "material-scrap-form-list": "materialScrap",
     "product-in-form-list": "productIn",
     "other-in-form-list": "otherStockIn",
@@ -2151,6 +2175,7 @@ function documentTypeByFormTabId(tabId: string): OpenableDocumentType | "" {
     [purchaseInTabId]: "purchaseIn",
     [purchaseReturnTabId]: "purchaseReturn",
     [materialIssueTabId]: "materialIssue",
+    [materialReturnTabId]: "materialReturn",
     [materialScrapTabId]: "materialScrap",
     [productInTabId]: "productIn",
     [otherStockInTabId]: "otherStockIn",
@@ -2587,6 +2612,8 @@ function openableDocumentTarget(type: OpenableDocumentType): { tabId: string; ti
       return { tabId: purchaseReturnTabId, title: "采购退货单", module: "采购管理", ref: purchaseReturnFormRef };
     case "salesReturn":
       return { tabId: salesReturnTabId, title: "销售退货单", module: "销售管理", ref: salesReturnFormRef };
+    case "materialReturn":
+      return { tabId: materialReturnTabId, title: "生产退料单", module: "生产管理", ref: materialReturnFormRef };
     case "materialIssue":
       return { tabId: materialIssueTabId, title: "生产领料单", module: "生产管理", ref: materialIssueFormRef };
     case "materialScrap":

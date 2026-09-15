@@ -35,6 +35,7 @@ public class BillLifecycleService {
         "cash_transfer",
         "production_task",
         "production_material_issue",
+        "production_material_return",
         "production_material_scrap",
         "production_completion",
         "other_stock_in",
@@ -513,6 +514,9 @@ public class BillLifecycleService {
         }
         currentSessionService.verifyPassword(username, request == null ? null : request.password());
         var reason = requiredReason(request == null ? null : request.reason(), "作废原因");
+        if ("production_material_return".equals(target.headerTable())) {
+            jdbcTemplate.queryForList("SELECT id FROM production_material_return WHERE bill_no=? FOR UPDATE",billNo);
+        }
         if (isMaterialScrapTarget(target)) {
             lockMaterialScrapForVoid(billNo);
         }
@@ -954,6 +958,15 @@ public class BillLifecycleService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
         }
         var id = String.valueOf(idRows.get(0).get("id"));
+        if ("production_material_return".equals(target.headerTable())) {
+            // Reversed drafts retain immutable facts; only an active forward posting blocks void.
+            return count("""
+                SELECT count(*) FROM inv_stock_txn forward
+                WHERE forward.source_bill_type='PRODUCTION_MATERIAL_RETURN' AND forward.source_bill_id=?::uuid
+                  AND forward.posting_action='AUDIT' AND NOT EXISTS (
+                    SELECT 1 FROM inv_stock_txn reversal WHERE reversal.reversal_of_txn_id=forward.id)
+                """,id)>0 ? "退料仍有未冲销库存过账" : "";
+        }
         if (isMaterialScrapTarget(target)) {
             return materialScrapDownstreamImpact(id);
         }
@@ -1009,6 +1022,11 @@ public class BillLifecycleService {
             SELECT COUNT(*) FROM production_material_issue WHERE task_id = ?::uuid AND status <> 'VOID'
             """, id) > 0) {
             impacts.add("已下推");
+        }
+        if ("production_material_issue".equals(target.headerTable()) && count("""
+            SELECT COUNT(*) FROM production_material_return WHERE source_issue_id = ?::uuid AND status <> 'VOID'
+            """, id) > 0) {
+            impacts.add("已有未作废生产退料单");
         }
         if ("production_material_issue".equals(target.headerTable()) && count("""
             SELECT COUNT(*)

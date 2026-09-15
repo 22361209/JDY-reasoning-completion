@@ -23,6 +23,8 @@ public class ListStubStateGuard {
         Map.entry("stock-count-loss-form-list", "inventory.stock_count_loss.audit"),
         Map.entry("sales-return-form-list", "sales.out.audit"),
         Map.entry("sales-out-return-source-selector", "sales.out.audit"),
+        Map.entry("material-return-form-list", "production.document.audit"),
+        Map.entry("material-return-source-selector", "production.document.audit"),
         Map.entry("material-scrap-form-list", "production.document.audit"),
         Map.entry("material-scrap-source-selector", "production.document.audit"),
         Map.entry("supplier-master-list", "master.data.manage")

@@ -103,6 +103,7 @@ type PreparedEntryLines = {
     grossWeight?: string | number;
     warehouseCode: string;
     targetWarehouseCode?: string;
+    sourceIssueLineId?: string;
     sourceLineNo?: number;
     sourceOrderNo?: string;
     qty: number;
@@ -335,6 +336,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         targetWarehouseCode: String(line.targetWarehouseCode ?? config.defaultTargetWarehouseCode ?? "CK-002"),
         lineNo: normalizedOptionalInt(line.lineNo),
         sourceOrderNo: String(line.sourceOrderNo ?? ""),
+        sourceIssueLineId: line.sourceIssueLineId,
         sourceLineNo: normalizedOptionalInt(line.sourceLineNo),
         sourcePurchasePlanId: String(line.sourcePurchasePlanId ?? ""),
         sourcePurchasePlanLineId: String(line.sourcePurchasePlanLineId ?? ""),
@@ -455,6 +457,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       grossWeight: String(line.grossWeight ?? ""),
       warehouseCode: String(line.warehouseCode ?? "CK-001"),
 	      sourceOrderNo: draft.sourceOrderNo,
+      sourceIssueLineId: line.sourceIssueLineId,
 	      sourceLineNo: line.sourceLineNo,
 	      customerMaterialCode: String(line.customerMaterialCode ?? ""),
 	      supplierMaterialCode: String(line.supplierMaterialCode ?? ""),
@@ -1668,6 +1671,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         grossWeight: line.grossWeight,
         warehouseCode: line.warehouseCode,
         targetWarehouseCode: config.showTargetWarehouseColumn ? entryLineTargetWarehouseCode(line) : undefined,
+        sourceIssueLineId: line.sourceIssueLineId,
         sourceLineNo: line.sourceLineNo,
         sourceOrderNo: line.sourceOrderNo,
         sourcePurchasePlanId: line.sourcePurchasePlanId,
@@ -1825,6 +1829,7 @@ function downstreamTypeLabel(type: OpenableDocumentType) {
     purchaseIn: "采购入库单",
     purchaseReturn: "采购退货单",
     materialIssue: "生产领料单",
+    materialReturn: "生产退料单",
     productIn: "产品入库单",
     otherStockIn: "其他入库单",
     otherStockOut: "其他出库单",

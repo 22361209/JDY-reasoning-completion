@@ -1232,22 +1232,27 @@
     },
     {
       "id": "F058",
-      "state": "unverified",
-      "level": null,
-      "exposure": "hidden",
-      "surface": "none",
-      "catalogEntryIds": [],
-      "evidence": [],
+      "state": "verified",
+      "level": "A3",
+      "exposure": "hold",
+      "surface": "catalog",
+      "catalogEntryIds": [
+        "material-return-form"
+      ],
+      "evidence": [
+        "docs/验收报告/验收报告-A200-生产退料-20260915.md"
+      ],
       "knownGaps": [
-        "代码或入口可能存在，但缺少能按当前 A0-A4 标准确认的对应验收证据；复核前不得视为已交付。"
+        "A200定向验收通过；smoke及production/security/system规定门禁仍受既有worktree bootstrap阻塞，无area runId，不能计作可发布。",
+        "首版仅支持尚无完工入库或材料报废的原仓退料；不含跨仓、已消耗分摊或成本核算。"
       ],
       "capabilityChecks": {
-        "entry": "not_applicable",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "not_applicable"
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "verified",
+        "auditLog": "verified",
+        "automation": "verified",
+        "browser": "verified"
       }
     },
     {

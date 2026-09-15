@@ -24,6 +24,7 @@ interface DocumentDraftPayload {
     sourcePurchasePlanLineNo?: number;
     sourceDeliveryNoticeNo?: string;
     sourceDeliveryLineNo?: number;
+    sourceIssueLineId?: string;
 	    sourceLineNo?: number;
 	    customerMaterialCode?: string;
 	    supplierMaterialCode?: string;
@@ -47,6 +48,7 @@ const endpointByType = {
   productionTask: "/api/production/tasks",
   salesOut: "/api/sales-outs",
   materialIssue: "/api/production/material-issues",
+  materialReturn: "/api/production/material-returns",
   materialScrap: "/api/production/material-scraps",
   productIn: "/api/production/product-ins",
   otherStockIn: "/api/other-stock-ins",
@@ -69,6 +71,7 @@ const detailEndpointByType = {
   salesReturn: "/api/sales-returns",
   salesOut: "/api/sales-outs",
   materialIssue: "/api/production/material-issues",
+  materialReturn: "/api/production/material-returns",
   materialScrap: "/api/production/material-scraps",
   productIn: "/api/production/product-ins",
   otherStockIn: "/api/other-stock-ins",
@@ -89,6 +92,7 @@ const outputTypeByDocumentType = {
   salesReturn: "sales-return",
   salesOut: "sales-out",
   materialIssue: "material-issue",
+  materialReturn: "material-return",
   productIn: "product-in",
   otherStockIn: "other-stock-in",
   otherStockOut: "other-stock-out",
