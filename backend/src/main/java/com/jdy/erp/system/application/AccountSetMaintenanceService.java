@@ -19,6 +19,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -68,7 +69,7 @@ public class AccountSetMaintenanceService {
             """, accountSet.get("id"));
     }
 
-    @Transactional(transactionManager = "platformTransactionManager")
+    @Transactional(transactionManager = "platformTransactionManager", isolation = Isolation.REPEATABLE_READ)
     public Map<String, Object> backupCurrentAccountSet() {
         var accountSet = currentSessionService.currentAccountSet();
         var schema = schemaName(accountSet);

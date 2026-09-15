@@ -43,7 +43,7 @@
       </section>
       <section class="settings-card">
         <h3>备份与恢复</h3>
-        <p>当前第一版按账套 schema 建立备份，仅允许恢复当前账套自己的备份。</p>
+        <p>这里的备份保存在当前数据库，用于当前账套回退。防范数据库或主机故障，还需由运维人员另存完整备份。</p>
         <ActionBar bar-class="settings-inline-actions" :actions="backupActions" @action="handleAction" />
         <select v-model="selectedBackupName" :disabled="backups.length === 0" data-testid="account-set-backup-select">
           <option value="">选择备份</option>
