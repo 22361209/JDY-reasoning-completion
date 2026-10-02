@@ -1,6 +1,6 @@
 ---
-reportCount: 209
-reportFileListSha256: 86103ada25a92a590ad36b26a91838e66238c1d97c57cb598f0e6c2c030f41f4
+reportCount: 210
+reportFileListSha256: 6c25d76d13bed9b97996434ab5fb087cee2aa1b7a3b6ef5ad3c733856a948f1e
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 86103ada25a92a590ad36b26a91838e66238c1d97c57cb598f0e6c2c03
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A206 两轮审计整改分包与可见进度总表](验收报告-A206-两轮审计整改分包与可见进度总表-20261003.md)：18个后续包、六项确认规则、Goal与无限token/累计代理授权；连续本地实施。
 
 - [A205 产品基础资料成熟度专项审计](验收报告-A205-产品基础资料成熟度专项审计-20261003.md)：8组字段/维护/附件/输出/批量问题，已有机制与能力边界分列；业务只读，未运行页面UAT或full。
 

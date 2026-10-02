@@ -18,7 +18,7 @@ owner: project-governance
 | 字段 | 默认上限 | 说明 |
 | --- | ---: | --- |
 | `timeBudgetMinutes` | `unbounded` | 墙钟时间不设上限 |
-| `goalTokenBudget` | 15000000 | 启用 Goal 模式时使用；不把 cached/raw 计数当成新的工作量 |
+| `goalTokenBudget` | 15000000 | 启用 Goal 模式时使用；不把 cached/raw 计数当成新的工作量。用户明确取消上限时可为 `unbounded`，并声明 `goalTokenAuthorization: user_authorized_*`，正文精确记录授权 token 与范围 |
 | `maxCommits` | 10 | 超过后必须先复盘范围 |
 | `maxConcurrentSubagents` | 3 | 受 `.codex/config.toml` 同时限制 |
 | `maxTotalSubagents` | `unbounded` | 累计数不设上限；仍受同时并发槽位约束 |
@@ -26,6 +26,8 @@ owner: project-governance
 | `outOfScopePolicy` | `record-and-stop` | 范围外失败只登记，不顺手修复 |
 
 任务还必须写明业务目标、允许路径、明确不做事项、目标门禁和停止条件。墙钟时间与累计子代理不再作为停止预算；其他预算需要提高时，先给出原因、已用量和替代方案，由用户确认。
+
+用户主动明确取消token/子代理数量限制即构成对应授权，无需重复确认。2026-10-03 A206—A224连续整改获得`user_authorized_20261003_unbounded_tokens_agents`：全局Goal token和累计子代理无上限；并发只受当前运行时硬上限约束（当前主代理外3槽）。全局Goal用量不因任务包切换而清零。该授权不取消提交、full额度、范围外失败、上下文压缩、数据安全或push边界，也不改变其他任务默认预算。
 
 ## 并行与上下文
 

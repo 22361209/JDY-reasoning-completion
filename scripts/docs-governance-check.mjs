@@ -98,7 +98,13 @@ async function checkTaskAndSnapshot() {
   expect(task.taskId && task.taskId !== "null", "active task must declare taskId");
   expect(task.title && task.title !== "无活动任务", "active task must declare a title");
   integerOrUnbounded(task.timeBudgetMinutes, "timeBudgetMinutes", 1, Number.MAX_SAFE_INTEGER);
-  integerInRange(task.goalTokenBudget, "goalTokenBudget", 1, 15000000);
+  integerOrUnbounded(task.goalTokenBudget, "goalTokenBudget", 1, 15000000);
+  if (task.goalTokenBudget === "unbounded") {
+    expect(/^user_authorized_[a-z0-9_-]+$/i.test(task.goalTokenAuthorization || ""),
+      "an unbounded Goal token budget requires explicit user authorization");
+    expect(taskBody.includes(task.goalTokenAuthorization || "__missing_goal_authorization__"),
+      "an unbounded Goal token budget requires its authorization token in the task body");
+  }
   integerInRange(task.maxCommits, "maxCommits", 1, 10);
   integerInRange(task.maxConcurrentSubagents, "maxConcurrentSubagents", 0, 3);
   integerOrUnbounded(task.maxTotalSubagents, "maxTotalSubagents", 0, Number.MAX_SAFE_INTEGER);
