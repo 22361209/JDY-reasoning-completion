@@ -7,6 +7,33 @@ BACKEND_PID_FILE="$LOG_DIR/backend-dev.pid"
 FRONTEND_PID_FILE="$LOG_DIR/frontend-dev.pid"
 BACKEND_SESSION="jdy-erp-backend"
 FRONTEND_SESSION="jdy-erp-frontend"
+ISOLATED_RUNTIME_STATE="$ROOT_DIR/verification/a207/isolated-runtime-state.json"
+ISOLATED_APPLICATION_STATE="$ROOT_DIR/verification/a207/application-state.json"
+
+if [[ "$#" -gt 1 ]] || { [[ "$#" -eq 1 ]] && [[ "$1" != "--isolated" ]]; }; then
+  printf 'Usage: %s [--isolated]\n' "$0" >&2
+  exit 64
+fi
+
+if [[ "${1:-}" == "--isolated" ]]; then
+  python3 "$ROOT_DIR/scripts/isolated-app-process.py" stop
+  rm -f "$BACKEND_PID_FILE" "$FRONTEND_PID_FILE" "$BACKEND_PID_FILE.started-at" "$FRONTEND_PID_FILE.started-at"
+  printf '[dev-down] stopped recorded isolated applications; Docker instances unchanged\n'
+  exit 0
+fi
+
+if [[ -e "$ISOLATED_APPLICATION_STATE" || -L "$ISOLATED_APPLICATION_STATE" ]]; then
+  printf '[dev-down] unresolved isolated applications; use --isolated\n' >&2
+  exit 1
+fi
+
+if [[ -e "$ISOLATED_RUNTIME_STATE" || -L "$ISOLATED_RUNTIME_STATE" ]]; then
+  isolated_phase="$(python3 "$ROOT_DIR/scripts/erp-isolated-runtime.py" status | python3 -c 'import json,sys; print(json.load(sys.stdin)["phase"])')"
+  if [[ "$isolated_phase" != "restored" ]]; then
+    printf '[dev-down] isolated runtime active; use --isolated, never Compose coordination\n' >&2
+    exit 1
+  fi
+fi
 
 log() {
   printf '[dev-down] %s\n' "$*"

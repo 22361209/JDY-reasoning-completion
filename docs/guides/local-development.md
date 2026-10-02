@@ -66,6 +66,16 @@ docker compose version
 
 ## 基础设施
 
+### 本轮整改的隔离环境
+
+A207—A224使用`./scripts/dev-up.sh --isolated`，由`python3 scripts/erp-isolated-runtime.py prepare`保全停止的原容器身份，另建专用新卷/网络和标准名测试实例；不复用原业务卷。活动状态记录位于`verification/a207/isolated-runtime-state.json`，`verify`会检查daemon、容器ID、标签、挂载及新卷/网络身份。门禁期间不得重启容器。
+
+**隔离状态未恢复时，不运行普通Compose up/down。** 原容器即使改名仍有Compose标签，全局协调可能重建它。普通`dev-up.sh`检测到活动隔离记录会拒绝启动Compose。仅主执行者操作资源；浏览器入口仍是`http://127.0.0.1:5173/`，使用新库的BLD-TEST资料，不代表原业务账套。
+
+隔离启动拒绝复用8080/5173已有进程，以白名单环境直接启动受监督的独立进程组，排除调用者的Spring/JVM/Node连接覆盖。`application-state.json`先登记恢复阻断标记，监督者的PID/启动时间/进程组/cwd落盘后才允许Maven/npm执行。恢复前用`./scripts/dev-down.sh --isolated`停止登记的整个进程组（含未监听的启动链，不操作Docker），确认退出后再运行`python3 scripts/erp-isolated-runtime.py restore`；未清理的应用标记会阻止恢复。恢复只按记录的精确ID清理本次容器并恢复原名称/状态，默认保留新卷。只有确认本轮测试资料已不再需要，才显式使用`--purge-volumes`删除本次卷。失败或中断时先看`status`，不要手工删原容器/卷来强行恢复；`restore --recover-pending`只在核对记录后恢复未完成操作。
+
+### 普通开发环境
+
 启动 PostgreSQL 和 Redis：
 
 ```bash

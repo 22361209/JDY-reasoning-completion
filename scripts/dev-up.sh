@@ -16,6 +16,24 @@ BACKEND_HEALTH_URL="http://127.0.0.1:8080/actuator/health"
 BACKEND_SYSTEM_HEALTH_URL="http://127.0.0.1:8080/api/system/health"
 BACKEND_PROFILE="local"
 TEST_ADJUSTMENT_ACCOUNT_SETS="BLD-TEST"
+ISOLATED_RUNTIME=false
+ISOLATED_RUNTIME_STATE="$ROOT_DIR/verification/a207/isolated-runtime-state.json"
+ISOLATED_APPLICATION_STATE="$ROOT_DIR/verification/a207/application-state.json"
+
+if [[ "$#" -gt 1 ]] || { [[ "$#" -eq 1 ]] && [[ "$1" != "--isolated" ]]; }; then
+  printf 'Usage: %s [--isolated]\n' "$0" >&2
+  exit 64
+fi
+if [[ "${1:-}" == "--isolated" ]]; then
+  ISOLATED_RUNTIME=true
+  # The isolated containers use the canonical regression ports with fresh volumes.
+  # Do not inherit a developer shell's connection to another database.
+  export JDY_DB_URL="jdbc:postgresql://127.0.0.1:5432/jdy_erp"
+  export JDY_DB_USERNAME="jdy" JDY_DB_PASSWORD="jdy_dev"
+  export JDY_REDIS_HOST="127.0.0.1" JDY_REDIS_PORT="6379"
+  export JDY_SERVER_PORT="8080" JDY_WEB_PORT="5173"
+  export JDY_API_BASE="http://127.0.0.1:8080"
+fi
 
 source "$ROOT_DIR/scripts/java-env.sh"
 source "$ROOT_DIR/scripts/dev-process-identity.sh"
@@ -127,12 +145,45 @@ ensure_docker_deps() {
     exit 1
   fi
 
+  if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+    if [[ -e "$ISOLATED_APPLICATION_STATE" || -L "$ISOLATED_APPLICATION_STATE" ]]; then
+      log "recorded isolated applications must be stopped before restarting"
+      return 1
+    fi
+    if port_listening 8080 || port_listening 5173; then
+      log "isolated startup requires free application ports; stop the recorded applications before restarting"
+      return 1
+    fi
+    log "preparing verified isolated postgres/redis; original data volumes stay detached"
+    python3 "$ROOT_DIR/scripts/erp-isolated-runtime.py" prepare
+    python3 "$ROOT_DIR/scripts/erp-isolated-runtime.py" verify
+    ensure_project_java
+    return
+  fi
+
+  if [[ -e "$ISOLATED_APPLICATION_STATE" || -L "$ISOLATED_APPLICATION_STATE" ]]; then
+    log "isolated application ownership remains unresolved; refusing ordinary startup"
+    return 1
+  fi
+  if [[ -e "$ISOLATED_RUNTIME_STATE" || -L "$ISOLATED_RUNTIME_STATE" ]]; then
+    local isolated_phase
+    isolated_phase="$(python3 "$ROOT_DIR/scripts/erp-isolated-runtime.py" status | python3 -c 'import json,sys; print(json.load(sys.stdin)["phase"])')"
+    if [[ "$isolated_phase" != "restored" ]]; then
+      log "an isolated runtime is registered; use --isolated or restore it before ordinary Compose startup"
+      return 1
+    fi
+  fi
+
   log "starting postgres/redis if needed"
   docker compose -f "$ROOT_DIR/infra/docker-compose.yml" up -d
 }
 
 start_backend() {
   if port_listening 8080; then
+    if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+      log "refusing to reuse an existing backend during isolated startup"
+      return 1
+    fi
     if ! backend_build_identity_ready; then
       log "backend on 8080 was not built from the current workspace sources (${BACKEND_BUILD_FINGERPRINT:0:12}); refusing to reuse it"
       return 1
@@ -149,7 +200,9 @@ start_backend() {
   ensure_project_java
 
   log "starting backend; log: $BACKEND_LOG"
-  if screen_available; then
+  if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+    JDY_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" python3 "$ROOT_DIR/scripts/isolated-app-process.py" start backend
+  elif screen_available; then
     start_screen_session "$BACKEND_SESSION" "cd '$BACKEND_DIR' && exec env JAVA_HOME='$JAVA_HOME' PATH='$PATH' SPRING_PROFILES_ACTIVE='$BACKEND_PROFILE' JDY_DEV_BUILD_FINGERPRINT='$BACKEND_BUILD_FINGERPRINT' JDY_TEST_INVENTORY_ADJUSTMENT_API_ENABLED='true' JDY_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS='$TEST_ADJUSTMENT_ACCOUNT_SETS' ./mvnw spring-boot:run > '$BACKEND_LOG' 2>&1"
     printf 'screen:%s\n' "$BACKEND_SESSION" > "$BACKEND_PID_FILE"
   else
@@ -164,6 +217,9 @@ start_backend() {
   wait_for_backend_build_identity 60 1
   wait_for_test_adjustment_capability 60 1
   sleep 2
+  if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+    python3 "$ROOT_DIR/scripts/isolated-app-process.py" verify backend
+  fi
   listening_pid 8080 > "$BACKEND_PID_FILE" || true
   if ! port_listening 8080 && ! pid_alive "$BACKEND_PID_FILE" && ! screen_running "$BACKEND_SESSION"; then
     log "backend exited after startup; tailing log:"
@@ -174,6 +230,10 @@ start_backend() {
 
 start_frontend() {
   if port_listening 5173; then
+    if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+      log "refusing to reuse an existing frontend during isolated startup"
+      return 1
+    fi
     local pid
     local actual_cwd
     pid="$(listening_pid 5173)"
@@ -188,7 +248,9 @@ start_frontend() {
   fi
 
   log "starting frontend; log: $FRONTEND_LOG"
-  if screen_available; then
+  if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+    JDY_DEV_BUILD_FINGERPRINT="$BACKEND_BUILD_FINGERPRINT" python3 "$ROOT_DIR/scripts/isolated-app-process.py" start frontend
+  elif screen_available; then
     start_screen_session "$FRONTEND_SESSION" "cd '$FRONTEND_DIR' && exec npm run dev -- --host 127.0.0.1 --port 5173 > '$FRONTEND_LOG' 2>&1"
     printf 'screen:%s\n' "$FRONTEND_SESSION" > "$FRONTEND_PID_FILE"
   else
@@ -200,6 +262,9 @@ start_frontend() {
   fi
 
   wait_for_url "$FRONTEND_URL" "frontend" 40 1
+  if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+    python3 "$ROOT_DIR/scripts/isolated-app-process.py" verify frontend
+  fi
   listening_pid 5173 > "$FRONTEND_PID_FILE" || true
 }
 
@@ -211,7 +276,11 @@ print_summary() {
   printf 'Login:    admin / admin123\n'
   printf 'Logs:     %s\n' "$LOG_DIR"
   printf 'Status:   ./scripts/dev-status.sh\n'
-  printf 'Stop:     ./scripts/dev-down.sh\n'
+  if [[ "$ISOLATED_RUNTIME" == "true" ]]; then
+    printf 'Stop app: ./scripts/dev-down.sh --isolated (keeps verified test containers)\n'
+  else
+    printf 'Stop:     ./scripts/dev-down.sh\n'
+  fi
 }
 
 BACKEND_BUILD_FINGERPRINT="$(jdy_backend_build_fingerprint "$ROOT_DIR" "$BACKEND_DIR")"

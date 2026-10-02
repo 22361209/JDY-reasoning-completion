@@ -1,6 +1,6 @@
 ---
-reportCount: 210
-reportFileListSha256: 6c25d76d13bed9b97996434ab5fb087cee2aa1b7a3b6ef5ad3c733856a948f1e
+reportCount: 211
+reportFileListSha256: 5929a5ccf4d1eca93883808b78f6a76bda5056d46df8f2924b0b9fd2d90db61d
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 6c25d76d13bed9b97996434ab5fb087cee2aa1b7a3b6ef5ad3c733856a
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A207 隔离运行与回归环境](验收报告-A207-隔离运行与回归环境-20261003.md)：独立数据与运行身份、可见页面、smoke13/13、原6容器/9卷保全。
 
 - [A206 两轮审计整改分包与可见进度总表](验收报告-A206-两轮审计整改分包与可见进度总表-20261003.md)：18个后续包、六项确认规则、Goal与无限token/累计代理授权；连续本地实施。
 

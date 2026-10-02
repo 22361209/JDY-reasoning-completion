@@ -1,0 +1,222 @@
+{
+  "runId": "bd146a51603e41fcbd0060fe66a11e80",
+  "generatedAt": "2026-10-02T18:18:49.006Z",
+  "tier": "smoke",
+  "ok": true,
+  "total": 13,
+  "expectedTotal": 13,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-02T18:15:27.686Z",
+  "finishedAt": "2026-10-02T18:18:49.006Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "97b0b0761d524dbda53f14657592e4dcbc4511f2d44b693bcefea460dfb0ce41",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 17,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 22,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "terminationSignal": null,
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7619,
+      "startedAt": "2026-10-02T18:15:43.586Z",
+      "finishedAt": "2026-10-02T18:15:51.205Z",
+      "stdoutTail": "{\n  \"batch\": \"20261002181545\",\n  \"generatedAt\": \"2026-10-02T18:15:50.143Z\",\n  \"preLoginManagedUsersStatus\": 401,\n  \"adminManagedUsersStatus\": 200,\n  \"postLogoutManagedUsersStatus\": 401,\n  \"warehouseManagedUsersStatus\": 403,\n  \"screenshots\": [\n    \"verification/playwright/a59-formal-login-page-20261002181545.png\",\n    \"verification/playwright/a59-formal-login-admin-20261002181545.png\",\n    \"verification/playwright/a59-formal-login-warehouse-20261002181545.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8711,
+      "startedAt": "2026-10-02T18:15:51.334Z",
+      "finishedAt": "2026-10-02T18:16:00.045Z",
+      "stdoutTail": "{\n  \"batch\": \"20261002181552\",\n  \"generatedAt\": \"2026-10-02T18:15:58.840Z\",\n  \"ok\": true,\n  \"backend\": {\n    \"previewStatus\": 410,\n    \"first\": \"XSDD000001\",\n    \"second\": \"XSDD000002\",\n    \"collisionStatus\": 409,\n    \"manualStatus\": 409,\n    \"deleteCandidate\": \"XSDD000003\",\n    \"afterDelete\": \"XSDD000004\"\n  },\n  \"salesOutDirect\": {\n    \"billNo\": \"\",\n    \"sourceOrderNo\": \"\",\n    \"partyCode\": \"\",\n    \"productCode\": \"\",\n    \"warehouseCode\": \"\",\n    \"qty\": \"0\",\n    \"unitPrice\": \"0\",\n    \"screenshot\": \"verification/playwright/a90-sales-out-direct-new-20261002181552.png\"\n  },\n  \"salesOrderDirect\": {\n    \"billNo\": \"\",\n    \"productCode\": \"\",\n    \"warehouseCode\": \"\",\n    \"qty\": \"0\",\n    \"unitPrice\": \"0\",\n    \"partyAfterCancel\": \"KH-001\",\n    \"billNoAfterConfirm\": \"\",\n    \"partyAfterConfirm\": \"\",\n    \"screenshot\": \"verification/playwright/a90-sales-order-direct-new-20261002181552.png\"\n  },\n  \"expectedFormat\": \"fixed prefix + 6-digit zero-padded sequence without hyphen\"\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35491,
+      "startedAt": "2026-10-02T18:16:00.173Z",
+      "finishedAt": "2026-10-02T18:16:35.664Z",
+      "stdoutTail": "{\n  \"batch\": \"20261002181601\",\n  \"generatedAt\": \"2026-10-02T18:16:01.934Z\",\n  \"ok\": true,\n  \"data\": {\n    \"salesOutAudited\": \"XSCKD000001\",\n    \"salesOutReverse\": \"XSCKD000002\",\n    \"salesOutRedSource\": \"XSCKD000003\",\n    \"salesOutRed\": \"XSCKD000004\",\n    \"purchaseInAudited\": \"CGRK000001\",\n    \"purchaseInReverse\": \"CGRK000002\",\n    \"purchaseInRedSource\": \"CGRK000003\",\n    \"purchaseInRed\": \"CGRK000004\",\n    \"redLifecycle\": {\n      \"salesOut\": {\n        \"billNo\": \"XSCKD000004\",\n        \"draftStatus\": \"DRAFT\",\n        \"auditedStatus\": \"AUDITED\",\n        \"financeRowCountBeforeAudit\": 4,\n        \"completeFinanceStateUnchangedBeforeAudit\": true,\n        \"matchingFinanceRowsBeforeAudit\": 0\n      },\n      \"purchaseIn\": {\n        \"billNo\": \"CGRK000004\",\n        \"draftStatus\": \"DRAFT\",\n        \"auditedStatus\": \"AUDITED\",\n        \"financeRowCountBeforeAudit\": 4,\n        \"completeFinanceStateUnchangedBeforeAudit\": true,\n        \"matchingFinanceRowsBeforeAudit\": 0\n      }\n    },\n    \"expectedReceivableAmount\": 235.04,\n    \"expectedPayableAmount\": 370.64\n  },\n  \"retiredEndpoints\": {\n    \"receivableFromSalesOrderStatus\": 404,\n    \"payableFromPurchaseOrderStatus\": 404\n  },\n  \"receivableBills\": [\n    {\n      \"billNo\": \"YS-XSCKD000001\",\n      \"sourceBillNo\": \"XSCKD000001\",\n      \"amount\": \"235.04\",\n      \"status\": \"部分核销\"\n    },\n    {\n      \"billNo\": \"YS-CX-XSCKD000002\",\n      \"sourceBillNo\": \"XSCKD000002\",\n      \"amount\": \"-235.04\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YS-XSCKD000002\",\n      \"sourceBillNo\": \"XSCKD000002\",\n      \"amount\": \"235.04\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YS-HC-AZLFP\",\n      \"sourceBillNo\": \"XSCKD000004\",\n      \"amount\": \"-235.04\",\n      \"status\": \"未核销\"\n    }\n  ],\n  \"payableBills\": [\n    {\n      \"billNo\": \"YF-CGRK000001\",\n      \"sourceBillNo\": \"CGRK000001\",\n      \"amount\": \"370.64\",\n      \"status\": \"部分核销\"\n    },\n    {\n      \"billNo\": \"YF-CX-CGRK000002\",\n      \"sourceBillNo\": \"CGRK000002\",\n      \"amount\": \"-370.64\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YF-CGRK000002\",\n      \"sourceBillNo\": \"CGRK000002\",\n      \"amount\": \"370.64\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YF-HC-B7PMN5\",\n      \"sourceBillNo\": \"CGRK000004\",\n      \"amount\": \"-370.64\",\n      \"status\": \"未核销\"\n    }\n  ],\n  \"settlementBills\": {\n    \"receiptBillNo\": \"SKD000001\",\n    \"paymentBillNo\": \"FKD000001\",\n    \"account\": {\n      \"code\": \"A85-CNY-20261002181601\",\n      \"created\": true\n    }\n  },\n  \"screenshots\": [\n    \"verification/playwright/a85-receivable-list-20261002181601.png\",\n    \"verification/playwright/a85-payable-list-20261002181601.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"remaining\": {\n      \"account\": 0,\n      \"receipt\": 0,\n      \"payment\": 0,\n      \"logs\": 0\n    },\n    \"cleanupError\": \"\"\n  },\n  \"failure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22081,
+      "startedAt": "2026-10-02T18:16:35.795Z",
+      "finishedAt": "2026-10-02T18:16:57.876Z",
+      "stdoutTail": "86 MURABFRJ-DB690157 admin\"\n          }\n        ],\n        \"locks\": []\n      }\n    }\n  },\n  \"identityCleanup\": {\n    \"attempted\": true,\n    \"passed\": true,\n    \"residue\": {\n      \"logs\": 0,\n      \"locks\": 0,\n      \"roles\": 0,\n      \"users\": 0,\n      \"grants\": 0,\n      \"sessionScopes\": 0\n    },\n    \"targets\": {\n      \"userIds\": [\n        \"dc590ebd-c34d-41b3-8d35-f0617c002f3f\"\n      ],\n      \"sessionTokens\": [\n        \"2fa1406f-67dc-4239-9e77-b009e1c5bb29\"\n      ],\n      \"logIds\": [],\n      \"snapshots\": {\n        \"users\": [\n          {\n            \"id\": \"dc590ebd-c34d-41b3-8d35-f0617c002f3f\",\n            \"enabled\": true,\n            \"version\": 3,\n            \"username\": \"a86_murabfrj_db690157_admin\",\n            \"created_at\": \"2026-10-02T18:16:37.606213+00:00\",\n            \"created_by\": null,\n            \"updated_at\": \"2026-10-02T18:16:45.051104+00:00\",\n            \"updated_by\": null,\n            \"display_name\": \"A86 MURABFRJ-DB690157 admin\",\n            \"locked_until\": null,\n            \"last_login_at\": \"2026-10-02T18:16:45.051104+00:00\",\n            \"password_hash\": \"{pbkdf2-sha256-v1}2a6079e45dc87f43c28b0f4a0fca619e982dc047171d198eb5cfd2942105a3ded05cd2840bad6ed432a307a464453328\",\n            \"failed_login_count\": 0,\n            \"session_generation\": 0,\n            \"active_session_token\": \"2fa1406f-67dc-4239-9e77-b009e1c5bb29\",\n            \"default_account_set_id\": \"00000000-0000-0000-0000-000000000001\",\n            \"last_session_replaced_at\": \"2026-10-02T18:16:45.051104+00:00\",\n            \"active_session_started_at\": \"2026-10-02T18:16:45.051104+00:00\"\n          }\n        ],\n        \"roleLinks\": [\n          {\n            \"link\": {\n              \"role_id\": \"94671476-ac32-41fd-b15e-389072547379\",\n              \"user_id\": \"dc590ebd-c34d-41b3-8d35-f0617c002f3f\"\n            },\n            \"role\": {\n              \"id\": \"94671476-ac32-41fd-b15e-389072547379\",\n              \"code\": \"ADMIN\",\n              \"name\": \"系统管理员\",\n              \"enabled\": true\n            }\n          }\n        ],\n        \"grants\": [\n          {\n            \"grant\": {\n              \"id\": \"8e300647-6d78-4c85-8561-433bf43d722d\",\n              \"enabled\": true,\n              \"user_id\": \"dc590ebd-c34d-41b3-8d35-f0617c002f3f\",\n              \"version\": 0,\n              \"role_code\": \"ADMIN\",\n              \"created_at\": \"2026-10-02T18:16:37.606213+00:00\",\n              \"is_default\": true,\n              \"updated_at\": \"2026-10-02T18:16:37.606213+00:00\",\n              \"employee_code\": null,\n              \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n            },\n            \"accountSet\": {\n              \"id\": \"00000000-0000-0000-0000-000000000001\",\n              \"code\": \"BLD-TEST\",\n              \"name\": \"博莱德机械测试账套\",\n              \"enabled\": true,\n              \"version\": 0,\n              \"created_at\": \"2026-10-02T18:12:58.835853+00:00\",\n              \"updated_at\": \"2026-10-02T18:12:58.835853+00:00\",\n              \"disabled_at\": null,\n              \"environment\": \"本地开发\",\n              \"initialized\": true,\n              \"schema_name\": \"public\",\n              \"database_name\": \"jdy_erp\",\n              \"initialized_at\": null,\n              \"business_period\": \"2026-06\",\n              \"disabled_reason\": \"\",\n              \"redis_key_prefix\": \"BLD-TEST\",\n              \"accounting_period\": \"2026-06\",\n              \"attachment_prefix\": \"account-sets/BLD-TEST\"\n            }\n          }\n        ],\n        \"sessionScopes\": [\n          {\n            \"user_id\": \"dc590ebd-c34d-41b3-8d35-f0617c002f3f\",\n            \"version\": 0,\n            \"created_at\": \"2026-10-02T18:16:45.051104+00:00\",\n            \"updated_at\": \"2026-10-02T18:16:45.051104+00:00\",\n            \"scope_token\": \"0fa8e72d-5fb5-4589-8375-7e5abcc16a3c\",\n            \"session_token\": \"2fa1406f-67dc-4239-9e77-b009e1c5bb29\",\n            \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n          }\n        ],\n        \"logs\": [],\n        \"locks\": []\n      }\n    }\n  },\n  \"failure\": null,\n  \"cleanupFailure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 26997,
+      "startedAt": "2026-10-02T18:16:58.002Z",
+      "finishedAt": "2026-10-02T18:17:24.999Z",
+      "stdoutTail": "87 MURABWWC-57CAE985 admin\"\n          }\n        ],\n        \"locks\": []\n      }\n    }\n  },\n  \"identityCleanup\": {\n    \"attempted\": true,\n    \"passed\": true,\n    \"residue\": {\n      \"logs\": 0,\n      \"locks\": 0,\n      \"roles\": 0,\n      \"users\": 0,\n      \"grants\": 0,\n      \"sessionScopes\": 0\n    },\n    \"targets\": {\n      \"userIds\": [\n        \"da9981f3-d7b7-450b-aeb1-da54012ac6b8\"\n      ],\n      \"sessionTokens\": [\n        \"e3eb98cf-fd75-4f0e-a86e-eee81989402d\"\n      ],\n      \"logIds\": [],\n      \"snapshots\": {\n        \"users\": [\n          {\n            \"id\": \"da9981f3-d7b7-450b-aeb1-da54012ac6b8\",\n            \"enabled\": true,\n            \"version\": 3,\n            \"username\": \"a87_murabwwc_57cae985_admin\",\n            \"created_at\": \"2026-10-02T18:16:59.846849+00:00\",\n            \"created_by\": null,\n            \"updated_at\": \"2026-10-02T18:17:08.379411+00:00\",\n            \"updated_by\": null,\n            \"display_name\": \"A87 MURABWWC-57CAE985 admin\",\n            \"locked_until\": null,\n            \"last_login_at\": \"2026-10-02T18:17:08.379411+00:00\",\n            \"password_hash\": \"{pbkdf2-sha256-v1}8575298b561c957651469caa79b49a801d84760df3c706a5d9c19d3cb0fcb58d764149c44e88381634e7c4ac746c9e77\",\n            \"failed_login_count\": 0,\n            \"session_generation\": 0,\n            \"active_session_token\": \"e3eb98cf-fd75-4f0e-a86e-eee81989402d\",\n            \"default_account_set_id\": \"00000000-0000-0000-0000-000000000001\",\n            \"last_session_replaced_at\": \"2026-10-02T18:17:08.379411+00:00\",\n            \"active_session_started_at\": \"2026-10-02T18:17:08.379411+00:00\"\n          }\n        ],\n        \"roleLinks\": [\n          {\n            \"link\": {\n              \"role_id\": \"94671476-ac32-41fd-b15e-389072547379\",\n              \"user_id\": \"da9981f3-d7b7-450b-aeb1-da54012ac6b8\"\n            },\n            \"role\": {\n              \"id\": \"94671476-ac32-41fd-b15e-389072547379\",\n              \"code\": \"ADMIN\",\n              \"name\": \"系统管理员\",\n              \"enabled\": true\n            }\n          }\n        ],\n        \"grants\": [\n          {\n            \"grant\": {\n              \"id\": \"af09d072-d321-4353-ada7-24140651cd23\",\n              \"enabled\": true,\n              \"user_id\": \"da9981f3-d7b7-450b-aeb1-da54012ac6b8\",\n              \"version\": 0,\n              \"role_code\": \"ADMIN\",\n              \"created_at\": \"2026-10-02T18:16:59.846849+00:00\",\n              \"is_default\": true,\n              \"updated_at\": \"2026-10-02T18:16:59.846849+00:00\",\n              \"employee_code\": null,\n              \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n            },\n            \"accountSet\": {\n              \"id\": \"00000000-0000-0000-0000-000000000001\",\n              \"code\": \"BLD-TEST\",\n              \"name\": \"博莱德机械测试账套\",\n              \"enabled\": true,\n              \"version\": 0,\n              \"created_at\": \"2026-10-02T18:12:58.835853+00:00\",\n              \"updated_at\": \"2026-10-02T18:12:58.835853+00:00\",\n              \"disabled_at\": null,\n              \"environment\": \"本地开发\",\n              \"initialized\": true,\n              \"schema_name\": \"public\",\n              \"database_name\": \"jdy_erp\",\n              \"initialized_at\": null,\n              \"business_period\": \"2026-06\",\n              \"disabled_reason\": \"\",\n              \"redis_key_prefix\": \"BLD-TEST\",\n              \"accounting_period\": \"2026-06\",\n              \"attachment_prefix\": \"account-sets/BLD-TEST\"\n            }\n          }\n        ],\n        \"sessionScopes\": [\n          {\n            \"user_id\": \"da9981f3-d7b7-450b-aeb1-da54012ac6b8\",\n            \"version\": 0,\n            \"created_at\": \"2026-10-02T18:17:08.379411+00:00\",\n            \"updated_at\": \"2026-10-02T18:17:08.379411+00:00\",\n            \"scope_token\": \"d80112f7-3e38-40e9-a679-0edbdb0ad6f7\",\n            \"session_token\": \"e3eb98cf-fd75-4f0e-a86e-eee81989402d\",\n            \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n          }\n        ],\n        \"logs\": [],\n        \"locks\": []\n      }\n    }\n  },\n  \"failure\": null,\n  \"cleanupFailure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8557,
+      "startedAt": "2026-10-02T18:17:25.125Z",
+      "finishedAt": "2026-10-02T18:17:33.682Z",
+      "stdoutTail": "{\n  \"batch\": \"20261002181726\",\n  \"generatedAt\": \"2026-10-02T18:17:32.128Z\",\n  \"listPushNoticeNo\": \"FHTZD000006\",\n  \"orders\": {\n    \"listPushOrderNo\": \"XSDD000008\",\n    \"sourceInputOrderNo\": \"XSDD000009\",\n    \"sourceInputNoticeNo\": \"FHTZD000004\",\n    \"customerPickOrderNo\": \"XSDD000010\",\n    \"customerPickNoticeNo\": \"FHTZD000005\",\n    \"expected\": {\n      \"products\": [\n        \"CP-001\",\n        \"PJ-014\"\n      ],\n      \"warehouses\": [\n        \"CK-001\",\n        \"CK-002\"\n      ],\n      \"qtys\": [\n        6,\n        4\n      ],\n      \"prices\": [\n        86,\n        12\n      ],\n      \"remarks\": [\n        \"A93 第一行备注\",\n        \"A93 第二行备注\"\n      ],\n      \"planDates\": [\n        \"2026-07-01\",\n        \"2026-07-02\"\n      ]\n    }\n  },\n  \"directPushLines\": {\n    \"sources\": [\n      \"XSDD000008 / #1\",\n      \"XSDD000008 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"sourceInputLines\": {\n    \"sources\": [\n      \"XSDD000009 / #1\",\n      \"XSDD000009 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"customerPickLines\": {\n    \"sources\": [\n      \"XSDD000010 / #1\",\n      \"XSDD000010 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"noPushConfirmDialog\": true,\n  \"screenshots\": [\n    \"verification/playwright/a93-sales-direct-push-20261002181726.png\",\n    \"verification/playwright/a93-sales-source-order-load-20261002181726.png\",\n    \"verification/playwright/a93-sales-customer-source-selector-20261002181726.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6694,
+      "startedAt": "2026-10-02T18:17:33.810Z",
+      "finishedAt": "2026-10-02T18:17:40.504Z",
+      "stdoutTail": "{\n  \"batch\": \"20261002181734\",\n  \"generatedAt\": \"2026-10-02T18:17:38.859Z\",\n  \"noticeNo\": \"FHTZD000007\",\n  \"salesOutNo\": \"XSCKD000005\",\n  \"purchaseInNo\": \"CGRK000005\",\n  \"salesExpected\": [\n    {\n      \"amount\": 200,\n      \"taxAmount\": 26,\n      \"priceTaxTotal\": 226,\n      \"taxInclusiveUnitPrice\": 113\n    },\n    {\n      \"amount\": 150,\n      \"taxAmount\": 13.5,\n      \"priceTaxTotal\": 163.5,\n      \"taxInclusiveUnitPrice\": 54.5\n    }\n  ],\n  \"salesTotal\": 389.5,\n  \"purchaseExpected\": [\n    {\n      \"amount\": 452,\n      \"taxAmount\": 58.76,\n      \"priceTaxTotal\": 510.76,\n      \"taxInclusiveUnitPrice\": 127.69\n    },\n    {\n      \"amount\": 218,\n      \"taxAmount\": 19.62,\n      \"priceTaxTotal\": 237.62,\n      \"taxInclusiveUnitPrice\": 118.81\n    }\n  ],\n  \"purchaseTotal\": 748.38,\n  \"receivable\": {\n    \"billNo\": \"YS-XSCKD000005\",\n    \"sourceBillNo\": \"XSCKD000005\",\n    \"amount\": \"389.50\"\n  },\n  \"payable\": {\n    \"billNo\": \"YF-CGRK000005\",\n    \"sourceBillNo\": \"CGRK000005\",\n    \"amount\": \"748.38\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a94-sales-tax-20261002181734.png\",\n    \"verification/playwright/a94-purchase-tax-20261002181734.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 27959,
+      "startedAt": "2026-10-02T18:17:40.624Z",
+      "finishedAt": "2026-10-02T18:18:08.583Z",
+      "stdoutTail": "{\n  \"batch\": \"20261002181741\",\n  \"generatedAt\": \"2026-10-02T18:18:06.762Z\",\n  \"assertions\": [\n    \"销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用\",\n    \"冻结/解冻支持表头与行级并阻断执行\",\n    \"下推可选行跳过已冻结行\",\n    \"作废需要账号密码且草稿作废成功\",\n    \"已有下游影响禁止作废\",\n    \"前端普通按钮和作废危险区二次确认可见\",\n    \"批量审核接入真实 auditDocument 提交\",\n    \"发货通知单列表返回 closeStatus/frozenStatus\",\n    \"下推按钮不再依赖 outStatus/inStatus 展示文案\",\n    \"后端作废入口强校验 voidAllowed\",\n    \"新反审核逻辑不再转入 REVERSED\",\n    \"销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus\",\n    \"删除按钮弹出不可逆确认并接入真实 deleteDocument 提交\"\n  ],\n  \"codeContracts\": {\n    \"batchAuditSubmits\": true,\n    \"pushdownUsesRemainingQty\": true,\n    \"deliveryNoticeListLifecycleStatus\": true,\n    \"backendVoidAllowedEnforced\": true,\n    \"reverseReturnsDraft\": true,\n    \"aggregateSourceLineQuantityGuard\": true,\n    \"salesOrderLineCloseHidden\": true,\n    \"legacySalesOrderPushdownUsesAvailableNoticeQty\": true\n  },\n  \"lifecycle\": {\n    \"closeNo\": \"XSDD000011\",\n    \"freezeNo\": \"XSDD000012\",\n    \"lineBlockNo\": \"XSDD000013\",\n    \"voidNo\": \"XSDD000014\",\n    \"downstreamNo\": \"XSDD000015\",\n    \"wrongPasswordStatus\": 401,\n    \"blockedVoidStatus\": 409,\n    \"frozenAuditStatus\": 409\n  },\n  \"ui\": {\n    \"uiNo\": \"XSDD000016\",\n    \"dangerDraftNo\": \"XSDD000017\",\n    \"screenshots\": [\n      \"verification/playwright/a105-lifecycle-danger-dialog-20261002181741.png\"\n    ]\n  },\n  \"batchAuditUi\": {\n    \"draftNo\": \"XSDD000018\",\n    \"message\": \"已审核 1 张单据。\"\n  },\n  \"batchDeleteUi\": {\n    \"draftNo\": \"XSDD000019\",\n    \"message\": \"已删除 1 张草稿单据。\"\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8682,
+      "startedAt": "2026-10-02T18:18:08.708Z",
+      "finishedAt": "2026-10-02T18:18:17.390Z",
+      "stdoutTail": "{\n  \"batch\": \"20261002181809\",\n  \"generatedAt\": \"2026-10-02T18:18:15.532Z\",\n  \"orderNo\": \"XSDD000020\",\n  \"noticeNo\": \"FHTZD000010\",\n  \"outNo\": \"XSCKD000008\",\n  \"directOutBlocked\": {\n    \"ok\": true,\n    \"status\": 409\n  },\n  \"stockAssertions\": {\n    \"beforeNotice\": {\n      \"onHand\": 5683,\n      \"reserved\": 183,\n      \"available\": 5500\n    },\n    \"afterNoticeAudit\": {\n      \"onHand\": 5683,\n      \"reserved\": 190,\n      \"available\": 5493\n    },\n    \"afterOutAudit\": {\n      \"onHand\": 5676,\n      \"reserved\": 183,\n      \"available\": 5493\n    },\n    \"afterOutReverse\": {\n      \"onHand\": 5683,\n      \"reserved\": 190,\n      \"available\": 5493\n    },\n    \"invariant\": \"qty_available = qty_on_hand - qty_reserved; all non-negative\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a108-delivery-notice-stock-columns-20261002181809.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6841,
+      "startedAt": "2026-10-02T18:18:17.509Z",
+      "finishedAt": "2026-10-02T18:18:24.350Z",
+      "stdoutTail": "  \"height\": 17,\n        \"right\": 701.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 705.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 735.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 705.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 720.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 720.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 735.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 731.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 743.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryUnitPriceHeader\": {\n      \"thRect\": {\n        \"x\": 1362,\n        \"y\": 426,\n        \"width\": 112,\n        \"height\": 28.5,\n        \"right\": 1474,\n        \"bottom\": 454.5\n      },\n      \"headerRect\": {\n        \"x\": 1362.5,\n        \"y\": 426,\n        \"width\": 111,\n        \"height\": 28,\n        \"right\": 1473.5,\n        \"bottom\": 454\n      },\n      \"titleRect\": {\n        \"x\": 1370.5,\n        \"y\": 431.5,\n        \"width\": 67,\n        \"height\": 17,\n        \"right\": 1437.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 1441.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 1471.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 1441.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 1456.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 1456.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 1471.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 1467.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 1479.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryWarehouseHeader\": {\n      \"thRect\": {\n        \"x\": 504,\n        \"y\": 426,\n        \"width\": 130,\n        \"height\": 28.5,\n        \"right\": 634,\n        \"bottom\": 454.5\n      },\n      \"headerRect\": {\n        \"x\": 504.5,\n        \"y\": 426,\n        \"width\": 129,\n        \"height\": 28,\n        \"right\": 633.5,\n        \"bottom\": 454\n      },\n      \"titleRect\": {\n        \"x\": 512.5,\n        \"y\": 431.5,\n        \"width\": 85,\n        \"height\": 17,\n        \"right\": 597.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 601.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 631.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 601.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 616.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 616.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 631.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 627.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 639.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryQtyCellHeight\": 32.5,\n    \"entryQtyInputHeight\": 28\n  },\n  \"screenshots\": [\n    \"verification/playwright/a110-after-login-brand-20261002181818.png\",\n    \"verification/playwright/a110-after-workbench-brand-20261002181818.png\",\n    \"verification/playwright/a110-after-detail-list-scrollbar-20261002181818.png\",\n    \"verification/playwright/a110-after-entry-table-scrollbar-20261002181818.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2794,
+      "startedAt": "2026-10-02T18:18:24.473Z",
+      "finishedAt": "2026-10-02T18:18:27.267Z",
+      "stdoutTail": "{\"ok\":true,\"defects\":[\"UAT-DEF-001\",\"UAT-DEF-002\",\"A181-006\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2734,
+      "startedAt": "2026-10-02T18:18:27.393Z",
+      "finishedAt": "2026-10-02T18:18:30.127Z",
+      "stdoutTail": "{\"ok\":true,\"selector\":\"warehouse-master-selector\",\"forms\":[\"sales-quote\",\"sales-order\",\"purchase-order\",\"purchase-in\",\"sales-out\",\"outsourcing\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2850,
+      "startedAt": "2026-10-02T18:18:30.259Z",
+      "finishedAt": "2026-10-02T18:18:33.109Z",
+      "stdoutTail": "{\"ok\":true,\"initialWarehouseKeyword\":\"\",\"preservedLineValue\":true,\"paths\":[\"shared-documents\",\"sales-out\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "preflight": {
+    "ok": true,
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "expectedBuildFingerprint": "5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097",
+    "directBuildFingerprint": "5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097",
+    "frontendBuildFingerprint": "5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097",
+    "inventoryFixtureCapability": true,
+    "sharedAdminLoginGuard": true,
+    "tenant": {
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    }
+  },
+  "postflightOk": true,
+  "originalSummarySha256": "71262b3b4fc72aa1be7bcbb6c2b3557c0b5cc28af8638878f5374ee85053a66a"
+}
