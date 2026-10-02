@@ -1,6 +1,6 @@
 ---
-reportCount: 208
-reportFileListSha256: 61bc1c62c0cfdee6ed60872c005ace83dab2948cb22165134afc58ad7da73900
+reportCount: 209
+reportFileListSha256: 86103ada25a92a590ad36b26a91838e66238c1d97c57cb598f0e6c2c030f41f4
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 61bc1c62c0cfdee6ed60872c005ace83dab2948cb22165134afc58ad7d
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A205 产品基础资料成熟度专项审计](验收报告-A205-产品基础资料成熟度专项审计-20261003.md)：8组字段/维护/附件/输出/批量问题，已有机制与能力边界分列；业务只读，未运行页面UAT或full。
 
 - [A204 非应收应付交付可用性审计](验收报告-A204-非应收应付交付可用性审计-20261002.md)：库存期初/盘点、领料、岗位权限及交付边界13组发现；业务只读，未运行UAT或full。
 
