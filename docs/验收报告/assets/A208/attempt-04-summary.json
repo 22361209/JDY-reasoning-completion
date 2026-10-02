@@ -1,0 +1,52 @@
+{
+  "runId": "81e399bc10ba4f96b54b647597ea2bf3",
+  "ok": false,
+  "tier": "area:reports",
+  "resultTier": "area:reports-only-a153-6e-closure-regression",
+  "startedAt": "2026-10-02T23:24:56.999Z",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "skipped": 0,
+  "results": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 187521,
+      "startedAt": "2026-10-02T23:25:14.102Z",
+      "finishedAt": "2026-10-02T23:28:21.623Z",
+      "stdoutTail": "",
+      "stderrTail": "Error: regression child process guard rejected execution: filesystem writeFileSync path must be an immutable string\n    at fail (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:371:9)\n    at snapshotFilesystemPath (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:1738:3)\n    at Object.guardedFilesystemMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:1750:31)\n    at writeNew (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/a208-evidence-bundle.mjs:247:8)\n    at publishEvidenceBundle (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/a208-evidence-bundle.mjs:389:52)\n    at runCurrentClosure (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a153-6e-closure-regression.mjs:1573:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a153-6e-closure-regression.mjs:1584:6\n",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "finishedAt": "2026-10-02T23:28:30.738Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "4501a36a702a54d5ffa062d2ad9c8b0dcda6e3039441520e9cfa8f6b34ec97ac",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 3,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflightOk": true,
+  "note": "A208 第四轮：22页面/28报表/权限/tenant及故障和正式清理通过，首次导航170ms。最后证据bundle使用数字fd调用writeFileSync被现行守卫拒绝，尚未发布成功。"
+}

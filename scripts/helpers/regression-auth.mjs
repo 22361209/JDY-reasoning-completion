@@ -50,6 +50,24 @@ const isolatedBackendOnly = (() => {
   if (value !== "1") throw new Error("isolated regression backend marker is invalid");
   return true;
 })();
+
+// The bootstrap consumes the public marker before it installs the child guard.
+// Expose only the already-captured boolean; callers cannot recreate authority
+// by restoring the environment variable after this module has initialized.
+export function regressionIsolatedBackendOnly() {
+  assert(arguments.length === 0, "isolated regression runtime inspection takes no arguments");
+  return isolatedBackendOnly;
+}
+
+// Historical A153 reads also import this module. Load the privileged guard only
+// when the current isolated producer invokes this zero-argument bridge.
+export async function captureA208CurrentExecutionIdentity() {
+  assert(arguments.length === 0 && isolatedBackendOnly,
+    "A208 source identity requires the captured isolated regression runtime without arguments");
+  const { captureA208CurrentExecutionIdentitySync } = await import("./regression-child-process-guard.mjs");
+  return captureA208CurrentExecutionIdentitySync();
+}
+
 const runtimeSecretReportFd = (() => {
   const raw = String(process.env[runtimeSecretReportFdEnvironment] ?? "");
   delete process.env[runtimeSecretReportFdEnvironment];

@@ -1,0 +1,64 @@
+{
+  "taskId": "A208",
+  "runId": "52af8ed1656f322f8cfe70ad8b652794",
+  "phase": "fault",
+  "identity": {
+    "gitHead": "7c1181962339dca256fa77dfaf698027184c8054",
+    "sourceSha256": "26819665320d556cef440a71985925d2438dec05b164a3e10814c102a607b4ce",
+    "sourceFileCount": 920,
+    "backendFingerprint": "5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097",
+    "runnerSha256": "cbda244d263659c6f384b0687d39de8be03b8af050067effb41c73bb58f6d29a"
+  },
+  "startedAt": "2026-10-02T23:14:32.862Z",
+  "completedAt": "2026-10-02T23:17:49.107Z",
+  "injectionReached": true,
+  "failures": [
+    {
+      "name": "Error",
+      "message": "A208_AFTER_FIXTURE_INJECTED_FAILURE"
+    }
+  ],
+  "resource": {
+    "runId": "52af8ed1656f322f8cfe70ad8b652794",
+    "phase": "fault",
+    "database": "jdy_a208_fresh_21941361c557",
+    "databaseOid": "36860",
+    "ownerMarker": "A208:52af8ed1656f322f8cfe70ad8b652794:fault:21941361c557",
+    "redisPrefix": "jdy:a208:21941361c557:",
+    "seeded": true,
+    "inputSha256": "e3ecc290b99b1a750194e081bbcea17aaa844e4801deae2072e9aef25527b435",
+    "bootstrapSessions": [
+      {
+        "purpose": "bootstrap",
+        "cookieSha256": "b7e24f292e27dbb80f7315241eafe79242cb5d9e8147eb97e3ce54e8468d1d33",
+        "authenticatedAfterLogout": false
+      }
+    ],
+    "closed": true,
+    "cleanup": {
+      "database": 0,
+      "redis": 0,
+      "sessions": 0,
+      "processes": 0,
+      "residue": 0,
+      "deletedOwnedRedisKeys": 0,
+      "databaseOid": "36860",
+      "sessionsBeforeCleanup": 0,
+      "explicitSessionClosureVerified": true,
+      "ok": true
+    }
+  },
+  "cleanup": {
+    "database": 0,
+    "redis": 0,
+    "sessions": 0,
+    "processes": 0,
+    "residue": 0,
+    "deletedOwnedRedisKeys": 0,
+    "databaseOid": "36860",
+    "sessionsBeforeCleanup": 0,
+    "explicitSessionClosureVerified": true,
+    "ok": true
+  },
+  "browser": null
+}

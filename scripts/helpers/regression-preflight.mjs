@@ -28,14 +28,18 @@ const spawnedBackendAdminLiteralScripts = new Set([
   "scripts/a142-sales-return-migration-regression.mjs",
   "scripts/a143-master-data-import-migration-regression.mjs",
   "scripts/a147-inventory-source-trace-migration-regression.mjs",
-  "scripts/a151-material-scrap-migration-regression.mjs"
+  "scripts/a151-material-scrap-migration-regression.mjs",
+  "scripts/a153-6e-closure-regression.mjs"
 ]);
 const regressionAuthModulePath = "./helpers/regression-auth.mjs";
 // This helper exposes only the fixed master-data fixture route family. Its
 // generic pathname argument is deliberately audited by its own route prefix,
 // rather than being mistaken for a raw credential POST sink.
 const approvedDynamicPostTransportModules = new Set([
-  "scripts/helpers/master-data-actions.mjs"
+  "scripts/helpers/master-data-actions.mjs",
+  // The private A208 transport invokes assertA208FixtureRequest before every
+  // request; only its fixed seed, lifecycle, and logout routes are allowed.
+  "scripts/helpers/a208-current-fixture.mjs"
 ]);
 const prohibitedDynamicExecutionModules = new Set([
   "cluster",
@@ -51,6 +55,9 @@ const isProhibitedDynamicExecutionModule = (specifier) => (
 const approvedRegressionLocalModulePaths = new Set([
   "frontend/node_modules/typescript/lib/typescript.js",
   "scripts/helpers/a126-fixture-cleanup.mjs",
+  "scripts/helpers/a208-evidence-bundle.mjs",
+  "scripts/helpers/a208-current-fixture.mjs",
+  "scripts/helpers/a208-current-browser.mjs",
   "scripts/helpers/current-migration-head.mjs",
   "scripts/helpers/document-actions.mjs",
   "scripts/helpers/entry-table-actions.mjs",
@@ -67,6 +74,9 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/validate-regression-manifest.mjs"
 ]);
 const restrictedRegressionLocalModuleImporters = new Map([
+  ...["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"].map((name) => [
+    `scripts/helpers/${name}.mjs`, new Set(["scripts/a153-6e-closure-regression.mjs"])
+  ]),
   ["scripts/helpers/a126-fixture-cleanup.mjs", new Set([
     "scripts/a126-sales-daily-usability-regression.mjs"
   ])]
@@ -118,6 +128,7 @@ const regressionAuthContractExports = new Set([
 ]);
 const regressionAuthAllowedManifestExports = new Set([
   ...regressionAuthContractExports,
+  "captureA208CurrentExecutionIdentity",
   "captureRedisSessionForCookie",
   "logout",
   "logoutApiSession",
@@ -735,14 +746,16 @@ function analyzeAdminCredentialSource(script, source) {
       if (resolvesRegressionAuthModule(specifier)) {
         authModuleReferenceCount += 1;
       }
-      if (ts.isImportDeclaration(node) && specifier === regressionAuthModulePath) {
+      if (ts.isImportDeclaration(node) && (specifier === regressionAuthModulePath
+        || (script === "scripts/helpers/a208-current-browser.mjs" && specifier === "./regression-auth.mjs"))) {
         const bindings = node.importClause?.namedBindings;
         if (bindings && ts.isNamedImports(bindings)) {
           provenAuthModuleReferenceCount += 1;
           for (const element of bindings.elements) {
             const exportedName = element.propertyName?.text || element.name.text;
             importedAuthLocals.set(element.name.text, exportedName);
-            if (!regressionAuthAllowedManifestExports.has(exportedName)) {
+            if (!regressionAuthAllowedManifestExports.has(exportedName)
+              || (exportedName === "captureA208CurrentExecutionIdentity" && script !== "scripts/a153-6e-closure-regression.mjs")) {
               unapprovedAuthExportCount += 1;
             }
           }
@@ -1176,12 +1189,34 @@ function stripJavaScriptCommentsWithParser(source) {
   return output.join("");
 }
 
-function staticRegressionLocalDependencies(script, source) {
+export function staticRegressionLocalDependencies(script, source) {
   const sourceFile = ts.createSourceFile(script, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   if ((sourceFile.parseDiagnostics || []).length > 0) {
     throw new Error(`Audited regression helper cannot be parsed: ${script}`);
   }
   const dependencies = new Set();
+  const isPrivateIdentityBridge = (node) => {
+    if (script !== "scripts/helpers/regression-auth.mjs"
+      || node.expression.kind !== ts.SyntaxKind.ImportKeyword
+      || node.arguments.length !== 1 || !ts.isStringLiteral(node.arguments[0])
+      || node.arguments[0].text !== "./regression-child-process-guard.mjs") return false;
+    let declaration = node.parent;
+    while (declaration && !ts.isFunctionDeclaration(declaration)) declaration = declaration.parent;
+    if (!declaration || declaration.name?.text !== "captureA208CurrentExecutionIdentity"
+      || declaration.parameters.length !== 0 || declaration.body?.statements.length !== 3) return false;
+    const [check, load, result] = declaration.body.statements;
+    const compact = (value) => value?.getText(sourceFile).replace(/\s+/g, "");
+    return ts.isExpressionStatement(check) && ts.isCallExpression(check.expression)
+      && compact(check.expression.expression) === "assert" && check.expression.arguments.length === 2
+      && compact(check.expression.arguments[0]) === "arguments.length===0&&isolatedBackendOnly"
+      && ts.isStringLiteral(check.expression.arguments[1])
+      && ts.isVariableStatement(load) && load.declarationList.declarations.length === 1
+      && (load.declarationList.flags & ts.NodeFlags.Const) !== 0
+      && compact(load.declarationList.declarations[0].name) === "{captureA208CurrentExecutionIdentitySync}"
+      && ts.isAwaitExpression(load.declarationList.declarations[0].initializer)
+      && load.declarationList.declarations[0].initializer.expression === node
+      && ts.isReturnStatement(result) && compact(result.expression) === "captureA208CurrentExecutionIdentitySync()";
+  };
   const resolve = (specifier) => {
     if (!specifier.startsWith(".")) return;
     if (specifier.includes("?") || specifier.includes("#")) {
@@ -1201,7 +1236,10 @@ function staticRegressionLocalDependencies(script, source) {
       const argument = node.arguments.length === 1 && ts.isStringLiteralLike(node.arguments[0])
         ? node.arguments[0].text
         : "";
-      if (!argument || argument.startsWith(".")) {
+      // Sole privileged bridge to the already-installed bootstrap guard. The
+      // entire zero-argument body is proven above; manifest dynamic imports and
+      // all other helper runtime local loading still fail closed.
+      if ((!argument || argument.startsWith(".")) && !isPrivateIdentityBridge(node)) {
         throw new Error(`Audited regression helper cannot use runtime local module loading: ${script}`);
       }
     }

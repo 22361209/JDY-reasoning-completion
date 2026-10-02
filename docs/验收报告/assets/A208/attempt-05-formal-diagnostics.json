@@ -1,0 +1,333 @@
+{
+  "taskId": "A208",
+  "runId": "6088c661475964275272cec5b0c83b9b",
+  "phase": "formal",
+  "identity": {
+    "gitHead": "7c1181962339dca256fa77dfaf698027184c8054",
+    "sourceSha256": "f8b8a6ae12f30508354e0269111040f0cf8db6bc183aed829240c0e8fce72fbb",
+    "sourceFileCount": 921,
+    "backendFingerprint": "5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097",
+    "runnerSha256": "f4f03d43f9b35d33b4068a4beb20b30514eb71a8c077d30781c9451e4dfa87f9"
+  },
+  "startedAt": "2026-10-02T23:32:32.207Z",
+  "completedAt": "2026-10-02T23:34:16.319Z",
+  "injectionReached": false,
+  "failures": [
+    {
+      "name": "AssertionError",
+      "message": "UI current numbering registry exact set\n+ actual - expected\n\n+ []\n- [\n-   'numbering-edit-apPayment',\n-   'numbering-edit-arReceipt',\n-   'numbering-edit-cashTransfer',\n-   'numbering-edit-deliveryNotice',\n-   'numbering-edit-materialIssue',\n-   'numbering-edit-materialReturn',\n-   'numbering-edit-materialScrap',\n-   'numbering-edit-otherStockIn',\n-   'numbering-edit-otherStockOut',\n-   'numbering-edit-outsourcingIssue',\n-   'numbering-edit-outsourcingReceipt',\n-   'numbering-edit-outsourcingReturn',\n-   'numbering-edit-outsourcingScrap',\n-   'numbering-edit-outsourcingWorkOrder',\n-   'numbering-edit-productIn',\n-   'numbering-edit-productionPlan',\n-   'numbering-edit-productionTask',\n-   'numbering-edit-purchaseIn',\n-   'numbering-edit-purchaseOrder',\n-   'numbering-edit-purchasePlan',\n-   'numbering-edit-purchaseRequisition',\n-   'numbering-edit-purchaseReturn',\n-   'numbering-edit-salesOrder',\n-   'numbering-edit-salesOut',\n-   'numbering-edit-salesQuote',\n-   'numbering-edit-salesReturn',\n-   'numbering-edit-stockCount',\n-   'numbering-edit-stockCountGain',\n-   'numbering-edit-stockCountLoss',\n-   'numbering-edit-stockTransfer'\n- ]\n"
+    }
+  ],
+  "resource": {
+    "runId": "6088c661475964275272cec5b0c83b9b",
+    "phase": "formal",
+    "database": "jdy_a208_fresh_5019882e79e5",
+    "databaseOid": "65846",
+    "ownerMarker": "A208:6088c661475964275272cec5b0c83b9b:formal:5019882e79e5",
+    "redisPrefix": "jdy:a208:5019882e79e5:",
+    "seeded": true,
+    "inputSha256": "a95a87ccc9aaab822ca51fa9038bbe77bbfbade0abb5a4e9962a8f81675e0b53",
+    "bootstrapSessions": [
+      {
+        "purpose": "bootstrap",
+        "cookieSha256": "cb7a9f45e441c31b310fef89d1c4aed7f6261f4bce389ba38138f490a6befcf6",
+        "authenticatedAfterLogout": false
+      }
+    ],
+    "closed": true,
+    "cleanup": {
+      "database": 0,
+      "redis": 0,
+      "sessions": 0,
+      "processes": 0,
+      "residue": 0,
+      "deletedOwnedRedisKeys": 0,
+      "databaseOid": "65846",
+      "sessionsBeforeCleanup": 0,
+      "explicitSessionClosureVerified": true,
+      "ok": true
+    }
+  },
+  "cleanup": {
+    "database": 0,
+    "redis": 0,
+    "sessions": 0,
+    "processes": 0,
+    "residue": 0,
+    "deletedOwnedRedisKeys": 0,
+    "databaseOid": "65846",
+    "sessionsBeforeCleanup": 0,
+    "explicitSessionClosureVerified": true,
+    "ok": true
+  },
+  "browser": {
+    "diagnostics": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailures": []
+    },
+    "proxy": {
+      "origin": "http://127.0.0.1:51624",
+      "backendOrigin": "http://127.0.0.1:51480",
+      "frontendOrigin": "http://127.0.0.1:5173",
+      "apiRequests": 324,
+      "assetRequests": 1086,
+      "rejectedRequests": 0,
+      "adjustmentRequests": 0,
+      "upstreamErrors": 0,
+      "hmrConnections": 6
+    },
+    "navigationDiagnostics": [
+      {
+        "role": "admin",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-02T23:33:25.503Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:33:25.513Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:51624",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:33:25.654Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:33:25.654Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "low",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-02T23:33:47.471Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:33:47.475Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:51624",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:33:47.584Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:33:47.584Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "anonymous",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-02T23:33:49.900Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:33:49.904Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:51624",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:33:50.022Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:33:50.022Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "admin",
+        "viewport": "1920x1080",
+        "startedAt": "2026-10-02T23:33:51.583Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:33:51.587Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:51624",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:33:51.691Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:33:51.691Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      }
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "proxyClosed": true,
+      "contextsOpened": 4,
+      "contextsClosed": 4,
+      "downloads": [
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/6fd993d9-42de-48a0-b948-a9591ff6882b",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/860f2134-932d-4ca2-8421-d8d9564fb691",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/0849c2d0-b0c1-465d-b5da-603f5ee6ae06",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/78f10842-6cac-4d2a-8dcd-0af3ad91c381",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/a88d7b4d-4601-4b6e-a34f-a2c179906920",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/291255d0-aead-4791-8669-4737606e295e",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/10f1603c-06f0-4c82-8429-702fa43cdcaf",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/1f14ec60-c617-4b34-8576-ff7bb521332b",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/bc89686b-49ed-4f64-ba14-82de937da432",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/87a76f79-de26-47c9-a0c7-f2f8c684e893",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/2b177527-d073-42f2-8b85-866ed0313953",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/f1cf6fe6-dba6-42de-b2e0-cb9b25e2707f",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/32f96b0b-886a-4404-831c-2c06bc59278a",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/bcb8db5d-c03e-41a7-a19f-2551f78d7ba1",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/8a77df20-017c-4b66-8135-51b15e502fe0",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/0d74a926-d8cb-4fe8-8f6f-df1113dc54ee",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/97080f44-fe27-438d-8812-157d487edccf",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/f2e87215-ce19-4054-b46f-02bd5d7a8b5b",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/3948efcc-8535-44f6-be54-8be5e7a83607",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/5518222f-0905-40ef-aa9d-19e0adab424a",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/62ec3809-3dbb-496a-a828-e943a929540f",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/249b54c7-5cc5-4099-b303-271bccb11935",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/d9df62e9-dac2-4c0c-973d-5f3d68298667",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/ddb2c2a2-6e47-4280-bd6a-c7d489db8915",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/c66e91ac-5b36-442e-917d-ee429e6ccae0",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/9b6d9509-d3b0-4c82-ba40-6855718f9757",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/8cf92c06-d941-4a85-9e7d-5eb18c9deb67",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-MnJ8SA/8ab7eabd-8262-4ce9-ae85-3cf8eabc2a93",
+          "deleted": true
+        }
+      ],
+      "profiles": [
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright_chromiumdev_profile-bNXx6X",
+          "device": 16777230,
+          "inode": 141385427,
+          "removed": true
+        }
+      ],
+      "logouts": [
+        {
+          "role": "low",
+          "viewport": "1366x768",
+          "authenticated": false,
+          "status": 200,
+          "sessionStatus": 200,
+          "wasAuthenticated": true,
+          "via": "browser"
+        },
+        {
+          "role": "admin",
+          "viewport": "1366x768",
+          "authenticated": false,
+          "status": 200,
+          "sessionStatus": 200,
+          "wasAuthenticated": true,
+          "via": "browser"
+        },
+        {
+          "role": "admin",
+          "viewport": "1920x1080",
+          "authenticated": false,
+          "status": 200,
+          "sessionStatus": 200,
+          "wasAuthenticated": true,
+          "via": "cleanup-api"
+        }
+      ],
+      "temporaryFilesRemaining": 0
+    },
+    "summary": {},
+    "catalogCounts": [
+      {
+        "viewport": "1366x768",
+        "entries": 11
+      },
+      {
+        "viewport": "1920x1080",
+        "entries": 10
+      }
+    ],
+    "reportCounts": {
+      "sales-detail": 4,
+      "sales-summary": 4,
+      "sales-order-tracking": 4,
+      "receivable-detail": 4,
+      "receivable-summary": 4,
+      "payable-detail": 4,
+      "payable-summary": 4
+    }
+  }
+}

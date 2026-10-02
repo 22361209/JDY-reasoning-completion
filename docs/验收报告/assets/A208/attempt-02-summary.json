@@ -1,0 +1,52 @@
+{
+  "runId": "0525dfe7b7c8442cbcdf26e16ff6dd05",
+  "ok": false,
+  "tier": "area:reports",
+  "resultTier": "area:reports-only-a153-6e-closure-regression",
+  "startedAt": "2026-10-02T22:59:15.491Z",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "skipped": 0,
+  "results": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 460602,
+      "startedAt": "2026-10-02T22:59:32.690Z",
+      "finishedAt": "2026-10-02T23:07:13.292Z",
+      "stdoutTail": "",
+      "stderrTail": "page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:64618/\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at contextFor (/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/a208-current-browser.mjs:581:16)\n    at async runCurrentBrowser (/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/a208-current-browser.mjs:606:33)\n    at async currentPhase (/Users/linzhenyue/Projects/JDY 推理补完/scripts/a153-6e-closure-regression.mjs:1297:21)\n    at async runCurrentClosure (/Users/linzhenyue/Projects/JDY 推理补完/scripts/a153-6e-closure-regression.mjs:1548:18)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a153-6e-closure-regression.mjs:1562:6\n",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "finishedAt": "2026-10-02T23:07:22.311Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "99ce3a954004cfdd078c0a6f1b12bf00539dffdfbab9317a239c79272ec91999",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 0,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflightOk": true,
+  "note": "A208 第二轮：故障轮已完成；正式轮夹具完成后首次浏览器页面加载超时，未进入业务断言；保留失败事实。"
+}

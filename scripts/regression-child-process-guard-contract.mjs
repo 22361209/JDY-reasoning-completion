@@ -1,18 +1,25 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chmodSync, closeSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { runInNewContext } from "node:vm";
 import {
   initializeRegressionDetachedSpawnLedger,
   readRegressionDetachedSpawnLedger,
   removeRegressionDetachedSpawnLedger
 } from "./helpers/regression-detached-spawn-ledger.mjs";
-import { readRegressionDockerWatchdogAck } from "./helpers/regression-docker-lease.mjs";
+import {
+  readRegressionDockerWatchdogAck,
+  regressionDockerPostgresContainer,
+  regressionDockerRedisContainer,
+  regressionDockerToolPaths
+} from "./helpers/regression-docker-lease.mjs";
 import {
   captureRegressionExecutionBaselineSync,
   createRegressionExecutionBaselineCapability
@@ -50,6 +57,279 @@ assert.match(regressionAuthSource,
 assert.match(regressionAuthSource,
   /export function deleteProvenRedisPrimary[\s\S]{0,420}?redisCommand\(\s*"EVAL",\s*regressionRedisDeleteOwnedPrimaryLua,\s*"1",\s*key,\s*\.\.\.ownerDigests\s*\)[\s\S]{0,160}?assert\(result >= 0/,
   "atomic Redis cleanup must keep EVAL ownership digests and fail closed on owner drift");
+
+// Exercise the production argument classifiers without loading installGuard or
+// issuing Docker commands. No process, filesystem or network API enters this VM.
+const dockerNormalizerNames = [
+  "safeRegressionDatabaseName", "normalizedPsqlArguments", "normalizedPgDumpArguments",
+  "normalizedCreateDatabaseArguments", "normalizedDropDatabaseArguments", "normalizedDockerInvocation"
+];
+const dockerNormalizerSource = dockerNormalizerNames.map((name) => {
+  const matches = [...guardSource.matchAll(new RegExp(`^function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?^\\}`, "gm"))];
+  assert.equal(matches.length, 1, `the production ${name} classifier must remain explicit and unique`);
+  return matches[0][0];
+}).join("\n");
+const classifyDockerArguments = runInNewContext(`${dockerNormalizerSource}\nnormalizedDockerInvocation`, {
+  trustedRegExpTest: Function.call.bind(RegExp.prototype.test),
+  trustedArrayIncludes: Function.call.bind(Array.prototype.includes),
+  trustedArraySlice: Function.call.bind(Array.prototype.slice),
+  trustedStringSlice: Function.call.bind(String.prototype.slice),
+  regressionDockerPostgresContainer,
+  regressionDockerRedisContainer,
+  regressionDockerToolPaths
+}, { timeout: 1_000 });
+const a208DockerArguments = (tool, database) => [
+  "exec", regressionDockerPostgresContainer, tool,
+  ...({
+    createdb: ["-U", "jdy", "-O", "jdy", database],
+    psql: ["-U", "jdy", "-d", database, "-c", "SELECT 1"],
+    dropdb: ["-U", "jdy", "--if-exists", "--force", database]
+  })[tool]
+];
+let a208DockerPolicyCases = 0;
+for (const database of ["jdy_a208_fresh_012345abcdef", "jdy_a208_fresh_000000000000", "jdy_a208_fresh_ffffffffffff"]) {
+  for (const tool of ["createdb", "psql", "dropdb"]) {
+    const invocation = classifyDockerArguments(a208DockerArguments(tool, database));
+    assert(invocation, `${tool} must accept the exact A208 fresh database shape`);
+    assert.equal(invocation.kind, "docker");
+    assert.equal(invocation.container, regressionDockerPostgresContainer);
+    assert.equal(invocation.tool, tool);
+    assert.equal(invocation.toolPath, regressionDockerToolPaths[tool]);
+    const expectedArguments = a208DockerArguments(tool, database).slice(3);
+    if (tool === "psql") expectedArguments.unshift("-X", "-v", "ON_ERROR_STOP=1");
+    assert.deepEqual(Array.from(invocation.toolArguments), expectedArguments,
+      "A208 must retain the existing user, database, error-stop and cleanup argument normalization");
+    a208DockerPolicyCases += 1;
+  }
+}
+for (const database of [
+  "jdy_a208_mig_012345abcdef", "jdy_a208_invalid_012345abcdef",
+  "jdy_a208_fresh_012345abcde", "jdy_a208_fresh_012345abcdef0",
+  "jdy_a208_fresh_012345ABCDEf", "jdy_a208_fresh_012345abcdeg",
+  "jdy_a208_fresh_", "jdy_a208_fresh", "jdy_a209_fresh_012345abcdef",
+  "jdy_a0208_fresh_012345abcdef", "jdy_a208_other_012345abcdef",
+  "prefix_jdy_a208_fresh_012345abcdef", "jdy_a208_fresh_012345abcdef_suffix",
+  "jdy_a208_fresh_012345abcdef\n", "jdy_a208_fresh_012345abcdef ",
+  "jdy_a208_fresh_012345abcdef/other",
+  "customer_database", "--maintenance-db=jdy_a208_fresh_012345abcdef"
+]) {
+  for (const tool of ["createdb", "psql", "dropdb"]) {
+    assert.equal(classifyDockerArguments(a208DockerArguments(tool, database)), null,
+      `${tool} must reject the unapproved database ${database}`);
+    a208DockerPolicyCases += 1;
+  }
+}
+for (const kind of ["mig", "fresh", "invalid"]) {
+  for (const tool of ["createdb", "psql", "dropdb"]) {
+    assert(classifyDockerArguments(a208DockerArguments(tool, `jdy_a151_${kind}_012345abcdef`)),
+      "the narrow A208 addition must retain the prior A151 database contract");
+    a208DockerPolicyCases += 1;
+  }
+}
+const a208FreshDatabase = "jdy_a208_fresh_012345abcdef";
+for (const tool of ["createdb", "psql", "dropdb"]) {
+  const wrongContainer = a208DockerArguments(tool, a208FreshDatabase);
+  wrongContainer[1] = "other-postgres";
+  assert.equal(classifyDockerArguments(wrongContainer), null, "A208 cannot select another container");
+  const wrongUser = a208DockerArguments(tool, a208FreshDatabase);
+  wrongUser[4] = "other-user";
+  assert.equal(classifyDockerArguments(wrongUser), null, "A208 cannot select another PostgreSQL user");
+  a208DockerPolicyCases += 2;
+}
+for (const executable of ["sh", "bash", "curl", "/usr/bin/psql", "/usr/bin/createdb", "/usr/bin/dropdb"]) {
+  assert.equal(classifyDockerArguments([
+    "exec", regressionDockerPostgresContainer, executable, "-d", a208FreshDatabase
+  ]), null, "an A208 database name cannot authorize another container executable");
+  a208DockerPolicyCases += 1;
+}
+for (const argv of [
+  ["run", regressionDockerPostgresContainer, "psql", "-U", "jdy", "-d", a208FreshDatabase, "-c", "SELECT 1"],
+  ["exec", regressionDockerPostgresContainer, "createdb", "-U", "jdy", "-O", "other-owner", a208FreshDatabase],
+  ["exec", regressionDockerPostgresContainer, "dropdb", "-U", "jdy", "--if-exists", a208FreshDatabase],
+  [...a208DockerArguments("psql", a208FreshDatabase), "-d", "jdy_erp"],
+  [...a208DockerArguments("psql", a208FreshDatabase), "-h", "other-host"],
+  ["exec", regressionDockerPostgresContainer, "pg_dump", "-U", "jdy", "-d", a208FreshDatabase,
+    "--schema=public", "--schema-only", "--no-owner", "--no-privileges"]
+]) {
+  assert.equal(classifyDockerArguments(argv), null, "A208 must not widen command, ownership, target or tool arguments");
+  a208DockerPolicyCases += 1;
+}
+
+// Exercise the exact private A208 identity implementation without installing a
+// guard or starting a process. The only supplied exec primitive is a fixed Git
+// response oracle; the runner below separately covers the real guard boundary.
+const a208IdentityFunctionNames = [
+  "a208PathIsSelected", "a208IdentityHash", "a208SourceJson", "createA208CurrentIdentityCapture",
+  "captureA208CurrentExecutionIdentitySync", "gitInvocationIsAllowed", "containsParentPathSegment"
+];
+const a208IdentitySource = a208IdentityFunctionNames.map((name) => {
+  const matches = [...guardSource.matchAll(new RegExp(`^(?:export )?function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?^\\}`, "gm"))];
+  assert.equal(matches.length, 1, `the production ${name} identity boundary must remain explicit and unique`);
+  return matches[0][0].replace(/^export /, "");
+}).join("\n");
+const a208IdentityConstants = [
+  "a208SourceSelectors", "a208BackendSelectors", "a208RunnerPaths", "a208GitEnvironment", "a208GitSafetyArguments"
+].map((name) => {
+  const matches = [...guardSource.matchAll(new RegExp(`^const ${name} = trustedObjectFreeze\\([\\s\\S]*?^[\\]\\}]\\);`, "gm"))];
+  assert.equal(matches.length, 1, `the production ${name} constant must remain unique`);
+  return matches[0][0];
+}).join("\n");
+const a208Hash = (value) => createHash("sha256").update(value).digest("hex");
+const a208VmStateSymbol = Symbol("contract-a208-guard");
+const a208VmScope = {
+  workspaceRoot: rootDir,
+  a208BootstrapPath: path.join(rootDir, "scripts/helpers/regression-child-bootstrap.mjs"),
+  a208EntryPath: path.join(rootDir, "scripts/a153-6e-closure-regression.mjs"),
+  guardStateSymbol: a208VmStateSymbol,
+  activeA208CurrentIdentityCapture: null,
+  trustedObjectFreeze: Object.freeze.bind(Object),
+  trustedStringStartsWith: Function.call.bind(String.prototype.startsWith),
+  trustedStringSplit: Function.call.bind(String.prototype.split),
+  trustedStringTrim: Function.call.bind(String.prototype.trim),
+  trustedArrayPush: Function.call.bind(Array.prototype.push),
+  trustedArrayIncludes: Function.call.bind(Array.prototype.includes),
+  trustedArraySlice: Function.call.bind(Array.prototype.slice),
+  trustedArraySort: Array.prototype.sort,
+  trustedReflectApply: Reflect.apply.bind(Reflect),
+  trustedBufferCompare: Buffer.compare.bind(Buffer),
+  trustedBufferFrom: Buffer.from.bind(Buffer),
+  trustedCreateHash: createHash,
+  trustedHashUpdate: Function.call.bind(createHash("sha256").update),
+  trustedHashDigest: Function.call.bind(createHash("sha256").digest),
+  trustedJsonStringify: JSON.stringify.bind(JSON),
+  trustedPathJoin: path.join.bind(path),
+  trustedPathIsAbsolute: path.isAbsolute.bind(path),
+  trustedRealpathSync: (value) => value,
+  trustedRegExpTest: Function.call.bind(RegExp.prototype.test),
+  assertControlDescriptorProof: () => {},
+  fail: (message) => { throw new Error(message); }
+};
+const a208Vm = runInNewContext(`${a208IdentityConstants}\n${a208IdentitySource}\n({
+  create: createA208CurrentIdentityCapture, capture: captureA208CurrentExecutionIdentitySync,
+  gitAllowed: gitInvocationIsAllowed, runners: a208RunnerPaths, selectors: a208SourceSelectors,
+  backendSelectors: a208BackendSelectors, safety: a208GitSafetyArguments, gitEnvironment: a208GitEnvironment,
+  install(state) { globalThis[guardStateSymbol] = state; }
+})`, a208VmScope, { timeout: 1_000 });
+const a208IdentityProof = {
+  bootstrapPath: a208VmScope.a208BootstrapPath, entryPath: a208VmScope.a208EntryPath, isolatedBackend: true
+};
+const a208IdentityNames = [
+  "backend/pom.xml", "backend/mvnw", "backend/mvnw.cmd", "backend/.mvn/wrapper/maven-wrapper.properties",
+  ...Array.from({ length: 101 }, (_, index) => `backend/src/main/java/Identity${index}.java`),
+  ...a208Vm.runners, "frontend/src/main.ts", "frontend/package.json", "frontend/package-lock.json",
+  "frontend/vite.config.ts", "config/regression-manifest.json", "docs/ignored.md", "backend-other/ignored.java"
+];
+const a208IdentityBaseline = { head: "a".repeat(40), entries: a208IdentityNames.map((name) => ({ path: name, sha256: a208Hash(name) })) };
+let a208IdentityPolicyCases = 0;
+function a208IdentityFixture({ proof = a208IdentityProof, baseline = a208IdentityBaseline, statuses = ["", ""],
+  integrityFailureAt = 0, controlFailureAt = 0, blob = "e".repeat(40) } = {}) {
+  const calls = [];
+  let integrityChecks = 0, controlChecks = 0, statusChecks = 0;
+  const capture = a208Vm.create({
+    proof, baseline,
+    assertIntegrity: () => { if (++integrityChecks === integrityFailureAt) throw new Error("source/index drift"); },
+    assertControl: () => { if (++controlChecks === controlFailureAt) throw new Error("control descriptor drift"); },
+    execFileSync: (command, args, options) => {
+      assert.equal(command, "/usr/bin/git");
+      assert.deepEqual(Array.from(args.slice(0, a208Vm.safety.length)), Array.from(a208Vm.safety));
+      assert.deepEqual(Array.from(args.slice(a208Vm.safety.length, a208Vm.safety.length + 2)), ["-C", rootDir]);
+      assert.equal(options.env, a208Vm.gitEnvironment);
+      assert.equal(Object.getPrototypeOf(options.env), null);
+      assert.equal(Object.getPrototypeOf(options), null);
+      assert.equal(options.shell, false);
+      assert.equal(options.env.GIT_CONFIG_GLOBAL, "/dev/null");
+      assert.equal(options.env.GIT_CONFIG_NOSYSTEM, "1");
+      assert.equal(options.encoding, "utf8");
+      const argv = Array.from(args.slice(a208Vm.safety.length + 2));
+      calls.push(argv);
+      if (argv[0] === "status") {
+        assert.deepEqual(argv, ["status", "--porcelain=v1", "--untracked-files=all", "--", ...a208Vm.selectors]);
+        return statuses[statusChecks++] ?? "";
+      }
+      assert.equal(argv.length, 3);
+      assert.equal(argv[0], "hash-object");
+      assert.equal(argv[1], "--");
+      const relative = path.relative(rootDir, argv[2]);
+      assert(baseline.entries.some((entry) => entry.path === relative));
+      assert(a208Vm.backendSelectors.some((selector) => relative === selector || relative.startsWith(`${selector}/`)));
+      return blob;
+    }
+  });
+  return { capture, calls, checks: () => ({ integrityChecks, controlChecks, statusChecks }) };
+}
+const a208Happy = a208IdentityFixture();
+const a208Captured = a208Happy.capture();
+const a208ExpectedSource = a208IdentityBaseline.entries.filter((entry) =>
+  a208Vm.selectors.some((selector) => entry.path === selector || entry.path.startsWith(`${selector}/`)))
+  .map((entry) => ({ name: entry.path, sha256: entry.sha256 })).sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
+const a208ExpectedBackend = a208IdentityNames.filter((name) =>
+  a208Vm.backendSelectors.some((selector) => name === selector || name.startsWith(`${selector}/`)))
+  .sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right)));
+const a208ExpectedBackendInput = `identity-format\tjdy-dev-build-v1\nworkspace-root\t${rootDir}\nbackend-root\t${path.join(rootDir, "backend")}\n`
+  + a208ExpectedBackend.map((name) => `${name}\t${"e".repeat(40)}\n`).join("");
+assert.deepEqual(JSON.parse(JSON.stringify(a208Captured)), {
+  gitHead: a208IdentityBaseline.head, sourceSha256: a208Hash(JSON.stringify(a208ExpectedSource)), sourceFileCount: a208ExpectedSource.length,
+  backendFingerprint: a208Hash(a208ExpectedBackendInput),
+  runnerSha256: a208Hash(JSON.stringify(a208ExpectedSource.filter((entry) => a208Vm.runners.includes(entry.name))))
+});
+assert.deepEqual(a208Happy.checks(), { integrityChecks: 2, controlChecks: 2, statusChecks: 2 });
+assert(Object.isFrozen(a208Captured));
+assert.throws(() => { a208Captured.gitHead = "f".repeat(40); }, TypeError);
+assert.equal(a208Happy.calls.filter((call) => call[0] === "hash-object").length, a208ExpectedBackend.length);
+a208IdentityPolicyCases += 1;
+for (const proof of [
+  { ...a208IdentityProof, isolatedBackend: false }, { ...a208IdentityProof, entryPath: path.join(rootDir, "scripts/a10-entry-efficiency-regression.mjs") },
+  { ...a208IdentityProof, bootstrapPath: a208VmScope.a208EntryPath }, { ...a208IdentityProof, entryPath: `${a208VmScope.a208EntryPath}?forged` }
+]) {
+  const fixture = a208IdentityFixture({ proof });
+  assert.equal(fixture.capture, null);
+  assert.equal(fixture.calls.length, 0);
+  a208IdentityPolicyCases += 1;
+}
+for (const options of [
+  { statuses: ["?? backend/src/main/java/Untracked.java\n", ""] },
+  { statuses: ["", "?? frontend/src/untracked.ts\n"] },
+  { integrityFailureAt: 1 }, { integrityFailureAt: 2 }, { controlFailureAt: 1 }, { controlFailureAt: 2 },
+  { blob: "not-a-git-blob" }, { blob: "e".repeat(64) },
+  { baseline: { ...a208IdentityBaseline, entries: a208IdentityBaseline.entries.filter((entry) => entry.path !== a208Vm.runners[0]) } }
+]) {
+  assert.throws(() => a208IdentityFixture(options).capture(), /tracked|drift|blob/);
+  a208IdentityPolicyCases += 1;
+}
+const a208DirtyTracked = a208IdentityFixture({ statuses: [" M backend/pom.xml\n", " M backend/pom.xml\n"] });
+assert.equal(a208DirtyTracked.capture().sourceSha256, a208Captured.sourceSha256,
+  "the attested current baseline, not index cleanliness, defines tracked source bytes");
+a208IdentityPolicyCases += 1;
+const a208OriginalRealpath = a208VmScope.trustedRealpathSync;
+try {
+  a208VmScope.trustedRealpathSync = () => "/different-workspace";
+  assert.throws(() => a208IdentityFixture().capture(), /canonical directories/);
+} finally {
+  a208VmScope.trustedRealpathSync = a208OriginalRealpath;
+}
+a208IdentityPolicyCases += 1;
+const a208JsonPoison = runInNewContext(`${a208IdentityConstants}\n${a208IdentitySource}\n(() => {
+  Object.prototype.toJSON = () => 'forged';
+  return a208SourceJson([{ name: 'source', sha256: 'digest' }]);
+})()`, { ...a208VmScope }, { timeout: 1_000 });
+assert.equal(a208JsonPoison, '[{"name":"source","sha256":"digest"}]');
+a208IdentityPolicyCases += 1;
+a208VmScope.activeA208CurrentIdentityCapture = a208Happy.capture;
+assert.throws(() => a208Vm.capture(), /installed isolated A153/);
+a208Vm.install({ installed: true, descriptorProof: {} });
+a208VmScope.activeA208CurrentIdentityCapture = null;
+assert.throws(() => a208Vm.capture(), /installed isolated A153/);
+a208VmScope.activeA208CurrentIdentityCapture = a208Happy.capture;
+assert.throws(() => a208Vm.capture({ path: "backend/pom.xml" }), /without caller arguments/);
+assert.equal(a208Vm.capture().sourceSha256, a208Captured.sourceSha256);
+a208IdentityPolicyCases += 4;
+for (const argv of [
+  ["hash-object", "--", "backend/pom.xml"], ["ls-files", "--cached", "--", "backend"],
+  ["ls-files", "--cached", "--others", "--exclude-standard", "--", "backend/src"]
+]) {
+  assert.equal(a208Vm.gitAllowed(argv), false, "the private A208 getter must not widen the public Git whitelist");
+  a208IdentityPolicyCases += 1;
+}
 const token = "a".repeat(32);
 const runId = "b".repeat(32);
 const secretDir = mkdtempSync(path.join(tmpdir(), "jdy-child-guard-contract-"));
@@ -71,6 +351,9 @@ const detachedLedger = initializeRegressionDetachedSpawnLedger({
 const source = `
   import { createRequire } from "node:module";
   import { pathToFileURL } from "node:url";
+  // Match production ordering: auth consumes its marker and fd metadata first.
+  await import(${JSON.stringify(new URL("./helpers/regression-auth.mjs", import.meta.url).href)});
+  process.env.JDY_REGRESSION_SECRET_REPORT_FD = "3";
   const guard = await import(pathToFileURL(process.argv[1]).href);
   let bootstrapGuardToken = process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN;
   guard.assertRegressionChildProcessGuardInstalled(bootstrapGuardToken);
@@ -83,6 +366,33 @@ const source = `
   const { spawn } = await import("node:child_process");
   const require = createRequire(import.meta.url);
   const childProcess = require("node:child_process");
+  let a208ForgedEntryBlocked = false;
+  const savedArgv = [...process.argv];
+  const savedIsolated = process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY;
+  try {
+    process.argv[1] = ${JSON.stringify(path.join(rootDir, "scripts/helpers/regression-child-bootstrap.mjs"))};
+    process.argv[2] = ${JSON.stringify(path.join(rootDir, "scripts/a153-6e-closure-regression.mjs"))};
+    process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY = "1";
+    guard.captureA208CurrentExecutionIdentitySync();
+  } catch (error) {
+    a208ForgedEntryBlocked = /installed isolated A153/.test(String(error?.message || error));
+  } finally {
+    process.argv = savedArgv;
+    if (savedIsolated === undefined) delete process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY;
+    else process.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY = savedIsolated;
+  }
+  if (!a208ForgedEntryBlocked) throw new Error("manifest argv/env mutation forged the A208 identity capability");
+  let a208OtherExecutableBlocked = true;
+  for (const executable of ["psql", "createdb", "dropdb", "/usr/bin/docker", "/bin/sh"]) {
+    let blocked = false;
+    try {
+      childProcess.spawnSync(executable, ["-d", "jdy_a208_fresh_012345abcdef"], { stdio: "ignore" });
+    } catch (error) {
+      blocked = /unapproved executable/.test(String(error?.message || error));
+    }
+    a208OtherExecutableBlocked &&= blocked;
+  }
+  if (!a208OtherExecutableBlocked) throw new Error("an A208 database name authorized another host executable");
   const pathModule = require("node:path");
   let arrayPrimordialFrozen = false;
   try { Array.prototype.push = () => 0; } catch { arrayPrimordialFrozen = true; }
@@ -354,6 +664,8 @@ const source = `
   }
   console.log(JSON.stringify({
     detachedBlocked,
+    a208OtherExecutableBlocked,
+    a208ForgedEntryBlocked,
     playwrightLaunchCompatible: true,
     wrappersImmutable,
     signingCapabilityClosed,
@@ -483,6 +795,8 @@ try {
   assert.equal(report.globalGuardCapabilityHidden, true);
   assert.equal(report.suiteLockRelocationBlocked, true);
   assert.equal(report.suiteLockRemovalBlocked, true);
+  assert.equal(report.a208OtherExecutableBlocked, true);
+  assert.equal(report.a208ForgedEntryBlocked, true);
   assert.equal(report.suiteLockOwnerRemovalBlocked, true);
   assert.equal(report.suiteLockPermissionMutationBlocked, true);
   assert.equal(report.suiteLockOwnerWriteBlocked, true);
@@ -525,6 +839,10 @@ try {
   });
   console.log(JSON.stringify({
     ok: true,
+    a208DockerPolicyCases,
+    a208IdentityPolicyCases,
+    a208ForgedEntryBlocked: report.a208ForgedEntryBlocked,
+    a208OtherExecutableBlocked: report.a208OtherExecutableBlocked,
     detachedSpawnBlocked: true,
     trustedPlaywrightLaunchCompatible: true,
     explicitEnvironmentPreserved: true,

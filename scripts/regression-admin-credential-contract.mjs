@@ -6,7 +6,8 @@ import path from "node:path";
 
 import {
   classifyRunScopedAdminUsage,
-  loadAuditedRegressionLocalDependencySources
+  loadAuditedRegressionLocalDependencySources,
+  staticRegressionLocalDependencies
 } from "./helpers/regression-preflight.mjs";
 import { loadRegressionManifest } from "./validate-regression-manifest.mjs";
 
@@ -655,6 +656,135 @@ assert(
   `an isolated backend baseUrl mutation must fail closed: ${JSON.stringify(migrationDefinePropertyOverride)}`
 );
 
+const a208EntryScript = "scripts/a153-6e-closure-regression.mjs";
+// Match the reviewed A151 port/reservation/spawn shape without starting a server.
+const a208IsolatedSource = `
+  import http from "node:http";
+  import path from "node:path";
+  import { spawn } from "node:child_process";
+  import { loginApi, loginAsAdmin } from "./helpers/regression-auth.mjs";
+  async function reserveHttpPort() {
+    const server = http.createServer();
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    await new Promise((resolve) => server.close(resolve));
+    return port;
+  }
+  async function startBackend() {
+    const port = await reserveHttpPort();
+    const env = { JDY_SERVER_PORT: String(port) };
+    const child = spawn("./mvnw", ["spring-boot:run"], {
+      cwd: path.join(root, "backend"), env, detached: false
+    });
+    return { child, port, baseUrl: \`http://127.0.0.1:\${port}\` };
+  }
+  const backend = await startBackend();
+  await loginApi(backend.baseUrl, "admin", "admin123", "A208-CONTRACT");
+`;
+const a208Isolated = classify(a208EntryScript, a208IsolatedSource);
+assert.deepEqual(a208Isolated.violations, [], "A153 must accept the proven random isolated backend");
+assert.deepEqual(a208Isolated.spawnedBackendExclusions, [a208EntryScript]);
+assert.deepEqual(a208Isolated.mainCredentialScripts, [], "the isolated A153 entry must not receive main-instance credentials");
+
+function assertA208Blocked(label, script, source, expectedReason) {
+  const result = classify(script, source);
+  assert(result.violations.some((violation) => violation.script === script
+    && violation.reason.includes(expectedReason)),
+  `${label} must fail closed: ${JSON.stringify(result)}`);
+  adversarialCases += 1;
+  return result;
+}
+
+for (const [label, source, reason] of [
+  ["A153 fixed listen port", a208IsolatedSource.replace('server.listen(0,', 'server.listen(8080,'), "random isolated origin"],
+  ["A153 missing reservation", a208IsolatedSource.replace('await reserveHttpPort();', 'readPort();'), "random isolated origin"],
+  ["A153 mismatched backend environment", a208IsolatedSource.replace('JDY_SERVER_PORT: String(port)', 'JDY_SERVER_PORT: String(8080)'), "random isolated origin"],
+  ["A153 main backend login", a208IsolatedSource.replace('loginApi(backend.baseUrl,', 'loginApi("http://127.0.0.1:8080",'), "random isolated origin"],
+  ["A153 extra main backend helper", `${a208IsolatedSource}\nawait loginAsAdmin(page);`, "main-target or unresolved auth capability"],
+  ["A153 unresolved extra origin", `${a208IsolatedSource}\nawait loginApi(otherBaseUrl, "admin", "admin123", "A208-CONTRACT");`, "main-target or unresolved auth capability"],
+  ["A153 mutated backend origin", `${a208IsolatedSource}\nObject.defineProperty(backend, "baseUrl", { value: "http://127.0.0.1:8080" });`, "random isolated origin"]
+]) {
+  const rejected = assertA208Blocked(label, a208EntryScript, source, reason);
+  assert.deepEqual(rejected.spawnedBackendExclusions, [], `${label} cannot retain an isolated exclusion`);
+}
+const unregisteredA208Script = "scripts/a208-current-regression.mjs";
+const unregisteredA208 = classify(unregisteredA208Script, a208IsolatedSource);
+assert.deepEqual(unregisteredA208.violations, [], "other scripts may still use the existing reviewed auth helper");
+assert.deepEqual(unregisteredA208.spawnedBackendExclusions, [], "a similar filename must not inherit A153's isolated exclusion");
+assert.deepEqual(unregisteredA208.mainCredentialScripts, [unregisteredA208Script],
+  "other scripts must retain the existing main-target credential capability contract");
+
+const a208IdentityImport = 'import { captureA208CurrentExecutionIdentity } from "./helpers/regression-auth.mjs";';
+const privateIdentityBridge = `export async function captureA208CurrentExecutionIdentity() {
+  assert(arguments.length === 0 && isolatedBackendOnly, "isolated runtime required");
+  const { captureA208CurrentExecutionIdentitySync } = await import("./regression-child-process-guard.mjs");
+  return captureA208CurrentExecutionIdentitySync();
+}`;
+assert.deepEqual(staticRegressionLocalDependencies("scripts/helpers/regression-auth.mjs", privateIdentityBridge), []);
+for (const source of [
+  privateIdentityBridge.replace("&& isolatedBackendOnly", ""),
+  privateIdentityBridge.replace("arguments.length === 0", "true"),
+  privateIdentityBridge.replace("./regression-child-process-guard.mjs", "./regression-child-process-guard.mjs?copy"),
+  privateIdentityBridge.replace("const { captureA208CurrentExecutionIdentitySync }", "const guard"),
+  privateIdentityBridge.replace("return captureA208CurrentExecutionIdentitySync();", "return captureA208CurrentExecutionIdentitySync(process.env);")
+]) {
+  assert.throws(() => staticRegressionLocalDependencies("scripts/helpers/regression-auth.mjs", source), /runtime local module loading/);
+  adversarialCases += 1;
+}
+assert.throws(() => staticRegressionLocalDependencies(a208EntryScript, privateIdentityBridge), /runtime local module loading/);
+assert.deepEqual(classify(a208EntryScript, `${a208IsolatedSource}\n${a208IdentityImport}`).violations, [],
+  "A153 may read its narrow installed-guard identity through the reviewed auth bridge");
+for (const source of [
+  'import * as guard from "./helpers/regression-child-process-guard.mjs";',
+  'import { captureA208CurrentExecutionIdentitySync } from "./helpers/regression-child-process-guard.mjs";',
+  'const guard = await import("./helpers/regression-child-process-guard.mjs");',
+  'export { captureA208CurrentExecutionIdentitySync } from "./helpers/regression-child-process-guard.mjs";'
+]) assertA208Blocked("A153 cannot import privileged bootstrap infrastructure", a208EntryScript,
+  `${a208IsolatedSource}\n${source}`, "audited static regression module set");
+assertA208Blocked("Other entries cannot receive A208 identity capability", unregisteredA208Script,
+  `${a208IsolatedSource}\n${a208IdentityImport}`, "export");
+assertA208Blocked("Manifest cannot access the private isolated-runtime proof", a208EntryScript,
+  `${a208IsolatedSource}\nimport { regressionIsolatedBackendOnly } from "./helpers/regression-auth.mjs";`, "export");
+
+const a208Helpers = ["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"];
+for (const helper of a208Helpers) {
+  const dependency = `import "./helpers/${helper}.mjs";`;
+  assert.deepEqual(classify(a208EntryScript, `${a208IsolatedSource}\n${dependency}`).violations, [],
+    `A153 may import its exact ${helper} dependency`);
+  for (const importer of [unregisteredA208Script, "scripts/a151-material-scrap-migration-regression.mjs"]) {
+    assertA208Blocked(`${helper} cannot be imported by ${importer}`, importer,
+      `${a208IsolatedSource}\n${dependency}`, "audited static regression module set");
+  }
+  assertA208Blocked(`${helper} cannot be re-exported through another helper`, "scripts/helpers/contract-a208-proxy.mjs",
+    `export * from "./${helper}.mjs";`, "audited static regression module set");
+}
+
+const a208BrowserScript = "scripts/helpers/a208-current-browser.mjs";
+const a208BrowserAuthSource = `
+  import { loginApi } from "./regression-auth.mjs";
+  await loginApi(baseUrl, username, password, tenantCode);
+`;
+assert.deepEqual(classify(a208BrowserScript, a208BrowserAuthSource).violations, [],
+  "the reviewed A208 browser helper may use the exact relative named auth import");
+for (const helper of ["a208-evidence-bundle", "a208-current-fixture", "contract-a208-browser-copy"]) {
+  assertA208Blocked(`${helper} cannot inherit the browser auth import`, `scripts/helpers/${helper}.mjs`,
+    a208BrowserAuthSource, "proven direct named-import contract");
+}
+for (const specifier of ["./regression-auth.mjs?fresh", "./regression-auth.mjs#fresh", "./../helpers/regression-auth.mjs"]) {
+  assertA208Blocked(`A208 browser cannot normalize ${specifier}`, a208BrowserScript,
+    a208BrowserAuthSource.replace('./regression-auth.mjs', specifier), "proven direct named-import contract");
+}
+assertA208Blocked("A208 browser cannot read raw credential exports", a208BrowserScript, `
+  import { regressionAdminCredentials } from "./regression-auth.mjs";
+  regressionAdminCredentials();
+`, "reviewed manifest export set");
+assertA208Blocked("A208 browser cannot send a raw shared-admin login", a208BrowserScript, `
+  await fetch("http://127.0.0.1:8080/api/system/login", {
+    method: "POST", body: JSON.stringify({ username: "admin", password: "admin123" })
+  });
+`, "raw login sink");
+
 assertBlocked("dead-api-fragment", `
   import { loginApi } from "./helpers/regression-auth.mjs";
   await loginApi("http://127.0.0.1:8080", "admin", "admin123", "BLD-TEST");
@@ -699,10 +829,21 @@ const manifestResult = classifyRunScopedAdminUsage(manifestSources);
 assert.deepEqual(manifestResult.violations, [], "the current full manifest must satisfy the ADMIN credential contract");
 assert.equal(
   manifestResult.spawnedBackendExclusions.length,
-  5,
-  "the five declared isolated migration backends must remain proven exclusions"
+  6,
+  "the five isolated migration backends and exact A153 current-evidence entry must remain proven exclusions"
 );
+assert(manifestResult.spawnedBackendExclusions.includes(a208EntryScript),
+  "the current manifest must prove A153's isolated origin from its actual source");
+assert(!manifestResult.mainCredentialScripts.includes(a208EntryScript),
+  "the current A153 entry must not receive shared main-instance ADMIN credentials");
 const auditedDependencySources = await loadAuditedRegressionLocalDependencySources(rootDir);
+const auditedA208Sources = auditedDependencySources.filter(({ script }) =>
+  a208Helpers.some((helper) => script === `scripts/helpers/${helper}.mjs`));
+assert.deepEqual(auditedA208Sources.map(({ script }) => script).sort(),
+  a208Helpers.map((helper) => `scripts/helpers/${helper}.mjs`).sort(),
+  "all three current A208 helpers must belong to the audited dependency closure");
+assert.deepEqual(classifyRunScopedAdminUsage(auditedA208Sources).violations, [],
+  "the actual A208 helper sources must satisfy the unchanged auth and child-process boundaries");
 assert(auditedDependencySources.some(({ script }) => script === "scripts/helpers/regression-secret-channel.mjs"),
   "the regression auth helper local import closure must include the secret channel dependency");
 assert(auditedDependencySources.some(({ script }) => script === "scripts/helpers/regression-redis-lua.mjs"),

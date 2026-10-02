@@ -1,0 +1,52 @@
+{
+  "runId": "f484e756cbcc4423925fc019d7b574bc",
+  "ok": true,
+  "tier": "area:reports",
+  "resultTier": "area:reports-only-a153-6e-closure-regression",
+  "startedAt": "2026-10-02T23:35:19.144Z",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 177016,
+      "startedAt": "2026-10-02T23:35:35.183Z",
+      "finishedAt": "2026-10-02T23:38:32.199Z",
+      "stdoutTail": "{\"taskId\":\"A208\",\"entry\":\"A153\",\"mode\":\"STRICT_CURRENT_BUNDLE\",\"ok\":true,\"runId\":\"0f869296b9e6574ca666d04ffd68d378\",\"evidenceDirectory\":\"verification/a208/0f869296b9e6574ca666d04ffd68d378\",\"identity\":{\"gitHead\":\"7c1181962339dca256fa77dfaf698027184c8054\",\"sourceSha256\":\"c5e9cf21c634078487d01f6d2551cdeb8d043e054e6d71d2b8ddec017b1c98ef\",\"sourceFileCount\":921,\"backendFingerprint\":\"5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097\",\"runnerSha256\":\"51476047b7a447b28fda12407d456f1cf6389e7f2168b1c8e6e754fd7a615ab3\"},\"routes\":22,\"monetaryRuns\":28,\"screenshotCount\":22,\"bundleSha256\":\"41d93d85a181444cecc27284e991231a77201c9323de3f2ee270ad8d852c1647\",\"faultRecovery\":true,\"historicalEvidenceModified\":false}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "finishedAt": "2026-10-02T23:38:41.489Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "63775f1a43034d69fd345c034666fb587cbcb37f2a215274a951f627171f525e",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 27,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflightOk": true,
+  "note": "A208 attempt06 正式通过，源bundle与受版本控制归档逐文件SHA-256一致；定向不等于full。"
+}

@@ -1,0 +1,52 @@
+{
+  "runId": "d673a8f4d5e4497c9e4685c42af809da",
+  "ok": false,
+  "tier": "area:reports",
+  "resultTier": "area:reports-only-a153-6e-closure-regression",
+  "startedAt": "2026-10-02T23:14:08.325Z",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "skipped": 0,
+  "results": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 452889,
+      "startedAt": "2026-10-02T23:14:25.496Z",
+      "finishedAt": "2026-10-02T23:21:58.385Z",
+      "stdoutTail": "",
+      "stderrTail": "page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:50234/\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at navigateA208Page (/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/a208-current-browser.mjs:560:33)\n    at contextFor (/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/a208-current-browser.mjs:622:11)\n    at async runCurrentBrowser (/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/a208-current-browser.mjs:647:33)\n    at async currentPhase (/Users/linzhenyue/Projects/JDY 推理补完/scripts/a153-6e-closure-regression.mjs:1297:21)\n    at async runCurrentClosure (/Users/linzhenyue/Projects/JDY 推理补完/scripts/a153-6e-closure-regression.mjs:1566:18)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a153-6e-closure-regression.mjs:1580:6\n",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "finishedAt": "2026-10-02T23:22:07.444Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "54326809abd3dd027de4f451af47acd478eb1755b730f73b089457f23b6ac5ae",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 0,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflightOk": true,
+  "note": "A208 第三轮增强诊断：正式首次文档200但延迟4.55秒，20秒超时仍有99个资源请求未完成；代理/控制台错误均0。故障及正式轮残留全0。采样显示主线程99.9%采样点在同步定时器工作中，定位100ms进程监控与代理同循环的争用。"
+}

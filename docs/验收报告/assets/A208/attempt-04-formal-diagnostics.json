@@ -1,0 +1,378 @@
+{
+  "taskId": "A208",
+  "runId": "a06fdbe8a1b132d4fa50a85b68f13939",
+  "phase": "formal",
+  "identity": {
+    "gitHead": "7c1181962339dca256fa77dfaf698027184c8054",
+    "sourceSha256": "3c6d7fd484d59c1dd69c36767f696145f0611fc5954b5131d290197191f32bcd",
+    "sourceFileCount": 921,
+    "backendFingerprint": "5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097",
+    "runnerSha256": "9fd7200f9d0c2da02f42f872b62c086a2d2d078acde9d30ff6e799226f0305d9"
+  },
+  "startedAt": "2026-10-02T23:26:22.567Z",
+  "completedAt": "2026-10-02T23:28:13.703Z",
+  "injectionReached": false,
+  "failures": [],
+  "resource": {
+    "runId": "a06fdbe8a1b132d4fa50a85b68f13939",
+    "phase": "formal",
+    "database": "jdy_a208_fresh_193bdfc1e6f8",
+    "databaseOid": "54251",
+    "ownerMarker": "A208:a06fdbe8a1b132d4fa50a85b68f13939:formal:193bdfc1e6f8",
+    "redisPrefix": "jdy:a208:193bdfc1e6f8:",
+    "seeded": true,
+    "inputSha256": "4044fcbbc45b3fb4e1f64b51261d2faec5ef9b1c09cc49b1f29408a99f4790a4",
+    "bootstrapSessions": [
+      {
+        "purpose": "bootstrap",
+        "cookieSha256": "e3eaef750ddf7c202535ad9ecd33569a33800a07c29cff3683830425399333c8",
+        "authenticatedAfterLogout": false
+      }
+    ],
+    "closed": true,
+    "cleanup": {
+      "database": 0,
+      "redis": 0,
+      "sessions": 0,
+      "processes": 0,
+      "residue": 0,
+      "deletedOwnedRedisKeys": 0,
+      "databaseOid": "54251",
+      "sessionsBeforeCleanup": 0,
+      "explicitSessionClosureVerified": true,
+      "ok": true
+    }
+  },
+  "cleanup": {
+    "database": 0,
+    "redis": 0,
+    "sessions": 0,
+    "processes": 0,
+    "residue": 0,
+    "deletedOwnedRedisKeys": 0,
+    "databaseOid": "54251",
+    "sessionsBeforeCleanup": 0,
+    "explicitSessionClosureVerified": true,
+    "ok": true
+  },
+  "browser": {
+    "diagnostics": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailures": []
+    },
+    "proxy": {
+      "origin": "http://127.0.0.1:50948",
+      "backendOrigin": "http://127.0.0.1:50879",
+      "frontendOrigin": "http://127.0.0.1:5173",
+      "apiRequests": 382,
+      "assetRequests": 1810,
+      "rejectedRequests": 0,
+      "adjustmentRequests": 0,
+      "upstreamErrors": 0,
+      "hmrConnections": 10
+    },
+    "navigationDiagnostics": [
+      {
+        "role": "admin",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-02T23:27:15.198Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:27:15.209Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:50948",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:27:15.368Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:27:15.368Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "low",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-02T23:27:36.712Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:27:37.172Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:50948",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:27:37.292Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:27:37.292Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "anonymous",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-02T23:27:39.619Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:27:39.623Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:50948",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:27:40.169Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:27:40.169Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "admin",
+        "viewport": "1920x1080",
+        "startedAt": "2026-10-02T23:27:41.310Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:27:41.314Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:50948",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:27:41.429Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:27:41.430Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "low",
+        "viewport": "1920x1080",
+        "startedAt": "2026-10-02T23:28:02.187Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:28:02.191Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:50948",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:28:02.305Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:28:02.305Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      },
+      {
+        "role": "anonymous",
+        "viewport": "1920x1080",
+        "startedAt": "2026-10-02T23:28:04.644Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:28:04.648Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:50948",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": "2026-10-02T23:28:05.190Z",
+        "gotoResponseStatus": 200,
+        "completedAt": "2026-10-02T23:28:05.190Z",
+        "failedAt": null,
+        "pendingRequestCount": 0,
+        "pendingRequests": [],
+        "pendingRequestsTruncated": false
+      }
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "proxyClosed": true,
+      "contextsOpened": 6,
+      "contextsClosed": 6,
+      "downloads": [
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/09e7e81a-48e0-4b49-801e-b37449cadfa5",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/d031d5c2-91e3-42b7-8209-9e678064d006",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/6860d1d6-f6a8-4557-97eb-364fb2e61450",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/e8bb7f6d-b8fd-4f62-9e01-ddcf1e4fc95c",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/989be658-3832-496f-b85d-3c5aeceba647",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/8952fd81-497d-40d9-affd-1b644c0d5e9b",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/eaf8d7a1-0a26-434f-8aa3-2a332e56d2ae",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/6e7bc40d-0a27-46c5-bb32-353956654b7f",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/e37d538c-1f2c-41f1-b397-ae868f67a915",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/5ce5ca99-f1cd-4b5b-8852-38c97edc5530",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/107b4cde-ba75-48eb-854d-417037c13c24",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/386501d3-4779-45f4-a75b-a2829a5d58bc",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/d636f799-5bb0-4171-a8ac-9a1548f9706a",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/bcc4b1ed-572e-4d80-9ba1-871f2b62dadf",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/4b0494ff-8748-4f56-a84c-814fe1bca207",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/95a8c90a-a599-4d43-8033-d2eaa13ccaaa",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/c2242cdc-bec0-4d06-b566-9150435a4ce5",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/11228f11-f23a-4926-8426-421863ffeee1",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/95a00fe2-55d7-4f14-8d72-894982c678f7",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/4f3cba3a-2a45-43a3-95ff-d619dc2cf3ad",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/793bf786-aa14-4281-a38f-2bf6813d591f",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/ea35fbd5-f80d-4c9a-bf62-e630d3855d1f",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/8bab5702-301d-4172-9b85-3e7c0a7fe6c6",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/79687514-ca31-47db-9749-cbd3450417e1",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/f896c8a6-0c3c-4552-89e4-d61425d3851f",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/0d244cea-a075-4426-b3f4-6f4bb24004fe",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/bfb163f0-d46a-4933-86d8-12b7bcc6a4cf",
+          "deleted": true
+        },
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright-artifacts-RLKT2F/498470b1-ed24-4e3d-b910-bc874682bb2f",
+          "deleted": true
+        }
+      ],
+      "profiles": [
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright_chromiumdev_profile-rtJRid",
+          "device": 16777230,
+          "inode": 141378065,
+          "removed": true
+        }
+      ],
+      "logouts": [
+        {
+          "role": "low",
+          "viewport": "1366x768",
+          "authenticated": false,
+          "status": 200,
+          "sessionStatus": 200,
+          "wasAuthenticated": true,
+          "via": "browser"
+        },
+        {
+          "role": "admin",
+          "viewport": "1366x768",
+          "authenticated": false,
+          "status": 200,
+          "sessionStatus": 200,
+          "wasAuthenticated": true,
+          "via": "browser"
+        },
+        {
+          "role": "low",
+          "viewport": "1920x1080",
+          "authenticated": false,
+          "status": 200,
+          "sessionStatus": 200,
+          "wasAuthenticated": true,
+          "via": "browser"
+        },
+        {
+          "role": "admin",
+          "viewport": "1920x1080",
+          "authenticated": false,
+          "status": 200,
+          "sessionStatus": 200,
+          "wasAuthenticated": true,
+          "via": "browser"
+        }
+      ],
+      "temporaryFilesRemaining": 0
+    },
+    "summary": {
+      "routeCount": 22,
+      "reportRuns": 28,
+      "tenantRuns": 2,
+      "inventoryAdjustmentCalls": 0
+    },
+    "catalogCounts": [
+      {
+        "viewport": "1366x768",
+        "entries": 11
+      },
+      {
+        "viewport": "1920x1080",
+        "entries": 11
+      }
+    ],
+    "reportCounts": {
+      "sales-detail": 4,
+      "sales-summary": 4,
+      "sales-order-tracking": 4,
+      "receivable-detail": 4,
+      "receivable-summary": 4,
+      "payable-detail": 4,
+      "payable-summary": 4
+    }
+  }
+}

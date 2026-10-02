@@ -1,11 +1,24 @@
 #!/usr/bin/env node
 
-import { createHash } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadRegressionManifest } from "./validate-regression-manifest.mjs";
 
+import assert from "node:assert/strict";
+import http from "node:http";
+import { open, readFile } from "node:fs/promises";
+import { loginApi, captureA208CurrentExecutionIdentity } from "./helpers/regression-auth.mjs";
+import { createRegressionProcessTreeController } from "./helpers/regression-process-tree.mjs";
+import { prepareA208Fixture } from "./helpers/a208-current-fixture.mjs";
+import { runCurrentBrowser, assertA208OracleRows } from "./helpers/a208-current-browser.mjs";
+import { publishEvidenceBundle, verifyEvidenceBundle } from "./helpers/a208-evidence-bundle.mjs";
+
+// A208 rebuilds current playwright evidence on every controlled execution.
+// --historical retains the original read-only A153 contract and failure facts.
+
+async function runHistoricalClosure() {
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
 const resultPath = path.join(verificationDir, "a153-6e-closure-regression.json");
@@ -1175,3 +1188,397 @@ writeFileSync(
 
 console.log(`A153 6E closure regression PASS (${checks.length} assertions)`);
 console.log(`evidence: ${path.relative(rootDir, resultPath)}`);
+
+}
+
+const currentRoot = path.resolve(import.meta.dirname, "..");
+const currentEntryIds = ["sales-detail", "sales-summary", "sales-order-tracking", "inventory-movement-detail",
+  "material-scrap-form", "material-scrap-summary", "receivable-detail", "receivable-summary",
+  "payable-detail", "payable-summary", "numbering-rule-settings"];
+const currentMonetaryReports = ["sales-detail", "sales-summary", "sales-order-tracking",
+  "receivable-detail", "receivable-summary", "payable-detail", "payable-summary"];
+const currentViewports = [{ width: 1366, height: 768 }, { width: 1920, height: 1080 }];
+const expectedCurrentScreenshots = currentEntryIds.flatMap((entryId) => currentViewports.map(({ width, height }) => ({
+  name: `${entryId}-${width}x${height}.png`, width, height
+})));
+const currentHash = (value) => createHash("sha256").update(value).digest("hex");
+const sleepCurrent = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+// This process also serves the browser proxy. Each guarded synchronous process
+// snapshot verifies all frozen sources, so the default 100 ms monitor starves
+// asset responses. Keep monitoring and identity stabilization at a usable cadence.
+const currentProcessTree = createRegressionProcessTreeController({ pollIntervalMs: 1000 });
+
+async function captureCurrentIdentity() {
+  return captureA208CurrentExecutionIdentity();
+}
+
+async function reserveHttpPort() {
+  const server = http.createServer((_request, response) => response.end());
+  await new Promise((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
+  const address = server.address();
+  const port = typeof address === "object" && address ? address.port : 0;
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  assert(port > 0);
+  return port;
+}
+
+async function startCurrentBackend(resource, runId, phase, identity) {
+  const port = await reserveHttpPort();
+  assert.notEqual(port, 8080, "A208 must not bind the live backend port");
+  assert.notEqual(port, 5173, "A208 must not bind the live frontend port");
+  const logPath = path.join(currentRoot, "verification/logs", `a208-${runId}-${phase}-backend.log`);
+  const logFile = await open(logPath, "wx", 0o600);
+  const javaHome = "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home";
+  const env = {
+    HOME: process.env.HOME, PATH: `${javaHome}/bin:${process.env.PATH}`, JAVA_HOME: javaHome,
+    LANG: "en_US.UTF-8", LC_ALL: "en_US.UTF-8", MAVEN_SKIP_RC: "true",
+    ...resource.backendEnv,
+    JDY_SERVER_PORT: String(port), SPRING_PROFILES_ACTIVE: "local",
+    JDY_DEV_BUILD_FINGERPRINT: identity.backendFingerprint,
+    JDY_TEST_INVENTORY_ADJUSTMENT_API_ENABLED: "false",
+    JDY_TEST_INVENTORY_ADJUSTMENT_ALLOWED_ACCOUNT_SETS: ""
+  };
+  const child = spawn("./mvnw", ["spring-boot:run"], {
+    cwd: path.join(currentRoot, "backend"), env, detached: false, stdio: ["ignore", logFile.fd, logFile.fd]
+  });
+  const backend = { child, port, baseUrl: `http://127.0.0.1:${port}`, logPath, spawnError: null };
+  resource.currentBackend = backend;
+  child.once("error", (error) => { backend.spawnError = error; });
+  try { currentProcessTree.register(backend); } finally { await logFile.close(); }
+  for (let attempt = 0; attempt < 240; attempt += 1) {
+    if (backend.spawnError) throw backend.spawnError;
+    assert(child.exitCode === null, "isolated backend exited before readiness; inspect its owned local log");
+    try {
+      const response = await fetch(`${backend.baseUrl}/api/system/health`, { signal: AbortSignal.timeout(1000) });
+      if (response.ok) {
+        const health = await response.json();
+        assert.equal(health.status, "UP");
+        assert.equal(health.devBuildFingerprint, identity.backendFingerprint);
+        assert.equal(health.testInventoryAdjustmentApi, false);
+        backend.health = health;
+        return backend;
+      }
+    } catch (error) { if (error?.code === "ERR_ASSERTION") throw error; }
+    await sleepCurrent(500);
+  }
+  throw new Error("isolated backend readiness timed out; inspect its owned local log");
+}
+
+async function stopCurrentBackend(backend) {
+  if (!backend) return;
+  if (!currentProcessTree.isAlive(backend)) return;
+  currentProcessTree.signal(backend, "SIGTERM");
+  const deadline = Date.now() + 8_000;
+  while (currentProcessTree.isAlive(backend) && Date.now() < deadline) await sleepCurrent(100);
+  if (currentProcessTree.isAlive(backend)) {
+    currentProcessTree.signal(backend, "SIGKILL");
+    const killDeadline = Date.now() + 3_000;
+    while (currentProcessTree.isAlive(backend) && Date.now() < killDeadline) await sleepCurrent(100);
+  }
+  assert(!currentProcessTree.isAlive(backend), "A208 isolated backend processes remain");
+}
+
+function assertCurrentCleanup(cleanup) {
+  for (const key of ["database", "redis", "sessions", "processes", "residue"]) assert.equal(cleanup?.[key], 0, `A208 ${key} residue`);
+  assert.equal(cleanup.ok, true);
+  assert.equal(cleanup.explicitSessionClosureVerified, true);
+  assert.equal(cleanup.sessionsBeforeCleanup, 0);
+}
+
+async function currentPhase(runId, phase, identity) {
+  const startedAt = new Date().toISOString();
+  const resource = await prepareA208Fixture({ rootDir: currentRoot, runId, phase, sourceIdentity: identity });
+  let fixture, browserResult, error, cleanup;
+  let injectionReached = false;
+  try {
+    const backend = await startCurrentBackend(resource, runId, phase, identity);
+    const adminCookie = await loginApi(backend.baseUrl, "admin", "admin123", "BLD-TEST");
+    fixture = await resource.seed({ baseUrl: backend.baseUrl, adminCookie });
+    if (phase === "fault") {
+      injectionReached = true;
+      throw new Error("A208_AFTER_FIXTURE_INJECTED_FAILURE");
+    }
+    browserResult = await runCurrentBrowser({
+      fixture, backendUrl: backend.baseUrl, identity,
+      frontendIdentity: { verifiedBy: "standard-regression-preflight", backendFingerprint: identity.backendFingerprint }
+    });
+  } catch (failure) { error = failure; }
+  finally {
+    let stopped = false;
+    const cleanupErrors = [];
+    try { await stopCurrentBackend(resource.currentBackend); stopped = true; }
+    catch (failure) { cleanupErrors.push(failure); }
+    if (stopped) {
+      try { cleanup = await resource.cleanup({ backendStopped: true }); }
+      catch (failure) { cleanupErrors.push(failure); }
+    }
+    if (cleanupErrors.length) {
+      error = new AggregateError([...(error ? [error] : []), ...cleanupErrors], "A208 phase or cleanup failed");
+    }
+  }
+  // Keep phase diagnostics even when no publishable bundle can be produced.
+  // Select evidence explicitly: fixture credentials and response bodies stay private.
+  const phaseErrors = error instanceof AggregateError ? error.errors : error ? [error] : [];
+  const browserFailure = phaseErrors.find((item) => item.a208BrowserEvidence)?.a208BrowserEvidence;
+  const observedBrowser = browserResult?.evidence ?? browserFailure;
+  writeFileSync(path.join(currentRoot, "verification/logs", `a208-${runId}-${phase}-result.json`),
+    `${JSON.stringify({
+      taskId: "A208", runId, phase, identity, startedAt, completedAt: new Date().toISOString(),
+      injectionReached, failures: phaseErrors.map((item) => ({ name: item.name, message: item.message })),
+      resource: resource.evidence(), cleanup,
+      browser: observedBrowser ? {
+        diagnostics: observedBrowser.browserDiagnostics, proxy: observedBrowser.proxy,
+        navigationDiagnostics: observedBrowser.navigationDiagnostics,
+        cleanup: observedBrowser.cleanup, summary: observedBrowser.summary,
+        catalogCounts: observedBrowser.catalog.viewports.map((item) => ({ viewport: item.viewport, entries: item.entries.length })),
+        reportCounts: Object.fromEntries(Object.entries(observedBrowser.reports).map(([key, value]) => [key, value.runs.length]))
+      } : null
+    }, null, 2)}\n`, { flag: "wx", mode: 0o600 });
+  if (error && !(phase === "fault" && injectionReached && error.message === "A208_AFTER_FIXTURE_INJECTED_FAILURE")) throw error;
+  assertCurrentCleanup(cleanup);
+  if (phase === "fault") {
+    assert(injectionReached && error?.message === "A208_AFTER_FIXTURE_INJECTED_FAILURE", "fault phase must reach the genuine after-fixture injection");
+    assert.equal(browserResult, undefined);
+  } else if (error) throw error;
+  const evidence = {
+    taskId: "A208", runId, phase, identity, startedAt, completedAt: new Date().toISOString(),
+    status: phase === "fault" ? "EXPECTED_FAILURE" : "PASS", ok: true,
+    injectionReached, failure: error ? { name: error.name, message: error.message } : null,
+    environment: { health: resource.currentBackend.health, isolatedBackendOrigin: resource.currentBackend.baseUrl },
+    fixture: fixture.evidence, oracle: fixture.oracle,
+    expectations: { query: fixture.query, accounts: fixture.accounts, targets: fixture.targets },
+    browser: browserResult?.evidence ?? null, cleanup, resource: resource.evidence()
+  };
+  return { evidence, screenshots: browserResult?.screenshots ?? [] };
+}
+
+function exactCurrentSet(actual, expected, label) {
+  assert(Array.isArray(actual), `${label} must be an array`);
+  assert.equal(new Set(actual).size, actual.length, `${label} contains duplicates`);
+  assert.deepEqual([...actual].sort(), [...expected].sort(), label);
+}
+
+function verifyCurrentReport(run, oracle, reportKey, withCsv) {
+  assert.equal(run.oracleMatched, true);
+  assert.equal(run.api.total, oracle.total); assert.equal(run.browser.total, oracle.total);
+  assertA208OracleRows(run.api.rows, oracle.rows, `${reportKey} consumed API rows`);
+  assertA208OracleRows(run.api.totals, oracle.totals, `${reportKey} consumed totals`);
+  const columns = run.browser.columns;
+  assert(Array.isArray(columns) && columns.length > 0 && new Set(columns).size === columns.length);
+  const translations = {
+    postingAction: { AUDIT: "审核过账", REVERSE: "反审核", RED_AUDIT: "红字审核", RED_REVERSE: "红字反审核", RESERVE: "预留", RELEASE: "释放" },
+    traceQuality: { EXACT: "精确到行", CONTROLLED: "受控来源", HEADER_ONLY: "仅源单头", LEGACY: "历史流水" },
+    eventType: { AR_FACT: "应收发生", RECEIPT_ALLOCATION: "收款核销", RETURN_ALLOCATION: "退货冲减", AP_FACT: "应付发生", PAYMENT_ALLOCATION: "付款核销" }
+  };
+  const display = (row, key) => key === "qtyOnHandAfter" && (row[key] === null || row[key] === "")
+    ? "历史结存不可精确还原" : translations[key]?.[row[key]]
+      ?? (row[key] === null || row[key] === undefined || row[key] === "" ? "—" : String(row[key]));
+  const sortedCells = (rows) => rows.map((row) => JSON.stringify(row)).sort();
+  for (const row of run.api.rows) for (const column of columns) assert(Object.hasOwn(row, column));
+  assert.deepEqual(sortedCells(run.browser.rows), sortedCells(run.api.rows.map((row) => columns.map((key) => display(row, key)))),
+    `${reportKey} consumed visible rows must match independently verified API values`);
+  assert.deepEqual(sortedCells(run.browser.totals), sortedCells(run.api.totals.map((row) => columns.map((key, index) =>
+    Object.hasOwn(row, key) ? display(row, key) : index === 0 ? "服务端合计" : ""))), `${reportKey} consumed visible totals`);
+  if (withCsv) {
+    assert.equal(run.csv.oracleMatched, true); assert.equal(run.csv.total, oracle.total);
+    assert(run.csv.bytes > 0 && typeof run.csv.fileName === "string" && run.csv.fileName.endsWith(".csv"));
+    assert.deepEqual(run.csv.columns, oracle.csvColumns);
+    const expected = oracle.rows.map((row) => Object.fromEntries(oracle.csvColumns.map(({ key }) => [key, row[key]])));
+    assertA208OracleRows(run.csv.rows, expected, `${reportKey} consumed CSV`, { csv: true });
+  }
+}
+
+function verifyCurrentSemantics(formal, fault, identity, runId) {
+  for (const [phase, evidence] of [["formal", formal], ["fault", fault]]) {
+    assert.equal(evidence.taskId, "A208"); assert.equal(evidence.runId, runId);
+    assert.equal(evidence.phase, phase); assert.deepEqual(evidence.identity, identity);
+    assert.equal(evidence.ok, true); assertCurrentCleanup(evidence.cleanup);
+    assert.equal(evidence.environment.health.status, "UP");
+    assert.equal(evidence.environment.health.testInventoryAdjustmentApi, false);
+    assert.equal(evidence.environment.health.devBuildFingerprint, identity.backendFingerprint);
+    assert.deepEqual(evidence.fixture.sourceIdentity, identity);
+    assert.equal(evidence.fixture.inventoryAdjustmentApi, false);
+    assert.equal(evidence.fixture.forbiddenInventoryAdjustmentRequests, 0);
+    assert.equal(evidence.resource.seeded, true); assert.equal(evidence.resource.closed, true);
+    assert.deepEqual(evidence.resource.cleanup, evidence.cleanup);
+    assert.equal(evidence.resource.runId, runId); assert.equal(evidence.fixture.runId, runId);
+    assert.equal(evidence.resource.phase, phase); assert.equal(evidence.fixture.phase, phase);
+    assert.match(evidence.fixture.database, /^jdy_a208_fresh_[a-f0-9]{12}$/);
+    assert.equal(evidence.resource.database, evidence.fixture.database);
+    assert.equal(evidence.resource.databaseOid, evidence.fixture.databaseOid);
+    assert.equal(evidence.cleanup.databaseOid, evidence.fixture.databaseOid);
+    assert.equal(evidence.resource.ownerMarker, evidence.fixture.ownership);
+    const origin = new URL(evidence.environment.isolatedBackendOrigin);
+    assert.equal(origin.protocol, "http:"); assert.equal(origin.hostname, "127.0.0.1");
+    assert(origin.port && !["8080", "5173"].includes(origin.port));
+    assert.equal(origin.origin, evidence.environment.isolatedBackendOrigin);
+    exactCurrentSet(Object.keys(evidence.oracle), ["public", "tenant"], "oracle scopes");
+    for (const scope of ["public", "tenant"]) {
+      exactCurrentSet(Object.keys(evidence.oracle[scope]), currentMonetaryReports, "oracle report set");
+      for (const report of currentMonetaryReports) exactCurrentSet(Object.keys(evidence.oracle[scope][report]), ["CNY", "USD"], "oracle currencies");
+    }
+    assert(evidence.resource.bootstrapSessions.length > 0);
+    assert(evidence.resource.bootstrapSessions.every((session) => session.authenticatedAfterLogout === false));
+    assert(Number.isFinite(Date.parse(evidence.startedAt)) && Date.parse(evidence.completedAt) >= Date.parse(evidence.startedAt));
+  }
+  assert.equal(fault.status, "EXPECTED_FAILURE"); assert.equal(fault.injectionReached, true);
+  assert.equal(fault.failure.message, "A208_AFTER_FIXTURE_INJECTED_FAILURE"); assert.equal(fault.browser, null);
+  assert.equal(formal.status, "PASS"); assert.equal(formal.injectionReached, false); assert.equal(formal.failure, null);
+  assert(Date.parse(fault.completedAt) <= Date.parse(formal.startedAt));
+  assert.notEqual(formal.fixture.database, fault.fixture.database, "formal must rebuild a distinct database after fault cleanup");
+  const browser = formal.browser;
+  assert.deepEqual(browser.sourceIdentity, identity);
+  assert.equal(browser.summary.routeCount, 22); assert.equal(browser.summary.reportRuns, 28);
+  assert.equal(browser.summary.tenantRuns, 2); assert.equal(browser.summary.inventoryAdjustmentCalls, 0);
+  assert.equal(browser.catalog.summary.passed, 22); assert.equal(browser.catalog.summary.total, 22);
+  const viewports = currentViewports.map(({ width, height }) => `${width}x${height}`);
+  exactCurrentSet(browser.catalog.viewports.map((item) => item.viewport), viewports, "catalog viewports");
+  for (const viewport of browser.catalog.viewports) {
+    exactCurrentSet(viewport.entries.map((item) => item.entryId), currentEntryIds, "catalog entries");
+    for (const entry of viewport.entries) {
+      assert.equal(entry.passed, true); assert.equal(entry.screenshot, `${entry.entryId}-${viewport.viewport}.png`);
+      assert(typeof entry.contentTestId === "string" && entry.contentTestId.length > 0);
+    }
+  }
+  exactCurrentSet(Object.keys(browser.reports), currentMonetaryReports, "monetary report set");
+  for (const reportKey of currentMonetaryReports) {
+    const runs = browser.reports[reportKey].runs;
+    exactCurrentSet(runs.map((run) => `${run.viewport}:${run.currency}`),
+      viewports.flatMap((viewport) => ["CNY", "USD"].map((currency) => `${viewport}:${currency}`)), `${reportKey} matrix`);
+    for (const run of runs) {
+      assert.equal(run.scope, "public"); assert.equal(run.oracleMatched, true);
+      const oracle = formal.oracle.public[reportKey][run.currency];
+      assert.equal(run.api.total, oracle.total); assert.equal(run.browser.total, oracle.total); assert.equal(run.csv.total, oracle.total);
+      assert.equal(oracle.total, 21); assert.deepEqual(run.browser.pages, [20, 1]);
+      assert.equal(run.api.rows.length, oracle.total); assert.equal(run.browser.rows.length, oracle.total); assert.equal(run.csv.rows.length, oracle.total);
+      assert.deepEqual(run.query, { ...formal.expectations.query, currency: run.currency });
+      verifyCurrentReport(run, oracle, reportKey, true);
+    }
+  }
+  exactCurrentSet(Object.keys(browser.specials), ["F042", "F061", "F093"], "special contracts");
+  for (const key of ["F042", "F061", "F093"]) {
+    exactCurrentSet(browser.specials[key].runs.map((run) => run.viewport), viewports, `${key} viewports`);
+    for (const run of browser.specials[key].runs) {
+      assert.deepEqual(run.sourceIdentity, identity);
+      if (key === "F093") {
+        const expected = formal.expectations.targets.numbering;
+        const stable = (rule) => Object.fromEntries(["documentType", "typeCode", "label", "prefix", "width", "lastNumber", "enabled"]
+          .map((field) => [field, field === "lastNumber" ? String(rule[field]) : rule[field]]));
+        exactCurrentSet(run.expectedDocumentTypes, expected.expectedRules.map((rule) => rule.documentType), "expected numbering registry");
+        exactCurrentSet(run.observedDocumentTypes, run.expectedDocumentTypes, "observed numbering registry");
+        assert.equal(run.documentType, expected.mutation.documentType);
+        assert.deepEqual(stable(run.before), stable(expected.mutation.before));
+        assert.deepEqual(stable(run.changed), stable(expected.mutation.after));
+        assert.deepEqual(stable(run.restored), stable(run.before));
+        assert.equal(BigInt(run.changed.version), BigInt(run.before.version) + 1n);
+        assert.equal(BigInt(run.restored.version), BigInt(run.changed.version) + 1n);
+        assert.equal(run.restoredValues, true); assert.equal(run.versionAdvanced, true);
+      } else {
+        const target = formal.expectations.targets[key === "F042" ? "inventory" : "scrap"];
+        assert.deepEqual(run.report.query, target.query);
+        verifyCurrentReport(run.report, target, target.reportKey, false);
+        assert.equal(run.source.expectedBillNo, target.sourceBillNo);
+        assert.equal(run.source.observedBillNo, target.sourceBillNo);
+        assert.equal(run.source.formTestId, target.formTestId ?? null);
+        assert.equal(run.source.formSelector, target.formSelector ?? null);
+        assert.equal(run.source.billNoTestId, target.billNoTestId);
+        assert.equal(run.sourceApi.action, "DETAIL");
+        assert.equal(run.sourceApi.document.billNo, target.sourceBillNo);
+        assert.equal(run.sourceApi.document.status, "AUDITED");
+        if (key === "F061") {
+          assert.deepEqual([target.lifecycle.draftRows, target.lifecycle.auditedRows,
+            target.lifecycle.reversedRows, target.lifecycle.reauditedRows], [0, 21, 0, 21]);
+          assert.equal(target.lifecycle.inventoryPostingCount, 0);
+        }
+      }
+    }
+  }
+  const apiCases = currentEntryIds.filter((entry) => !["material-scrap-form", "numbering-rule-settings"].includes(entry))
+    .flatMap((entry) => [["admin", "query", 200], ["low", "query", 403], ["anonymous", "query", 401],
+      ["low", "export", 403], ["anonymous", "export", 401]].map(([role, kind, status]) => ({ entry, role, kind, status })));
+  apiCases.push(...[["admin", 200], ["low", 403], ["anonymous", 401]]
+    .map(([role, status]) => ({ entry: "numbering-rule-settings", role, kind: "registry", status })));
+  apiCases.push(...[["low", 403], ["anonymous", 401]]
+    .map(([role, status]) => ({ entry: "material-scrap-form", role, kind: "detail", status })));
+  exactCurrentSet(browser.permissions.api.map((check) => check.caseId),
+    apiCases.map(({ entry, role, kind }) => `${entry}:${role}:${kind}`), "permission API cases");
+  for (const expected of apiCases) {
+    const check = browser.permissions.api.find((item) => item.caseId === `${expected.entry}:${expected.role}:${expected.kind}`);
+    assert.equal(check.entryId, expected.entry); assert.equal(check.role, expected.role); assert.equal(check.kind, expected.kind);
+    assert.equal(check.expected, expected.status); assert.equal(check.actual, expected.status);
+    const pathname = new URL(check.pathname, "http://localhost").pathname;
+    assert.equal(pathname, expected.kind === "registry" ? "/api/numbering/rules"
+      : expected.kind === "detail" ? formal.expectations.targets.scrap.apiPath
+        : `/api/reports/${expected.entry}${expected.kind === "export" ? "/export.csv" : ""}`);
+  }
+  const low = browser.permissions.browser.filter((check) => check.role === "low");
+  exactCurrentSet(low.map((check) => `${check.viewport}:${check.entryId}`),
+    viewports.flatMap((viewport) => currentEntryIds.map((entryId) => `${viewport}:${entryId}`)), "low permission UI matrix");
+  for (const check of low) {
+    assert.deepEqual(check.expected, { entryVisible: false, queryVisible: false });
+    assert.deepEqual(check.actual, check.expected);
+  }
+  const anonymous = browser.permissions.browser.filter((check) => check.role === "anonymous");
+  exactCurrentSet(anonymous.map((check) => check.viewport), viewports, "anonymous UI matrix");
+  for (const check of anonymous) {
+    assert.equal(check.entryId, "login");
+    assert.deepEqual(check.expected, { loginVisible: true, authenticatedContentVisible: false });
+    assert.deepEqual(check.actual, check.expected);
+  }
+  assert.equal(browser.permissions.browser.length, 24);
+  exactCurrentSet(browser.tenantIsolation.runs.map((run) => run.viewport), viewports, "tenant matrix");
+  for (const run of browser.tenantIsolation.runs) {
+    assert.deepEqual(run.stages.map((stage) => stage.stage), ["public-before", "tenant", "public-after"]);
+    for (const [index, stage] of run.stages.entries()) {
+      const scope = index === 1 ? "tenant" : "public";
+      assert.equal(stage.scope, scope);
+      const account = formal.expectations.accounts[scope];
+      assert.deepEqual(stage.session, { code: account.code, schema: account.schema });
+      exactCurrentSet(stage.runs.map((item) => item.currency), ["CNY", "USD"], "tenant currencies");
+      for (const item of stage.runs) {
+        assert.deepEqual(item.query, { ...formal.expectations.query, currency: item.currency });
+        assert.deepEqual(item.browser.pages, [20, 1]);
+        verifyCurrentReport(item, formal.oracle[scope]["sales-detail"][item.currency], "sales-detail", false);
+      }
+    }
+    assert.notDeepEqual(run.stages[0].runs[0].api.rows, run.stages[1].runs[0].api.rows);
+  }
+  assert.deepEqual(browser.browserDiagnostics, { consoleErrors: [], pageErrors: [], requestFailures: [] });
+  assert.equal(browser.proxy.backendOrigin, formal.environment.isolatedBackendOrigin);
+  for (const key of ["adjustmentRequests", "rejectedRequests", "upstreamErrors"]) assert.equal(browser.proxy[key], 0);
+  assert(browser.proxy.apiRequests > 0 && browser.proxy.assetRequests > 0);
+  assert.equal(browser.cleanup.browserClosed, true); assert.equal(browser.cleanup.proxyClosed, true);
+  assert.equal(browser.cleanup.temporaryFilesRemaining, 0);
+  assert.equal(browser.cleanup.contextsOpened, 6); assert.equal(browser.cleanup.contextsClosed, 6);
+  assert.equal(browser.cleanup.downloads.length, 28); assert.equal(browser.cleanup.profiles.length, 1);
+  for (const item of [...browser.cleanup.downloads, ...browser.cleanup.profiles]) {
+    assert(path.isAbsolute(item.path)); assert.equal(existsSync(item.path), false);
+    assert.equal(item.deleted ?? item.removed, true);
+  }
+  exactCurrentSet(browser.cleanup.logouts.map((item) => `${item.role}:${item.viewport}`),
+    viewports.flatMap((viewport) => ["admin", "low"].map((role) => `${role}:${viewport}`)), "browser logout matrix");
+  assert(browser.cleanup.logouts.every((item) => item.authenticated === false && item.wasAuthenticated === true
+    && item.status >= 200 && item.status < 300 && item.sessionStatus === 200 && item.via === "browser"));
+}
+
+async function runCurrentClosure() {
+  // The bootstrap guard attests the isolated A153 entry. Auth has already
+  // consumed its one-use environment capability before this module executes.
+  const identity = await captureCurrentIdentity();
+  const runId = randomBytes(16).toString("hex");
+  const fault = await currentPhase(runId, "fault", identity);
+  const formal = await currentPhase(runId, "formal", identity);
+  assert.deepEqual(await captureCurrentIdentity(), identity, "current source changed during acceptance");
+  verifyCurrentSemantics(formal.evidence, fault.evidence, identity, runId);
+  publishEvidenceBundle({ rootDir: currentRoot, runId, identity, formal: formal.evidence, fault: fault.evidence, screenshots: formal.screenshots });
+  const bundle = verifyEvidenceBundle({ rootDir: currentRoot, runId, expectedIdentity: identity, expectedScreenshots: expectedCurrentScreenshots });
+  verifyCurrentSemantics(bundle.formal, bundle.fault, identity, runId);
+  assert.deepEqual(await captureCurrentIdentity(), identity, "current source changed before final consumption");
+  console.log(JSON.stringify({ taskId: "A208", entry: "A153", mode: bundle.mode, ok: true, runId,
+    evidenceDirectory: bundle.relativeDirectory, identity, routes: 22, monetaryRuns: 28,
+    screenshotCount: bundle.screenshots.length, bundleSha256: bundle.bundleSha256,
+    faultRecovery: true, historicalEvidenceModified: false }));
+}
+
+if (process.argv.includes("--historical")) await runHistoricalClosure();
+else await runCurrentClosure();

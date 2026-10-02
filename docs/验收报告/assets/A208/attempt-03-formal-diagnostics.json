@@ -1,0 +1,460 @@
+{
+  "taskId": "A208",
+  "runId": "52af8ed1656f322f8cfe70ad8b652794",
+  "phase": "formal",
+  "identity": {
+    "gitHead": "7c1181962339dca256fa77dfaf698027184c8054",
+    "sourceSha256": "26819665320d556cef440a71985925d2438dec05b164a3e10814c102a607b4ce",
+    "sourceFileCount": 920,
+    "backendFingerprint": "5f80b6d7612e1047cb6f49095d091c7c00825d49b6ea784184ae37205503b097",
+    "runnerSha256": "cbda244d263659c6f384b0687d39de8be03b8af050067effb41c73bb58f6d29a"
+  },
+  "startedAt": "2026-10-02T23:17:49.109Z",
+  "completedAt": "2026-10-02T23:21:56.369Z",
+  "injectionReached": false,
+  "failures": [
+    {
+      "name": "TimeoutError",
+      "message": "page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:50234/\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    }
+  ],
+  "resource": {
+    "runId": "52af8ed1656f322f8cfe70ad8b652794",
+    "phase": "formal",
+    "database": "jdy_a208_fresh_8d13198a0331",
+    "databaseOid": "42659",
+    "ownerMarker": "A208:52af8ed1656f322f8cfe70ad8b652794:formal:8d13198a0331",
+    "redisPrefix": "jdy:a208:8d13198a0331:",
+    "seeded": true,
+    "inputSha256": "8b01e43655288e085acf361bb0e3c27e0d16736e0347c3c2cd12e64794d6a901",
+    "bootstrapSessions": [
+      {
+        "purpose": "bootstrap",
+        "cookieSha256": "b9b3639e347277bb342c8b2d1387c7aeaf74a10eacd99478813dc65b79fff2dd",
+        "authenticatedAfterLogout": false
+      }
+    ],
+    "closed": true,
+    "cleanup": {
+      "database": 0,
+      "redis": 0,
+      "sessions": 0,
+      "processes": 0,
+      "residue": 0,
+      "deletedOwnedRedisKeys": 0,
+      "databaseOid": "42659",
+      "sessionsBeforeCleanup": 0,
+      "explicitSessionClosureVerified": true,
+      "ok": true
+    }
+  },
+  "cleanup": {
+    "database": 0,
+    "redis": 0,
+    "sessions": 0,
+    "processes": 0,
+    "residue": 0,
+    "deletedOwnedRedisKeys": 0,
+    "databaseOid": "42659",
+    "sessionsBeforeCleanup": 0,
+    "explicitSessionClosureVerified": true,
+    "ok": true
+  },
+  "browser": {
+    "diagnostics": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailures": []
+    },
+    "proxy": {
+      "origin": "http://127.0.0.1:50234",
+      "backendOrigin": "http://127.0.0.1:50042",
+      "frontendOrigin": "http://127.0.0.1:5173",
+      "apiRequests": 2,
+      "assetRequests": 133,
+      "rejectedRequests": 0,
+      "adjustmentRequests": 0,
+      "upstreamErrors": 0,
+      "hmrConnections": 1
+    },
+    "navigationDiagnostics": [
+      {
+        "role": "admin",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-02T23:21:05.524Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-02T23:21:10.076Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:50234",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": null,
+        "gotoResponseStatus": null,
+        "completedAt": null,
+        "failedAt": "2026-10-02T23:21:26.524Z",
+        "pendingRequestCount": 99,
+        "pendingRequests": [
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/inventory/stock-alert/definition.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/table/ColumnFilterPopover.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/ActionBar.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/actions/actionRegistry.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/table/TableCoreHeaderCell.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/table/useColumnFilters.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/table/useListColumnFilters.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/table/useColumnReorder.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/app/documentLifecyclePolicy.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/master-data/useMasterDataMaintenance.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/list/useDataListDefinition.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/list/useDataListColumnPreferences.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/list/useDataListSelection.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/list/useDataListSummary.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/list/ListQueryBar.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/ProductCategorySidebar.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/useProductCategoryFacet.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/DocumentDialogs.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/DocumentForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/inventory/other-stock-in/useOtherStockInDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/inventory/other-stock-out/useOtherStockOutDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/inventory/stock-count/useStockCountDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/inventory/stock-count-gain/useStockCountGainDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/inventory/stock-count-loss/useStockCountLossDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/inventory/stock-transfer/useStockTransferDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/app/sourceSelectorLifecycle.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/SourceSelectorDialog.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/production/material-issue/useMaterialIssueDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/production/material-return/useMaterialReturnDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/MaterialScrapEntryTable.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/StandardDocument.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/production/material-scrap/MaterialScrapForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/MasterSelectorDialog.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/ProductionPlanEntryTable.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/production/production-plan/ProductionPlanForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/BomEntryTable.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/production/bom/BomForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/production/production-task/ProductionTaskForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/production/product-in/useProductInDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/components/EntryTable.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/outsourcingApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/sourceSelectorListApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/purchaseOrderApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/purchasePlanningApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/purchase/purchase-requisition/PurchasePlanningEntryTable.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/purchaseInApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/metadata/registry.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/salesQuoteApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/sales/delivery-notice/useDeliveryNoticeDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/sales/sales-out/useSalesOutDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/salesReturnApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/sales/sales-return/useSalesReturnDocument.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/services/financeApi.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:50234",
+            "pathname": "/src/modules/finance/SettlementDocumentForm.vue",
+            "method": "GET"
+          }
+        ],
+        "pendingRequestsTruncated": true
+      }
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "proxyClosed": true,
+      "contextsOpened": 1,
+      "contextsClosed": 1,
+      "downloads": [],
+      "profiles": [
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright_chromiumdev_profile-KTDvZ1",
+          "device": 16777230,
+          "inode": 141370662,
+          "removed": true
+        }
+      ],
+      "logouts": [
+        {
+          "role": "admin",
+          "viewport": "1366x768",
+          "authenticated": false,
+          "status": null,
+          "sessionStatus": 200,
+          "wasAuthenticated": false,
+          "via": "cleanup-api"
+        }
+      ],
+      "temporaryFilesRemaining": 0
+    },
+    "summary": {},
+    "catalogCounts": [],
+    "reportCounts": {
+      "sales-detail": 0,
+      "sales-summary": 0,
+      "sales-order-tracking": 0,
+      "receivable-detail": 0,
+      "receivable-summary": 0,
+      "payable-detail": 0,
+      "payable-summary": 0
+    }
+  }
+}

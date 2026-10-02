@@ -34,6 +34,7 @@ import {
   assertRegressionExecutionBaselineSync,
   consumeRegressionExecutionBaselineCapabilitySync
 } from "./regression-execution-integrity.mjs";
+import { regressionIsolatedBackendOnly } from "./regression-auth.mjs";
 
 export const regressionChildGuardTokenEnvironment = "JDY_REGRESSION_CHILD_GUARD_TOKEN";
 export const regressionDetachedSpawnLedgerFdEnvironment = "JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD";
@@ -120,6 +121,7 @@ const trustedArrayIncludes = Function.call.bind(Array.prototype.includes);
 const trustedArrayPush = Function.call.bind(Array.prototype.push);
 const trustedArraySlice = Function.call.bind(Array.prototype.slice);
 const trustedArraySort = Array.prototype.sort;
+const trustedBufferCompare = Buffer.compare.bind(Buffer);
 const trustedBufferAlloc = Buffer.alloc.bind(Buffer);
 const trustedBufferFrom = Buffer.from.bind(Buffer);
 const trustedBufferIsBuffer = Buffer.isBuffer.bind(Buffer);
@@ -191,8 +193,41 @@ const maximumDockerIntents = 1_024;
 let activeDetachedSpawnSeal = null;
 let regressionDockerOwnership = null;
 let regressionExecutionBaseline = null;
+let activeA208CurrentIdentityCapture = null;
 let regressionProtectedSuiteLockDir = "";
 const workspaceRoot = trustedPathResolve(import.meta.dirname, "../..");
+const a208BootstrapPath = trustedPathJoin(workspaceRoot, "scripts/helpers/regression-child-bootstrap.mjs");
+const a208EntryPath = trustedPathJoin(workspaceRoot, "scripts/a153-6e-closure-regression.mjs");
+// Capture the runner's entry proof before any manifest can mutate argv/env.
+const a208InvocationProof = trustedObjectFreeze({
+  bootstrapPath: process.argv[1],
+  entryPath: process.argv[2],
+  isolatedBackend: regressionIsolatedBackendOnly()
+});
+const a208SourceSelectors = trustedObjectFreeze([
+  "backend", "frontend/src", "frontend/package.json", "frontend/package-lock.json",
+  "frontend/vite.config.ts", "scripts", "config"
+]);
+const a208BackendSelectors = trustedObjectFreeze([
+  "backend/pom.xml", "backend/mvnw", "backend/mvnw.cmd", "backend/.mvn", "backend/src"
+]);
+const a208RunnerPaths = trustedObjectFreeze([
+  "scripts/a153-6e-closure-regression.mjs", "scripts/helpers/a208-current-fixture.mjs",
+  "scripts/helpers/a208-current-browser.mjs", "scripts/helpers/a208-evidence-bundle.mjs"
+]);
+// Match the execution-integrity Git boundary. Repository .gitattributes remain
+// active, so hash-object retains the build helper's Git text/EOL normalization.
+const a208GitEnvironment = trustedObjectFreeze({
+  __proto__: null,
+  HOME: "/var/empty", PATH: "/usr/bin:/bin:/usr/sbin:/sbin", GIT_ATTR_NOSYSTEM: "1",
+  GIT_CONFIG_COUNT: "0", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1",
+  GIT_OPTIONAL_LOCKS: "0", GIT_PAGER: "cat", PAGER: "cat"
+});
+const a208GitSafetyArguments = trustedObjectFreeze([
+  "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+  "-c", "core.attributesFile=/dev/null", "-c", "core.excludesFile=/dev/null",
+  "-c", "submodule.recurse=false"
+]);
 const trustedPath = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin";
 const trustedJavaHome = trustedRealpathSync("/opt/homebrew/opt/openjdk@21");
 const trustedNodeExecutable = trustedRealpathSync(process.execPath);
@@ -457,6 +492,89 @@ function captureExecutionBaseline() {
   }
 }
 
+function a208PathIsSelected(relativePath, selectors) {
+  for (const selector of selectors) {
+    if (relativePath === selector || trustedStringStartsWith(relativePath, `${selector}/`)) return true;
+  }
+  return false;
+}
+
+function a208IdentityHash(value) {
+  return trustedHashDigest(trustedHashUpdate(trustedCreateHash("sha256"), value), "hex");
+}
+
+function a208SourceJson(entries) {
+  // Serialize primitive fields explicitly: a manifest can still add toJSON to
+  // Object.prototype, which must not alter the attested source digest.
+  let result = "[";
+  for (let index = 0; index < entries.length; index += 1) {
+    if (index > 0) result += ",";
+    result += `{"name":${trustedJsonStringify(entries[index].name)},"sha256":${trustedJsonStringify(entries[index].sha256)}}`;
+  }
+  return `${result}]`;
+}
+
+function createA208CurrentIdentityCapture({ proof, baseline, assertIntegrity, assertControl, execFileSync }) {
+  if (proof.bootstrapPath !== a208BootstrapPath || proof.entryPath !== a208EntryPath
+    || proof.isolatedBackend !== true) return null;
+  // The closure, baseline and original exec primitive never leave the guard.
+  // In particular, the manifest cannot supply a path, command or environment.
+  return () => {
+    assertControl();
+    assertIntegrity();
+    const backendRoot = trustedPathJoin(workspaceRoot, "backend");
+    if (trustedRealpathSync(workspaceRoot) !== workspaceRoot || trustedRealpathSync(backendRoot) !== backendRoot) {
+      fail("A208 source roots must be canonical directories");
+    }
+    const gitOutput = (args) => trustedStringTrim(execFileSync("/usr/bin/git", [
+      ...a208GitSafetyArguments, "-C", workspaceRoot, ...args
+    ], { __proto__: null, cwd: workspaceRoot, shell: false, encoding: "utf8", env: a208GitEnvironment,
+      stdio: ["ignore", "pipe", "pipe"], maxBuffer: 16 * 1024 * 1024 }));
+    const assertSourceRoster = () => {
+      const status = gitOutput(["status", "--porcelain=v1", "--untracked-files=all", "--", ...a208SourceSelectors]);
+      for (const line of trustedStringSplit(status, "\n")) {
+        if (trustedStringStartsWith(line, "?? ")) fail("A208 current execution inputs must all be tracked");
+      }
+    };
+    assertSourceRoster();
+    const source = [];
+    const backendPaths = [];
+    for (const entry of baseline.entries) {
+      if (a208PathIsSelected(entry.path, a208SourceSelectors)) {
+        trustedArrayPush(source, { name: entry.path, sha256: entry.sha256 });
+      }
+      if (a208PathIsSelected(entry.path, a208BackendSelectors)) trustedArrayPush(backendPaths, entry.path);
+    }
+    trustedReflectApply(trustedArraySort, source, [(left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0]);
+    trustedReflectApply(trustedArraySort, backendPaths, [(left, right) =>
+      trustedBufferCompare(trustedBufferFrom(left), trustedBufferFrom(right))]);
+    if (source.length <= 100 || backendPaths.length === 0) fail("A208 tracked source roster is incomplete");
+    const runners = [];
+    for (const entry of source) {
+      if (trustedArrayIncludes(a208RunnerPaths, entry.name)) trustedArrayPush(runners, entry);
+    }
+    if (runners.length !== a208RunnerPaths.length) fail("A208 runner modules must all be tracked");
+    let backendInput = `identity-format\tjdy-dev-build-v1\nworkspace-root\t${workspaceRoot}\nbackend-root\t${backendRoot}\n`;
+    for (const relativePath of backendPaths) {
+      const blob = gitOutput(["hash-object", "--", trustedPathJoin(workspaceRoot, relativePath)]);
+      if (!trustedRegExpTest(/^[0-9a-f]{40}$/, blob)) fail("A208 backend Git blob identity is invalid");
+      backendInput += `${relativePath}\t${blob}\n`;
+    }
+    // The trusted baseline assertion re-reads every tracked inode and byte,
+    // HEAD and index. Check untracked additions on both sides as well.
+    assertSourceRoster();
+    assertIntegrity();
+    assertControl();
+    return trustedObjectFreeze({
+      gitHead: baseline.head,
+      sourceSha256: a208IdentityHash(a208SourceJson(source)),
+      sourceFileCount: source.length,
+      backendFingerprint: a208IdentityHash(backendInput),
+      runnerSha256: a208IdentityHash(a208SourceJson(runners))
+    });
+  };
+}
+
 function assertControlDescriptorProof(proof) {
   assertDescriptorIdentity(3, proof.secret);
   assertDescriptorIdentity(4, proof.detachedLedger);
@@ -605,7 +723,7 @@ function appendNormalizedArgument(target, ...values) {
 function safeRegressionDatabaseName(value) {
   return value === "jdy_erp"
     || value === "postgres"
-    || trustedRegExpTest(/^jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)_[0-9a-f]{12}$/, value);
+    || trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a208_fresh)_[0-9a-f]{12}$/, value);
 }
 
 function normalizedPsqlArguments(argv) {
@@ -683,7 +801,7 @@ function normalizedCreateDatabaseArguments(argv) {
     || argv[1] !== "jdy"
     || argv[2] !== "-O"
     || argv[3] !== "jdy"
-    || !trustedRegExpTest(/^jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)_[0-9a-f]{12}$/, argv[4])) {
+    || !trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a208_fresh)_[0-9a-f]{12}$/, argv[4])) {
     return null;
   }
   return argv;
@@ -695,7 +813,7 @@ function normalizedDropDatabaseArguments(argv) {
     || argv[1] !== "jdy"
     || argv[2] !== "--if-exists"
     || argv[3] !== "--force"
-    || !trustedRegExpTest(/^jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)_[0-9a-f]{12}$/, argv[4])) {
+    || !trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a208_fresh)_[0-9a-f]{12}$/, argv[4])) {
     return null;
   }
   return argv;
@@ -1925,6 +2043,13 @@ function installGuard() {
     baseline: regressionExecutionBaseline,
     execFileSync: originalExecFileSync
   });
+  activeA208CurrentIdentityCapture = createA208CurrentIdentityCapture({
+    proof: a208InvocationProof,
+    baseline: regressionExecutionBaseline,
+    assertIntegrity: assertExecutionIntegrity,
+    assertControl: () => assertControlDescriptorProof(descriptorProof),
+    execFileSync: originalExecFileSync
+  });
   assertExecutionIntegrity();
   assertTrustedExecutableIdentity(trustedNodeExecutable, "Node executable", trustedExecutableIdentities.node);
   startRegressionDockerLeaseWatchdog({
@@ -2212,6 +2337,15 @@ export function assertRegressionChildProcessGuardInstalled(expectedToken = "") {
 export function sealRegressionDetachedSpawnLedger() {
   if (typeof activeDetachedSpawnSeal !== "function") fail("detached spawn ledger seal is unavailable");
   activeDetachedSpawnSeal();
+}
+
+export function captureA208CurrentExecutionIdentitySync() {
+  const state = globalThis[guardStateSymbol];
+  if (arguments.length !== 0 || !state?.installed || typeof activeA208CurrentIdentityCapture !== "function") {
+    fail("A208 identity requires the installed isolated A153 runner without caller arguments");
+  }
+  assertControlDescriptorProof(state.descriptorProof);
+  return activeA208CurrentIdentityCapture();
 }
 
 installGuard();

@@ -1,6 +1,6 @@
 ---
-reportCount: 211
-reportFileListSha256: 5929a5ccf4d1eca93883808b78f6a76bda5056d46df8f2924b0b9fd2d90db61d
+reportCount: 212
+reportFileListSha256: 8ed9b1420ff0116ba9d2977f59e2bce289832f9e6bc16c0e09f26ec8d10b0eff
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5929a5ccf4d1eca93883808b78f6a76bda5056d46df8f2924b0b9fd2d9
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A208 当前验收证据可重建合同](验收报告-A208-当前验收证据可重建合同-20261003.md)：当前A153定向1/1、22图/28报表、完整证据发布消费和清理通过；历史缺图事实保留。
 
 - [A207 隔离运行与回归环境](验收报告-A207-隔离运行与回归环境-20261003.md)：独立数据与运行身份、可见页面、smoke13/13、原6容器/9卷保全。
 
