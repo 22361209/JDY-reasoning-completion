@@ -1,6 +1,6 @@
 ---
-reportCount: 207
-reportFileListSha256: 45dc0cea268a30868ec5a87ad8bceef58294a16f506a7602a8de102e24891666
+reportCount: 208
+reportFileListSha256: 61bc1c62c0cfdee6ed60872c005ace83dab2948cb22165134afc58ad7da73900
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 45dc0cea268a30868ec5a87ad8bceef58294a16f506a7602a8de102e24
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A204 非应收应付交付可用性审计](验收报告-A204-非应收应付交付可用性审计-20261002.md)：库存期初/盘点、领料、岗位权限及交付边界13组发现；业务只读，未运行UAT或full。
 
 - [A203 主工作树合并与本地分支清理](验收报告-A203-主工作树合并与本地分支清理-20260915.md)：7提交合入main，删除3分支和附加Git工作树，备份/证据保留并迁移专用运行；无push/full。
 
