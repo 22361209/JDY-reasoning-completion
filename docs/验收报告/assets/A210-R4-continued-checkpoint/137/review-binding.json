@@ -1,0 +1,72 @@
+{
+  "ok": true,
+  "runId": "a7c5eb2eded64fa495c3cb84417d376b",
+  "fullOrdinal": 137,
+  "scriptSha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+  "resultSource": "verification/a162-purchase-publication-regression.json",
+  "resultSha256": "099cfe0b8200acaa6ce94322653a5456f1640e0a82a3855d557a8dcc7ccf9091",
+  "binding": "unique private fixed-path final candidate; exact actual parent stdout full/tail serialization and generatedAt/batch within parent entry where present",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a162-wide-purchase-order-form-20261003192732.png",
+      "sha256": "3cbe6ad28c7c65e0a532184cb0c9334733f521576047e4aa1ded055207a433fc",
+      "bytes": 90292,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a162-wide-purchase-in-form-20261003192732.png",
+      "sha256": "ddf5ba7a46d583c455ede0e327da071a720bcd1f1e68cd1e1be13b68e0050010",
+      "bytes": 87285,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a162-wide-purchase-return-form-20261003192732.png",
+      "sha256": "14fe39e95d535cbc5aba01c8bedbc13c2409f3117d7d0fb104a94ca4030c11ad",
+      "bytes": 89379,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-order-form-20261003192732.png",
+      "sha256": "56973fdc9f6040dd6af5828a673b70ab019f984011893aac6b15e79c22dece37",
+      "bytes": 101152,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-in-form-20261003192732.png",
+      "sha256": "868fad83c2b71aecff8ade754ff2be38908f9060ce388b2904b238f2465c7446",
+      "bytes": 54770,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-return-form-20261003192732.png",
+      "sha256": "36924bb48f096ebf5f969b3b9d0fb82f0119f8aa629c214cc5f5e6f3464275e3",
+      "bytes": 57315,
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "semanticAndBusinessReview": {
+    "script": "PASS",
+    "deniedWrites": 6,
+    "sourceQuantitiesVerified": true,
+    "downstreamReverse409": true,
+    "operationLogActionsVerified": true,
+    "expectedBusinessFixturesRetained": true,
+    "retainedDocumentNumbers": {
+      "orderNo": "CGDD000024",
+      "inNo": "CGRK000087",
+      "returnNo": "CGTH000004"
+    },
+    "stockEffect": "source-derived net+2 CP-001/CK-001 from audit+2 return-1 reverse+1; not an independent full-stock snapshot",
+    "auxiliaryIdentityDeletionProof": "current source publishes child only after successful cleanup; retainQuarantinedIdentity omitted/false; helper rejects quarantine-only retention; childexit0+parent auxiliary closure confirm that strict contract",
+    "noInventedPrincipalDeletedField": true,
+    "financeSession": "source awaited logoutApiSession before publication",
+    "businessRestored": false,
+    "visualAcceptance": "4/6 images loading; independent repair required"
+  }
+}

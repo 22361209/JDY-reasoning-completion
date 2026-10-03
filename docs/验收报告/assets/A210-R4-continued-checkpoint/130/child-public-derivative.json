@@ -1,0 +1,28 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a148-inventory-movement-report-regression.json",
+  "sourceOriginalSha256": "9460913e1d67a34399d99fb1e8305fc9d2caf5aec1377cc8dbf1e7c623f4c567",
+  "sourceOriginalBytes": 107,
+  "parentRunId": "41d20700ec614578a668a29350e4434d",
+  "fullOrdinal": 130,
+  "includedFieldPaths": [
+    "taskId",
+    "generatedAt",
+    "status",
+    "checks"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "taskId": "A148",
+    "generatedAt": "2026-10-03T19:09:19.608Z",
+    "status": "passed",
+    "checks": 126
+  }
+}

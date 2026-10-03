@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "runId": "3dc0788f87134cbc9cc03a860ec5138e",
+  "fullOrdinal": 127,
+  "resultPath": "verification/a146-migration-isolation/a146-migration-29b34d80c7a7-result.json",
+  "resultSha256": "545b61bd9a0325ee38f5c3841112417fe42084aba44355490dc1db7dbabd5cb5",
+  "binding": "exact resultPath from parsed current parent stdout; token path/time window/full cleanup match; private candidate SHA matches",
+  "assertionCount": 133,
+  "cleanupVerified": true,
+  "databaseBooleanMeaning": "true means drop call succeeded; separate residue query is empty (different from A142 child field semantics)",
+  "limitations": [
+    "Restore section is a data-only structural copy; it is not a real backup/restore API execution.",
+    "Fail-closed invalid database is an intentional migration rejection, not a failed test.",
+    "No screenshots or full acceptance."
+  ]
+}

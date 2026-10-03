@@ -1,0 +1,18 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "runId": "3383d59261df48e1addbd507448853e1",
+  "childSha256": "c55feafa16b3af5fa046c35fc97313792f16d65be50b6648515d5af8983788dd",
+  "checks": [
+    "6334-character child serialization last4000 exact actual stdoutTail",
+    "private/public evidence,unique candidate,batch/time/source/auth/eightclosure bindings",
+    "5 lists each first5rows measured32px/header28/input28/font13/lineheight20",
+    "3 actual1711x808 elementPNG sales/production/master loaded data and totals; no loading/error/blank"
+  ],
+  "limits": [
+    "right columns clipped/longfields ellipsized",
+    "Unsaved productionplan only, no new business fixture save; parentidentity still writes then closes",
+    "No independent DBread",
+    "No continuation written"
+  ]
+}

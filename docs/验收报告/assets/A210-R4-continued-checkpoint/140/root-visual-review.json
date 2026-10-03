@@ -1,0 +1,13 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 2,
+  "decision": "one visual evidence gap",
+  "lookup": "Shows no matching producible mother product message with partial prefix; container visible alone does not prove loaded candidates.",
+  "twoModels": "Current A168 A/B codes, two rows, BOM version1, unit只,CK002/CY andCK003/HJ,qty1each,date2026-10-04; no error/loading",
+  "limits": [
+    "Both screenshots before save; API result proves later draft SCJH000014 saved stable IDs.",
+    "Names/BOM values clipped by fixed columns; not all long text visually readable.",
+    "Lookup image cannot prove loaded candidate options, not evidence of persistent product failure."
+  ],
+  "followup": "Independent readiness evidence repair preserving historical image and passed keyboard/save checks."
+}

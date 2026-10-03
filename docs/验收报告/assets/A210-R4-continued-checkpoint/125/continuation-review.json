@@ -1,0 +1,11 @@
+{
+  "runId": "faf8939d58d840f8b152da051057e83c",
+  "fullOrdinal": 125,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/125-a145-report-query-foundation-regression/review-binding.json",
+    "static child source imports fs/path only; parent closures complete"
+  ],
+  "reviewedAt": "2026-10-04T02:58:01.584113+08:00"
+}

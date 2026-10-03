@@ -1,0 +1,19 @@
+{
+  "runId": "f158cc84fc2b4e649a5884d1b3249572",
+  "childSha256": "bbd559d4ba7243a53168b3e4cf8dbd3e28b09edf3592e31925b42f8ce82fcc8f",
+  "assertionCount": 24,
+  "verified": [
+    "1731char exact compactstdout/runwindow/uniqueprivate+fixed/source/eightclosures",
+    "4proofs exactSHA;7seedIDs/5codepairs/fullforeignkeygraph/2ownedlocks",
+    "3txns ISSUE AUDIT-10/RETURN AUDIT+3/RETURN REVERSE-3;reversal_of_txn_idlinkspositive;state40/10/5",
+    "allcleanupflags/noerrors;actual1700x1050PNG SCTL000002 audited退3可退7"
+  ],
+  "limits": [
+    "Code suffixes clipped inPNG",
+    "sourcegate provesCAS/residue/auditprovenance;no independentliveDBread",
+    "RecoveryRetained is evidence,required=false"
+  ],
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "actualPixelsViewed": 1
+}

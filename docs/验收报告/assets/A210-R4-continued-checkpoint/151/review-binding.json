@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "runId": "62987758b04e466ebfdd42c1f8d1a30f",
+  "fullOrdinal": 151,
+  "scriptSha256": "187473dc9e59300b5bd83cbbea7da122693bf6ba5e8a401a0472c7f667c8dfd7",
+  "childRunId": "8167bcc7-e50d-4a16-b278-bbe4483294ab",
+  "resultSource": "verification/a186-production-output-regression.json",
+  "resultSha256": "ea38da78c029f985875026b573e61a6a5472dcd10cca735c853cf23b5f9178ff",
+  "binding": "unique private candidate; exact current actual stdout subset/tail; child UUID/initial generatedAt window; current PNG names tied to UUID and SHA",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a186-production-task-idempotent-8167BCC7E50D.png",
+      "sha256": "9019864bfb5b5c62cb3cb615d766f0584317be2d8cea823ee3650d474bf053d8",
+      "bytes": 111720,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a186-document-headers-8167BCC7E50D.png",
+      "sha256": "72df0d5cc512afd1aafce2e2a61c6e696ce8c6445320db57811a8f8c54d1359d",
+      "bytes": 97783,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a186-stock-count-loss-output-8167BCC7E50D.png",
+      "sha256": "a43f35ecdc0a3215bd7abb8b618c7a984beef32de75cc85e805310c78ae025bb",
+      "bytes": 92904,
+      "width": 1803,
+      "height": 960
+    }
+  ],
+  "semanticAndBusinessReview": "PASS - controlled frontend business responses",
+  "classification": "real Chromium with controlled business API responses; not real PG persistence",
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 3,
+    "decision": "PASS within controlled frontend contract",
+    "task": "SCRW900001 draft saved message, parentBOM/PCS1/warehouseA186-FINISH and materialrow loaded",
+    "headers": "PD900001 with exact A186 remark and currentrun8167BCC7E50D;count10/system10/difference0/amount10",
+    "lossOutput": "PK900001 audited,PDFgeneratedstatus,CP001qty1/amount1/lineRemarkA186print",
+    "limits": [
+      "Controlled API data in real browser, not actual PG saves/audit.",
+      "Header image only final stockcount form; other header checks proved by request/state assertions.",
+      "PDFsuccesslabel is not visual inspection of real backend-generated PDF."
+    ]
+  },
+  "requests": {
+    "taskCreates": 2,
+    "headerDrafts": 3,
+    "documentLocks": 16,
+    "headerDetailGets": {
+      "materialIssue": 2,
+      "productIn": 3,
+      "stockTransfer": 3,
+      "stockCount": 3
+    },
+    "unexpectedWrites": 0
+  },
+  "cleanup": "browser.close completed before child ok; parent identity and all eight closures verified; no real business fixture write under controlled route contract."
+}

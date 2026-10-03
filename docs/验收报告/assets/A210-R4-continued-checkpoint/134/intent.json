@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T19:14:24.217978+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "previousRunId": "4175c9b4e06443a98d95b87392a002e9",
+  "fullOrdinal": 134,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/134"
+}

@@ -1,0 +1,13 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 3,
+  "decision": "PASS within controlled frontend contract",
+  "task": "SCRW900001 draft saved message, parentBOM/PCS1/warehouseA186-FINISH and materialrow loaded",
+  "headers": "PD900001 with exact A186 remark and currentrun8167BCC7E50D;count10/system10/difference0/amount10",
+  "lossOutput": "PK900001 audited,PDFgeneratedstatus,CP001qty1/amount1/lineRemarkA186print",
+  "limits": [
+    "Controlled API data in real browser, not actual PG saves/audit.",
+    "Header image only final stockcount form; other header checks proved by request/state assertions.",
+    "PDFsuccesslabel is not visual inspection of real backend-generated PDF."
+  ]
+}

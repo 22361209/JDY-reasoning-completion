@@ -1,0 +1,102 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/132/runner.json",
+  "sourceOriginalSha256": "489d58be5499fbf6c9b78a5426d6c970616dfbb739ec1fd3793b35a6b4b3e8b5",
+  "sourceOriginalBytes": 14307,
+  "omittedCategories": [
+    "raw stdout/stderr",
+    "preflight credentials/session/database row content",
+    "raw postflight state"
+  ],
+  "data": {
+    "runId": "672c3078d0e34fd986a42f3e7b21a492",
+    "generatedAt": "2026-10-03T19:13:19.112Z",
+    "tier": "area:reports",
+    "resultTier": "area:reports-only-a150-finance-report-regression",
+    "ok": true,
+    "total": 1,
+    "expectedTotal": 1,
+    "badCount": 0,
+    "scriptBadCount": 0,
+    "skipped": 0,
+    "startedAt": "2026-10-03T19:12:40.506Z",
+    "finishedAt": "2026-10-03T19:13:19.112Z",
+    "manifest": "config/regression-manifest.json",
+    "terminationSignal": null,
+    "setup": {
+      "ok": true,
+      "error": null
+    },
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "suiteIdentity": {
+      "mode": "suite-tombstone-admin",
+      "created": true,
+      "cleanup": {
+        "ok": true,
+        "mode": "suite-tombstone-admin",
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 0,
+        "operationLogSchemaCount": 1
+      }
+    },
+    "preflight": {
+      "ok": true,
+      "checkedAt": "2026-10-03T19:13:05.076Z",
+      "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "apiBase": "http://127.0.0.1:8080",
+      "frontendBase": null,
+      "frontendProcessCwd": null,
+      "frontendProxyTarget": null,
+      "expectedBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+      "directBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+      "frontendBuildFingerprint": null
+    },
+    "postflight": {
+      "ok": true,
+      "checkedAt": "2026-10-03T19:13:14.171Z"
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 0
+    },
+    "results": [
+      {
+        "script": "scripts/a150-finance-report-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 2060,
+        "startedAt": "2026-10-03T19:13:05.847Z",
+        "finishedAt": "2026-10-03T19:13:07.907Z",
+        "sharedStateInvariantError": null,
+        "stdoutTailSha256": "e71dcc043839181a1922dde685cebce2c7122a9221002b6ec6e2fd949cea215b",
+        "stderrTailSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutTailCharacters": 111,
+        "stderrTailCharacters": 0
+      }
+    ]
+  }
+}

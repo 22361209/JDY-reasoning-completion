@@ -1,0 +1,19 @@
+{
+  "selection": "Exact bound path and original hash only; nanosecond integers represented as decimal strings without JS rounding. Hash is the ORIGINAL object hash; public derivatives have separate manifest hashes. Raw DOM/recovery files remain private.",
+  "observations": [
+    {
+      "source": "verification/a145-report-query-foundation-regression.json",
+      "sha256": "d65281aa1e6627df7f81805585411c2add6602e5de193f542034650ab3f3253b",
+      "bytes": 107,
+      "observedAt": "2026-10-03T18:57:03.429607+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142327201",
+        "107",
+        "1791053823373647105",
+        "1791053823373647105"
+      ],
+      "archivePath": "child-public-derivative.json"
+    }
+  ]
+}

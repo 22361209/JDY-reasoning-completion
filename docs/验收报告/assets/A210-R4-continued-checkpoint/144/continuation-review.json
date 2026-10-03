@@ -1,0 +1,11 @@
+{
+  "runId": "8cdf817fb9514aaf8ca493f64fec3ec5",
+  "fullOrdinal": 144,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/144-a176-purchase-plan-order-closure-regression/review-binding.json",
+    "42 static source assertions and all parent closures"
+  ],
+  "reviewedAt": "2026-10-03T19:48:51.365268+00:00"
+}

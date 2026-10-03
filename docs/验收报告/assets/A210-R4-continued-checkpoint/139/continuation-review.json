@@ -1,0 +1,11 @@
+{
+  "runId": "c4df8bcfece64c76b89446f31b30cd7f",
+  "fullOrdinal": 139,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/139-a167-production-multi-model-chain-regression/review-binding.json",
+    "business chain passed; retained legacy fixture contract explicit; all parent closures complete"
+  ],
+  "reviewedAt": "2026-10-03T19:40:26.117363+00:00"
+}

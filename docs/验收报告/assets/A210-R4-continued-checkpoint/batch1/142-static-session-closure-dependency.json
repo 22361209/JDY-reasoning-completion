@@ -1,0 +1,21 @@
+{
+  "fullOrdinal": 142,
+  "status": "new-static-dependency-unexecuted",
+  "reviewer": "/root/a209_acceptance_design; root independently confirmed",
+  "sourceSha256": {
+    "scripts/a170-multilevel-production-procurement-regression.mjs": "07a6e52717b8dff8c811c569435b3dbcd929fec6f172fbc6a2c36e648b8559cf",
+    "scripts/helpers/regression-auth.mjs": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+    "scripts/helpers/regression-preflight.mjs": "44f3e0c3590355d15d8607d327e103a25c12175c7e99bcd252bbc5d6bb0bf3e5",
+    "scripts/run-regression-tier.mjs": "f01d4ff85fd3750b641617fc584142b9226bd0d7c6d2faaa033c254f4d2b4f91"
+  },
+  "finding": "A170 line550 logs into shared warehouse for403 check; no logout/finally; effectiveLoginCredentials remaps only admin; reportSensitiveCookie only secret redaction; parent verifies shared admin, not warehouse-session closure",
+  "businessRetention": "expected isolated business fixtures may remain per legacy contract; this does not imply shared extra session may remain",
+  "executionDecision": "Do not execute known missing session closure. After141 terminal review, stop only idle scheduling Python wrapper without allowing142, preserve original frozen plan/progress, then continue143+ using separately frozen continuation plan. Never interrupt active gate or mutate source/docs during batch.",
+  "scopePolicy": "record-and-package under user_authorized_20261003_out_of_scope_continuation; no further user approval required for necessary validation dependency",
+  "futureFix": "independent minimal role-session lifecycle using existing logout helper and exact ownership cleanup; retain403 and original business assertions; do not modify product or relax guard",
+  "notClaimed": [
+    "actual runtime failure",
+    "eight parent closures imply warehouse logout",
+    "global business zero residue"
+  ]
+}

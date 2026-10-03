@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "runId": "139080cff88f4f5899bddc8585a6391b",
+  "fullOrdinal": 138,
+  "resultSource": "verification/a167-migration-isolation/a167-migration-f88e760fc7c0-result.json",
+  "resultSha256": "0d0d2cb596c63e7d9e80b41abbb3d3223d8ee7bbbd9520c465c7cc9a8d4fc673",
+  "token": "f88e760fc7c0",
+  "assertionCount": 945,
+  "cleanupVerified": true,
+  "binding": "actual complete stdout resultPath and cleanup; unique private final candidate; token and generatedAt in parent entry; parent/source/intent/preflight bindings",
+  "upgradeLatestVersion": "126",
+  "freshLatestVersion": 126,
+  "ownedDatabasesRemoved": 2,
+  "limits": [
+    "Backup schema structural migration only; no formal backup restore API.",
+    "Raw child contains environment logs; archive only safe whitelist after review."
+  ]
+}

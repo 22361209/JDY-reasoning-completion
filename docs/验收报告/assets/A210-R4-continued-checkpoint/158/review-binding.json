@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "runId": "10cc95687922470b951594f823c7f448",
+  "fullOrdinal": 158,
+  "scriptSha256": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb",
+  "resultSource": "verification/a199-backup-restore-regression.json",
+  "resultSha256": "ad197719cb73f98745cb96b5b664a4d31c45ac86970bc211382a534cebcfbddd",
+  "binding": "actual fullcompact stdout + stable filesystem change relative to captured pre-entry baseline, mtime within actual child entry and observation before parent terminal; excludes restored old artifacts; no latest-file selection",
+  "baselineCapturedAt": "2026-10-03T19:54:34.931496+00:00",
+  "artifacts": [
+    {
+      "source": "verification/a199/backup.png",
+      "sha256": "4c854a75ceb3e691f809291f5bc04a6f38867a206b69b14fcf8a89d2f5c0b8f1",
+      "bytes": 225120,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "source": "verification/a199/backup-dom.txt",
+      "sha256": "fd20fb3bd7a85e990ae578bf54077f4f4968a2a81ea8111ff712459be662db25",
+      "bytes": 2692
+    },
+    {
+      "source": "verification/a199/ui-before-dom.txt",
+      "sha256": "4cd906a3de5ca45cfcf01865e25bb64571f7d1d11216a870c8c19316cd41413d",
+      "bytes": 2394
+    }
+  ],
+  "screenshots": [
+    {
+      "source": "verification/a199/backup.png",
+      "sha256": "4c854a75ceb3e691f809291f5bc04a6f38867a206b69b14fcf8a89d2f5c0b8f1",
+      "bytes": 225120,
+      "width": 1600,
+      "height": 1000
+    }
+  ],
+  "semanticAndBusinessReview": "PASS - actual role permissions and backup settings boundary UI",
+  "limits": [
+    "Legacy child has no unique runId/time;current execution provenance depends on filesystem write observations plus source/parent binding, not body SHA alone.",
+    "Only backup permissions/list/boundary copy, no successful create or restore."
+  ],
+  "assertionCount": 5,
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 1,
+    "decision": "PASS for backupboundary visible scope",
+    "observations": "BLD-TEST/public account settings loaded; same-database backup boundary message fully visible; backup/restore controls and complete-backup-directory panel visible; account menu open",
+    "limits": [
+      "Bottom account creation panel outside image;scope is backupboundary message",
+      "No successful backupcreate/restore in this script",
+      "No unique childnonce;currentfile write observations prove provenance"
+    ]
+  },
+  "cleanup": "finally closes denied API client and browser then both own admin/WAREHOUSE fixture.cleanup must report closed; childcleanuptrue+exit0 and parentaux.closed/8closures. No separate DB query and no successful business backup mutation."
+}

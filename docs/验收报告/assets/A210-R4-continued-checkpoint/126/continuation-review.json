@@ -1,0 +1,11 @@
+{
+  "runId": "8238849019c141098b3a28f87e95e479",
+  "fullOrdinal": 126,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/126-a146-numbering-rule-closure-regression/review-binding.json",
+    "independent static-only classification plus precise current source binding and all parent closures"
+  ],
+  "reviewedAt": "2026-10-04T02:59:48.069674+08:00"
+}

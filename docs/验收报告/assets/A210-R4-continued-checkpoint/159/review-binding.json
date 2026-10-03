@@ -1,0 +1,110 @@
+{
+  "ok": true,
+  "runId": "f158cc84fc2b4e649a5884d1b3249572",
+  "fullOrdinal": 159,
+  "scriptSha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+  "childRun": "A200-6a7324c13818",
+  "resultSource": "verification/a200/A200-6a7324c13818/result.json",
+  "resultSha256": "bbd559d4ba7243a53168b3e4cf8dbd3e28b09edf3592e31925b42f8ce82fcc8f",
+  "binding": "unique run-directory private final plus exact fixed mirror; exact actual compact stdout tail and started/completed window; referenced private proof hashes and run-specific PNG",
+  "privateProofs": [
+    {
+      "name": "fixtureRecovery",
+      "source": "verification/a200/A200-6a7324c13818/fixture-recovery.json",
+      "sha256": "afb4ad455cac5ce9895406b558693497276137ffcb681f1aee1cb70210405693",
+      "bytes": 899,
+      "privateOnly": true
+    },
+    {
+      "name": "issueOwnership",
+      "source": "verification/a200/A200-6a7324c13818/issue-ownership.json",
+      "sha256": "3a04e3c31529f8c6ca9e2147e70e4457473e782786cf23971c017f5f80ec592c",
+      "bytes": 77,
+      "privateOnly": true
+    },
+    {
+      "name": "returnOwnership",
+      "source": "verification/a200/A200-6a7324c13818/return-ownership.json",
+      "sha256": "562441c75cec4dac6877b4b1f029b071f8060dd3a1f877c8db64ebea3bad2782",
+      "bytes": 77,
+      "privateOnly": true
+    },
+    {
+      "name": "cleanupSnapshot",
+      "source": "verification/a200/A200-6a7324c13818/business-before-cleanup.json",
+      "sha256": "e6e237f1f6aef3551fb175ccefe571109c896b9b60065ea1feed97708bbcf887",
+      "bytes": 13215,
+      "privateOnly": true
+    }
+  ],
+  "screenshots": [
+    {
+      "source": "verification/a200/A200-6a7324c13818/return.png",
+      "sha256": "0fe545166af34f5303c482ab2a471b55db6322c9d427cd246169b6f062d8e7f7",
+      "bytes": 87558,
+      "width": 1700,
+      "height": 1050
+    }
+  ],
+  "semanticAndBusinessReview": "PASS - actual DB/API/UI and exact owned cleanup",
+  "assertionCount": 24,
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 1,
+    "decision": "PASS within audited-before-reversal state",
+    "observations": "SCTL000002 audited/success,sourceSOUT000027/#1,CY,currentA200-6a7324c13818 fixture row,return3/remaining7 andtotal3 visible",
+    "limits": [
+      "Product/warehouse code suffixes clipped; exactvalues backed byprivate graph/DOM",
+      "Screenshot precedes reversal and cleanup; later actual assertions prove those outcomes",
+      "PDF magicheader checked byscript, actualPDFpages not visually inspected"
+    ]
+  },
+  "privateProofReview": {
+    "reviewer": "root",
+    "run": "A200-6a7324c13818",
+    "parentRunId": "f158cc84fc2b4e649a5884d1b3249572",
+    "decision": "PASS",
+    "privateProofSha256": {
+      "fixtureRecovery": "afb4ad455cac5ce9895406b558693497276137ffcb681f1aee1cb70210405693",
+      "issueOwnership": "3a04e3c31529f8c6ca9e2147e70e4457473e782786cf23971c017f5f80ec592c",
+      "returnOwnership": "562441c75cec4dac6877b4b1f029b071f8060dd3a1f877c8db64ebea3bad2782",
+      "cleanupSnapshot": "e6e237f1f6aef3551fb175ccefe571109c896b9b60065ea1feed97708bbcf887"
+    },
+    "ownedGraphCounts": {
+      "boms": 1,
+      "locks": 2,
+      "plans": 1,
+      "tasks": 1,
+      "issues": 1,
+      "returns": 1,
+      "balances": 1,
+      "products": 1,
+      "snapshots": 1,
+      "issueLines": 1,
+      "warehouses": 1,
+      "returnLines": 1,
+      "transactions": 3
+    },
+    "afterReverseBeforeCleanup": {
+      "stock": 40,
+      "issued": 10,
+      "sets": 5,
+      "transactions": 3
+    },
+    "verified": "Seven seed UUIDs, five UUID/code pairs, BOM/plan/task/material/balance graph, observed issue and return response ownership, line and source-line links, transaction sources and lock owners match private run recovery.",
+    "limitations": [
+      "Script itself verified operation-log save provenance, transactional exact snapshot CAS, zero residue and identity cleanup; this review rechecks captured graph but does not query live DB.",
+      "Raw recovery and full snapshot remain private.",
+      "recoveryRetainedtrue is retained evidence;recoveryRequiredfalse."
+    ]
+  },
+  "cleanupFlags": {
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "businessRestored": true,
+    "cleanup": true,
+    "seedAttempted": true,
+    "recoveryRetained": true,
+    "recoveryRequired": false
+  }
+}

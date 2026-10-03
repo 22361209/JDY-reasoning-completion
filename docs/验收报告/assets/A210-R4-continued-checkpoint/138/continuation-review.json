@@ -1,0 +1,11 @@
+{
+  "runId": "139080cff88f4f5899bddc8585a6391b",
+  "fullOrdinal": 138,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/138-a167-production-plan-multi-line-migration-regression/review-binding.json",
+    "945 assertions; upgrade/fresh V126; two owned databases removed, Redis0 and processes closed; no formal backup API claim"
+  ],
+  "reviewedAt": "2026-10-03T19:38:15.647376+00:00"
+}

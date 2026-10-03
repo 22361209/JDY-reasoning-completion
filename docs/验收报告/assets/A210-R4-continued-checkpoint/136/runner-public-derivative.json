@@ -1,0 +1,102 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/136/runner.json",
+  "sourceOriginalSha256": "7d29c120b82395f30706d36227b0c5a8057f3b47d8cc9306a6e25d3cb060bc40",
+  "sourceOriginalBytes": 15166,
+  "omittedCategories": [
+    "raw stdout/stderr",
+    "preflight credentials/session/database row content",
+    "raw postflight state"
+  ],
+  "data": {
+    "runId": "7c8dc3c75c3b4804985ec63cc6074736",
+    "generatedAt": "2026-10-03T19:24:00.364Z",
+    "tier": "area:reports",
+    "resultTier": "area:reports-only-a153-6e-closure-regression",
+    "ok": true,
+    "total": 1,
+    "expectedTotal": 1,
+    "badCount": 0,
+    "scriptBadCount": 0,
+    "skipped": 0,
+    "startedAt": "2026-10-03T19:19:37.645Z",
+    "finishedAt": "2026-10-03T19:24:00.364Z",
+    "manifest": "config/regression-manifest.json",
+    "terminationSignal": null,
+    "setup": {
+      "ok": true,
+      "error": null
+    },
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "suiteIdentity": {
+      "mode": "suite-tombstone-admin",
+      "created": true,
+      "cleanup": {
+        "ok": true,
+        "mode": "suite-tombstone-admin",
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 0,
+        "operationLogSchemaCount": 1
+      }
+    },
+    "preflight": {
+      "ok": true,
+      "checkedAt": "2026-10-03T19:20:02.966Z",
+      "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "apiBase": "http://127.0.0.1:8080",
+      "frontendBase": "http://127.0.0.1:5173",
+      "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+      "frontendProxyTarget": "http://127.0.0.1:8080",
+      "expectedBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+      "directBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+      "frontendBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0"
+    },
+    "postflight": {
+      "ok": true,
+      "checkedAt": "2026-10-03T19:23:54.991Z"
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 27
+    },
+    "results": [
+      {
+        "script": "scripts/a153-6e-closure-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 224109,
+        "startedAt": "2026-10-03T19:20:03.787Z",
+        "finishedAt": "2026-10-03T19:23:47.896Z",
+        "sharedStateInvariantError": null,
+        "stdoutTailSha256": "476ad7135ed6eea3524430efdf5724685d39ec7f98cf929c67f11ec214d748bb",
+        "stderrTailSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdoutTailCharacters": 719,
+        "stderrTailCharacters": 0
+      }
+    ]
+  }
+}

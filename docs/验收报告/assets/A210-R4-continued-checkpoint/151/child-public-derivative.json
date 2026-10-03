@@ -1,0 +1,135 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a186-production-output-regression.json",
+  "sourceOriginalSha256": "ea38da78c029f985875026b573e61a6a5472dcd10cca735c853cf23b5f9178ff",
+  "sourceOriginalBytes": 9157,
+  "parentRunId": "62987758b04e466ebfdd42c1f8d1a30f",
+  "fullOrdinal": 151,
+  "includedFieldPaths": [
+    "taskId",
+    "runId",
+    "generatedAt",
+    "ok",
+    "checks"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "taskId": "A186",
+    "runId": "8167bcc7-e50d-4a16-b278-bbe4483294ab",
+    "generatedAt": "2026-10-03T19:49:20.382Z",
+    "ok": true,
+    "checks": {
+      "productionTask": {
+        "doubleClickRequestCount": 1,
+        "retryRequestCount": 2,
+        "draftId": "cb98556d-cad7-47f0-b316-50c03dc9c8cd",
+        "previewTaskId": "cb98556d-cad7-47f0-b316-50c03dc9c8cd",
+        "billNo": "SCRW900001",
+        "resolvedWarehouse": "A186-FINISH"
+      },
+      "documentHeaderScenarios": [
+        {
+          "defectId": "UAT-A186-012",
+          "documentType": "materialIssue",
+          "billNo": "SOUT900001",
+          "initial": [
+            "CP-A186-FINISH",
+            "A186 完工母件",
+            "A186",
+            "PCS",
+            "1",
+            "1",
+            "BOM-A186-IDEMPOTENT",
+            "1"
+          ],
+          "afterReopen": [
+            "CP-A186-FINISH",
+            "A186 完工母件",
+            "A186",
+            "PCS",
+            "1",
+            "1",
+            "BOM-A186-IDEMPOTENT",
+            "1"
+          ]
+        },
+        {
+          "defectId": "UAT-A186-013",
+          "documentType": "productIn",
+          "billNo": "SCRK900001",
+          "initial": [
+            "CP-A186-FINISH",
+            "A186 完工母件",
+            "A186",
+            "PCS",
+            "1",
+            "1",
+            "BOM-A186-IDEMPOTENT",
+            "1"
+          ],
+          "afterSave": [
+            "CP-A186-FINISH",
+            "A186 完工母件",
+            "A186",
+            "PCS",
+            "1",
+            "1",
+            "BOM-A186-IDEMPOTENT",
+            "1"
+          ],
+          "afterReopen": [
+            "CP-A186-FINISH",
+            "A186 完工母件",
+            "A186",
+            "PCS",
+            "1",
+            "1",
+            "BOM-A186-IDEMPOTENT",
+            "1"
+          ]
+        },
+        {
+          "defectId": "UAT-A186-014",
+          "documentType": "productIn",
+          "billNo": "SCRK900001",
+          "expectedRemark": "A186 产品入库复验 8167BCC7E50D",
+          "observedAfterSave": "A186 产品入库复验 8167BCC7E50D",
+          "observedAfterReopen": "A186 产品入库复验 8167BCC7E50D"
+        },
+        {
+          "defectId": "UAT-A186-014",
+          "documentType": "stockTransfer",
+          "billNo": "DBD900001",
+          "expectedRemark": "A186 调拨复验 8167BCC7E50D",
+          "observedAfterSave": "A186 调拨复验 8167BCC7E50D",
+          "observedAfterReopen": "A186 调拨复验 8167BCC7E50D"
+        },
+        {
+          "defectId": "UAT-A186-014",
+          "documentType": "stockCount",
+          "billNo": "PD900001",
+          "expectedRemark": "A186 盘点复验 8167BCC7E50D",
+          "observedAfterSave": "A186 盘点复验 8167BCC7E50D",
+          "observedAfterReopen": "A186 盘点复验 8167BCC7E50D"
+        }
+      ],
+      "stockCountLossOutput": {
+        "unsavedPrintDisabled": true,
+        "backendErrorMessagePreserved": true,
+        "printStatuses": [
+          "DRAFT",
+          "DRAFT",
+          "AUDITED"
+        ],
+        "openedBlobCount": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "runId": "8cdf817fb9514aaf8ca493f64fec3ec5",
+  "childSha256": "a9951c840e56f514a495a3c8887cefbca7153e619caec2e01b68af6326cc40b7",
+  "verified": [
+    "2431char compactstdout full equals candidate",
+    "42static assertions,13 sourceinputs plus entry/auth baseline match",
+    "unique privatecandidate/time/eightclosures"
+  ],
+  "limits": [
+    "Static only;no business fixtures/PNG;parentidentity writes normally"
+  ]
+}

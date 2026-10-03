@@ -1,0 +1,22 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a172-purchase-planning-concurrency-regression.json",
+  "sourceOriginalSha256": "1e1adb4c8cabc6a931671066b49a1e489a43a2254b1bf341204dd2a9506b3130",
+  "sourceOriginalBytes": 5561,
+  "parentRunId": "2313758870414e559abb8c45577fbef9",
+  "fullOrdinal": 143,
+  "includedFieldPaths": [
+    "batch"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "batch": "1056734140"
+  }
+}

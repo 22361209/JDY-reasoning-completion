@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "runId": "672c3078d0e34fd986a42f3e7b21a492",
+  "fullOrdinal": 132,
+  "scriptResult": true,
+  "scriptSha256": "2fd1c5bc1785fd90db73acdaefd264a6807f863f189efe7b146020f9248a3a88",
+  "staticClassificationReviewer": "/root/a209_acceptance_design",
+  "businessCleanup": "child only reads source/config and writes evidence; parent suite identity has its own verified cleanup",
+  "limitation": "Static source contract; does not execute backend tests, business API, database integration or browser UI.",
+  "binding": "unique captured fixed-path candidate with generatedAt inside this parent entry, exact status and stdout assertion count",
+  "resultSource": "verification/a150-finance-report-regression.json",
+  "resultSha256": "2a871d4a9538a45b002838249f496f8d4a9c03a945ba8489c0bf5c9d1100258a",
+  "assertionCount": 75
+}

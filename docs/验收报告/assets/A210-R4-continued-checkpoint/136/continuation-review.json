@@ -1,0 +1,11 @@
+{
+  "runId": "7c8dc3c75c3b4804985ec63cc6074736",
+  "fullOrdinal": 136,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/136-a153-6e-closure-regression/review-binding.json",
+    "current original bundle fully verified; fault/formal explicit logout+resource cleanup0; 22images root+independentPASS; independent source/identity/protocol/semanticsPASS"
+  ],
+  "reviewedAt": "2026-10-04T03:27:03.614419+08:00"
+}

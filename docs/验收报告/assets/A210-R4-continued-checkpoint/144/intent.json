@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T19:47:29.996519+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:purchase",
+    "--only",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs"
+  ],
+  "previousRunId": null,
+  "fullOrdinal": 144,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/144"
+}

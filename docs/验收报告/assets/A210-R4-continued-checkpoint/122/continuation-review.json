@@ -1,0 +1,11 @@
+{
+  "runId": "b31a0133555b41aa95d9cf9dce15f1f1",
+  "fullOrdinal": 122,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/122-a142-sales-return-migration-regression/review-binding.json",
+    "child.cleanup databases absent; redis 0; processes closed; no cleanup errors"
+  ],
+  "reviewedAt": "2026-10-04T02:56:27.405536+08:00"
+}

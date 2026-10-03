@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T19:11:29.056854+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:reports",
+    "--only",
+    "scripts/a149-sales-report-regression.mjs"
+  ],
+  "previousRunId": null,
+  "fullOrdinal": 131,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/131"
+}

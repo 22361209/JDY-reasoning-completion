@@ -1,0 +1,17 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "runId": "c4df8bcfece64c76b89446f31b30cd7f",
+  "childSha256": "14d558202db3e7309ad0563eb8b554aa37ca71952d89869e20f572de911a1da4",
+  "checks": [
+    "996-character actual stdout complete equals unique private child;batch/time/source/helper/eightclosure binding",
+    "2tasks/2issues/2receipts: material6each completion3and2;ID/duplicate409/mixedmother409/downstreamreverse409"
+  ],
+  "retention": "4material fixtures,2BOM,seedstock and business chain retained; suite disabled tombstone and1Redis session removed",
+  "limits": [
+    "No independent DB read",
+    "No final inventory balance assertion",
+    "No business zero-residue claim",
+    "No PNG"
+  ]
+}

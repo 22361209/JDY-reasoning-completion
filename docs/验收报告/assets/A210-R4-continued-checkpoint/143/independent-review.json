@@ -1,0 +1,19 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "runId": "2313758870414e559abb8c45577fbef9",
+  "childSha256": "1e1adb4c8cabc6a931671066b49a1e489a43a2254b1bf341204dd2a9506b3130",
+  "verified": [
+    "10digit batch uniquely 2026-10-03T19:45:34.140Z in entry",
+    "5562char JSON last4000 exact actualstdout/privatecandidate/source/helper/8closures",
+    "12 ordinary races reverse200/audit409:DRAFT,qty0",
+    "forcedaudit200/reverse409 qty1;draftSave409",
+    "overquantity200409 qty6;cancel/rebuild ordered1planned9 then1/0;multiline planwins qty10",
+    "lockdone awaited beforepublish;parentprocessDocker closed"
+  ],
+  "limits": [
+    "No explicit childlockClosed field or independent DB read",
+    "Procurement planning fixtures retained; no stockposting",
+    "Suite disabled tombstone,1Redis session removed"
+  ]
+}

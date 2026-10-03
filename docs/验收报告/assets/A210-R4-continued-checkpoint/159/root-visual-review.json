@@ -1,0 +1,11 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 1,
+  "decision": "PASS within audited-before-reversal state",
+  "observations": "SCTL000002 audited/success,sourceSOUT000027/#1,CY,currentA200-6a7324c13818 fixture row,return3/remaining7 andtotal3 visible",
+  "limits": [
+    "Product/warehouse code suffixes clipped; exactvalues backed byprivate graph/DOM",
+    "Screenshot precedes reversal and cleanup; later actual assertions prove those outcomes",
+    "PDF magicheader checked byscript, actualPDFpages not visually inspected"
+  ]
+}

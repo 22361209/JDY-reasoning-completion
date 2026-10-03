@@ -1,0 +1,10 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 1,
+  "decision": "PASS for saved setting display",
+  "observations": "BLD-TEST/public account settings,completebackup location field displays currentrun A202-716f3a677152/directory-ePDH0g;save/reload controls visible;backupboundary text;noerror/loading",
+  "limits": [
+    "Image taken after save/reload and before restoration; final originalabsence restored by later assertions.",
+    "This is setting configuration, not independent-storage recovery or successfulbackuprestore."
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "selection": "Exact bound path and original hash only; nanosecond integers represented as decimal strings without JS rounding. Hash is the ORIGINAL object hash; public derivatives have separate manifest hashes. Raw DOM/recovery files remain private.",
+  "observations": [
+    {
+      "source": "verification/a162-purchase-publication-regression.json",
+      "sha256": "099cfe0b8200acaa6ce94322653a5456f1640e0a82a3855d557a8dcc7ccf9091",
+      "bytes": 3573,
+      "observedAt": "2026-10-03T19:28:05.861915+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142477643",
+        "3573",
+        "1791055685818254156",
+        "1791055685818254156"
+      ],
+      "archivePath": "child-public-derivative.json"
+    },
+    {
+      "source": "verification/playwright/a162-wide-purchase-order-form-20261003192732.png",
+      "sha256": "3cbe6ad28c7c65e0a532184cb0c9334733f521576047e4aa1ded055207a433fc",
+      "bytes": 90292,
+      "observedAt": "2026-10-03T19:27:39.031212+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142484210",
+        "90292",
+        "1791055658983547429",
+        "1791055658983547429"
+      ],
+      "archivePath": "screenshots/a162-wide-purchase-order-form-20261003192732.png"
+    },
+    {
+      "source": "verification/playwright/a162-wide-purchase-in-form-20261003192732.png",
+      "sha256": "ddf5ba7a46d583c455ede0e327da071a720bcd1f1e68cd1e1be13b68e0050010",
+      "bytes": 87285,
+      "observedAt": "2026-10-03T19:27:39.813243+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142484219",
+        "87285",
+        "1791055659764497690",
+        "1791055659764497690"
+      ],
+      "archivePath": "screenshots/a162-wide-purchase-in-form-20261003192732.png"
+    },
+    {
+      "source": "verification/playwright/a162-wide-purchase-return-form-20261003192732.png",
+      "sha256": "14fe39e95d535cbc5aba01c8bedbc13c2409f3117d7d0fb104a94ca4030c11ad",
+      "bytes": 89379,
+      "observedAt": "2026-10-03T19:27:40.597047+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142484223",
+        "89379",
+        "1791055660541527029",
+        "1791055660541527029"
+      ],
+      "archivePath": "screenshots/a162-wide-purchase-return-form-20261003192732.png"
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-order-form-20261003192732.png",
+      "sha256": "56973fdc9f6040dd6af5828a673b70ab019f984011893aac6b15e79c22dece37",
+      "bytes": 101152,
+      "observedAt": "2026-10-03T19:27:46.023853+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142484335",
+        "101152",
+        "1791055665899799787",
+        "1791055665899799787"
+      ],
+      "archivePath": "screenshots/a162-narrow-purchase-order-form-20261003192732.png"
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-in-form-20261003192732.png",
+      "sha256": "868fad83c2b71aecff8ade754ff2be38908f9060ce388b2904b238f2465c7446",
+      "bytes": 54770,
+      "observedAt": "2026-10-03T19:27:46.810142+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142484340",
+        "54770",
+        "1791055666664133275",
+        "1791055666664133275"
+      ],
+      "archivePath": "screenshots/a162-narrow-purchase-in-form-20261003192732.png"
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-return-form-20261003192732.png",
+      "sha256": "36924bb48f096ebf5f969b3b9d0fb82f0119f8aa629c214cc5f5e6f3464275e3",
+      "bytes": 57315,
+      "observedAt": "2026-10-03T19:27:47.596873+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142484344",
+        "57315",
+        "1791055667445697870",
+        "1791055667445697870"
+      ],
+      "archivePath": "screenshots/a162-narrow-purchase-return-form-20261003192732.png"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "reviewer": "root",
+  "decision": "PASS",
+  "run": "A202-716f3a677152",
+  "settingRecoverySha256": "48026999181f49755d212170a195da3f7b9504045373c85c224a4d9c4f456aea",
+  "settingKey": "backup.default_directory",
+  "originalState": "absent",
+  "originalStateSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+  "verified": [
+    "recovery run/key/time/owner anddirectory ancestry/dev/inode matches run",
+    "source SERIALIZABLE CAS uses originalwhole row/absence plus owner/value/version, verifies exact row and no identityreference",
+    "owned directory rmdir only aftersettingrestore/clientclose/drain/dev/inode/realpathcheck"
+  ],
+  "flags": {
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "settingRestored": true,
+    "directoryRemoved": true,
+    "cleanup": true,
+    "settingWriteAttempted": true,
+    "recoveryRetained": true,
+    "recoveryRequired": false
+  },
+  "limits": [
+    "No independent live DB read by root; exact restoration/recheck is source-bound gate assertion.",
+    "Recovery originalrow/owner remain private; retained evidence is not pendingrecovery."
+  ]
+}

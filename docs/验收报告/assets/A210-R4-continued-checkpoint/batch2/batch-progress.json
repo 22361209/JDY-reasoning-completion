@@ -1,0 +1,274 @@
+[
+  {
+    "fullOrdinal": 143,
+    "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scriptSha256": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+    "status": "passed",
+    "area": "purchase",
+    "runId": "2313758870414e559abb8c45577fbef9",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/143-a172-purchase-planning-concurrency-regression/runner.json",
+    "captureCount": 3,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/143",
+    "continuationReview": {
+      "runId": "2313758870414e559abb8c45577fbef9",
+      "fullOrdinal": 143,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/143-a172-purchase-planning-concurrency-regression/review-binding.json",
+        "12race+forcedlock/all parentclosures and explicit legacy retention"
+      ],
+      "reviewedAt": "2026-10-03T19:47:29.768358+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 144,
+    "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scriptSha256": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+    "status": "passed",
+    "area": "purchase",
+    "runId": "8cdf817fb9514aaf8ca493f64fec3ec5",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/144-a176-purchase-plan-order-closure-regression/runner.json",
+    "captureCount": 3,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/144",
+    "continuationReview": {
+      "runId": "8cdf817fb9514aaf8ca493f64fec3ec5",
+      "fullOrdinal": 144,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/144-a176-purchase-plan-order-closure-regression/review-binding.json",
+        "42 static source assertions and all parent closures"
+      ],
+      "reviewedAt": "2026-10-03T19:48:51.365268+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 151,
+    "script": "scripts/a186-production-output-regression.mjs",
+    "scriptSha256": "187473dc9e59300b5bd83cbbea7da122693bf6ba5e8a401a0472c7f667c8dfd7",
+    "status": "passed",
+    "area": "production",
+    "runId": "62987758b04e466ebfdd42c1f8d1a30f",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/151-a186-production-output-regression/runner.json",
+    "captureCount": 86,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/151",
+    "continuationReview": {
+      "runId": "62987758b04e466ebfdd42c1f8d1a30f",
+      "fullOrdinal": 151,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/151-a186-production-output-regression/review-binding.json",
+        "controlled frontend contract,unexpectedWrites0,browserclosure,all parentclosures,3actualPNG"
+      ],
+      "reviewedAt": "2026-10-03T19:51:03.888447+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 152,
+    "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+    "scriptSha256": "a086a80b4d298a02cb461c338f1df71f80b823f34d0a03bcad2b10d56d1743e3",
+    "status": "passed",
+    "area": "inventory",
+    "runId": "75280396985546a08059d5907911199d",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/152-a187-standard-document-header-remark-regression/runner.json",
+    "captureCount": 21,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/152",
+    "continuationReview": {
+      "runId": "75280396985546a08059d5907911199d",
+      "fullOrdinal": 152,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/152-a187-standard-document-header-remark-regression/review-binding.json",
+        "6controlled scenarios,18details,6drafts,24locks,12precisequeries,unexpectedWrites0,6actualPNG and allclosures"
+      ],
+      "reviewedAt": "2026-10-03T19:52:33.100536+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 153,
+    "script": "scripts/a188-production-line-remark-regression.mjs",
+    "scriptSha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+    "status": "passed",
+    "area": "production",
+    "runId": "7b415fe549b14961b76f7058af482a66",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/153-a188-production-line-remark-regression/runner.json",
+    "captureCount": 19,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/153",
+    "continuationReview": {
+      "runId": "7b415fe549b14961b76f7058af482a66",
+      "fullOrdinal": 153,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/153-a188-production-line-remark-regression/review-binding.json",
+        "controlled 4source/4target/8details/8locks/3blobs,2actualPNG with declared clippedremark limits,allclosures"
+      ],
+      "reviewedAt": "2026-10-03T19:54:10.643412+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 158,
+    "script": "scripts/a199-backup-restore-regression.mjs",
+    "scriptSha256": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb",
+    "status": "passed",
+    "area": "security",
+    "runId": "10cc95687922470b951594f823c7f448",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/158-a199-backup-restore-regression/runner.json",
+    "captureCount": 4,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/158",
+    "continuationReview": {
+      "runId": "10cc95687922470b951594f823c7f448",
+      "fullOrdinal": 158,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/158-a199-backup-restore-regression/review-binding.json",
+        "5actualpermission/UIchecks,currentwrite-boundPNG,explicit client/browser/twoauxclosures and allparentclosures"
+      ],
+      "reviewedAt": "2026-10-03T19:56:44.947373+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 159,
+    "script": "scripts/a200-material-return-regression.mjs",
+    "scriptSha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+    "status": "passed",
+    "area": "production",
+    "runId": "f158cc84fc2b4e649a5884d1b3249572",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/159-a200-material-return-regression/runner.json",
+    "captureCount": 24,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/159",
+    "continuationReview": {
+      "runId": "f158cc84fc2b4e649a5884d1b3249572",
+      "fullOrdinal": 159,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/159-a200-material-return-regression/review-binding.json",
+        "24actualassertions,4privateproof graphs,all cleanupflags and8parentclosures,currentPNG"
+      ],
+      "reviewedAt": "2026-10-03T19:59:44.165329+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 160,
+    "script": "scripts/a202-backup-location-regression.mjs",
+    "scriptSha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+    "status": "passed",
+    "area": "system",
+    "runId": "1d3444c26a4d4152a19a61d6880d5aa6",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume-part2/160-a202-backup-location-regression/runner.json",
+    "captureCount": 18,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/160",
+    "continuationReview": {
+      "runId": "1d3444c26a4d4152a19a61d6880d5aa6",
+      "fullOrdinal": 160,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume-part2/160-a202-backup-location-regression/review-binding.json",
+        "11actualassertions,privateproof/currentPNG,originalsettingabsence restored,ownemptydirectoryremoved,all8closures"
+      ],
+      "reviewedAt": "2026-10-03T20:04:21.847220+00:00"
+    }
+  }
+]

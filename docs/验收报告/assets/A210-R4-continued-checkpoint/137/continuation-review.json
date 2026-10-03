@@ -1,0 +1,11 @@
+{
+  "runId": "a7c5eb2eded64fa495c3cb84417d376b",
+  "fullOrdinal": 137,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/137-a162-purchase-publication-regression/review-binding.json",
+    "expected retained isolated business scenario verified; strict nonretaining auxiliary cleanup+finance logout+parent closures;4loading images recorded as evidence gap not UI success"
+  ],
+  "reviewedAt": "2026-10-04T03:31:05.697626+08:00"
+}

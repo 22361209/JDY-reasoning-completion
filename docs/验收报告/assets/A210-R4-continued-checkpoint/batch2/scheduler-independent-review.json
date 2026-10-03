@@ -1,0 +1,17 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "decision": "PASS",
+  "scriptSha256": "cb97355a5320ccb4539cf3dd0426aaf732864e267621f276b22c7b006b9f35f8",
+  "planSha256": "74806abf1af1ce82f932bb7aa2682f736903fd1f6d3fdbcb95fbeb2ac64ce3c6",
+  "handoffSha256": "7b8ee5c0265731a4daad3fb96ce32182fed4d4adc5bf44b45c1927f7609e818a",
+  "priorPlanSha256": "22239cf8ea04fa745bcd2759365b4871b429600d0cf6895d217f271cb48a21e8",
+  "verified": [
+    "new script unchanged from earlierreview",
+    "8 ordered rows exact oldplan match sourceSHA;no142/repeats",
+    "handoff141runId matches oldprogress/binding;8closures/no continuation/no142dir",
+    "capture/sourcebinding/lockrefusal/manualcontinuation preserved"
+  ],
+  "limits": [
+    "Physical scheduler stop and noactivegate/lock proved byroot; independent reviewer only checkedfiles."
+  ]
+}

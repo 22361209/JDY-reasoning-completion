@@ -1,0 +1,51 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "status": "read-only design; not active, not implemented, not actual executed failure",
+  "suggestedPackages": [
+    {
+      "scope": "A196 security/A197 kit bounded SQL transport and owned fixture cleanup",
+      "entries": [
+        "scripts/a196-password-security-regression.mjs",
+        "scripts/a197-kit-analysis-regression.mjs"
+      ],
+      "changes": [
+        "one guarded -c SQL argv with UTF8 byte limit and ignored stdin",
+        "redact refreshed actor-sensitive values longest-first, hash/SQL/raw exec argv omitted from public errors",
+        "reuse auth logout/fence; prove browser closed and all requests drained before destructive cleanup; unknown outcome preserves fixtures and FAIL",
+        "A196 preserve existing user ownership CAS and creation-response-loss recovery",
+        "A197 prove exact UUID-to-code/relations and deleted object residue, reject dependency drift; do not claim current basic cleanup is full graph CAS"
+      ],
+      "preserve": "password/session/permission checks and 2 masked screenshots; kit computation and complete owned stock snapshot assertions"
+    },
+    {
+      "scope": "A196 migration isolated guarded Spring lifecycle",
+      "entry": "scripts/a196-password-migration-regression.mjs",
+      "changes": [
+        "only explicit jdy_a196_fresh_<12hex> DB family; no borrowed prefix",
+        "current guarded Spring/classpath migration SQL+Java complete set and current head",
+        "fresh then repeat unchanged password hash/version",
+        "independent port+Redis namespace, process tree identity, shutdown before DB/Redis deletion, ownership/OID/marker proof",
+        "run unique result and private process logs; safe public error summary"
+      ],
+      "sharedPaths": [
+        "scripts/helpers/regression-child-process-guard.mjs",
+        "scripts/regression-child-process-guard-contract.mjs",
+        "scripts/a209-r3-migration-cleanup-contract.mjs"
+      ],
+      "contracts": [
+        "A196 exact DB family positive/negative for psql/create/drop",
+        "no weakening user/container/length/case/suffix restrictions",
+        "creation failure, unknown process identity, unclosed process, cleanup failure",
+        "single-c/stdin-off/too-long and secret error redaction",
+        "fixture response unknown/fence/browser failure/ownership drift/unknown deps refuse destructive cleanup"
+      ]
+    }
+  ],
+  "gates": "three repaired scripts each one standard targeted, original checks/screenshots and eight parent closures; offline narrow contracts; full0",
+  "prohibitions": [
+    "no business logic or schema changes",
+    "no manifest expansion",
+    "no shared auth/process-tree rewrite",
+    "no running known-rejected scripts just to manufacture failures"
+  ]
+}

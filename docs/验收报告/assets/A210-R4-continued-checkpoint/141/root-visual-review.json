@@ -1,0 +1,13 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 3,
+  "decision": "PASS for list density visible scope",
+  "sales": "Loaded sales rows,check boxes/status columns/footer and pagination aligned;total297",
+  "production": "Loaded SCJH000014/13 plus existing plans,14total;aligned32px rows/footer67totalqty",
+  "master-data": "Loaded product rows/categorysidebar/enabled+audit states/defaultwarehouses,107total;alignedrows",
+  "limits": [
+    "Element screenshots, not full application shell.",
+    "Right-hand columns and long text partly clipped; all pages/rows not viewed.",
+    "This proves sampled list density, not full product master maturity or total arithmetic."
+  ]
+}

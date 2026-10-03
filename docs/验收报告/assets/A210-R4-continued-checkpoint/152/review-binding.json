@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "runId": "75280396985546a08059d5907911199d",
+  "fullOrdinal": 152,
+  "scriptSha256": "a086a80b4d298a02cb461c338f1df71f80b823f34d0a03bcad2b10d56d1743e3",
+  "childRunId": "fbf89169-50ff-4fcf-99c7-d767ad047d69",
+  "resultSource": "verification/a187-standard-document-header-remark-regression.json",
+  "resultSha256": "4db704f430da6a99ab6618a331ac4d2a06c5d7590ca8df2a8d7d069cdd660a12",
+  "binding": "unique private candidate; exact current actual stdout subset/tail; child UUID/initial generatedAt window; current PNG names tied to UUID and SHA",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-purchaseIn-FBF8916950FF.png",
+      "sha256": "eadf729c76f4af83d1cb6d8652626a44952c2820bdf1082e521d48e8fd99c462",
+      "bytes": 107822,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-materialIssue-FBF8916950FF.png",
+      "sha256": "69b211120be66429fb371c2fcaaebad8832fab0211d9d526cb7680349c5ef963",
+      "bytes": 117016,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-otherStockIn-FBF8916950FF.png",
+      "sha256": "ff2a50d608e5d488549242aa66b3d9327fddd4b6dd94291c3a8fcfa9ffccd93c",
+      "bytes": 96597,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-otherStockOut-FBF8916950FF.png",
+      "sha256": "c94c10985d87b40983eaf74e846cb7c9b23f854efe90c54a230ec2c2bbd25b1a",
+      "bytes": 96382,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-stockCountGain-FBF8916950FF.png",
+      "sha256": "05c8ef414a054f9ae3fcdb893ce4f4bf71b98583776db9b2eff659ddc7051d9f",
+      "bytes": 94664,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-stockCountLoss-FBF8916950FF.png",
+      "sha256": "7940454916a945c2c256f611740de87ae61b8edc7f0bbad3db91ba860c6753ae",
+      "bytes": 94520,
+      "width": 1803,
+      "height": 960
+    }
+  ],
+  "semanticAndBusinessReview": "PASS - controlled frontend business responses",
+  "classification": "real Chromium with controlled business API responses; not real PG persistence",
+  "checks": {
+    "exactDraftSequence": true,
+    "exactDetailCounts": true,
+    "exactLockSequence": true,
+    "targetedListCounts": true,
+    "failClosedWrites": true,
+    "scenarioCount": 6,
+    "totalDetailGets": 18,
+    "totalDraftPosts": 6,
+    "totalLockRequests": 24,
+    "totalTargetedListGets": 12
+  },
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 6,
+    "decision": "PASS within controlled frontend contract",
+    "observations": "CGRK900001,SOUT900001,QTRK900001,QTCK900001,PY900001,PK900001 reopened DRAFT forms with respective A187 Chinese document label and exact FBF8916950FF remark suffix; loaded line and totals; no error/loading",
+    "limits": [
+      "Controlled API responses in realChromium; not realPGpersistence.",
+      "Purchase right columns partly outsideviewport; screenshot scope is headerremark, not every field.",
+      "Six images show final reopen; all intermediate interactions rely on current request/state assertions."
+    ]
+  },
+  "cleanup": "browser.close succeeded before child ok; no unapproved writes; all eight parentclosures complete."
+}

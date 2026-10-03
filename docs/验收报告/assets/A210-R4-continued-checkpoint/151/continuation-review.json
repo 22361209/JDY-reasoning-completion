@@ -1,0 +1,11 @@
+{
+  "runId": "62987758b04e466ebfdd42c1f8d1a30f",
+  "fullOrdinal": 151,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/151-a186-production-output-regression/review-binding.json",
+    "controlled frontend contract,unexpectedWrites0,browserclosure,all parentclosures,3actualPNG"
+  ],
+  "reviewedAt": "2026-10-03T19:51:03.888447+00:00"
+}

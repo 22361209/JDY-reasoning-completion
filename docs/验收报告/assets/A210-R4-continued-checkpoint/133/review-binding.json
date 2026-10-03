@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "runId": "d860bd6207cc4dfc9e767d9237a9d06a",
+  "fullOrdinal": 133,
+  "scriptResult": true,
+  "scriptSha256": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+  "staticClassificationReviewer": "/root/a209_acceptance_design",
+  "businessCleanup": "child only reads source/config and writes evidence; parent suite identity has its own verified cleanup",
+  "limitation": "Static source contract; does not execute backend tests, business API, database integration or browser UI.",
+  "binding": "unique captured fixed-path candidate with generatedAt inside this parent entry, exact status and stdout assertion count",
+  "resultSource": "verification/a151-material-scrap-backend-regression.json",
+  "resultSha256": "7a89cdbebf7f248e9778425eb159055f45c2803ddaf958074e966e7fbb0a78a6",
+  "assertionCount": 113
+}

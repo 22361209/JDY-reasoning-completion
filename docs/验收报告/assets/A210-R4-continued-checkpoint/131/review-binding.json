@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "runId": "f61fbe1e2abb45ebb20477a8ea72ca17",
+  "fullOrdinal": 131,
+  "scriptResult": true,
+  "scriptSha256": "e41fe3b31bad4364ca9369696b66b57dbed3882158024b2088a6305f18c1939e",
+  "staticClassificationReviewer": "/root/a209_acceptance_design",
+  "businessCleanup": "child only reads source/config and writes evidence; parent suite identity has its own verified cleanup",
+  "limitation": "Static source contract; does not execute backend tests, business API, database integration or browser UI.",
+  "binding": "exact current parent entry script, exit0, stdout and execution source; no child JSON exists",
+  "assertionCount": 74
+}

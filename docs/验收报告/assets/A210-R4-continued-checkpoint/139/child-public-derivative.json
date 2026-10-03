@@ -1,0 +1,47 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a167-production-multi-model-chain-regression.json",
+  "sourceOriginalSha256": "14d558202db3e7309ad0563eb8b554aa37ca71952d89869e20f572de911a1da4",
+  "sourceOriginalBytes": 995,
+  "parentRunId": "c4df8bcfece64c76b89446f31b30cd7f",
+  "fullOrdinal": 139,
+  "includedFieldPaths": [
+    "batch",
+    "ok",
+    "checks"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "batch": "20261003193845",
+    "ok": true,
+    "checks": {
+      "stableProductIds": true,
+      "stablePlanLineIds": true,
+      "planLineCount": 2,
+      "taskCount": 2,
+      "duplicatePushBlocked": true,
+      "materialIssueQty": [
+        6,
+        6
+      ],
+      "issuedSets": [
+        3,
+        2
+      ],
+      "completedQty": [
+        3,
+        2
+      ],
+      "mixedMotherProductBlocked": true,
+      "issueReverseBlockedAfterReceipt": true,
+      "productInSelectorCompletableQty": 2
+    }
+  }
+}

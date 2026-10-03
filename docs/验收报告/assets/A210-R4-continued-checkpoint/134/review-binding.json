@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "runId": "35437262a23d4472ba379a9ff181f5a4",
+  "fullOrdinal": 134,
+  "token": "fb794718c74c",
+  "resultPath": "verification/a151-material-scrap-migration-isolation/a151-migration-fb794718c74c-result.json",
+  "resultSha256": "03928901b0b4c3e34d6008a03e267e1b0cf823b8234ed85129650d778d82d33e",
+  "binding": "unique private candidate; exact reconstructed current stdout tail; token and both times inside parent window; complete cleanup",
+  "reconstructedOutputIsComparisonOnly": true,
+  "cleanupVerified": true,
+  "ownedDatabasesRemoved": 2,
+  "ownedBackendProcessesClosed": 5,
+  "formalHistoricalBackupRestoreVerified": true,
+  "assertionCount": null,
+  "limitations": [
+    "No assertion count is published by this script.",
+    "Raw child may contain environment logs; public archive requires safe whitelist or explicit secret review.",
+    "Current owned historical fixture restore only, not arbitrary historical backups or full acceptance."
+  ],
+  "backupCompatibilityProof": {
+    "sourceProofSha256": "17fbc2fc159f59ceeb2052a709f3815c7052eab90f6ea2ddeaa0e837915b43d0",
+    "originBound": true,
+    "receiptSha256": "457ebd5d5c258e22968dae6b512ed572971f4cf9612acf1b5d5b3313cb7a5291",
+    "manifestSha256": "98d625b77e0c5386437d17504db348f4b558df3cc9dca9f4c4c0abf0d600d83c",
+    "beforeAfterDigestsMatch": true,
+    "firstChanged": true,
+    "repeatUnchanged": true
+  }
+}

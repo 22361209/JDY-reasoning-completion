@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "reviewer": "/root/a209_acceptance_design",
+  "runId": "b31a0133555b41aa95d9cf9dce15f1f1",
+  "fullOrdinal": 122,
+  "bindingVerified": true,
+  "sourceBaselineVerified": true,
+  "allClosuresVerified": true,
+  "businessCleanupVerified": true,
+  "scope": "Owned current-head upgrade/repeat/formal backup restore/fresh migration",
+  "limitations": [
+    "No screenshots.",
+    "Does not prove arbitrary historical backups or full acceptance."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "taskId": "A210-R4",
+  "head": "2f611171144f5509188eceb669ff2e04984013d4",
+  "originalFullRunId": "bbe71e3f28c54eb0869dcddf0d788f63",
+  "originalPlanSha256": "7c52dc48e26134c30838ebf8bac961be6cfce5709a6e767efeb05ed66f53f3cd",
+  "continuationOf": "verification/a210-r4-resume/plan.json",
+  "priorPlanSha256": "22239cf8ea04fa745bcd2759365b4871b429600d0cf6895d217f271cb48a21e8",
+  "rows": [
+    {
+      "fullOrdinal": 143,
+      "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scriptSha256": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+      "status": "pending-first-targeted",
+      "area": "purchase",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 144,
+      "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scriptSha256": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+      "status": "pending-first-targeted",
+      "area": "purchase",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 151,
+      "script": "scripts/a186-production-output-regression.mjs",
+      "scriptSha256": "187473dc9e59300b5bd83cbbea7da122693bf6ba5e8a401a0472c7f667c8dfd7",
+      "status": "pending-first-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 152,
+      "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scriptSha256": "a086a80b4d298a02cb461c338f1df71f80b823f34d0a03bcad2b10d56d1743e3",
+      "status": "pending-first-targeted",
+      "area": "inventory",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 153,
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "scriptSha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+      "status": "pending-first-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 158,
+      "script": "scripts/a199-backup-restore-regression.mjs",
+      "scriptSha256": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb",
+      "status": "pending-first-targeted",
+      "area": "security",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 159,
+      "script": "scripts/a200-material-return-regression.mjs",
+      "scriptSha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "status": "pending-first-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 160,
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "scriptSha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+      "status": "pending-first-targeted",
+      "area": "system",
+      "runId": null
+    }
+  ]
+}

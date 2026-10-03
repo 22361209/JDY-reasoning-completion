@@ -1,0 +1,40 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "ordinal": 137,
+  "parentRunId": "a7c5eb2eded64fa495c3cb84417d376b",
+  "childSha256": "099cfe0b8200acaa6ce94322653a5456f1640e0a82a3855d557a8dcc7ccf9091",
+  "script": "PASS",
+  "business": "PASS",
+  "parent8closures": "PASS",
+  "visual": "4of6incomplete loading evidence",
+  "canContinue": true,
+  "binding": "exact3574character stdout/child serialization; batch/time/uniquecandidate/privateparent/source+auth all match",
+  "businessEvidence": {
+    "denied403": 6,
+    "receivedQty": [
+      0,
+      2
+    ],
+    "returnRemainingAfterReverse": 2,
+    "inReverseStatus": 409,
+    "operationLogActions": "matched"
+  },
+  "identityDeletionContract": "nonretaining helper deletes and queries absence, failures throw; childpublished onlyafter cleanup/finance logout/browser closure; parentauxclosed. No independent DB read and no childprincipalDeleted field. Suite tombstone separate.",
+  "imagesActuallyViewed": 6,
+  "imageDimensions": {
+    "1440x900": 3,
+    "390x844": 3
+  },
+  "loadingImages": [
+    "wide-order",
+    "wide-in",
+    "wide-return",
+    "narrow-in"
+  ],
+  "loadedImages": [
+    "narrow-order CGDD000024",
+    "narrow-return CGTH000004"
+  ],
+  "retention": "expected3purchase docs retained, no business restore; netstock+2sourceinference not full stock snapshot",
+  "finding": "readiness evidencegap, not established persistent product loading failure"
+}

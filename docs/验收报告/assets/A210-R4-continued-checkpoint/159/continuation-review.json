@@ -1,0 +1,11 @@
+{
+  "runId": "f158cc84fc2b4e649a5884d1b3249572",
+  "fullOrdinal": 159,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/159-a200-material-return-regression/review-binding.json",
+    "24actualassertions,4privateproof graphs,all cleanupflags and8parentclosures,currentPNG"
+  ],
+  "reviewedAt": "2026-10-03T19:59:44.165329+00:00"
+}

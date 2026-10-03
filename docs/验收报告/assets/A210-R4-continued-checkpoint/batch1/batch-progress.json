@@ -1,0 +1,603 @@
+[
+  {
+    "fullOrdinal": 122,
+    "script": "scripts/a142-sales-return-migration-regression.mjs",
+    "scriptSha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441",
+    "status": "passed",
+    "area": "system",
+    "runId": "b31a0133555b41aa95d9cf9dce15f1f1",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/122-a142-sales-return-migration-regression/runner.json",
+    "captureCount": 1083,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/122",
+    "continuationReview": {
+      "runId": "b31a0133555b41aa95d9cf9dce15f1f1",
+      "fullOrdinal": 122,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/122-a142-sales-return-migration-regression/review-binding.json",
+        "child.cleanup databases absent; redis 0; processes closed; no cleanup errors"
+      ],
+      "reviewedAt": "2026-10-04T02:56:27.405536+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 125,
+    "script": "scripts/a145-report-query-foundation-regression.mjs",
+    "scriptSha256": "4bd57257370e24a6af4acee30909df299532d84587f73695ea219c9cbe554d31",
+    "status": "passed",
+    "area": "reports",
+    "runId": "faf8939d58d840f8b152da051057e83c",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/125-a145-report-query-foundation-regression/runner.json",
+    "captureCount": 3,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/125",
+    "continuationReview": {
+      "runId": "faf8939d58d840f8b152da051057e83c",
+      "fullOrdinal": 125,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/125-a145-report-query-foundation-regression/review-binding.json",
+        "static child source imports fs/path only; parent closures complete"
+      ],
+      "reviewedAt": "2026-10-04T02:58:01.584113+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 126,
+    "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+    "scriptSha256": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+    "status": "passed",
+    "area": "system",
+    "runId": "8238849019c141098b3a28f87e95e479",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/126-a146-numbering-rule-closure-regression/runner.json",
+    "captureCount": 13,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/126",
+    "continuationReview": {
+      "runId": "8238849019c141098b3a28f87e95e479",
+      "fullOrdinal": 126,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/126-a146-numbering-rule-closure-regression/review-binding.json",
+        "independent static-only classification plus precise current source binding and all parent closures"
+      ],
+      "reviewedAt": "2026-10-04T02:59:48.069674+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 127,
+    "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+    "scriptSha256": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122",
+    "status": "passed",
+    "area": "system",
+    "runId": "3dc0788f87134cbc9cc03a860ec5138e",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/127-a146-numbering-rule-migration-regression/runner.json",
+    "captureCount": 87,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/127",
+    "continuationReview": {
+      "runId": "3dc0788f87134cbc9cc03a860ec5138e",
+      "fullOrdinal": 127,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/127-a146-numbering-rule-migration-regression/review-binding.json",
+        "3 owned DB drops succeeded and residue query empty; Redis0/processesClosed/errors0"
+      ],
+      "reviewedAt": "2026-10-04T03:03:04.682134+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 128,
+    "script": "scripts/a147-inventory-source-trace-regression.mjs",
+    "scriptSha256": "3a2fd926486228e47fb4bc0876d639e58394b787d950607a37196401caa3d30e",
+    "status": "passed",
+    "area": "inventory",
+    "runId": "c49dbf326a7d41fea3838b7996e9bf2e",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/128-a147-inventory-source-trace-regression/runner.json",
+    "captureCount": 14,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/128",
+    "continuationReview": {
+      "runId": "c49dbf326a7d41fea3838b7996e9bf2e",
+      "fullOrdinal": 128,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/128-a147-inventory-source-trace-regression/review-binding.json",
+        "independent static-only classification plus precise current source binding and all parent closures"
+      ],
+      "reviewedAt": "2026-10-04T03:04:51.426469+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 129,
+    "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "scriptSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+    "status": "passed",
+    "area": "system",
+    "runId": "93f250edae664dfdacd8fde1e737c03d",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/129-a147-inventory-source-trace-migration-regression/runner.json",
+    "captureCount": 130,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/129",
+    "continuationReview": {
+      "runId": "93f250edae664dfdacd8fde1e737c03d",
+      "fullOrdinal": 129,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/129-a147-inventory-source-trace-migration-regression/review-binding.json",
+        "2 owned DB drops and residue0; Redis0/processesClosed/errors0; trace restore exact"
+      ],
+      "reviewedAt": "2026-10-04T03:08:50.957910+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 130,
+    "script": "scripts/a148-inventory-movement-report-regression.mjs",
+    "scriptSha256": "39265ea7e7c490284592409f6c010f5da3284da7d2559c495a754da66247509b",
+    "status": "passed",
+    "area": "reports",
+    "runId": "41d20700ec614578a668a29350e4434d",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/130-a148-inventory-movement-report-regression/runner.json",
+    "captureCount": 3,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/130",
+    "continuationReview": {
+      "runId": "41d20700ec614578a668a29350e4434d",
+      "fullOrdinal": 130,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/130-a148-inventory-movement-report-regression/review-binding.json",
+        "independent static-only classification plus precise current source binding and all parent closures"
+      ],
+      "reviewedAt": "2026-10-04T03:11:28.423732+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 131,
+    "script": "scripts/a149-sales-report-regression.mjs",
+    "scriptSha256": "e41fe3b31bad4364ca9369696b66b57dbed3882158024b2088a6305f18c1939e",
+    "status": "passed",
+    "area": "reports",
+    "runId": "f61fbe1e2abb45ebb20477a8ea72ca17",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/131-a149-sales-report-regression/runner.json",
+    "captureCount": 0,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/131",
+    "continuationReview": {
+      "runId": "f61fbe1e2abb45ebb20477a8ea72ca17",
+      "fullOrdinal": 131,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/131-a149-sales-report-regression/review-binding.json",
+        "independent static-only classification plus precise current source binding and all parent closures"
+      ],
+      "reviewedAt": "2026-10-04T03:12:39.733531+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 132,
+    "script": "scripts/a150-finance-report-regression.mjs",
+    "scriptSha256": "2fd1c5bc1785fd90db73acdaefd264a6807f863f189efe7b146020f9248a3a88",
+    "status": "passed",
+    "area": "reports",
+    "runId": "672c3078d0e34fd986a42f3e7b21a492",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/132-a150-finance-report-regression/runner.json",
+    "captureCount": 3,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/132",
+    "continuationReview": {
+      "runId": "672c3078d0e34fd986a42f3e7b21a492",
+      "fullOrdinal": 132,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/132-a150-finance-report-regression/review-binding.json",
+        "independent static-only classification plus precise current source binding and all parent closures"
+      ],
+      "reviewedAt": "2026-10-04T03:13:37.119717+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 133,
+    "script": "scripts/a151-material-scrap-backend-regression.mjs",
+    "scriptSha256": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+    "status": "passed",
+    "area": "production",
+    "runId": "d860bd6207cc4dfc9e767d9237a9d06a",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/133-a151-material-scrap-backend-regression/runner.json",
+    "captureCount": 31,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/133",
+    "continuationReview": {
+      "runId": "d860bd6207cc4dfc9e767d9237a9d06a",
+      "fullOrdinal": 133,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/133-a151-material-scrap-backend-regression/review-binding.json",
+        "independent static-only classification plus precise current source binding and all parent closures"
+      ],
+      "reviewedAt": "2026-10-04T03:14:24.193214+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 134,
+    "script": "scripts/a151-material-scrap-migration-regression.mjs",
+    "scriptSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+    "status": "passed",
+    "area": "system",
+    "runId": "35437262a23d4472ba379a9ff181f5a4",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/134-a151-material-scrap-migration-regression/runner.json",
+    "captureCount": 142,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/134",
+    "continuationReview": {
+      "runId": "35437262a23d4472ba379a9ff181f5a4",
+      "fullOrdinal": 134,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/134-a151-material-scrap-migration-regression/review-binding.json",
+        "exact truncated stdout reconstruction; 2DB absent,5ownedprocesses closed,Redis0/errors0; historical proof/receipt/source/manifest exact"
+      ],
+      "reviewedAt": "2026-10-04T03:18:44.543735+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 135,
+    "script": "scripts/a152-material-scrap-ui-regression.mjs",
+    "scriptSha256": "1c8ccf64b313876d418f9faaad715623f71c9b0ddaf3e15fa702f3b163b5af61",
+    "status": "passed",
+    "area": "production",
+    "runId": "69a3ab0f765e47178feb4fbfc18d831d",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/135-a152-material-scrap-ui-regression/runner.json",
+    "captureCount": 3,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/135",
+    "continuationReview": {
+      "runId": "69a3ab0f765e47178feb4fbfc18d831d",
+      "fullOrdinal": 135,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/135-a152-material-scrap-ui-regression/review-binding.json",
+        "independent static-only classification plus precise current source binding and all parent closures"
+      ],
+      "reviewedAt": "2026-10-04T03:19:36.498316+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 136,
+    "script": "scripts/a153-6e-closure-regression.mjs",
+    "scriptSha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+    "status": "passed",
+    "area": "reports",
+    "runId": "7c8dc3c75c3b4804985ec63cc6074736",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/136-a153-6e-closure-regression/runner.json",
+    "captureCount": 143,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/136",
+    "continuationReview": {
+      "runId": "7c8dc3c75c3b4804985ec63cc6074736",
+      "fullOrdinal": 136,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/136-a153-6e-closure-regression/review-binding.json",
+        "current original bundle fully verified; fault/formal explicit logout+resource cleanup0; 22images root+independentPASS; independent source/identity/protocol/semanticsPASS"
+      ],
+      "reviewedAt": "2026-10-04T03:27:03.614419+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 137,
+    "script": "scripts/a162-purchase-publication-regression.mjs",
+    "scriptSha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+    "status": "passed",
+    "area": "purchase",
+    "runId": "a7c5eb2eded64fa495c3cb84417d376b",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/137-a162-purchase-publication-regression/runner.json",
+    "captureCount": 21,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/137",
+    "continuationReview": {
+      "runId": "a7c5eb2eded64fa495c3cb84417d376b",
+      "fullOrdinal": 137,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/137-a162-purchase-publication-regression/review-binding.json",
+        "expected retained isolated business scenario verified; strict nonretaining auxiliary cleanup+finance logout+parent closures;4loading images recorded as evidence gap not UI success"
+      ],
+      "reviewedAt": "2026-10-04T03:31:05.697626+08:00"
+    }
+  },
+  {
+    "fullOrdinal": 138,
+    "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scriptSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+    "status": "passed",
+    "area": "system",
+    "runId": "139080cff88f4f5899bddc8585a6391b",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/138-a167-production-plan-multi-line-migration-regression/runner.json",
+    "captureCount": 79,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/138",
+    "continuationReview": {
+      "runId": "139080cff88f4f5899bddc8585a6391b",
+      "fullOrdinal": 138,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/138-a167-production-plan-multi-line-migration-regression/review-binding.json",
+        "945 assertions; upgrade/fresh V126; two owned databases removed, Redis0 and processes closed; no formal backup API claim"
+      ],
+      "reviewedAt": "2026-10-03T19:38:15.647376+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 139,
+    "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scriptSha256": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c",
+    "status": "passed",
+    "area": "production",
+    "runId": "c4df8bcfece64c76b89446f31b30cd7f",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/139-a167-production-multi-model-chain-regression/runner.json",
+    "captureCount": 21,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/139",
+    "continuationReview": {
+      "runId": "c4df8bcfece64c76b89446f31b30cd7f",
+      "fullOrdinal": 139,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/139-a167-production-multi-model-chain-regression/review-binding.json",
+        "business chain passed; retained legacy fixture contract explicit; all parent closures complete"
+      ],
+      "reviewedAt": "2026-10-03T19:40:26.117363+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 140,
+    "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scriptSha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+    "status": "passed",
+    "area": "production",
+    "runId": "657f4dec47544885b2a2ed9b1b6acef8",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/140-a168-production-plan-entry-ux-regression/runner.json",
+    "captureCount": 21,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/140",
+    "continuationReview": {
+      "runId": "657f4dec47544885b2a2ed9b1b6acef8",
+      "fullOrdinal": 140,
+      "decision": "continue",
+      "businessClosureVerified": true,
+      "evidence": [
+        "verification/a210-r4-resume/140-a168-production-plan-entry-ux-regression/review-binding.json",
+        "original business/keyboard/save PASS; retained fixture contract and all closures proven; lookup visual gap deferred explicitly"
+      ],
+      "reviewedAt": "2026-10-03T19:42:10.148699+00:00"
+    }
+  },
+  {
+    "fullOrdinal": 141,
+    "script": "scripts/a169-list-density-alignment-regression.mjs",
+    "scriptSha256": "69af730c2d019047b5fc9e6a1eab2204cda518b53c009bbfc7df42de9765579d",
+    "status": "passed",
+    "area": "table",
+    "runId": "3383d59261df48e1addbd507448853e1",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4-resume/141-a169-list-density-alignment-regression/runner.json",
+    "captureCount": 12,
+    "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/141"
+  }
+]

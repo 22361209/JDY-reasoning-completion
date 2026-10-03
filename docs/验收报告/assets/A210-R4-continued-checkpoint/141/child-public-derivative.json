@@ -1,0 +1,26 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a169-list-density-alignment-regression.json",
+  "sourceOriginalSha256": "c55feafa16b3af5fa046c35fc97313792f16d65be50b6648515d5af8983788dd",
+  "sourceOriginalBytes": 6333,
+  "parentRunId": "3383d59261df48e1addbd507448853e1",
+  "fullOrdinal": 141,
+  "includedFieldPaths": [
+    "batch",
+    "generatedAt",
+    "ok"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "batch": "20261003194239",
+    "generatedAt": "2026-10-03T19:42:43.740Z",
+    "ok": true
+  }
+}

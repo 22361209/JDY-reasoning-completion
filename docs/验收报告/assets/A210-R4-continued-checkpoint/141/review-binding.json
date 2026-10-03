@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "runId": "3383d59261df48e1addbd507448853e1",
+  "fullOrdinal": 141,
+  "scriptSha256": "69af730c2d019047b5fc9e6a1eab2204cda518b53c009bbfc7df42de9765579d",
+  "resultSource": "verification/a169-list-density-alignment-regression.json",
+  "resultSha256": "c55feafa16b3af5fa046c35fc97313792f16d65be50b6648515d5af8983788dd",
+  "binding": "unique private fixed-path final candidate; exact actual parent stdout full/tail serialization and generatedAt/batch within parent entry where present",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a169-sales-list-20261003194239.png",
+      "sha256": "ea4b029f8dadbcde5a219abb81d8c4b75570b2057bd0322e8a971492dcc5a74c",
+      "bytes": 264654,
+      "width": 1711,
+      "height": 808
+    },
+    {
+      "source": "verification/playwright/a169-production-list-20261003194239.png",
+      "sha256": "48411b2351e374f25e7cb64aea3a58ec14fef4c4628ff46b09ea2672d1726428",
+      "bytes": 193313,
+      "width": 1711,
+      "height": 808
+    },
+    {
+      "source": "verification/playwright/a169-master-data-list-20261003194239.png",
+      "sha256": "e44997392eaaaa52cd870b576261c683464294ecd4a15d8cb4989daef4f9c476",
+      "bytes": 280923,
+      "width": 1711,
+      "height": 808
+    }
+  ],
+  "semanticAndBusinessReview": "PASS",
+  "business": "Unsaved empty production plan used for measurement; existing five lists read only; no business save/posting.",
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 3,
+    "decision": "PASS for list density visible scope",
+    "sales": "Loaded sales rows,check boxes/status columns/footer and pagination aligned;total297",
+    "production": "Loaded SCJH000014/13 plus existing plans,14total;aligned32px rows/footer67totalqty",
+    "master-data": "Loaded product rows/categorysidebar/enabled+audit states/defaultwarehouses,107total;alignedrows",
+    "limits": [
+      "Element screenshots, not full application shell.",
+      "Right-hand columns and long text partly clipped; all pages/rows not viewed.",
+      "This proves sampled list density, not full product master maturity or total arithmetic."
+    ]
+  },
+  "cleanup": "browser.close in finally plus all eight parent closures"
+}

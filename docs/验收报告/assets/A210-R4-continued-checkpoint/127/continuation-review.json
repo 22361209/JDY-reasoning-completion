@@ -1,0 +1,11 @@
+{
+  "runId": "3dc0788f87134cbc9cc03a860ec5138e",
+  "fullOrdinal": 127,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/127-a146-numbering-rule-migration-regression/review-binding.json",
+    "3 owned DB drops succeeded and residue query empty; Redis0/processesClosed/errors0"
+  ],
+  "reviewedAt": "2026-10-04T03:03:04.682134+08:00"
+}

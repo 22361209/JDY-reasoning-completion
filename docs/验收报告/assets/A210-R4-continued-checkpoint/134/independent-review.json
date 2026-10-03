@@ -1,0 +1,48 @@
+{
+  "ordinal": 134,
+  "reviewer": "/root/a209_acceptance_design",
+  "review": "PASS",
+  "blockingIssues": [],
+  "canContinue": true,
+  "runId": "35437262a23d4472ba379a9ff181f5a4",
+  "token": "fb794718c74c",
+  "childSha256": "03928901b0b4c3e34d6008a03e267e1b0cf823b8234ed85129650d778d82d33e",
+  "binding": {
+    "uniquePrivateFinalCandidate": true,
+    "reconstructedLast4000CharactersEqualActualStdoutTail": true,
+    "generatedAtAndFinishedAtInsideParentEntry": true,
+    "sourceAndDirectHelpersMatchBaseline": true,
+    "publicPrivateRunnerAndBaselineByteEqual": true
+  },
+  "backupCompatibility": {
+    "proofSha256": "17fbc2fc159f59ceeb2052a709f3815c7052eab90f6ea2ddeaa0e837915b43d0",
+    "receiptSha256": "457ebd5d5c258e22968dae6b512ed572971f4cf9612acf1b5d5b3313cb7a5291",
+    "manifestSha256": "98d625b77e0c5386437d17504db348f4b558df3cc9dca9f4c4c0abf0d600d83c",
+    "manifestIndependentlyRecomputed": true,
+    "proofRunDatabaseSourceShaMatched": true,
+    "sourceHistory": "V107,82tables",
+    "databaseSchemaAndBackupIdentityStable": true,
+    "receiptBeforeAfterMatchChild": true,
+    "repeatUnchanged": true
+  },
+  "verification": {
+    "upgradeAndFresh": "complete SQL+Java to126/source set exact",
+    "repeatNoOp": true,
+    "formalHistoricalRestoreStatus": 200,
+    "restoredScrapRows": 0,
+    "targetManagedTables": 92,
+    "databasesAbsent": 2,
+    "ownedBackendProcessesClosed": 5,
+    "redisKeysRemaining": 0,
+    "cleanupErrors": 0,
+    "unprovenProcesses": 0,
+    "forcedProcessKills": 0,
+    "all8ParentClosuresPassed": true
+  },
+  "limitations": [
+    "Reconstructed text only for exact tail comparison, not original full stdout.",
+    "No published assertion count.",
+    "Only current owned historical fixture, not arbitrary backups or full.",
+    "Read-only evidence review; no additional DB query; raw logs/full proof stay private or require redaction."
+  ]
+}

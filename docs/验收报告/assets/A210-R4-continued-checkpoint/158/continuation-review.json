@@ -1,0 +1,11 @@
+{
+  "runId": "10cc95687922470b951594f823c7f448",
+  "fullOrdinal": 158,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/158-a199-backup-restore-regression/review-binding.json",
+    "5actualpermission/UIchecks,currentwrite-boundPNG,explicit client/browser/twoauxclosures and allparentclosures"
+  ],
+  "reviewedAt": "2026-10-03T19:56:44.947373+00:00"
+}

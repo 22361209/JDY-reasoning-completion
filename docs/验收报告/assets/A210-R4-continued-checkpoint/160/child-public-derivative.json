@@ -1,0 +1,64 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a202/A202-716f3a677152/result.json",
+  "sourceOriginalSha256": "012070981d09cebc27c85a05bb3761be6e630852788e4b89c17a989b9315d0de",
+  "sourceOriginalBytes": 1103,
+  "parentRunId": "1d3444c26a4d4152a19a61d6880d5aa6",
+  "fullOrdinal": 160,
+  "includedFieldPaths": [
+    "run",
+    "startedAt",
+    "completedAt",
+    "ok",
+    "assertions",
+    "cleanup",
+    "clientsClosed",
+    "requestsDrained",
+    "recoveryRetained",
+    "recoveryRequired",
+    "settingRestored",
+    "directoryRemoved",
+    "settingWriteAttempted",
+    "settingRecovery.path",
+    "settingRecovery.sha256"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "run": "A202-716f3a677152",
+    "startedAt": "2026-10-03T20:00:13.048Z",
+    "completedAt": "2026-10-03T20:01:08.854Z",
+    "ok": true,
+    "assertions": [
+      "匿名读取位置拒绝",
+      "匿名修改位置拒绝",
+      "仓库角色读取位置拒绝",
+      "仓库角色修改位置拒绝",
+      "无效目录显示错误且不改变设置",
+      "页面保存到持久平台设置",
+      "位置变更记录真实操作员和目录",
+      "刷新页面后回读默认位置",
+      "重新加载恢复已保存值",
+      "备份位置原设置整行或原始无行状态精确还原",
+      "测试设置归还且无测试身份引用"
+    ],
+    "cleanup": true,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "recoveryRetained": true,
+    "recoveryRequired": false,
+    "settingRestored": true,
+    "directoryRemoved": true,
+    "settingWriteAttempted": true,
+    "settingRecovery": {
+      "path": "verification/a202/A202-716f3a677152/setting-recovery.json",
+      "sha256": "48026999181f49755d212170a195da3f7b9504045373c85c224a4d9c4f456aea"
+    }
+  }
+}

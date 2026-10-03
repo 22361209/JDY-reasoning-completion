@@ -1,0 +1,11 @@
+{
+  "runId": "1d3444c26a4d4152a19a61d6880d5aa6",
+  "fullOrdinal": 160,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/160-a202-backup-location-regression/review-binding.json",
+    "11actualassertions,privateproof/currentPNG,originalsettingabsence restored,ownemptydirectoryremoved,all8closures"
+  ],
+  "reviewedAt": "2026-10-03T20:04:21.847220+00:00"
+}

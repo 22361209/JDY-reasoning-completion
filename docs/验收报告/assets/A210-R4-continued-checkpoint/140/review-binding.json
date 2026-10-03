@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "runId": "657f4dec47544885b2a2ed9b1b6acef8",
+  "fullOrdinal": 140,
+  "scriptSha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+  "resultSource": "verification/a168-production-plan-entry-ux-regression.json",
+  "resultSha256": "2e5b871949edb727c2c50ba423587a56a76d756429bb2831ef336053fa0d7bf8",
+  "binding": "unique private fixed-path final candidate; exact actual parent stdout full/tail serialization and generatedAt/batch within parent entry where present",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a168-production-plan-lookup-20261003194055.png",
+      "sha256": "a7866e5a96f348c504febfb77538c973a4bbe69a7076af0de2b10ead18aeecf4",
+      "bytes": 94097,
+      "width": 1803,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a168-production-plan-two-models-20261003194055.png",
+      "sha256": "cdaad46a658ed36949cbbedf3ad794825bfa733cfcf7995f2f48c1a96bfd5d41",
+      "bytes": 104945,
+      "width": 1803,
+      "height": 900
+    }
+  ],
+  "semanticAndBusinessReview": "PASS within retained legacy fixture contract; lookup screenshot evidence gap",
+  "business": {
+    "billNo": "SCJH000014",
+    "products": [
+      "A168-FG-A-20261003194055",
+      "A168-FG-B-20261003194055"
+    ],
+    "bomCodes": [
+      "BOM-A168-A-20261003194055",
+      "BOM-A168-B-20261003194055"
+    ],
+    "savedLines": [
+      {
+        "productId": "216ffe1a-6337-4a0b-894e-a71a9681b0d4",
+        "productCode": "A168-FG-A-20261003194055",
+        "warehouseCode": "CK-002",
+        "departmentCode": "CY",
+        "qty": 1
+      },
+      {
+        "productId": "f2118386-c8c7-485b-a4be-0c9e39671563",
+        "productCode": "A168-FG-B-20261003194055",
+        "warehouseCode": "CK-003",
+        "departmentCode": "HJ",
+        "qty": 1
+      }
+    ]
+  },
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 2,
+    "decision": "one visual evidence gap",
+    "lookup": "Shows no matching producible mother product message with partial prefix; container visible alone does not prove loaded candidates.",
+    "twoModels": "Current A168 A/B codes, two rows, BOM version1, unit只,CK002/CY andCK003/HJ,qty1each,date2026-10-04; no error/loading",
+    "limits": [
+      "Both screenshots before save; API result proves later draft SCJH000014 saved stable IDs.",
+      "Names/BOM values clipped by fixed columns; not all long text visually readable.",
+      "Lookup image cannot prove loaded candidate options, not evidence of persistent product failure."
+    ],
+    "followup": "Independent readiness evidence repair preserving historical image and passed keyboard/save checks."
+  },
+  "limitations": [
+    "Three product fixtures/two BOM and saved two-line DRAFT retained; no inventory posting.",
+    "Explicit browser.close finally plus parent process/identity closure.",
+    "No global business zero-residue claim."
+  ]
+}

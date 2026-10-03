@@ -1,0 +1,20 @@
+{
+  "runId": "1d3444c26a4d4152a19a61d6880d5aa6",
+  "childSha256": "012070981d09cebc27c85a05bb3761be6e630852788e4b89c17a989b9315d0de",
+  "assertionCount": 11,
+  "verified": [
+    "709char exact compactstdout/time/uniqueprivatefixed/source/eightclosures",
+    "privateRecoverySHArun/key/createdAt/owner/devinode/own directory;originalnull",
+    "SERIALIZABLErowlock CASowner/value/version/originalrestoreandexactSQL requery/noidentityrefs",
+    "clientsclose/drainCLOSEDactive0 before restore;2identitycleanup;ownedemptydir rmdir afterdevinode checks",
+    "actual1600x1100PNG currentrundir andboundarymessage;allcleanupflags/noerrors"
+  ],
+  "limits": [
+    "PNGbefore restoration;source gate assertions proveoriginalabsence restored/directoryremoved",
+    "No independent liveDB/directoryquery;notbackup/disasterrestore",
+    "Retainedrecoveryevidence only;required=false"
+  ],
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "actualPixelsViewed": 1
+}

@@ -1,0 +1,18 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS controlledfrontend scope",
+  "runId": "7b415fe549b14961b76f7058af482a66",
+  "childSha256": "36d890e2e57d3309c711012d25c32924cbb0dad9d1fe1dd2a291cec01e9f4981",
+  "actualPixelsViewed": 2,
+  "verified": [
+    "1072char stdout subset exact;private/source/auth/8closures",
+    "source4,target4/detail8,task2,preview2,aliases2onlyproductLineRemark,locks8,unexpected0",
+    "override/emptystr/twowarehouses3+2/sourcechange frozen snapshots preserved",
+    "2current1803x960PNG exact"
+  ],
+  "limits": [
+    "Taskmaterialremark clipped/listlineRemarkoutsideviewport and More menu partlycoverscolumns",
+    "FulltextDOM/request only",
+    "ControlledAPI notPGpersistence orbackendPDF"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a145-report-query-foundation-regression.json",
+  "sourceOriginalSha256": "d65281aa1e6627df7f81805585411c2add6602e5de193f542034650ab3f3253b",
+  "sourceOriginalBytes": 107,
+  "parentRunId": "faf8939d58d840f8b152da051057e83c",
+  "fullOrdinal": 125,
+  "includedFieldPaths": [
+    "taskId",
+    "generatedAt",
+    "status",
+    "checks"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "taskId": "A145",
+    "generatedAt": "2026-10-03T18:57:03.372Z",
+    "status": "passed",
+    "checks": 185
+  }
+}

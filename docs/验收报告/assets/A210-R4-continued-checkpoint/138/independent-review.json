@@ -1,0 +1,21 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "runId": "139080cff88f4f5899bddc8585a6391b",
+  "childSha256": "0d0d2cb596c63e7d9e80b41abbb3d3223d8ee7bbbd9520c465c7cc9a8d4fc673",
+  "childBytes": 320862,
+  "assertions": 945,
+  "verified": [
+    "exact actual stdout resultPath and cleanup/unique private candidate/time",
+    "eight parent closures/preflight/private public copies/source and 124 SQL Java migrations",
+    "upgrade repeat fresh V126 with124 successful rows",
+    "11 historical refusal scenarios and unchanged replay/reconciliation",
+    "2DB droptrue+residueempty,Redis0,3processes closed,no errors/residue/forcedkill"
+  ],
+  "limits": [
+    "Not formal backup restore API",
+    "No independent live DB query",
+    "945 assertions include safety/identifiers, not all business",
+    "stderr truncated existing object NOTICE not empty"
+  ]
+}

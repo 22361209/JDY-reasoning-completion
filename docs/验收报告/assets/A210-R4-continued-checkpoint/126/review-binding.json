@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "runId": "8238849019c141098b3a28f87e95e479",
+  "fullOrdinal": 126,
+  "scriptResult": true,
+  "scriptSha256": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+  "staticClassificationReviewer": "/root/a209_acceptance_design",
+  "businessCleanup": "child only reads source/config and writes evidence; parent suite identity has its own verified cleanup",
+  "limitation": "Static source contract; does not execute backend tests, business API, database integration or browser UI.",
+  "binding": "unique captured fixed-path candidate with generatedAt inside this parent entry, exact status and stdout assertion count",
+  "resultSource": "verification/a146-numbering-rule-closure-regression.json",
+  "resultSha256": "f772b8c9ff4ae3c95a1e42b3cd6a32abeb7bed0f8089464fc8ba82caf1580099",
+  "assertionCount": 117
+}

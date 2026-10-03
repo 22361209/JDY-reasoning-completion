@@ -1,0 +1,68 @@
+{
+  "ok": true,
+  "runId": "1d3444c26a4d4152a19a61d6880d5aa6",
+  "fullOrdinal": 160,
+  "scriptSha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+  "childRun": "A202-716f3a677152",
+  "resultSource": "verification/a202/A202-716f3a677152/result.json",
+  "resultSha256": "012070981d09cebc27c85a05bb3761be6e630852788e4b89c17a989b9315d0de",
+  "binding": "unique run-directory private final plus exact fixed mirror; exact actual compact stdout tail and started/completed window; referenced private proof hashes and run-specific PNG",
+  "privateProofs": [
+    {
+      "name": "settingRecovery",
+      "source": "verification/a202/A202-716f3a677152/setting-recovery.json",
+      "sha256": "48026999181f49755d212170a195da3f7b9504045373c85c224a4d9c4f456aea",
+      "bytes": 504,
+      "privateOnly": true
+    }
+  ],
+  "screenshots": [
+    {
+      "source": "verification/a202/A202-716f3a677152/backup-location.png",
+      "sha256": "60ae3db1434667a08acf3a8305deaca81d83af84d8d2bb3ceadb68e0afcb45c6",
+      "bytes": 219088,
+      "width": 1600,
+      "height": 1100
+    }
+  ],
+  "semanticAndBusinessReview": "PASS - actual setting save/reload and exact original restoration",
+  "assertionCount": 11,
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 1,
+    "decision": "PASS for saved setting display",
+    "observations": "BLD-TEST/public account settings,completebackup location field displays currentrun A202-716f3a677152/directory-ePDH0g;save/reload controls visible;backupboundary text;noerror/loading",
+    "limits": [
+      "Image taken after save/reload and before restoration; final originalabsence restored by later assertions.",
+      "This is setting configuration, not independent-storage recovery or successfulbackuprestore."
+    ]
+  },
+  "privateProofReview": {
+    "reviewer": "root",
+    "decision": "PASS",
+    "run": "A202-716f3a677152",
+    "settingRecoverySha256": "48026999181f49755d212170a195da3f7b9504045373c85c224a4d9c4f456aea",
+    "settingKey": "backup.default_directory",
+    "originalState": "absent",
+    "originalStateSha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
+    "verified": [
+      "recovery run/key/time/owner anddirectory ancestry/dev/inode matches run",
+      "source SERIALIZABLE CAS uses originalwhole row/absence plus owner/value/version, verifies exact row and no identityreference",
+      "owned directory rmdir only aftersettingrestore/clientclose/drain/dev/inode/realpathcheck"
+    ],
+    "flags": {
+      "clientsClosed": true,
+      "requestsDrained": true,
+      "settingRestored": true,
+      "directoryRemoved": true,
+      "cleanup": true,
+      "settingWriteAttempted": true,
+      "recoveryRetained": true,
+      "recoveryRequired": false
+    },
+    "limits": [
+      "No independent live DB read by root; exact restoration/recheck is source-bound gate assertion.",
+      "Recovery originalrow/owner remain private; retained evidence is not pendingrecovery."
+    ]
+  }
+}

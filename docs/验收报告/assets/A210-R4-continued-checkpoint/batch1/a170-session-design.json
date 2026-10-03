@@ -1,0 +1,30 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "status": "design only",
+  "scope": [
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a170-session-isolation-contract.mjs"
+  ],
+  "frozen": [
+    "auth",
+    "guard",
+    "product",
+    "manifest",
+    "original business assertions and retained fixtures"
+  ],
+  "approach": [
+    "Replace shared warehouse login at550 with local scoped createIsolatedRoleSessionFixture WAREHOUSE/仓库员/BLD-TEST autoManageRequestFence true; same403 request.",
+    "Create intry; consume full response; finally independently attempt explicitlogout then closeAndDrain then cleanup. Require fenceCLOSED/active0 and cleanup.closed true.",
+    "Login unknown/no cookie must not mean no session; call owned cleanup but keep original failure. No pass afterlogout/drain/cleanup failure, quarantine retained if unresolved.",
+    "Write whitelisted role lifecycle evidence only after allclosed; failnonzero and preservefailure; refresh sensitiveArtifactValues before redaction; no raw response/fixture."
+  ],
+  "offlineContract": "VM actual source extraction and mocked I/O event order;403/create/loginunknown/body/non403/logout/drainOPENoractiveorunmanaged/cleanupfailed/multierror/secrets; no sharedlogin/businessdelete.",
+  "validation": "One offline contract and one changed A170 standard targeted, original business assertions plus role session closed; full0.",
+  "references": [
+    "a126:852",
+    "a199:14",
+    "regression-admin-credential-contract:968",
+    "regression-auth:2436",
+    "a209-r3-validation-cleanup-contract:24"
+  ]
+}

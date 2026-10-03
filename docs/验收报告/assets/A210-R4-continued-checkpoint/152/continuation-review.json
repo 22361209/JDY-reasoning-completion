@@ -1,0 +1,11 @@
+{
+  "runId": "75280396985546a08059d5907911199d",
+  "fullOrdinal": 152,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/152-a187-standard-document-header-remark-regression/review-binding.json",
+    "6controlled scenarios,18details,6drafts,24locks,12precisequeries,unexpectedWrites0,6actualPNG and allclosures"
+  ],
+  "reviewedAt": "2026-10-03T19:52:33.100536+00:00"
+}

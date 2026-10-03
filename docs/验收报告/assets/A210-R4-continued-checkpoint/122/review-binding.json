@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "runId": "b31a0133555b41aa95d9cf9dce15f1f1",
+  "fullOrdinal": 122,
+  "resultPath": "verification/a142-sales-return-migration-isolation/a142-migration-0188a4b747cc-result.json",
+  "resultSha256": "7ae7436901d694fda01f02036e45a21598f3c45f0784ae23136c405e9862f8eb",
+  "binding": "exact result path in parsed parent stdout; token path, timestamp interval, restore digest and full cleanup match",
+  "privateCandidateConfirmed": true,
+  "cleanupVerified": true,
+  "scope": "Current-head upgrade/repeat/formal backup restore/fresh migration on owned databases; no screenshots or arbitrary historical backup claim"
+}

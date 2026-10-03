@@ -1,0 +1,11 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 6,
+  "decision": "PASS within controlled frontend contract",
+  "observations": "CGRK900001,SOUT900001,QTRK900001,QTCK900001,PY900001,PK900001 reopened DRAFT forms with respective A187 Chinese document label and exact FBF8916950FF remark suffix; loaded line and totals; no error/loading",
+  "limits": [
+    "Controlled API responses in realChromium; not realPGpersistence.",
+    "Purchase right columns partly outsideviewport; screenshot scope is headerremark, not every field.",
+    "Six images show final reopen; all intermediate interactions rely on current request/state assertions."
+  ]
+}

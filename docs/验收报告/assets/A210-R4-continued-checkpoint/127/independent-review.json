@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "reviewer": "/root/a209_acceptance_design",
+  "runId": "3dc0788f87134cbc9cc03a860ec5138e",
+  "fullOrdinal": 127,
+  "assertionCount": 133,
+  "bindingVerified": true,
+  "sourceBaselineVerified": true,
+  "parentClosuresVerified": true,
+  "businessCleanupVerified": true,
+  "limitations": [
+    "Database true means drop succeeded; separate empty residue query proves absence.",
+    "Restore is data-only structural copy, not real backup API.",
+    "Invalid database expected rejection is a passed test branch; no screenshots or full acceptance."
+  ]
+}

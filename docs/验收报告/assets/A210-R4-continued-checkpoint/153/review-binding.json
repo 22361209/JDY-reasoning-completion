@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "runId": "7b415fe549b14961b76f7058af482a66",
+  "fullOrdinal": 153,
+  "scriptSha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+  "childRunId": "813f9bab-e887-4b25-acda-b2969bcb27f3",
+  "resultSource": "verification/a188-production-line-remark-regression.json",
+  "resultSha256": "36d890e2e57d3309c711012d25c32924cbb0dad9d1fe1dd2a291cec01e9f4981",
+  "binding": "unique private candidate; exact current actual stdout subset/tail; child UUID/initial generatedAt window; current PNG names tied to UUID and SHA",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a188-task-snapshots-813F9BABE887.png",
+      "sha256": "814c4a7caf7dc66a7f40363dc15ac63be519235e04f840d0daf74a46e31ce89c",
+      "bytes": 125739,
+      "width": 1803,
+      "height": 960
+    },
+    {
+      "source": "verification/playwright/a188-target-detail-lists-813F9BABE887.png",
+      "sha256": "d0a2f8ba923c9dce72a2d212fd2b1e763686f7d3e922af5457f4cff557ff7dd8",
+      "bytes": 105410,
+      "width": 1803,
+      "height": 960
+    }
+  ],
+  "semanticAndBusinessReview": "PASS - controlled frontend business responses",
+  "classification": "real Chromium with controlled business API responses; not real PG persistence",
+  "checks": {
+    "sourceUiSaveAndDetailReopen": true,
+    "taskProductAndMaterialSnapshot": true,
+    "planRootProductRemarkReadonly": true,
+    "materialIssuePreviewLineRemark": true,
+    "strictProductInProductLineRemarkAlias": true,
+    "downstreamManualOverride": true,
+    "downstreamExplicitClear": true,
+    "sourceLaterChangeDoesNotBackwrite": true,
+    "secondBatchReadsFrozenTaskSnapshot": true,
+    "targetSaveDetailCloseReopen": true,
+    "targetDetailList": true,
+    "targetFormCsvPdf": true,
+    "targetDetailListCsv": true,
+    "exactDocumentLockSequence": true,
+    "openedPdfBlobCount": 3,
+    "sourceSaveCount": 4,
+    "targetDraftCount": 4,
+    "targetDetailGetCount": 8,
+    "unexpectedWriteCount": 0
+  },
+  "visualReview": {
+    "reviewer": "root",
+    "actualPixelsViewed": 2,
+    "decision": "PASS within limited visible screenshot scope",
+    "task": "SCRW900001 audited,SCJH900001,BOM-A188900001,CP-A188qty5,WL-A188qty10;full plan snapshot remark813F9BABE887 visible,material remark clipped",
+    "list": "SCRK900002 exact query one detail row CP-A188 qty5,CK001,exportgenerated;More menu open",
+    "limits": [
+      "Target detail list lineRemark column lies outside screenshot; cannot claim full remark visual proof.",
+      "Material remark text clipped in taskshot; DOM/request assertions supply full text checks.",
+      "Real browser with controlled business API; no real PG persistence;PDFcontrolledblob,not backendPDF proof."
+    ]
+  },
+  "cleanup": "browser.close completed before child ok;unexpectedWrites0;all8parentclosures."
+}

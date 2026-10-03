@@ -1,0 +1,64 @@
+{
+  "reviewer": "root",
+  "actualImagesOpenedWithViewImage": 6,
+  "scriptResult": "PASS",
+  "visualAcceptance": "incomplete loading screenshots",
+  "imageChecks": [
+    {
+      "source": "verification/playwright/a162-wide-purchase-order-form-20261003192732.png",
+      "sha256": "3cbe6ad28c7c65e0a532184cb0c9334733f521576047e4aa1ded055207a433fc",
+      "bytes": 90292,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a162-wide-purchase-in-form-20261003192732.png",
+      "sha256": "ddf5ba7a46d583c455ede0e327da071a720bcd1f1e68cd1e1be13b68e0050010",
+      "bytes": 87285,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a162-wide-purchase-return-form-20261003192732.png",
+      "sha256": "14fe39e95d535cbc5aba01c8bedbc13c2409f3117d7d0fb104a94ca4030c11ad",
+      "bytes": 89379,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-order-form-20261003192732.png",
+      "sha256": "56973fdc9f6040dd6af5828a673b70ab019f984011893aac6b15e79c22dece37",
+      "bytes": 101152,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-in-form-20261003192732.png",
+      "sha256": "868fad83c2b71aecff8ade754ff2be38908f9060ce388b2904b238f2465c7446",
+      "bytes": 54770,
+      "width": 390,
+      "height": 844
+    },
+    {
+      "source": "verification/playwright/a162-narrow-purchase-return-form-20261003192732.png",
+      "sha256": "36924bb48f096ebf5f969b3b9d0fb82f0119f8aa629c214cc5f5e6f3464275e3",
+      "bytes": 57315,
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "loaded": [
+    "narrow purchase order CGDD000024 total18",
+    "narrow purchase return CGTH000004 total1"
+  ],
+  "loading": [
+    "wide purchase order",
+    "wide purchase in",
+    "wide purchase return",
+    "narrow purchase in"
+  ],
+  "finding": "4/6 screenshots show loading footer and no data; correct page shells, not evidence of loaded results",
+  "causeSupportedBySource": "openDocumentList only waits visible tab and keyword; no list-readiness wait",
+  "notProven": "No product persistent loading failure is established by these early snapshots.",
+  "followup": "separate validation repair: wait current list response/readiness and verify owned row before screenshots; preserve this run and original assertions; no rerun during frozen R4 batch"
+}

@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T19:18:44.589593+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:production",
+    "--only",
+    "scripts/a152-material-scrap-ui-regression.mjs"
+  ],
+  "previousRunId": null,
+  "fullOrdinal": 135,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/135"
+}

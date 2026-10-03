@@ -1,0 +1,11 @@
+{
+  "runId": "657f4dec47544885b2a2ed9b1b6acef8",
+  "fullOrdinal": 140,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/140-a168-production-plan-entry-ux-regression/review-binding.json",
+    "original business/keyboard/save PASS; retained fixture contract and all closures proven; lookup visual gap deferred explicitly"
+  ],
+  "reviewedAt": "2026-10-03T19:42:10.148699+00:00"
+}

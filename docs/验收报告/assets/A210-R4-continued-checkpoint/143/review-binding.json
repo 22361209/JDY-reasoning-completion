@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "runId": "2313758870414e559abb8c45577fbef9",
+  "fullOrdinal": 143,
+  "scriptSha256": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+  "resultSource": "verification/a172-purchase-planning-concurrency-regression.json",
+  "resultSha256": "1e1adb4c8cabc6a931671066b49a1e489a43a2254b1bf341204dd2a9506b3130",
+  "binding": "unique private fixed-path final candidate; exact actual parent stdout tail;10digit timestamp batch reconstructed within parent entry",
+  "screenshots": [],
+  "semanticAndBusinessReview": "PASS within retained legacy business fixture contract",
+  "verified": {
+    "auditReverseRounds": 12,
+    "actualRandomWinner": "all requisition reverse",
+    "forcedAuditWinner": true,
+    "overQuantityOccupancy": 6,
+    "draftSaveBlocked": true,
+    "planCancellationRelease": true,
+    "multiLineWinner": "plan",
+    "sourceRootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+  },
+  "cleanupContract": "forced lock process done is awaited in Promise.all before publication; exact source+exit0+parent process/Docker closure. No extra child lockClosed field.",
+  "limitations": [
+    "Run-owned procurement requisitions/orders/plans remain by legacy contract. No inventory posting and no business zero-residue claim.",
+    "Child publishes no ok/generatedAt or explicit business cleanup.",
+    "No screenshots or independent live DB read."
+  ]
+}

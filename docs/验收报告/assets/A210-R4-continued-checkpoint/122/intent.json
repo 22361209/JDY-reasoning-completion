@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T18:50:42.436368+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a142-sales-return-migration-regression.mjs"
+  ],
+  "previousRunId": "fd40cd52dd79422d992e63576e3400e4",
+  "fullOrdinal": 122,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/122"
+}

@@ -1,0 +1,29 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "visualReview": "PASS",
+  "parentRunId": "7c8dc3c75c3b4804985ec63cc6074736",
+  "bundleRunId": "27fe61dba356febd29de8fc73b43b624",
+  "actualImagesOpenedWithViewImage": 22,
+  "dimensionsVerified": {
+    "1366x768": 11,
+    "1920x1080": 11
+  },
+  "pageTitlesAndContentMatched": true,
+  "visibleErrorPages": 0,
+  "blankPages": 0,
+  "wrongPages": 0,
+  "blockingVisualIssues": [],
+  "visibleEvidence": [
+    "receivableUSD7380.03",
+    "payableUSD7161",
+    "material scrap summary21; form audited/no stock-in",
+    "numbering saved confirmation"
+  ],
+  "viewportLimits": [
+    "1366 some rightmost report columns out of frame",
+    "1920 sales order tracking rightmost fields still not all visible",
+    "scrap21lines/numbering long list only current viewport",
+    "long names/codes cropped or ellipsized"
+  ],
+  "scope": "images only, not JSON/permissions/tenant/cleanup/full or original18 closure"
+}

@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "parentRunId": "7c8dc3c75c3b4804985ec63cc6074736",
+  "childRunId": "27fe61dba356febd29de8fc73b43b624",
+  "fullOrdinal": 136,
+  "bundleSha256": "77465bc40aebed79b40598868cb17c6e8980de5e0d1004030ce23f7b1a24652b",
+  "identity": {
+    "gitHead": "2f611171144f5509188eceb669ff2e04984013d4",
+    "sourceSha256": "7bddc79d2016f11aac32194401ea94f76e3dcac609787aee3d0b98309f23d725",
+    "sourceFileCount": 955,
+    "backendFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+    "runnerSha256": "9581f973863d32dad9a2f2d7e05d69af2b95b1c6c18471421dbf03b92788ca55"
+  },
+  "originalDirectoryVerified": true,
+  "verifier": "current read-only verifyEvidenceBundle; two full reads; exact expected22names and dimensions",
+  "all25FileHashesMatchPrivateCapturedOriginalPaths": true,
+  "formalAndFaultCleanupVerified": true,
+  "summary": {
+    "inventoryAdjustmentCalls": 0,
+    "reportRuns": 28,
+    "routeCount": 22,
+    "tenantRuns": 2
+  },
+  "permissionApiCount": 50,
+  "permissionUiCount": 24,
+  "screenshotCount": 22,
+  "originalRootEntries": [
+    "commit.json",
+    "fault.json",
+    "formal.json",
+    "screenshots"
+  ],
+  "visualReview": "root and independent22/22PASS",
+  "independentEvidenceReview": {
+    "reviewer": "/root/a208_identity_review/future_output_paths",
+    "decision": "PASS",
+    "baselineIdentityRecomputed": true,
+    "sourceFileCount": 955,
+    "all25FilesActualOriginalDirectoryAndCaptureAndPrivateSnapshotEqual": true,
+    "allCurrentPureConsumptionAssertionsPassed": true,
+    "browserTransportOpenedClosed": 4492,
+    "pendingBrowserTransport": 0
+  }
+}

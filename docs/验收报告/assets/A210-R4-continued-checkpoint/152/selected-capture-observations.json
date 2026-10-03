@@ -1,0 +1,103 @@
+{
+  "selection": "Exact bound path and original hash only; nanosecond integers represented as decimal strings without JS rounding. Hash is the ORIGINAL object hash; public derivatives have separate manifest hashes. Raw DOM/recovery files remain private.",
+  "observations": [
+    {
+      "source": "verification/a187-standard-document-header-remark-regression.json",
+      "sha256": "4db704f430da6a99ab6618a331ac4d2a06c5d7590ca8df2a8d7d069cdd660a12",
+      "bytes": 24696,
+      "observedAt": "2026-10-03T19:51:39.204587+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142574946",
+        "24696",
+        "1791057099174413167",
+        "1791057099174413167"
+      ],
+      "archivePath": "child-public-derivative.json"
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-purchaseIn-FBF8916950FF.png",
+      "sha256": "eadf729c76f4af83d1cb6d8652626a44952c2820bdf1082e521d48e8fd99c462",
+      "bytes": 107822,
+      "observedAt": "2026-10-03T19:51:36.867816+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142581435",
+        "107822",
+        "1791057096814806300",
+        "1791057096814806300"
+      ],
+      "archivePath": "screenshots/a187-standard-document-header-remark-purchaseIn-FBF8916950FF.png"
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-materialIssue-FBF8916950FF.png",
+      "sha256": "69b211120be66429fb371c2fcaaebad8832fab0211d9d526cb7680349c5ef963",
+      "bytes": 117016,
+      "observedAt": "2026-10-03T19:51:37.331897+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142581439",
+        "117016",
+        "1791057097256002901",
+        "1791057097256002901"
+      ],
+      "archivePath": "screenshots/a187-standard-document-header-remark-materialIssue-FBF8916950FF.png"
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-otherStockIn-FBF8916950FF.png",
+      "sha256": "ff2a50d608e5d488549242aa66b3d9327fddd4b6dd94291c3a8fcfa9ffccd93c",
+      "bytes": 96597,
+      "observedAt": "2026-10-03T19:51:37.797350+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142581443",
+        "96597",
+        "1791057097696146542",
+        "1791057097696146542"
+      ],
+      "archivePath": "screenshots/a187-standard-document-header-remark-otherStockIn-FBF8916950FF.png"
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-otherStockOut-FBF8916950FF.png",
+      "sha256": "c94c10985d87b40983eaf74e846cb7c9b23f854efe90c54a230ec2c2bbd25b1a",
+      "bytes": 96382,
+      "observedAt": "2026-10-03T19:51:38.273133+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142581445",
+        "96382",
+        "1791057098185483663",
+        "1791057098185483663"
+      ],
+      "archivePath": "screenshots/a187-standard-document-header-remark-otherStockOut-FBF8916950FF.png"
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-stockCountGain-FBF8916950FF.png",
+      "sha256": "05c8ef414a054f9ae3fcdb893ce4f4bf71b98583776db9b2eff659ddc7051d9f",
+      "bytes": 94664,
+      "observedAt": "2026-10-03T19:51:38.738747+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142581448",
+        "94664",
+        "1791057098632616105",
+        "1791057098632616105"
+      ],
+      "archivePath": "screenshots/a187-standard-document-header-remark-stockCountGain-FBF8916950FF.png"
+    },
+    {
+      "source": "verification/playwright/a187-standard-document-header-remark-stockCountLoss-FBF8916950FF.png",
+      "sha256": "7940454916a945c2c256f611740de87ae61b8edc7f0bbad3db91ba860c6753ae",
+      "bytes": 94520,
+      "observedAt": "2026-10-03T19:51:39.204786+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142581450",
+        "94520",
+        "1791057099113923007",
+        "1791057099113923007"
+      ],
+      "archivePath": "screenshots/a187-standard-document-header-remark-stockCountLoss-FBF8916950FF.png"
+    }
+  ]
+}

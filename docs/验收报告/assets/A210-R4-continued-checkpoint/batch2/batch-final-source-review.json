@@ -1,0 +1,167 @@
+{
+  "checkedAt": "2026-10-03T20:04:44.749523+00:00",
+  "count": 26,
+  "passed": 26,
+  "sourceRootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154",
+  "sourceEntriesCurrent": true,
+  "canonicalSuiteLockAbsent": true,
+  "deferred142Unexecuted": true,
+  "rows": [
+    {
+      "ordinal": 122,
+      "runId": "b31a0133555b41aa95d9cf9dce15f1f1",
+      "resultPath": "verification/a210-r4-resume/122-a142-sales-return-migration-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 125,
+      "runId": "faf8939d58d840f8b152da051057e83c",
+      "resultPath": "verification/a210-r4-resume/125-a145-report-query-foundation-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 126,
+      "runId": "8238849019c141098b3a28f87e95e479",
+      "resultPath": "verification/a210-r4-resume/126-a146-numbering-rule-closure-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 127,
+      "runId": "3dc0788f87134cbc9cc03a860ec5138e",
+      "resultPath": "verification/a210-r4-resume/127-a146-numbering-rule-migration-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 128,
+      "runId": "c49dbf326a7d41fea3838b7996e9bf2e",
+      "resultPath": "verification/a210-r4-resume/128-a147-inventory-source-trace-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 129,
+      "runId": "93f250edae664dfdacd8fde1e737c03d",
+      "resultPath": "verification/a210-r4-resume/129-a147-inventory-source-trace-migration-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 130,
+      "runId": "41d20700ec614578a668a29350e4434d",
+      "resultPath": "verification/a210-r4-resume/130-a148-inventory-movement-report-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 131,
+      "runId": "f61fbe1e2abb45ebb20477a8ea72ca17",
+      "resultPath": "verification/a210-r4-resume/131-a149-sales-report-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 132,
+      "runId": "672c3078d0e34fd986a42f3e7b21a492",
+      "resultPath": "verification/a210-r4-resume/132-a150-finance-report-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 133,
+      "runId": "d860bd6207cc4dfc9e767d9237a9d06a",
+      "resultPath": "verification/a210-r4-resume/133-a151-material-scrap-backend-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 134,
+      "runId": "35437262a23d4472ba379a9ff181f5a4",
+      "resultPath": "verification/a210-r4-resume/134-a151-material-scrap-migration-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 135,
+      "runId": "69a3ab0f765e47178feb4fbfc18d831d",
+      "resultPath": "verification/a210-r4-resume/135-a152-material-scrap-ui-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 136,
+      "runId": "7c8dc3c75c3b4804985ec63cc6074736",
+      "resultPath": "verification/a210-r4-resume/136-a153-6e-closure-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 137,
+      "runId": "a7c5eb2eded64fa495c3cb84417d376b",
+      "resultPath": "verification/a210-r4-resume/137-a162-purchase-publication-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 138,
+      "runId": "139080cff88f4f5899bddc8585a6391b",
+      "resultPath": "verification/a210-r4-resume/138-a167-production-plan-multi-line-migration-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 139,
+      "runId": "c4df8bcfece64c76b89446f31b30cd7f",
+      "resultPath": "verification/a210-r4-resume/139-a167-production-multi-model-chain-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 140,
+      "runId": "657f4dec47544885b2a2ed9b1b6acef8",
+      "resultPath": "verification/a210-r4-resume/140-a168-production-plan-entry-ux-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 141,
+      "runId": "3383d59261df48e1addbd507448853e1",
+      "resultPath": "verification/a210-r4-resume/141-a169-list-density-alignment-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 143,
+      "runId": "2313758870414e559abb8c45577fbef9",
+      "resultPath": "verification/a210-r4-resume-part2/143-a172-purchase-planning-concurrency-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 144,
+      "runId": "8cdf817fb9514aaf8ca493f64fec3ec5",
+      "resultPath": "verification/a210-r4-resume-part2/144-a176-purchase-plan-order-closure-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 151,
+      "runId": "62987758b04e466ebfdd42c1f8d1a30f",
+      "resultPath": "verification/a210-r4-resume-part2/151-a186-production-output-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 152,
+      "runId": "75280396985546a08059d5907911199d",
+      "resultPath": "verification/a210-r4-resume-part2/152-a187-standard-document-header-remark-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 153,
+      "runId": "7b415fe549b14961b76f7058af482a66",
+      "resultPath": "verification/a210-r4-resume-part2/153-a188-production-line-remark-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 158,
+      "runId": "10cc95687922470b951594f823c7f448",
+      "resultPath": "verification/a210-r4-resume-part2/158-a199-backup-restore-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 159,
+      "runId": "f158cc84fc2b4e649a5884d1b3249572",
+      "resultPath": "verification/a210-r4-resume-part2/159-a200-material-return-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    },
+    {
+      "ordinal": 160,
+      "runId": "1d3444c26a4d4152a19a61d6880d5aa6",
+      "resultPath": "verification/a210-r4-resume-part2/160-a202-backup-location-regression/runner.json",
+      "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "reviewer": "/root/a209_acceptance_design",
+  "reviewedAt": "2026-10-04T03:01:31.842237+08:00",
+  "scope": "Static child source review; parent suite still has normal identity setup/cleanup writes",
+  "ordinals": [
+    125,
+    126,
+    128,
+    130,
+    131,
+    132,
+    133,
+    135
+  ],
+  "childBusinessWrites": false,
+  "childApiCalls": false,
+  "childDbCalls": false,
+  "childSubprocessCalls": false,
+  "childBrowserCalls": false,
+  "directHelpers": {
+    "report-import-graph.mjs": "reads source and tokenizes text; does not execute audited modules",
+    "validate-regression-manifest.mjs": "imported loadRegressionManifest only reads/validates manifest and paths; CLI main not entered"
+  },
+  "bindingRequirements": [
+    "six JSON results require generatedAt in actual parent interval, exact stdout status/count, frozen fixed source path and matching private object SHA",
+    "A147/A149 have no result JSON or timestamp; bind actual parent stdout, exit status and source baseline",
+    "FAIL remains failed even after static-only business-cleanup continuation"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "review": "PASS",
+  "blockingIssues": [],
+  "canContinue": true,
+  "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154",
+  "common": [
+    "runner/baseline/runId exact",
+    "private/public evidence byte equal",
+    "entry and direct helper source SHA exact",
+    "preflight/setup and all8closures pass",
+    "continuation receipts exact"
+  ],
+  "items": [
+    {
+      "ordinal": 128,
+      "runId": "c49dbf326a7d41fea3838b7996e9bf2e",
+      "stdoutSha256": "20e0e42a5d5644079152c6aa28845bf6dbdb958cc12d60a43793d1622149fcca",
+      "assertionCount": null,
+      "limitation": "static source only, no child JSON"
+    },
+    {
+      "ordinal": 129,
+      "runId": "93f250edae664dfdacd8fde1e737c03d",
+      "token": "ecdac9bb0471",
+      "resultSha256": "c5a1c3dc44bc2f63825145419bfcefc6a44df1d60b505f45f0bc852ce3bc06b7",
+      "binding": "exact stdout path/token/full cleanup; unique final private candidate in parent window",
+      "formalBackupRestoreVerified": true,
+      "threeTraceSnapshotsEqual": true,
+      "traceRowsPerSnapshot": 3,
+      "migrationExecutions": 4,
+      "migrationTarget": "126",
+      "ownedBackendProcessesClosed": 5,
+      "databaseDropsSucceeded": 2,
+      "databaseResidue": [],
+      "redisKeysRemaining": 0,
+      "cleanupErrors": [],
+      "processResidue": [],
+      "forcedProcessKills": [],
+      "assertionCount": null,
+      "limitation": "generatedAt initializes result, not final time; current owned fixtures only"
+    },
+    {
+      "ordinal": 130,
+      "runId": "41d20700ec614578a668a29350e4434d",
+      "assertionCount": 126,
+      "resultSha256": "9460913e1d67a34399d99fb1e8305fc9d2caf5aec1377cc8dbf1e7c623f4c567",
+      "binding": "unique private candidate; generatedAt window; stdout exact count/status",
+      "limitation": "static source, no live reports/browser"
+    }
+  ]
+}

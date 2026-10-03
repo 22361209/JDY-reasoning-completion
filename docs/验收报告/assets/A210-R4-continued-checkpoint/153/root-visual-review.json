@@ -1,0 +1,12 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 2,
+  "decision": "PASS within limited visible screenshot scope",
+  "task": "SCRW900001 audited,SCJH900001,BOM-A188900001,CP-A188qty5,WL-A188qty10;full plan snapshot remark813F9BABE887 visible,material remark clipped",
+  "list": "SCRK900002 exact query one detail row CP-A188 qty5,CK001,exportgenerated;More menu open",
+  "limits": [
+    "Target detail list lineRemark column lies outside screenshot; cannot claim full remark visual proof.",
+    "Material remark text clipped in taskshot; DOM/request assertions supply full text checks.",
+    "Real browser with controlled business API; no real PG persistence;PDFcontrolledblob,not backendPDF proof."
+  ]
+}

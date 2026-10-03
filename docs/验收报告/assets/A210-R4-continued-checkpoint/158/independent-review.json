@@ -1,0 +1,17 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "runId": "10cc95687922470b951594f823c7f448",
+  "childSha256": "ad197719cb73f98745cb96b5b664a4d31c45ac86970bc211382a534cebcfbddd",
+  "actualPixelsViewed": 1,
+  "verified": [
+    "Python integerns proof:prebaseline19:54:34.931496 all4pathsabsent,exact4currentstablewriteobservations beforeparentterminal and mtimes inentry",
+    "source/rawSHA/compactstdout/currentpreflight/eightclosures",
+    "5realpermission/list/boundary checks;PNG1600x1000 boundactualview"
+  ],
+  "limits": [
+    "No successfulbackupcreate/restore orindependentDB",
+    "Bottomformcropped/accountmenuopen",
+    "JS bindingstatns rounds100ns;originaljournal exactintegers mustarchive"
+  ]
+}

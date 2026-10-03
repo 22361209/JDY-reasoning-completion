@@ -1,0 +1,87 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a168-production-plan-entry-ux-regression.json",
+  "sourceOriginalSha256": "2e5b871949edb727c2c50ba423587a56a76d756429bb2831ef336053fa0d7bf8",
+  "sourceOriginalBytes": 2185,
+  "parentRunId": "657f4dec47544885b2a2ed9b1b6acef8",
+  "fullOrdinal": 140,
+  "includedFieldPaths": [
+    "batch",
+    "generatedAt",
+    "checks"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "batch": "20261003194055",
+    "generatedAt": "2026-10-03T19:41:03.104Z",
+    "checks": {
+      "rowActionsInsideRowNumber": true,
+      "singleRowRemoveDisabled": true,
+      "fullCellInputs": [
+        {
+          "testId": "production-plan-product-code-1",
+          "inputWidth": 215,
+          "inputHeight": 28,
+          "cellWidth": 220,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-warehouse-code-1",
+          "inputWidth": 135,
+          "inputHeight": 28,
+          "cellWidth": 140,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-department-code-1",
+          "inputWidth": 135,
+          "inputHeight": 28,
+          "cellWidth": 140,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-qty-1",
+          "inputWidth": 99,
+          "inputHeight": 28,
+          "cellWidth": 104,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-delivery-date-1",
+          "inputWidth": 119,
+          "inputHeight": 28,
+          "cellWidth": 124,
+          "cellHeight": 32.5
+        }
+      ],
+      "escapeClosedLookup": true,
+      "enterSelectedFirstModel": true,
+      "tabSelectedSecondModel": true,
+      "fullSelectorFallbackOpened": true,
+      "insertedAndRemovedTargetRow": true,
+      "savedStableProductIds": [
+        {
+          "productId": "216ffe1a-6337-4a0b-894e-a71a9681b0d4",
+          "productCode": "A168-FG-A-20261003194055",
+          "warehouseCode": "CK-002",
+          "departmentCode": "CY",
+          "qty": 1
+        },
+        {
+          "productId": "f2118386-c8c7-485b-a4be-0c9e39671563",
+          "productCode": "A168-FG-B-20261003194055",
+          "warehouseCode": "CK-003",
+          "departmentCode": "HJ",
+          "qty": 1
+        }
+      ]
+    }
+  }
+}

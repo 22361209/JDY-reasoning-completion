@@ -1,0 +1,11 @@
+{
+  "runId": "672c3078d0e34fd986a42f3e7b21a492",
+  "fullOrdinal": 132,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/132-a150-finance-report-regression/review-binding.json",
+    "independent static-only classification plus precise current source binding and all parent closures"
+  ],
+  "reviewedAt": "2026-10-04T03:13:37.119717+08:00"
+}

@@ -1,0 +1,36 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "review": "PASS",
+  "blockingIssues": [],
+  "exactStdoutPreflightBaselineDirectSourceAndPrivateParentBytes": true,
+  "all8ClosuresPassed": true,
+  "items": [
+    {
+      "ordinal": 131,
+      "runId": "f61fbe1e2abb45ebb20477a8ea72ca17",
+      "assertions": 74,
+      "binding": "stdout-only",
+      "stdoutSha256": "8138b5706ba4604d9a4ed0050906350e65e534dc69861c54ab5cce4c18c012c7"
+    },
+    {
+      "ordinal": 132,
+      "runId": "672c3078d0e34fd986a42f3e7b21a492",
+      "assertions": 75,
+      "resultSha256": "2a871d4a9538a45b002838249f496f8d4a9c03a945ba8489c0bf5c9d1100258a"
+    },
+    {
+      "ordinal": 133,
+      "runId": "d860bd6207cc4dfc9e767d9237a9d06a",
+      "assertions": 113,
+      "resultSha256": "7a89cdbebf7f248e9778425eb159055f45c2803ddaf958074e966e7fbb0a78a6"
+    },
+    {
+      "ordinal": 135,
+      "runId": "69a3ab0f765e47178feb4fbfc18d831d",
+      "assertions": 182,
+      "resultSha256": "1e2a86e732c6a36457a71e8d09792eeddbc78b079937b9c01bb8f1a2ce496010"
+    }
+  ],
+  "candidateProof": "132/133/135 unique private candidate matching status/count/generatedAt window and source, not mtime",
+  "limitation": "static source contracts; parent identity writes covered separately"
+}

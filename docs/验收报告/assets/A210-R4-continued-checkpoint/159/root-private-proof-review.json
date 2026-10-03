@@ -1,0 +1,39 @@
+{
+  "reviewer": "root",
+  "run": "A200-6a7324c13818",
+  "parentRunId": "f158cc84fc2b4e649a5884d1b3249572",
+  "decision": "PASS",
+  "privateProofSha256": {
+    "fixtureRecovery": "afb4ad455cac5ce9895406b558693497276137ffcb681f1aee1cb70210405693",
+    "issueOwnership": "3a04e3c31529f8c6ca9e2147e70e4457473e782786cf23971c017f5f80ec592c",
+    "returnOwnership": "562441c75cec4dac6877b4b1f029b071f8060dd3a1f877c8db64ebea3bad2782",
+    "cleanupSnapshot": "e6e237f1f6aef3551fb175ccefe571109c896b9b60065ea1feed97708bbcf887"
+  },
+  "ownedGraphCounts": {
+    "boms": 1,
+    "locks": 2,
+    "plans": 1,
+    "tasks": 1,
+    "issues": 1,
+    "returns": 1,
+    "balances": 1,
+    "products": 1,
+    "snapshots": 1,
+    "issueLines": 1,
+    "warehouses": 1,
+    "returnLines": 1,
+    "transactions": 3
+  },
+  "afterReverseBeforeCleanup": {
+    "stock": 40,
+    "issued": 10,
+    "sets": 5,
+    "transactions": 3
+  },
+  "verified": "Seven seed UUIDs, five UUID/code pairs, BOM/plan/task/material/balance graph, observed issue and return response ownership, line and source-line links, transaction sources and lock owners match private run recovery.",
+  "limitations": [
+    "Script itself verified operation-log save provenance, transactional exact snapshot CAS, zero residue and identity cleanup; this review rechecks captured graph but does not query live DB.",
+    "Raw recovery and full snapshot remain private.",
+    "recoveryRetainedtrue is retained evidence;recoveryRequiredfalse."
+  ]
+}

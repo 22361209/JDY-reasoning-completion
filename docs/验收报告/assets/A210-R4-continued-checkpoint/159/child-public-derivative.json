@@ -1,0 +1,93 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a200/A200-6a7324c13818/result.json",
+  "sourceOriginalSha256": "bbd559d4ba7243a53168b3e4cf8dbd3e28b09edf3592e31925b42f8ce82fcc8f",
+  "sourceOriginalBytes": 2537,
+  "parentRunId": "f158cc84fc2b4e649a5884d1b3249572",
+  "fullOrdinal": 159,
+  "includedFieldPaths": [
+    "run",
+    "startedAt",
+    "completedAt",
+    "ok",
+    "assertions",
+    "cleanup",
+    "clientsClosed",
+    "requestsDrained",
+    "businessRestored",
+    "seedAttempted",
+    "recoveryRetained",
+    "recoveryRequired",
+    "fixtureRecovery.path",
+    "fixtureRecovery.sha256",
+    "issueOwnership.path",
+    "issueOwnership.sha256",
+    "returnOwnership.path",
+    "returnOwnership.sha256",
+    "cleanupSnapshot.path",
+    "cleanupSnapshot.sha256"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "run": "A200-6a7324c13818",
+    "startedAt": "2026-10-03T19:57:14.771Z",
+    "completedAt": "2026-10-03T19:58:15.598Z",
+    "ok": true,
+    "assertions": [
+      "匿名退料详情拒绝",
+      "财务角色拒绝 /api/production/material-returns/draft: 403",
+      "财务角色拒绝 /api/production/material-returns/missing/audit: 403",
+      "财务角色拒绝 /api/production/material-returns/missing/reverse: 403",
+      "财务角色拒绝 /api/production/material-returns/missing: 403",
+      "财务角色拒绝 /api/lists/material-return-form-list: 403",
+      "财务角色拒绝 /api/lists/material-return-source-selector: 403",
+      "财务角色拒绝 /api/documents/material-return/missing/export.csv: 403",
+      "实际领料审核扣库10并回写任务",
+      "正式表单固定来源物料和原仓",
+      "页面保存退料草稿不动账",
+      "页面审核退3：库存43、材料净已领7、任务3.5套、流水1",
+      "HTTP重复审核不重复过账: 200",
+      "详情保留来源UUID、单号及剩余7",
+      "库存收发明细可精确定位退料单及分录",
+      "退料CSV输出包含实际材料",
+      "退料PDF输出有效",
+      "页面审核后可退数量刷新为7",
+      "来源行追溯打开原生产领料单",
+      "正式列表显示已审核退料",
+      "页面反审核恢复库存、净已领及套数，保留正反流水",
+      "保存、审核、反审核均记录真实操作员审计日志",
+      "独占业务夹具已清理",
+      "本轮全部主记录、单据分录、库存流水/余额与编辑锁零残留"
+    ],
+    "cleanup": true,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "businessRestored": true,
+    "seedAttempted": true,
+    "recoveryRetained": true,
+    "recoveryRequired": false,
+    "fixtureRecovery": {
+      "path": "verification/a200/A200-6a7324c13818/fixture-recovery.json",
+      "sha256": "afb4ad455cac5ce9895406b558693497276137ffcb681f1aee1cb70210405693"
+    },
+    "issueOwnership": {
+      "path": "verification/a200/A200-6a7324c13818/issue-ownership.json",
+      "sha256": "3a04e3c31529f8c6ca9e2147e70e4457473e782786cf23971c017f5f80ec592c"
+    },
+    "returnOwnership": {
+      "path": "verification/a200/A200-6a7324c13818/return-ownership.json",
+      "sha256": "562441c75cec4dac6877b4b1f029b071f8060dd3a1f877c8db64ebea3bad2782"
+    },
+    "cleanupSnapshot": {
+      "path": "verification/a200/A200-6a7324c13818/business-before-cleanup.json",
+      "sha256": "e6e237f1f6aef3551fb175ccefe571109c896b9b60065ea1feed97708bbcf887"
+    }
+  }
+}

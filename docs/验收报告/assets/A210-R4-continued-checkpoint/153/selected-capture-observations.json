@@ -1,0 +1,47 @@
+{
+  "selection": "Exact bound path and original hash only; nanosecond integers represented as decimal strings without JS rounding. Hash is the ORIGINAL object hash; public derivatives have separate manifest hashes. Raw DOM/recovery files remain private.",
+  "observations": [
+    {
+      "source": "verification/a188-production-line-remark-regression.json",
+      "sha256": "36d890e2e57d3309c711012d25c32924cbb0dad9d1fe1dd2a291cec01e9f4981",
+      "bytes": 29100,
+      "observedAt": "2026-10-03T19:53:09.841052+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142586487",
+        "29100",
+        "1791057189692757855",
+        "1791057189692757855"
+      ],
+      "archivePath": "child-public-derivative.json"
+    },
+    {
+      "source": "verification/playwright/a188-task-snapshots-813F9BABE887.png",
+      "sha256": "814c4a7caf7dc66a7f40363dc15ac63be519235e04f840d0daf74a46e31ce89c",
+      "bytes": 125739,
+      "observedAt": "2026-10-03T19:53:06.120931+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142592812",
+        "125739",
+        "1791057186068079009",
+        "1791057186068079009"
+      ],
+      "archivePath": "screenshots/a188-task-snapshots-813F9BABE887.png"
+    },
+    {
+      "source": "verification/playwright/a188-target-detail-lists-813F9BABE887.png",
+      "sha256": "d0a2f8ba923c9dce72a2d212fd2b1e763686f7d3e922af5457f4cff557ff7dd8",
+      "bytes": 105410,
+      "observedAt": "2026-10-03T19:53:09.688055+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142592831",
+        "105410",
+        "1791057189674584547",
+        "1791057189674584547"
+      ],
+      "archivePath": "screenshots/a188-target-detail-lists-813F9BABE887.png"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "decision": "PASS",
+  "parentRunId": "7c8dc3c75c3b4804985ec63cc6074736",
+  "childRunId": "27fe61dba356febd29de8fc73b43b624",
+  "rootDigest": "b3e41147c44d196ba995093b9c8e162d7996b03075c4bf8055c74e348b73a154",
+  "baselineEntryCount": 1812,
+  "sourceFileCount": 955,
+  "currentSourceBytesAndSourceRunnerBackendDigestsRecomputed": true,
+  "strictClean": false,
+  "originalDirectoryVerifiedWithTwoFullReads": true,
+  "fileCount": 25,
+  "capturedOriginalPathsAndPrivateCopyShaMatch": true,
+  "bundleSha256": "77465bc40aebed79b40598868cb17c6e8980de5e0d1004030ce23f7b1a24652b",
+  "semantics": "all current pure JSON consumption assertions passed, including precise money/oracle/API/UI/CSV/pages/F042/F061/F093/permission/tenant",
+  "counts": {
+    "apiPermissions": 50,
+    "uiPermissions": 24,
+    "reports": 28,
+    "routes": 22,
+    "tenantRuns": 2,
+    "contexts": 6,
+    "browserLogouts": 4,
+    "downloads": 28,
+    "profiles": 1,
+    "transportClosed": 4492,
+    "transportTotal": 4492,
+    "transportPending": 0
+  },
+  "closure": "fault/formal distinctDB,allresource0,explicitlogout beforedelete;allparentclosures",
+  "limitations": [
+    "read-only evidence review, no DB/API or gate rerun",
+    "image contents reviewed separately by root and a209_acceptance_design",
+    "execution had intended docs changes, not clean worktree"
+  ]
+}

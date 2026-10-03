@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "runId": "faf8939d58d840f8b152da051057e83c",
+  "fullOrdinal": 125,
+  "resultSource": "verification/a145-report-query-foundation-regression.json",
+  "resultSha256": "d65281aa1e6627df7f81805585411c2add6602e5de193f542034650ab3f3253b",
+  "binding": "unique observed candidate with generation within parent interval and exact assertion count in parent stdout",
+  "checks": 185,
+  "businessCleanup": "child reads source and writes evidence only; parent suite identity cleanup still verified",
+  "limitation": "Static source assertions; not execution of the backend tests whose names are checked."
+}

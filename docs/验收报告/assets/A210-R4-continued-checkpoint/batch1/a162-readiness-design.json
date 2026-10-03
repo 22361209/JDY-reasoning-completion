@@ -1,0 +1,23 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "scope": [
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/helpers/document-actions.mjs",
+    "narrow offline helper contract"
+  ],
+  "design": [
+    "Use new dynamic order/in/return billNos for all six images.",
+    "Register waitForRequest before Enter; match actual list endpoint plus GET; assert same request keyword/billNo,page1,viewheader without skipping invalid requests.",
+    "Follow exact Request.response and response.finished,200,JSON rows with precise billNo.",
+    "Scope DOM to correct list panel, wait loading hidden plus owned row visible, no empty/error/forbidden state, then screenshot.",
+    "Keep all existing business/403/session/cleanup assertions; expose whitelist readiness summary only."
+  ],
+  "references": [
+    "A42 queryAfterAction/finishListRequest lines75-94",
+    "A187 lines128-135",
+    "A209 lines156-163",
+    "DataListPage reloadSerial lines1127+"
+  ],
+  "validation": "Offline controlled Page/Request model is limited; run one changed A162 standard targeted and review current six screenshots and all closures.",
+  "historicalResult": "137 script PASS but four of six images loading; never overwrite historical conclusion."
+}

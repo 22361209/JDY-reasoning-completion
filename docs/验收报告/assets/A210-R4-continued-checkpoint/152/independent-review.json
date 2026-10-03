@@ -1,0 +1,18 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS within controlledfrontend scope",
+  "runId": "75280396985546a08059d5907911199d",
+  "childSha256": "4db704f430da6a99ab6618a331ac4d2a06c5d7590ca8df2a8d7d069cdd660a12",
+  "actualPixelsViewed": 6,
+  "verified": [
+    "1117char exact actualstdout subset;uniqueUUID/private/time/sourcehelper/eightclosures",
+    "6typedpreciseremark drafts/18details/12exactlist/24locks/unexpectedWrites0",
+    "6scenarios department1to2to3/save+reopenremark/dirty correct",
+    "all6current1803x960PNG fullreopenremarks andloadedlines,total,noloading,error,wrongpage"
+  ],
+  "limits": [
+    "ControlledrealChromium notrealPG",
+    "Finalreopenimages only;intermediateassertions",
+    "Purchaserightcolsoutsideviewport,otherheadingsclipped beyondremarkscope"
+  ]
+}

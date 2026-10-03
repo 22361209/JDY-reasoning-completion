@@ -1,0 +1,17 @@
+{
+  "kind": "root-recorded-tool-result",
+  "command": "node scripts/docs-governance-check.mjs",
+  "firstAttempt": {
+    "exitCode": 1,
+    "error": "active task must declare whether JDY is a reference"
+  },
+  "repair": "Added explicit JDY-reference boundary to current task and its new checkpoint archive; no product changes or business rerun.",
+  "afterRepair": {
+    "exitCode": 0,
+    "ok": true,
+    "currentDocCount": 36,
+    "taskState": "active",
+    "reportCount": 231,
+    "reportFileListSha256": "12e7cd8f05a8f4b99dc786e89c83e87a8655624b1bdbbcda7b71a165c7015e27"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS within controlled frontend scope",
+  "runId": "62987758b04e466ebfdd42c1f8d1a30f",
+  "childSha256": "ea38da78c029f985875026b573e61a6a5472dcd10cca735c853cf23b5f9178ff",
+  "actualPixelsViewed": 3,
+  "verified": [
+    "3094char exact actual stdout subset,unique privatecandidate/UUID/time/source/helper/eightclosures",
+    "task2 sameUUID,doubleClick1 retry2,headerdraft3/detail2-3-3-3/locks16/unexpected0",
+    "all3PNG exactSHA/currentUUID1803x960 andactualview"
+  ],
+  "limits": [
+    "RealChromium controlledAPI notPGpersistence",
+    "headerPNGfinalcountonly;otherstatesassertions",
+    "PDFcontrolledblob notbackendPDF orvisualPDF"
+  ]
+}

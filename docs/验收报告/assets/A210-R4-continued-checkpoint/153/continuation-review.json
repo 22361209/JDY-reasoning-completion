@@ -1,0 +1,11 @@
+{
+  "runId": "7b415fe549b14961b76f7058af482a66",
+  "fullOrdinal": 153,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/153-a188-production-line-remark-regression/review-binding.json",
+    "controlled 4source/4target/8details/8locks/3blobs,2actualPNG with declared clippedremark limits,allclosures"
+  ],
+  "reviewedAt": "2026-10-03T19:54:10.643412+00:00"
+}

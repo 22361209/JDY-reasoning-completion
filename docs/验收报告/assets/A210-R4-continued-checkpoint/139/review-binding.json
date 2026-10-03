@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "runId": "c4df8bcfece64c76b89446f31b30cd7f",
+  "fullOrdinal": 139,
+  "scriptSha256": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c",
+  "resultSource": "verification/a167-production-multi-model-chain-regression.json",
+  "resultSha256": "14d558202db3e7309ad0563eb8b554aa37ca71952d89869e20f572de911a1da4",
+  "binding": "unique private fixed-path final candidate; exact actual parent stdout full/tail serialization and generatedAt/batch within parent entry where present",
+  "screenshots": [],
+  "semanticAndBusinessReview": "PASS within retained legacy business fixture contract",
+  "business": {
+    "planNo": "SCJH000013",
+    "taskNos": [
+      "SCRW000027",
+      "SCRW000028"
+    ],
+    "materialIssueNos": [
+      "SOUT000025",
+      "SOUT000026"
+    ],
+    "productInNos": [
+      "SCRK000017",
+      "SCRK000018"
+    ],
+    "checks": {
+      "stableProductIds": true,
+      "stablePlanLineIds": true,
+      "planLineCount": 2,
+      "taskCount": 2,
+      "duplicatePushBlocked": true,
+      "materialIssueQty": [
+        6,
+        6
+      ],
+      "issuedSets": [
+        3,
+        2
+      ],
+      "completedQty": [
+        3,
+        2
+      ],
+      "mixedMotherProductBlocked": true,
+      "issueReverseBlockedAfterReceipt": true,
+      "productInSelectorCompletableQty": 2
+    }
+  },
+  "limitations": [
+    "Legacy script retains four product fixtures, two BOMs, seed inventory and all business documents in isolated A207 public account.",
+    "Name-upsert/second-resolution codes prevent claiming exclusively new master data.",
+    "Stock RM14 each/FG3 and2 follows source arithmetic only; final inventory balance was not asserted.",
+    "Parent suite identity cleanup permits audited disabled tombstone; no browser evidence in this script."
+  ]
+}

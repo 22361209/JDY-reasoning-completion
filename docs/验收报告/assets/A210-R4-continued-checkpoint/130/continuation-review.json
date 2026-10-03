@@ -1,0 +1,11 @@
+{
+  "runId": "41d20700ec614578a668a29350e4434d",
+  "fullOrdinal": 130,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/130-a148-inventory-movement-report-regression/review-binding.json",
+    "independent static-only classification plus precise current source binding and all parent closures"
+  ],
+  "reviewedAt": "2026-10-04T03:11:28.423732+08:00"
+}

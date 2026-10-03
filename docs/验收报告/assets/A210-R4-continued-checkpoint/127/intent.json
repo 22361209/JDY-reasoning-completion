@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T18:59:48.656445+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a146-numbering-rule-migration-regression.mjs"
+  ],
+  "previousRunId": "b52c3215125c446482e52fa6f6828416",
+  "fullOrdinal": 127,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/127"
+}

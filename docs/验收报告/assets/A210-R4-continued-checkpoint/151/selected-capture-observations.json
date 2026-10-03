@@ -1,0 +1,61 @@
+{
+  "selection": "Exact bound path and original hash only; nanosecond integers represented as decimal strings without JS rounding. Hash is the ORIGINAL object hash; public derivatives have separate manifest hashes. Raw DOM/recovery files remain private.",
+  "observations": [
+    {
+      "source": "verification/a186-production-output-regression.json",
+      "sha256": "ea38da78c029f985875026b573e61a6a5472dcd10cca735c853cf23b5f9178ff",
+      "bytes": 9157,
+      "observedAt": "2026-10-03T19:49:25.887287+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142563448",
+        "9157",
+        "1791056965794738824",
+        "1791056965794738824"
+      ],
+      "archivePath": "child-public-derivative.json"
+    },
+    {
+      "source": "verification/playwright/a186-production-task-idempotent-8167BCC7E50D.png",
+      "sha256": "9019864bfb5b5c62cb3cb615d766f0584317be2d8cea823ee3650d474bf053d8",
+      "bytes": 111720,
+      "observedAt": "2026-10-03T19:49:23.542823+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142569879",
+        "111720",
+        "1791056963515831477",
+        "1791056963515831477"
+      ],
+      "archivePath": "screenshots/a186-production-task-idempotent-8167BCC7E50D.png"
+    },
+    {
+      "source": "verification/playwright/a186-document-headers-8167BCC7E50D.png",
+      "sha256": "72df0d5cc512afd1aafce2e2a61c6e696ce8c6445320db57811a8f8c54d1359d",
+      "bytes": 97783,
+      "observedAt": "2026-10-03T19:49:25.273206+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142569891",
+        "97783",
+        "1791056965153392345",
+        "1791056965153392345"
+      ],
+      "archivePath": "screenshots/a186-document-headers-8167BCC7E50D.png"
+    },
+    {
+      "source": "verification/playwright/a186-stock-count-loss-output-8167BCC7E50D.png",
+      "sha256": "a43f35ecdc0a3215bd7abb8b618c7a984beef32de75cc85e805310c78ae025bb",
+      "bytes": 92904,
+      "observedAt": "2026-10-03T19:49:25.887549+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142569893",
+        "92904",
+        "1791056965777812386",
+        "1791056965777812386"
+      ],
+      "archivePath": "screenshots/a186-stock-count-loss-output-8167BCC7E50D.png"
+    }
+  ]
+}

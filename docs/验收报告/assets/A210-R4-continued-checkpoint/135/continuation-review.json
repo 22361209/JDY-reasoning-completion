@@ -1,0 +1,11 @@
+{
+  "runId": "69a3ab0f765e47178feb4fbfc18d831d",
+  "fullOrdinal": 135,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/135-a152-material-scrap-ui-regression/review-binding.json",
+    "independent static-only classification plus precise current source binding and all parent closures"
+  ],
+  "reviewedAt": "2026-10-04T03:19:36.498316+08:00"
+}

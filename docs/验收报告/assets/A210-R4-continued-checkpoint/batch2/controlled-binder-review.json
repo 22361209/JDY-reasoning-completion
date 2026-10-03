@@ -1,0 +1,12 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "NO_BLOCKING_FINDING",
+  "artifact": "/tmp/a210-r4-bind-controlled.mjs",
+  "verified": [
+    "actual stdout subset fieldorder and absolute resultPath",
+    "UUID initialtimewindow and3/6/2exactPNGnames",
+    "unique privatecandidate and SHA",
+    "manual business/pixel review still pending, no automaticcontinuation"
+  ],
+  "classification": "151-153 real Chromium +controlled business API responses; not realPGpersistence"
+}

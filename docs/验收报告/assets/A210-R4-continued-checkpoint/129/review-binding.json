@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "runId": "93f250edae664dfdacd8fde1e737c03d",
+  "fullOrdinal": 129,
+  "resultPath": "verification/a147-migration-isolation/a147-migration-ecdac9bb0471-result.json",
+  "resultSha256": "c5a1c3dc44bc2f63825145419bfcefc6a44df1d60b505f45f0bc852ce3bc06b7",
+  "binding": "exact resultPath from parsed current parent stdout; token path/time window/full cleanup match; private candidate SHA matches",
+  "cleanupVerified": true,
+  "formalBackupRestoreVerified": true,
+  "threeTraceSnapshotsEqual": true,
+  "databaseBooleanMeaning": "true means drop call succeeded; independent residue query empty",
+  "limitations": [
+    "No assertion count is published by this child; do not invent a count.",
+    "Only current owned fixtures are covered; not arbitrary historical backup data or full acceptance."
+  ]
+}

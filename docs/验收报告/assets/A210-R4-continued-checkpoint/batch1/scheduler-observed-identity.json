@@ -1,0 +1,5 @@
+{
+  "pid": 55615,
+  "psExactIdentity": "55615 20257 Sun Oct  4 02:50:42 2026     python3 /tmp/a210-r4-resume-batch.py",
+  "reason": "capture before eventual idle scheduler-only stop after141"
+}

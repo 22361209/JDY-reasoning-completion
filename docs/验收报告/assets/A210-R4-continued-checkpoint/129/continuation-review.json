@@ -1,0 +1,11 @@
+{
+  "runId": "93f250edae664dfdacd8fde1e737c03d",
+  "fullOrdinal": 129,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/129-a147-inventory-source-trace-migration-regression/review-binding.json",
+    "2 owned DB drops and residue0; Redis0/processesClosed/errors0; trace restore exact"
+  ],
+  "reviewedAt": "2026-10-04T03:08:50.957910+08:00"
+}

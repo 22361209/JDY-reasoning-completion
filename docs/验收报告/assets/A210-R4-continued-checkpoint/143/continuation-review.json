@@ -1,0 +1,11 @@
+{
+  "runId": "2313758870414e559abb8c45577fbef9",
+  "fullOrdinal": 143,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume-part2/143-a172-purchase-planning-concurrency-regression/review-binding.json",
+    "12race+forcedlock/all parentclosures and explicit legacy retention"
+  ],
+  "reviewedAt": "2026-10-03T19:47:29.768358+00:00"
+}

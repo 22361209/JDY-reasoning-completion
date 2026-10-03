@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "runId": "8cdf817fb9514aaf8ca493f64fec3ec5",
+  "fullOrdinal": 144,
+  "scriptSha256": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+  "resultSource": "verification/a176-purchase-plan-order-closure-regression.json",
+  "resultSha256": "a9951c840e56f514a495a3c8887cefbca7153e619caec2e01b68af6326cc40b7",
+  "binding": "unique private fixed-path final candidate; exact actual parent stdout full/tail serialization and generatedAt/batch within parent entry where present",
+  "screenshots": [],
+  "semanticAndBusinessReview": "PASS - static source contract only",
+  "assertionCount": 42,
+  "limitations": [
+    "Static source reads; no real purchase API or browser acceptance; parent bootstrap has normal identity lifecycle."
+  ]
+}

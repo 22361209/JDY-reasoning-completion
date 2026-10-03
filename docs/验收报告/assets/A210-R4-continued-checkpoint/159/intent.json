@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T19:56:45.658826+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:production",
+    "--only",
+    "scripts/a200-material-return-regression.mjs"
+  ],
+  "previousRunId": null,
+  "fullOrdinal": 159,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/159"
+}

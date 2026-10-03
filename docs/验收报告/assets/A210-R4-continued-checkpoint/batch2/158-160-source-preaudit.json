@@ -1,0 +1,26 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "status": "source preaudit only",
+  "158": {
+    "binding": "No childrun/time/batch;complete compactstdout,collectorentry-window stable changedstat observations must bind fixedPNG/DOM, distinguishlaterrestore;not justuniqueSHA.",
+    "checks": "5:anonymous401,warehouse2x403,adminlist200,sameDBbackupboundaryvisible;NOsuccessfulbackupcreate/restore",
+    "cleanup": "clients/browserclose then2ownedroleidentitycleanup closed;parentauxclosed",
+    "images": 1
+  },
+  "159": {
+    "binding": "uniqueA20012hex resultdirectory+fixedcopy+compactstdout+started/completedwindow;4privateproofSHAs fixtureRecovery/issueOwnership/returnOwnership/cleanupSnapshot",
+    "cleanup": "clientsClosed/requestsDrained/businessRestored/cleanup true;seedAttempted true/recoveryRequiredfalse;DBtransactionlockedfullsnapshotCAS/exactUUIDdelete,12businessobjecttypesandeditlockempty,identityand audit/lockresidueclosed",
+    "images": 1,
+    "imageBoundary": "afteraudit qtyreturn3/remaining7,beforereverse;not finalcleanupimage"
+  },
+  "160": {
+    "binding": "uniqueA20212hex resultdirectory+fixedcopy+compactstdout+started/completedwindow;settingRecovery exact privateSHA",
+    "cleanup": "clientsClosed/requestsDrained/settingRestored/directoryRemoved/cleanup true;settingWriteAttemptedtrue/recoveryRequiredfalse;SERIALIZABLE CAS originalroworabsence/version/owner;fullrow requery;dev/inode/realpath thenownedemptyrmdir",
+    "images": 1,
+    "imageBoundary": "Savedtestdirectory,beforeoriginalsettingrestore"
+  },
+  "commonLimits": [
+    "Normal recoveryRetainedtrue means retained recoveryevidence,not unresolvedincident ifrecoveryRequiredfalse.",
+    "Owner/fullrows/recovery/locks remainprivate;publicwhitelist+references+SHAonly."
+  ]
+}

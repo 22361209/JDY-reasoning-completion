@@ -1,0 +1,11 @@
+{
+  "runId": "35437262a23d4472ba379a9ff181f5a4",
+  "fullOrdinal": 134,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/134-a151-material-scrap-migration-regression/review-binding.json",
+    "exact truncated stdout reconstruction; 2DB absent,5ownedprocesses closed,Redis0/errors0; historical proof/receipt/source/manifest exact"
+  ],
+  "reviewedAt": "2026-10-04T03:18:44.543735+08:00"
+}

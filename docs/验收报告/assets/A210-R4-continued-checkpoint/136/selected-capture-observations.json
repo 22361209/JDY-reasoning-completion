@@ -1,0 +1,607 @@
+{
+  "selection": "Exact bound path and original hash only; nanosecond integers represented as decimal strings without JS rounding. Hash is the ORIGINAL object hash; public derivatives have separate manifest hashes. Raw DOM/recovery files remain private.",
+  "observations": [
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/commit.json",
+      "sha256": "8c4ddba31cccfe87b083bd0c602a11be77cc5562125a99e43a2ccf9c5c7282cb",
+      "bytes": 6379,
+      "observedAt": "2026-10-03T19:23:39.955607+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472602",
+        "6379",
+        "1791055419837881339",
+        "1791055419842551179"
+      ],
+      "archivePath": "bundle/commit.json"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/formal.json",
+      "sha256": "7aafe4345b0bbe6041c40bbdc033ecef7957d0933bff07325b1ea017d6afccab",
+      "bytes": 3218995,
+      "observedAt": "2026-10-03T19:23:39.965872+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472600",
+        "3218995",
+        "1791055419825012946",
+        "1791055419842230095"
+      ],
+      "archivePath": "bundle/formal.json"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/fault.json",
+      "sha256": "c8bf7326cf752a40dc2a0321a527d8f5dc48b05ed3f3746f42d6bff8d198eb03",
+      "bytes": 753890,
+      "observedAt": "2026-10-03T19:23:39.968621+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472601",
+        "753890",
+        "1791055419831043954",
+        "1791055419842448845"
+      ],
+      "archivePath": "bundle/fault.json"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/receivable-summary-1366x768.png",
+      "sha256": "eced907ac99589c28cebdafff2640f914a304de8806811a8f714a837ee8f327f",
+      "bytes": 183618,
+      "observedAt": "2026-10-03T19:23:39.784500+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472574",
+        "183618",
+        "1791055419767988116",
+        "1791055419767988116"
+      ],
+      "archivePath": "bundle/screenshots/receivable-summary-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/receivable-summary-1366x768.png",
+      "sha256": "eced907ac99589c28cebdafff2640f914a304de8806811a8f714a837ee8f327f",
+      "bytes": 183618,
+      "observedAt": "2026-10-03T19:23:39.968782+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472574",
+        "183618",
+        "1791055419767988116",
+        "1791055419767988116"
+      ],
+      "archivePath": "bundle/screenshots/receivable-summary-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/material-scrap-form-1366x768.png",
+      "sha256": "fd78d87e035c95a7d6aa20c04c793d44d792f55f8bd3601c13a1253c3a1c5a12",
+      "bytes": 192072,
+      "observedAt": "2026-10-03T19:23:39.787835+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472562",
+        "192072",
+        "1791055419722085677",
+        "1791055419722085677"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-form-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/material-scrap-form-1366x768.png",
+      "sha256": "fd78d87e035c95a7d6aa20c04c793d44d792f55f8bd3601c13a1253c3a1c5a12",
+      "bytes": 192072,
+      "observedAt": "2026-10-03T19:23:39.968907+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472562",
+        "192072",
+        "1791055419722085677",
+        "1791055419722085677"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-form-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/inventory-movement-detail-1366x768.png",
+      "sha256": "e22e71ac8aefba759418de3933ba9c47483406765526c4ba5b7d7ff6985598cf",
+      "bytes": 160093,
+      "observedAt": "2026-10-03T19:23:39.788075+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472560",
+        "160093",
+        "1791055419710359244",
+        "1791055419710359244"
+      ],
+      "archivePath": "bundle/screenshots/inventory-movement-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/inventory-movement-detail-1366x768.png",
+      "sha256": "e22e71ac8aefba759418de3933ba9c47483406765526c4ba5b7d7ff6985598cf",
+      "bytes": 160093,
+      "observedAt": "2026-10-03T19:23:39.969022+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472560",
+        "160093",
+        "1791055419710359244",
+        "1791055419710359244"
+      ],
+      "archivePath": "bundle/screenshots/inventory-movement-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/material-scrap-summary-1920x1080.png",
+      "sha256": "e542b02ce278459b17645042cdb6bfa6ebc036f5f91774f6bd0d3623ab38075d",
+      "bytes": 250383,
+      "observedAt": "2026-10-03T19:23:39.788354+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472565",
+        "250383",
+        "1791055419734081277",
+        "1791055419734081277"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-summary-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/material-scrap-summary-1920x1080.png",
+      "sha256": "e542b02ce278459b17645042cdb6bfa6ebc036f5f91774f6bd0d3623ab38075d",
+      "bytes": 250383,
+      "observedAt": "2026-10-03T19:23:39.969162+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472565",
+        "250383",
+        "1791055419734081277",
+        "1791055419734081277"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-summary-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/receivable-detail-1366x768.png",
+      "sha256": "66fb53e620a8ba47391a7d46051c3993fe9c4ffade003b05c4eeb3f483c03b1f",
+      "bytes": 180397,
+      "observedAt": "2026-10-03T19:23:39.788562+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472572",
+        "180397",
+        "1791055419760031355",
+        "1791055419760031355"
+      ],
+      "archivePath": "bundle/screenshots/receivable-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/receivable-detail-1366x768.png",
+      "sha256": "66fb53e620a8ba47391a7d46051c3993fe9c4ffade003b05c4eeb3f483c03b1f",
+      "bytes": 180397,
+      "observedAt": "2026-10-03T19:23:39.969274+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472572",
+        "180397",
+        "1791055419760031355",
+        "1791055419760031355"
+      ],
+      "archivePath": "bundle/screenshots/receivable-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/receivable-detail-1920x1080.png",
+      "sha256": "2c9753bcb14be6a912d6b0ec5389d2fba1295f9493e1dcdd26d5e5955a768fe1",
+      "bytes": 259620,
+      "observedAt": "2026-10-03T19:23:39.790890+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472573",
+        "259620",
+        "1791055419763993902",
+        "1791055419763993902"
+      ],
+      "archivePath": "bundle/screenshots/receivable-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/receivable-detail-1920x1080.png",
+      "sha256": "2c9753bcb14be6a912d6b0ec5389d2fba1295f9493e1dcdd26d5e5955a768fe1",
+      "bytes": 259620,
+      "observedAt": "2026-10-03T19:23:39.969412+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472573",
+        "259620",
+        "1791055419763993902",
+        "1791055419763993902"
+      ],
+      "archivePath": "bundle/screenshots/receivable-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/payable-summary-1920x1080.png",
+      "sha256": "29f6db62d61b127fe83031b5b94a0d81c4515221fe23d929a1c7d15320621c45",
+      "bytes": 241623,
+      "observedAt": "2026-10-03T19:23:39.791294+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472571",
+        "241623",
+        "1791055419755982808",
+        "1791055419755982808"
+      ],
+      "archivePath": "bundle/screenshots/payable-summary-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/payable-summary-1920x1080.png",
+      "sha256": "29f6db62d61b127fe83031b5b94a0d81c4515221fe23d929a1c7d15320621c45",
+      "bytes": 241623,
+      "observedAt": "2026-10-03T19:23:39.969545+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472571",
+        "241623",
+        "1791055419755982808",
+        "1791055419755982808"
+      ],
+      "archivePath": "bundle/screenshots/payable-summary-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/numbering-rule-settings-1366x768.png",
+      "sha256": "245b3867ae82948b2e017c56178c74e50a6d10664f322d6420f4d6ad6796b162",
+      "bytes": 170390,
+      "observedAt": "2026-10-03T19:23:39.791486+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472566",
+        "170390",
+        "1791055419737966074",
+        "1791055419737966074"
+      ],
+      "archivePath": "bundle/screenshots/numbering-rule-settings-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/numbering-rule-settings-1366x768.png",
+      "sha256": "245b3867ae82948b2e017c56178c74e50a6d10664f322d6420f4d6ad6796b162",
+      "bytes": 170390,
+      "observedAt": "2026-10-03T19:23:39.969649+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472566",
+        "170390",
+        "1791055419737966074",
+        "1791055419737966074"
+      ],
+      "archivePath": "bundle/screenshots/numbering-rule-settings-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/numbering-rule-settings-1920x1080.png",
+      "sha256": "65c501c8eba0c9fa4dc56b8d31f3daa20604df1206ca2187ae6cee0fd3489116",
+      "bytes": 252156,
+      "observedAt": "2026-10-03T19:23:39.794854+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472567",
+        "252156",
+        "1791055419740977162",
+        "1791055419740977162"
+      ],
+      "archivePath": "bundle/screenshots/numbering-rule-settings-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/numbering-rule-settings-1920x1080.png",
+      "sha256": "65c501c8eba0c9fa4dc56b8d31f3daa20604df1206ca2187ae6cee0fd3489116",
+      "bytes": 252156,
+      "observedAt": "2026-10-03T19:23:39.969783+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472567",
+        "252156",
+        "1791055419740977162",
+        "1791055419740977162"
+      ],
+      "archivePath": "bundle/screenshots/numbering-rule-settings-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/inventory-movement-detail-1920x1080.png",
+      "sha256": "79acbab5856facdef5ef767ff4cd9896502d2217ae651468d153cacfa6f96453",
+      "bytes": 433156,
+      "observedAt": "2026-10-03T19:23:39.795435+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472561",
+        "433156",
+        "1791055419715084250",
+        "1791055419715084250"
+      ],
+      "archivePath": "bundle/screenshots/inventory-movement-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/inventory-movement-detail-1920x1080.png",
+      "sha256": "79acbab5856facdef5ef767ff4cd9896502d2217ae651468d153cacfa6f96453",
+      "bytes": 433156,
+      "observedAt": "2026-10-03T19:23:39.970018+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472561",
+        "433156",
+        "1791055419715084250",
+        "1791055419715084250"
+      ],
+      "archivePath": "bundle/screenshots/inventory-movement-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/sales-detail-1366x768.png",
+      "sha256": "fed15f31143a835517bb09442e6aa0e88e5fec0ee6e1bd2340e8f8e57e2d74c9",
+      "bytes": 166230,
+      "observedAt": "2026-10-03T19:23:39.795671+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472576",
+        "166230",
+        "1791055419775989794",
+        "1791055419775989794"
+      ],
+      "archivePath": "bundle/screenshots/sales-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/sales-detail-1366x768.png",
+      "sha256": "fed15f31143a835517bb09442e6aa0e88e5fec0ee6e1bd2340e8f8e57e2d74c9",
+      "bytes": 166230,
+      "observedAt": "2026-10-03T19:23:39.970158+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472576",
+        "166230",
+        "1791055419775989794",
+        "1791055419775989794"
+      ],
+      "archivePath": "bundle/screenshots/sales-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/sales-summary-1366x768.png",
+      "sha256": "3f519bd2ba50aa3ef670569355f21d6f4fedfe1c799d024fe13a7fad9a8b7a8a",
+      "bytes": 143268,
+      "observedAt": "2026-10-03T19:23:39.970446+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472586",
+        "143268",
+        "1791055419791032232",
+        "1791055419791032232"
+      ],
+      "archivePath": "bundle/screenshots/sales-summary-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/material-scrap-form-1920x1080.png",
+      "sha256": "f651cf33adff9a71a2ade09fff79f8ddde1ab9947b914e8b6be31fcccf13f546",
+      "bytes": 367283,
+      "observedAt": "2026-10-03T19:23:39.799240+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472563",
+        "367283",
+        "1791055419726885600",
+        "1791055419726885600"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-form-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/material-scrap-form-1920x1080.png",
+      "sha256": "f651cf33adff9a71a2ade09fff79f8ddde1ab9947b914e8b6be31fcccf13f546",
+      "bytes": 367283,
+      "observedAt": "2026-10-03T19:23:39.970638+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472563",
+        "367283",
+        "1791055419726885600",
+        "1791055419726885600"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-form-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/payable-summary-1366x768.png",
+      "sha256": "597d9612c615eb737e8752c7c8e75628d8a37a1fe6e5522d33b054160b766c9e",
+      "bytes": 171183,
+      "observedAt": "2026-10-03T19:23:39.799454+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472570",
+        "171183",
+        "1791055419751987219",
+        "1791055419751987219"
+      ],
+      "archivePath": "bundle/screenshots/payable-summary-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/payable-summary-1366x768.png",
+      "sha256": "597d9612c615eb737e8752c7c8e75628d8a37a1fe6e5522d33b054160b766c9e",
+      "bytes": 171183,
+      "observedAt": "2026-10-03T19:23:39.970745+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472570",
+        "171183",
+        "1791055419751987219",
+        "1791055419751987219"
+      ],
+      "archivePath": "bundle/screenshots/payable-summary-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/sales-order-tracking-1366x768.png",
+      "sha256": "c2cce613b660b3005c538bdde15d8488f6e712d97730c64758c320f8763deff8",
+      "bytes": 170935,
+      "observedAt": "2026-10-03T19:23:39.971015+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472578",
+        "170935",
+        "1791055419784019222",
+        "1791055419784019222"
+      ],
+      "archivePath": "bundle/screenshots/sales-order-tracking-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/payable-detail-1366x768.png",
+      "sha256": "849e9bac29851da5e4b9cd9d23b6bc7271473728aaaf173c0bfdbc6b9c32da15",
+      "bytes": 170758,
+      "observedAt": "2026-10-03T19:23:39.801830+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472568",
+        "170758",
+        "1791055419745012709",
+        "1791055419745012709"
+      ],
+      "archivePath": "bundle/screenshots/payable-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/payable-detail-1366x768.png",
+      "sha256": "849e9bac29851da5e4b9cd9d23b6bc7271473728aaaf173c0bfdbc6b9c32da15",
+      "bytes": 170758,
+      "observedAt": "2026-10-03T19:23:39.971122+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472568",
+        "170758",
+        "1791055419745012709",
+        "1791055419745012709"
+      ],
+      "archivePath": "bundle/screenshots/payable-detail-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/receivable-summary-1920x1080.png",
+      "sha256": "c07307dce71edb68e75f5ad7af58f9f75c5e121b381c667b098193779c8943d2",
+      "bytes": 248196,
+      "observedAt": "2026-10-03T19:23:39.802113+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472575",
+        "248196",
+        "1791055419772061830",
+        "1791055419772061830"
+      ],
+      "archivePath": "bundle/screenshots/receivable-summary-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/receivable-summary-1920x1080.png",
+      "sha256": "c07307dce71edb68e75f5ad7af58f9f75c5e121b381c667b098193779c8943d2",
+      "bytes": 248196,
+      "observedAt": "2026-10-03T19:23:39.971257+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472575",
+        "248196",
+        "1791055419772061830",
+        "1791055419772061830"
+      ],
+      "archivePath": "bundle/screenshots/receivable-summary-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/sales-order-tracking-1920x1080.png",
+      "sha256": "367e02ec68621a1c29c6d0a5baa1e1bcd937b9ca0019bf147e3780be78ccd08b",
+      "bytes": 289800,
+      "observedAt": "2026-10-03T19:23:39.971542+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472581",
+        "289800",
+        "1791055419788011519",
+        "1791055419788011519"
+      ],
+      "archivePath": "bundle/screenshots/sales-order-tracking-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/material-scrap-summary-1366x768.png",
+      "sha256": "6c6b7d6f01dcfd0073f5d8a56be01d0c0b0ff840d81f29853e80477fa73b17ec",
+      "bytes": 170448,
+      "observedAt": "2026-10-03T19:23:39.802315+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472564",
+        "170448",
+        "1791055419730977731",
+        "1791055419730977731"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-summary-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/material-scrap-summary-1366x768.png",
+      "sha256": "6c6b7d6f01dcfd0073f5d8a56be01d0c0b0ff840d81f29853e80477fa73b17ec",
+      "bytes": 170448,
+      "observedAt": "2026-10-03T19:23:39.971646+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472564",
+        "170448",
+        "1791055419730977731",
+        "1791055419730977731"
+      ],
+      "archivePath": "bundle/screenshots/material-scrap-summary-1366x768.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/payable-detail-1920x1080.png",
+      "sha256": "998e50ff64102b6667beea502b7f6a8a15acacb1ee02e5649f553bf6999e1aae",
+      "bytes": 251726,
+      "observedAt": "2026-10-03T19:23:39.802546+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472569",
+        "251726",
+        "1791055419748947673",
+        "1791055419748947673"
+      ],
+      "archivePath": "bundle/screenshots/payable-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/payable-detail-1920x1080.png",
+      "sha256": "998e50ff64102b6667beea502b7f6a8a15acacb1ee02e5649f553bf6999e1aae",
+      "bytes": 251726,
+      "observedAt": "2026-10-03T19:23:39.971779+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472569",
+        "251726",
+        "1791055419748947673",
+        "1791055419748947673"
+      ],
+      "archivePath": "bundle/screenshots/payable-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/.stage/screenshots/sales-detail-1920x1080.png",
+      "sha256": "4165603f6bb9ba1f12ebb61d27f7021538a5f0b6bf20d64eaa744dd3540fa88a",
+      "bytes": 320299,
+      "observedAt": "2026-10-03T19:23:39.802803+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472577",
+        "320299",
+        "1791055419779972008",
+        "1791055419779972008"
+      ],
+      "archivePath": "bundle/screenshots/sales-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/sales-detail-1920x1080.png",
+      "sha256": "4165603f6bb9ba1f12ebb61d27f7021538a5f0b6bf20d64eaa744dd3540fa88a",
+      "bytes": 320299,
+      "observedAt": "2026-10-03T19:23:39.971939+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472577",
+        "320299",
+        "1791055419779972008",
+        "1791055419779972008"
+      ],
+      "archivePath": "bundle/screenshots/sales-detail-1920x1080.png"
+    },
+    {
+      "source": "verification/a208/27fe61dba356febd29de8fc73b43b624/screenshots/sales-summary-1920x1080.png",
+      "sha256": "46166ed9cbb878fd7980db8d3a4d567a4b2dc8d5cef2657af4af220a3a5695e5",
+      "bytes": 246678,
+      "observedAt": "2026-10-03T19:23:39.972190+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142472590",
+        "246678",
+        "1791055419795044696",
+        "1791055419795044696"
+      ],
+      "archivePath": "bundle/screenshots/sales-summary-1920x1080.png"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "readOnly": true,
+  "preRunConclusion": "No inevitable cleanup/identity blocker proven for ordinals 137 and 139; review actual outcome before continuing",
+  "environment": "A207 isolated fresh runtime BLD-TEST/public, not per-run dedicated account set",
+  "a162": {
+    "retained": "purchase order, stock-in, return and associated payable facts; stock CP-001/CK-001 net +2 from +2/-1/+1",
+    "identity": "unique auxiliary admin requires actual deletion; tombstone not requested",
+    "expectedDownstreamGuard": "stock-in reversal409 after return history"
+  },
+  "a167": {
+    "retained": "four batch products, two BOMs, seed stock, plan, two tasks, issues and completions; expected RM quantities14each and FG3/2",
+    "identity": "suite identity may retain disabled tombstone per parent contract",
+    "ownershipLimitation": "second-resolution codes and fixed product-name upsert reuse; cannot assert every master-data object is run-exclusive"
+  },
+  "acceptanceLimitation": "businessClosureVerified means expected retained scenario plus actual parent identity/runtime closure; never claim businessRestored or business residue zero",
+  "norms": [
+    "docs/guides/local-development.md:69",
+    "report query zero residue is per-report fixture contract",
+    "A141/A142 full balance restoration is their specific contract"
+  ],
+  "actualBlockers": [
+    "unknown partial business writes",
+    "unexpected shared master-data mutation",
+    "A162 auxiliary identity not actually deleted"
+  ]
+}

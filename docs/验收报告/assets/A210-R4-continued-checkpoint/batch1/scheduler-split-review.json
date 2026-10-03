@@ -1,0 +1,23 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "SAFE_WHEN_141_REVIEW_BOUNDARY_CONFIRMED",
+  "required": [
+    "141 terminal and all8closures, root child review complete",
+    "141 continuation-review absent",
+    "exact Python PID/command/start identity",
+    "no active gate and no canonical suite lock"
+  ],
+  "method": "SIGTERM exact idle scheduler Python PID only; no process-group, no fake continuation receipt",
+  "resumeOrdinals": [
+    143,
+    144,
+    151,
+    152,
+    153,
+    158,
+    159,
+    160
+  ],
+  "resume": "newBASE/plan/private/schedulercopy; preserve original30rowplan/progress; change old30/27count assertions to exact8rows/ordinals",
+  "limitation": "source review only; live process must still be checked"
+}

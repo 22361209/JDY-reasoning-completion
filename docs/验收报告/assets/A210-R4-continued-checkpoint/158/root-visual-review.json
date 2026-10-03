@@ -1,0 +1,11 @@
+{
+  "reviewer": "root",
+  "actualPixelsViewed": 1,
+  "decision": "PASS for backupboundary visible scope",
+  "observations": "BLD-TEST/public account settings loaded; same-database backup boundary message fully visible; backup/restore controls and complete-backup-directory panel visible; account menu open",
+  "limits": [
+    "Bottom account creation panel outside image;scope is backupboundary message",
+    "No successful backupcreate/restore in this script",
+    "No unique childnonce;currentfile write observations prove provenance"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "selection": "Exact bound path and original hash only; nanosecond integers represented as decimal strings without JS rounding. Hash is the ORIGINAL object hash; public derivatives have separate manifest hashes. Raw DOM/recovery files remain private.",
+  "observations": [
+    {
+      "source": "verification/a169-list-density-alignment-regression.json",
+      "sha256": "c55feafa16b3af5fa046c35fc97313792f16d65be50b6648515d5af8983788dd",
+      "bytes": 6333,
+      "observedAt": "2026-10-03T19:42:43.831175+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142528497",
+        "6333",
+        "1791056563740583122",
+        "1791056563740583122"
+      ],
+      "archivePath": "child-public-derivative.json"
+    },
+    {
+      "source": "verification/playwright/a169-sales-list-20261003194239.png",
+      "sha256": "ea4b029f8dadbcde5a219abb81d8c4b75570b2057bd0322e8a971492dcc5a74c",
+      "bytes": 264654,
+      "observedAt": "2026-10-03T19:42:43.218884+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142534774",
+        "264654",
+        "1791056563128735347",
+        "1791056563128735347"
+      ],
+      "archivePath": "screenshots/a169-sales-list-20261003194239.png"
+    },
+    {
+      "source": "verification/playwright/a169-production-list-20261003194239.png",
+      "sha256": "48411b2351e374f25e7cb64aea3a58ec14fef4c4628ff46b09ea2672d1726428",
+      "bytes": 193313,
+      "observedAt": "2026-10-03T19:42:43.524707+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142534776",
+        "193313",
+        "1791056563497408480",
+        "1791056563497408480"
+      ],
+      "archivePath": "screenshots/a169-production-list-20261003194239.png"
+    },
+    {
+      "source": "verification/playwright/a169-master-data-list-20261003194239.png",
+      "sha256": "e44997392eaaaa52cd870b576261c683464294ecd4a15d8cb4989daef4f9c476",
+      "bytes": 280923,
+      "observedAt": "2026-10-03T19:42:43.831480+00:00",
+      "statIdentityDecimalStrings": [
+        "16777230",
+        "142534780",
+        "280923",
+        "1791056563740016746",
+        "1791056563740016746"
+      ],
+      "archivePath": "screenshots/a169-master-data-list-20261003194239.png"
+    }
+  ]
+}

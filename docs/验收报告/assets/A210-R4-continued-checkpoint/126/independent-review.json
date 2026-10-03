@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "reviewer": "/root/a209_acceptance_design",
+  "fullOrdinal": 126,
+  "runId": "8238849019c141098b3a28f87e95e479",
+  "assertionCount": 117,
+  "candidateShaAndTimestampVerified": true,
+  "sourceBaselineVerified": true,
+  "parentClosuresVerified": true,
+  "continuationVerified": true,
+  "limitation": "Static source contract only; no dynamic backend or browser validation."
+}

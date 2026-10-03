@@ -1,0 +1,163 @@
+{
+  "ok": true,
+  "readOnly": true,
+  "generatedAt": "2026-10-04T02:51:56.019749+08:00",
+  "oldHead": "4d6098dae27611d1efe07234e24ef6af281f4443",
+  "currentHead": "2f611171144f5509188eceb669ff2e04984013d4",
+  "productAndConfigUnchanged": true,
+  "prior24EntryScripts": [
+    {
+      "fullOrdinal": 106,
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "sha256": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 107,
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "1e459a3fe3cbac25cede3275c4f272d6b490b292d3235e1bb1484253210733be",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 108,
+      "script": "scripts/a128-list-query-unification-regression.mjs",
+      "sha256": "1d030ca8ad9d3ba5287cf0aa19b9a93050314c60bc5eff708c8e052db6cf13c1",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 109,
+      "script": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "sha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 110,
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "sha256": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 112,
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "sha256": "02cbcd45f51c5b3e5ddbdb5225b9781696809c228c9c2454587b82e2c1892fed",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 113,
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "sha256": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 114,
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "sha256": "91c36ac4f00652b5d510564308853a91a1dba5a4c646996c1586ed82b6e06a1d",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 115,
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "sha256": "690094152bcd747ad1c045374ab09ed4a626a3452fbf7d6294ac1358298ce8cf",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 116,
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "sha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 117,
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "sha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 118,
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 119,
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "sha256": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 123,
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "sha256": "97b8b5901ad3e40a4e929d27bb7651ec1e5f76e0b08c25425ff1c41c2ae9f5a3",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 124,
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "sha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 145,
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "sha256": "28a9e0fa5d01fa0bbef1d821887323481e0e8dcad810c201509f90d352c78827",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 146,
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "sha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 147,
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "sha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 148,
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "sha256": "fc11b3557f1fba29de85ddec43bf1cb9aecac37d654f2a35ef0f0c388114827f",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 149,
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "sha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 150,
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "sha256": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 157,
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "sha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 161,
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "sha256": "9d3b255d65921df39c2fa38850e28f779e3c194927f485f542dfff9be2ff8880",
+      "unchangedFromR4Plan": true
+    },
+    {
+      "fullOrdinal": 162,
+      "script": "scripts/a210-material-capability-regression.mjs",
+      "sha256": "a8da392eff26c0702f5bbbca2a307219f87f852023b875c858cffddcc824678e",
+      "unchangedFromR4Plan": true
+    }
+  ],
+  "changedScriptPaths": [
+    "scripts/a142-sales-return-regression.mjs",
+    "scripts/a210-r5-cleanup-contract.mjs",
+    "scripts/a210-r6-logout-guard-contract.mjs",
+    "scripts/a210-r6-logout-transport-contract.mjs",
+    "scripts/helpers/regression-auth.mjs",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs"
+  ],
+  "limitation": "Auth is bootstrap-preloaded for every run; entry equality is not dependency equality. Shared-helper applicability is an independent semantic review, not a claim all helpers match old source."
+}

@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T19:59:44.614588+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "previousRunId": "98d43d52d1d241b8ba2092c5009e6a71",
+  "fullOrdinal": 160,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-part2-preserved-a846c4b2cda84a51ac71af37fdb9c498/160"
+}

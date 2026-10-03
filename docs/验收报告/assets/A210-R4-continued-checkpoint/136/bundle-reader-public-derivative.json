@@ -1,0 +1,23 @@
+{
+  "kind": "public-whitelist-derivative",
+  "sourceOriginalPath": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/136/verified-bundle-reader-result.json",
+  "sourceOriginalSha256": "8c9d6920b2d641bbacd9bd2b1d5f63e807435c897ac111ea7bb53f5d6bfab718",
+  "sourceOriginalBytes": 3972547,
+  "data": {
+    "mode": "STRICT_CURRENT_BUNDLE",
+    "strict": true,
+    "runId": "27fe61dba356febd29de8fc73b43b624",
+    "relativeDirectory": "verification/a208/27fe61dba356febd29de8fc73b43b624",
+    "identity": {
+      "backendFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+      "gitHead": "2f611171144f5509188eceb669ff2e04984013d4",
+      "runnerSha256": "9581f973863d32dad9a2f2d7e05d69af2b95b1c6c18471421dbf03b92788ca55",
+      "sourceFileCount": 955,
+      "sourceSha256": "7bddc79d2016f11aac32194401ea94f76e3dcac609787aee3d0b98309f23d725"
+    },
+    "formalJsonSha256": "7aafe4345b0bbe6041c40bbdc033ecef7957d0933bff07325b1ea017d6afccab",
+    "faultJsonSha256": "c8bf7326cf752a40dc2a0321a527d8f5dc48b05ed3f3746f42d6bff8d198eb03",
+    "markerSha256": "8c4ddba31cccfe87b083bd0c602a11be77cc5562125a99e43a2ccf9c5c7282cb",
+    "bundleSha256": "77465bc40aebed79b40598868cb17c6e8980de5e0d1004030ce23f7b1a24652b"
+  }
+}

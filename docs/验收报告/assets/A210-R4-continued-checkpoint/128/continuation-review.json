@@ -1,0 +1,11 @@
+{
+  "runId": "c49dbf326a7d41fea3838b7996e9bf2e",
+  "fullOrdinal": 128,
+  "decision": "continue",
+  "businessClosureVerified": true,
+  "evidence": [
+    "verification/a210-r4-resume/128-a147-inventory-source-trace-regression/review-binding.json",
+    "independent static-only classification plus precise current source binding and all parent closures"
+  ],
+  "reviewedAt": "2026-10-04T03:04:51.426469+08:00"
+}

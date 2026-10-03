@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-03T19:08:51.308585+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:reports",
+    "--only",
+    "scripts/a148-inventory-movement-report-regression.mjs"
+  ],
+  "previousRunId": null,
+  "fullOrdinal": 130,
+  "privateEvidenceDirectory": "/tmp/a210-r4-resume-preserved-7bf3d6f892aa4618a99bb5bfb8c53f41/130"
+}

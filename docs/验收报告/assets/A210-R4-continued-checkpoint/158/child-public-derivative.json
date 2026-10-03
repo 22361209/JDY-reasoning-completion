@@ -1,0 +1,32 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a199-backup-restore-regression.json",
+  "sourceOriginalSha256": "ad197719cb73f98745cb96b5b664a4d31c45ac86970bc211382a534cebcfbddd",
+  "sourceOriginalBytes": 232,
+  "parentRunId": "10cc95687922470b951594f823c7f448",
+  "fullOrdinal": 158,
+  "includedFieldPaths": [
+    "ok",
+    "assertions",
+    "cleanup"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "ok": true,
+    "assertions": [
+      "匿名备份列表拒绝",
+      "仓库员创建备份拒绝",
+      "仓库员恢复拒绝",
+      "管理员备份列表可读",
+      "真实页面显示同库备份边界"
+    ],
+    "cleanup": true
+  }
+}

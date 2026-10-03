@@ -1,0 +1,23 @@
+{
+  "oldSchedulerStopped": true,
+  "noActiveGate": true,
+  "heldAfterOrdinal": 141,
+  "deferredWithoutExecution": 142,
+  "newOrdinals": [
+    143,
+    144,
+    151,
+    152,
+    153,
+    158,
+    159,
+    160
+  ],
+  "terminal141RunId": "3383d59261df48e1addbd507448853e1",
+  "oldSchedulerIdentity": "55615 20257 Sun Oct  4 02:50:42 2026     python3 /tmp/a210-r4-resume-batch.py",
+  "method": "SIGTERM exact verified idle Python scheduler PID only; no child or process group signal",
+  "oldPlanSha256": "22239cf8ea04fa745bcd2759365b4871b429600d0cf6895d217f271cb48a21e8",
+  "canonicalSuiteLockAbsent": true,
+  "rootReviewBinding": "verification/a210-r4-resume/141-a169-list-density-alignment-regression/review-binding.json",
+  "createdAt": "2026-10-03T19:43:55.790172+00:00"
+}

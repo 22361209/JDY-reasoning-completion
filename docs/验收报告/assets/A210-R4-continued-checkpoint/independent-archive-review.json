@@ -1,0 +1,24 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "decision": "PASS",
+  "blockingIssues": [],
+  "migrationOrdinals": [
+    122,
+    127,
+    129,
+    134,
+    138
+  ],
+  "checks": [
+    "Projected fields matched original values/types; 127 validRow null and134 empty-string residue preserved",
+    "26 parent original SHA/bytes/run/8closures/stdout-stderr hashes matched",
+    "91 selected captures and182 mtime/ctime exact decimal strings matched",
+    "47 PNG original capture sources/SHA matched",
+    "A15325 files byte-for-byte equal original verified bundle",
+    "129 group review explicitly covers actual run;3 trace arrays each3rows hashed/recomputed equal;cleanup matches",
+    "129 review provenance mappings matched:116 originals and13 derivatives"
+  ],
+  "limits": [
+    "No repeat pixel review or gate/DB/API calls. No raw logs or recovery payloads read."
+  ]
+}

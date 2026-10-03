@@ -1,0 +1,41 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a187-standard-document-header-remark-regression.json",
+  "sourceOriginalSha256": "4db704f430da6a99ab6618a331ac4d2a06c5d7590ca8df2a8d7d069cdd660a12",
+  "sourceOriginalBytes": 24696,
+  "parentRunId": "75280396985546a08059d5907911199d",
+  "fullOrdinal": 152,
+  "includedFieldPaths": [
+    "taskId",
+    "runId",
+    "generatedAt",
+    "ok",
+    "checks"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "taskId": "A187",
+    "runId": "fbf89169-50ff-4fcf-99c7-d767ad047d69",
+    "generatedAt": "2026-10-03T19:51:33.675Z",
+    "ok": true,
+    "checks": {
+      "exactDraftSequence": true,
+      "exactDetailCounts": true,
+      "exactLockSequence": true,
+      "targetedListCounts": true,
+      "failClosedWrites": true,
+      "scenarioCount": 6,
+      "totalDetailGets": 18,
+      "totalDraftPosts": 6,
+      "totalLockRequests": 24,
+      "totalTargetedListGets": 12
+    }
+  }
+}

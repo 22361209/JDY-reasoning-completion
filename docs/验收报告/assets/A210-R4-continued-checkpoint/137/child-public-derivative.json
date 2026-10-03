@@ -1,0 +1,24 @@
+{
+  "kind": "public-whitelist-derivative",
+  "selectionSchemaVersion": 1,
+  "sourceOriginalPath": "verification/a162-purchase-publication-regression.json",
+  "sourceOriginalSha256": "099cfe0b8200acaa6ce94322653a5456f1640e0a82a3855d557a8dcc7ccf9091",
+  "sourceOriginalBytes": 3573,
+  "parentRunId": "a7c5eb2eded64fa495c3cb84417d376b",
+  "fullOrdinal": 137,
+  "includedFieldPaths": [
+    "batch",
+    "generatedAt"
+  ],
+  "omittedCategories": [
+    "environment and process logs",
+    "raw HTTP requests/responses and secrets",
+    "database recovery/snapshot rows",
+    "unreviewed UI DOM",
+    "other fields outside projection"
+  ],
+  "data": {
+    "batch": "20261003192732",
+    "generatedAt": "2026-10-03T19:27:35.645Z"
+  }
+}

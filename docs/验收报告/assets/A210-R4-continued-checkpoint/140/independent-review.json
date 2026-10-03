@@ -1,0 +1,23 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "scriptDecision": "PASS",
+  "visualDecision": "lookup candidate evidence incomplete; two-models PASS within visible scope",
+  "runId": "657f4dec47544885b2a2ed9b1b6acef8",
+  "childSha256": "2e5b871949edb727c2c50ba423587a56a76d756429bb2831ef336053fa0d7bf8",
+  "actualPixelsViewed": 2,
+  "dimensions": [
+    1803,
+    900
+  ],
+  "verified": [
+    "exact stdout/private candidate/time/batch/source/helpers/eightclosures and bothPNG bytes",
+    "SCJH000014 API save2 stable IDs CK002/003 CY/HJ qty1each",
+    "lookup says no matching; only container awaited before image; later exact option succeeds",
+    "twoModels exact current codes/two rows/defaults displayed; names and BOM clipped"
+  ],
+  "limitations": [
+    "Both screenshots before save",
+    "Not persistent product bug proof",
+    "Legacy fixtures retained; no businessrestore or independent DB read"
+  ]
+}
