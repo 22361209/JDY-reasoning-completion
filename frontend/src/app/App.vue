@@ -388,7 +388,9 @@
           :read-only="activeMasterRecord.readOnly"
           :persisted="Boolean(activeMasterRecord.originalCode)"
           :dirty="activeMasterRecordDirty"
-          :protect-audited-edit="activeMasterRecord.sparsePatch"
+          :master-type="activeMasterRecord.type"
+          :status-updating="activeMasterRecord.statusUpdating"
+          :version-valid="!activeMasterRecord.sparsePatch || activeMasterRecord.version !== null"
           :can-maintain="canMaintainActiveMasterRecord"
           :allow-delete="activeMasterRecord.allowDelete"
           :title="activeMasterRecord.title"
@@ -946,6 +948,7 @@ import CashTransferForm from "../modules/finance/CashTransferForm.vue";
 import type { SettlementCurrency, SettlementKind } from "../services/financeApi";
 import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vue";
 import { masterDataDefinitions } from "../modules/master-data/registry";
+import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import MasterDataImportPage from "../modules/master-data/import/MasterDataImportPage.vue";
 import { masterDataImportDefinitionForList } from "../modules/master-data/import/importRegistry";
 import { reportDefinitionForEntryId } from "../modules/reports/reportRegistry";
@@ -1030,6 +1033,7 @@ interface MasterRecordState {
   originalCode: string;
   version: number | null;
   sparsePatch: boolean;
+  statusUpdating: boolean;
   maintainPermission: string;
   allowDelete: boolean;
   fields: MasterDataField[];
@@ -3021,6 +3025,10 @@ function openMasterRecord(
   if (existingRecord && existingTab) {
     tabs.activeTabId.value = tabId;
     if (options.mode === "edit") {
+      if ((existingRecord.sparsePatch && existingRecord.version === null) || !canEditMasterDataRecord(existingRecord.type, existingRecord.form.auditStatus)) {
+        existingRecord.error = existingRecord.version === null ? "资料版本失效，请关闭此页并刷新列表后重新打开。" : "已审核资料不能直接编辑，请先执行反审核。";
+        return;
+      }
       existingRecord.editing = true;
       existingRecord.readOnly = false;
       updateMasterTabTitle(tabId, `编辑${existingRecord.title}`);
@@ -3030,9 +3038,9 @@ function openMasterRecord(
   if (existingRecord && !existingTab) {
     delete masterRecords[tabId];
   }
-  const editing = options.mode === "edit";
-  const readOnly = options.mode === "view";
   const form = newMasterForm(payload.listKey, payload.row, { copy: options.mode === "copy" });
+  const editing = options.mode === "edit" && canEditMasterDataRecord(definition.type, form.auditStatus);
+  const readOnly = options.mode === "view" || (options.mode === "edit" && !editing);
   const requiresVersion = Boolean(definition.sparsePatch);
   const version = requiresVersion ? (persisted ? parseMasterVersion(payload.row?.version) : 0) : null;
   const nextRecord: MasterRecordState = {
@@ -3045,6 +3053,7 @@ function openMasterRecord(
     originalCode: persisted ? code : "",
     version,
     sparsePatch: requiresVersion,
+    statusUpdating: false,
     maintainPermission: definition.maintainPermission,
     allowDelete: definition.allowDelete !== false,
     fields: definition.fields,
@@ -3097,10 +3106,14 @@ function openCopyMasterData(payload: { listKey: string; row: Record<string, unkn
 
 function editActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || !canMaintainMasterRecord(record)) {
+  if (!record || record.statusUpdating || !canMaintainMasterRecord(record)) {
     return;
   }
-  if (record.sparsePatch && normalizeMasterAuditStatus(record.form.auditStatus) === "已审核") {
+  if (record.sparsePatch && record.version === null) {
+    record.error = "资料版本失效，请关闭此页并刷新列表后重新打开。";
+    return;
+  }
+  if (!canEditMasterDataRecord(record.type, record.form.auditStatus)) {
     record.error = "已审核资料不能直接编辑，请先执行反审核。";
     return;
   }
@@ -3111,7 +3124,11 @@ function editActiveMasterRecord() {
 }
 function updateActiveMasterField(name: string, value: string) {
   const record = activeMasterRecord.value;
-  if (!record || record.readOnly || !canMaintainMasterRecord(record)) {
+  if (!record || record.readOnly || record.statusUpdating || !canMaintainMasterRecord(record)) {
+    return;
+  }
+  if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, name)) {
+    record.error = "已审核物料只能维护参考价格、默认仓库和供应商、预警及附件。";
     return;
   }
   record.form[name] = value;
@@ -3157,6 +3174,7 @@ function isMasterFieldRequired(field: MasterDataField, form: Record<string, stri
 }
 
 function clearInactiveMasterFields(record: MasterRecordState) {
+  if (record.originalCode && isMasterDataAudited(record.form.auditStatus)) return;
   record.fields.forEach((field) => {
     if (field.clearWhenHidden && !isMasterFieldVisible(field, record.form)) {
       record.form[field.name] = "";
@@ -3186,11 +3204,16 @@ function cancelActiveMasterRecord() {
 }
 async function saveActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || record.readOnly || !canMaintainMasterRecord(record)) {
+  if (!record || record.readOnly || record.statusUpdating || !canMaintainMasterRecord(record)) {
+    return;
+  }
+  if (!canEditMasterDataRecord(record.type, record.form.auditStatus)) {
+    record.error = "已审核资料不能直接编辑，请先执行反审核。";
     return;
   }
   clearInactiveMasterFields(record);
   const missingField = record.fields.find((field) => isMasterFieldVisible(field, record.form)
+    && isMasterDataFieldEditable(record.type, record.form.auditStatus, field.name)
     && isMasterFieldRequired(field, record.form)
     && !record.form[field.name]?.trim());
   if (missingField) {
@@ -3277,7 +3300,7 @@ function buildMasterDataCreatePayload(record: MasterRecordState) {
 
 async function auditActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record?.editing || record.readOnly || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (!record?.editing || record.readOnly || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -3318,7 +3341,7 @@ function returnToMasterLookupSource(record: MasterRecordState) {
 }
 async function reverseAuditActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (!record || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -3340,26 +3363,43 @@ async function reverseAuditActiveMasterRecord() {
 }
 async function toggleActiveMasterStatus() {
   const record = activeMasterRecord.value;
-  if (!record?.editing || record.readOnly || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (!record || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
     record.error = "存在未保存修改，请先保存或放弃修改后再启用或禁用。";
     return;
   }
+  const baselineVersion = record.version;
   const nextEnabled = (record.form.status || "启用") === "禁用";
-  const result = await setMasterDataStatus(record.type, record.originalCode, nextEnabled);
-  if (!result.ok) {
-    record.error = result.message || "状态更新失败。";
-    return;
+  record.statusUpdating = true;
+  try {
+    const result = await setMasterDataStatus(record.type, record.originalCode, nextEnabled);
+    if (!result.ok) {
+      record.error = result.message || "状态更新失败。";
+      return;
+    }
+    const responseRow = result.data?.rows[0];
+    const responseVersion = parseMasterVersion(responseRow?.version);
+    const baselineChanged = record.sparsePatch
+      && (baselineVersion === null || responseVersion !== baselineVersion + 1 || record.version !== baselineVersion);
+    mergeMasterLifecycleResponse(record, responseRow, { status: nextEnabled ? "启用" : "禁用" });
+    record.originalForm = { ...record.form };
+    if (baselineChanged) {
+      // A status response is not a complete field snapshot. Never give stale fields a newer edit version.
+      record.version = null;
+      record.readOnly = true;
+      record.error = "启停状态已更新，但资料已被其他操作修改。请关闭此页并刷新列表后重新打开。";
+    } else {
+      record.error = "";
+    }
+  } finally {
+    record.statusUpdating = false;
   }
-  mergeMasterLifecycleResponse(record, result.data?.rows[0], { status: nextEnabled ? "启用" : "禁用" });
-  record.originalForm = { ...record.form };
-  record.error = "";
 }
 async function deleteActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record?.editing || record.readOnly || !record.originalCode || !record.allowDelete || !canMaintainMasterRecord(record)) {
+  if (!record?.editing || record.readOnly || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !record.allowDelete || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -3389,6 +3429,9 @@ function buildMasterDataPatch(record: MasterRecordState) {
     const currentValue = String(record.form[field.name] ?? "");
     const originalValue = String(record.originalForm[field.name] ?? "");
     if (currentValue !== originalValue) {
+      if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, field.name)) {
+        return { changes: {}, error: `${field.label}在已审核后不能直接修改。` };
+      }
       const serialized = serializeMasterDataPatchValue(field, currentValue);
       if (serialized.error) {
         return { changes: {}, error: serialized.error };
@@ -3400,6 +3443,9 @@ function buildMasterDataPatch(record: MasterRecordState) {
       const currentFileData = String(record.form[fileDataName] ?? "");
       const originalFileData = String(record.originalForm[fileDataName] ?? "");
       if (currentFileData !== originalFileData) {
+        if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, fileDataName)) {
+          return { changes: {}, error: `${field.label}在已审核后不能直接修改。` };
+        }
         changes[fileDataName] = currentFileData || null;
       }
     }

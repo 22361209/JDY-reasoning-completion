@@ -1,0 +1,274 @@
+{
+  "tier": "area:master-data",
+  "runId": "476d033735364a519473bd8f0784462f",
+  "ok": false,
+  "startedAt": "2026-10-03T00:01:09.705Z",
+  "finishedAt": "2026-10-03T00:19:31.289Z",
+  "total": 33,
+  "badCount": 4,
+  "skipped": 0,
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "781b27028daec05c9c6574b52f5d9f3a9634e859a27f07c93b874f67720fa20c",
+    "strictClean": false
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 63,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflightOk": true,
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentityClosed": true,
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6878,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8729,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35492,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22123,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 26877,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8543,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6879,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 25105,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9144,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6906,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2966,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2972,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2890,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13056,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13614,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10667,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 89683,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7430,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 21154,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7550,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3660,
+      "stderrTail": "Error: 可查询 list/form catalog 入口 material-return-form 必须有 provider/adapter 处置 material-return-form-list\n    at assertTrue (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1101:11)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1805:5\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:650:26\n    at async Socket.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-bootstrap.mjs:73:5)\n"
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4571,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4731,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 33922,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 39917,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 22919,
+      "stderrTail": "Error: A140 跨账套 token 验收需要一个已存在的 A119 测试账套 null\n    at assert (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a140-employee-financial-account-regression.mjs:81:11)\n    at setupFixtures (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a140-employee-financial-account-regression.mjs:243:3)\n    at main (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a140-employee-financial-account-regression.mjs:1127:3)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a140-employee-financial-account-regression.mjs:1142:3\n"
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 49489,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 8039,
+      "stderrTail": "NOTICE:  database \"jdy_a143_fresh_5967094f4a73\" does not exist, skipping\nError: regression child process guard rejected execution: unapproved executable ./scripts/backend-test.sh\n    at fail (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:371:9)\n    at guardedExecFileSync (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:2151:26)\n    at flyway (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a143-master-data-import-migration-regression.mjs:164:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a143-master-data-import-migration-regression.mjs:780:30\n"
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8514,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11674,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14631,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 255889,
+      "stderrTail": "",
+      "stdoutTail": "{\"ok\":false,\"generatedAt\":\"2026-10-03T00:10:22.782Z\",\"assertions\":[\"unauthenticated list request stays rejected\",\"existing supplier permission gate rejects a warehouse-only role\"],\"cleanup\":false,\"failure\":\"regression child process guard rejected execution: child option input is forbidden\",\"cleanupFailures\":[\"regression child process guard rejected execution: child option input is forbidden\"]}\n"
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 265483,
+      "stderrTail": ""
+    }
+  ]
+}

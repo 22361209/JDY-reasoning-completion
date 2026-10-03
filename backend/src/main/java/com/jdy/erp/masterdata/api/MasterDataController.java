@@ -34,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MasterDataController {
     private static final Set<String> A140_MASTER_TYPES = Set.of("employee", "financialAccount");
     private static final Set<String> SPARSE_PATCH_TYPES = Set.of(
-        "product", "customer", "supplier", "warehouse", "unit", "productionDepartment", "employee", "financialAccount"
+        "product", "productCategory", "customer", "supplier", "warehouse", "unit", "productionDepartment", "employee", "financialAccount"
     );
 
     private final JdbcTemplate jdbcTemplate;
@@ -80,7 +80,7 @@ public class MasterDataController {
         if (SPARSE_PATCH_TYPES.contains(type)) {
             throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "该主数据类型只允许使用带 version 的 PATCH 更新");
         }
-        if (!Set.of("productName", "productCategory", "unit", "productionDepartment").contains(type)) {
+        if (!Set.of("productName", "unit", "productionDepartment").contains(type)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
         }
         var payload = legacyPayload(requestBody);
@@ -91,7 +91,6 @@ public class MasterDataController {
         var enabled = !"禁用".equals(payload.getOrDefault("status", "启用"));
         return switch (type) {
             case "productName" -> updateProductName(code, name, payload, enabled);
-            case "productCategory" -> updateProductCategory(code, name, payload, enabled);
             case "unit" -> updateUnit(code, name, payload, enabled);
             case "productionDepartment" -> updateProductionDepartment(code, name, payload, enabled);
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unsupported master data type");
@@ -105,7 +104,7 @@ public class MasterDataController {
         var request = patchRequest(requestBody);
         var result = masterDataPatchService.patch(type, code, request.version(), request.changes());
         var state = OperationLogCommand.state(
-            OperationLogCommand.StateField.AUDIT_STATUS, "DRAFT",
+            OperationLogCommand.StateField.AUDIT_STATUS, result.auditStatus(),
             OperationLogCommand.StateField.ENABLED, result.enabled()
         );
         operationLogService.logCurrent(OperationLogCommand.success(
@@ -159,22 +158,6 @@ public class MasterDataController {
             return deleteProduct(code);
         }
         return setEnabled(type, code, false);
-    }
-
-    private Map<String, Object> updateProductCategory(String code, String name, Map<String, String> payload, boolean enabled) {
-        return updateAndReturn("""
-            UPDATE md_product_category
-            SET name = ?, parent_code = ?, sort_no = ?, remark = ?, enabled = ?, audit_status = 'DRAFT', updated_at = now(), version = version + 1
-            WHERE code = ?
-            RETURNING id::text AS id, code, name
-            """,
-            name,
-            optional(payload, "parentCode"),
-            integerOrDefault(payload, "sortNo", 0, "排序"),
-            optional(payload, "remark"),
-            enabled,
-            code
-        );
     }
 
     private Map<String, Object> updateProductName(String code, String name, Map<String, String> payload, boolean enabled) {

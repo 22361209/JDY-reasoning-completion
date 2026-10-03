@@ -416,6 +416,8 @@ class MasterDataPatchServiceIntegrationTest {
         var suffix = suffix();
         var accountSetCode = "A138ISO-" + suffix.substring(0, Math.min(8, suffix.length()));
         var recordCode = "KH-A138-ISO-" + suffix;
+        var productCode = "CP-A209-ISO-" + suffix;
+        var categoryCode = "CAT-A209-ISO-" + suffix;
         String schemaName = null;
         try {
             useTenant("BLD-TEST");
@@ -437,9 +439,11 @@ class MasterDataPatchServiceIntegrationTest {
 
             useTenant("BLD-TEST");
             controller.create("customer", Map.of("code", recordCode, "name", "public 原值"));
+            createTenantMaintenanceRecords(productCode, categoryCode);
 
             useTenant(accountSetCode);
             controller.create("customer", Map.of("code", recordCode, "name", "tenant 原值"));
+            createTenantMaintenanceRecords(productCode, categoryCode);
             var tenantVersion = version("md_customer", recordCode);
             var body = objectMapper.createObjectNode();
             body.put("version", tenantVersion);
@@ -450,6 +454,16 @@ class MasterDataPatchServiceIntegrationTest {
                 String.class,
                 recordCode
             )).isEqualTo("tenant 新值");
+            var productVersion = version("md_product", productCode);
+            var productResult = service.patch("product", productCode, productVersion, changes(
+                "purchasePrice", new BigDecimal("29.123456"), "defaultWarehouseCode", "CK-002"
+            ));
+            assertThat(productResult.auditStatus()).isEqualTo("AUDITED");
+            assertThat(productResult.version()).isEqualTo(productVersion + 1);
+            assertThat(jdbcTemplate.queryForObject("SELECT purchase_price FROM md_product WHERE code = ?", BigDecimal.class, productCode))
+                .isEqualByComparingTo("29.123456");
+            var categoryResult = service.patch("productCategory", categoryCode, 0, changes("remark", "tenant 新备注"));
+            assertThat(categoryResult.body()).containsEntry("version", 1L).containsEntry("remark", "tenant 新备注");
 
             useTenant("BLD-TEST");
             assertThat(jdbcTemplate.queryForObject(
@@ -457,11 +471,20 @@ class MasterDataPatchServiceIntegrationTest {
                 String.class,
                 recordCode
             )).isEqualTo("public 原值");
+            assertThat(jdbcTemplate.queryForObject("SELECT purchase_price FROM md_product WHERE code = ?", BigDecimal.class, productCode))
+                .isEqualByComparingTo("6.25");
+            assertThat(jdbcTemplate.queryForMap("SELECT version, audit_status, default_warehouse_code FROM md_product WHERE code = ?", productCode))
+                .containsEntry("version", 1L).containsEntry("audit_status", "AUDITED").containsEntry("default_warehouse_code", "CK-001");
+            assertThat(jdbcTemplate.queryForMap("SELECT version, audit_status, remark FROM md_product_category WHERE code = ?", categoryCode))
+                .containsEntry("version", 0L).containsEntry("audit_status", "DRAFT").containsEntry("remark", "原备注");
         } finally {
             TenantContext.clear();
             RequestContextHolder.resetRequestAttributes();
             tenantDataSourceRegistry.close();
             platformJdbcTemplate.update("DELETE FROM public.md_customer WHERE code = ?", recordCode);
+            platformJdbcTemplate.update("DELETE FROM public.md_product WHERE code = ?", productCode);
+            platformJdbcTemplate.update("DELETE FROM public.md_product_name WHERE name = ?", productCode);
+            platformJdbcTemplate.update("DELETE FROM public.md_product_category WHERE code = ?", categoryCode);
             if (schemaName != null && schemaName.matches("[a-z][a-z0-9_]{0,62}")) {
                 platformJdbcTemplate.execute("DROP SCHEMA IF EXISTS \"" + schemaName + "\" CASCADE");
             }
@@ -471,7 +494,24 @@ class MasterDataPatchServiceIntegrationTest {
                 """, accountSetCode);
             platformJdbcTemplate.update("DELETE FROM public.sys_account_set WHERE code = ?", accountSetCode);
             platformJdbcTemplate.update("DELETE FROM public.sys_operation_log WHERE target_no = ?", accountSetCode);
+            platformJdbcTemplate.update("DELETE FROM public.sys_operation_log WHERE target_no IN (?, ?, ?)", recordCode, productCode, categoryCode);
         }
+    }
+
+    private void createTenantMaintenanceRecords(String productCode, String categoryCode) {
+        controller.create("productCategory", Map.of("code", categoryCode, "name", categoryCode, "remark", "原备注"));
+        maintainAuditedProductName(productCode);
+        var referenceCategory = jdbcTemplate.queryForObject(
+            "SELECT code FROM md_product_category WHERE enabled = TRUE AND audit_status = 'AUDITED' ORDER BY code LIMIT 1", String.class
+        );
+        var referenceUnit = jdbcTemplate.queryForObject(
+            "SELECT code FROM md_unit WHERE enabled = TRUE AND audit_status = 'AUDITED' ORDER BY code LIMIT 1", String.class
+        );
+        controller.create("product", Map.of(
+            "code", productCode, "name", productCode, "category", referenceCategory, "unit", referenceUnit,
+            "purchasePrice", "6.25", "defaultWarehouseCode", "CK-001"
+        ));
+        controller.audit("product", productCode);
     }
 
     private MasterDataPatchService.PatchResult assertOnlyChanged(

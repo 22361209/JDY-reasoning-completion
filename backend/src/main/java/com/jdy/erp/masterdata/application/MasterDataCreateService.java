@@ -518,7 +518,11 @@ public class MasterDataCreateService {
         return jdbcTemplate.queryForMap("""
             INSERT INTO md_product_category (code, name, parent_code, sort_no, remark, enabled)
             VALUES (?, ?, ?, ?, ?, ?)
-            RETURNING id::text AS id, code, name
+            RETURNING id::text AS id, code, name, version,
+                      COALESCE(parent_code, '') AS "parentCode", sort_no AS "sortNo",
+                      COALESCE(remark, '') AS remark,
+                      CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
+                      CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
             """,
             validated.code(),
             validated.name(),

@@ -42,7 +42,10 @@ class MasterDataCreateServiceIntegrationTest {
         assertThat(service.create("productCategory", Map.of(
             "code", categoryCode,
             "name", "A143 类别 " + suffix
-        ))).containsEntry("code", categoryCode);
+        ))).containsEntry("code", categoryCode)
+            .containsEntry("version", 0L)
+            .containsEntry("auditStatus", "未审核")
+            .containsEntry("status", "启用");
         assertThat(service.create("unit", Map.of("code", unitCode)))
             .containsEntry("code", unitCode)
             .containsEntry("name", unitCode);

@@ -1479,8 +1479,8 @@ assertContains(
 );
 assertContains(
   masterDataRecordPage,
-  /function isFieldDisabled\(field: MasterDataField\)[\s\S]*?props\.readOnly[\s\S]*?auditStatusText\.value === "已审核"[\s\S]*?field\.readonly[\s\S]*?field\.readonlyWhenEditing/,
-  "主数据建档页必须让 readonly 字段全程不可编辑"
+  /function isFieldDisabled\(field: MasterDataField\)[\s\S]*?props\.readOnly[\s\S]*?!isMasterDataFieldEditable\(props\.masterType, protectedAuditStatus\.value, field\.name\)[\s\S]*?field\.readonly[\s\S]*?field\.readonlyWhenEditing/,
+  "主数据建档页必须遵守已审核维护白名单，并让 readonly 字段全程不可编辑"
 );
 assertContains(
   masterDataRecordPage,

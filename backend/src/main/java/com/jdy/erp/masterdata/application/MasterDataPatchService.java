@@ -19,6 +19,14 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class MasterDataPatchService {
+    private static final Set<String> AUDITED_PRODUCT_MAINTENANCE_FIELDS = Set.of(
+        "defaultSalePrice", "costPrice", "minSalePrice", "purchasePrice", "maxPurchasePrice",
+        "subcontractPrice", "wholesalePrice", "retailPrice",
+        "defaultWarehouseCode", "defaultSupplierCode",
+        "minStockQty", "safetyStockQty", "maxStockQty",
+        "drawingFileName", "drawingFileData", "imageFileNames", "imageFileData"
+    );
+
     private static final Map<String, MasterDefinition> DEFINITIONS = Map.of(
         "product", new MasterDefinition("md_product", Map.ofEntries(
             Map.entry("name", requiredText("name", "物料名称", 200)),
@@ -101,6 +109,12 @@ public class MasterDataPatchService {
             Map.entry("stockPolicy", stockPolicy("allow_negative_stock", "负库存策略")),
             Map.entry("remark", optionalText("remark", "备注", 0))
         )),
+        "productCategory", new MasterDefinition("md_product_category", Map.ofEntries(
+            Map.entry("name", requiredText("name", "类别名称", 120)),
+            Map.entry("parentCode", optionalText("parent_code", "上级类别", 80)),
+            Map.entry("sortNo", requiredInteger("sort_no", "排序")),
+            Map.entry("remark", optionalText("remark", "备注", 0))
+        )),
         "unit", new MasterDefinition("md_unit", Map.ofEntries(
             Map.entry("name", requiredText("name", "单位名称", 120)),
             Map.entry("decimalPlaces", requiredInteger("decimal_places", "数量小数位")),
@@ -174,11 +188,21 @@ public class MasterDataPatchService {
         var current = currentRows.getFirst();
         var auditStatus = String.valueOf(current.get("audit_status"));
         var currentVersion = ((Number) current.get("version")).longValue();
-        if (!"DRAFT".equals(auditStatus)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已审核，请先正式反审核后再编辑");
-        }
         if (currentVersion != expectedVersion) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已被其他操作更新，请刷新后重试");
+        }
+        if ("product".equals(type) && "AUDITED".equals(auditStatus)) {
+            var protectedFields = changes.keySet().stream()
+                .filter(field -> !AUDITED_PRODUCT_MAINTENANCE_FIELDS.contains(field))
+                .sorted()
+                .toList();
+            if (!protectedFields.isEmpty()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "已审核物料只允许维护参考价格、默认仓库/供应商、库存预警和附件；不允许更新字段: "
+                        + String.join(",", protectedFields));
+            }
+        } else if (!"DRAFT".equals(auditStatus)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "资料已审核，请先正式反审核后再编辑");
         }
         if ("financialAccount".equals(type)) {
             validateFinancialAccountShape(current, changes, definition);
@@ -188,11 +212,14 @@ public class MasterDataPatchService {
         }
 
         var assignments = new ArrayList<Assignment>();
-        changes.forEach((field, node) -> addAssignment(
-            assignments,
-            definition.fields().get(field),
-            node
-        ));
+        changes.forEach((field, node) -> {
+            // Category ordering is optional in the form; clearing it keeps the established zero default.
+            if ("productCategory".equals(type) && "sortNo".equals(field) && (node == null || node.isNull())) {
+                assignments.add(new Assignment("sort_no = ?", 0));
+            } else {
+                addAssignment(assignments, definition.fields().get(field), node);
+            }
+        });
 
         var clauses = new ArrayList<String>();
         var arguments = new ArrayList<Object>();
@@ -205,6 +232,7 @@ public class MasterDataPatchService {
         arguments.add(current.get("id"));
         arguments.add(normalizedCode);
         arguments.add(expectedVersion);
+        arguments.add(auditStatus);
 
         var systemNoColumn = hasSystemNo(type)
             ? "system_no::text AS \"systemNo\","
@@ -215,7 +243,7 @@ public class MasterDataPatchService {
             WHERE id = ?::uuid
               AND code = ?
               AND version = ?
-              AND audit_status = 'DRAFT'
+              AND audit_status = ?
             RETURNING id::text AS id,
                       %s
                       code,
@@ -243,6 +271,7 @@ public class MasterDataPatchService {
             normalizedCode,
             expectedVersion,
             ((Number) updated.get("version")).longValue(),
+            auditStatus,
             Boolean.TRUE.equals(current.get("enabled")),
             changedFields
         );
@@ -435,6 +464,20 @@ public class MasterDataPatchService {
                        CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
                        CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus"
                 FROM md_warehouse
+                WHERE code = ?
+                """;
+            case "productCategory" -> """
+                SELECT id::text AS id,
+                       code,
+                       name,
+                       COALESCE(parent_code, '') AS "parentCode",
+                       sort_no AS "sortNo",
+                       COALESCE(remark, '') AS remark,
+                       version,
+                       CASE WHEN enabled THEN '启用' ELSE '禁用' END AS status,
+                       CASE WHEN audit_status = 'AUDITED' THEN '已审核' ELSE '未审核' END AS "auditStatus",
+                       to_char(updated_at, 'YYYY-MM-DD HH24:MI') AS "updatedAt"
+                FROM md_product_category
                 WHERE code = ?
                 """;
             case "unit" -> """
@@ -717,6 +760,7 @@ public class MasterDataPatchService {
         String code,
         long previousVersion,
         long version,
+        String auditStatus,
         boolean enabled,
         List<String> changedFields
     ) {

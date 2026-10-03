@@ -1,0 +1,13 @@
+{
+  "ok": false,
+  "generatedAt": "2026-10-03T00:10:22.782Z",
+  "assertions": [
+    "unauthenticated list request stays rejected",
+    "existing supplier permission gate rejects a warehouse-only role"
+  ],
+  "cleanup": false,
+  "failure": "regression child process guard rejected execution: child option input is forbidden",
+  "cleanupFailures": [
+    "regression child process guard rejected execution: child option input is forbidden"
+  ]
+}

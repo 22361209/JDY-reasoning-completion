@@ -171,7 +171,8 @@ export const masterDataDefinitions: Record<string, MasterDataDefinition> = {
       { field: "code", title: "类别编码", width: 130, visible: true },
       { field: "name", title: "类别名称", width: 180, visible: true }
     ],
-    fields: productCategoryFields
+    fields: productCategoryFields,
+    sparsePatch: true
   },
   "unit-master-list": {
     listKey: "unit-master-list",

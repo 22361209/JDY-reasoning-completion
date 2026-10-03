@@ -6,6 +6,7 @@ import {
   setMasterDataStatus
 } from "../../services/listApi";
 import { masterDataDefinitions } from "./registry";
+import { canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited } from "./auditedMaintenance";
 
 export interface MasterDataMaintenanceResult {
   ok: boolean;
@@ -19,17 +20,37 @@ export function useMasterDataMaintenance(
   listKey: Ref<string>,
   rows: Ref<Record<string, unknown>[]>,
   selectedRows: Ref<Record<string, unknown>[]>,
-  reload: () => Promise<void>
+  reload: () => Promise<void>,
+  canMaintain: Readonly<Ref<boolean>>
 ) {
   const definition = computed(() => masterDataDefinitions[listKey.value] ?? null);
   const isMasterList = computed(() => Boolean(definition.value));
   const usesSparsePatch = computed(() => Boolean(definition.value?.sparsePatch));
   const canDelete = computed(() => Boolean(definition.value) && definition.value?.allowDelete !== false);
+  const canEditSelected = computed(() => {
+    const targets = actionRows();
+    return Boolean(definition.value) && canMaintain.value && targets.length === 1
+      && Boolean(String(targets[0]?.code ?? "").trim())
+      && canEditMasterDataRecord(definition.value!.type, targets[0]?.auditStatus);
+  });
+  const editLabel = computed(() => definition.value?.type === "product"
+    && actionRows().length === 1 && isMasterDataAudited(actionRows()[0]?.auditStatus) ? "维护" : "编辑");
+  const canToggleSelectedStatus = computed(() => {
+    const targets = actionRows();
+    return Boolean(definition.value) && targets.length > 0 && targets.every((row) => canToggleMasterDataStatus({
+      persisted: Boolean(String(row.code ?? "").trim()),
+      canMaintain: canMaintain.value,
+      dirty: false
+    }));
+  });
 
   async function submitStatus(enabled: boolean) {
     const masterDefinition = definition.value;
     if (!masterDefinition) {
       return emptyResult();
+    }
+    if (!canToggleSelectedStatus.value) {
+      return { ok: false, attempted: 0, succeeded: 0, failed: 0, message: `请选择已保存且有维护权限的资料再${enabled ? "启用" : "禁用"}。` };
     }
     return runBatch(enabled ? "启用" : "禁用", (code) => setMasterDataStatus(masterDefinition.type, code, enabled));
   }
@@ -102,6 +123,9 @@ export function useMasterDataMaintenance(
     isMasterList,
     usesSparsePatch,
     canDelete,
+    canEditSelected,
+    editLabel,
+    canToggleSelectedStatus,
     submitAudit,
     submitStatus,
     submitDelete

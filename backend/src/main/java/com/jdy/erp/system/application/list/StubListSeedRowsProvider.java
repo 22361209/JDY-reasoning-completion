@@ -813,6 +813,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
         return source("""
             SELECT id::text AS id,
                    code,
+                   version,
                    name,
                    COALESCE(parent_code, '') AS "parentCode",
                    sort_no AS "sortNo",

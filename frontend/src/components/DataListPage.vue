@@ -443,6 +443,7 @@ import {
   lifecyclePolicyFor
 } from "../app/documentLifecyclePolicy";
 import { useMasterDataMaintenance } from "../modules/master-data/useMasterDataMaintenance";
+import { isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import { masterDataImportListKeys } from "../modules/master-data/import/importRegistry";
 import { useSessionStore } from "../stores/session";
 import { useDataListDefinition, type ListColumn, type OpenableDocumentType } from "./list/useDataListDefinition";
@@ -589,10 +590,6 @@ const {
   toggleAllDisplayedRows
 } = useDataListSelection(displayedRows);
 const session = useSessionStore();
-const masterMaintenance = useMasterDataMaintenance(computed(() => props.listKey), rows, selectedRows, reload);
-const isMasterList = masterMaintenance.isMasterList;
-const usesSparseMasterPatch = masterMaintenance.usesSparsePatch;
-const canDeleteMaster = masterMaintenance.canDelete;
 const isProductMasterList = computed(() => props.listKey === "product-master-list");
 const canCopyMasterRecord = computed(() => props.listKey === "product-master-list");
 const isBomList = computed(() => props.listKey === "bom-list");
@@ -684,6 +681,10 @@ const canMaintainCurrentList = computed(() => {
   const permission = maintainPermissionByListKey[props.listKey];
   return Boolean(permission) && session.hasPermission(permission);
 });
+const masterMaintenance = useMasterDataMaintenance(computed(() => props.listKey), rows, selectedRows, reload, canMaintainCurrentList);
+const isMasterList = masterMaintenance.isMasterList;
+const usesSparseMasterPatch = masterMaintenance.usesSparsePatch;
+const canDeleteMaster = masterMaintenance.canDelete;
 const supportsMasterDataImport = computed(() => masterDataImportListKeys.has(props.listKey));
 const canMaintainStockAlert = computed(() => session.hasPermission("inventory.stock_alert.manage"));
 const supportsCreateCurrentList = computed(() => !isStockAlertList.value && (isMasterList.value || Boolean(openableDocumentType.value) || canCreateListRecord(props.listKey)));
@@ -814,10 +815,9 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     testId: "stock-alert-settings"
   }),
   defineAction("edit", {
+    label: masterMaintenance.editLabel.value,
     visible: isMasterList.value,
-    enabled: canMaintainCurrentList.value
-      && selectedRows.value.length === 1
-      && (!usesSparseMasterPatch.value || !isAuditedMasterRow(selectedRows.value[0])),
+    enabled: masterMaintenance.canEditSelected.value,
     testId: "master-edit"
   }),
   defineAction("copy", {
@@ -843,12 +843,12 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   }),
   defineAction("enable", {
     visible: isMasterList.value || isBomList.value,
-    enabled: isBomList.value ? canEnableSelectedBom.value : canMaintainCurrentList.value && selectedRows.value.length > 0,
+    enabled: isBomList.value ? canEnableSelectedBom.value : masterMaintenance.canToggleSelectedStatus.value,
     testId: isBomList.value ? "bom-enable" : "master-enable"
   }),
   defineAction("disable", {
     visible: isMasterList.value || isBomList.value,
-    enabled: isBomList.value ? canDisableSelectedBom.value : canMaintainCurrentList.value && selectedRows.value.length > 0,
+    enabled: isBomList.value ? canDisableSelectedBom.value : masterMaintenance.canToggleSelectedStatus.value,
     testId: isBomList.value ? "bom-disable" : "master-disable"
   }),
   defineAction("bomStatusFilter", {
@@ -1821,8 +1821,7 @@ function isAuditedRow(row: Record<string, unknown>) {
 }
 
 function isAuditedMasterRow(row: Record<string, unknown> | undefined) {
-  const status = String(row?.auditStatus ?? "").trim();
-  return status === "AUDITED" || status === "已审核";
+  return isMasterDataAudited(row?.auditStatus);
 }
 
 function hasPositiveQuantity(value: unknown) {
@@ -1917,7 +1916,7 @@ function canOpenListRecord(listKey: string) {
 
 function openEditDialog() {
   const row = selectedRows.value[0];
-  if (isMasterList.value && row) {
+  if (masterMaintenance.canEditSelected.value && row) {
     emit("editMasterData", { listKey: props.listKey, row });
   }
 }

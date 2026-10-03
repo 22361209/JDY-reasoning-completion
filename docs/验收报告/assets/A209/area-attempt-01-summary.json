@@ -1,0 +1,174 @@
+{
+  "tier": "area:master-data",
+  "runId": "eec99cc763ce4a848517d602a26d22e8",
+  "ok": false,
+  "startedAt": "2026-10-02T23:54:19.788Z",
+  "finishedAt": "2026-10-03T00:00:15.657Z",
+  "badCount": 1,
+  "skipped": 12,
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "d4cf0a60235e3b2a0767f678c6e4ea732c500b976c38a493cdec6d1e8df6d46a",
+    "strictClean": false
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 32,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflightOk": true,
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6753,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8638,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35502,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22107,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 26782,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8426,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6539,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 25008,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8815,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6899,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2787,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2733,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2786,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12882,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13090,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10509,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 79563,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7820,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 20914,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7465,
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3442,
+      "stderrTail": "Error: 主数据建档页必须让 readonly 字段全程不可编辑\n    at assertContains (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1089:11)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1480:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:650:26\n    at async Socket.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-bootstrap.mjs:73:5)\n"
+    }
+  ]
+}

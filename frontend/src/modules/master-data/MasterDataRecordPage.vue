@@ -11,6 +11,9 @@
       </template>
     </DocumentCommandHeader>
 
+    <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
+      此物料已审核，可维护参考价格、默认仓库、默认供应商、库存预警和附件；编码、名称、规格、计量等其他资料保持只读。保存后仍为已审核，不改变历史单据和已冻结 BOM。
+    </p>
     <div class="master-record-body">
       <section
         v-for="section in fieldSections"
@@ -32,7 +35,7 @@
               :lookup-highlight-index="lookupHighlightIndex"
               :file-text="fileFieldText(field)"
               id-prefix="master-record"
-              @update-value="(name, value) => emit('updateField', name, value)"
+              @update-value="updateField"
               @lookup-open="openLookup"
               @lookup-input="handleLookupInput"
               @lookup-blur="closeLookupLater"
@@ -72,6 +75,7 @@ import { defineAction, type ActionBarItem } from "../../components/actions/actio
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
 import { fetchListRows } from "../../services/listApi";
+import { canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited, isMasterDataFieldEditable } from "./auditedMaintenance";
 import type { MasterDataField } from "./types";
 
 interface LookupOption {
@@ -83,11 +87,13 @@ interface LookupOption {
 
 const props = defineProps<{
   recordId: string;
+  masterType: string;
+  statusUpdating: boolean;
+  versionValid: boolean;
   editing: boolean;
   readOnly: boolean;
   persisted: boolean;
   dirty: boolean;
-  protectAuditedEdit: boolean;
   canMaintain: boolean;
   allowDelete: boolean;
   title: string;
@@ -128,10 +134,14 @@ const statusText = computed(() => props.form.status || "启用");
 const auditStatusText = computed(() => props.form.auditStatus === "未审核" ? "草稿" : props.form.auditStatus || "草稿");
 const statusLabel = computed(() => `${statusText.value} / ${auditStatusText.value}`);
 const statusClass = computed(() => auditStatusText.value === "已审核" ? "audited" : "draft");
-const canSave = computed(() => props.canMaintain && !props.readOnly && auditStatusText.value !== "已审核");
-const canEditSavedDraft = computed(() => props.canMaintain && !props.readOnly && !props.dirty && props.editing && auditStatusText.value !== "已审核");
+const protectedAuditStatus = computed(() => props.persisted ? props.originalForm.auditStatus || props.form.auditStatus : "草稿");
+const isAuditedMaintenance = computed(() => props.masterType === "product" && isMasterDataAudited(protectedAuditStatus.value));
+const canEdit = computed(() => props.canMaintain && props.versionValid && canEditMasterDataRecord(props.masterType, protectedAuditStatus.value));
+const canSave = computed(() => canEdit.value && !props.readOnly && !props.statusUpdating);
+const canEditSavedDraft = computed(() => props.persisted && props.versionValid && !props.statusUpdating && props.canMaintain && !props.readOnly && !props.dirty && props.editing && !isMasterDataAudited(protectedAuditStatus.value));
+const canToggleStatus = computed(() => props.versionValid && !props.statusUpdating && canToggleMasterDataStatus({ persisted: props.persisted, canMaintain: props.canMaintain, dirty: props.dirty }));
 const statusActionLabel = computed(() => statusText.value === "禁用" ? "启用" : "禁用");
-const pageModeTitle = computed(() => props.readOnly ? "查看" : props.editing ? "编辑" : "新增");
+const pageModeTitle = computed(() => props.readOnly ? "查看" : isAuditedMaintenance.value ? "维护" : props.editing ? "编辑" : "新增");
 const displayError = computed(() => localError.value || props.error);
 const pageClasses = computed(() => ({
   "master-record-page--product": props.recordId.startsWith("product-master-list")
@@ -139,17 +149,18 @@ const pageClasses = computed(() => ({
 const recordActions = computed<ActionBarItem[]>(() => [
   defineAction("create", { enabled: props.canMaintain, testId: "master-record-new" }),
   defineAction("edit", {
+    label: isAuditedMaintenance.value ? "维护" : "编辑",
     visible: props.readOnly,
-    enabled: props.canMaintain && (!props.protectAuditedEdit || auditStatusText.value !== "已审核"),
+    enabled: canEdit.value,
     testId: "master-record-edit"
   }),
   defineAction("save", { label: props.saveLabel || "保存", enabled: canSave.value, testId: "master-record-save" }),
-  defineAction("audit", { enabled: props.canMaintain && !props.readOnly && !props.dirty && props.editing && auditStatusText.value !== "已审核", testId: "master-record-audit" }),
-  defineAction("reverse", { enabled: props.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
-  defineAction(statusText.value === "禁用" ? "enable" : "disable", { enabled: canEditSavedDraft.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
+  defineAction("audit", { enabled: props.versionValid && props.canMaintain && !props.readOnly && !props.dirty && props.editing && auditStatusText.value !== "已审核", testId: "master-record-audit" }),
+  defineAction("reverse", { enabled: props.versionValid && props.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
+  defineAction(statusText.value === "禁用" ? "enable" : "disable", { enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
   defineAction("delete", { visible: props.allowDelete, enabled: canEditSavedDraft.value, testId: "master-record-delete" }),
   defineAction("cancel", { enabled: true, testId: "master-record-cancel" })
-]);
+].map((action) => ({ ...action, enabled: action.enabled !== false && !props.statusUpdating })));
 
 const fieldSections = computed(() => {
   const groups: { title: string; fields: MasterDataField[] }[] = [];
@@ -209,13 +220,17 @@ function isFieldRequired(field: MasterDataField) {
 
 function clearInactiveFields() {
   props.fields.forEach((field) => {
-    if (field.clearWhenHidden && !isFieldVisible(field) && String(props.form[field.name] ?? "")) {
-      emit("updateField", field.name, "");
+    if (!isFieldDisabled(field) && field.clearWhenHidden && !isFieldVisible(field) && String(props.form[field.name] ?? "")) {
+      updateField(field.name, "");
     }
   });
 }
 
 function handleAction(key: string) {
+  const action = recordActions.value.find((item) => item.key === key);
+  if (!action || action.enabled === false || action.visible === false) {
+    return;
+  }
   const handlers: Record<string, () => void> = {
     create: () => emit("newRecord"),
     edit: () => emit("editRecord"),
@@ -354,7 +369,17 @@ function isLookupOpen(field: MasterDataField) {
 }
 
 function isFieldDisabled(field: MasterDataField) {
-  return Boolean(!props.canMaintain || props.readOnly || auditStatusText.value === "已审核" || field.readonly || (props.editing && field.readonlyWhenEditing));
+  return Boolean(!props.canMaintain || props.readOnly || props.statusUpdating
+    || !isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, field.name)
+    || field.readonly || (props.editing && field.readonlyWhenEditing));
+}
+
+function updateField(name: string, value: string) {
+  const field = props.fields.find((item) => item.name === name || item.fileDataName === name);
+  if (!field || isFieldDisabled(field) || !isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, name)) {
+    return;
+  }
+  emit("updateField", name, value);
 }
 
 function openLookup(field: MasterDataField) {
@@ -371,7 +396,7 @@ function handleLookupInput(field: MasterDataField, value: string) {
   if (isFieldDisabled(field)) {
     return;
   }
-  emit("updateField", field.name, value);
+  updateField(field.name, value);
   saveValidationSeq += 1;
   openLookup(field);
   scheduleLookupQuery(field, value);
@@ -426,7 +451,8 @@ async function handleFileInput(field: MasterDataField, event: Event) {
   }
 
   localError.value = "";
-  emit("updateField", field.name, files.map((file) => file.name).join("; "));
+  const recordId = props.recordId;
+  updateField(field.name, files.map((file) => file.name).join("; "));
   if (field.fileDataName) {
     try {
       const encodedFiles = await Promise.all(files.map(async (file) => ({
@@ -435,7 +461,9 @@ async function handleFileInput(field: MasterDataField, event: Event) {
         size: file.size,
         data: await readFileAsDataUrl(file)
       })));
-      emit("updateField", field.fileDataName, JSON.stringify(encodedFiles));
+      if (props.recordId === recordId) {
+        updateField(field.fileDataName, JSON.stringify(encodedFiles));
+      }
     } catch {
       localError.value = `${field.label}读取失败，请重新选择文件。`;
       input.value = "";
@@ -477,17 +505,20 @@ function fileFieldText(field: MasterDataField) {
 }
 
 function closeLookupLater(field: MasterDataField) {
+  if (isFieldDisabled(field)) {
+    return;
+  }
   cancelLookupQueryTimer(field.name);
   const rawValue = String(props.form[field.name] ?? "");
   const validationSeq = (lookupValidationSeq[field.name] ?? 0) + 1;
   lookupValidationSeq[field.name] = validationSeq;
   window.setTimeout(async () => {
-    if (validationSeq !== lookupValidationSeq[field.name]
+    if (isFieldDisabled(field) || validationSeq !== lookupValidationSeq[field.name]
       || normalizeLookupText(props.form[field.name] ?? "") !== normalizeLookupText(rawValue)) {
       return;
     }
     const result = await resolveLookupOptionExactly(field, rawValue);
-    if (validationSeq !== lookupValidationSeq[field.name]
+    if (isFieldDisabled(field) || validationSeq !== lookupValidationSeq[field.name]
       || normalizeLookupText(props.form[field.name] ?? "") !== normalizeLookupText(rawValue)) {
       return;
     }
@@ -496,7 +527,7 @@ function closeLookupLater(field: MasterDataField) {
     }
     const resolved = result.option;
     if (resolved) {
-      emit("updateField", field.name, resolved.value);
+      updateField(field.name, resolved.value);
       localError.value = "";
     } else if (result.error) {
       localError.value = result.error;
@@ -556,9 +587,12 @@ function confirmLookupHighlight(field: MasterDataField) {
 }
 
 function selectLookupOption(field: MasterDataField, option: LookupOption) {
+  if (isFieldDisabled(field)) {
+    return;
+  }
   lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
   saveValidationSeq += 1;
-  emit("updateField", field.name, option.value);
+  updateField(field.name, option.value);
   activeLookupField.value = "";
   lookupHighlightIndex.value = 0;
   localError.value = "";
@@ -625,6 +659,7 @@ async function requestSave() {
   localError.value = "";
   clearInactiveFields();
   const missingField = props.fields.find((field) => isFieldVisible(field)
+    && isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, field.name)
     && isFieldRequired(field)
     && !String(props.form[field.name] ?? "").trim());
   if (missingField) {
@@ -634,7 +669,8 @@ async function requestSave() {
   const validationSeq = saveValidationSeq + 1;
   saveValidationSeq = validationSeq;
   const strictFields = props.fields.filter((field) => {
-    if (field.name === "status" || !isFieldVisible(field) || !isStrictLookup(field)) {
+    if (field.name === "status" || !isFieldVisible(field) || !isStrictLookup(field)
+      || !isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, field.name)) {
       return false;
     }
     const value = String(props.form[field.name] ?? "").trim();
@@ -667,9 +703,11 @@ async function requestSave() {
       activeLookupField.value = field.name;
       return;
     }
-    emit("updateField", field.name, result.option.value);
+    updateField(field.name, result.option.value);
   }
-  emit("save");
+  if (canSave.value) {
+    emit("save");
+  }
 }
 
 function cancelPendingLookupQueries() {
@@ -710,3 +748,15 @@ watch(
   clearInactiveFields
 );
 </script>
+
+<style scoped>
+.master-record-maintenance-hint {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid #bed7ef;
+  border-radius: 4px;
+  background: #f2f8fe;
+  color: #284b6c;
+  line-height: 1.6;
+}
+</style>
