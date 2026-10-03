@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "verdict": "PASS",
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "reviewedAt": "2026-10-04T06:52:47.268196+08:00",
+  "sourceSha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65",
+  "scope": "Independent static source and original business assertion preservation review",
+  "blockingFindings": [],
+  "conclusions": [
+    "Single -c, UTF8 below 120KiB, ignored stdin and safe error projection match existing guard.",
+    "tgattr smallint array comparison does not depend on array lower bounds; precise V69 trigger type23/four columns/function body match migration.",
+    "Full planned rows use actual column types; jsonb_populate_recordset returns target composite column order; four explicit system_no values avoid sequence mutation.",
+    "Twelve UUID/full-row/full-set source proof, dynamic incoming FK/dependent rows, table locks, metadata CAS, exact delete counts and independent post-read are present.",
+    "API response bodies, both browser origins, session logout, CLOSED0 fence, partial initialization and uncertainty preserve conservative refusal.",
+    "Original 16/10/6, both models, same list/detail ID, 1920 viewport and all-material inventory rows assertions are preserved."
+  ],
+  "limitations": [
+    "Static source review only; no SQL, API or browser executed by reviewer.",
+    "Actual catalog size and generated SQL argv size, PG locking and trigger behavior remain subject to standard targeted run.",
+    "The local VM contract was still being prepared at this source review."
+  ],
+  "previousReviewedSourceSha256": "dd1f1006a8211b4353da82b405c288d772a283be04a34fc539b3094343ca871a",
+  "finalDeltaReviewedAt": "2026-10-04T06:56:10.145402+08:00",
+  "finalDelta": "Independent reviewer confirmed the single refresh of cleanupEvidence.recoveryFailed after final recovery; original source PASS remains applicable."
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 235
-reportFileListSha256: fe288e7c41db72f907b6963cb7081a60037ffa5eaeace5a71e79a9e98b0d3180
+reportCount: 236
+reportFileListSha256: 42555ccc4b0890ff7576720ebe6d310a73079343297a7990c028d2b04c1ac616
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: fe288e7c41db72f907b6963cb7081a60037ffa5eaeace5a71e79a9e98b
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R9 齐套验证受控SQL与精确夹具清理](验收报告-A210-R9-齐套验证受控SQL与精确夹具清理-20261004.md)：163实际源码合同、标准targeted1/1和八闭包通过，16/10/6页面证据齐备，12行精确清理。
 
 - [A210-R8 资金转账验证独立账套与清理闭合](验收报告-A210-R8-资金转账验证独立账套与清理闭合-20261004.md)：42+101离线合同、身份边界、真实targeted1/1和八闭包通过；专属账套精确清理，保留public原合同及窄屏裁切局限。
 

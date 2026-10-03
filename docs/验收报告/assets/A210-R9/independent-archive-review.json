@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "verdict": "PASS",
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "reviewedAt": "2026-10-04T07:04:26.120204+08:00",
+  "reviewedIndexSha256": "f8e52d3585a9d417b71665bde8b80ee5d174dfd9a71e2062903229859f72edc0",
+  "reviewedFileCountIncludingIndex": 19,
+  "reviewedIndexedEntries": 18,
+  "provenanceMappings": 16,
+  "byteForByteMappings": 15,
+  "explicitWhitelistProjections": 1,
+  "sourceCopiesBoundToExecutionBaseline": 2,
+  "allHashesSizesAndFileSetMatched": true,
+  "blockingFindings": [],
+  "conclusions": [
+    "Runner projection fields match private original.",
+    "Fixture summary matches selected full private recovery facts: seven tables,92 FK,36 refs,12 rows.",
+    "163 cases/39 actual functions/162 models=4 PASS+151 expected FAIL+7 function-level;57 named hits include one function-level SQL projection.",
+    "Report and archived contract preserve no independent DB re-query or post-delete snapshot, suite tombstone, targeted not area/full, A218/R4/A210 still pending."
+  ],
+  "limits": [
+    "This review covers the initial19 files/18 indexed entries. Root will append this review and governance receipt, then rebuild and verify final index.",
+    "No business, pixel or gate repeated."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "sources": [
+    {
+      "path": "scripts/a197-kit-analysis-regression.mjs",
+      "sha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65"
+    },
+    {
+      "path": "scripts/a210-r9-kit-cleanup-contract.mjs",
+      "sha256": "6b7df323d3d92d3a32aed45e84679ee640e10903a2f65c2174bc3bfa45cde6ba"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "verification/a210-r9/cleanup-contract.json",
+      "sha256": "c86becf6e26e3e26a6b22489b3da34a9836c5dae51a3ec09f5b2020ccedd92b5"
+    },
+    {
+      "path": "verification/a210-r9/offline-execution.json",
+      "sha256": "64c376d7c407b0c069aca8e4068e63e32263423749619786a8b21947c1dcb270"
+    },
+    {
+      "path": "verification/a210-r9/independent-source-review.json",
+      "sha256": "2e17de5fffdea792dc60a8d376e12f4ebbb7b53545b840c7b549e6cb6f0bb37d"
+    },
+    {
+      "path": "verification/a210-r9/independent-contract-review.json",
+      "sha256": "b19dfb2a9b1c5d3354493b522ccd1551d1323b0a04b04111562fbbc5bfadc4c2"
+    }
+  ],
+  "counts": {
+    "cases": 163,
+    "models": 162,
+    "namedInjectedFaults": 57,
+    "namedFaultsHit": 57,
+    "maximumConcurrentLogouts": 1
+  },
+  "limits": [
+    "Actual A197 source declarations and its top-level catch/finally are executed in a VM. The live regression, credential helper, Playwright and database drivers are never imported.",
+    "External filesystem, actor, HTTP, browser and SQL effects are explicit in-memory models. The actual runBusiness function executes with modeled API/DOM values; this proves no live HTTP result or screenshot pixels.",
+    "SQL argument bytes, emitted guards, source snapshots and refusal propagation are checked. No PostgreSQL statement is executed; this does not prove actual row locks, transaction atomicity, FK enforcement, waits or concurrent database behavior.",
+    "A modeled committed receipt loss never establishes the state of a real database. Real restoration and the 16/10/6 UI/API assertions still require the standard targeted runner.",
+    "Every injected fault must be reached and produce a failed final run. Retained recovery material is not reported as successful cleanup."
+  ]
+}

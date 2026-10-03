@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "verdict": "PASS",
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "reviewedAt": "2026-10-04T07:01:34.463459+08:00",
+  "runId": "fe3cbad771b84d75b0dca066a8b94d8f",
+  "sourceSha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65",
+  "contractSha256": "6b7df323d3d92d3a32aed45e84679ee640e10903a2f65c2174bc3bfa45cde6ba",
+  "blockingFindings": [],
+  "verified": {
+    "entryDurationMs": 38630,
+    "exactChildStdoutBytes": 3055,
+    "eightParentClosures": true,
+    "baselineEntries": 2175,
+    "baselineRootDigest": "2d8a51d64ac08afb9b1027ec23afbc4a7a478dac62a9c96e50303af39f025274",
+    "originalLedgerRecords": 92,
+    "allLedgerSignaturesAndHashChain": true,
+    "uniqueSeal": true,
+    "sealRecordCountExcludesHeaderAndSeal": 90,
+    "dockerIntents": 44,
+    "dockerCompleted": 44,
+    "dockerAborted": 0,
+    "psql": 30,
+    "redis": 14,
+    "ownerReferenceDeviceInodeMatched": true,
+    "capturedArtifacts": 13,
+    "privateRecoveryStages": 9,
+    "uniqueOwnedIds": 12,
+    "completeSeedEqualsFullPlan": true,
+    "emptySeedReferenceGroups": 36,
+    "currentPixelImageLoaded": true,
+    "width": 1920,
+    "height": 1080,
+    "offlineCases": 163,
+    "namedFaultsHit": 57
+  },
+  "visual": [
+    "Exact current keyword/plan A197-2b3a8b638994, one row, two product models, shared material, warehouse and 16/10/6/缺料 visible.",
+    "Bound DOM provides full BA/BB, A/B, M codes and unit behind ellipsized cells."
+  ],
+  "limitations": [
+    "No independent DB query was performed. Private recovery does not save a post-delete row snapshot; cleanup is proved by frozen executed source, completed guarded SQL and child/parent receipts.",
+    "One of 57 named injections is a function-level SQL-error projection case without top-level final; remaining named top-level faults fail. All are offline models, not 57 live gates.",
+    "Actual image covers one desktop list; API assertions independently cover list/detail equality. No mobile or all-selector acceptance.",
+    "Existing gross-demand description remains; A218 net unissued demand not implemented.",
+    "Suite identity retains disabled reusable tombstone; principalDeleted=false.",
+    "Full runner/owner/ledger and recovery rows remain private."
+  ]
+}

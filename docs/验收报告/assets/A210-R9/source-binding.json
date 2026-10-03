@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "runId": "fe3cbad771b84d75b0dca066a8b94d8f",
+  "rootDigest": "2d8a51d64ac08afb9b1027ec23afbc4a7a478dac62a9c96e50303af39f025274",
+  "sources": [
+    {
+      "path": "scripts/a197-kit-analysis-regression.mjs",
+      "sha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/a210-r9-kit-cleanup-contract.mjs",
+      "sha256": "6b7df323d3d92d3a32aed45e84679ee640e10903a2f65c2174bc3bfa45cde6ba",
+      "matchesBaseline": true
+    }
+  ],
+  "guardUnchanged": {
+    "path": "scripts/helpers/regression-child-process-guard.mjs",
+    "sha256": "f2a6599573d0c9f155d9fdb61c2417bda9f49b2e797b4b6092c02d69a9974e76"
+  },
+  "baselinePrivateSource": "/tmp/a210-r9-preserved-e736aff90eaf43f19435550dd529c259/execution-baseline.json",
+  "baselineOriginalSha256": "33719c08ba5ff729d99491d9a57420e85f429ee497e18dd33c9ff2d6137f3fb1"
+}

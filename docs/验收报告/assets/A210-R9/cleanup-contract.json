@@ -1,0 +1,4627 @@
+{
+  "ok": true,
+  "contract": "A210-R9 actual-source kit fixture cleanup",
+  "count": 163,
+  "cases": [
+    "actual source preserves the twelve original kit business assertions and all-column stock read",
+    "actual sql accepts ASCII one byte below 120 KiB through exactly one -c and ignored stdin",
+    "actual sql accepts UTF-8 one byte below 120 KiB through exactly one -c and ignored stdin",
+    "actual sql refuses ASCII exactly 120 KiB before invoking its subprocess",
+    "actual sql refuses UTF-8 exactly 120 KiB before invoking its subprocess",
+    "actual sql refuses UTF-8 above the boundary before invoking its subprocess",
+    "actual SQL error projection does not expose argv, SQL, stdout or stderr",
+    "actual top-level normal path plans twelve rows, proves closure and deletes only their UUIDs",
+    "actual driver fails and preserves diagnosis after mkdir:artifacts occurrence 1",
+    "actual driver fails and preserves diagnosis after mkdir:recovery occurrence 1",
+    "actual driver fails and preserves diagnosis after persist:allocated-identities occurrence 1",
+    "actual driver fails and preserves diagnosis after actor:create occurrence 1",
+    "actual driver fails and preserves diagnosis after persist:admin-created occurrence 1",
+    "actual driver fails and preserves diagnosis after actor:login occurrence 1",
+    "actual driver fails and preserves diagnosis after actor:open occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:metadata occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:dependencies occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:plan occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:locked-read occurrence 1",
+    "actual driver fails and preserves diagnosis after persist:complete-plan-before-seed occurrence 1",
+    "actual driver fails and preserves diagnosis after persist:seed-attempt occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:seed-before occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:seed-committed occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:locked-read occurrence 2",
+    "actual driver fails and preserves diagnosis after persist:seed-confirmed occurrence 1",
+    "actual driver fails and preserves diagnosis after api:request occurrence 1",
+    "actual driver fails and preserves diagnosis after api:request occurrence 2",
+    "actual driver fails and preserves diagnosis after api:body occurrence 1",
+    "actual driver fails and preserves diagnosis after api:body occurrence 2",
+    "actual driver fails and preserves diagnosis after api:body-done occurrence 1",
+    "actual driver fails and preserves diagnosis after browser:launch occurrence 1",
+    "actual driver fails and preserves diagnosis after browser:context occurrence 1",
+    "actual driver fails and preserves diagnosis after actor:browser-login occurrence 1",
+    "actual driver fails and preserves diagnosis after browser:page occurrence 1",
+    "actual driver fails and preserves diagnosis after browser:goto occurrence 1",
+    "actual driver fails and preserves diagnosis after ui:search-enter occurrence 1",
+    "actual driver fails and preserves diagnosis after ui:row-count occurrence 1",
+    "actual driver fails and preserves diagnosis after ui:dom occurrence 1",
+    "actual driver fails and preserves diagnosis after write:dom occurrence 1",
+    "actual driver fails and preserves diagnosis after browser:screenshot occurrence 1",
+    "actual driver fails and preserves diagnosis after read:dom occurrence 1",
+    "actual driver fails and preserves diagnosis after read:screenshot occurrence 1",
+    "actual driver fails and preserves diagnosis after browser:cookies occurrence 1",
+    "actual driver fails and preserves diagnosis after browser:close occurrence 1",
+    "actual driver fails and preserves diagnosis after persist:before-cleanup occurrence 1",
+    "actual driver fails and preserves diagnosis after actor:logout occurrence 1",
+    "actual driver fails and preserves diagnosis after actor:logout occurrence 2",
+    "actual driver fails and preserves diagnosis after actor:drain occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:locked-read occurrence 3",
+    "actual driver fails and preserves diagnosis after persist:before-exact-cleanup occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:cleanup-before occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:cleanup-committed occurrence 1",
+    "actual driver fails and preserves diagnosis after sql:locked-read occurrence 4",
+    "actual driver fails and preserves diagnosis after persist:business-restored occurrence 1",
+    "actual driver fails and preserves diagnosis after actor:cleanup occurrence 1",
+    "actual driver fails and preserves diagnosis after persist:final-state occurrence 1",
+    "actual driver fails and preserves diagnosis after write:unique-result occurrence 1",
+    "actual driver fails and preserves diagnosis after write:fixed-result occurrence 1",
+    "documented fault after confirmed seed is reached and ends FAIL after exact restoration",
+    "actual cleanup refuses fence OPEN with active 0",
+    "actual cleanup refuses fence UNMANAGED with active 0",
+    "actual cleanup refuses fence CLOSED with active 1",
+    "actual initialization refuses opening receipt CLOSED with active 0",
+    "actual initialization refuses opening receipt OPEN with active 1",
+    "actual initialization refuses opening receipt UNMANAGED with active 0",
+    "identity cleanup without closed receipt cannot manufacture successful cleanup",
+    "actual API checks fail for HTTP 503 body",
+    "actual API checks fail for structurally invalid body",
+    "actual browser tracker refuses 503 at supported origin http://127.0.0.1:8080",
+    "actual browser tracker refuses body-reject at supported origin http://127.0.0.1:8080",
+    "actual browser tracker refuses failed at supported origin http://127.0.0.1:8080",
+    "actual browser tracker refuses missing-response at supported origin http://127.0.0.1:8080",
+    "actual browser tracker refuses pending at supported origin http://127.0.0.1:8080",
+    "actual browser tracker refuses body-pending at supported origin http://127.0.0.1:8080",
+    "actual browser tracker refuses 503 at supported origin http://127.0.0.1:5173",
+    "actual browser tracker refuses body-reject at supported origin http://127.0.0.1:5173",
+    "actual browser tracker refuses failed at supported origin http://127.0.0.1:5173",
+    "actual browser tracker refuses missing-response at supported origin http://127.0.0.1:5173",
+    "actual browser tracker refuses pending at supported origin http://127.0.0.1:5173",
+    "actual browser tracker refuses body-pending at supported origin http://127.0.0.1:5173",
+    "actual browser tracker excludes unrelated origin without consuming its response body",
+    "actual planned mapping fixes every UUID, code, parent and stock coordinate before mutation",
+    "actual complete ownership check refuses product UUID/code swap before DELETE",
+    "actual complete ownership check refuses BOM parent mapping swap before DELETE",
+    "actual complete ownership check refuses BOM child parent swap before DELETE",
+    "actual complete ownership check refuses plan child parent swap before DELETE",
+    "actual complete ownership check refuses plan child line number swap before DELETE",
+    "actual complete ownership check refuses same-count BOM child replacement before DELETE",
+    "actual complete ownership check refuses same-count plan child replacement before DELETE",
+    "actual complete ownership check refuses new same-parent BOM child before DELETE",
+    "actual complete ownership check refuses new same-parent plan child before DELETE",
+    "actual complete ownership check refuses partial planned set before DELETE",
+    "actual complete ownership check refuses complete set unexpectedly absent before DELETE",
+    "actual complete ownership check refuses new material balance in another warehouse before DELETE",
+    "actual complete ownership check refuses balance full-row version drift before DELETE",
+    "actual complete ownership check refuses nonbusiness nullable column drift before DELETE",
+    "actual complete ownership check refuses unknown stock transaction before DELETE",
+    "actual complete ownership check refuses unknown incoming production task before DELETE",
+    "actual complete ownership check refuses unknown document lock before DELETE",
+    "actual complete ownership check refuses unknown operation fact before DELETE",
+    "actual complete ownership check refuses missing dependency source in snapshot before DELETE",
+    "actual complete ownership check refuses unplanned dependency source in snapshot before DELETE",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent product UUID/code swap",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent BOM parent mapping swap",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent BOM child parent swap",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent plan child parent swap",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent plan child line number swap",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent same-count BOM child replacement",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent same-count plan child replacement",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent new same-parent BOM child",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent new same-parent plan child",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent partial planned set",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent complete set unexpectedly absent",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent new material balance in another warehouse",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent balance full-row version drift",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent nonbusiness nullable column drift",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown stock transaction",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown incoming production task",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown document lock",
+    "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown operation fact",
+    "actual cleanup metadata CAS binds database OID before any deletion",
+    "actual cleanup metadata CAS binds schema OID before any deletion",
+    "actual cleanup metadata CAS binds new external FK before any deletion",
+    "actual cleanup metadata CAS binds new DELETE trigger before any deletion",
+    "actual cleanup metadata CAS binds RLS or rule/inheritance unsafe marker before any deletion",
+    "committed seed receipt loss retains unknown for partial rows and never retries INSERT",
+    "committed seed receipt loss retains unknown for same-count replaced child and never retries INSERT",
+    "committed seed receipt loss retains unknown for complete rows with unknown fact and never retries INSERT",
+    "committed seed receipt loss retains unknown for changed nonbusiness column and never retries INSERT",
+    "committed seed receipt loss retains unknown for changed metadata and never retries INSERT",
+    "source readback cannot clear an unrelated request uncertainty flag",
+    "initial locked baseline collision fails before seed without adopting existing rows",
+    "seed dependency CAS refuses drift after durable planning and does not retry",
+    "actual post-delete independent snapshot refuses residue despite successful SQL return",
+    "original all-column ownedStock proof detects a reservation/version change after modeled reads",
+    "actual metadata/planning boundary rejects missing owned table before any fixture INSERT",
+    "actual metadata/planning boundary rejects partition/inheritance table kind before any fixture INSERT",
+    "actual metadata/planning boundary rejects RLS/rule/inheritance marker before any fixture INSERT",
+    "actual metadata/planning boundary rejects external-schema incoming FK before any fixture INSERT",
+    "actual metadata/planning boundary rejects composite source FK before any fixture INSERT",
+    "actual metadata/planning boundary rejects composite target FK before any fixture INSERT",
+    "actual metadata/planning boundary rejects non-ID FK target before any fixture INSERT",
+    "actual metadata/planning boundary rejects masked referencing table before any fixture INSERT",
+    "actual metadata/planning boundary rejects unsafe source identifier before any fixture INSERT",
+    "actual metadata/planning boundary rejects unknown user trigger before any fixture INSERT",
+    "actual metadata/planning boundary rejects missing required V69 trigger before any fixture INSERT",
+    "actual metadata/planning boundary rejects changed V69 body before any fixture INSERT",
+    "actual metadata/planning boundary rejects V69 disabled before any fixture INSERT",
+    "actual metadata/planning boundary rejects V69 DELETE event before any fixture INSERT",
+    "actual metadata/planning boundary rejects V69 security definer before any fixture INSERT",
+    "actual metadata/planning boundary rejects V69 function settings before any fixture INSERT",
+    "actual metadata/planning boundary rejects V69 changed columns before any fixture INSERT",
+    "actual metadata/planning boundary rejects generated column before any fixture INSERT",
+    "actual metadata/planning boundary rejects identity column before any fixture INSERT",
+    "actual metadata/planning boundary rejects unplanned nonconstant default before any fixture INSERT",
+    "actual metadata/planning boundary rejects unplanned required column before any fixture INSERT",
+    "actual metadata/planning boundary rejects unsupported typed column before any fixture INSERT",
+    "actual metadata/planning boundary rejects missing planned column before any fixture INSERT",
+    "actual initialization refuses absent unit dependency before seed",
+    "actual initialization refuses absent category dependency before seed",
+    "actual initialization refuses absent accountSet dependency before seed",
+    "actual secret refresh is longest-first and redacts newly acquired and escaped values",
+    "actual pending operation keeps cleanup before logout, fence and deletion until its body settles"
+  ],
+  "sourceSha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65",
+  "sourceDigests": {
+    "scripts/a197-kit-analysis-regression.mjs": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65"
+  },
+  "actualFunctions": [
+    "requireCondition",
+    "check",
+    "literal",
+    "identifier",
+    "uuidList",
+    "canonical",
+    "same",
+    "sanitized",
+    "safeError",
+    "sql",
+    "jsonSql",
+    "persistRecovery",
+    "metadataSnapshotSql",
+    "validateMetadata",
+    "dependencyBaselineSql",
+    "plannedOverrides",
+    "plannedValueSql",
+    "buildPlannedRows",
+    "businessSnapshotSql",
+    "validateBusinessOwnership",
+    "lockTablesSql",
+    "metadataCasSql",
+    "lockedSnapshot",
+    "ownedStock",
+    "initializeFixtures",
+    "seed",
+    "rememberCookie",
+    "trackOperation",
+    "settlePendingRequests",
+    "get",
+    "trackBrowserContext",
+    "settleBrowserRequests",
+    "rememberBrowserCookies",
+    "runBusiness",
+    "closeBrowserClients",
+    "logoutSessions",
+    "cleanupFixture",
+    "cleanup",
+    "run"
+  ],
+  "actualTopLevelDriver": true,
+  "actualBusinessFunction": true,
+  "observations": [
+    {
+      "case": "actual sql accepts ASCII one byte below 120 KiB through exactly one -c and ignored stdin",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": null,
+      "actualExitCode": 0,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": []
+    },
+    {
+      "case": "actual sql accepts UTF-8 one byte below 120 KiB through exactly one -c and ignored stdin",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": null,
+      "actualExitCode": 0,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": []
+    },
+    {
+      "case": "actual sql refuses ASCII exactly 120 KiB before invoking its subprocess",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": null,
+      "actualExitCode": 0,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": []
+    },
+    {
+      "case": "actual sql refuses UTF-8 exactly 120 KiB before invoking its subprocess",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": null,
+      "actualExitCode": 0,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": []
+    },
+    {
+      "case": "actual sql refuses UTF-8 above the boundary before invoking its subprocess",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": null,
+      "actualExitCode": 0,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": []
+    },
+    {
+      "case": "actual SQL error projection does not expose argv, SQL, stdout or stderr",
+      "injectedAt": "sql:raw",
+      "occurrence": null,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": null,
+      "actualExitCode": 0,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": []
+    },
+    {
+      "case": "actual top-level normal path plans twelve rows, proves closure and deletes only their UUIDs",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": true,
+      "actualExitCode": 0,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after mkdir:artifacts occurrence 1",
+      "injectedAt": "mkdir:artifacts",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": [
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after mkdir:recovery occurrence 1",
+      "injectedAt": "mkdir:recovery",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": [
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:allocated-identities occurrence 1",
+      "injectedAt": "persist:allocated-identities",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": [
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:create occurrence 1",
+      "injectedAt": "actor:create",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [],
+      "recoveryStages": [
+        "allocated-identities",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:admin-created occurrence 1",
+      "injectedAt": "persist:admin-created",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:login occurrence 1",
+      "injectedAt": "actor:login",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 0,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:open occurrence 1",
+      "injectedAt": "actor:open",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:metadata occurrence 1",
+      "injectedAt": "sql:metadata",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:dependencies occurrence 1",
+      "injectedAt": "sql:dependencies",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:plan occurrence 1",
+      "injectedAt": "sql:plan",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:locked-read occurrence 1",
+      "injectedAt": "sql:locked-read",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 1,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:complete-plan-before-seed occurrence 1",
+      "injectedAt": "persist:complete-plan-before-seed",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 1,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:seed-attempt occurrence 1",
+      "injectedAt": "persist:seed-attempt",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 1,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:seed-before occurrence 1",
+      "injectedAt": "sql:seed-before",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-receipt-readback",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:seed-committed occurrence 1",
+      "injectedAt": "sql:seed-committed",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-receipt-readback",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:locked-read occurrence 2",
+      "injectedAt": "sql:locked-read",
+      "occurrence": 2,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:seed-confirmed occurrence 1",
+      "injectedAt": "persist:seed-confirmed",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after api:request occurrence 1",
+      "injectedAt": "api:request",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after api:request occurrence 2",
+      "injectedAt": "api:request",
+      "occurrence": 2,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after api:body occurrence 1",
+      "injectedAt": "api:body",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after api:body occurrence 2",
+      "injectedAt": "api:body",
+      "occurrence": 2,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after api:body-done occurrence 1",
+      "injectedAt": "api:body-done",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after browser:launch occurrence 1",
+      "injectedAt": "browser:launch",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after browser:context occurrence 1",
+      "injectedAt": "browser:context",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:browser-login occurrence 1",
+      "injectedAt": "actor:browser-login",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after browser:page occurrence 1",
+      "injectedAt": "browser:page",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after browser:goto occurrence 1",
+      "injectedAt": "browser:goto",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after ui:search-enter occurrence 1",
+      "injectedAt": "ui:search-enter",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after ui:row-count occurrence 1",
+      "injectedAt": "ui:row-count",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after ui:dom occurrence 1",
+      "injectedAt": "ui:dom",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after write:dom occurrence 1",
+      "injectedAt": "write:dom",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after browser:screenshot occurrence 1",
+      "injectedAt": "browser:screenshot",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after read:dom occurrence 1",
+      "injectedAt": "read:dom",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after read:screenshot occurrence 1",
+      "injectedAt": "read:screenshot",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after browser:cookies occurrence 1",
+      "injectedAt": "browser:cookies",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after browser:close occurrence 1",
+      "injectedAt": "browser:close",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:before-cleanup occurrence 1",
+      "injectedAt": "persist:before-cleanup",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:logout occurrence 1",
+      "injectedAt": "actor:logout",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:logout occurrence 2",
+      "injectedAt": "actor:logout",
+      "occurrence": 2,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:drain occurrence 1",
+      "injectedAt": "actor:drain",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:locked-read occurrence 3",
+      "injectedAt": "sql:locked-read",
+      "occurrence": 3,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:before-exact-cleanup occurrence 1",
+      "injectedAt": "persist:before-exact-cleanup",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:cleanup-before occurrence 1",
+      "injectedAt": "sql:cleanup-before",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:cleanup-committed occurrence 1",
+      "injectedAt": "sql:cleanup-committed",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after sql:locked-read occurrence 4",
+      "injectedAt": "sql:locked-read",
+      "occurrence": 4,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:business-restored occurrence 1",
+      "injectedAt": "persist:business-restored",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after actor:cleanup occurrence 1",
+      "injectedAt": "actor:cleanup",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after persist:final-state occurrence 1",
+      "injectedAt": "persist:final-state",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after write:unique-result occurrence 1",
+      "injectedAt": "write:unique-result",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual driver fails and preserves diagnosis after write:fixed-result occurrence 1",
+      "injectedAt": "write:fixed-result",
+      "occurrence": 1,
+      "injectionHit": true,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "documented fault after confirmed seed is reached and ends FAIL after exact restoration",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup refuses fence OPEN with active 0",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup refuses fence UNMANAGED with active 0",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup refuses fence CLOSED with active 1",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual initialization refuses opening receipt CLOSED with active 0",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual initialization refuses opening receipt OPEN with active 1",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual initialization refuses opening receipt UNMANAGED with active 0",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "identity cleanup without closed receipt cannot manufacture successful cleanup",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual API checks fail for HTTP 503 body",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual API checks fail for structurally invalid body",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses 503 at supported origin http://127.0.0.1:8080",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses body-reject at supported origin http://127.0.0.1:8080",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses failed at supported origin http://127.0.0.1:8080",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses missing-response at supported origin http://127.0.0.1:8080",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses pending at supported origin http://127.0.0.1:8080",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": true,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses body-pending at supported origin http://127.0.0.1:8080",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": true,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses 503 at supported origin http://127.0.0.1:5173",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses body-reject at supported origin http://127.0.0.1:5173",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses failed at supported origin http://127.0.0.1:5173",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses missing-response at supported origin http://127.0.0.1:5173",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses pending at supported origin http://127.0.0.1:5173",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": true,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker refuses body-pending at supported origin http://127.0.0.1:5173",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": true,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual browser tracker excludes unrelated origin without consuming its response body",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": true,
+      "timeoutHit": false,
+      "actualFinalOk": true,
+      "actualExitCode": 0,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual planned mapping fixes every UUID, code, parent and stock coordinate before mutation",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": true,
+      "actualExitCode": 0,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses product UUID/code swap before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses BOM parent mapping swap before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses BOM child parent swap before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses plan child parent swap before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses plan child line number swap before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses same-count BOM child replacement before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses same-count plan child replacement before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses new same-parent BOM child before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses new same-parent plan child before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses partial planned set before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses complete set unexpectedly absent before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses new material balance in another warehouse before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses balance full-row version drift before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses nonbusiness nullable column drift before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses unknown stock transaction before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses unknown incoming production task before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses unknown document lock before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses unknown operation fact before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses missing dependency source in snapshot before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual complete ownership check refuses unplanned dependency source in snapshot before DELETE",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent product UUID/code swap",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent BOM parent mapping swap",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent BOM child parent swap",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent plan child parent swap",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent plan child line number swap",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent same-count BOM child replacement",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent same-count plan child replacement",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent new same-parent BOM child",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent new same-parent plan child",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent partial planned set",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent complete set unexpectedly absent",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent new material balance in another warehouse",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent balance full-row version drift",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent nonbusiness nullable column drift",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown stock transaction",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown incoming production task",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown document lock",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual locked cleanup SQL binds full rows and rejects modeled concurrent unknown operation fact",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup metadata CAS binds database OID before any deletion",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup metadata CAS binds schema OID before any deletion",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup metadata CAS binds new external FK before any deletion",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup metadata CAS binds new DELETE trigger before any deletion",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual cleanup metadata CAS binds RLS or rule/inheritance unsafe marker before any deletion",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "committed seed receipt loss retains unknown for partial rows and never retries INSERT",
+      "injectedAt": "sql:seed-committed",
+      "occurrence": null,
+      "injectionHit": true,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "committed seed receipt loss retains unknown for same-count replaced child and never retries INSERT",
+      "injectedAt": "sql:seed-committed",
+      "occurrence": null,
+      "injectionHit": true,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "committed seed receipt loss retains unknown for complete rows with unknown fact and never retries INSERT",
+      "injectedAt": "sql:seed-committed",
+      "occurrence": null,
+      "injectionHit": true,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "committed seed receipt loss retains unknown for changed nonbusiness column and never retries INSERT",
+      "injectedAt": "sql:seed-committed",
+      "occurrence": null,
+      "injectionHit": true,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "committed seed receipt loss retains unknown for changed metadata and never retries INSERT",
+      "injectedAt": "sql:seed-committed",
+      "occurrence": null,
+      "injectionHit": true,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "source readback cannot clear an unrelated request uncertainty flag",
+      "injectedAt": "sql:seed-committed",
+      "occurrence": null,
+      "injectionHit": true,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 2,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-receipt-readback",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "initial locked baseline collision fails before seed without adopting existing rows",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 1,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "seed dependency CAS refuses drift after durable planning and does not retry",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": true,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-receipt-readback",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual post-delete independent snapshot refuses residue despite successful SQL return",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "original all-column ownedStock proof detects a reservation/version change after modeled reads",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 3,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects missing owned table before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects partition/inheritance table kind before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects RLS/rule/inheritance marker before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects external-schema incoming FK before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects composite source FK before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects composite target FK before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects non-ID FK target before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects masked referencing table before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects unsafe source identifier before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects unknown user trigger before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects missing required V69 trigger before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects changed V69 body before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects V69 disabled before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects V69 DELETE event before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects V69 security definer before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects V69 function settings before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects V69 changed columns before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects generated column before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects identity column before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects unplanned nonconstant default before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects unplanned required column before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects unsupported typed column before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual metadata/planning boundary rejects missing planned column before any fixture INSERT",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual initialization refuses absent unit dependency before seed",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual initialization refuses absent category dependency before seed",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual initialization refuses absent accountSet dependency before seed",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": true,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": false,
+      "actualExitCode": 1,
+      "seedSubmissions": 0,
+      "cleanupSubmissions": 0,
+      "lockedReadbacks": 0,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "before-cleanup",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual secret refresh is longest-first and redacts newly acquired and escaped values",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": true,
+      "actualExitCode": 0,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    },
+    {
+      "case": "actual pending operation keeps cleanup before logout, fence and deletion until its body settles",
+      "injectedAt": null,
+      "occurrence": null,
+      "injectionHit": false,
+      "mutationHit": false,
+      "modeledCasRefusalHit": false,
+      "browserInjectionHit": false,
+      "timeoutHit": false,
+      "actualFinalOk": null,
+      "actualExitCode": 0,
+      "seedSubmissions": 1,
+      "cleanupSubmissions": 1,
+      "lockedReadbacks": 4,
+      "maximumConcurrentLogouts": 1,
+      "identityCleanupAttempts": [
+        1
+      ],
+      "recoveryStages": [
+        "allocated-identities",
+        "admin-created",
+        "complete-plan-before-seed",
+        "seed-attempt",
+        "seed-confirmed",
+        "before-cleanup",
+        "before-exact-cleanup",
+        "business-restored",
+        "final-state"
+      ]
+    }
+  ],
+  "limits": [
+    "Actual A197 source declarations and its top-level catch/finally are executed in a VM. The live regression, credential helper, Playwright and database drivers are never imported.",
+    "External filesystem, actor, HTTP, browser and SQL effects are explicit in-memory models. The actual runBusiness function executes with modeled API/DOM values; this proves no live HTTP result or screenshot pixels.",
+    "SQL argument bytes, emitted guards, source snapshots and refusal propagation are checked. No PostgreSQL statement is executed; this does not prove actual row locks, transaction atomicity, FK enforcement, waits or concurrent database behavior.",
+    "A modeled committed receipt loss never establishes the state of a real database. Real restoration and the 16/10/6 UI/API assertions still require the standard targeted runner.",
+    "Every injected fault must be reached and produce a failed final run. Retained recovery material is not reported as successful cleanup."
+  ]
+}

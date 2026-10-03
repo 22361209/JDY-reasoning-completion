@@ -1,0 +1,92 @@
+{
+  "ok": true,
+  "token": "2b3a8b638994",
+  "code": "A197-2b3a8b638994",
+  "startedAt": "2026-10-03T22:57:38.750Z",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "assertions": [
+    "two product models share exactly one material/warehouse row in both APIs",
+    "detail: demand 16, available 10, shortage 6",
+    "detail: shortage and source warehouse are explicit",
+    "detail: both source product codes preserved",
+    "list: demand 16, available 10, shortage 6",
+    "list: shortage and source warehouse are explicit",
+    "list: both source product codes preserved",
+    "both APIs expose the same stable aggregate row identity",
+    "real list renders one merged row",
+    "real row displays source warehouse and shortage state",
+    "real table exposes warehouse, demand and shortage columns",
+    "API and browser reads leave all run-owned stock and reservation columns unchanged"
+  ],
+  "cleanup": true,
+  "artifacts": {
+    "dom": {
+      "path": "verification/a197/2b3a8b638994/kit-analysis-dom.txt",
+      "sha256": "74ecd88cdd25b16cd9635f49e29653f5081c51eb48077a27e05e2ffdf7571894",
+      "capturedAt": "2026-10-03T22:57:50.021Z",
+      "token": "2b3a8b638994",
+      "code": "A197-2b3a8b638994"
+    },
+    "screenshot": {
+      "path": "verification/a197/2b3a8b638994/kit-analysis.png",
+      "sha256": "1d09e220a1bf768cc29dc30ee72d0aff498c03f86a783f98f8bf9c868b8a9a76",
+      "capturedAt": "2026-10-03T22:57:50.021Z",
+      "token": "2b3a8b638994",
+      "code": "A197-2b3a8b638994"
+    }
+  },
+  "cleanupEvidence": {
+    "sessionsLoggedOut": true,
+    "requestsDrained": true,
+    "businessRestored": true,
+    "exactIds": {
+      "boms": [
+        "6986d122-1c8a-4c12-958b-7f5cc5408959",
+        "a29a25a4-91eb-4d1e-aee2-52cc08bce92f"
+      ],
+      "plans": [
+        "96ca1e67-9700-4e46-92e9-38349e136f89"
+      ],
+      "balances": [
+        "fbbe687e-380b-495f-ac6e-90449c598bdc"
+      ],
+      "bomLines": [
+        "d4a447b7-b571-49e0-b92f-9bddf8386ef3",
+        "de425e12-bea3-4f69-81a1-a671b0a9d12c"
+      ],
+      "products": [
+        "6b802b85-5b20-4574-9f87-9a35690ba9b5",
+        "e007a9c4-9ba8-4003-a729-6b2f9366d5c7",
+        "f68bdfd3-41ae-4580-888d-5ee7efdc89cc"
+      ],
+      "planLines": [
+        "322383be-71cd-41a4-bed0-a41592473910",
+        "a06715a5-3378-454e-b2ed-4a8110443770"
+      ],
+      "warehouses": [
+        "8ba2eb20-a918-41aa-956b-b13187769b99"
+      ]
+    },
+    "completeSetsCompared": true,
+    "identityClosed": true,
+    "seedAttempted": true,
+    "seedConfirmed": true,
+    "requestOutcomeUncertain": false,
+    "seedOutcomeUncertain": false,
+    "cleanupSqlUncertain": false,
+    "clientClosureFailed": false,
+    "recoveryFailed": false
+  },
+  "recovery": {
+    "path": "verification/a210-r9-recovery/2b3a8b638994/0008-final-state.json",
+    "sha256": "7ad3231650312a037c80ed0b60a40f876eb8da154150dbe54232a9ea6bdef7d8"
+  },
+  "baselineEmpty": true,
+  "businessComplete": true,
+  "cleanupFailures": [],
+  "recoveryRequired": false,
+  "generatedAt": "2026-10-03T22:58:13.590Z"
+}

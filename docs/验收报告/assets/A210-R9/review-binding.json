@@ -1,0 +1,61 @@
+{
+  "ok": true,
+  "runId": "fe3cbad771b84d75b0dca066a8b94d8f",
+  "script": "scripts/a197-kit-analysis-regression.mjs",
+  "scriptSha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65",
+  "rootDigest": "2d8a51d64ac08afb9b1027ec23afbc4a7a478dac62a9c96e50303af39f025274",
+  "childSource": "verification/a197-kit-analysis-regression.json",
+  "childOriginalSha256": "99503658df7d9ec6c86c020651538889d96581cc06d3ad0466476f12f40ed334",
+  "childToken": "2b3a8b638994",
+  "childCode": "A197-2b3a8b638994",
+  "binding": "actual full JSON stdout tail plus entry time, unique token, fixed-path capture source and original SHA; old restored candidates excluded",
+  "childOk": true,
+  "cleanup": true,
+  "screenshots": [
+    {
+      "source": "verification/a197/2b3a8b638994/kit-analysis.png",
+      "sha256": "1d09e220a1bf768cc29dc30ee72d0aff498c03f86a783f98f8bf9c868b8a9a76",
+      "bytes": 92387,
+      "privatePath": "/tmp/a210-r9-preserved-e736aff90eaf43f19435550dd529c259/verified-screenshots/kit-analysis.png",
+      "capturedAt": "2026-10-03T22:57:50.021Z",
+      "token": "2b3a8b638994",
+      "code": "A197-2b3a8b638994",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "fullPage": true
+    }
+  ],
+  "missingScreenshots": [],
+  "domArtifacts": [
+    {
+      "source": "verification/a197/2b3a8b638994/kit-analysis-dom.txt",
+      "sha256": "74ecd88cdd25b16cd9635f49e29653f5081c51eb48077a27e05e2ffdf7571894",
+      "bytes": 3333,
+      "privatePath": "/tmp/a210-r9-preserved-e736aff90eaf43f19435550dd529c259/verified-dom/kit-analysis-dom.txt",
+      "capturedAt": "2026-10-03T22:57:50.021Z",
+      "token": "2b3a8b638994",
+      "code": "A197-2b3a8b638994"
+    }
+  ],
+  "ledger": {
+    "originalSha256": "0d762d7e06f243c9c35372aa830a08e8db5e369d2763d0c46ae097090cc7d4af",
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 44,
+    "dockerCompletedCount": 44,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 30,
+      "redis-cli": 14
+    }
+  },
+  "limitations": [
+    "Signature/count verification consumes captured original bytes and observed owner reference; parent runner independently proved process and Docker closure. Raw ledger and owner remain private.",
+    "PNG source/dimensions bound here; separate actual pixel review required."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "reviewer": "root",
+  "reviewedAt": "2026-10-04T06:59:42.547624+08:00",
+  "runId": "fe3cbad771b84d75b0dca066a8b94d8f",
+  "sourceSha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65",
+  "screenshotSha256": "1d09e220a1bf768cc29dc30ee72d0aff498c03f86a783f98f8bf9c868b8a9a76",
+  "actualPixelsLoaded": true,
+  "width": 1920,
+  "height": 1080,
+  "visible": [
+    "齐套分析列表 and exact current keyword/plan A197-2b3a8b638994",
+    "one merged row: A197 型号乙、A197 型号甲 / A197 共用材料 / A197 齐套发料仓",
+    "demand16 / available10 / shortage6 / 缺料 badge",
+    "warehouse/demand/available/shortage/status headers and footer 共1条",
+    "explicit existing gross-demand description: 不扣已领料，不占用库存"
+  ],
+  "limitations": [
+    "BOM/product/material code and unit cells visually ellipsize; complete codes and unit are available in the bound DOM and API assertions.",
+    "The screenshot verifies the existing gross-demand view; task net unissued demand remains future A218.",
+    "No page error or loading state is visible; this is one desktop viewport, not a mobile layout audit."
+  ],
+  "independentReviewer": "/root/a208_identity_review/future_output_paths",
+  "independentActualPixelReview": "PASS; exact run, one row, two models, warehouse and 16/10/6 visible; full codes in bound DOM."
+}

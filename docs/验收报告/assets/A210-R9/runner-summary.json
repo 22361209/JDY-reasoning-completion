@@ -1,0 +1,48 @@
+{
+  "runId": "fe3cbad771b84d75b0dca066a8b94d8f",
+  "ok": true,
+  "tier": "area:production",
+  "resultTier": "area:production-only-a197-kit-analysis-regression",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T22:57:08.901Z",
+  "finishedAt": "2026-10-03T22:58:27.702Z",
+  "entry": {
+    "script": "scripts/a197-kit-analysis-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "durationMs": 38630,
+    "startedAt": "2026-10-03T22:57:37.069Z",
+    "finishedAt": "2026-10-03T22:58:15.699Z",
+    "sharedStateInvariantError": null
+  },
+  "rootDigest": "2d8a51d64ac08afb9b1027ec23afbc4a7a478dac62a9c96e50303af39f025274",
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "stdoutTailSha256": "99503658df7d9ec6c86c020651538889d96581cc06d3ad0466476f12f40ed334",
+  "stderrTailSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "preflightOk": true,
+  "setupOk": true,
+  "secretScanOk": true,
+  "secretScanFileCount": 17,
+  "suiteIdentityCleanup": {
+    "cleaned": false,
+    "runtimeAccessCleaned": true,
+    "closed": true,
+    "principalDeleted": false,
+    "retainedDisabled": true,
+    "reusableTombstone": true
+  },
+  "rawOutputPublication": "Raw stdout/stderr, logs, owner and signed ledger remain private."
+}
