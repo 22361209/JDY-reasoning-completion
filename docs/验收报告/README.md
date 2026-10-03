@@ -1,6 +1,6 @@
 ---
-reportCount: 217
-reportFileListSha256: 5e745e790897cf06526cf797a94972939e8b8a163f5312a035c620956e6f79e6
+reportCount: 218
+reportFileListSha256: ef8c51a010db82cab6150403153baac69d16043669fbb79a5e7b4a805eee2e87
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5e745e790897cf06526cf797a94972939e8b8a163f5312a035c620956e
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A209-R3 系统验收跨运行覆盖收口](验收报告-A209-R3-系统验收跨运行覆盖收口-20261003.md)：38项跨运行映射，旧失败保留，不代表一次完整system/full。
 
 - [A209-R7 页面验收代理诊断与连接清理](验收报告-A209-R7-页面验收代理诊断与连接清理-20261003.md)：响应排空修复，39项合同及当前22图/28报表完整targeted通过。
 

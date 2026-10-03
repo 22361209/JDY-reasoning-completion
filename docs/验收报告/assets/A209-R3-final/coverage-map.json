@@ -1,0 +1,1150 @@
+{
+  "taskId": "A209-R3",
+  "phase": "final-cross-run-closure",
+  "baseline": "b9ba643273e6f86706668460faaeed0748ed92a5",
+  "status": "accepted-cross-run-coverage",
+  "passed": 38,
+  "failed": 0,
+  "total": 38,
+  "reusedPassed": 35,
+  "repairedReplacements": 3,
+  "fullRuns": 0,
+  "singleAreaPass": false,
+  "manifestSha256": "66796dd632f9a57c212f5b014135eb3912155bf470b4b33ac89d52e7a4395e84",
+  "priorCheckpoint": "docs/验收报告/assets/A209-R3-closure/coverage-map.json",
+  "priorCheckpointSha256": "55e852f7e9c23313bbfba7e41398d18e87acdb08b197436121e97911fb0c5e81",
+  "businessTreeEquality": {
+    "68365df7": {
+      "backend": "e21db4c669fe7333803b64afdfb19c32409135ee",
+      "frontend": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f",
+      "config": "d6de759a06927057acf63ed3a3848fe0353f733d"
+    },
+    "374717c6": {
+      "backend": "e21db4c669fe7333803b64afdfb19c32409135ee",
+      "frontend": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f",
+      "config": "d6de759a06927057acf63ed3a3848fe0353f733d"
+    },
+    "87d553f9": {
+      "backend": "e21db4c669fe7333803b64afdfb19c32409135ee",
+      "frontend": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f",
+      "config": "d6de759a06927057acf63ed3a3848fe0353f733d"
+    },
+    "4ae85aee": {
+      "backend": "e21db4c669fe7333803b64afdfb19c32409135ee",
+      "frontend": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f",
+      "config": "d6de759a06927057acf63ed3a3848fe0353f733d"
+    },
+    "b9ba643273e6f86706668460faaeed0748ed92a5": {
+      "backend": "e21db4c669fe7333803b64afdfb19c32409135ee",
+      "frontend": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f",
+      "config": "d6de759a06927057acf63ed3a3848fe0353f733d"
+    }
+  },
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "replacementRuntimeProof": [
+    {
+      "suiteRunId": "b36d1af5682646db9042de9a444a7270",
+      "source": {
+        "path": "verification/a209-r6/a141-final-suite.json",
+        "sha256": "8668608831875be61692ebc88c6a025dbeb19a9160d2cec8961c6190fd6cc139",
+        "bytes": 16526
+      },
+      "fingerprints": {
+        "expectedBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+        "directBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+        "frontendBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f"
+      }
+    },
+    {
+      "suiteRunId": "e65bb8dd8c854485acf8512c15b81c59",
+      "source": {
+        "path": "verification/a209-r6/a142-suite.json",
+        "sha256": "0c82b002663c68b6269ab9fd013300d43ed1acd9ddbb03ec4ea1279221b004c2",
+        "bytes": 18997
+      },
+      "fingerprints": {
+        "expectedBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+        "directBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+        "frontendBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f"
+      }
+    }
+  ],
+  "sourceEquivalenceLimit": "Entries and directly imported local dependencies match recorded comparison checkpoints. Cross-run observations are not re-executed at this HEAD. Transitive shared validation wiring changes in R4/R5/R6 have separate accepted contracts. Historical failures remain unchanged. R7 supplies current A153 source/runtime/bundle identity.",
+  "sharedValidationContracts": [
+    {
+      "path": "docs/验收报告/assets/A209-R4/auth-contract.json",
+      "sha256": "0efbddfe95c18dd247f63157ee2ee527de013a7553710d8931f646e7e9e2579a"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R4/child-contract.json",
+      "sha256": "71ff097af1668870b2a57ff54203cffbf985515297f77217e3cf479351f602ac"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R4/fixture-contract.json",
+      "sha256": "2d5f063cb909946416aa82e9d1c6ca1e9096200f10f9a788453bc3af205552fb"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R5/auth-contract.json",
+      "sha256": "3401524386d2dfa3348290519bb9eba820be6a7b9f84cccf771cc764bf41693c"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R5/accepted-pg-contract.json",
+      "sha256": "113238e93a95e4a99a3b933e0a4d487b0f8bc9cb5d965698f1852267e0c915ed"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/auth-contract-final.json",
+      "sha256": "45ae96085ea4d78e723ebd1065f278b23065f286b8f9154b20877f3a58fcb0b8"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/fixture-contract-final.json",
+      "sha256": "61eb7f40c68c9e370c8928c7051357f3165888eec50d8559cc0ad2cd285378b6"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/auth-contract-final.json",
+      "sha256": "9cbe1de0aa25750020a06f80d8ddc55d2e891adf0e75649a38dce9d00dbe4b31"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/proxy-contract-summary.json",
+      "sha256": "8c4ef2b8c4e3f85ad1a04af76813822eec689bd0dd333b2a4bc8d8c6601f5e96"
+    }
+  ],
+  "rows": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 6722,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 8605,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 35467,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "comparisonSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 22382,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "comparisonSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "comparisonSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 26950,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "comparisonSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "comparisonSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 8308,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "comparisonSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/sales-pages.mjs",
+          "currentSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "comparisonSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 6611,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/entry-table-actions.mjs",
+          "currentSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "comparisonSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 27908,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "comparisonSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 8958,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 6887,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "comparisonSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "858b1aa7d0d26edfe2143a5a8a48f5dd7e42de7c7e2925667f38414cc5cb7072",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 2778,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "858b1aa7d0d26edfe2143a5a8a48f5dd7e42de7c7e2925667f38414cc5cb7072",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "a4d3f77fdda4439ef4b2a92dbd275bc255f942c0452d1a70f4e31c4b1f43cd61",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 2670,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "a4d3f77fdda4439ef4b2a92dbd275bc255f942c0452d1a70f4e31c4b1f43cd61",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 2714,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "f4c1e8e3b5677b824e602982c7c75539211d5e28d5c00a6e17298ce53815a79f",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 357316,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "f4c1e8e3b5677b824e602982c7c75539211d5e28d5c00a6e17298ce53815a79f",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 40674,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a135-public-security-boundary-regression.mjs",
+      "ok": true,
+      "runId": "39338f68c6224e2abb1ccd5b028629ba",
+      "evidence": "docs/验收报告/assets/A209-R3/area-system-attempt-01-summary.json",
+      "evidenceSha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde",
+      "entrySha256": "993b7d0a3eb53ae5c083f0798a9e6f541638149f537d58faf2e87f6059653d1a",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 459936,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "993b7d0a3eb53ae5c083f0798a9e6f541638149f537d58faf2e87f6059653d1a",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "comparisonSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "ok": true,
+      "runId": "4da25c68b0f34fd7b9136e154d96f90f",
+      "evidence": "docs/验收报告/assets/A209-R4/accepted-suite-summary.json",
+      "evidenceSha256": "05b413cc1e17ec8f404f487775ba8dae0e6a033d1ef6d2f36cdc7213ad95cd20",
+      "entrySha256": "02cbcd45f51c5b3e5ddbdb5225b9781696809c228c9c2454587b82e2c1892fed",
+      "sourceComparisonCheckpoint": "b1e702ad",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 137946,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "02cbcd45f51c5b3e5ddbdb5225b9781696809c228c9c2454587b82e2c1892fed",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "ok": true,
+      "runId": "35c5fc253f9147da80ddd80b7b381920",
+      "evidence": "docs/验收报告/assets/A209-R3/a137-tenant-schema-constraint-target-01-summary.json",
+      "evidenceSha256": "f8dba8f633f21c317b71b5836a490855fa2878e4662c28f22f38ebd0d737a117",
+      "entrySha256": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 31394,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "ok": true,
+      "runId": "fa17c30f39a149449e3c1fc88ddf4da4",
+      "evidence": "docs/验收报告/assets/A209-R3-closure/a139-list-fail-closed-target-summary.json",
+      "evidenceSha256": "1e383fa503836a71950e50a29507944347f76a883aa40fdf953cd4d1d1dd4175",
+      "entrySha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "sourceComparisonCheckpoint": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 15863,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": true,
+      "runId": "42d84ecf64744022a5557d80abdf45c0",
+      "evidence": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "evidenceSha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "entrySha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "sourceComparisonCheckpoint": "68365df7",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 170470,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "comparisonSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "ok": true,
+      "runId": "b36d1af5682646db9042de9a444a7270",
+      "evidence": "docs/验收报告/assets/A209-R6/a141-final-suite.json",
+      "evidenceSha256": "e9d88bdf4d7d24e9d4276c2ebd77a6f9b06ce04109a31ad82352ec172dbd7ca7",
+      "entrySha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "sourceComparisonCheckpoint": "4ae85aee",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 405698,
+      "reuse": true,
+      "acceptingPackage": "A209-R6",
+      "acceptingCommit": "4ae85aee",
+      "supportingEvidenceIndex": "docs/验收报告/assets/A209-R6/evidence-index.json",
+      "supportingEvidenceIndexSha256": "3f78e6be96da72c03022b1438ee0c16e6303e5877f439ef1c16e562dbf707f4b",
+      "supersededFailure": {
+        "script": "scripts/a141-formal-settlement-regression.mjs",
+        "ok": false,
+        "runId": "3ec4e7b7e3d844358ffd59fbd35fd19d",
+        "evidence": "docs/验收报告/assets/A209-R3-closure/a141-formal-settlement-target-summary.json",
+        "evidenceSha256": "fb8fe2100ac607d9e256b87f723deb8e3d283c7e5d813069918b99d92b59a64d",
+        "entrySha256": "0e6066fde7175381127604e7b05bdb9d578ea66448078a683880f1da421eaf63",
+        "sourceComparisonCheckpoint": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+        "entryUnchangedToBaseline": true,
+        "durationMs": 16022,
+        "reuse": false
+      },
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+          "currentSha256": "6b642cf11ca43b22ae23c54a33b248d4dd109edc4ea4779e5a4045083ead53c6",
+          "comparisonSha256": "6b642cf11ca43b22ae23c54a33b248d4dd109edc4ea4779e5a4045083ead53c6",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "ok": true,
+      "runId": "52464d79db7e4d35b7db3bcd9f0e3bcc",
+      "evidence": "docs/验收报告/assets/A209-R5/a141-suite-summary.json",
+      "evidenceSha256": "6865d639a58ed70cc3c7bf47ce6a1217e6a5fee0de5d1fa8c141ac500fef90ac",
+      "entrySha256": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+      "sourceComparisonCheckpoint": "87d553f9",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 105678,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+          "currentSha256": "248bd59d31cdc792c3d05d731b9c3a38bff84851ab1c01e47edfc37f86a791bb",
+          "comparisonSha256": "248bd59d31cdc792c3d05d731b9c3a38bff84851ab1c01e47edfc37f86a791bb",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "ok": true,
+      "runId": "e65bb8dd8c854485acf8512c15b81c59",
+      "evidence": "docs/验收报告/assets/A209-R6/a142-suite.json",
+      "evidenceSha256": "95eaf01db18e43ec273cbfe6f6d33e8c971f27e286136fa63e1bbdc6fdcfb56a",
+      "entrySha256": "013845312b039ac59154725250ee998b2477ed2e107d8a78c2ad82a518a3f799",
+      "sourceComparisonCheckpoint": "4ae85aee",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 272846,
+      "reuse": true,
+      "acceptingPackage": "A209-R6",
+      "acceptingCommit": "4ae85aee",
+      "supportingEvidenceIndex": "docs/验收报告/assets/A209-R6/evidence-index.json",
+      "supportingEvidenceIndexSha256": "3f78e6be96da72c03022b1438ee0c16e6303e5877f439ef1c16e562dbf707f4b",
+      "supersededFailure": {
+        "script": "scripts/a142-sales-return-regression.mjs",
+        "ok": false,
+        "runId": "cdd1681bc0b94adf8272e360986bcdc8",
+        "evidence": "docs/验收报告/assets/A209-R3-closure/a142-sales-return-target-summary.json",
+        "evidenceSha256": "7014b499b9ca7ad02f919745980e9a81ec4d8da98f0ee184812524b91af08840",
+        "entrySha256": "4767430cfb8051df6dd7d705d78893cf747f6f1becad75dd4e02446525c35c7d",
+        "sourceComparisonCheckpoint": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+        "entryUnchangedToBaseline": true,
+        "durationMs": 10030,
+        "reuse": false
+      },
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "013845312b039ac59154725250ee998b2477ed2e107d8a78c2ad82a518a3f799",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+          "currentSha256": "6b642cf11ca43b22ae23c54a33b248d4dd109edc4ea4779e5a4045083ead53c6",
+          "comparisonSha256": "6b642cf11ca43b22ae23c54a33b248d4dd109edc4ea4779e5a4045083ead53c6",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a142-sales-return-migration-regression.mjs",
+      "ok": true,
+      "runId": "fd40cd52dd79422d992e63576e3400e4",
+      "evidence": "docs/验收报告/assets/A209-R3/a142-sales-return-migration-target-01-summary.json",
+      "evidenceSha256": "de5d713d7a38ab130ceaf6cb05e5877c9cde8af85a6493ab2c32a4ce82466b64",
+      "entrySha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 99854,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "ok": true,
+      "runId": "42d84ecf64744022a5557d80abdf45c0",
+      "evidence": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "evidenceSha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "entrySha256": "97b8b5901ad3e40a4e929d27bb7651ec1e5f76e0b08c25425ff1c41c2ae9f5a3",
+      "sourceComparisonCheckpoint": "68365df7",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 49518,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "97b8b5901ad3e40a4e929d27bb7651ec1e5f76e0b08c25425ff1c41c2ae9f5a3",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": true,
+      "runId": "c08becdf1b8f4001b837b119bcd3d33e",
+      "evidence": "docs/验收报告/assets/A209-R2/a143-final-targeted-summary.json",
+      "evidenceSha256": "4769244d03cf9ff1d450cf72389d7319727d142f379be596d3692e592a3ec0ba",
+      "entrySha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "sourceComparisonCheckpoint": "68365df7",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 92630,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "ok": true,
+      "runId": "e98bff202ea64e8991a883717877fe44",
+      "evidence": "docs/验收报告/assets/A209-R3-closure/a146-numbering-rule-closure-target-summary.json",
+      "evidenceSha256": "3dc8d137979f6b62154a1ce1ebe5241df171e36d2cbb5699fe8cd2086cc3f119",
+      "entrySha256": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+      "sourceComparisonCheckpoint": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 2402,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "ok": true,
+      "runId": "b52c3215125c446482e52fa6f6828416",
+      "evidence": "docs/验收报告/assets/A209-R3/a146-numbering-rule-migration-target-01-summary.json",
+      "evidenceSha256": "df992e96f041bed23389ca23d9b483199449ba02756a9d93f32165440378445c",
+      "entrySha256": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 66814,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "ok": true,
+      "runId": "ac1e91cdc82f419c8d623cb8f827d868",
+      "evidence": "docs/验收报告/assets/A209-R3-closure/a147-inventory-source-trace-target-summary.json",
+      "evidenceSha256": "ba1ded885bff0b1f9aaf9bbbd50ffd4e165e3e0db0471c24c2c0862c8d0dbafb",
+      "entrySha256": "3a2fd926486228e47fb4bc0876d639e58394b787d950607a37196401caa3d30e",
+      "sourceComparisonCheckpoint": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 2298,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "3a2fd926486228e47fb4bc0876d639e58394b787d950607a37196401caa3d30e",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "ok": true,
+      "runId": "01b6b90a40a24f85b0521e23c89a82af",
+      "evidence": "docs/验收报告/assets/A209-R3/a147-inventory-source-trace-migration-target-01-summary.json",
+      "evidenceSha256": "2c047abb1986cbedeac1e798cf6791edb277c34c8e52ccd854d36c8c0a549e4a",
+      "entrySha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 112879,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "ok": true,
+      "runId": "bee8e91191cb48edb84b8cc4c9f22a96",
+      "evidence": "docs/验收报告/assets/A209-R3-closure/a151-material-scrap-backend-target-summary.json",
+      "evidenceSha256": "7131e37f7475bccfa55e0591c54d8076de275da52ffefc1596cf8383ea16d513",
+      "entrySha256": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+      "sourceComparisonCheckpoint": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 2194,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+      "directLocalDependencies": []
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "ok": true,
+      "runId": "4175c9b4e06443a98d95b87392a002e9",
+      "evidence": "docs/验收报告/assets/A209-R5/a151-suite-summary.json",
+      "evidenceSha256": "ce6d5fd894de852e3e762f71493d8684e7f768171142acb5f0bb3e93a775c417",
+      "entrySha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "sourceComparisonCheckpoint": "87d553f9",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 128795,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+          "currentSha256": "248bd59d31cdc792c3d05d731b9c3a38bff84851ab1c01e47edfc37f86a791bb",
+          "comparisonSha256": "248bd59d31cdc792c3d05d731b9c3a38bff84851ab1c01e47edfc37f86a791bb",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": true,
+      "runId": "250551fc755b4244ad4c4832699b2e51",
+      "evidence": "docs/验收报告/assets/A209-R7/accepted-suite-summary.json",
+      "evidenceSha256": "3772ea42df2250a052c2d43a1fa160addc769981bad4ae83cead195ec26b8d4f",
+      "entrySha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+      "sourceComparisonCheckpoint": "b9ba6432",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 190073,
+      "reuse": true,
+      "acceptingPackage": "A209-R7",
+      "acceptingCommit": "b9ba6432",
+      "supportingEvidenceIndex": "docs/验收报告/assets/A209-R7/evidence-index.json",
+      "supportingEvidenceIndexSha256": "730505ea9a869e73c29bccae28460213306a599e6dc7495ad8e4081f21b108eb",
+      "supersededFailure": {
+        "script": "scripts/a153-6e-closure-regression.mjs",
+        "ok": false,
+        "runId": "a5b71e6dcde4473e9242233952f218e8",
+        "evidence": "docs/验收报告/assets/A209-R3-closure/a153-6e-closure-target-summary.json",
+        "evidenceSha256": "9f4e7b5ff1379402c6c19358b94dd99db1dc962077f29778344bf695b485a6a8",
+        "entrySha256": "55c524ebed43c9a6fc0b663c3df17f6dcd29667f4a10e0e2a19f0ee62a500301",
+        "sourceComparisonCheckpoint": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+        "entryUnchangedToBaseline": true,
+        "durationMs": 177754,
+        "reuse": false
+      },
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/a208-current-browser.mjs",
+          "currentSha256": "e1ecd9b3446ee065b137a7aabc5fc010f0b4f28c879b383c6e06f898a593ed34",
+          "comparisonSha256": "e1ecd9b3446ee065b137a7aabc5fc010f0b4f28c879b383c6e06f898a593ed34",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/a208-current-fixture.mjs",
+          "currentSha256": "03b4d63ad9ec67488446e07052f1009634a57b777509d4e508b8e7b0c3f7dc88",
+          "comparisonSha256": "03b4d63ad9ec67488446e07052f1009634a57b777509d4e508b8e7b0c3f7dc88",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/a208-evidence-bundle.mjs",
+          "currentSha256": "9a54d897dec2a40f97d2038e6769c446e97571c5e31c7ca93ed01f8f4fe18c88",
+          "comparisonSha256": "9a54d897dec2a40f97d2038e6769c446e97571c5e31c7ca93ed01f8f4fe18c88",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/validate-regression-manifest.mjs",
+          "currentSha256": "cfc646464e7303d7fc649dabf915f51c9f4a0df38dfc64c20b1f88a79665be79",
+          "comparisonSha256": "cfc646464e7303d7fc649dabf915f51c9f4a0df38dfc64c20b1f88a79665be79",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "ok": true,
+      "runId": "5220c6a622e5444c992bb2a783e3961f",
+      "evidence": "docs/验收报告/assets/A209-R3/a167-production-plan-multi-line-migration-target-01-summary.json",
+      "evidenceSha256": "8ad2a67aebf27599c0056f7331fdf4b725ef4b930b5836830ce89bda5a938cbe",
+      "entrySha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 286295,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "comparisonSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "comparisonSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "runId": "42d84ecf64744022a5557d80abdf45c0",
+      "evidence": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "evidenceSha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "entrySha256": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+      "sourceComparisonCheckpoint": "68365df7",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 14605,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "runId": "42d84ecf64744022a5557d80abdf45c0",
+      "evidence": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "evidenceSha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "entrySha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "sourceComparisonCheckpoint": "68365df7",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 254566,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "ok": true,
+      "runId": "fd07b94f9e9a4832ab660c0f1f93e519",
+      "evidence": "docs/验收报告/assets/A209-R3/a200-material-return-target-01-summary.json",
+      "evidenceSha256": "fe07997f6f427319b67e0af9237f840f2efdec9f72592835b1ca99601197d5f3",
+      "entrySha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 54377,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "ok": true,
+      "runId": "98d43d52d1d241b8ba2092c5009e6a71",
+      "evidence": "docs/验收报告/assets/A209-R3/a202-backup-location-target-01-summary.json",
+      "evidenceSha256": "871dc7436346d501576c8962c62ea4bf856ea69f6ae489c710c1e752f149b8dc",
+      "entrySha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+      "sourceComparisonCheckpoint": "374717c6",
+      "entryUnchangedToBaseline": true,
+      "durationMs": 56695,
+      "reuse": true,
+      "comparisonHead": "b9ba643273e6f86706668460faaeed0748ed92a5",
+      "currentEntrySha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+      "directLocalDependencies": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "currentSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "comparisonSha256": "4956e7bb7c4030c60b7f31826d31e60003e312034185112066763678080d4a39",
+          "unchanged": true
+        }
+      ]
+    }
+  ]
+}
