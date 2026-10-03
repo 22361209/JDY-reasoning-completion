@@ -1,0 +1,157 @@
+    "label": "ADMIN document-lock release",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "anonymous personal preset",
+      "expectedStatus": 401,
+      "actualStatus": 401
+    },
+    {
+      "label": "WAREHOUSE forged personal preset",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE forged role preset",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "WAREHOUSE forged general preset",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "WAREHOUSE delete own personal preset",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "anonymous receivable settlement",
+      "expectedStatus": 401,
+      "actualStatus": 401
+    },
+    {
+      "label": "anonymous payable settlement",
+      "expectedStatus": 401,
+      "actualStatus": 401
+    },
+    {
+      "label": "WAREHOUSE receivable settlement",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "WAREHOUSE payable settlement",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "FINANCE retired receivable settlement",
+      "expectedStatus": 410,
+      "actualStatus": 410
+    },
+    {
+      "label": "FINANCE retired payable settlement",
+      "expectedStatus": 410,
+      "actualStatus": 410
+    },
+    {
+      "label": "anonymous inventory adjustment",
+      "expectedStatus": 401,
+      "actualStatus": 401
+    },
+    {
+      "label": "WAREHOUSE inventory adjustment",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "FINANCE inventory adjustment",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "ADMIN formal-source inventory adjustment spoof",
+      "expectedStatus": 400,
+      "actualStatus": 400
+    },
+    {
+      "label": "ADMIN restricted inventory adjustment",
+      "expectedStatus": 201,
+      "actualStatus": 201
+    },
+    {
+      "label": "retired inventory sales-out route",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "retired inventory purchase-in route",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    }
+  ],
+  "assertions": [
+    {
+      "name": "security actor preconditions",
+      "admin": "r_full_000000000000000000000000",
+      "warehouse": "warehouse",
+      "finance": "finance"
+    },
+    {
+      "name": "system users 401/403/200"
+    },
+    {
+      "name": "password-reset account existence is indistinguishable with known-only persistence and exact restoration"
+    },
+    {
+      "name": "sales draft 401/403/201 with automatic numbering",
+      "billNo": "XSDD000364"
+    },
+    {
+      "name": "lifecycle 401/403/admin close+unclose",
+      "salesOrderId": "f4fa8b7d-dac8-42ef-b178-3029475dbb84"
+    },
+    {
+      "name": "document lock 401/403/owner-scoped release"
+    },
+    {
+      "name": "request-scoped preset authorization and exact restoration"
+    },
+    {
+      "name": "finance settlement retired boundary: anonymous 401, WAREHOUSE 403, FINANCE 410, zero business facts",
+      "receivableId": "41cdd0e8-e66d-41dd-bf48-70da96ae49da",
+      "payableId": "6f87acb3-37e9-4672-a989-4db78e5939fc",
+      "receiptStatus": 410,
+      "paymentStatus": 410
+    },
+    {
+      "name": "inventory 401/403/400/201 and retired route 404 boundaries"
+    }
+  ],
+  "cleanup": {
+    "inventory fixture": {
+      "ok": true
+    },
+    "finance fixtures": {
+      "ok": true
+    },
+    "preset fixture": {
+      "ok": true
+    },
+    "sales-order fixture": {
+      "ok": true
+    },
+    "password-reset fixtures": {
+      "ok": true
+    }
+  },
+  "intentionalArtifacts": {
+    "numberingSequencesRestored": false,
+    "reason": "Formal document numbers are never reused; temporary sales-order, receipt, and payment numbers remain consumed after their rows are removed."
+  },
+  "cleanupErrors": [],
+  "completedAt": "2026-10-03T16:45:29.188Z"
+}

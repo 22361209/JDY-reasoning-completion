@@ -1,6 +1,6 @@
 ---
-reportCount: 226
-reportFileListSha256: b714db5f2d625623933f9815828849d1d4c249c6c962817f82d32f0e0db9c530
+reportCount: 227
+reportFileListSha256: 0cf42075e1e74a98c782a1fad3cb2e86b858f12ede58373cf4e48d12428b6fc6
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: b714db5f2d625623933f9815828849d1d4c249c6c962817f82d32f0e0d
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R4 未执行覆盖与清理中断检查点](验收报告-A210-R4-未执行覆盖与清理中断检查点-20261004.md)：24/57跨运行覆盖成立，A142清理失败保留锁；R4未验收，先连续精确恢复。
 
 - [A210-R3 四项旧验证夹具与时序兼容](验收报告-A210-R3-四项旧验证夹具与时序兼容-20261004.md)：四targeted最终各1/1通过；A20首次清理失败与精确恢复保留，A210仍未验收。
 

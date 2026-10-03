@@ -1,0 +1,29 @@
+{
+  "runnerRunId": "47223048b10d4b958c0a0afd9c352ee1",
+  "status": "PASS",
+  "reviewer": "a208_identity_review and future_output_paths source cross-review",
+  "child": "verification/a141-settlement-migration-isolation/a141-migration-cf8772d7d4a8-result.json",
+  "childSha256": "f559d0ec2af82b4081ba78eb84d5ee7ae5f1f692db37a539d9a6efc4ed611f4a",
+  "binding": "exact stdout result path and complete summary projection; private final bytes match",
+  "contracts": {
+    "migrationExecutions": 5,
+    "sourceMigrationFiles": 124,
+    "ownedBackendProcesses": 4,
+    "upgrade": "V101 to V104 via V102/103/104 then V126, second boot unchanged",
+    "tenantSync": [
+      92,
+      92
+    ],
+    "restore": "explicit old-backup compatibility first changes/repeat unchanged, real restore200 and settlement summary equals backup; expired import payload emptied",
+    "fresh": "migrated successfully"
+  },
+  "cleanup": "2 owned DB absent, 4 owned processes closed, no forced kills/unproven/residue/errors, Redis exact namespace zero, all runner closures pass; disabled suite tombstone retained",
+  "sourceReview": "1667 current SHA and rootDigest independently verified",
+  "limitations": [
+    "no aggregate assertion count",
+    "V126 is version, not migration count",
+    "does not cover arbitrary old-backup automatic compatibility, full column losslessness, crash restart or UI",
+    "130 CHECK is count check only"
+  ],
+  "secretReview": "child/provenance/receipt safe, run token nonce retained; raw process logs NOT reviewed for publication"
+}

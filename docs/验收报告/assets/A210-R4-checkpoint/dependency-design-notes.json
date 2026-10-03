@@ -1,0 +1,73 @@
+{
+  "status": "read-only candidate designs; not active packages or implementations",
+  "reviewer": "a210_r4_dependency_design",
+  "a135": {
+    "rootCauseBoundary": "101 transport failure reproduced; nested causes missing, precise transport cause unproven; 205 synchronous calls likely block event loop",
+    "preferred": "script-local sequential async spawn of existing SCAN/GET/PTTL, await close, bounded output/error/time and no read retry; leave shared guard, cleanup DEL and SQL permissions unchanged",
+    "guard": "execFile prohibited; guarded spawn supported; 1024 cumulative Docker intents at guard192/1818; do not raise",
+    "callCounts": {
+      "snapshots": [
+        25,
+        25,
+        205,
+        205,
+        107
+      ],
+      "cleanupExpected": 38,
+      "sql": 25,
+      "normalTotal": 630,
+      "twoFreshCapChecks": 8,
+      "normalWithCapChecks": 638,
+      "boundedCleanupUpperTotal": 664
+    },
+    "callLimitCaveat": "existing SCAN unbounded; 630 is expected path not abnormal upper bound. Bound stage keys12/102/53 and cleanup104 first",
+    "namespace": "current registered full token prefix only; no wildcard/controls; keys exact global/source:<64hex>/account:<64hex>; no foreign namespace",
+    "ttl": "before first101 AND sole retry prove global/source=100, positive TTL minus monotonic read duration exceeds 5s request deadline+fixed margin; else do not send. Keep existing main10min/source60s windows",
+    "errors": "bounded depth/length/cycles, safe name/code/errno/syscall/message/cause/AggregateError.errors; redact payload/header/cookie/password; keep cause on rethrow, no fresh-connection claim",
+    "contracts": [
+      "whitelist/foreign prefix/extra keys",
+      "expired or insufficient TTL no request",
+      "first transport failure with failed cap recheck no retry",
+      "max2 total HTTP attempts",
+      "nested error redaction",
+      "event loop advances during sequential async reads"
+    ],
+    "gate": "one standard A135 targeted with original response/browser/cleanup contracts; no full; capture actual intent usage",
+    "fallback": "only consider separately-reviewed fixed read-only bounded Lua if async genuinely fails timing; no broad EVAL/MGET/stdin/--json permission"
+  },
+  "a163": {
+    "failure": "hardcoded A119OPS-49F5546B route fails before identity creation and business try; child only readonly SELECT+mkdir, parent suite writes still happened",
+    "sourceSha256": "32cf0852b7abc9398331b4452a25fe6d4d281bb3d48dd1eb36d5d567e67a8b2b",
+    "sourceGitBlob": "2b7c9e4ebf48246ae00099f41176c53ca768ef86",
+    "candidateExcluded": "20260809235950-eda884a1 old fixed result",
+    "preferred": "reuse run-owned account helper with exact a163_main/fault/importer permission; BLD-TEST creator -> owned account -> register dual-account actors",
+    "preserve": [
+      "public original flow",
+      "minimal permission",
+      "200/409 concurrency",
+      "page token",
+      "version lifecycle",
+      "two viewport UI",
+      "cross tenant no leak",
+      "global actor orphan invariant"
+    ],
+    "necessaryCleanup": "current tenant retains2 financial accounts/1 transfer/4 facts/numbering. Add precise owned UUID/CAS restoration to initial snapshot; unknown rows or drift preserve tenant/recovery evidence",
+    "numbering": "only owned A163 cashTransfer / ZJZZ000001 contract, no public numbering reset",
+    "order": [
+      "stop clients/requests",
+      "prove closed0",
+      "exact owned business recovery",
+      "close identities",
+      "original helper schemaOID/tables/data/grants/externaldeps checks",
+      "RESTRICT drop"
+    ],
+    "contracts": [
+      "lost create response",
+      "identity initialization failure",
+      "business interruption",
+      "drift/unknown dependency refusal",
+      "normal final cleanup"
+    ],
+    "gate": "one standard A163 targeted, current2PNG and original business assertions, no full"
+  }
+}

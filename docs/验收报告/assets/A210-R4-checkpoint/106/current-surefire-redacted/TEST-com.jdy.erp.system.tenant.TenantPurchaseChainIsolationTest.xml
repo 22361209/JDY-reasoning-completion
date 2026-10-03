@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest" time="2.822" tests="3" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects" classname="com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest" time="0.704">
+    </testcase>
+  <testcase name="purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle" classname="com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest" time="0.722">
+    </testcase>
+  <testcase name="purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped" classname="com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest" time="1.391">
+    </testcase>
+</testsuite>

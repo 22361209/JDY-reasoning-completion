@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="9.009" tests="10" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.974">
+    </testcase>
+  <testcase name="materialIssueReverseRestoresTaskIssuedQtyAndInventory" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.764">
+    </testcase>
+  <testcase name="standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.828">
+    </testcase>
+  <testcase name="taskRemarkSnapshotsUseExactPlanBomChildAndManualSources" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.776">
+    </testcase>
+  <testcase name="redReverseCreatesExplicitNullProductionLineRemarks" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.734">
+    </testcase>
+  <testcase name="productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="1.459">
+    </testcase>
+  <testcase name="sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="1.273">
+    </testcase>
+  <testcase name="productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.785">
+    </testcase>
+  <testcase name="materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.697">
+    </testcase>
+  <testcase name="materialIssueDraftKeepsRequestedQtyAndShowsTaskContext" classname="com.jdy.erp.system.tenant.TenantProductionChainIsolationTest" time="0.71">
+    </testcase>
+</testsuite>

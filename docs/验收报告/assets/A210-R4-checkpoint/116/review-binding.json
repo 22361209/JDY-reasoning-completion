@@ -1,0 +1,31 @@
+{
+  "runnerRunId": "ddff00c90fa1493984a4eae5a13e85b8",
+  "rawSha256": "8af0640cfb284ef5e99a98e70382c090b3e60fcd1a527b3b65ef73a70b03dae1",
+  "binding": "source-defined summary fields reconstruct parent stdout exactly; batch 20261003165627 and screenshots match",
+  "status": "PASS",
+  "reviewer": "a209_acceptance_design",
+  "assertions": 168,
+  "responseStatusCounts": {
+    "200": 19,
+    "403": 10,
+    "404": 36
+  },
+  "cleanup": "attempted true, remainingRows zero; all runner closures pass",
+  "screenshots": [
+    "verification/playwright/a139-admin-catalog-20261003165627.png",
+    "verification/playwright/a139-stock-count-form-list-20261003165627.png",
+    "verification/playwright/a139-stock-count-gain-form-list-20261003165627.png",
+    "verification/playwright/a139-stock-count-loss-form-list-20261003165627.png",
+    "verification/playwright/a139-warehouse-menu-20261003165627.png"
+  ],
+  "visualReview": "all 5 viewed; stock count 10/12/diff2, gain 2/12.34, loss 1/5.67 and source numbers match; warehouse restricted menus absent",
+  "limitations": [
+    "three SQL-fixture list void status labels empty; not claimed as full void workflow or full visual acceptance"
+  ],
+  "redactions": [
+    "assertions[0].details.body",
+    "assertions[1].details.body",
+    "assertions[2].details.body"
+  ],
+  "rawLocation": "private temporary candidate only; do not publicly archive original"
+}

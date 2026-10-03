@@ -1,0 +1,12 @@
+{
+  "batch": "20261003164408",
+  "requisitionNo": "CGSQ-A129-20261003164408",
+  "firstPurchaseOrderNo": "CGDD000020",
+  "secondPurchaseOrderNo": "CGDD000021",
+  "zeroSalesOrderNo": "XSDD000363",
+  "beforeDraft": 0,
+  "afterDraft": 0,
+  "afterAudit": 4,
+  "remainingAfterDraft": 10,
+  "remainingAfterAudit": 6
+}

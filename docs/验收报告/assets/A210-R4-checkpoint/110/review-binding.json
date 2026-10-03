@@ -1,0 +1,15 @@
+{
+  "runnerRunId": "a1f2563f91b445c89238ee57afbc8073",
+  "status": "PASS",
+  "reviewer": "a208_browser_review and a208_identity_review as applicable",
+  "stdoutSha256": "4001f3f2d0eda8cdc14352981980c550b142146502a2ef631f6a94899bed22dd",
+  "binding": "parent actual stdout from frozen unchanged executed script",
+  "contracts": "9 complete business assertion phases visible; 5 cleanup flags true; cleanupErrors empty",
+  "limitations": [
+    "only parent final4000chars retained; not complete 44-request child",
+    "fixed historical July child excluded",
+    "formal number consumption intentionally retained"
+  ],
+  "closures": "all runner closures PASS",
+  "secretReview": "no plaintext credentials found in archived parent stdout"
+}

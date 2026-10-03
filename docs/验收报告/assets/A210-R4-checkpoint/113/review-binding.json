@@ -1,0 +1,25 @@
+{
+  "runnerRunId": "b92198ae69d64073a3637cccb787b4f3",
+  "child": "verification/a137-b96b64d150-result.json",
+  "childSha256": "873ea8e045ab68be6f663fcc9f28836c8a874fdb9cdd7c3a9a0484e985d653ce",
+  "binding": "unique path from parent stdout, child timestamp within run, ownership token and fixture fingerprints match",
+  "status": "PASS",
+  "reviewer": "a208_browser_review",
+  "contracts": {
+    "migrationChecksums": 14,
+    "migrationGuards": 13,
+    "constraintWrites": 5,
+    "topologyChecks": 14,
+    "ownedTenants": 2,
+    "syncsPerTenant": 2,
+    "managedTables": 92
+  },
+  "cleanup": "5 temp object counts zero; owned remaining zero; identity/fingerprint/empty/reference and RESTRICT guards",
+  "limitations": [
+    "existing non-public tenant inventory was empty; no existing populated tenant preservation scenario claimed",
+    "no unified assertion total or PNG",
+    "suite actor disabled tombstone retained by design"
+  ],
+  "secretReview": "no password/session/dump body; token random fixture identity and fingerprints hash/bytes only",
+  "sourceReview": "1667-entry root recomputed, A137 and 14 migrations identity and SHA equal"
+}

@@ -1,0 +1,469 @@
+{
+  "taskId": "A210-R4",
+  "head": "4d6098dae27611d1efe07234e24ef6af281f4443",
+  "originalFullRunId": "bbe71e3f28c54eb0869dcddf0d788f63",
+  "originalFullUnexecuted": 57,
+  "reused": 14,
+  "pending": 43,
+  "rows": [
+    {
+      "fullOrdinal": 106,
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "scriptSha256": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 107,
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "scriptSha256": "1e459a3fe3cbac25cede3275c4f272d6b490b292d3235e1bb1484253210733be",
+      "status": "pending-targeted",
+      "area": "sales",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 108,
+      "script": "scripts/a128-list-query-unification-regression.mjs",
+      "scriptSha256": "1d030ca8ad9d3ba5287cf0aa19b9a93050314c60bc5eff708c8e052db6cf13c1",
+      "status": "pending-targeted",
+      "area": "table",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 109,
+      "script": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scriptSha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "status": "pending-targeted",
+      "area": "purchase",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 110,
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "scriptSha256": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+      "status": "pending-targeted",
+      "area": "security",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 111,
+      "script": "scripts/a135-public-security-boundary-regression.mjs",
+      "scriptSha256": "993b7d0a3eb53ae5c083f0798a9e6f541638149f537d58faf2e87f6059653d1a",
+      "status": "pending-targeted",
+      "area": "security",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 112,
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "scriptSha256": "02cbcd45f51c5b3e5ddbdb5225b9781696809c228c9c2454587b82e2c1892fed",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 113,
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "scriptSha256": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 114,
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "scriptSha256": "91c36ac4f00652b5d510564308853a91a1dba5a4c646996c1586ed82b6e06a1d",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 115,
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "scriptSha256": "690094152bcd747ad1c045374ab09ed4a626a3452fbf7d6294ac1358298ce8cf",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 116,
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "scriptSha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 117,
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "scriptSha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 118,
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "scriptSha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "status": "pending-targeted",
+      "area": "finance",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 119,
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "scriptSha256": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 120,
+      "script": "scripts/a163-cash-transfer-regression.mjs",
+      "scriptSha256": "32cf0852b7abc9398331b4452a25fe6d4d281bb3d48dd1eb36d5d567e67a8b2b",
+      "status": "pending-targeted",
+      "area": "finance",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 121,
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "scriptSha256": "013845312b039ac59154725250ee998b2477ed2e107d8a78c2ad82a518a3f799",
+      "status": "pending-targeted",
+      "area": "sales",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 122,
+      "script": "scripts/a142-sales-return-migration-regression.mjs",
+      "scriptSha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 123,
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "scriptSha256": "97b8b5901ad3e40a4e929d27bb7651ec1e5f76e0b08c25425ff1c41c2ae9f5a3",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 124,
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "scriptSha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 125,
+      "script": "scripts/a145-report-query-foundation-regression.mjs",
+      "scriptSha256": "4bd57257370e24a6af4acee30909df299532d84587f73695ea219c9cbe554d31",
+      "status": "pending-targeted",
+      "area": "reports",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 126,
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "scriptSha256": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 127,
+      "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "scriptSha256": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 128,
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "scriptSha256": "3a2fd926486228e47fb4bc0876d639e58394b787d950607a37196401caa3d30e",
+      "status": "pending-targeted",
+      "area": "inventory",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 129,
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "scriptSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 130,
+      "script": "scripts/a148-inventory-movement-report-regression.mjs",
+      "scriptSha256": "39265ea7e7c490284592409f6c010f5da3284da7d2559c495a754da66247509b",
+      "status": "pending-targeted",
+      "area": "reports",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 131,
+      "script": "scripts/a149-sales-report-regression.mjs",
+      "scriptSha256": "e41fe3b31bad4364ca9369696b66b57dbed3882158024b2088a6305f18c1939e",
+      "status": "pending-targeted",
+      "area": "reports",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 132,
+      "script": "scripts/a150-finance-report-regression.mjs",
+      "scriptSha256": "2fd1c5bc1785fd90db73acdaefd264a6807f863f189efe7b146020f9248a3a88",
+      "status": "pending-targeted",
+      "area": "reports",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 133,
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "scriptSha256": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 134,
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "scriptSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 135,
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "scriptSha256": "1c8ccf64b313876d418f9faaad715623f71c9b0ddaf3e15fa702f3b163b5af61",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 136,
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "scriptSha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+      "status": "pending-targeted",
+      "area": "reports",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 137,
+      "script": "scripts/a162-purchase-publication-regression.mjs",
+      "scriptSha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+      "status": "pending-targeted",
+      "area": "purchase",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 138,
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scriptSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 139,
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scriptSha256": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 140,
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "scriptSha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 141,
+      "script": "scripts/a169-list-density-alignment-regression.mjs",
+      "scriptSha256": "69af730c2d019047b5fc9e6a1eab2204cda518b53c009bbfc7df42de9765579d",
+      "status": "pending-targeted",
+      "area": "table",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 142,
+      "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scriptSha256": "07a6e52717b8dff8c811c569435b3dbcd929fec6f172fbc6a2c36e648b8559cf",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 143,
+      "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scriptSha256": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+      "status": "pending-targeted",
+      "area": "purchase",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 144,
+      "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scriptSha256": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+      "status": "pending-targeted",
+      "area": "purchase",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 145,
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "scriptSha256": "28a9e0fa5d01fa0bbef1d821887323481e0e8dcad810c201509f90d352c78827",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 146,
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "scriptSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 147,
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scriptSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 148,
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "scriptSha256": "fc11b3557f1fba29de85ddec43bf1cb9aecac37d654f2a35ef0f0c388114827f",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 149,
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "scriptSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "82f3e389d13e46ca85d56d77f45bdd33"
+    },
+    {
+      "fullOrdinal": 150,
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "scriptSha256": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 151,
+      "script": "scripts/a186-production-output-regression.mjs",
+      "scriptSha256": "187473dc9e59300b5bd83cbbea7da122693bf6ba5e8a401a0472c7f667c8dfd7",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 152,
+      "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scriptSha256": "a086a80b4d298a02cb461c338f1df71f80b823f34d0a03bcad2b10d56d1743e3",
+      "status": "pending-targeted",
+      "area": "inventory",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 153,
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "scriptSha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 154,
+      "script": "scripts/a196-password-security-regression.mjs",
+      "scriptSha256": "91dbf64acfeacd4adfbe1d28d8cbec54fd1890d2654a03837bfda89168ae00ac",
+      "status": "pending-targeted",
+      "area": "security",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 155,
+      "script": "scripts/a196-password-migration-regression.mjs",
+      "scriptSha256": "ac89019e5b87b08d25a15ab574438c2dcc87a50a32f8e9cf45212b921bbf2652",
+      "status": "pending-targeted",
+      "area": "security",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 156,
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "scriptSha256": "0da073a8c40479546271fc704fd51f7933ae80fb093b5628a1830fe4a2572c5f",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 157,
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "scriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 158,
+      "script": "scripts/a199-backup-restore-regression.mjs",
+      "scriptSha256": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb",
+      "status": "pending-targeted",
+      "area": "security",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 159,
+      "script": "scripts/a200-material-return-regression.mjs",
+      "scriptSha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "status": "pending-targeted",
+      "area": "production",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 160,
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "scriptSha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+      "status": "pending-targeted",
+      "area": "system",
+      "runId": null
+    },
+    {
+      "fullOrdinal": 161,
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "scriptSha256": "9d3b255d65921df39c2fa38850e28f779e3c194927f485f542dfff9be2ff8880",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    },
+    {
+      "fullOrdinal": 162,
+      "script": "scripts/a210-material-capability-regression.mjs",
+      "scriptSha256": "a8da392eff26c0702f5bbbca2a307219f87f852023b875c858cffddcc824678e",
+      "status": "reused-prior-accepted-pass",
+      "area": null,
+      "runId": "d8d97440d8f849b1ae7707022b3ab26c"
+    }
+  ],
+  "reuseReview": "PASS /root/a209_acceptance_design: prior accepted area02-to-four-repairs review, immutable b0b7161e artifacts, final/full/current source and recursive helper equality.",
+  "reuseLimitation": "Original area02 per-file baseline unavailable in this review; do not claim independent recomputation of its rootDigest. A186 uses repaired targeted, not area02 failure.",
+  "historicalA209DoesNotReplaceCurrent": true
+}

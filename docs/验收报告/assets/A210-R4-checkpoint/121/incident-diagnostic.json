@@ -1,0 +1,125 @@
+{
+  "kind": "derived incident diagnostic, NOT published standard runner",
+  "task": "A210-R4",
+  "ordinal": 121,
+  "runId": "63d8ee43c51a427f893ed6200a0a29ff",
+  "runnerPublished": false,
+  "suiteLockReleased": false,
+  "lockState": "cleanup",
+  "script": "scripts/a142-sales-return-regression.mjs",
+  "child": "verification/a142-sales-return-regression-20261003171155-6a48eb3f.json",
+  "childSha256": "8f616f4bde5190e9c7e4084acb396792a0d4fc2ef1c44276c5a3903482aae4c1",
+  "childRunId": "20261003171155-6a48eb3f",
+  "generatedAt": "2026-10-03T17:11:55.497Z",
+  "completedAt": "2026-10-03T17:17:58.883Z",
+  "childOk": false,
+  "businessFailure": null,
+  "businessAssertions": 399,
+  "coverage": {
+    "permissions": true,
+    "draftCasNarrowCopy": true,
+    "validationGuards": true,
+    "zeroAmountRollback": true,
+    "cnyUnreceived": true,
+    "usdFullyReceived": true,
+    "partiallyReceived": true,
+    "concurrentReturnAudit": true,
+    "arLockConcurrency": true,
+    "lifo": true,
+    "redSourceConflict": true,
+    "inventoryAndRefundGuards": true,
+    "saveVsSourceConcurrency": true,
+    "void": true,
+    "tenantIsolation": true,
+    "outputPermissions": true,
+    "listsSelectorsOutput": true,
+    "browser": true,
+    "reverseRestoration": true,
+    "operationLogs": true
+  },
+  "cleanupPhaseErrors": [
+    {
+      "phase": "logout",
+      "message": "A142 fixture logout failed",
+      "causes": [
+        "fetch failed",
+        "fetch failed",
+        "fetch failed"
+      ]
+    },
+    {
+      "phase": "fixture identity cleanup",
+      "message": "R6 identity cleanup failed: r_a142_202610031711556a48eb3f_admin_d0c08806b648"
+    },
+    {
+      "phase": "residue assertion",
+      "message": "A142 所有业务夹具、库存流水和临时用户最终必须清理为 0 {\"public\":{\"logs\":0,\"roles\":1,\"users\":1,\"returns\":9,\"accounts\":2,\"receipts\":0,\"customers\":2,\"salesOuts\":17,\"warehouse\":1,\"receivables\":17,\"returnLines\":9,\"returnAllocations\":0,\"sharedStockTransactions\":2},\"replay\":{\"logs\":0,\"returns\":0,\"accounts\":2,\"products\":1,\"customers\":2,\"salesOuts\":1,\"receivables\":1}}"
+    },
+    {
+      "phase": "owned account cleanup",
+      "message": "R6 client/fence/identity closure is incomplete; preserve tenant"
+    }
+  ],
+  "residue": {
+    "public": {
+      "logs": 0,
+      "roles": 1,
+      "users": 1,
+      "returns": 9,
+      "accounts": 2,
+      "receipts": 0,
+      "customers": 2,
+      "salesOuts": 17,
+      "warehouse": 1,
+      "receivables": 17,
+      "returnLines": 9,
+      "returnAllocations": 0,
+      "sharedStockTransactions": 2
+    },
+    "replay": {
+      "logs": 0,
+      "returns": 0,
+      "accounts": 2,
+      "products": 1,
+      "customers": 2,
+      "salesOuts": 1,
+      "receivables": 1
+    }
+  },
+  "requestOutcomeUncertain": true,
+  "requestsDrained": true,
+  "identitiesClosed": false,
+  "businessRestored": false,
+  "parentTerminalDiagnostic": {
+    "suiteCleanupClosed": true,
+    "suiteCleanupOk": true,
+    "childProcessGroupClosed": true,
+    "auxiliaryFixturesClosed": false,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "secretResidueFree": true,
+    "secretScanOk": true,
+    "secretScanError": "",
+    "secretScanChangedFiles": 169,
+    "secretScanResidueCount": 0,
+    "postflightOk": false,
+    "postflightError": "suite postflight changed the shared BLD-TEST regression baseline: {\"rolePermissionMatrix\":{\"A142_LOW_202610031711556A48EB3F\":{\"beforeEnabled\":null,\"afterEnabled\":true,\"missing\":[],\"added\":[\"sales.order.audit\"]}},\"sharedAdminSession\":\"suite postflight detected shared admin database-session drift or concurrent interference\"}",
+    "setupError": "regression auxiliary fixture closure failed for scripts/a142-sales-return-regression.mjs: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine; regression active-child fixture closure failed: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine",
+    "terminationSignal": null
+  },
+  "binding": "external preflight log and lock runId; immutable baseline; unique child run marker and signed fixture ledger reviewed",
+  "reviewers": [
+    "a210_r4_a142_failure",
+    "a209_acceptance_design"
+  ],
+  "importantInterpretation": [
+    "399 business assertions completed but cleanup failed, not acceptance PASS",
+    "parent total0/skipped1 generic setup catch happened after runScript before results.push; does NOT mean business not executed",
+    "no latest candidate/publication exists; do not synthesize runner.json",
+    "shared CP-001/CK-001 exact balance restored and22 owned txns removed before logout failures; residue sharedStockTransactions2 counts all run coordinates and needs separate coordinate proof",
+    "auxiliary admin disabled quarantine and low role/own business residue remain; sharedAdmin drift needs exact field proof"
+  ],
+  "privatePreservation": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa",
+  "next": "separate precise recovery and cleanup-classification package before any dependent gate; no next-runner auto recovery"
+}

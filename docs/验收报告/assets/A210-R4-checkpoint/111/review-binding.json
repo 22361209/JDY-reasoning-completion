@@ -1,0 +1,22 @@
+{
+  "runnerRunId": "ea5b21f114724557a5025f9e61ee73e0",
+  "childSha256": "c6fccf1aa47203664b853c8082352c163d7eaacdbbb0f6915d69f9804e2c9099",
+  "binding": "exact JSON serialization tail equals parent stdoutTail; batch timestamp and unique isolation log token match",
+  "status": "FAIL",
+  "closures": "all 8 runner closures PASS",
+  "verifiedBy": "root and independent a209_acceptance_design",
+  "secretReview": "token is generated run/log namespace, not an authentication credential; no raw authentication token/password/cookie or secret in result",
+  "completed": "3 profile guards and source limit 11; first 100 global responses checked",
+  "notCompleted": [
+    "global request 101 response",
+    "bad Redis",
+    "known accounts",
+    "remaining public boundary",
+    "browser screenshots"
+  ],
+  "error": "global request 101 and one capped retry both transport failed; nested causes not preserved",
+  "likelyCauseNotProven": "redisSnapshot performs 205 sync Docker calls for 102 keys and same nativeFetch pool reused; no app/Redis crash evidence",
+  "sourceProvenance": "script unchanged from original full and R3",
+  "followUpPackage": "batch exact-prefix read-only snapshot, preserve nested safe error metadata, prove hard cap and TTL before capped retry; do not relax assertions or add retries",
+  "screenshots": "result preregisters screenshot names; no current browser success claimed"
+}

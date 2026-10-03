@@ -1,0 +1,132 @@
+{
+  "redaction": "XML environment properties and all system stdout/stderr removed; preserve suite/test result attributes and names",
+  "rawLocation": "ignored current-surefire; do not publicly archive",
+  "rows": [
+    {
+      "file": "TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "rawSha256": "6a18bb186f41176e3bd42faa3b1284136f05300789a14f022427489903df52b7",
+      "publicSha256": "ed633638e8a8a60e5d67e4850627804b0645b5522a68fc1688cd00ae59a9b0fe",
+      "removed": [
+        "properties",
+        "system-out",
+        "system-out"
+      ],
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "rawSha256": "1ac32ec31f285ffda4370cf50d995e3599bc21e9b44458846ab1241206bdcda7",
+      "publicSha256": "da2fd3eb5449912e616ff15df791bfbba869c10991c1b7348eacc3fc6e16fe76",
+      "removed": [
+        "properties",
+        "system-out",
+        "system-err",
+        "system-out",
+        "system-out"
+      ],
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "rawSha256": "dc2d12e95f1f3d791039ecdc2ee37f6b21176c956ac5aee418fdc8b5eb370612",
+      "publicSha256": "12f0c7cfde5be0cef9c8064aa3cf6c3be155aefcfb26ff5b4c586c601c21a0fc",
+      "removed": [
+        "properties",
+        "system-out",
+        "system-out",
+        "system-out"
+      ],
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "rawSha256": "2b91fd12b76ef10b3ae22e66dc7495a78212e8578cda5285984d5a0f6c644906",
+      "publicSha256": "e991cbcb3d5ac11b2dcb58c266661c836ca916554cfd91e3b04ba8d024825b0f",
+      "removed": [
+        "properties",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out"
+      ],
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "rawSha256": "d1f1647c760c894cded56722089943c383715b2630335e3de146102b0ebf45b1",
+      "publicSha256": "9003bf54aa9675c9022e6d21428e060071fe3ac952b269994b02ef05a3504767",
+      "removed": [
+        "properties",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out",
+        "system-out"
+      ],
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "rawSha256": "065b1a5b3c1dfbc42df39381c7004b37490fb0e51a2cc71583816ee58579579b",
+      "publicSha256": "efd04752f59bf4ca5576f74a5e1279cbe1bc0ae3813650963b88dbf01965655b",
+      "removed": [
+        "properties",
+        "system-out",
+        "system-out",
+        "system-out"
+      ],
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "rawSha256": "2c96dbc0f61dfaa56b7ad87655dbfe80b86d3d25cbfafa0086b75d662a78ed39",
+      "publicSha256": "bc97c6be079643ef5dfdcb51a56a61adc6299c007fed727fa1231dc7c88dbe41",
+      "removed": [
+        "properties",
+        "system-out"
+      ],
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "rawSha256": "f476f8933ca01b2d6eb8813f68e023a85da4a0429fd01f6e5ba819886eefba6e",
+      "publicSha256": "f535c638b436db11ad3663ba33aa591234a446af552b7c3b5d31f86407d1898a",
+      "removed": [
+        "properties",
+        "system-out",
+        "system-out"
+      ],
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}

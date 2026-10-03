@@ -1,0 +1,73 @@
+{
+  "runnerRunId": "c356d10f42174a5780916cad1f152edb",
+  "commandMarker": "surefirebooter-20261004003854791_3.jar",
+  "pid": 45558,
+  "suites": [
+    {
+      "file": "TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "6a18bb186f41176e3bd42faa3b1284136f05300789a14f022427489903df52b7"
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "dc2d12e95f1f3d791039ecdc2ee37f6b21176c956ac5aee418fdc8b5eb370612"
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "1ac32ec31f285ffda4370cf50d995e3599bc21e9b44458846ab1241206bdcda7"
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "f476f8933ca01b2d6eb8813f68e023a85da4a0429fd01f6e5ba819886eefba6e"
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "065b1a5b3c1dfbc42df39381c7004b37490fb0e51a2cc71583816ee58579579b"
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d1f1647c760c894cded56722089943c383715b2630335e3de146102b0ebf45b1"
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "2b91fd12b76ef10b3ae22e66dc7495a78212e8578cda5285984d5a0f6c644906"
+    },
+    {
+      "file": "TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "2c96dbc0f61dfaa56b7ad87655dbfe80b86d3d25cbfafa0086b75d662a78ed39"
+    }
+  ],
+  "tests": 33,
+  "historicalRestoredChildExcluded": true
+}

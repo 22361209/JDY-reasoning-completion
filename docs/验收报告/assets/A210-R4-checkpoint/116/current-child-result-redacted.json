@@ -1,0 +1,1529 @@
+{
+  "batch": "20261003165627",
+  "generatedAt": "2026-10-03T16:56:27.547Z",
+  "ok": true,
+  "fixtures": {
+    "countBillNo": "A139PD20261003165627",
+    "gainBillNo": "A139PY20261003165627",
+    "lossBillNo": "A139PK20261003165627"
+  },
+  "requests": [
+    {
+      "label": "ADMIN session",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE session",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "FINANCE session",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "ADMIN unknown a139-unknown-20261003165627/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown a139-unknown-20261003165627/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown a139-20261003165627-master-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown a139-20261003165627-master-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown a139-20261003165627-source-selector/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown a139-20261003165627-source-selector/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown standard-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown standard-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown error-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown error-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown permission-denied-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN unknown permission-denied-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown a139-unknown-20261003165627/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown a139-unknown-20261003165627/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown a139-20261003165627-master-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown a139-20261003165627-master-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown a139-20261003165627-source-selector/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown a139-20261003165627-source-selector/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown standard-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown standard-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown error-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown error-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown permission-denied-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "WAREHOUSE unknown permission-denied-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry sales-detail-report/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry sales-detail-report/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry sales-profit-report/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry sales-profit-report/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry stock-flow-report/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry stock-flow-report/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry scrap-report/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry scrap-report/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry ar-summary-report/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry ar-summary-report/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry coding-rule-list/query",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN hidden entry coding-rule-list/export.csv",
+      "expectedStatus": 404,
+      "actualStatus": 404
+    },
+    {
+      "label": "ADMIN purchase-summary-report/query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE purchase-summary-report/query",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "ADMIN purchase-summary-report/export.csv",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE purchase-summary-report/export.csv",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "ADMIN task-track-report/query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE task-track-report/query",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "ADMIN task-track-report/export.csv",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE task-track-report/export.csv",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "ADMIN stock-count-form-list query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "ADMIN stock-count-form-list export",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE stock-count-form-list query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE stock-count-form-list export",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "FINANCE stock-count-form-list query",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "FINANCE stock-count-form-list export",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "ADMIN stock-count-gain-form-list query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "ADMIN stock-count-gain-form-list export",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE stock-count-gain-form-list query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE stock-count-gain-form-list export",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "FINANCE stock-count-gain-form-list query",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "FINANCE stock-count-gain-form-list export",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "ADMIN stock-count-loss-form-list query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "ADMIN stock-count-loss-form-list export",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE stock-count-loss-form-list query",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE stock-count-loss-form-list export",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "FINANCE stock-count-loss-form-list query",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    },
+    {
+      "label": "FINANCE stock-count-loss-form-list export",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    }
+  ],
+  "assertions": [
+    {
+      "message": "ADMIN session 应返回 200",
+      "details": {
+        "status": 200,
+        "body": {
+          "omitted": "session response excluded from public acceptance evidence"
+        }
+      }
+    },
+    {
+      "message": "WAREHOUSE session 应返回 200",
+      "details": {
+        "status": 200,
+        "body": {
+          "omitted": "session response excluded from public acceptance evidence"
+        }
+      }
+    },
+    {
+      "message": "FINANCE session 应返回 200",
+      "details": {
+        "status": 200,
+        "body": {
+          "omitted": "session response excluded from public acceptance evidence"
+        }
+      }
+    },
+    {
+      "message": "A139 直连 SQL 夹具只允许写入 BLD-TEST 的 public schema",
+      "details": {
+        "initialized": true,
+        "databaseName": "jdy_erp",
+        "code": "BLD-TEST",
+        "id": "00000000-0000-0000-0000-000000000001",
+        "name": "博莱德机械测试账套",
+        "attachmentPrefix": "account-sets/BLD-TEST",
+        "schemaName": "public",
+        "environment": "本地开发",
+        "redisKeyPrefix": "BLD-TEST"
+      }
+    },
+    {
+      "message": "WAREHOUSE 验收前置必须包含 inventory.stock_count.audit"
+    },
+    {
+      "message": "FINANCE 验收前置不得包含 inventory.stock_count.audit"
+    },
+    {
+      "message": "WAREHOUSE 验收前置必须包含 inventory.stock_count_gain.audit"
+    },
+    {
+      "message": "FINANCE 验收前置不得包含 inventory.stock_count_gain.audit"
+    },
+    {
+      "message": "WAREHOUSE 验收前置必须包含 inventory.stock_count_loss.audit"
+    },
+    {
+      "message": "FINANCE 验收前置不得包含 inventory.stock_count_loss.audit"
+    },
+    {
+      "message": "A139 必须创建三类盘点 header 唯一夹具",
+      "details": {
+        "createdLineCount": "3"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-unknown-20261003165627/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-unknown-20261003165627/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-unknown-20261003165627/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-unknown-20261003165627/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-master-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-master-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-master-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-master-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-source-selector/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-source-selector/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-source-selector/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown a139-20261003165627-source-selector/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown standard-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown standard-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown standard-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown standard-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown error-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown error-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown error-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown error-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown permission-denied-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown permission-denied-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown permission-denied-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN unknown permission-denied-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-unknown-20261003165627/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-unknown-20261003165627/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-unknown-20261003165627/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-unknown-20261003165627/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-unknown-20261003165627\",\"reason\":\"Unknown list key: a139-unknown-20261003165627\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-master-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-master-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-master-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-master-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-master-list\",\"reason\":\"Unknown list key: a139-20261003165627-master-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-source-selector/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-source-selector/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-source-selector/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown a139-20261003165627-source-selector/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: a139-20261003165627-source-selector\",\"reason\":\"Unknown list key: a139-20261003165627-source-selector\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown standard-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown standard-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown standard-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown standard-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: standard-list\",\"reason\":\"Unknown list key: standard-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown error-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown error-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown error-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown error-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: error-list\",\"reason\":\"Unknown list key: error-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown permission-denied-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown permission-denied-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown permission-denied-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "WAREHOUSE unknown permission-denied-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: permission-denied-list\",\"reason\":\"Unknown list key: permission-denied-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-detail-report/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-detail-report\",\"reason\":\"Unknown list key: sales-detail-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-detail-report/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-detail-report\",\"reason\":\"Unknown list key: sales-detail-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-detail-report/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-detail-report\",\"reason\":\"Unknown list key: sales-detail-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-detail-report/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-detail-report\",\"reason\":\"Unknown list key: sales-detail-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-profit-report/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-profit-report\",\"reason\":\"Unknown list key: sales-profit-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-profit-report/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-profit-report\",\"reason\":\"Unknown list key: sales-profit-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-profit-report/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-profit-report\",\"reason\":\"Unknown list key: sales-profit-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry sales-profit-report/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: sales-profit-report\",\"reason\":\"Unknown list key: sales-profit-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry stock-flow-report/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: stock-flow-report\",\"reason\":\"Unknown list key: stock-flow-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry stock-flow-report/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: stock-flow-report\",\"reason\":\"Unknown list key: stock-flow-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry stock-flow-report/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: stock-flow-report\",\"reason\":\"Unknown list key: stock-flow-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry stock-flow-report/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: stock-flow-report\",\"reason\":\"Unknown list key: stock-flow-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry scrap-report/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: scrap-report\",\"reason\":\"Unknown list key: scrap-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry scrap-report/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: scrap-report\",\"reason\":\"Unknown list key: scrap-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry scrap-report/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: scrap-report\",\"reason\":\"Unknown list key: scrap-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry scrap-report/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: scrap-report\",\"reason\":\"Unknown list key: scrap-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry ar-summary-report/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: ar-summary-report\",\"reason\":\"Unknown list key: ar-summary-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry ar-summary-report/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: ar-summary-report\",\"reason\":\"Unknown list key: ar-summary-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry ar-summary-report/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: ar-summary-report\",\"reason\":\"Unknown list key: ar-summary-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry ar-summary-report/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: ar-summary-report\",\"reason\":\"Unknown list key: ar-summary-report\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry coding-rule-list/query 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: coding-rule-list\",\"reason\":\"Unknown list key: coding-rule-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry coding-rule-list/query 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: coding-rule-list\",\"reason\":\"Unknown list key: coding-rule-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry coding-rule-list/export.csv 应返回 404",
+      "details": {
+        "status": 404,
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: coding-rule-list\",\"reason\":\"Unknown list key: coding-rule-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN hidden entry coding-rule-list/export.csv 不得泄露销售订单行或销售列",
+      "details": {
+        "body": "{\"status\":404,\"error\":\"404 NOT_FOUND\",\"message\":\"Unknown list key: coding-rule-list\",\"reason\":\"Unknown list key: coding-rule-list\"}"
+      }
+    },
+    {
+      "message": "ADMIN purchase-summary-report/query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":3,\"rows\":[{\"id\":\"GYS-001-CP-001\",\"supplierCode\":\"GYS-001\",\"supplier\":\"广州钢材供应商\",\"productCode\":\"CP-001\",\"productName\":\"控制臂总成\",\"unit\":\"只\",\"netWeight\":null,\"grossWeight\":null,\"orderQty\":\"106\",\"inQty\":\"135\",\"returnQty\":\"0\",\"remainingQty\":\"0\",\"orderAmount\":\"7224.00\",\"inAmount\":\"11198.00\",\"returnAmount\":\"0."
+      }
+    },
+    {
+      "message": "WAREHOUSE purchase-summary-report/query 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: purchase.order.audit\",\"reason\":\"Missing permission: purchase.order.audit\"}"
+      }
+    },
+    {
+      "message": "ADMIN purchase-summary-report/export.csv 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "supplierCode,supplier,productCode,productName,unit,netWeight,grossWeight,orderQty,inQty,returnQty,remainingQty,orderAmount,inAmount,returnAmount,netPurchaseAmount,auditStatus,closeStatusLabel,frozenStatusLabel,voidStatus\nGYS-001,广州钢材供应商,CP-001,控制臂总成,只,,,106,135,0,0,7224.00,11198.00,0.00,12653.74,,未关闭,未冻结,未作废\nGYS-001,广州钢材供应商,CP-T413874,控制臂总成,只,,,84,34,0,50,6498.00,2526.00,0.00,2854.38,,未关闭,未冻结,未作废\n"
+      }
+    },
+    {
+      "message": "WAREHOUSE purchase-summary-report/export.csv 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: purchase.order.audit\",\"reason\":\"Missing permission: purchase.order.audit\"}"
+      }
+    },
+    {
+      "message": "ADMIN task-track-report/query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":26,\"rows\":[{\"id\":\"94f654b0-79ab-4ff6-898f-9a4124c04275\",\"billNo\":\"SCRW000026\",\"planNo\":\"SCJH000012\",\"sourceKind\":\"PLAN_ROOT\",\"sourceKindLabel\":\"计划根任务\",\"sourceLevel\":0,\"parentTaskNo\":\"\",\"rootTaskNo\":\"SCRW000026\",\"bomCode\":\"BOM-A116B-20261003135426\",\"bomVersionNo\":1,\"productCode\":\"CP-A116B-202610031354"
+      }
+    },
+    {
+      "message": "WAREHOUSE task-track-report/query 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: production.task.audit\",\"reason\":\"Missing permission: production.task.audit\"}"
+      }
+    },
+    {
+      "message": "ADMIN task-track-report/export.csv 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "billNo,planNo,sourceKind,sourceKindLabel,sourceLevel,parentTaskNo,rootTaskNo,bomCode,bomVersionNo,productCode,productName,unit,netWeight,grossWeight,statusCode,closeStatus,frozenStatus,warehouse,qty,issuedQty,completedQty,status,auditStatus,closeStatusLabel,frozenStatusLabel,voidStatus\nSCRW000026,SCJH000012,PLAN_ROOT,计划根任务,0,,SCRW000026,BOM-A116B-20261003135426,1,CP-A116B-20261003135426,A116B测试总成,"
+      }
+    },
+    {
+      "message": "WAREHOUSE task-track-report/export.csv 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: production.task.audit\",\"reason\":\"Missing permission: production.task.audit\"}"
+      }
+    },
+    {
+      "message": "ADMIN stock-count-form-list query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":1,\"rows\":[{\"billDate\":\"2026-10-03\",\"billNo\":\"A139PD20261003165627\",\"businessType\":\"盘点单\",\"status\":\"已审核\",\"department\":\"A139验收部\",\"productCode\":\"CP-001\",\"productName\":\"控制臂总成\",\"warehouse\":\"冲压区材料仓\",\"unit\":\"只\",\"netWeight\":\"\",\"grossWeight\":\"\",\"systemQty\":\"10\",\"countedQty\":\"12\",\"diffQty\":\"2\"}]}"
+      }
+    },
+    {
+      "message": "ADMIN stock-count-form-list export 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "billDate,billNo,businessType,status,department,productCode,productName,warehouse,unit,netWeight,grossWeight,systemQty,countedQty,diffQty\n2026-10-03,A139PD20261003165627,盘点单,已审核,A139验收部,CP-001,控制臂总成,冲压区材料仓,只,,,10,12,2\n"
+      }
+    },
+    {
+      "message": "WAREHOUSE stock-count-form-list query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":1,\"rows\":[{\"billDate\":\"2026-10-03\",\"billNo\":\"A139PD20261003165627\",\"businessType\":\"盘点单\",\"status\":\"已审核\",\"department\":\"A139验收部\",\"productCode\":\"CP-001\",\"productName\":\"控制臂总成\",\"warehouse\":\"冲压区材料仓\",\"unit\":\"只\",\"netWeight\":\"\",\"grossWeight\":\"\",\"systemQty\":\"10\",\"countedQty\":\"12\",\"diffQty\":\"2\"}]}"
+      }
+    },
+    {
+      "message": "WAREHOUSE stock-count-form-list export 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "billDate,billNo,businessType,status,department,productCode,productName,warehouse,unit,netWeight,grossWeight,systemQty,countedQty,diffQty\n2026-10-03,A139PD20261003165627,盘点单,已审核,A139验收部,CP-001,控制臂总成,冲压区材料仓,只,,,10,12,2\n"
+      }
+    },
+    {
+      "message": "FINANCE stock-count-form-list query 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: inventory.stock_count.audit\",\"reason\":\"Missing permission: inventory.stock_count.audit\"}"
+      }
+    },
+    {
+      "message": "FINANCE stock-count-form-list export 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: inventory.stock_count.audit\",\"reason\":\"Missing permission: inventory.stock_count.audit\"}"
+      }
+    },
+    {
+      "message": "stock-count-form-list 必须精确命中唯一 A139 夹具",
+      "details": {
+        "page": 1,
+        "pageSize": 10,
+        "view": "header",
+        "sortField": "",
+        "sortOrder": "asc",
+        "scope": "current",
+        "total": 1,
+        "rows": [
+          {
+            "billDate": "2026-10-03",
+            "billNo": "A139PD20261003165627",
+            "businessType": "盘点单",
+            "status": "已审核",
+            "department": "A139验收部",
+            "productCode": "CP-001",
+            "productName": "控制臂总成",
+            "warehouse": "冲压区材料仓",
+            "unit": "只",
+            "netWeight": "",
+            "grossWeight": "",
+            "systemQty": "10",
+            "countedQty": "12",
+            "diffQty": "2"
+          }
+        ]
+      }
+    },
+    {
+      "message": "stock-count-form-list header 必须只返回固定字段",
+      "details": {
+        "actualFields": [
+          "billDate",
+          "billNo",
+          "businessType",
+          "countedQty",
+          "department",
+          "diffQty",
+          "grossWeight",
+          "netWeight",
+          "productCode",
+          "productName",
+          "status",
+          "systemQty",
+          "unit",
+          "warehouse"
+        ],
+        "expectedFields": [
+          "billDate",
+          "billNo",
+          "businessType",
+          "countedQty",
+          "department",
+          "diffQty",
+          "grossWeight",
+          "netWeight",
+          "productCode",
+          "productName",
+          "status",
+          "systemQty",
+          "unit",
+          "warehouse"
+        ]
+      }
+    },
+    {
+      "message": "stock-count-form-list 引出必须包含夹具单号"
+    },
+    {
+      "message": "stock-count-form-list 引出不得包含销售列",
+      "details": {
+        "header": "billDate,billNo,businessType,status,department,productCode,productName,warehouse,unit,netWeight,grossWeight,systemQty,countedQty,diffQty"
+      }
+    },
+    {
+      "message": "ADMIN stock-count-gain-form-list query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":1,\"rows\":[{\"billDate\":\"2026-10-03\",\"billNo\":\"A139PY20261003165627\",\"sourceBillNo\":\"A139PD20261003165627\",\"status\":\"草稿\",\"productCode\":\"CP-001\",\"productName\":\"控制臂总成\",\"warehouse\":\"冲压区材料仓\",\"unit\":\"只\",\"netWeight\":\"\",\"grossWeight\":\"\",\"qty\":\"2\",\"amount\":\"12.34\"}]}"
+      }
+    },
+    {
+      "message": "ADMIN stock-count-gain-form-list export 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "billDate,billNo,sourceBillNo,status,productCode,productName,warehouse,unit,netWeight,grossWeight,qty,amount\n2026-10-03,A139PY20261003165627,A139PD20261003165627,草稿,CP-001,控制臂总成,冲压区材料仓,只,,,2,12.34\n"
+      }
+    },
+    {
+      "message": "WAREHOUSE stock-count-gain-form-list query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":1,\"rows\":[{\"billDate\":\"2026-10-03\",\"billNo\":\"A139PY20261003165627\",\"sourceBillNo\":\"A139PD20261003165627\",\"status\":\"草稿\",\"productCode\":\"CP-001\",\"productName\":\"控制臂总成\",\"warehouse\":\"冲压区材料仓\",\"unit\":\"只\",\"netWeight\":\"\",\"grossWeight\":\"\",\"qty\":\"2\",\"amount\":\"12.34\"}]}"
+      }
+    },
+    {
+      "message": "WAREHOUSE stock-count-gain-form-list export 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "billDate,billNo,sourceBillNo,status,productCode,productName,warehouse,unit,netWeight,grossWeight,qty,amount\n2026-10-03,A139PY20261003165627,A139PD20261003165627,草稿,CP-001,控制臂总成,冲压区材料仓,只,,,2,12.34\n"
+      }
+    },
+    {
+      "message": "FINANCE stock-count-gain-form-list query 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: inventory.stock_count_gain.audit\",\"reason\":\"Missing permission: inventory.stock_count_gain.audit\"}"
+      }
+    },
+    {
+      "message": "FINANCE stock-count-gain-form-list export 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: inventory.stock_count_gain.audit\",\"reason\":\"Missing permission: inventory.stock_count_gain.audit\"}"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 必须精确命中唯一 A139 夹具",
+      "details": {
+        "page": 1,
+        "pageSize": 10,
+        "view": "header",
+        "sortField": "",
+        "sortOrder": "asc",
+        "scope": "current",
+        "total": 1,
+        "rows": [
+          {
+            "billDate": "2026-10-03",
+            "billNo": "A139PY20261003165627",
+            "sourceBillNo": "A139PD20261003165627",
+            "status": "草稿",
+            "productCode": "CP-001",
+            "productName": "控制臂总成",
+            "warehouse": "冲压区材料仓",
+            "unit": "只",
+            "netWeight": "",
+            "grossWeight": "",
+            "qty": "2",
+            "amount": "12.34"
+          }
+        ]
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list header 必须只返回固定字段",
+      "details": {
+        "actualFields": [
+          "amount",
+          "billDate",
+          "billNo",
+          "grossWeight",
+          "netWeight",
+          "productCode",
+          "productName",
+          "qty",
+          "sourceBillNo",
+          "status",
+          "unit",
+          "warehouse"
+        ],
+        "expectedFields": [
+          "amount",
+          "billDate",
+          "billNo",
+          "grossWeight",
+          "netWeight",
+          "productCode",
+          "productName",
+          "qty",
+          "sourceBillNo",
+          "status",
+          "unit",
+          "warehouse"
+        ]
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 引出必须包含夹具单号"
+    },
+    {
+      "message": "stock-count-gain-form-list 引出不得包含销售列",
+      "details": {
+        "header": "billDate,billNo,sourceBillNo,status,productCode,productName,warehouse,unit,netWeight,grossWeight,qty,amount"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 必须返回真实源盘点单",
+      "details": {
+        "billDate": "2026-10-03",
+        "billNo": "A139PY20261003165627",
+        "sourceBillNo": "A139PD20261003165627",
+        "status": "草稿",
+        "productCode": "CP-001",
+        "productName": "控制臂总成",
+        "warehouse": "冲压区材料仓",
+        "unit": "只",
+        "netWeight": "",
+        "grossWeight": "",
+        "qty": "2",
+        "amount": "12.34"
+      }
+    },
+    {
+      "message": "ADMIN stock-count-loss-form-list query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":1,\"rows\":[{\"billDate\":\"2026-10-03\",\"billNo\":\"A139PK20261003165627\",\"sourceBillNo\":\"A139PD20261003165627\",\"status\":\"草稿\",\"productCode\":\"CP-001\",\"productName\":\"控制臂总成\",\"warehouse\":\"冲压区材料仓\",\"unit\":\"只\",\"netWeight\":\"\",\"grossWeight\":\"\",\"qty\":\"1\",\"amount\":\"5.67\"}]}"
+      }
+    },
+    {
+      "message": "ADMIN stock-count-loss-form-list export 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "billDate,billNo,sourceBillNo,status,productCode,productName,warehouse,unit,netWeight,grossWeight,qty,amount\n2026-10-03,A139PK20261003165627,A139PD20261003165627,草稿,CP-001,控制臂总成,冲压区材料仓,只,,,1,5.67\n"
+      }
+    },
+    {
+      "message": "WAREHOUSE stock-count-loss-form-list query 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "{\"page\":1,\"pageSize\":10,\"view\":\"header\",\"sortField\":\"\",\"sortOrder\":\"asc\",\"scope\":\"current\",\"total\":1,\"rows\":[{\"billDate\":\"2026-10-03\",\"billNo\":\"A139PK20261003165627\",\"sourceBillNo\":\"A139PD20261003165627\",\"status\":\"草稿\",\"productCode\":\"CP-001\",\"productName\":\"控制臂总成\",\"warehouse\":\"冲压区材料仓\",\"unit\":\"只\",\"netWeight\":\"\",\"grossWeight\":\"\",\"qty\":\"1\",\"amount\":\"5.67\"}]}"
+      }
+    },
+    {
+      "message": "WAREHOUSE stock-count-loss-form-list export 应返回 200",
+      "details": {
+        "status": 200,
+        "body": "billDate,billNo,sourceBillNo,status,productCode,productName,warehouse,unit,netWeight,grossWeight,qty,amount\n2026-10-03,A139PK20261003165627,A139PD20261003165627,草稿,CP-001,控制臂总成,冲压区材料仓,只,,,1,5.67\n"
+      }
+    },
+    {
+      "message": "FINANCE stock-count-loss-form-list query 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: inventory.stock_count_loss.audit\",\"reason\":\"Missing permission: inventory.stock_count_loss.audit\"}"
+      }
+    },
+    {
+      "message": "FINANCE stock-count-loss-form-list export 应返回 403",
+      "details": {
+        "status": 403,
+        "body": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: inventory.stock_count_loss.audit\",\"reason\":\"Missing permission: inventory.stock_count_loss.audit\"}"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 必须精确命中唯一 A139 夹具",
+      "details": {
+        "page": 1,
+        "pageSize": 10,
+        "view": "header",
+        "sortField": "",
+        "sortOrder": "asc",
+        "scope": "current",
+        "total": 1,
+        "rows": [
+          {
+            "billDate": "2026-10-03",
+            "billNo": "A139PK20261003165627",
+            "sourceBillNo": "A139PD20261003165627",
+            "status": "草稿",
+            "productCode": "CP-001",
+            "productName": "控制臂总成",
+            "warehouse": "冲压区材料仓",
+            "unit": "只",
+            "netWeight": "",
+            "grossWeight": "",
+            "qty": "1",
+            "amount": "5.67"
+          }
+        ]
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list header 必须只返回固定字段",
+      "details": {
+        "actualFields": [
+          "amount",
+          "billDate",
+          "billNo",
+          "grossWeight",
+          "netWeight",
+          "productCode",
+          "productName",
+          "qty",
+          "sourceBillNo",
+          "status",
+          "unit",
+          "warehouse"
+        ],
+        "expectedFields": [
+          "amount",
+          "billDate",
+          "billNo",
+          "grossWeight",
+          "netWeight",
+          "productCode",
+          "productName",
+          "qty",
+          "sourceBillNo",
+          "status",
+          "unit",
+          "warehouse"
+        ]
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 引出必须包含夹具单号"
+    },
+    {
+      "message": "stock-count-loss-form-list 引出不得包含销售列",
+      "details": {
+        "header": "billDate,billNo,sourceBillNo,status,productCode,productName,warehouse,unit,netWeight,grossWeight,qty,amount"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 必须返回真实源盘点单",
+      "details": {
+        "billDate": "2026-10-03",
+        "billNo": "A139PK20261003165627",
+        "sourceBillNo": "A139PD20261003165627",
+        "status": "草稿",
+        "productCode": "CP-001",
+        "productName": "控制臂总成",
+        "warehouse": "冲压区材料仓",
+        "unit": "只",
+        "netWeight": "",
+        "grossWeight": "",
+        "qty": "1",
+        "amount": "5.67"
+      }
+    },
+    {
+      "message": "DOM 不得出现未交付入口 sales-detail-report"
+    },
+    {
+      "message": "DOM 不得出现未交付快捷查询 sales-detail-report"
+    },
+    {
+      "message": "DOM 不得出现未交付入口 sales-profit-report"
+    },
+    {
+      "message": "DOM 不得出现未交付快捷查询 sales-profit-report"
+    },
+    {
+      "message": "DOM 不得出现未交付入口 stock-flow-report"
+    },
+    {
+      "message": "DOM 不得出现未交付快捷查询 stock-flow-report"
+    },
+    {
+      "message": "DOM 不得出现未交付入口 scrap-report"
+    },
+    {
+      "message": "DOM 不得出现未交付快捷查询 scrap-report"
+    },
+    {
+      "message": "DOM 不得出现未交付入口 ar-summary-report"
+    },
+    {
+      "message": "DOM 不得出现未交付快捷查询 ar-summary-report"
+    },
+    {
+      "message": "DOM 不得出现未交付入口 coding-rule-list"
+    },
+    {
+      "message": "DOM 不得出现未交付快捷查询 coding-rule-list"
+    },
+    {
+      "message": "首页与 catalog 不得出现未交付文案 销售明细表"
+    },
+    {
+      "message": "首页与 catalog 不得出现未交付文案 销售利润表"
+    },
+    {
+      "message": "首页与 catalog 不得出现未交付文案 商品收发明细表"
+    },
+    {
+      "message": "首页与 catalog 不得出现未交付文案 材料报废统计表"
+    },
+    {
+      "message": "首页与 catalog 不得出现未交付文案 应收汇总表"
+    },
+    {
+      "message": "首页与 catalog 不得出现未交付文案 编码规则"
+    },
+    {
+      "message": "entry-purchase-summary-report 必须查询原 report key",
+      "details": {
+        "status": 200,
+        "url": "http://127.0.0.1:5173/api/lists/purchase-summary-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "entry-purchase-summary-report 不得拼接 -list",
+      "details": {
+        "url": "http://127.0.0.1:5173/api/lists/purchase-summary-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "query-purchase-summary-report 必须查询原 report key",
+      "details": {
+        "status": 200,
+        "url": "http://127.0.0.1:5173/api/lists/purchase-summary-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "query-purchase-summary-report 不得拼接 -list",
+      "details": {
+        "url": "http://127.0.0.1:5173/api/lists/purchase-summary-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "entry-task-track-report 必须查询原 report key",
+      "details": {
+        "status": 200,
+        "url": "http://127.0.0.1:5173/api/lists/task-track-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "entry-task-track-report 不得拼接 -list",
+      "details": {
+        "url": "http://127.0.0.1:5173/api/lists/task-track-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "query-task-track-report 必须查询原 report key",
+      "details": {
+        "status": 200,
+        "url": "http://127.0.0.1:5173/api/lists/task-track-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "query-task-track-report 不得拼接 -list",
+      "details": {
+        "url": "http://127.0.0.1:5173/api/lists/task-track-report?keyword=&page=1&pageSize=200&view=header&scope=current"
+      }
+    },
+    {
+      "message": "stock-count-form-list 浏览器表头必须显示 系统库存",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n业务类型\n业务类型过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n部门\n部门过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n系统库存\n系统库存过滤\n\t\n实盘数量\n实盘数量过滤\n\t\n差异\n差异过滤"
+      }
+    },
+    {
+      "message": "stock-count-form-list 浏览器表头必须显示 实盘数量",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n业务类型\n业务类型过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n部门\n部门过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n系统库存\n系统库存过滤\n\t\n实盘数量\n实盘数量过滤\n\t\n差异\n差异过滤"
+      }
+    },
+    {
+      "message": "stock-count-form-list 浏览器表头必须显示 差异",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n业务类型\n业务类型过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n部门\n部门过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n系统库存\n系统库存过滤\n\t\n实盘数量\n实盘数量过滤\n\t\n差异\n差异过滤"
+      }
+    },
+    {
+      "message": "stock-count-form-list 浏览器表头不得显示销售列",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n业务类型\n业务类型过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n部门\n部门过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n系统库存\n系统库存过滤\n\t\n实盘数量\n实盘数量过滤\n\t\n差异\n差异过滤"
+      }
+    },
+    {
+      "message": "stock-count-form-list 浏览器必须显示夹具单号和物料",
+      "details": {
+        "bodyText": "\t\n2026-10-03\n\t\nA139PD20261003165627\n\t\n盘点单\n\t\n已审核\n\t\n\t\nA139验收部\n\t\nCP-001\n\t\n控制臂总成\n\t\n冲压区材料仓\n\t\n只\n\t\n10\n\t\n12\n\t\n2"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 浏览器表头必须显示 源盘点单",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘盈数量\n盘盈数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 浏览器表头必须显示 盘盈数量",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘盈数量\n盘盈数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 浏览器表头必须显示 金额",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘盈数量\n盘盈数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 浏览器表头不得显示销售列",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘盈数量\n盘盈数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 浏览器必须显示夹具单号和物料",
+      "details": {
+        "bodyText": "\t\n2026-10-03\n\t\nA139PY20261003165627\n\t\nA139PD20261003165627\n\t\n草稿\n\t\n\t\nCP-001\n\t\n控制臂总成\n\t\n冲压区材料仓\n\t\n只\n\t\n2\n\t\n12.34"
+      }
+    },
+    {
+      "message": "stock-count-gain-form-list 浏览器必须显示源盘点单",
+      "details": {
+        "bodyText": "\t\n2026-10-03\n\t\nA139PY20261003165627\n\t\nA139PD20261003165627\n\t\n草稿\n\t\n\t\nCP-001\n\t\n控制臂总成\n\t\n冲压区材料仓\n\t\n只\n\t\n2\n\t\n12.34"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 浏览器表头必须显示 源盘点单",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘亏数量\n盘亏数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 浏览器表头必须显示 盘亏数量",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘亏数量\n盘亏数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 浏览器表头必须显示 金额",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘亏数量\n盘亏数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 浏览器表头不得显示销售列",
+      "details": {
+        "headerText": "\t\n单据日期\n单据日期过滤\n\t\n单据编号\n单据编号过滤\n\t\n源盘点单\n源盘点单过滤\n\t\n审核状态\n审核状态过滤\n\t\n作废状态\n作废状态过滤\n\t\n物料编码\n物料编码过滤\n\t\n物料名称\n物料名称过滤\n\t\n仓库\n仓库过滤\n\t\n单位\n单位过滤\n\t\n盘亏数量\n盘亏数量过滤\n\t\n金额\n金额过滤"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 浏览器必须显示夹具单号和物料",
+      "details": {
+        "bodyText": "\t\n2026-10-03\n\t\nA139PK20261003165627\n\t\nA139PD20261003165627\n\t\n草稿\n\t\n\t\nCP-001\n\t\n控制臂总成\n\t\n冲压区材料仓\n\t\n只\n\t\n1\n\t\n5.67"
+      }
+    },
+    {
+      "message": "stock-count-loss-form-list 浏览器必须显示源盘点单",
+      "details": {
+        "bodyText": "\t\n2026-10-03\n\t\nA139PK20261003165627\n\t\nA139PD20261003165627\n\t\n草稿\n\t\n\t\nCP-001\n\t\n控制臂总成\n\t\n冲压区材料仓\n\t\n只\n\t\n1\n\t\n5.67"
+      }
+    },
+    {
+      "message": "WAREHOUSE catalog 不得显示采购汇总表"
+    },
+    {
+      "message": "WAREHOUSE catalog 不得显示任务跟踪表"
+    }
+  ],
+  "screenshots": [
+    "verification/playwright/a139-admin-catalog-20261003165627.png",
+    "verification/playwright/a139-stock-count-form-list-20261003165627.png",
+    "verification/playwright/a139-stock-count-gain-form-list-20261003165627.png",
+    "verification/playwright/a139-stock-count-loss-form-list-20261003165627.png",
+    "verification/playwright/a139-warehouse-menu-20261003165627.png"
+  ],
+  "cleanup": {
+    "attempted": true,
+    "remainingRows": 0
+  }
+}

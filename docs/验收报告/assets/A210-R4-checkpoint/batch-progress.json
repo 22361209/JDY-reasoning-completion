@@ -1,0 +1,279 @@
+[
+  {
+    "fullOrdinal": 106,
+    "script": "scripts/a119-full-isolation-regression.mjs",
+    "scriptSha256": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+    "status": "passed",
+    "area": "system",
+    "runId": "c356d10f42174a5780916cad1f152edb",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/106-a119-full-isolation-regression/runner.json",
+    "orchestratorNote": "Runner passed and baseline runId proves origin; verification stdout file restored empty, wrapper bookkeeping stopped. No test rerun."
+  },
+  {
+    "fullOrdinal": 107,
+    "script": "scripts/a126-sales-daily-usability-regression.mjs",
+    "scriptSha256": "1e459a3fe3cbac25cede3275c4f272d6b490b292d3235e1bb1484253210733be",
+    "status": "passed",
+    "area": "sales",
+    "runId": "de5ec1b9275d4d4ca43387214a38d531",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/107-a126-sales-daily-usability-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 108,
+    "script": "scripts/a128-list-query-unification-regression.mjs",
+    "scriptSha256": "1d030ca8ad9d3ba5287cf0aa19b9a93050314c60bc5eff708c8e052db6cf13c1",
+    "status": "passed",
+    "area": "table",
+    "runId": "5d6243dcdd034d0198b3036bd8f388e9",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/108-a128-list-query-unification-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 109,
+    "script": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scriptSha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+    "status": "passed",
+    "area": "purchase",
+    "runId": "e47a062b0f334213a0b0af0f7b23f904",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/109-a129-purchase-requisition-order-lifecycle-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 110,
+    "script": "scripts/a134-security-boundary-regression.mjs",
+    "scriptSha256": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+    "status": "passed",
+    "area": "security",
+    "runId": "a1f2563f91b445c89238ee57afbc8073",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/110-a134-security-boundary-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 111,
+    "script": "scripts/a135-public-security-boundary-regression.mjs",
+    "scriptSha256": "993b7d0a3eb53ae5c083f0798a9e6f541638149f537d58faf2e87f6059653d1a",
+    "status": "failed",
+    "area": "security",
+    "runId": "ea5b21f114724557a5025f9e61ee73e0",
+    "exitCode": 1,
+    "ok": false,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/111-a135-public-security-boundary-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 112,
+    "script": "scripts/a136-operation-log-actor-regression.mjs",
+    "scriptSha256": "02cbcd45f51c5b3e5ddbdb5225b9781696809c228c9c2454587b82e2c1892fed",
+    "status": "passed",
+    "area": "system",
+    "runId": "a2380586ec5d4df99f012e473ceae899",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/112-a136-operation-log-actor-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 113,
+    "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+    "scriptSha256": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+    "status": "passed",
+    "area": "system",
+    "runId": "b92198ae69d64073a3637cccb787b4f3",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/113-a137-tenant-schema-constraint-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 116,
+    "script": "scripts/a139-list-fail-closed-regression.mjs",
+    "scriptSha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+    "status": "passed",
+    "area": "system",
+    "runId": "ddff00c90fa1493984a4eae5a13e85b8",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/116-a139-list-fail-closed-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 118,
+    "script": "scripts/a141-formal-settlement-regression.mjs",
+    "scriptSha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+    "status": "passed",
+    "area": "finance",
+    "runId": "f8ff87ac715d4e0ebda8332f44e46bb9",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/118-a141-formal-settlement-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 119,
+    "script": "scripts/a141-settlement-migration-regression.mjs",
+    "scriptSha256": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+    "status": "passed",
+    "area": "system",
+    "runId": "47223048b10d4b958c0a0afd9c352ee1",
+    "exitCode": 0,
+    "ok": true,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/119-a141-settlement-migration-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 120,
+    "script": "scripts/a163-cash-transfer-regression.mjs",
+    "scriptSha256": "32cf0852b7abc9398331b4452a25fe6d4d281bb3d48dd1eb36d5d567e67a8b2b",
+    "status": "failed",
+    "area": "finance",
+    "runId": "74c6f9f7f61c4d30aa8e787354e49dc7",
+    "exitCode": 1,
+    "ok": false,
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "resultPath": "verification/a210-r4/120-a163-cash-transfer-regression/runner.json"
+  },
+  {
+    "fullOrdinal": 121,
+    "script": "scripts/a142-sales-return-regression.mjs",
+    "scriptSha256": "013845312b039ac59154725250ee998b2477ed2e107d8a78c2ad82a518a3f799",
+    "status": "failed-unpublished",
+    "area": "sales",
+    "runId": "63d8ee43c51a427f893ed6200a0a29ff",
+    "exitCode": 1,
+    "ok": false,
+    "runnerPublished": false,
+    "closures": {
+      "postflight": false,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": false,
+      "identity": true,
+      "secret": true,
+      "lock": false
+    },
+    "resultPath": "verification/a210-r4/121-a142-sales-return-regression/incident-diagnostic.json",
+    "resultKind": "derived incident diagnostic only",
+    "observation": "actual399 business assertions, whole cleanup failed and lock retained"
+  }
+]

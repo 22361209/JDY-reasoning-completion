@@ -1,0 +1,20 @@
+{
+  "runnerRunId": "de5ec1b9275d4d4ca43387214a38d531",
+  "status": "PASS",
+  "reviewer": "a209_acceptance_design; a208_browser_review archive review",
+  "child": "verification/a126-sales-daily-usability-20261003164113-16a2d18d.json",
+  "rawSha256": "f958614d9da16d2e51b4bb31f1e5d8f1ec8a28aa6d405172e4af236b4783f5a2",
+  "binding": "unique source-defined path, run 16a2d18d-3e0c-4649-9cd8-e1de51678024; final console JSON tail equals parent stdout",
+  "contracts": "135/135 assertions, 5 cleanup phases pass, no errors",
+  "visualReview": "3 actual PNGs viewed; XSDD000349 audited/allout/autoclosed, FHTZD000146, XSCKD000130 audited qty12 untaxed1032 taxinclusive1166.16",
+  "limitations": [
+    "WAREHOUSE plus isolated ADMIN simulate sales; no distinct SALES role",
+    "screenshots support list state, not all UI interaction"
+  ],
+  "redactions": [
+    "assertions[1].details",
+    "assertions[2].details",
+    "assertions[132].details.body"
+  ],
+  "closures": "all runner closures PASS"
+}

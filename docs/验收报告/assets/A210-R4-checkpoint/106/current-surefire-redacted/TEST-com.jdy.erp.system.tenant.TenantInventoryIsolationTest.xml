@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" time="6.687" tests="3" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped" classname="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" time="1.805">
+    </testcase>
+  <testcase name="remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle" classname="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" time="0.786">
+    </testcase>
+  <testcase name="transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle" classname="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" time="0.729">
+    </testcase>
+</testsuite>

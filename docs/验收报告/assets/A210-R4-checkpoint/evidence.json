@@ -1,0 +1,439 @@
+{
+  "task": "A210-R4 checkpoint, NOT accepted",
+  "originalFullRunId": "bbe71e3f28c54eb0869dcddf0d788f63",
+  "head": "4d6098dae27611d1efe07234e24ef6af281f4443",
+  "sourceRootDigest": "11fa867f0e0c157a84c8a51274f9da7470147d3d35b1b01a64c46d5e7fce0e4d",
+  "sourceEntries": 1667,
+  "coverage": {
+    "originalUnexecuted": 57,
+    "reusedPriorAccepted": 14,
+    "currentAttempted": 13,
+    "currentPass": 10,
+    "currentFail": 3,
+    "remainingNeverAttempted": 30,
+    "establishedPassAcrossRuns": 24
+  },
+  "failureOrdinals": [
+    111,
+    120,
+    121
+  ],
+  "fullRuns": 0,
+  "standardRunnerCount": 12,
+  "derivedIncidentCount": 1,
+  "screenshots": 11,
+  "files": [
+    {
+      "path": "coverage-plan.json",
+      "source": "verification/a210-r4/coverage-plan.json",
+      "bytes": 17052,
+      "sha256": "7c52dc48e26134c30838ebf8bac961be6cfce5709a6e767efeb05ed66f53f3cd"
+    },
+    {
+      "path": "batch-progress.json",
+      "source": "verification/a210-r4/batch-progress.json",
+      "bytes": 8412,
+      "sha256": "9f217cd0ec395648cea9f4e8aeef489fb6afd60dd66429cff5b1bdba6b533cc5"
+    },
+    {
+      "path": "output-binding-guidance.json",
+      "source": "verification/a210-r4/output-binding-guidance.json",
+      "bytes": 1689,
+      "sha256": "76dd72db6ac69cc9eb129aec854f98b68fa0f733ce5b988f33ac9ef7d5549b58"
+    },
+    {
+      "path": "dependency-design-notes.json",
+      "source": "verification/a210-r4/dependency-design-notes.json",
+      "bytes": 3912,
+      "sha256": "9972054e27223b3edf1a07514bccc4eb6f027bd422e0234593075fca1fe7d037"
+    },
+    {
+      "path": "common-execution-baseline.json",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/execution-baseline.json",
+      "bytes": 484940,
+      "sha256": "797d0cbb56ace6d78d3e754331f9ab5652f094aaa033048eaa2654bd7f660f4b"
+    },
+    {
+      "path": "106/runner.json",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/runner.json",
+      "bytes": 19130,
+      "sha256": "e2694d32d19709020bb11ff87b2ab2cfab9e7cc44b7519ea15f77dbf78507ed9"
+    },
+    {
+      "path": "106/review-binding.json",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/review-binding.json",
+      "bytes": 914,
+      "sha256": "6cea165c5c5b4c9cff7d3532342ef9b3e21d10dcee2849c0ae69013226dab10c"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "bytes": 1438,
+      "sha256": "ed633638e8a8a60e5d67e4850627804b0645b5522a68fc1688cd00ae59a9b0fe"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "bytes": 926,
+      "sha256": "da2fd3eb5449912e616ff15df791bfbba869c10991c1b7348eacc3fc6e16fe76"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "bytes": 938,
+      "sha256": "12f0c7cfde5be0cef9c8064aa3cf6c3be155aefcfb26ff5b4c586c601c21a0fc"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "bytes": 1305,
+      "sha256": "e991cbcb3d5ac11b2dcb58c266661c836ca916554cfd91e3b04ba8d024825b0f"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "bytes": 2230,
+      "sha256": "9003bf54aa9675c9022e6d21428e060071fe3ac952b269994b02ef05a3504767"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "bytes": 933,
+      "sha256": "efd04752f59bf4ca5576f74a5e1279cbe1bc0ae3813650963b88dbf01965655b"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "bytes": 546,
+      "sha256": "bc97c6be079643ef5dfdcb51a56a61adc6299c007fed727fa1231dc7c88dbe41"
+    },
+    {
+      "path": "106/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "bytes": 759,
+      "sha256": "f535c638b436db11ad3663ba33aa591234a446af552b7c3b5d31f86407d1898a"
+    },
+    {
+      "path": "106/current-surefire-redacted/index.json",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/index.json",
+      "bytes": 4096,
+      "sha256": "f59ee07172084674c6afcdb86fd3a3efea19cf7a98cd6fb8944ae51bc4b42219"
+    },
+    {
+      "path": "106/current-surefire-redacted/run-binding.json",
+      "source": "verification/a210-r4/106-a119-full-isolation-regression/current-surefire-redacted/run-binding.json",
+      "bytes": 2289,
+      "sha256": "d972574b1ea4f2996ee8ba9fbd7b7977f1588ebd4c900f1faec03f054cba9ea5"
+    },
+    {
+      "path": "107/runner.json",
+      "source": "verification/a210-r4/107-a126-sales-daily-usability-regression/runner.json",
+      "bytes": 19198,
+      "sha256": "b20cbb2dd8d0daff3934bd21f56ef19b06961f67683daaaeb48098bc1b196cf6"
+    },
+    {
+      "path": "107/review-binding.json",
+      "source": "verification/a210-r4/107-a126-sales-daily-usability-regression/review-binding.json",
+      "bytes": 991,
+      "sha256": "5bcf59a559c25101a49b59eee424735e9f0dfb5aaf24bbe2a883f0e72c3a4c37"
+    },
+    {
+      "path": "107/current-child-result-redacted.json",
+      "source": "verification/a210-r4/107-a126-sales-daily-usability-regression/current-child-result-redacted.json",
+      "bytes": 111117,
+      "sha256": "4b13e608a408369b29a7fd9bcf1592f3dd58119213ac10b10f443b2f7a85d126"
+    },
+    {
+      "path": "107/screenshots/a126-delivery-notice-list-20261003164113-16a2d18d.png",
+      "source": "verification/playwright/a126-delivery-notice-list-20261003164113-16a2d18d.png",
+      "bytes": 102936,
+      "sha256": "a94a2028c91aee9088aafa92ad12824dced30828a2f9e11a172044d540d3dc61"
+    },
+    {
+      "path": "107/screenshots/a126-sales-order-list-20261003164113-16a2d18d.png",
+      "source": "verification/playwright/a126-sales-order-list-20261003164113-16a2d18d.png",
+      "bytes": 98828,
+      "sha256": "47898f257150b071aac322a41d063b161da9abe30ca51564f3f8cd91ef2f4f5a"
+    },
+    {
+      "path": "107/screenshots/a126-sales-out-list-20261003164113-16a2d18d.png",
+      "source": "verification/playwright/a126-sales-out-list-20261003164113-16a2d18d.png",
+      "bytes": 100752,
+      "sha256": "d530c2e5148956608c8ef9a9cb3941e132bd52233a83b8ff91a368a571c45c2d"
+    },
+    {
+      "path": "108/runner.json",
+      "source": "verification/a210-r4/108-a128-list-query-unification-regression/runner.json",
+      "bytes": 14737,
+      "sha256": "930d37a19c3ee4664fec4416d986267e26c0494925d2bc1fb853ea59133cdb79"
+    },
+    {
+      "path": "108/review-binding.json",
+      "source": "verification/a210-r4/108-a128-list-query-unification-regression/review-binding.json",
+      "bytes": 671,
+      "sha256": "c697d9abdc05c4225d37f2406892c1af9a1b79c084cdcad818b24a4bfd308869"
+    },
+    {
+      "path": "108/current-child-result.json",
+      "source": "verification/a210-r4/108-a128-list-query-unification-regression/current-child-result.json",
+      "bytes": 6415,
+      "sha256": "5361fe9f62f53a072e7e51b1bdc5ee0aff4f90182b6ef792881f122598e1ba8a"
+    },
+    {
+      "path": "108/screenshots/a128-list-query-unification-20261003164302.png",
+      "source": "verification/playwright/a128-list-query-unification-20261003164302.png",
+      "bytes": 105751,
+      "sha256": "8e2b1874b5ff36d5f632545dab0820a0f1105df1093b1860b7660d75747d465b"
+    },
+    {
+      "path": "109/runner.json",
+      "source": "verification/a210-r4/109-a129-purchase-requisition-order-lifecycle-regression/runner.json",
+      "bytes": 14700,
+      "sha256": "0d8ae8be008b38947c13a9dcd14d996fa492d468a02c56717bfe19b66d4360ff"
+    },
+    {
+      "path": "109/review-binding.json",
+      "source": "verification/a210-r4/109-a129-purchase-requisition-order-lifecycle-regression/review-binding.json",
+      "bytes": 751,
+      "sha256": "f77a5d316961947726cabf41a62e78bbfaa7d7f51bf50d78b2ddc6c85ff94a98"
+    },
+    {
+      "path": "109/current-child-stdout.txt",
+      "source": "verification/a210-r4/109-a129-purchase-requisition-order-lifecycle-regression/current-child-stdout.txt",
+      "bytes": 311,
+      "sha256": "cff97be2289b905f184f534bcd5649a776c31061e2c113bb67f326595a4916a5"
+    },
+    {
+      "path": "110/runner.json",
+      "source": "verification/a210-r4/110-a134-security-boundary-regression/runner.json",
+      "bytes": 18687,
+      "sha256": "c921a85a75d4dc2ec8fd8d69a4b519e0e424ff1c81a2236a1a69c9577b0c2199"
+    },
+    {
+      "path": "110/review-binding.json",
+      "source": "verification/a210-r4/110-a134-security-boundary-regression/review-binding.json",
+      "bytes": 736,
+      "sha256": "5f847c2a607d6bc2f77d3318b416c2c1f13e6575b4c248a97403f4c3afba6a22"
+    },
+    {
+      "path": "110/current-child-stdout.txt",
+      "source": "verification/a210-r4/110-a134-security-boundary-regression/current-child-stdout.txt",
+      "bytes": 4000,
+      "sha256": "4001f3f2d0eda8cdc14352981980c550b142146502a2ef631f6a94899bed22dd"
+    },
+    {
+      "path": "111/runner.json",
+      "source": "verification/a210-r4/111-a135-public-security-boundary-regression/runner.json",
+      "bytes": 19758,
+      "sha256": "a3660aa4de173e8242798f6c466d6817c58552ff809ae18a518ea9503612cfe0"
+    },
+    {
+      "path": "111/review-binding.json",
+      "source": "verification/a210-r4/111-a135-public-security-boundary-regression/review-binding.json",
+      "bytes": 1397,
+      "sha256": "90c8682da0d5b7bd97f51e5aeea3ace63d7509d3eda166819010b7651861c14d"
+    },
+    {
+      "path": "111/current-child-result.json",
+      "source": "verification/a210-r4/111-a135-public-security-boundary-regression/current-child-result.json",
+      "bytes": 9129,
+      "sha256": "c6fccf1aa47203664b853c8082352c163d7eaacdbbb0f6915d69f9804e2c9099"
+    },
+    {
+      "path": "112/runner.json",
+      "source": "verification/a210-r4/112-a136-operation-log-actor-regression/runner.json",
+      "bytes": 19679,
+      "sha256": "236e8f0127651182da15a7d9a568a243b4b313b0c16ec92c4a5529aaa1c07fd2"
+    },
+    {
+      "path": "112/review-binding.json",
+      "source": "verification/a210-r4/112-a136-operation-log-actor-regression/review-binding.json",
+      "bytes": 1091,
+      "sha256": "7f2445f620e8713e4ecb403c523e3ba2527d81a94cf463246422aa51c6365259"
+    },
+    {
+      "path": "112/current-child-result.json",
+      "source": "verification/a210-r4/112-a136-operation-log-actor-regression/current-child-result.json",
+      "bytes": 151953,
+      "sha256": "dd409971ef2896f4f0fb2eb82ee82e8e93cdefcf9a42473734405c7f465d2f0b"
+    },
+    {
+      "path": "113/runner.json",
+      "source": "verification/a210-r4/113-a137-tenant-schema-constraint-regression/runner.json",
+      "bytes": 19054,
+      "sha256": "5f62f5ec6e628bf5cf4db789f2942e3948fbc8e9f6b79ba67b18150b9112cb93"
+    },
+    {
+      "path": "113/review-binding.json",
+      "source": "verification/a210-r4/113-a137-tenant-schema-constraint-regression/review-binding.json",
+      "bytes": 1147,
+      "sha256": "59190431b0a028bc0ef7dd80f8d60e4dc28b1e737b466c45ba3eb98d6aea6a87"
+    },
+    {
+      "path": "113/current-child-result.json",
+      "source": "verification/a210-r4/113-a137-tenant-schema-constraint-regression/current-child-result.json",
+      "bytes": 21158,
+      "sha256": "873ea8e045ab68be6f663fcc9f28836c8a874fdb9cdd7c3a9a0484e985d653ce"
+    },
+    {
+      "path": "116/runner.json",
+      "source": "verification/a210-r4/116-a139-list-fail-closed-regression/runner.json",
+      "bytes": 14999,
+      "sha256": "d02b1b52f198526d32ca39e619512c544c01f494602235a5c75970a9c57fbd75"
+    },
+    {
+      "path": "116/review-binding.json",
+      "source": "verification/a210-r4/116-a139-list-fail-closed-regression/review-binding.json",
+      "bytes": 1397,
+      "sha256": "628ebf1acec5453545c2b9956dbd539bae260b21590a0d49d281c67079400114"
+    },
+    {
+      "path": "116/current-child-result-redacted.json",
+      "source": "verification/a210-r4/116-a139-list-fail-closed-regression/current-child-result-redacted.json",
+      "bytes": 64510,
+      "sha256": "614ef319278fc050f80fce0e600980260ca210148952ebaa96e35587f030e8f9"
+    },
+    {
+      "path": "116/screenshots/a139-admin-catalog-20261003165627.png",
+      "source": "verification/playwright/a139-admin-catalog-20261003165627.png",
+      "bytes": 135924,
+      "sha256": "f22c57c31d3c66bb0a0b54eb9692fc3c6f3694cd36ac0c769d339b483838171c"
+    },
+    {
+      "path": "116/screenshots/a139-stock-count-form-list-20261003165627.png",
+      "source": "verification/playwright/a139-stock-count-form-list-20261003165627.png",
+      "bytes": 102760,
+      "sha256": "3315502f62e77b039e90bd441171b8508e633814ed19a207c0690cc7818cee8b"
+    },
+    {
+      "path": "116/screenshots/a139-stock-count-gain-form-list-20261003165627.png",
+      "source": "verification/playwright/a139-stock-count-gain-form-list-20261003165627.png",
+      "bytes": 101451,
+      "sha256": "b3586d91a5d04c092e8da182bac24af06b604fed58f082e21352991548cb56e6"
+    },
+    {
+      "path": "116/screenshots/a139-stock-count-loss-form-list-20261003165627.png",
+      "source": "verification/playwright/a139-stock-count-loss-form-list-20261003165627.png",
+      "bytes": 99987,
+      "sha256": "8bfdb35adc6ff343a3e037828659d9bc6299e08054bcfa388daef59fd49415f7"
+    },
+    {
+      "path": "116/screenshots/a139-warehouse-menu-20261003165627.png",
+      "source": "verification/playwright/a139-warehouse-menu-20261003165627.png",
+      "bytes": 94911,
+      "sha256": "a5501471d6fe71def5446e29dbd50c31eaef7aeb266f2ccbc1ae3884323049bf"
+    },
+    {
+      "path": "118/runner.json",
+      "source": "verification/a210-r4/118-a141-formal-settlement-regression/runner.json",
+      "bytes": 16530,
+      "sha256": "136865db78c36d60b580f53845700e85b44eeeff5a0a41159d47854e233b35a5"
+    },
+    {
+      "path": "118/review-binding.json",
+      "source": "verification/a210-r4/118-a141-formal-settlement-regression/review-binding.json",
+      "bytes": 1661,
+      "sha256": "a61aa39cd2e0c18d495c1224b0453c0399cc3f276d4c6be8c6f14c3325df1e77"
+    },
+    {
+      "path": "118/current-child-result.json",
+      "source": "verification/a210-r4/118-a141-formal-settlement-regression/current-child-result.json",
+      "bytes": 560414,
+      "sha256": "128db2b73e4ee190f04d3c6ee4904188a093d92e39307dd7185438078cbdcbe8"
+    },
+    {
+      "path": "118/screenshots/a141-payment-1920x1080-20261003165726-33a11821.png",
+      "source": "verification/a141-formal-settlement/20261003165726-33a11821/screenshots/a141-payment-1920x1080-20261003165726-33a11821.png",
+      "bytes": 155550,
+      "sha256": "184b0128aab061c119a5f56ffb87f893688efabe6e2f447fc40b868094908ee6"
+    },
+    {
+      "path": "118/screenshots/a141-receipt-1366x768-20261003165726-33a11821.png",
+      "source": "verification/a141-formal-settlement/20261003165726-33a11821/screenshots/a141-receipt-1366x768-20261003165726-33a11821.png",
+      "bytes": 148023,
+      "sha256": "771dc2a5c84a3551e95a1ab0c4fd5e4995c1262d6b419fb49f834a04e6cc7534"
+    },
+    {
+      "path": "119/runner.json",
+      "source": "verification/a210-r4/119-a141-settlement-migration-regression/runner.json",
+      "bytes": 20319,
+      "sha256": "1a2db50b3b4a37e06b7ed8e0682b44a65fb95e56fcb28306b41cef8ab5875016"
+    },
+    {
+      "path": "119/review-binding.json",
+      "source": "verification/a210-r4/119-a141-settlement-migration-regression/review-binding.json",
+      "bytes": 1540,
+      "sha256": "6a44acfccf3dd91a51a095e25c653d5b8118a5962fa44effe8e8e44d0d0f348a"
+    },
+    {
+      "path": "119/current-child-result.json",
+      "source": "verification/a210-r4/119-a141-settlement-migration-regression/current-child-result.json",
+      "bytes": 52944,
+      "sha256": "f559d0ec2af82b4081ba78eb84d5ee7ae5f1f692db37a539d9a6efc4ed611f4a"
+    },
+    {
+      "path": "119/legacy-backup-source-proof.json",
+      "source": "verification/a210-r4/119-a141-settlement-migration-regression/legacy-backup-source-proof.json",
+      "bytes": 691878,
+      "sha256": "7739377d1ad6e97ac14c7eda947db9665787061b27ccf5f3ce77131202ede49e"
+    },
+    {
+      "path": "119/legacy-backup-compatibility-receipt.json",
+      "source": "verification/a210-r4/119-a141-settlement-migration-regression/legacy-backup-compatibility-receipt.json",
+      "bytes": 1376,
+      "sha256": "95d1f864360bf786751a0e7203f22fae2e101a9cc742c474bceaf6a57e8775df"
+    },
+    {
+      "path": "120/runner.json",
+      "source": "verification/a210-r4/120-a163-cash-transfer-regression/runner.json",
+      "bytes": 15393,
+      "sha256": "f5894fb9818dac8a889620d59e1d8214e33b23d29a17b3e5914b868322a21437"
+    },
+    {
+      "path": "120/review-binding.json",
+      "source": "verification/a210-r4/120-a163-cash-transfer-regression/review-binding.json",
+      "bytes": 1967,
+      "sha256": "c6a0acca733ed50c93f437db55ac6e367073459b865b8ee640f1bf012e913d02"
+    },
+    {
+      "path": "121/incident-diagnostic.json",
+      "source": "verification/a210-r4/121-a142-sales-return-regression/incident-diagnostic.json",
+      "bytes": 5232,
+      "sha256": "8946461658bf0303a906b324003bdbda5a02b1237e24cdbdd5ce3633f5bdbb6c"
+    }
+  ],
+  "safety": "only reviewed/redacted child copies; no raw lock, fixture ledger, recovery ownership snapshots, process logs or original Surefire credential logs",
+  "budgetCheckpoint": {
+    "at": "2026-10-04T01:25:28+08:00",
+    "wallSeconds": 3314,
+    "goalTokensTotal": 16867226,
+    "goalSecondsTotal": 43801,
+    "goalTokenDelta": 1111524,
+    "goalSecondsDelta": 3314,
+    "limits": "time/tokens/cumulative agents/compactions unbounded; concurrent3,commit10,full0"
+  },
+  "docsGovernance": {
+    "ok": true,
+    "currentDocCount": 36,
+    "taskState": "active",
+    "reportCount": 227,
+    "reportFileListSha256": "0cf42075e1e74a98c782a1fad3cb2e86b858f12ede58373cf4e48d12428b6fc6"
+  },
+  "gitDiffWhitespaceCheck": "PASS",
+  "independentCheckpointReview": {
+    "ok": true,
+    "reviewer": "a209_acceptance_design",
+    "filesVerified": 63,
+    "codeConfigEntriesUnchanged": 955,
+    "scope": "checkpoint submission only, not R4/A210 acceptance",
+    "actualTotalFilesWithIndex": 64
+  },
+  "archiveCheckpoint": {
+    "at": "2026-10-04T01:31:16+08:00",
+    "wallSeconds": 3662,
+    "goalTokensTotal": 16949302,
+    "goalSecondsTotal": 44149,
+    "goalTokenDelta": 1193600,
+    "goalSecondsDelta": 3662
+  }
+}

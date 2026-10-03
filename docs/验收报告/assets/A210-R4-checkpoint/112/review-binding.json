@@ -1,0 +1,21 @@
+{
+  "runnerRunId": "a2380586ec5d4df99f012e473ceae899",
+  "child": "verification/a136-operation-log-actor-isolation/a136-51086ae2717d-result.json",
+  "childSha256": "dd409971ef2896f4f0fb2eb82ee82e8e93cdefcf9a42473734405c7f465d2f0b",
+  "binding": "unique exact path in parent stdout and matching ok/cleanup; generated/completed within child interval",
+  "status": "PASS",
+  "reviewer": "a208_identity_review",
+  "contracts": [
+    "42 permission matrix cases",
+    "6 list/CSV groups including 1005 records across 2 pages",
+    "7 logout HTTP200",
+    "V96 to V97 to V126 and second boot no new history",
+    "two tenant lifecycle and backup/restore log identity/deduplication"
+  ],
+  "cleanup": "2 owned processes closed without forced kill; DB/Redis/business fixtures zero; all runner closures pass",
+  "limitations": [
+    "historical 130109 record corpus explicitly not_replayed",
+    "private initial legacy and intermediate snapshots excluded"
+  ],
+  "secretReview": "no raw known credentials, session token, Cookie/Bearer/PBKDF2 or private key; audit id/state/run namespace retained"
+}

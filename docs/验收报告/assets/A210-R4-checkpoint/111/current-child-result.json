@@ -1,0 +1,189 @@
+{
+  "batch": "20261003164611",
+  "generatedAt": "2026-10-03T16:46:11.108Z",
+  "ok": false,
+  "requests": [],
+  "anonymous": {},
+  "authenticated": {},
+  "management": {},
+  "passwordReset": {
+    "token": "e805db0f1ddd",
+    "ok": false,
+    "source": {
+      "requests": 11,
+      "applicationDefaultLimitsUsed": true,
+      "forwardedForVaried": true,
+      "globalCount": 10,
+      "sourceCount": 10,
+      "accountKeyCount": 10,
+      "rejectedAccountKeyCreated": false,
+      "redisKeyCount": 12,
+      "ttlMs": {
+        "jdy:a135:{e805db0f1ddd-source}:account:047f1e622534a27eb15af46d15e157ef14d1cca898fde16997d06f0d06bbe941": 875079,
+        "jdy:a135:{e805db0f1ddd-source}:account:126ab1ba2605e550074962bdfa0cc94040dc73c8b6249e26289c17f98b054f37": 872890,
+        "jdy:a135:{e805db0f1ddd-source}:account:2321be2d8549bc63800e2f56c2197e55fa05ab98044078a9fdb345724ac7999c": 871769,
+        "jdy:a135:{e805db0f1ddd-source}:account:8635f2eaaf89ee72d0b8317d0ef2d7446cb817155a75be2f67f46ce76daca21b": 874336,
+        "jdy:a135:{e805db0f1ddd-source}:account:a30c51d5f235ece96de55a80c2c7b020f6a8d78bce89948395abbb7df1369b72": 870051,
+        "jdy:a135:{e805db0f1ddd-source}:account:b53deb7eaf048a48ca20e04d5a7f50da891ded9cfb976412c9d95ec8fd7d7a69": 868969,
+        "jdy:a135:{e805db0f1ddd-source}:account:e25e6080c83b3f41b59e370bdfd6b93228ae01e8843822741c4331281cf63d79": 872064,
+        "jdy:a135:{e805db0f1ddd-source}:account:f1b3d818e6b28594a5877d9bb0533cf4bef3152d8c267b6bef96b173290bcf1f": 870447,
+        "jdy:a135:{e805db0f1ddd-source}:account:fb9300c1ff7f2cc493ca660972157ab292e2f7eade8e0374cc87aaadc5be5397": 869327,
+        "jdy:a135:{e805db0f1ddd-source}:account:fc363f2f0875264639fb51839842eb7cd1c88d1ec5c8acee97e42e82d289bea7": 866122,
+        "jdy:a135:{e805db0f1ddd-source}:global": 25538,
+        "jdy:a135:{e805db0f1ddd-source}:source:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0": 564948
+      },
+      "databaseUnchanged": true
+    },
+    "global": {},
+    "badRedis": {},
+    "profileGuard": {
+      "expectedMessage": "非 local/test/regression 环境不得放宽密码找回 Redis 门禁",
+      "probes": [
+        {
+          "label": "default",
+          "profiles": "<default>",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 63599,
+          "log": "verification/a135-password-reset-isolation/profile-guard-default-e805db0f1ddd-20261003164611.log"
+        },
+        {
+          "label": "production",
+          "profiles": "production",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 63624,
+          "log": "verification/a135-password-reset-isolation/profile-guard-production-e805db0f1ddd-20261003164611.log"
+        },
+        {
+          "label": "local-production",
+          "profiles": "local,production",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 63636,
+          "log": "verification/a135-password-reset-isolation/profile-guard-local-production-e805db0f1ddd-20261003164611.log"
+        }
+      ]
+    },
+    "knownAccounts": {},
+    "responseContract": {},
+    "processes": [
+      {
+        "name": "profile-guard-default-e805db0f1ddd",
+        "port": 63599,
+        "log": "verification/a135-password-reset-isolation/profile-guard-default-e805db0f1ddd-20261003164611.log"
+      },
+      {
+        "name": "profile-guard-production-e805db0f1ddd",
+        "port": 63624,
+        "log": "verification/a135-password-reset-isolation/profile-guard-production-e805db0f1ddd-20261003164611.log"
+      },
+      {
+        "name": "profile-guard-local-production-e805db0f1ddd",
+        "port": 63636,
+        "log": "verification/a135-password-reset-isolation/profile-guard-local-production-e805db0f1ddd-20261003164611.log"
+      },
+      {
+        "name": "source-e805db0f1ddd",
+        "port": 63646,
+        "log": "verification/a135-password-reset-isolation/source-e805db0f1ddd-20261003164611.log"
+      },
+      {
+        "name": "main-e805db0f1ddd",
+        "port": 63754,
+        "log": "verification/a135-password-reset-isolation/main-e805db0f1ddd-20261003164611.log"
+      }
+    ],
+    "cleanup": {
+      "redisKeysDeleted": {
+        "source": 12,
+        "jdy:a135:{e805db0f1ddd-source}": 0,
+        "jdy:a135:{e805db0f1ddd-main}": 102,
+        "jdy:a135:{e805db0f1ddd-bad}": 0,
+        "jdy:a135:{e805db0f1ddd-guard-default}": 0,
+        "jdy:a135:{e805db0f1ddd-guard-production}": 0,
+        "jdy:a135:{e805db0f1ddd-guard-local-production}": 0
+      },
+      "errors": [],
+      "signalHandling": {
+        "graceful": [
+          "SIGHUP",
+          "SIGINT",
+          "SIGTERM"
+        ],
+        "uncatchable": {
+          "SIGKILL": "cleanup cannot run; unique database and Redis prefixes remain discoverable for manual residue removal"
+        }
+      },
+      "exitLastResortKills": [],
+      "fixtureResidue": {
+        "done": 0,
+        "roles": 0,
+        "users": 0,
+        "grants": 0,
+        "outbox": 0,
+        "pending": 0,
+        "requests": 0,
+        "requestLogs": 0
+      },
+      "fixtureRequestResidue": 0,
+      "restoredFingerprint": {
+        "requests": "9c3e458b9f7c2412131aede1d98e0253",
+        "requestLogs": "1c11a8633f77cdb93c5595aa10e9481e",
+        "resetOutbox": "0347bc71f0129e5e7e809bc9e2392b17"
+      },
+      "fingerprintRestored": true,
+      "forcedProcessKills": []
+    },
+    "baselineFingerprint": {
+      "requests": "9c3e458b9f7c2412131aede1d98e0253",
+      "requestLogs": "1c11a8633f77cdb93c5595aa10e9481e",
+      "resetOutbox": "0347bc71f0129e5e7e809bc9e2392b17"
+    },
+    "baselinePendingCount": 0,
+    "error": "AggregateError: global request 101 transport failed before and after the safe capped-request retry\n    at postAlreadyRateLimitedPasswordReset (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:525:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runPasswordResetIsolation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:1126:33)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:1295:26"
+  },
+  "browser": {
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "consoleMessages": [],
+    "failedResponses": [],
+    "screenshots": [
+      "verification/playwright/a135-public-login-20261003164611.png",
+      "verification/playwright/a135-warehouse-authorized-account-sets-20261003164611.png"
+    ]
+  },
+  "cleanup": {
+    "apiSessions": {},
+    "browserSession": null,
+    "errors": []
+  },
+  "intentionalSideEffects": {
+    "loginAuditRetained": true,
+    "sessionLifecycleUpdatesRetained": true,
+    "loginAttempts": [
+      "ADMIN API",
+      "WAREHOUSE API",
+      "FINANCE API",
+      "WAREHOUSE browser"
+    ],
+    "note": "The script creates no business fixture. It logs out every session but retains normal successful-login audit rows and login/logout session version updates as required by the A135 contract.",
+    "passwordResetFixturesRestored": true,
+    "passwordResetIsolationLogsRetained": [
+      "verification/a135-password-reset-isolation/profile-guard-default-e805db0f1ddd-20261003164611.log",
+      "verification/a135-password-reset-isolation/profile-guard-production-e805db0f1ddd-20261003164611.log",
+      "verification/a135-password-reset-isolation/profile-guard-local-production-e805db0f1ddd-20261003164611.log",
+      "verification/a135-password-reset-isolation/source-e805db0f1ddd-20261003164611.log",
+      "verification/a135-password-reset-isolation/main-e805db0f1ddd-20261003164611.log"
+    ]
+  },
+  "error": "Error: AggregateError: global request 101 transport failed before and after the safe capped-request retry\n    at postAlreadyRateLimitedPasswordReset (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:525:13)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async runPasswordResetIsolation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:1126:33)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:1295:26\n    at runPasswordResetIsolation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:1289:11)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a135-public-security-boundary-regression.mjs:1295:26"
+}

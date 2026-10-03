@@ -1,0 +1,20 @@
+{
+  "runnerRunId": "c356d10f42174a5780916cad1f152edb",
+  "status": "PASS",
+  "reviewer": "a209_acceptance_design; a208_browser_review for public evidence",
+  "currentEvidence": "current-surefire-redacted/* + run-binding.json (original current-surefire/index.json)",
+  "contracts": {
+    "testSuites": 8,
+    "tests": 33,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "binding": "current JVM surefirebooter-20261004003854791_3.jar PID45558; parent stdout tenant A119A-663201BE and test counts; index binds runId/raw SHA",
+  "limitations": [
+    "original child result fixed path restored old August data, explicitly excluded",
+    "first wrapper stdout restored empty after real PASS; bookkeeping recovered with no test rerun"
+  ],
+  "redactions": "all XML properties/system-out/system-err removed from public copies; raw SHA retained; no test attrs altered",
+  "closures": "all runner closures PASS"
+}

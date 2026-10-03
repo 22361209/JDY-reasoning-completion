@@ -1,0 +1,648 @@
+{
+  "ok": true,
+  "generatedAt": "2026-10-03T16:55:12.407Z",
+  "container": "jdy-erp-postgres",
+  "database": "jdy_erp",
+  "token": "b96b64d150",
+  "writableFixtureSchemas": [
+    "tenant_a137_ops_b96b64d150",
+    "tenant_a137_ui_b96b64d150"
+  ],
+  "expectedMetrics": {
+    "baseTables": 92,
+    "managedTables": 92,
+    "primaryKeys": 92,
+    "uniqueConstraints": 90,
+    "foreignKeys": 203,
+    "checkConstraints": 130,
+    "unvalidatedForeignKeys": 0,
+    "columnMismatchCount": 0,
+    "referenceConstraintMismatchCount": 0,
+    "referenceForeignKeyCount": 203,
+    "referenceForeignKeyMismatchCount": 0,
+    "retiredTaxColumns": 0,
+    "forbiddenAccountSetForeignKeys": 0
+  },
+  "migration": {
+    "script": "V98__tenant_schema_constraint_parity.sql",
+    "success": true,
+    "version": "98",
+    "checksum": 1143207774,
+    "description": "tenant schema constraint parity",
+    "installedRank": 96,
+    "sourceChecksum": 1143207774,
+    "sourceSha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02"
+  },
+  "registeredTenantInventory": {
+    "before": [
+      {
+        "id": "2cb90a27-b8c1-4b61-82eb-c841545ef9fd",
+        "schema": "tenant_a137_ops_b96b64d150",
+        "enabled": true,
+        "database": "jdy_erp",
+        "initialized": false,
+        "accountSetCode": "A137-OPS-B96B64D150"
+      },
+      {
+        "id": "23dac09d-a53f-40f4-912f-f4c6df9a9a10",
+        "schema": "tenant_a137_ui_b96b64d150",
+        "enabled": true,
+        "database": "jdy_erp",
+        "initialized": true,
+        "accountSetCode": "A137-UI-B96B64D150"
+      }
+    ],
+    "after": [
+      {
+        "id": "2cb90a27-b8c1-4b61-82eb-c841545ef9fd",
+        "schema": "tenant_a137_ops_b96b64d150",
+        "enabled": true,
+        "database": "jdy_erp",
+        "initialized": false,
+        "accountSetCode": "A137-OPS-B96B64D150"
+      },
+      {
+        "id": "23dac09d-a53f-40f4-912f-f4c6df9a9a10",
+        "schema": "tenant_a137_ui_b96b64d150",
+        "enabled": true,
+        "database": "jdy_erp",
+        "initialized": true,
+        "accountSetCode": "A137-UI-B96B64D150"
+      }
+    ],
+    "unchanged": true
+  },
+  "registeredTenantTopology": {
+    "tenant_a137_ops_b96b64d150": {
+      "registration": {
+        "id": "2cb90a27-b8c1-4b61-82eb-c841545ef9fd",
+        "schema": "tenant_a137_ops_b96b64d150",
+        "enabled": true,
+        "database": "jdy_erp",
+        "initialized": false,
+        "accountSetCode": "A137-OPS-B96B64D150"
+      },
+      "mode": "writable-fixture-observed",
+      "metrics": {
+        "before": {
+          "schema": "tenant_a137_ops_b96b64d150",
+          "baseTables": 92,
+          "foreignKeys": 203,
+          "primaryKeys": 92,
+          "managedTables": 92,
+          "checkConstraints": 130,
+          "retiredTaxColumns": 0,
+          "uniqueConstraints": 90,
+          "columnMismatchCount": 0,
+          "columnMismatchDetails": [],
+          "unvalidatedForeignKeys": 0,
+          "referenceForeignKeyCount": 203,
+          "forbiddenAccountSetForeignKeys": 0,
+          "referenceConstraintMismatchCount": 0,
+          "referenceForeignKeyMismatchCount": 0
+        },
+        "final": {
+          "schema": "tenant_a137_ops_b96b64d150",
+          "baseTables": 92,
+          "foreignKeys": 203,
+          "primaryKeys": 92,
+          "managedTables": 92,
+          "checkConstraints": 130,
+          "retiredTaxColumns": 0,
+          "uniqueConstraints": 90,
+          "columnMismatchCount": 0,
+          "columnMismatchDetails": [],
+          "unvalidatedForeignKeys": 0,
+          "referenceForeignKeyCount": 203,
+          "forbiddenAccountSetForeignKeys": 0,
+          "referenceConstraintMismatchCount": 0,
+          "referenceForeignKeyMismatchCount": 0
+        }
+      },
+      "fingerprints": {
+        "before": {
+          "schema": {
+            "sha256": "622ac4a508ebf42dc17421c1db2ca781324968a4047ad489e7760d4e2503598b",
+            "bytes": 283751
+          },
+          "data": {
+            "sha256": "0b25753041ec7af47dda583b3a59f70d381639d09c7d9e7d225f32df28bd7d38",
+            "bytes": 41235
+          }
+        },
+        "final": {
+          "schema": {
+            "sha256": "622ac4a508ebf42dc17421c1db2ca781324968a4047ad489e7760d4e2503598b",
+            "bytes": 283751
+          },
+          "data": {
+            "sha256": "0b25753041ec7af47dda583b3a59f70d381639d09c7d9e7d225f32df28bd7d38",
+            "bytes": 41235
+          }
+        }
+      }
+    },
+    "tenant_a137_ui_b96b64d150": {
+      "registration": {
+        "id": "23dac09d-a53f-40f4-912f-f4c6df9a9a10",
+        "schema": "tenant_a137_ui_b96b64d150",
+        "enabled": true,
+        "database": "jdy_erp",
+        "initialized": true,
+        "accountSetCode": "A137-UI-B96B64D150"
+      },
+      "mode": "writable-fixture-observed",
+      "metrics": {
+        "before": {
+          "schema": "tenant_a137_ui_b96b64d150",
+          "baseTables": 92,
+          "foreignKeys": 203,
+          "primaryKeys": 92,
+          "managedTables": 92,
+          "checkConstraints": 130,
+          "retiredTaxColumns": 0,
+          "uniqueConstraints": 90,
+          "columnMismatchCount": 0,
+          "columnMismatchDetails": [],
+          "unvalidatedForeignKeys": 0,
+          "referenceForeignKeyCount": 203,
+          "forbiddenAccountSetForeignKeys": 0,
+          "referenceConstraintMismatchCount": 0,
+          "referenceForeignKeyMismatchCount": 0
+        },
+        "final": {
+          "schema": "tenant_a137_ui_b96b64d150",
+          "baseTables": 92,
+          "foreignKeys": 203,
+          "primaryKeys": 92,
+          "managedTables": 92,
+          "checkConstraints": 130,
+          "retiredTaxColumns": 0,
+          "uniqueConstraints": 90,
+          "columnMismatchCount": 0,
+          "columnMismatchDetails": [],
+          "unvalidatedForeignKeys": 0,
+          "referenceForeignKeyCount": 203,
+          "forbiddenAccountSetForeignKeys": 0,
+          "referenceConstraintMismatchCount": 0,
+          "referenceForeignKeyMismatchCount": 0
+        }
+      },
+      "fingerprints": {
+        "before": {
+          "schema": {
+            "sha256": "bf03a212d9e590126b0438f7f2dea5ed72a21a3c3552ddcbdc7b554e4cf6a854",
+            "bytes": 282242
+          },
+          "data": {
+            "sha256": "a2a3651fdaa0613a4dd2b65d97bee825dcd90639deb08ffd0996872becc25cc1",
+            "bytes": 41051
+          }
+        },
+        "final": {
+          "schema": {
+            "sha256": "bf03a212d9e590126b0438f7f2dea5ed72a21a3c3552ddcbdc7b554e4cf6a854",
+            "bytes": 282242
+          },
+          "data": {
+            "sha256": "a2a3651fdaa0613a4dd2b65d97bee825dcd90639deb08ffd0996872becc25cc1",
+            "bytes": 41051
+          }
+        }
+      }
+    }
+  },
+  "writableFixtureSync": {
+    "tenant_a137_ops_b96b64d150": {
+      "mode": "sync-allowed-fixture",
+      "metrics": {
+        "schema": "tenant_a137_ops_b96b64d150",
+        "baseTables": 92,
+        "foreignKeys": 203,
+        "primaryKeys": 92,
+        "managedTables": 92,
+        "checkConstraints": 130,
+        "retiredTaxColumns": 0,
+        "uniqueConstraints": 90,
+        "columnMismatchCount": 0,
+        "columnMismatchDetails": [],
+        "unvalidatedForeignKeys": 0,
+        "referenceForeignKeyCount": 203,
+        "forbiddenAccountSetForeignKeys": 0,
+        "referenceConstraintMismatchCount": 0,
+        "referenceForeignKeyMismatchCount": 0
+      },
+      "syncManagedCounts": [
+        92,
+        92
+      ],
+      "fingerprints": {
+        "before": {
+          "schema": {
+            "sha256": "622ac4a508ebf42dc17421c1db2ca781324968a4047ad489e7760d4e2503598b",
+            "bytes": 283751
+          },
+          "data": {
+            "sha256": "0b25753041ec7af47dda583b3a59f70d381639d09c7d9e7d225f32df28bd7d38",
+            "bytes": 41235
+          }
+        },
+        "afterFirst": {
+          "schema": {
+            "sha256": "622ac4a508ebf42dc17421c1db2ca781324968a4047ad489e7760d4e2503598b",
+            "bytes": 283751
+          },
+          "data": {
+            "sha256": "0b25753041ec7af47dda583b3a59f70d381639d09c7d9e7d225f32df28bd7d38",
+            "bytes": 41235
+          }
+        },
+        "afterSecond": {
+          "schema": {
+            "sha256": "622ac4a508ebf42dc17421c1db2ca781324968a4047ad489e7760d4e2503598b",
+            "bytes": 283751
+          },
+          "data": {
+            "sha256": "0b25753041ec7af47dda583b3a59f70d381639d09c7d9e7d225f32df28bd7d38",
+            "bytes": 41235
+          }
+        }
+      },
+      "idempotent": true
+    },
+    "tenant_a137_ui_b96b64d150": {
+      "mode": "sync-allowed-fixture",
+      "metrics": {
+        "schema": "tenant_a137_ui_b96b64d150",
+        "baseTables": 92,
+        "foreignKeys": 203,
+        "primaryKeys": 92,
+        "managedTables": 92,
+        "checkConstraints": 130,
+        "retiredTaxColumns": 0,
+        "uniqueConstraints": 90,
+        "columnMismatchCount": 0,
+        "columnMismatchDetails": [],
+        "unvalidatedForeignKeys": 0,
+        "referenceForeignKeyCount": 203,
+        "forbiddenAccountSetForeignKeys": 0,
+        "referenceConstraintMismatchCount": 0,
+        "referenceForeignKeyMismatchCount": 0
+      },
+      "syncManagedCounts": [
+        92,
+        92
+      ],
+      "fingerprints": {
+        "before": {
+          "schema": {
+            "sha256": "bf03a212d9e590126b0438f7f2dea5ed72a21a3c3552ddcbdc7b554e4cf6a854",
+            "bytes": 282242
+          },
+          "data": {
+            "sha256": "a2a3651fdaa0613a4dd2b65d97bee825dcd90639deb08ffd0996872becc25cc1",
+            "bytes": 41051
+          }
+        },
+        "afterFirst": {
+          "schema": {
+            "sha256": "bf03a212d9e590126b0438f7f2dea5ed72a21a3c3552ddcbdc7b554e4cf6a854",
+            "bytes": 282242
+          },
+          "data": {
+            "sha256": "a2a3651fdaa0613a4dd2b65d97bee825dcd90639deb08ffd0996872becc25cc1",
+            "bytes": 41051
+          }
+        },
+        "afterSecond": {
+          "schema": {
+            "sha256": "bf03a212d9e590126b0438f7f2dea5ed72a21a3c3552ddcbdc7b554e4cf6a854",
+            "bytes": 282242
+          },
+          "data": {
+            "sha256": "a2a3651fdaa0613a4dd2b65d97bee825dcd90639deb08ffd0996872becc25cc1",
+            "bytes": 41051
+          }
+        }
+      },
+      "idempotent": true
+    }
+  },
+  "mutationBoundary": {
+    "allowedRunOwnedTenantFixtures": [
+      {
+        "id": "2cb90a27-b8c1-4b61-82eb-c841545ef9fd",
+        "accountSetCode": "A137-OPS-B96B64D150",
+        "schema": "tenant_a137_ops_b96b64d150",
+        "enabled": true,
+        "initialized": false
+      },
+      {
+        "id": "23dac09d-a53f-40f4-912f-f4c6df9a9a10",
+        "accountSetCode": "A137-UI-B96B64D150",
+        "schema": "tenant_a137_ui_b96b64d150",
+        "enabled": true,
+        "initialized": true
+      }
+    ],
+    "rollbackOnlyTemporarySchemas": [
+      "tenant_a137_b96b64d150",
+      "tenant_a137_missing_b96b64d150",
+      "tenant_a137_unregistered_b96b64d150",
+      "tenant-a137-b96b64d150"
+    ],
+    "rollbackOnlyPublicTopologyTables": [
+      "public.sys_account_set",
+      "public.md_customer"
+    ],
+    "fixtureEnforcementTransaction": "BEGIN_ROLLBACK",
+    "temporaryTopologyTransaction": "BEGIN_ROLLBACK",
+    "syncTargets": [
+      {
+        "accountSetCode": "A137-OPS-B96B64D150",
+        "schema": "tenant_a137_ops_b96b64d150"
+      },
+      {
+        "accountSetCode": "A137-UI-B96B64D150",
+        "schema": "tenant_a137_ui_b96b64d150"
+      }
+    ],
+    "enforcementTargets": [
+      {
+        "accountSetCode": "A137-OPS-B96B64D150",
+        "schema": "tenant_a137_ops_b96b64d150"
+      },
+      {
+        "accountSetCode": "A137-UI-B96B64D150",
+        "schema": "tenant_a137_ui_b96b64d150"
+      }
+    ]
+  },
+  "enforcement": {
+    "invalidCheckRejected": true,
+    "invalidUniqueKeyRejected": true,
+    "invalidForeignKeyRejected": true,
+    "crossTenantSameCodeAllowed": true,
+    "sameTenantDuplicateRejected": true
+  },
+  "topologies": {
+    "orphan": {
+      "ok": true,
+      "error": "tenant FK orphan preflight failed: schema=tenant_a137_b96b64d150 constraint=fk_md_product_default_supplier_ref child=md_product parent=tenant_a137_b96b64d150.md_supplier orphan_count=1"
+    },
+    "typeDrift": {
+      "ok": true,
+      "error": "tenant column type drift: schema=tenant_a137_b96b64d150 table=md_customer column=phone expected=character varying(80) actual=text"
+    },
+    "missingTable": {
+      "ok": true,
+      "error": "registered tenant table does not exist: schema=tenant_a137_b96b64d150 table=ap_payment_allocation"
+    },
+    "unsafeSchema": {
+      "ok": true,
+      "error": "tenant schema name is unsafe or platform-scoped: schema=tenant-a137-b96b64d150"
+    },
+    "missingSchema": {
+      "ok": true,
+      "error": "registered tenant schema does not exist: schema=tenant_a137_missing_b96b64d150"
+    },
+    "freshProvision": {
+      "ok": true,
+      "metrics": {
+        "schema": "tenant_a137_b96b64d150",
+        "baseTables": 92,
+        "foreignKeys": 203,
+        "primaryKeys": 92,
+        "managedTables": 92,
+        "checkConstraints": 130,
+        "retiredTaxColumns": 0,
+        "uniqueConstraints": 90,
+        "columnMismatchCount": 0,
+        "columnMismatchDetails": [],
+        "unvalidatedForeignKeys": 0,
+        "referenceForeignKeyCount": 203,
+        "forbiddenAccountSetForeignKeys": 0,
+        "referenceConstraintMismatchCount": 0,
+        "referenceForeignKeyMismatchCount": 0
+      }
+    },
+    "extraConstraint": {
+      "ok": true,
+      "error": "tenant constraint count drifted: schema=tenant_a137_b96b64d150 pk=92 uk=90 fk=203 check=131 expected=92/90/203/130"
+    },
+    "repeatFalseSync": {
+      "ok": true,
+      "managedCounts": [
+        92,
+        92
+      ]
+    },
+    "repairedTopology": {
+      "ok": true,
+      "metrics": {
+        "schema": "tenant_a137_b96b64d150",
+        "baseTables": 92,
+        "foreignKeys": 203,
+        "primaryKeys": 92,
+        "managedTables": 92,
+        "checkConstraints": 130,
+        "retiredTaxColumns": 0,
+        "uniqueConstraints": 90,
+        "columnMismatchCount": 0,
+        "columnMismatchDetails": [],
+        "unvalidatedForeignKeys": 0,
+        "referenceForeignKeyCount": 203,
+        "forbiddenAccountSetForeignKeys": 0,
+        "referenceConstraintMismatchCount": 0,
+        "referenceForeignKeyMismatchCount": 0
+      }
+    },
+    "unknownExtraColumn": {
+      "ok": true,
+      "error": "tenant has unknown extra columns: schema=tenant_a137_b96b64d150 table=md_customer columns=a137_unknown_data"
+    },
+    "unregisteredSchema": {
+      "ok": true,
+      "error": "tenant schema registration count must equal one: schema=tenant_a137_unregistered_b96b64d150 count=0"
+    },
+    "repeatCreateMissing": {
+      "ok": true,
+      "error": "new tenant schema already exists and cannot be adopted: schema=tenant_a137_b96b64d150"
+    },
+    "spoofedExemptionName": {
+      "ok": true,
+      "error": "tenant scope FK exemption runtime drifted: reserved_names=5 exact=4 expected=4/4"
+    },
+    "duplicateSchemaRegistration": {
+      "ok": true,
+      "error": "duplicate key value violates unique constraint \"uq_sys_account_set_tenant_schema_name\""
+    }
+  },
+  "cleanup": {
+    "invalidCheckRows": 0,
+    "temporarySchemas": 0,
+    "temporaryCustomers": 0,
+    "temporaryAccountSets": 0,
+    "invalidForeignKeyRows": 0
+  },
+  "migrationGuards": {
+    "exactQuarantinedRows": true,
+    "migrationTimeReservedNameGuard": true,
+    "runtimeExemptionGuard": true,
+    "employeeAccountManagedGuard": true,
+    "sessionScopeAuthorityGuard": true,
+    "formalSettlementManagedGuard": true,
+    "salesReturnManagedGuard": true,
+    "masterDataImportManagedGuard": true,
+    "numberingRuleLatestGuard": true,
+    "materialScrapManagedGuard": true,
+    "cashTransferManagedGuard": true,
+    "productionPlanMultiLineManagedGuard": true,
+    "multilevelProductionPurchasePlanningManagedGuard": true
+  },
+  "runtimeGuardMigration": {
+    "script": "V99__tenant_schema_exemption_runtime_guard.sql",
+    "success": true,
+    "version": "99",
+    "checksum": -1144028933,
+    "description": "tenant schema exemption runtime guard",
+    "installedRank": 97,
+    "sourceChecksum": -1144028933,
+    "sourceSha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7"
+  },
+  "employeeAccountMigration": {
+    "script": "V100__employee_financial_account_master_data.sql",
+    "success": true,
+    "version": "100",
+    "checksum": 151253384,
+    "description": "employee financial account master data",
+    "installedRank": 98,
+    "sourceChecksum": 151253384,
+    "sourceSha256": "bf7bf8dd6ea0085f2c1a22e216c4bd318ea9a129a0d8fc0e608dd80b184a2a22"
+  },
+  "sessionScopeMigration": {
+    "script": "V101__session_account_scope_authority.sql",
+    "success": true,
+    "version": "101",
+    "checksum": -1668196227,
+    "description": "session account scope authority",
+    "installedRank": 99,
+    "sourceChecksum": -1668196227,
+    "sourceSha256": "23ae6cbc2791f3d8febac72a98c91cac43861b544032026f476e94d129e978a2"
+  },
+  "formalSettlementMigration": {
+    "script": "V102__formal_receipt_payment_documents.sql",
+    "success": true,
+    "version": "102",
+    "checksum": -863740837,
+    "description": "formal receipt payment documents",
+    "installedRank": 100,
+    "sourceChecksum": -863740837,
+    "sourceSha256": "b30d6e24d283fd191f7896ffda885aa01ec5dc726fc2a4b412e62e1cfece6810"
+  },
+  "salesReturnMigration": {
+    "script": "V103__sales_return_document.sql",
+    "success": true,
+    "version": "103",
+    "checksum": -1117853935,
+    "description": "sales return document",
+    "installedRank": 101,
+    "sourceChecksum": -1117853935,
+    "sourceSha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33"
+  },
+  "masterDataImportMigration": {
+    "script": "V104__master_data_excel_import.sql",
+    "success": true,
+    "version": "104",
+    "checksum": -824286064,
+    "description": "master data excel import",
+    "installedRank": 102,
+    "sourceChecksum": -824286064,
+    "sourceSha256": "8db059956bc08dbf3889e46f8ba596d4b1ea8c1588619b1d0e565be76bb01615"
+  },
+  "numberingRuleMigration": {
+    "script": "V105__numbering_rule_reliability.sql",
+    "success": true,
+    "version": "105",
+    "checksum": -848130561,
+    "description": "numbering rule reliability",
+    "installedRank": 103,
+    "sourceChecksum": -848130561,
+    "sourceSha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2"
+  },
+  "inventoryTraceMigration": {
+    "script": "V106__inventory_source_trace.sql",
+    "success": true,
+    "version": "106",
+    "checksum": 1207842815,
+    "description": "inventory source trace",
+    "installedRank": 104,
+    "sourceChecksum": 1207842815,
+    "sourceSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53"
+  },
+  "inventoryTraceCorrection": {
+    "script": "V107__inventory_source_trace_reaudit_fix.sql",
+    "success": true,
+    "version": "107",
+    "checksum": 1245463618,
+    "description": "inventory source trace reaudit fix",
+    "installedRank": 105,
+    "sourceChecksum": 1245463618,
+    "sourceSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c"
+  },
+  "materialScrapMigration": {
+    "script": "V108__production_material_scrap.sql",
+    "success": true,
+    "version": "108",
+    "checksum": 32021494,
+    "description": "production material scrap",
+    "installedRank": 106,
+    "sourceChecksum": 32021494,
+    "sourceSha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe"
+  },
+  "cashTransferMigration": {
+    "script": "V109__cash_transfer_document.sql",
+    "success": true,
+    "version": "109",
+    "checksum": -1955046012,
+    "description": "cash transfer document",
+    "installedRank": 107,
+    "sourceChecksum": -1955046012,
+    "sourceSha256": "ebc0aff46d283191012877abec2855809d16332ef018abb627340525b689a691"
+  },
+  "productionPlanMultiLineMigration": {
+    "script": "V110__production_plan_multi_line.sql",
+    "success": true,
+    "version": "110",
+    "checksum": 1117782105,
+    "description": "production plan multi line",
+    "installedRank": 108,
+    "sourceChecksum": 1117782105,
+    "sourceSha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118"
+  },
+  "multilevelProductionPurchasePlanningMigration": {
+    "script": "V111__multilevel_production_purchase_planning.sql",
+    "success": true,
+    "version": "111",
+    "checksum": 1195966262,
+    "description": "multilevel production purchase planning",
+    "installedRank": 109,
+    "sourceChecksum": 1195966262,
+    "sourceSha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157"
+  },
+  "originalTenantInventory": [],
+  "ownership": {
+    "path": "verification/a137-b96b64d150-ownership.json",
+    "sha256": "3e887fea2f0feabf858152f644f4ee80e680009e947d541a0584bd1b8b1e919f"
+  },
+  "registeredSchemas": [
+    "tenant_a137_ops_b96b64d150",
+    "tenant_a137_ui_b96b64d150"
+  ],
+  "runOwnedCleanup": {
+    "remaining": 0,
+    "synchronousSqlOnly": true
+  },
+  "originalTenantInventoryUnchanged": true,
+  "finishedAt": "2026-10-03T16:55:45.040Z"
+}

@@ -1,0 +1,15 @@
+{
+  "runnerRunId": "e47a062b0f334213a0b0af0f7b23f904",
+  "status": "PASS",
+  "reviewer": "a208_browser_review and a208_identity_review as applicable",
+  "stdoutSha256": "cff97be2289b905f184f534bcd5649a776c31061e2c113bb67f326595a4916a5",
+  "binding": "parent actual stdout from frozen unchanged executed script",
+  "contracts": "draft no reservation, audit reserve 0 to4 and remaining10 to6, duplicate audit/over audit/zero qty rejected",
+  "limitations": [
+    "fixed child historical July excluded",
+    "no PNG or explicit total assertion count",
+    "own requisition/2 PO/zero-qty SO retained per existing fixture policy"
+  ],
+  "closures": "all runner closures PASS",
+  "secretReview": "no plaintext credentials found in archived parent stdout"
+}

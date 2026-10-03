@@ -1,0 +1,26 @@
+{
+  "runnerRunId": "74c6f9f7f61c4d30aa8e787354e49dc7",
+  "status": "FAIL",
+  "observedError": "isolated regression route could not resolve every requested account set",
+  "location": "scripts/a163-cash-transfer-regression.mjs:72",
+  "hardcodedRequiredTenant": "A119OPS-49F5546B",
+  "beforeBusinessTry": true,
+  "executedBeforeFailure": "read-only actor-orphan baseline SQL and screenshot directory mkdir; fixture route validation then throws",
+  "notExecuted": "cash-transfer role/user setup, business operations, dual-tenant assertions and screenshots",
+  "candidateExcluded": {
+    "batch": "20260809235950-eda884a1",
+    "rawSha256": "cb552b53278aceae393f9136346f6301cbf08b959854c5b9105aa3f8053bf835",
+    "reason": "legacy August fixed result, stdout empty and failed before evidence construction"
+  },
+  "closures": "all 8 runner closures PASS; batch continued",
+  "scriptSha256": "32cf0852b7abc9398331b4452a25fe6d4d281bb3d48dd1eb36d5d567e67a8b2b",
+  "sameSourceAt": {
+    "4d6098dae27611d1efe07234e24ef6af281f4443": "32cf0852b7abc9398331b4452a25fe6d4d281bb3d48dd1eb36d5d567e67a8b2b",
+    "07a495a8": "32cf0852b7abc9398331b4452a25fe6d4d281bb3d48dd1eb36d5d567e67a8b2b"
+  },
+  "reviewStatus": "PASS independent failure triage a210_r4_dependency_design",
+  "followUp": "independent run-owned tenant package must support a163 purpose, exact cash-transfer business restoration and cashTransfer numbering; cannot merely connect helper because current tenant intentionally retains documents/facts/disabled accounts; preserve CAS/RESTRICT/unknown-data rejection and all original business assertions",
+  "reviewer": "root + a210_r4_dependency_design",
+  "binding": "parent stderr at exact pre-business fixture-route check; stdout empty; original full/R3/current script blob and SHA equal",
+  "notCreated": "createIsolatedAdminSessionFixture verifies required route before identity SQL and ledger registration, so no auxiliary identity or cash-transfer writes occurred"
+}

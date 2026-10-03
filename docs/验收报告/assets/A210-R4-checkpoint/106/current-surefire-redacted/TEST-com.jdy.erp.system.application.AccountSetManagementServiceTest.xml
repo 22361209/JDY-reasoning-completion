@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="5.018" tests="6" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="createAccountSetCreatesTenantSchemaSeedsAndAdminGrant" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.755">
+    </testcase>
+  <testcase name="createAccountSetRefusesASecondRegistrationForTheSameTenantSchema" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.576" />
+  <testcase name="createAccountSetRefusesToAdoptAnExistingUnregisteredSchema" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.121" />
+  <testcase name="initializeCurrentAccountSetClearsOnlyCurrentTenantSchema" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="1.427">
+    </testcase>
+  <testcase name="publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.3" />
+  <testcase name="backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="1.817" />
+</testsuite>

@@ -1,0 +1,31 @@
+{
+  "runnerRunId": "f8ff87ac715d4e0ebda8332f44e46bb9",
+  "status": "PASS",
+  "reviewer": "a209_acceptance_design",
+  "child": "verification/a141-formal-settlement/20261003165726-33a11821/result.json",
+  "childSha256": "128db2b73e4ee190f04d3c6ee4904188a093d92e39307dd7185438078cbdcbe8",
+  "binding": "source-defined summary reconstructs parent stdout fully, exact unique runResultPath",
+  "contracts": {
+    "assertions": 425,
+    "requests": 224,
+    "requestMismatches": 0,
+    "coverageFlags": 17,
+    "concurrentAuditStatuses": [
+      409,
+      200
+    ]
+  },
+  "cleanup": "public/replay 12 categories and users/roles/grants zero; stock exact baseline restored and 12 owned transactions recovered; main + after-create fault account removed; 7/7 main identities closed; requestStateUnknown false; other accounts/shared admin unchanged",
+  "visualReview": "2 PNG viewed, CNY audited v3 receipt240/payment250 match this run",
+  "screenshots": [
+    "verification/a141-formal-settlement/20261003165726-33a11821/screenshots/a141-receipt-1366x768-20261003165726-33a11821.png",
+    "verification/a141-formal-settlement/20261003165726-33a11821/screenshots/a141-payment-1920x1080-20261003165726-33a11821.png"
+  ],
+  "limitations": [
+    "5 recovery DELETE409 results are expected traced draft/posting history protection, not cleanup errors",
+    "existing settlement regression only; no receivable/payable feature expansion"
+  ],
+  "secretReview": "source safeText-redacted child accepted; do not publish raw business-recovery/owner/baseline identity snapshot",
+  "sourceReview": "1667 entries match captured baseline",
+  "closures": "all 8 runner closures PASS"
+}

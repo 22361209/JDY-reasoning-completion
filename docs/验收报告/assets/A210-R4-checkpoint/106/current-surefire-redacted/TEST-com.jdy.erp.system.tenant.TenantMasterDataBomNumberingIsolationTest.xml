@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest" time="3.361" tests="3" errors="0" skipped="0" failures="0" flakes="0">
+  <testcase name="masterDataBomAndNumberingAreTenantScoped" classname="com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest" time="1.397">
+    </testcase>
+  <testcase name="bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit" classname="com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest" time="0.706">
+    </testcase>
+  <testcase name="productReverseReferenceGuardUsesOnlyCurrentTenantSchema" classname="com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest" time="1.254">
+    </testcase>
+</testsuite>

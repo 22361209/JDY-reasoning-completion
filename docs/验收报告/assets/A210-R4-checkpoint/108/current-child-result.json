@@ -1,0 +1,225 @@
+{
+  "batch": "20261003164302",
+  "generatedAt": "2026-10-03T16:43:03.895Z",
+  "assertions": [
+    {
+      "ok": true,
+      "message": "A128 current-month sales order should be created",
+      "details": {
+        "id": "bdd83b0b-07fe-4825-8f54-bb96621e8947",
+        "billNo": "XSDD000361",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A128 current-month sales order should return a system sales order number",
+      "details": {
+        "id": "bdd83b0b-07fe-4825-8f54-bb96621e8947",
+        "billNo": "XSDD000361",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A128 previous-month sales order should be created",
+      "details": {
+        "id": "3779a23b-e97e-43c9-899f-7bf26ab6d47e",
+        "billNo": "XSDD000362",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "A128 previous-month sales order should return a system sales order number",
+      "details": {
+        "id": "3779a23b-e97e-43c9-899f-7bf26ab6d47e",
+        "billNo": "XSDD000362",
+        "totalAmount": 97.18,
+        "currency": "CNY"
+      }
+    },
+    {
+      "ok": true,
+      "message": "普通列表顶部不再渲染状态下拉"
+    },
+    {
+      "ok": true,
+      "message": "普通列表不再渲染旧只读日期占位"
+    },
+    {
+      "ok": true,
+      "message": "常用过滤条件按钮与普通查询区按钮视觉一致",
+      "details": {
+        "quickDateButtonBox": {
+          "height": "24px",
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(199, 210, 223)",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRadius": "4px",
+          "fontSize": "14px"
+        },
+        "queryButtonBox": {
+          "height": "24px",
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(199, 210, 223)",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRadius": "4px",
+          "fontSize": "14px"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "日期范围按钮与普通查询区按钮视觉一致",
+      "details": {
+        "dateRangeButtonBox": {
+          "height": "24px",
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(199, 210, 223)",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRadius": "4px",
+          "fontSize": "14px"
+        },
+        "queryButtonBox": {
+          "height": "24px",
+          "borderTopWidth": "1px",
+          "borderTopColor": "rgb(199, 210, 223)",
+          "backgroundColor": "rgb(255, 255, 255)",
+          "borderRadius": "4px",
+          "fontSize": "14px"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "打开常用过滤条件不应推动日期范围按钮",
+      "details": {
+        "before": {
+          "x": 487,
+          "y": 167,
+          "width": 74,
+          "height": 24
+        },
+        "after": {
+          "x": 487,
+          "y": 167,
+          "width": 74,
+          "height": 24
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "常用过滤条件必须包含上季度"
+    },
+    {
+      "ok": true,
+      "message": "上季度快捷过滤落到 dateFrom/dateTo",
+      "details": {
+        "previousQuarterLabel": "2026-07-01 至 2026-09-30",
+        "previousQuarter": {
+          "from": "2026-07-01",
+          "to": "2026-09-30"
+        }
+      }
+    },
+    {
+      "ok": true,
+      "message": "关键字输入不即时查询，必须回车或点击查询触发",
+      "details": {
+        "listRequestCount": 0
+      }
+    },
+    {
+      "ok": true,
+      "message": "整单视图可用明细商品字段命中订单且只显示订单",
+      "details": {
+        "totalText": "共 2 条\n200条/页\n500条/页\n1000条/页\n上一页\n第 1 页\n下一页"
+      }
+    },
+    {
+      "ok": true,
+      "message": "整单视图商品关键字命中后不展开明细行"
+    },
+    {
+      "ok": true,
+      "message": "多词关键字按 AND 匹配两个 A128 明细行",
+      "details": {
+        "totalText": "共 2 条\n200条/页\n500条/页\n1000条/页\n上一页\n第 1 页\n下一页"
+      }
+    },
+    {
+      "ok": true,
+      "message": "不存在词组合应返回空结果",
+      "details": {
+        "paginationText": "共 0 条\n200条/页\n500条/页\n1000条/页\n上一页\n第 1 页\n下一页"
+      }
+    },
+    {
+      "ok": true,
+      "message": "本月快捷过滤落到 dateFrom/dateTo",
+      "details": {
+        "quickDateLabel": "2026-10-01 至 2026-10-31",
+        "currentMonth": {
+          "from": "2026-10-01",
+          "to": "2026-10-31"
+        },
+        "timeZone": "Asia/Shanghai"
+      }
+    },
+    {
+      "ok": true,
+      "message": "本月快捷过滤排除 2026-06 单据"
+    },
+    {
+      "ok": true,
+      "message": "任意日期范围过滤排除范围外单据"
+    },
+    {
+      "ok": true,
+      "message": "状态筛选通过列头筛选激活"
+    },
+    {
+      "ok": true,
+      "message": "导出接口复用关键字和列头筛选参数"
+    },
+    {
+      "ok": true,
+      "message": "导出接口必须复用列表真实权限门禁，仓库用户读取采购汇总返回 403",
+      "details": {
+        "status": 403,
+        "text": "{\"status\":403,\"error\":\"403 FORBIDDEN\",\"message\":\"Missing permission: purchase.order.audit\",\"reason\":\"Missing permission: purchase.order.audit\"}"
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单金额列筛选按显示文本匹配且不应静默忽略",
+      "details": {
+        "total": 0
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单金额列筛选可命中显示文本 86.00",
+      "details": {
+        "total": 1
+      }
+    },
+    {
+      "ok": true,
+      "message": "销售订单未知列筛选必须按协议错误返回 400，不能静默忽略",
+      "details": {
+        "ok": false,
+        "status": 400,
+        "text": "{\"status\":400,\"error\":\"400 BAD_REQUEST\",\"message\":\"Unsupported sales order list column filter: unsupportedA128Column\",\"reason\":\"Unsupported sales order list column filter: unsupportedA128Column\"}"
+      }
+    }
+  ],
+  "screenshots": [
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a128-list-query-unification-20261003164302.png"
+  ]
+}

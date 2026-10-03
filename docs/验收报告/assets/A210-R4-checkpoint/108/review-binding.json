@@ -1,0 +1,15 @@
+{
+  "runnerRunId": "5d6243dcdd034d0198b3036bd8f388e9",
+  "status": "PASS",
+  "reviewer": "a208_browser_review",
+  "child": "verification/a128-list-query-unification-20261003164302.json",
+  "childSha256": "5361fe9f62f53a072e7e51b1bdc5ee0aff4f90182b6ef792881f122598e1ba8a",
+  "binding": "exact unique child and PNG path from parent stdout",
+  "contracts": "25/25 date/column/query/export/permission assertions",
+  "visualReview": "1 current PNG viewed; 2 owned orders",
+  "cleanup": "both orders 404 before success published; all runner closures pass",
+  "limitations": [
+    "no separate cleanup object in result"
+  ],
+  "secretReview": "no plaintext credentials found"
+}
