@@ -1,0 +1,78 @@
+"""Only the A142 owned tenant, with initial schema/data proof and RESTRICT."""
+import sys,os,json,pathlib,importlib.util,hashlib,fcntl,stat,copy,datetime
+sys.dont_write_bytecode=True
+spec=importlib.util.spec_from_file_location('business','/tmp/a210-r5-business-sql.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+P=m.P;SCHEMA='tenant_r6_a142_main_6290c01ba964271a';ACCOUNT='d49bcccc-9c21-4ac5-a0f3-5af0893e769a'
+PLAN_SHA='9860d01d73591cba2f477bb16270ce8c2deeb5d6bb193051539c45dd9aa8af92'
+def main(action):
+ assert action in ['plan','verify-before','verify-after','rollback','commit']
+ lock=pathlib.Path(os.environ['TMPDIR'])/'jdy-erp-regression-suite.lock';assert m.sha(lock/'owner.json')==m.OWNER_SHA
+ assert m.safety.read_private_json(P/'r5-identities-receipt.json')['closed'] is True
+ assert m.safety.read_private_json(P/'r5-after-identities-proof.json')['ok'] is True
+ assert m.safety.read_private_json(P/'r5-after-identities-postflight.json')['ok'] is True
+ runtime_module=m.safety.load_runtime_module();runtime=runtime_module.Runtime(m.ROOT,runtime_module.Docker())
+ path=runtime.directory/'isolated-runtime.lock';fd=os.dup(3) if os.environ.get('JDY_R5_RUNTIME_LOCK_FD')=='3' else os.open(path,os.O_RDWR|os.O_NOFOLLOW)
+ with os.fdopen(fd,'rb+') as stream:
+  st=os.fstat(stream.fileno());assert stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and stat.S_IMODE(st.st_mode)==0o600 and st.st_nlink==1
+  fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB);assert (st.st_dev,st.st_ino)==(path.stat().st_dev,path.stat().st_ino)
+  runtime.verify();binding=m.safety.runtime_binding(runtime);assert binding==m.safety.read_private_json(P/'r5-inventory/binding.json')['binding']
+  execute=lambda sql:m.safety.sql_execute(binding,sql)
+  read=lambda sql:json.loads(execute('BEGIN READ ONLY; SELECT '+sql+'; COMMIT;'))
+  before=m.safety.read_private_json(P/'r5-after-identities-data.json')
+  owned=m.safety.read_private_json(m.ROOT/'verification/a209-r6/a142_main-6290c01ba964271a-001-owned.json')
+  after={t:copy.deepcopy(rows) for t,rows in before.items() if not t.startswith(SCHEMA+'.')}
+  assert [r for r in before['public.sys_account_set'] if r['id']==ACCOUNT]==[owned['account']]
+  after['public.sys_account_set']=[r for r in after['public.sys_account_set'] if r['id']!=ACCOUNT]
+  metadata=(P/'r5-tenant-metadata.sql').read_text()
+  summary=lambda t:"(SELECT jsonb_build_object('count',count(*),'sha256',encode(public.digest(COALESCE(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),''),'sha256'),'hex')) FROM "+m.table(SCHEMA+'.'+t)+' r)'
+  data="(SELECT jsonb_object_agg(name,state) FROM (VALUES "+','.join('('+m.lit(t)+','+summary(t)+')' for t in owned['initial']['tables'])+') states(name,state))'
+  clean_catalog="(SELECT jsonb_set(x,'{tables}',(SELECT jsonb_agg(t - ARRAY['relpages','reltuples','relallvisible','relfrozenxid','relminmxid'] ORDER BY (t->>'oid')::oid) FROM jsonb_array_elements(x->'tables') t)) FROM (SELECT "+m.CATALOG+" x) s)"
+  unsafe="(SELECT count(*) FROM pg_event_trigger WHERE evtenabled<>'D') + (SELECT count(*) FROM pg_class c WHERE c.oid='public.sys_account_set'::regclass AND (c.relrowsecurity OR c.relforcerowsecurity OR c.relkind<>'r' OR EXISTS(SELECT 1 FROM pg_inherits i WHERE i.inhrelid=c.oid OR i.inhparent=c.oid) OR EXISTS(SELECT 1 FROM pg_rewrite r WHERE r.ev_class=c.oid) OR EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND NOT t.tgisinternal)))"
+  assert read(unsafe)==0
+  if action=='plan':
+   assert read(m.snapshots(sorted(before)))==before
+   assert read('('+metadata+')')==owned['initial']['metadata']
+   assert read(data)==owned['initial']['data']
+   assert read(clean_catalog)==m.safety.read_private_json(P/'r5-catalog.json')
+   # All remaining incoming registry references and external schema references must be zero.
+   assert not any(ACCOUNT==v for t,rows in before.items() if t!='public.sys_account_set' for r in rows for v in r.values())
+   plan={'kind':'A210-R5-tenant-recovery','runId':'63d8ee43c51a427f893ed6200a0a29ff','schema':SCHEMA,'accountId':ACCOUNT,'initial':owned['initial'],'metadataSqlSha256':m.sha(P/'r5-tenant-metadata.sql'),'catalogSha256':m.CATALOG_SHA,'before':before,'expectedAfter':after}
+   m.save('r5-tenant-plan.json',plan);print(json.dumps({'ok':True,'readOnly':True,'planSha256':m.sha(P/'r5-tenant-plan.json'),'dropTables':len(owned['initial']['tables']),'defaultRows':sum(owned['initial']['data'][t]['count'] for t in owned['initial']['tables']),'protectedPublicTables':len(after)}));return
+  assert m.sha(P/'r5-tenant-plan.json')==PLAN_SHA
+  plan=m.safety.read_private_json(P/'r5-tenant-plan.json');assert plan['before']==before and plan['expectedAfter']==after and plan['metadataSqlSha256']==m.sha(P/'r5-tenant-metadata.sql') and plan['catalogSha256']==m.CATALOG_SHA
+  if action.startswith('verify-'):
+   expected=before if action=='verify-before' else after
+   assert read(m.snapshots(sorted(expected)))==expected
+   if action=='verify-after':assert read("(SELECT count(*) FROM pg_namespace WHERE nspname="+m.lit(SCHEMA)+')')==0
+   runtime.verify();assert m.safety.runtime_binding(runtime)==binding
+   if action=='verify-after' and (P/'r5-tenant-commit-unknown.json').exists():
+    unknown=m.safety.read_private_json(P/'r5-tenant-commit-unknown.json')
+    assert unknown['action']=='commit' and unknown['planSha256']==PLAN_SHA and unknown['injectedAfterCommitReceiptLoss'] is True
+    m.save('r5-tenant-commit-resolution.json',{'ok':True,'readOnly':True,'status':'verified committed after injected receipt loss','planSha256':PLAN_SHA,'catalogSha256':m.CATALOG_SHA,'tablesVerified':len(after),'rows':sum(map(len,after.values())),'namespaceCount':0,'registryCount':0,'runtimeUnchanged':True,'commitReplayed':False})
+   print(json.dumps({'ok':True,'readOnly':True,'state':action,'tables':len(expected),'rows':sum(map(len,expected.values()))}));return
+  claim=m.safety.read_private_json(P/'r5-active-claim.json');assert claim['pid']==os.getppid();assert m.safety.read_private_json(sorted(lock.glob('recovery.claim.*/claim.json'))[-1])==claim
+  if action=='commit':
+   receipt=m.safety.read_private_json(P/'r5-tenant-rollback-receipt.json');assert receipt['ok'] and receipt['planSha256']==PLAN_SHA and receipt['catalogSha256']==m.CATALOG_SHA
+  m.save('r5-tenant-'+action+'-intent.json',{'planSha256':PLAN_SHA,'action':action,'startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()})
+  assert m.sha(P/'r5-catalog.json')==m.CATALOG_SHA
+  checks=['('+unsafe+')<>0',clean_catalog+' IS DISTINCT FROM '+m.jsonb(m.safety.read_private_json(P/'r5-catalog.json')),m.snapshots(sorted(before))+' IS DISTINCT FROM '+m.jsonb(before),'('+metadata+') IS DISTINCT FROM '+m.jsonb(plan['initial']['metadata']),data+' IS DISTINCT FROM '+m.jsonb(plan['initial']['data'])]
+  stmts=['BEGIN; SET LOCAL lock_timeout=\'5s\'; SET LOCAL statement_timeout=\'30s\';','LOCK TABLE '+','.join(map(m.table,sorted(before)))+' IN ACCESS EXCLUSIVE MODE;', 'DO $r5$ BEGIN '+''.join("IF "+q+" THEN RAISE EXCEPTION 'R5 tenant before proof changed'; END IF;" for q in checks)+' END $r5$;',
+    'DROP TABLE '+','.join(m.table(SCHEMA+'.'+t) for t in owned['initial']['tables'])+' RESTRICT;','DROP SCHEMA '+m.ident(SCHEMA)+' RESTRICT;',
+    'DO $r5$ DECLARE n bigint; BEGIN DELETE FROM public.sys_account_set WHERE id='+m.lit(ACCOUNT)+"::uuid; GET DIAGNOSTICS n=ROW_COUNT; IF n<>1 THEN RAISE EXCEPTION 'R5 registry row count'; END IF; IF "+m.snapshots(sorted(after))+' IS DISTINCT FROM '+m.jsonb(after)+" THEN RAISE EXCEPTION 'R5 protected public data changed'; END IF; END $r5$;",'ROLLBACK;' if action=='rollback' else 'COMMIT;',"SELECT 'R5-tenant-"+action+"-terminal';"]
+  try:
+   sql='\n'.join(stmts);assert execute(sql).strip()=='R5-tenant-'+action+'-terminal'
+   if action=='commit':
+    # One real COMMIT, then a deliberate client fault before a normal receipt.
+    # The only continuation is independent verify-after, never another COMMIT.
+    raise m.safety.CommitUnknown('Injected loss of the client receipt after real COMMIT')
+   expected=before if action=='rollback' else after;assert read(m.snapshots(sorted(expected)))==expected
+   assert read("(SELECT count(*) FROM pg_namespace WHERE nspname="+m.lit(SCHEMA)+')')==(1 if action=='rollback' else 0)
+   runtime.verify();assert m.safety.runtime_binding(runtime)==binding
+   receipt={'ok':True,'action':action,'planSha256':PLAN_SHA,'catalogSha256':m.CATALOG_SHA,'sqlSha256':hashlib.sha256(sql.encode()).hexdigest(),'tablesVerified':len(expected),'removedTables':0 if action=='rollback' else 92,'nonOwnedRowsChanged':0}
+   m.save('r5-tenant-'+action+'-receipt.json',receipt);print(json.dumps(receipt))
+  except BaseException as error:
+   m.save('r5-tenant-'+action+'-unknown.json',{'action':action,'planSha256':PLAN_SHA,'status':'unknown','injectedAfterCommitReceiptLoss':action=='commit' and isinstance(error,m.safety.CommitUnknown) and str(error)=='Injected loss of the client receipt after real COMMIT','diagnostic':getattr(error,'diagnostic',None)});raise
+if __name__=='__main__':
+ try:main(sys.argv[1])
+ except BaseException as error:
+  print(json.dumps({'ok':False,'errorType':type(error).__name__,'message':'R5 tenant stage refused or unknown; retain claim and lock'}));sys.exit(1)

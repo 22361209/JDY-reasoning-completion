@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,lstatSync,fstatSync,renameSync,openSync,fsyncSync,closeSync} from 'node:fs';
+import {execFileSync,spawn} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+const root='/Users/linzhenyue/Projects/JDY 推理补完';
+const privateDir='/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa';
+const lockDir=process.env.TMPDIR+'jdy-erp-regression-suite.lock';
+const api='http://127.0.0.1:8080';
+const importHelper=name=>import(pathToFileURL(`${root}/scripts/helpers/${name}.mjs`));
+const {acquireRegressionSuiteRecoveryClaim,assertRegressionSuiteOwnerSnapshotMatches}=await importHelper('regression-suite-lock');
+const {inspectUnreferencedRegressionFixtureLedger}=await importHelper('regression-fixture-ledger');
+const {manageRegressionRequestFence,closeRegressionFixtureRequestFenceForLedger,closeAndRecoverRegressionFixtureLedger}=await importHelper('regression-auth');
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const read=name=>JSON.parse(readFileSync(`${privateDir}/${name}`,'utf8'));
+function safePath(p,kind){const m=lstatSync(p);assert(!m.isSymbolicLink() && (kind==='dir'?m.isDirectory():m.isFile()) && m.uid===process.getuid() && (m.mode&0o077)===0);return {dev:m.dev,ino:m.ino};}
+function save(name,data){const p=`${privateDir}/${name}`;const fd=openSync(p,'wx',0o600);try{writeFileSync(fd,JSON.stringify(data,null,2));fsyncSync(fd);}finally{closeSync(fd);}}
+function alive(pid){try{process.kill(pid,0);return true;}catch(e){return e.code==='EPERM';}}
+function fingerprint(pid){return sha(execFileSync('/bin/ps',['-p',String(pid),'-o','lstart=','-o','command='],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim());}
+async function sql(action){
+ return await new Promise((resolve,reject)=>{
+  const child=spawn('/usr/bin/python3',['/tmp/a210-r5-business-sql.py',action],{cwd:root,stdio:['ignore','pipe','pipe',3]});let out='',err='';
+  child.stdout.on('data',x=>out+=x);child.stderr.on('data',x=>err+=x);
+  child.on('error',reject);child.on('close',code=>{if(code!==0)reject(new Error(`R5 SQL phase failed: ${action}; retained private evidence`));else{const result=JSON.parse(out.trim());assert(result.ok===true);resolve(result);}});
+ });
+}
+const action=process.argv[2];assert(['rollback','commit','close-identities'].includes(action));
+assert.equal(process.env.JDY_R5_RUNTIME_LOCK_FD,'3');
+const heldRuntime=fstatSync(3), runtimeLock=lstatSync(`${root}/verification/a207/isolated-runtime.lock`);
+assert(heldRuntime.isFile() && heldRuntime.dev===runtimeLock.dev && heldRuntime.ino===runtimeLock.ino);
+safePath(privateDir,'dir');const lockIdentity=safePath(lockDir,'dir');const ownerIdentity=safePath(lockDir+'/owner.json','file');
+const originalBytes=readFileSync(lockDir+'/owner.json');assert.equal(sha(originalBytes),'e3c4f236181e79ab128ecc74807421cb0cc74c3c2c8b8308356ebe24be0fe428');
+const staleOwner=JSON.parse(originalBytes);assert.equal(staleOwner.runId,'63d8ee43c51a427f893ed6200a0a29ff');assert(!alive(staleOwner.pid));assert.equal(staleOwner.childPid,0);
+const secretDir=lockDir+'/private';safePath(secretDir,'dir');
+const ledger=inspectUnreferencedRegressionFixtureLedger({secretDir,file:'001.fixtures.jsonl',runId:staleOwner.runId,requireSealed:false});
+assert.equal(ledger.contentDigest,'f13ee8bd3546e8533548e2285916e71cc1545472d21c59a23b899fad7afa745a');
+assert.equal(ledger.entries.length,5);
+await sql(action==='close-identities'?'verify-after':'verify-before');
+const beforeRows=read('r5-inventory/data.json')['public.sys_user'];
+const suiteRow=beforeRows.find(u=>u.id===staleOwner.userId);
+assert(suiteRow.username===staleOwner.username && suiteRow.session_generation===375 && suiteRow.enabled===false && suiteRow.password_hash==='{disabled}' && suiteRow.active_session_token===null && suiteRow.active_session_started_at===null && suiteRow.created_by===suiteRow.id && suiteRow.updated_by===suiteRow.id);
+const suiteTarget={username:staleOwner.username,userId:staleOwner.userId,generation:375};
+const signedTargets=ledger.entries.map(({username,userId,generation})=>({username,userId,generation}));
+const fixtureTargets=[{username:staleOwner.username,userId:staleOwner.userId,generation:staleOwner.requestFenceGeneration},suiteTarget,...signedTargets];
+const claim=await acquireRegressionSuiteRecoveryClaim({lockDir,staleOwner,fixtureTargets,claimantPid:process.pid,claimantFingerprint:fingerprint(process.pid),processIsAlive:alive,processIdentityFingerprint:fingerprint});
+save(`r5-claim-${claim.epoch}.json`,claim);
+const activeTemp=`${privateDir}/r5-active-claim.${claim.epoch}.tmp`;writeFileSync(activeTemp,JSON.stringify(claim),{flag:'wx',mode:0o600});renameSync(activeTemp,`${privateDir}/r5-active-claim.json`);
+const checkOwner=()=>{assert.deepEqual(safePath(lockDir,'dir'),lockIdentity);assert.deepEqual(safePath(lockDir+'/owner.json','file'),ownerIdentity);assertRegressionSuiteOwnerSnapshotMatches(JSON.parse(readFileSync(lockDir+'/owner.json')),staleOwner);assert(!alive(staleOwner.pid));};
+try{
+ checkOwner();
+ // Only fixed runtime health is consulted; no application session is created.
+ const health=await fetch(api+'/api/system/health',{signal:AbortSignal.timeout(10000)});assert.equal(health.status,200);const h=await health.json();
+ assert(h.testInventoryAdjustmentApi===true && h.regressionSharedAdminLoginGuard===true && h.regressionSharedAdminLoginActiveCount===0);
+ assert.equal(h.devBuildFingerprint,'0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0');
+ const drained=[];
+ for(const target of [suiteTarget,...signedTargets]){
+  const user=beforeRows.find(u=>u.id===target.userId);
+  if(!user){assert(ledger.entries.find(e=>e.userId===target.userId)?.state==='CLOSED');continue;}
+  assert(user.username===target.username && user.enabled===false && user.active_session_token===null);
+  assert(user.created_by===target.userId && user.updated_by===target.userId);
+  const entry=ledger.entries.find(e=>e.userId===target.userId);
+  if(entry)assert.equal(user.display_name,entry.displayName);
+  const result=entry?await closeRegressionFixtureRequestFenceForLedger(api,entry,{metadataMatches:true,ownershipMatches:true,sessionGeneration:user.session_generation,enabled:false},claim.token):await manageRegressionRequestFence(api,target,'CLOSE_AND_DRAIN',claim.token);
+  assert.equal(result.state,'CLOSED');assert.equal(result.activeCount,0);drained.push({userId:target.userId,generation:target.generation,state:result.state,activeCount:result.activeCount});
+ }
+ save(`r5-drain-${claim.epoch}.json`,{ok:true,drained,previouslyClosedAbsent:5-drained.length+1});checkOwner();
+ let result;
+ if(action==='close-identities'){
+  assert(read('r5-commit-receipt.json').ok===true);await sql('verify-after');
+  result=await closeAndRecoverRegressionFixtureLedger(api,{secretDir,reference:ledger.reference},staleOwner.runId,claim.token);
+  assert(result.closed===true && result.identityCount===5);save('r5-identities-receipt.json',result);
+ }else result=await sql(action);
+ checkOwner();console.log(JSON.stringify({ok:true,action,claimEpoch:claim.epoch,...(action==='close-identities'?{closed:true,count:result.identityCount}:{result})}));
+}catch(error){
+ save(`r5-driver-error-${claim.epoch}.json`,{phase:action,type:error.name,message:error.message});
+ console.error(JSON.stringify({ok:false,action,claimEpoch:claim.epoch,message:'Recovery stopped; original lock and claim retained. Inspect private diagnostic.'}));process.exitCode=1;
+}

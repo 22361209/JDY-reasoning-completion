@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "contract": "A210-R5 actual-source cleanup",
+  "count": 32,
+  "cases": [
+    "business rejection remains uncertain after successful logout",
+    "logout pending settles without clearing an earlier business uncertainty",
+    "logout-only failure permits proven cleanup but the whole run fails",
+    "browserFailure retains business fixtures and tenant",
+    "persistFailure retains business fixtures and tenant",
+    "recoveryFailure retains business fixtures and tenant",
+    "drainFailure retains business fixtures and tenant",
+    "identityFailure retains tenant",
+    "residue retains tenant",
+    "normal cleanup order remains complete",
+    "public deletion binds the complete restored balance and owned coordinate in one transaction",
+    "unrestored inventory refuses before SQL",
+    "modeled SQL rejection does not claim a recheck or remove the tenant",
+    "logout-fetch reports only fixed diagnostics and never retries",
+    "logout-body reports only fixed diagnostics and never retries",
+    "logout-validation reports only fixed diagnostics and never retries",
+    "session-probe-fetch reports only fixed diagnostics and never retries",
+    "session-probe-body reports only fixed diagnostics and never retries",
+    "session-probe-validation reports only fixed diagnostics and never retries",
+    "invalid session JSON is safe and fails",
+    "still authenticated is safe and fails",
+    "unknown code is safe and fails",
+    "cyclic cause is safe and fails",
+    "logout success consumes both bodies and keeps result shape",
+    "non-main origin still refuses before network",
+    "actor redis-snapshot only marks a proven release",
+    "actor logout-api only marks a proven release",
+    "actor redis-release only marks a proven release",
+    "actor redis-residue only marks a proven release",
+    "actor missing-session only marks a proven release",
+    "actor success only marks a proven release",
+    "identity failures attempt every actor and whitelist closure facts"
+  ],
+  "sourceDigests": {
+    "scripts/a142-sales-return-regression.mjs": "88e9a8d84cbc84a176de96b5cd003d9852305ded8b5d6c7dce486be79c5740a7",
+    "scripts/helpers/regression-auth.mjs": "77a5e78b6a645fd745e25a14f596b4ba86ec615fbf6604e853e54eb73c45bba4",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "b3dcf72526d4d32f793c9feff5cc7af7e20542ff1d9bbe31d6375657cfcacc2b"
+  },
+  "limitations": [
+    "I/O and collaborating cleanup components are modeled; the A142 main run is not executed.",
+    "SQL strings and generic rejection control flow are checked; this does not execute or parse PostgreSQL, prove its locks, or exercise real CAS drift."
+  ]
+}

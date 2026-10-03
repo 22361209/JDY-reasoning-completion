@@ -1,0 +1,18 @@
+"""Read-only proof after owned schema removal; independent of purged artifacts."""
+import sys,os,json,importlib.util,fcntl,stat
+sys.dont_write_bytecode=True
+spec=importlib.util.spec_from_file_location('business','/tmp/a210-r5-business-sql.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+assert m.sha(m.P/'r5-tenant-plan.json')=='9860d01d73591cba2f477bb16270ce8c2deeb5d6bb193051539c45dd9aa8af92'
+plan=m.safety.read_private_json(m.P/'r5-tenant-plan.json');resolution=m.safety.read_private_json(m.P/'r5-tenant-commit-resolution.json')
+assert resolution['ok'] is True and resolution['commitReplayed'] is False and resolution['planSha256']==m.sha(m.P/'r5-tenant-plan.json')
+module=m.safety.load_runtime_module();runtime=module.Runtime(m.ROOT,module.Docker());path=runtime.directory/'isolated-runtime.lock'
+fd=os.dup(3) if os.environ.get('JDY_R5_RUNTIME_LOCK_FD')=='3' else os.open(path,os.O_RDWR|os.O_NOFOLLOW)
+with os.fdopen(fd,'rb+') as stream:
+ info=os.fstat(stream.fileno());assert stat.S_ISREG(info.st_mode) and info.st_uid==os.getuid() and info.st_nlink==1 and stat.S_IMODE(info.st_mode)==0o600
+ fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB);assert (info.st_dev,info.st_ino)==(path.stat().st_dev,path.stat().st_ino)
+ runtime.verify();binding=m.safety.runtime_binding(runtime);assert binding==m.safety.read_private_json(m.P/'r5-inventory/binding.json')['binding']
+ expected=plan['expectedAfter'];sql="BEGIN READ ONLY; SELECT jsonb_build_object('data',"+m.snapshots(sorted(expected))+",'namespaceCount',(SELECT count(*) FROM pg_namespace WHERE nspname='tenant_r6_a142_main_6290c01ba964271a'),'accountCount',(SELECT count(*) FROM public.sys_account_set WHERE id='d49bcccc-9c21-4ac5-a0f3-5af0893e769a'),'systemIdentifier',(SELECT system_identifier::text FROM pg_control_system())); COMMIT;"
+ observed=json.loads(m.safety.sql_execute(binding,sql));assert observed['data']==expected and observed['namespaceCount']==0 and observed['accountCount']==0
+ assert observed['systemIdentifier']==m.safety.read_private_json(m.P/'r5-inventory/binding.json')['database']['systemIdentifier']
+ runtime.verify();assert m.safety.runtime_binding(runtime)==binding
+ print(json.dumps({'ok':True,'readOnly':True,'tablesVerified':len(expected),'rowsVerified':sum(map(len,expected.values())),'namespaceCount':0,'accountCount':0,'runtimeUnchanged':True,'nonOwnedRowsChanged':0}))

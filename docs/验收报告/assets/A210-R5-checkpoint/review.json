@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "decision": "unaccepted checkpoint may be committed",
+  "reviewedFileCountIncludingIndex": 45,
+  "indexAndSourceShaVerified": true,
+  "sourceBaselineVerified": true,
+  "parentChildBindingVerified": true,
+  "runnerFailedWithAllEightClosures": true,
+  "childAssertions": 399,
+  "coverage": 20,
+  "screenshots": 2,
+  "reviewScope": "read-only; no SQL/API/tests/process changes",
+  "governanceFirstAttempt": "task body authorization token and required headings/stop conditions missing; corrected task document only",
+  "governanceFinalOk": true
+}

@@ -1,0 +1,268 @@
+{
+  "createdAt": "2026-10-04T02:18:18.838985+08:00",
+  "sources": [
+    {
+      "path": "recovery/r5-rollback-receipt.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-rollback-receipt.json",
+      "sourceSha256": "535f997486e90e1c1a762fc40ffb5b3cf356d7df3e9752c05176423c8edade17",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-commit-receipt.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-commit-receipt.json",
+      "sourceSha256": "2273dd26eec1ac64d7898dc22e4b89c4d0782b2e2f8bf30b465359aacc81dc62",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-tenant-rollback-receipt.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-tenant-rollback-receipt.json",
+      "sourceSha256": "74a838ae8469c3750e498cfc0f481ce6dc9ecdae58644ea90da56cf6ea368217",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-after-identities-proof.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-after-identities-proof.json",
+      "sourceSha256": "f6fb711bb9d85801fde6bdf7ffbbe069e4ea6385fbbd39033bddc97814ee379b",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-tenant-commit-unknown.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-tenant-commit-unknown.json",
+      "sourceSha256": "fd8112b0755392974d6622bc82bf5e9919316f166ce5ddc06109b2a37571fdf0",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-tenant-commit-resolution.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-tenant-commit-resolution.json",
+      "sourceSha256": "463d43c21dca1f1460c83293309d13c32f4c16c4d4d4d4bd285d26fc65f0a8f2",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-after-identities-postflight.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-after-identities-postflight.json",
+      "sourceSha256": "4508390681cff524460c6b085132b745c6c3f529af15caa77fdd05b3cbaba068",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-before-artifact-release-postflight.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-before-artifact-release-postflight.json",
+      "sourceSha256": "f5dc34c943a9955090248deed47550c42e6ba06394174e23a932c92ccdda92d3",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-after-artifact-release-postflight.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-after-artifact-release-postflight.json",
+      "sourceSha256": "98385938bbb507369992b2f4f676b99719c84b5d7a85d8a6002de6f606d5313e",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-lock-release-receipt.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-lock-release-receipt.json",
+      "sourceSha256": "7034cd7120062fa1440bbbcc319dea016958a5f080b3f7191b97d711bb11d59a",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-identities-receipt.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-identities-receipt.json",
+      "sourceSha256": "68ebb38d95be45c64ff6498738d3076f304e1be29a1f37e14bc1c5adfbc97437",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "recovery/r5-pre-release-proof.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-pre-release-proof.json",
+      "sourceSha256": "691083ccc336d61f78117b1f682a1e3e863b4fd65b96aac983270e1cc5ffb2d3",
+      "mode": "whitelisted-summary"
+    },
+    {
+      "path": "contracts/admin-credential-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/admin-credential-contract-01.json",
+      "sourceSha256": "ad2ed5ce3e4a28f2cabef8f9ff9d7f6159e8dc00cbc65b95b959cb817fc20c1a",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/auth-origin-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/auth-origin-contract-01.json",
+      "sourceSha256": "d35de16308c0ce8123937b5844482cfe3c9e139a1635880a2b53cbf6556dd90c",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/cleanup-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/cleanup-contract-01.json",
+      "sourceSha256": "a297bcd0743603789a2e241a884202de41b3a6a2cd9387c62d219e5d42ba14f5",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/cleanup-contract-02.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/cleanup-contract-02.json",
+      "sourceSha256": "fbcf49e6d6c71504c1d258b41f1e9f82afe940290d4193b4e71b2b987f8006f7",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/credential-capability-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/credential-capability-contract-01.json",
+      "sourceSha256": "27c64cce26b05abc0bb5c98628bfe3fe407658058dda2a78cc05a71a4cf84166",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/owned-account-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/owned-account-contract-01.json",
+      "sourceSha256": "61eb7f40c68c9e370c8928c7051357f3165888eec50d8559cc0ad2cd285378b6",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/runtime-credential-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/runtime-credential-contract-01.json",
+      "sourceSha256": "07eb5628055d27691e5f59c3520fdc886898b5c5866df8aba220468b552a850a",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-inventory.py.txt",
+      "source": "/tmp/a210-r5-inventory.py",
+      "sourceSha256": "ff26af4019021fc4478df37c2b70f0e6ddf958d6065a5e650ec3eeeaa8f737ad",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-plan.py.txt",
+      "source": "/tmp/a210-r5-plan.py",
+      "sourceSha256": "765191eb7e170f64250de06be3b54b9f042e3ab0aada0c9365290b84845ea98d",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-business-sql.py.txt",
+      "source": "/tmp/a210-r5-business-sql.py",
+      "sourceSha256": "c98002e3a2ffa69caf9690f11e4c3ca8d52e4b8ae25428bfb661734ef738aa86",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-tenant.py.txt",
+      "source": "/tmp/a210-r5-tenant.py",
+      "sourceSha256": "1a19b87411bc1c1642b49711b79ef29f297da77adc73d9ef146ef1b16d6ff226",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-final-observer.py.txt",
+      "source": "/tmp/a210-r5-final-observer.py",
+      "sourceSha256": "1b0846b15607c76088c7fbde0712801545aad0b19ce0d13e576c05845696c377",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-lock-run.py.txt",
+      "source": "/tmp/a210-r5-lock-run.py",
+      "sourceSha256": "30e37b8f9c6754032a1ba6c359708b7e24eb1b01b9e8d01e1eda6f4c611a3c93",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-driver.mjs.txt",
+      "source": "/tmp/a210-r5-driver.mjs",
+      "sourceSha256": "0057d115e3dd66f4e5f80f1a633cd148759f7e38acd28802ccb31a286c85e2e2",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-artifacts.mjs.txt",
+      "source": "/tmp/a210-r5-artifacts.mjs",
+      "sourceSha256": "d67c29e61f132379b86f2e4c589ffa7652d9405bd11dee97e1fee8b70702e326",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-postflight.mjs.txt",
+      "source": "/tmp/a210-r5-postflight.mjs",
+      "sourceSha256": "79a7ff7aa2a6cc309e5579d4dc5caee8f645be98312c5a63519cb606c9feaaa3",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-business-sql.py.txt",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-sources-reviewed-v2/a210-r5-business-sql.py",
+      "sourceSha256": "c98002e3a2ffa69caf9690f11e4c3ca8d52e4b8ae25428bfb661734ef738aa86",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-driver.mjs.txt",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-sources-reviewed-v2/a210-r5-driver.mjs",
+      "sourceSha256": "11945c4fa2f29cb2c1adaf146a96282aa90bbafd1670894e0b500fe780f0183d",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-lock-run.py.txt",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-sources-reviewed-v2/a210-r5-lock-run.py",
+      "sourceSha256": "7c702abeaeeb913cd5e97fab4c857f5e1870f44db6e76d20d776970469d1f598",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-plan.py.txt",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-sources-reviewed-v2/a210-r5-plan.py",
+      "sourceSha256": "765191eb7e170f64250de06be3b54b9f042e3ab0aada0c9365290b84845ea98d",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/manifest.json.txt",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-sources-reviewed-v2/manifest.json",
+      "sourceSha256": "ce7390b733d0ff1523886e8162e1a49ecd17390799706ac30359d964c03c6729",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "recovery-source/reviewed-source-binding.json",
+      "source": "/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-reviewed-source-binding.json",
+      "sourceSha256": "6119d9f6abc3e51f4a0483d5546bf37d2c1805ca758d0982cedafd97ea2f4127",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/entry-refused-before-execution.log",
+      "source": "/tmp/a210-r5-a142-targeted.log",
+      "sourceSha256": "486510bccb67605456d477479dea221f18f4ba48c9df07d79e78928e5c5d0c66",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/runner.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/targeted-02/runner.json",
+      "sourceSha256": "9592daaf67e80874066804196a00c01428f895c191b8571ed13198e2a576d2ed",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/runner.log",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/targeted-02/runner.log",
+      "sourceSha256": "323a54d47c2e8d55d5dece098410bde87e80185ce036934c7d5fbf842018a61c",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/execution-baseline.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/targeted-02/execution-baseline.json",
+      "sourceSha256": "333791b772a6f749d4f028b46143ec132d05187f2ccf7e0bca5b59aa6d6c499f",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r5/targeted-02/intent.json",
+      "sourceSha256": "318c470164fb07dcc8549179f8b2ca701cc810e1ab52e952bdf7804c42109ddd",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/child.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return-regression-20261003181051-19c15d4a.json",
+      "sourceSha256": "c2bef6b883c181ab0f879692146baa5e47f2fb9294e2415950eeaadc315e9e1b",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "screenshots/a142-sales-return-1366x768-20261003181051-19c15d4a.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return/20261003181051-19c15d4a/screenshots/a142-sales-return-1366x768-20261003181051-19c15d4a.png",
+      "sourceSha256": "edc8a9cd15d99593e9e5b3d5f15875d6334907c9c6afc7bf334f09fc580fa26e",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "screenshots/a142-sales-return-list-1920x1080-20261003181051-19c15d4a.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return/20261003181051-19c15d4a/screenshots/a142-sales-return-list-1920x1080-20261003181051-19c15d4a.png",
+      "sourceSha256": "8029e2a483d196f5297316da9e01c9e6a27d38fc13b3297c1383962f82ba71af",
+      "mode": "byte-for-byte"
+    }
+  ],
+  "acceptance": "not accepted: logout-fetch ECONNRESET despite complete cleanup",
+  "parentChildBinding": {
+    "runnerRunId": "87427131a119435f9a66dcde5a682390",
+    "childRunId": "20261003181051-19c15d4a",
+    "stderrRecoveryPath": "verification/a142-sales-return/20261003181051-19c15d4a/business-recovery/0146-final.json",
+    "ownedAccountId": "6408599f-4355-45cf-bd1f-4ca19147ab0e",
+    "schemaOid": "779557",
+    "timestampsWithinParentEntry": true,
+    "limitation": "Parent keeps only the final 4000 stderr characters; resultPath is truncated. Binding uses its unique recovery path, owned account UUID/OID, run environment and execution interval, not a missing stdout path."
+  },
+  "note": "Final recovery tools document the final reviewed implementation, not a claim that every earlier claim epoch used identical source. reviewed-source-binding.json precedes reviewed-v2: its driver hash starts 787f236f, whereas the v2 driver hash starts 11945c4f. The v2 manifest independently binds its four tools. Raw owner/ledger/claims/data/catalog/business plan are deliberately excluded."
+}

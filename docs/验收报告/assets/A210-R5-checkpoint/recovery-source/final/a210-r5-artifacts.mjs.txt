@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {readFileSync,lstatSync,readdirSync,writeFileSync,openSync,fsyncSync,closeSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const root='/Users/linzhenyue/Projects/JDY 推理补完';
+const p='/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa';
+const {readPersistedRegressionArtifactBaseline,serializeRegressionArtifactBaseline,deserializeRegressionArtifactBaseline,snapshotRegressionArtifacts,restoreRegressionArtifactBaselineBackup,purgeChangedRegressionArtifacts,scanChangedRegressionArtifactsForSecrets}=await import(`${root}/scripts/helpers/regression-artifact-safety.mjs`);
+const {removeRegressionFixtureLedger,readRegressionFixtureLedger}=await import(`${root}/scripts/helpers/regression-fixture-ledger.mjs`);
+const {relocateRegressionSuiteLockForReleaseSync}=await import(`${root}/scripts/helpers/regression-suite-lock.mjs`);
+const sha=x=>createHash('sha256').update(x).digest('hex');
+const read=x=>JSON.parse(readFileSync(`${p}/${x}`));
+function save(name,value){const fd=openSync(`${p}/${name}`,'wx',0o600);try{writeFileSync(fd,JSON.stringify(value,null,2));fsyncSync(fd);}finally{closeSync(fd);}}
+const sameEntry=(a,b)=>a?.kind===b?.kind&&(a?.kind==='directory'||(a?.size===b?.size&&a?.sha256===b?.sha256));
+export async function closeArtifacts({lockDir,owner,claim,ledger,checkOwner,observe,postflight}){
+ assert(owner.latestPublication===null && owner.childPid===0 && owner.childScript==='' && owner.childProcessLedger.length===0 && owner.childDetachedSpawnLedger===null);
+ const diagnostic=JSON.parse(owner.diagnosticError);
+ for(const key of ['suiteCleanupClosed','suiteCleanupOk','childProcessGroupClosed','processOwnershipComplete','dockerLeaseClosureComplete','executionIntegrityComplete','secretResidueFree','secretScanOk'])assert.equal(diagnostic[key],true);
+ assert(read('r5-identities-receipt.json').closed===true);assert(read('r5-tenant-commit-resolution.json').ok===true);
+ checkOwner();const beforeObserver=await observe();await postflight('before-artifact-release');
+ const original=read('01-execution-baseline.json').baseline;let sourceCount=0;const docChanges=[];
+ for(const entry of original.entries){
+  const file=`${root}/${entry.path}`;const st=lstatSync(file);assert(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1);
+  if(sha(readFileSync(file))!==entry.sha256){assert(['docs/09-交接清单.md','docs/12-当前批次验收清单.md','docs/plans/erp-delivery-remediation.md','docs/验收报告/README.md'].includes(entry.path));docChanges.push(entry.path);}
+  else if(/^(backend|frontend|scripts|config)\//.test(entry.path))sourceCount++;
+ }
+ assert.equal(sourceCount,955);
+ const baseline=await readPersistedRegressionArtifactBaseline({lockDir,reference:owner.artifactBaseline});
+ const current=await snapshotRegressionArtifacts(`${root}/verification`);
+ assert.equal(sha(readFileSync(`${p}/r5-pre-purge-index.json`)),'ac058660fe5a9d69f7e3a870236ffe329f86d99f09d69d8338ae4ed8ae142372');
+ const preserved=new Map(read('r5-pre-purge-index.json').entries.map(e=>[e.relative,e]));
+ const changedBaseline=[];let preservedFiles=0;
+ for(const [relative,entry] of current){
+  if(sameEntry(entry,baseline.get(relative)))continue;
+  const copy=preserved.get(relative);assert(copy&&copy.kind===entry.kind);
+  if(entry.kind==='file'){
+   assert.equal(copy.sha256,entry.sha256);assert.equal(copy.bytes,entry.size);
+   const target=`${p}/r5-pre-purge-copy/${relative}`,st=lstatSync(target);assert(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1&&(st.mode&0o077)===0);
+   assert.equal(sha(readFileSync(target)),entry.sha256);preservedFiles++;
+  }
+  if(baseline.has(relative))changedBaseline.push(relative);
+ }
+ for(const relative of baseline.keys())assert(current.has(relative),'A baseline path disappeared before reviewed artifact restoration');
+ assert.deepEqual(changedBaseline,['a210-r4/batch-progress.json']);
+ const serialized=serializeRegressionArtifactBaseline(baseline);
+ // Only the one changed baseline file needs restoring. All unchanged baseline
+ // bytes stay in place, including the runtime flock inode held by this phase.
+ const subset=deserializeRegressionArtifactBaseline({...serialized,entries:serialized.entries.filter(e=>changedBaseline.includes(e.relative))});
+ const runtimeLock=lstatSync(`${root}/verification/a207/isolated-runtime.lock`);
+ save('r5-artifact-intent.json',{runId:owner.runId,claimEpoch:claim.epoch,changedBaseline,preservedFiles,sourceCount,docChanges});
+ await restoreRegressionArtifactBaselineBackup({root:`${root}/verification`,lockDir,baseline:subset});
+ const purge=await purgeChangedRegressionArtifacts({root:`${root}/verification`,workspaceRoot:root,baseline});
+ assert(purge.residueFree&&purge.cleanupErrors.length===0);
+ const after=await snapshotRegressionArtifacts(`${root}/verification`);assert.equal(after.size,baseline.size);
+ for(const [relative,entry]of after)assert(sameEntry(entry,baseline.get(relative)));
+ const sameLock=lstatSync(`${root}/verification/a207/isolated-runtime.lock`);assert(runtimeLock.dev===sameLock.dev&&runtimeLock.ino===sameLock.ino);
+ const secrets=await scanChangedRegressionArtifactsForSecrets({root:`${root}/verification`,workspaceRoot:root,baseline,exactSecrets:[claim.token]});
+ assert(secrets.ok===true&&secrets.residueFree===true);
+ const afterObserver=await observe();await postflight('after-artifact-release');checkOwner();
+ assert.equal(readRegressionFixtureLedger({secretDir:lockDir+'/private',reference:ledger.reference,requireSealed:false}).contentDigest,ledger.contentDigest);
+ assert.deepEqual(readdirSync(lockDir+'/private'),['001.fixtures.jsonl']);
+ save('r5-pre-release-proof.json',{ok:true,beforeObserver,afterObserver,sourceCount,docChanges,baselineEntryCount:baseline.size,restoredBaselineFiles:changedBaseline,purgedPaths:purge.purgedFiles,secrets});
+ // All identity closures were independently verified; preserve the original
+ // signed ledger outside the canonical lock, then remove only its known inode.
+ assert.equal(sha(readFileSync(`${p}/03-001.fixtures.jsonl`)),ledger.contentDigest);
+ removeRegressionFixtureLedger({secretDir:lockDir+'/private',reference:ledger.reference,requireSealed:false});
+ assert.equal(readdirSync(lockDir+'/private').length,0);checkOwner();
+ const relocated=relocateRegressionSuiteLockForReleaseSync({lockDir,expectedOwner:owner,validateOwner:()=>{
+  checkOwner();const names=readdirSync(lockDir).filter(n=>/^recovery\.claim\.\d{6}$/.test(n)).sort();
+  assert(names.length>0);const latest=JSON.parse(readFileSync(`${lockDir}/${names.at(-1)}/claim.json`));assert.deepEqual(latest,claim);assert.equal(claim.pid,process.pid);
+ }});
+ save('r5-lock-release-receipt.json',{ok:true,runId:owner.runId,claimEpoch:claim.epoch,lockReleased:true,originalFailurePreserved:true,relocated});
+ return {ok:true,sourceCount,baselineEntryCount:baseline.size,purgedPaths:purge.purgedFiles.length,lockReleased:true};
+}

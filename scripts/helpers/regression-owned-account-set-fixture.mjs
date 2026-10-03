@@ -211,16 +211,31 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     return { ok: true, requestsDrained: facts.requestsDrained };
   }
   async function cleanupIdentities() {
-    const errors = [];
+    const errors = [], diagnostics = [];
     for (const actor of [...actors.values()].reverse()) {
+      let result;
       try {
-        const result = await actor.cleanup({ allowForcedRedisRelease: true });
+        result = await actor.cleanup({ allowForcedRedisRelease: true });
         assert.equal(result.closed, true); closed.set(actor.userId, result);
-      } catch { errors.push(`R6 identity cleanup failed: ${actor.username}`); }
+      } catch (error) {
+        errors.push(`R6 identity cleanup failed: ${actor.username}`);
+        const closure = result ?? error?.cleanup ?? {};
+        const state = {};
+        for (const key of ["cleaned", "runtimeAccessCleaned", "closed", "principalDeleted", "retainedDisabled",
+          "hardDisabled", "reusableTombstone", "requestFenceClosed"]) {
+          if (typeof closure[key] === "boolean") state[key] = closure[key];
+        }
+        for (const key of ["forcedRedisSessionCount", "operationLogSchemaCount"]) {
+          if (Number.isSafeInteger(closure[key]) && closure[key] >= 0) state[key] = closure[key];
+        }
+        // Keep closure facts without propagating arbitrary SQL/auth error text.
+        diagnostics.push({ userId: actor.userId, username: actor.username, state,
+          reportedErrorCount: Array.isArray(closure.errors) ? closure.errors.length : null });
+      }
     }
     facts.identitiesClosed = closed.size === actors.size;
-    journal("identities", { facts, closed: [...closed.keys()], errors });
-    if (errors.length) throw new Error(errors.join("; "));
+    journal("identities", { facts, closed: [...closed.keys()], errors, diagnostics });
+    if (errors.length) throw new Error(`${errors.join("; ")}; closure diagnostics=${JSON.stringify(diagnostics)}`);
     return { ok: true, count: closed.size };
   }
   function assertFinalState() {

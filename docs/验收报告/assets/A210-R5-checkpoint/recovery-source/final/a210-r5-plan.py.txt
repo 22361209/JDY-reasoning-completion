@@ -1,0 +1,79 @@
+"""Build an offline exact-row plan. This file cannot execute SQL or API calls."""
+import json, pathlib, hashlib, copy, decimal
+ROOT=pathlib.Path('/Users/linzhenyue/Projects/JDY 推理补完')
+P=pathlib.Path('/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa')
+D=json.loads((P/'r5-inventory/data.json').read_text())
+C=json.loads((P/'r5-inventory/catalog.json').read_text())
+R=json.loads((P/'07-0146-final.json').read_text())
+O=json.loads((ROOT/'verification/a209-r6/a142_main-6290c01ba964271a-001-owned.json').read_text())
+S=O['plan']['schemaName'];A=R['artifacts'];selected={};proof={}
+def choose(table,predicate,reason):
+ rows=[r for r in D[table] if predicate(r)]
+ assert all('id' in r for r in rows)
+ assert len({r['id'] for r in rows})==len(rows)
+ selected[table]=rows;proof[table]=reason
+ return {r['id'] for r in rows}
+for schema,key in [('public','public'),(S,'replay')]:
+ p=schema+'.';ids=R['fixtureIds'][key]
+ returns=set(A['returns'][key]);outs=set(A['directSources'][key]+(A['salesOuts'] if schema=='public' else []))
+ customers=choose(p+'md_customer',lambda x:x['id'] in {ids['customerA'],ids['customerB']},'fixtureIds UUID + exact code')
+ assert len(customers)==2 and {x['code'] for x in selected[p+'md_customer']}=={R['codes']['customerA'],R['codes']['customerB']}
+ banks=choose(p+'md_financial_account',lambda x:x['id'] in {ids['bankCny'],ids['bankUsd']},'fixtureIds UUID + exact code')
+ assert len(banks)==2 and {x['code'] for x in selected[p+'md_financial_account']}=={R['codes']['bankCny'],R['codes']['bankUsd']}
+ retids=choose(p+'sales_return',lambda x:x['bill_no'] in returns,'durable artifact billNo + exact run remark + owned customer')
+ assert all(x['customer_id'] in customers and x['remark'].startswith(R['fixturePrefix']) and x['status'] in ['DRAFT','VOID'] for x in selected[p+'sales_return'])
+ choose(p+'sales_return_line',lambda x:x['bill_id'] in retids,'exact parent return UUID')
+ outids=choose(p+'sales_out',lambda x:x['bill_no'] in outs,'durable artifact billNo + exact run remark + owned customer')
+ assert all(x['customer_id'] in customers and x['remark'].startswith(R['fixturePrefix']) for x in selected[p+'sales_out'])
+ choose(p+'sales_out_line',lambda x:x['bill_id'] in outids,'exact parent sales_out UUID')
+ choose(p+'ar_receivable',lambda x:x['source_bill_no'] in outs,'durable source billNo + owned customer')
+ assert all(x['customer_id'] in customers for x in selected[p+'ar_receivable'])
+ for table,field,values in [('sales_return_finance_allocation','sales_return_id',retids),('ar_receipt','bill_no',set(A['receipts']))]:
+  assert not [r for r in D[p+table] if r.get(field) in values]
+ if schema=='public':
+  for table,bills,line,fk in [('sales_order',A['salesOrders'],'sales_order_line','order_id'),('delivery_notice',A['deliveryNotices'],'delivery_notice_line','bill_id')]:
+   headers=choose(p+table,lambda x:x['bill_no'] in bills,'durable artifact billNo + exact actor + owned customer')
+   assert len(headers)==4 and all(x['created_by']==R['identities']['admin']['userId'] and x['customer_id'] in customers for x in selected[p+table])
+   choose(p+line,lambda x:x[fk] in headers,'exact header UUID')
+  warehouse=choose(p+'md_warehouse',lambda x:x['code']==R['codes']['isolatedWarehouse'],'exact durable isolated warehouse code')
+  assert warehouse=={'d7813c36-fd35-496f-ad0f-62145d96d7dc'}
+  txns=choose(p+'inv_stock_txn',lambda x:x['warehouse_id'] in warehouse,'exact isolated warehouse and owned return UUID')
+  assert len(txns)==2 and all(x['source_bill_id'] in retids and x['source_bill_no'] in returns and x['product_id']==ids['product'] and x['account_set_id']==R['primaryAccount']['id'] for x in selected[p+'inv_stock_txn'])
+  choose(p+'inv_stock_balance',lambda x:x['warehouse_id'] in warehouse,'exact isolated warehouse UUID and shared product UUID')
+  assert len(selected[p+'inv_stock_balance'])==1 and selected[p+'inv_stock_balance'][0]['product_id']==ids['product']
+ else:
+  choose(p+'md_product',lambda x:x['id']==ids['product'],'fixtureIds replay product UUID + exact run code')
+  assert selected[p+'md_product'][0]['code']==R['codes']['replayProduct']
+role=choose('public.sys_role',lambda x:x['id']==R['lowRole']['id'],'durable exact low role UUID/code')
+assert len(role)==1 and selected['public.sys_role'][0]['code']==R['lowRole']['code']
+choose('public.sys_permission',lambda x:x['role_id'] in role,'exact low role UUID and one known permission')
+assert len(selected['public.sys_permission'])==1 and selected['public.sys_permission'][0]['permission_code']=='sales.order.audit' and selected['public.sys_permission'][0]['enabled'] is True
+grant=choose('public.sys_user_account_set',lambda x:x['id']=='646282cf-67d7-47ef-8f2f-c0bb324a65d4','exact initial owned-account grant snapshot, unchanged full row')
+assert len(grant)==1 and selected['public.sys_user_account_set'][0] in O['grants']
+assert selected['public.sys_user_account_set'][0]['account_set_id']==R['account']['id']
+norm=lambda t:t if '.' in t else 'public.'+t
+incoming=[]
+for fk in C['foreignKeys']:
+ source,target=norm(fk['source']),norm(fk['target'])
+ if not selected.get(target):continue
+ tuples={tuple(r[k] for k in fk['targetColumns']) for r in selected[target]}
+ matches=[r for r in D[source] if all(r.get(k) is not None for k in fk['columns']) and tuple(r[k] for k in fk['columns']) in tuples]
+ unknown=[r for r in matches if r not in selected.get(source,[])]
+ assert not unknown,('unknown incoming dependency',source,target,len(unknown))
+ incoming.append({'constraint':fk['name'],'source':source,'target':target,'rows':len(matches)})
+before=D;after=copy.deepcopy(D)
+for table,rows in selected.items():
+ ids={r['id'] for r in rows};after[table]=[r for r in after[table] if r.get('id') not in ids]
+assert all(after[S+'.'+t]==[] for t,summary in O['initial']['data'].items() if summary['count']==0)
+for k,v in R['sharedStockBaseline']['balance'].items():
+ current=next(r for r in before['public.inv_stock_balance'] if r['id']==R['sharedStockBaseline']['balance']['id'])[k]
+ assert (decimal.Decimal(str(current))==decimal.Decimal(v) if k in ['amount','version','unit_cost','qty_on_hand','qty_available','qty_reserved'] else current==v),(k,current,v)
+assert not [x for x in before['public.inv_stock_txn'] if x['warehouse_id']==R['fixtureIds']['public']['warehouse'] and x['product_id']==R['fixtureIds']['public']['product'] and x['source_bill_no'] in set(A['returns']['public']+A['salesOrders']+A['deliveryNotices']+A['salesOuts']+A['directSources']['public'])]
+order=['inv_stock_txn','sales_return_finance_allocation','sales_return_line','sales_return','ar_receivable','sales_out_line','sales_out','delivery_notice_line','delivery_notice','sales_order_line','sales_order','inv_stock_balance','md_warehouse','md_product','md_financial_account','md_customer','sys_permission','sys_role','sys_user_account_set']
+deletes=[{'table':schema+'.'+t,'rows':selected[schema+'.'+t],'proof':proof[schema+'.'+t]} for schema in [S,'public'] for t in order if selected.get(schema+'.'+t)]
+plan={'kind':'A210-R5-business-recovery','runId':'63d8ee43c51a427f893ed6200a0a29ff','inventorySha256':hashlib.sha256((P/'r5-inventory/data.json').read_bytes()).hexdigest(),'before':before,'expectedAfter':after,'deletes':deletes,'incoming':incoming,'scope':'business dependencies, low role and exact auto-created shared-admin grant; keep disabled actor and tenant registry for subsequent verified closure'}
+path=P/'r5-business-plan.json'
+with path.open('x') as f:
+ import os
+ os.chmod(path,0o600);json.dump(plan,f,ensure_ascii=False,indent=2)
+print(json.dumps({'planSha256':hashlib.sha256(path.read_bytes()).hexdigest(),'rows':sum(len(x['rows']) for x in deletes),'tables':len(deletes),'incomingChecked':len(incoming),'counts':{x['table']:len(x['rows']) for x in deletes}},ensure_ascii=False))

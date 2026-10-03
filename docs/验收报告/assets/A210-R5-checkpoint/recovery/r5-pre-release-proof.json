@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "beforeObserver": {
+    "ok": true,
+    "readOnly": true,
+    "tablesVerified": 105,
+    "rowsVerified": 4600,
+    "namespaceCount": 0,
+    "accountCount": 0,
+    "runtimeUnchanged": true,
+    "nonOwnedRowsChanged": 0
+  },
+  "afterObserver": {
+    "ok": true,
+    "readOnly": true,
+    "tablesVerified": 105,
+    "rowsVerified": 4600,
+    "namespaceCount": 0,
+    "accountCount": 0,
+    "runtimeUnchanged": true,
+    "nonOwnedRowsChanged": 0
+  },
+  "sourceCount": 955,
+  "baselineEntryCount": 3194,
+  "restoredBaselineFiles": [
+    "a210-r4/batch-progress.json"
+  ],
+  "purgedPathCount": 170,
+  "secretScanOk": true,
+  "secretResidueFree": true,
+  "limitation": "Secret scan verifies zero newly changed artifact surface after restoring the original baseline; it does not re-audit historical baseline contents."
+}

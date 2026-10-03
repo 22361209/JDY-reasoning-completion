@@ -1217,32 +1217,67 @@ export async function postPublicPasswordResetRequest(
   });
 }
 
+function logoutFailure(stage, startedAt, error, status = null) {
+  const names = new Set(["Error", "TypeError", "SyntaxError", "AbortError", "TimeoutError", "AggregateError"]);
+  const codes = new Set(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN",
+    "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET",
+    "UND_ERR_ABORTED", "REGRESSION_REDIS_SESSION_NOT_FOUND"]);
+  const causes = [], seen = new Set();
+  for (let current = error; current && causes.length < 4 && !seen.has(current); current = current.cause) {
+    seen.add(current);
+    causes.push({ name: names.has(current.name) ? current.name : "Error",
+      code: codes.has(current.code) ? current.code : null });
+  }
+  const diagnostic = { stage, elapsedMs: Math.max(0, Date.now() - startedAt),
+    status: Number.isInteger(status) && status >= 100 && status <= 599 ? status : null, causes };
+  // No raw message, stack, response body, headers, cookie or subprocess output.
+  const failure = new Error(`regression logout failed ${JSON.stringify(diagnostic)}`);
+  failure.code = "REGRESSION_LOGOUT_FAILED";
+  failure.diagnostic = diagnostic;
+  return failure;
+}
+
 export async function logoutApiSession(apiBase, sessionCookie) {
   const origin = canonicalOrigin(apiBase, "regression API logout target");
   if (readRuntimeCredentials() && origin !== mainApiBase) {
     throw new Error("regression API logout refuses a non-main origin while suite credentials are active");
   }
-  const logoutResponse = await nativeFetch(`${origin}/api/system/logout`, {
-    method: "POST",
-    headers: { Cookie: sessionCookie },
-    signal: AbortSignal.timeout(10000)
-  });
-  if (!logoutResponse.ok) throw new Error(`api logout failed ${logoutResponse.status}`);
-  const probe = await nativeFetch(`${origin}/api/system/session`, {
-    headers: { Cookie: sessionCookie },
-    signal: AbortSignal.timeout(10000)
-  });
-  const text = await probe.text();
-  let session;
+  let stage = "logout-fetch", status = null;
+  const startedAt = Date.now();
   try {
-    session = text ? JSON.parse(text) : {};
-  } catch {
-    throw new Error("api logout session probe returned invalid JSON");
+    const logoutResponse = await nativeFetch(`${origin}/api/system/logout`, {
+      method: "POST",
+      headers: { Cookie: sessionCookie },
+      signal: AbortSignal.timeout(10000)
+    });
+    status = logoutResponse.status;
+    stage = "logout-body";
+    await logoutResponse.text();
+    stage = "logout-validation";
+    if (!logoutResponse.ok) throw new Error(`api logout failed ${logoutResponse.status}`);
+    stage = "session-probe-fetch";
+    status = null;
+    const probe = await nativeFetch(`${origin}/api/system/session`, {
+      headers: { Cookie: sessionCookie },
+      signal: AbortSignal.timeout(10000)
+    });
+    status = probe.status;
+    stage = "session-probe-body";
+    const text = await probe.text();
+    stage = "session-probe-validation";
+    let session;
+    try {
+      session = text ? JSON.parse(text) : {};
+    } catch {
+      throw new Error("api logout session probe returned invalid JSON");
+    }
+    if (!probe.ok || session?.authenticated === true) {
+      throw new Error(`api logout left an authenticated server session status=${probe.status}`);
+    }
+    return { authenticated: false };
+  } catch (error) {
+    throw logoutFailure(stage, startedAt, error, status);
   }
-  if (!probe.ok || session?.authenticated === true) {
-    throw new Error(`api logout left an authenticated server session status=${probe.status}`);
-  }
-  return { authenticated: false };
 }
 
 export async function installApiSessionInBrowser(
@@ -2316,16 +2351,21 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
 
   async function logout(cookie) {
     if (!cookie || releasedCookies.has(cookie)) return;
+    const startedAt = Date.now();
     let snapshot = null;
     try {
       snapshot = captureRedisSessionForCookie(cookie, username);
     } catch (error) {
-      if (error?.code !== "REGRESSION_REDIS_SESSION_NOT_FOUND") throw error;
+      if (error?.code !== "REGRESSION_REDIS_SESSION_NOT_FOUND") throw logoutFailure("redis-snapshot", startedAt, error);
     }
     await logoutApiSession(apiBase, cookie);
     if (snapshot) {
-      const released = verifyRedisSessionReleased(snapshot);
-      if (released.total !== 0) throw new Error("isolated regression logout left Redis session residue");
+      try {
+        const released = verifyRedisSessionReleased(snapshot);
+        if (released.total !== 0) throw new Error("isolated regression logout left Redis session residue");
+      } catch (error) {
+        throw logoutFailure("redis-release", startedAt, error);
+      }
     }
     releasedCookies.add(cookie);
   }

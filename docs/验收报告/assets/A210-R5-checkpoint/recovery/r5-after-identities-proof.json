@@ -1,0 +1,9 @@
+{
+  "changesFromBusinessCommit": "exactly one owned admin user removed",
+  "ok": true,
+  "readOnly": true,
+  "remainingAuxiliaryUsers": 0,
+  "remainingBusinessRows": 0,
+  "rows": 4623,
+  "tablesVerified": 197
+}

@@ -1,0 +1,235 @@
+{
+  "files": 46,
+  "entries": [
+    {
+      "path": "contracts/admin-credential-contract-01.json",
+      "bytes": 170,
+      "sha256": "ad2ed5ce3e4a28f2cabef8f9ff9d7f6159e8dc00cbc65b95b959cb817fc20c1a"
+    },
+    {
+      "path": "contracts/auth-origin-contract-01.json",
+      "bytes": 233,
+      "sha256": "d35de16308c0ce8123937b5844482cfe3c9e139a1635880a2b53cbf6556dd90c"
+    },
+    {
+      "path": "contracts/cleanup-contract-01.json",
+      "bytes": 2005,
+      "sha256": "a297bcd0743603789a2e241a884202de41b3a6a2cd9387c62d219e5d42ba14f5"
+    },
+    {
+      "path": "contracts/cleanup-contract-02.json",
+      "bytes": 2669,
+      "sha256": "fbcf49e6d6c71504c1d258b41f1e9f82afe940290d4193b4e71b2b987f8006f7"
+    },
+    {
+      "path": "contracts/credential-capability-contract-01.json",
+      "bytes": 184,
+      "sha256": "27c64cce26b05abc0bb5c98628bfe3fe407658058dda2a78cc05a71a4cf84166"
+    },
+    {
+      "path": "contracts/owned-account-contract-01.json",
+      "bytes": 1551,
+      "sha256": "61eb7f40c68c9e370c8928c7051357f3165888eec50d8559cc0ad2cd285378b6"
+    },
+    {
+      "path": "contracts/runtime-credential-contract-01.json",
+      "bytes": 118,
+      "sha256": "07eb5628055d27691e5f59c3520fdc886898b5c5866df8aba220468b552a850a"
+    },
+    {
+      "path": "docs-governance-check.json",
+      "bytes": 183,
+      "sha256": "32833e6a7731faa036740251f2bcf87e84d74b1194ddc21a71ec6d0bbc3d5bb5"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 13583,
+      "sha256": "cf5e8fd78c353833f1008408d0ea1c92bb85ff14c29d14550e0d881aa04ffe59"
+    },
+    {
+      "path": "recovery/r5-after-artifact-release-postflight.json",
+      "bytes": 210,
+      "sha256": "b247fd78fe5bc922a201eeb1697ed7c1880a9c86ddc6c726d2214afdd3ab6638"
+    },
+    {
+      "path": "recovery/r5-after-identities-postflight.json",
+      "bytes": 210,
+      "sha256": "b247fd78fe5bc922a201eeb1697ed7c1880a9c86ddc6c726d2214afdd3ab6638"
+    },
+    {
+      "path": "recovery/r5-after-identities-proof.json",
+      "bytes": 211,
+      "sha256": "e33d3a3ff86b9e26cbfaac06c144b0465092ae8e6ce66d6e2b6865d46349f0da"
+    },
+    {
+      "path": "recovery/r5-before-artifact-release-postflight.json",
+      "bytes": 210,
+      "sha256": "b247fd78fe5bc922a201eeb1697ed7c1880a9c86ddc6c726d2214afdd3ab6638"
+    },
+    {
+      "path": "recovery/r5-commit-receipt.json",
+      "bytes": 368,
+      "sha256": "aa2c24383f803225b10d6980ac38cfb9d1f3a41a570e824c0d0475ddfdbd1e34"
+    },
+    {
+      "path": "recovery/r5-identities-receipt.json",
+      "bytes": 1380,
+      "sha256": "7cf49ea0ecf1d43e417f2940d8236d26adec48e1cd27f943aba39bb508b5cd99"
+    },
+    {
+      "path": "recovery/r5-lock-release-receipt.json",
+      "bytes": 143,
+      "sha256": "4cd69c5e33a0039c8560d4f631181ad7a4d41a7cbed1a9f69e09540801fa15db"
+    },
+    {
+      "path": "recovery/r5-pre-release-proof.json",
+      "bytes": 831,
+      "sha256": "2fabf772e5579042d7fbc38c3242d4be63c6e6ed8ada6e64ed4743f352a7281d"
+    },
+    {
+      "path": "recovery/r5-rollback-receipt.json",
+      "bytes": 361,
+      "sha256": "507d496eea81cd346274c7a219ab6409fa6fdc8045088c55624b7f16be782613"
+    },
+    {
+      "path": "recovery/r5-tenant-commit-resolution.json",
+      "bytes": 411,
+      "sha256": "ce5f749bbf090cd24bf8314d455d241eed4d72fe65a8c46f419706634fbe0805"
+    },
+    {
+      "path": "recovery/r5-tenant-commit-unknown.json",
+      "bytes": 174,
+      "sha256": "031ebcb8b75bcdb751219cb9a416a1f21554c03f72897f35b300af14e498a463"
+    },
+    {
+      "path": "recovery/r5-tenant-rollback-receipt.json",
+      "bytes": 370,
+      "sha256": "ea128f98aaaf05ad3b4b067f8b9a9048da7841b718715396e2eb665b0a9b7058"
+    },
+    {
+      "path": "recovery/release-observation.json",
+      "bytes": 260,
+      "sha256": "12e92b36150fdfa1b29407176e704bde46b04f3d3b8078196b3cef96bda97f2e"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-artifacts.mjs.txt",
+      "bytes": 6920,
+      "sha256": "d67c29e61f132379b86f2e4c589ffa7652d9405bd11dee97e1fee8b70702e326"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-business-sql.py.txt",
+      "bytes": 8388,
+      "sha256": "c98002e3a2ffa69caf9690f11e4c3ca8d52e4b8ae25428bfb661734ef738aa86"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-driver.mjs.txt",
+      "bytes": 10883,
+      "sha256": "0057d115e3dd66f4e5f80f1a633cd148759f7e38acd28802ccb31a286c85e2e2"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-final-observer.py.txt",
+      "bytes": 2378,
+      "sha256": "1b0846b15607c76088c7fbde0712801545aad0b19ce0d13e576c05845696c377"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-inventory.py.txt",
+      "bytes": 4382,
+      "sha256": "ff26af4019021fc4478df37c2b70f0e6ddf958d6065a5e650ec3eeeaa8f737ad"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-lock-run.py.txt",
+      "bytes": 1996,
+      "sha256": "30e37b8f9c6754032a1ba6c359708b7e24eb1b01b9e8d01e1eda6f4c611a3c93"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-plan.py.txt",
+      "bytes": 7802,
+      "sha256": "765191eb7e170f64250de06be3b54b9f042e3ab0aada0c9365290b84845ea98d"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-postflight.mjs.txt",
+      "bytes": 2656,
+      "sha256": "79a7ff7aa2a6cc309e5579d4dc5caee8f645be98312c5a63519cb606c9feaaa3"
+    },
+    {
+      "path": "recovery-source/final/a210-r5-tenant.py.txt",
+      "bytes": 9242,
+      "sha256": "1a19b87411bc1c1642b49711b79ef29f297da77adc73d9ef146ef1b16d6ff226"
+    },
+    {
+      "path": "recovery-source/reviewed-source-binding.json",
+      "bytes": 614,
+      "sha256": "6119d9f6abc3e51f4a0483d5546bf37d2c1805ca758d0982cedafd97ea2f4127"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-business-sql.py.txt",
+      "bytes": 8388,
+      "sha256": "c98002e3a2ffa69caf9690f11e4c3ca8d52e4b8ae25428bfb661734ef738aa86"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-driver.mjs.txt",
+      "bytes": 7546,
+      "sha256": "11945c4fa2f29cb2c1adaf146a96282aa90bbafd1670894e0b500fe780f0183d"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-lock-run.py.txt",
+      "bytes": 1576,
+      "sha256": "7c702abeaeeb913cd5e97fab4c857f5e1870f44db6e76d20d776970469d1f598"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/a210-r5-plan.py.txt",
+      "bytes": 7802,
+      "sha256": "765191eb7e170f64250de06be3b54b9f042e3ab0aada0c9365290b84845ea98d"
+    },
+    {
+      "path": "recovery-source/reviewed-v2/manifest.json.txt",
+      "bytes": 373,
+      "sha256": "ce7390b733d0ff1523886e8162e1a49ecd17390799706ac30359d964c03c6729"
+    },
+    {
+      "path": "review.json",
+      "bytes": 561,
+      "sha256": "02f20b283240f667600502f90442938a76b9fc9f18fca4c79ebf292e430752da"
+    },
+    {
+      "path": "screenshots/a142-sales-return-1366x768-20261003181051-19c15d4a.png",
+      "bytes": 103653,
+      "sha256": "edc8a9cd15d99593e9e5b3d5f15875d6334907c9c6afc7bf334f09fc580fa26e"
+    },
+    {
+      "path": "screenshots/a142-sales-return-list-1920x1080-20261003181051-19c15d4a.png",
+      "bytes": 105022,
+      "sha256": "8029e2a483d196f5297316da9e01c9e6a27d38fc13b3297c1383962f82ba71af"
+    },
+    {
+      "path": "targeted/child.json",
+      "bytes": 452631,
+      "sha256": "c2bef6b883c181ab0f879692146baa5e47f2fb9294e2415950eeaadc315e9e1b"
+    },
+    {
+      "path": "targeted/entry-refused-before-execution.log",
+      "bytes": 1173,
+      "sha256": "486510bccb67605456d477479dea221f18f4ba48c9df07d79e78928e5c5d0c66"
+    },
+    {
+      "path": "targeted/execution-baseline.json",
+      "bytes": 505622,
+      "sha256": "333791b772a6f749d4f028b46143ec132d05187f2ccf7e0bca5b59aa6d6c499f"
+    },
+    {
+      "path": "targeted/intent.json",
+      "bytes": 228,
+      "sha256": "318c470164fb07dcc8549179f8b2ca701cc810e1ab52e952bdf7804c42109ddd"
+    },
+    {
+      "path": "targeted/runner.json",
+      "bytes": 19351,
+      "sha256": "9592daaf67e80874066804196a00c01428f895c191b8571ed13198e2a576d2ed"
+    },
+    {
+      "path": "targeted/runner.log",
+      "bytes": 13001,
+      "sha256": "323a54d47c2e8d55d5dece098410bde87e80185ce036934c7d5fbf842018a61c"
+    }
+  ]
+}

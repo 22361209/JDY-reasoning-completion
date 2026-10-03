@@ -1,0 +1,54 @@
+{
+  "closed": true,
+  "identityCount": 5,
+  "results": [
+    {
+      "userId": "17e5ede5-281c-4e8f-b153-9b8b9832e290",
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "closed": true,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "a91508cc-a509-4606-87a7-9709804057dc",
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": true,
+      "retainedDisabled": false,
+      "reusableTombstone": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "c9cfaf63-1b45-4c9e-9138-e47f835d8ad6",
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "closed": true,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "9986db01-1977-4854-9ad0-2a39bc3d3462",
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "closed": true,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "07b35924-cae7-4018-bb66-5f66967e4462",
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "closed": true,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    }
+  ]
+}

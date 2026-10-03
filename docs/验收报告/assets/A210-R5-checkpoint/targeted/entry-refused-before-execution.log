@@ -1,0 +1,14 @@
+file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-execution-integrity.mjs:89
+  if (!condition) throw new TrustedError(message);
+                        ^
+
+Error: regression execution source is not tracked in the baseline: scripts/a210-r5-cleanup-contract.mjs
+    at assert (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-execution-integrity.mjs:89:25)
+    at assertRegressionExecutionSourcesTrackedSync (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-execution-integrity.mjs:315:7)
+    at assertRegressionExecutionBaselineSync (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-execution-integrity.mjs:383:3)
+    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/run-regression-tier.mjs:61:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v26.5.1

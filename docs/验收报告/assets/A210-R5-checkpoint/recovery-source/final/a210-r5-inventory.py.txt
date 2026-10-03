@@ -1,0 +1,36 @@
+import os, sys, json, hashlib, subprocess, pathlib, importlib.util
+sys.dont_write_bytecode=True
+ROOT=pathlib.Path('/Users/linzhenyue/Projects/JDY 推理补完')
+PRIVATE=pathlib.Path('/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa')
+OUT=PRIVATE/'r5-inventory'
+OUT.mkdir(mode=0o700,exist_ok=True)
+spec=importlib.util.spec_from_file_location('safety',ROOT/'scripts/prepare-isolated-capability-fixtures.py')
+safety=importlib.util.module_from_spec(spec);spec.loader.exec_module(safety)
+runtime_module=safety.load_runtime_module();runtime=runtime_module.Runtime(ROOT,runtime_module.Docker())
+runtime.verify();binding=safety.runtime_binding(runtime)
+assert binding['runtimeChecksum']=='eedefb233b1decd3ab8095e850340b02e964b2f2bbfecb075067e0fb4a50ee50'
+lock=pathlib.Path(os.environ['TMPDIR'])/'jdy-erp-regression-suite.lock'
+assert hashlib.sha256((lock/'owner.json').read_bytes()).hexdigest()=='e3c4f236181e79ab128ecc74807421cb0cc74c3c2c8b8308356ebe24be0fe428'
+owner=json.loads((lock/'owner.json').read_text())
+assert owner['runId']=='63d8ee43c51a427f893ed6200a0a29ff' and owner['childPid']==0 and owner['state']=='cleanup'
+try:os.kill(owner['pid'],0)
+except ProcessLookupError:pass
+else:raise RuntimeError('owner process exists')
+owned=json.loads((ROOT/'verification/a209-r6/a142_main-6290c01ba964271a-001-owned.json').read_text())
+SCHEMA=owned['plan']['schemaName']
+assert SCHEMA=='tenant_r6_a142_main_6290c01ba964271a'
+def q(sql):return json.loads(safety.sql_execute(binding,'BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout=\'30s\'; '+sql+'; COMMIT;'))
+def save(name,value):
+ p=OUT/name
+ with p.open('x') as f:os.chmod(p,0o600);json.dump(value,f,ensure_ascii=False,indent=2)
+ return hashlib.sha256(p.read_bytes()).hexdigest()
+ident=q("SELECT jsonb_build_object('database',current_database(),'startedAt',pg_postmaster_start_time(),'databaseOid',(SELECT oid FROM pg_database WHERE datname=current_database()),'systemIdentifier',(SELECT system_identifier::text FROM pg_control_system()))")
+assert {k:v for k,v in ident.items() if k!='systemIdentifier'}==owned['baseline']['database']
+tables=q("SELECT jsonb_agg(jsonb_build_object('schema',schemaname,'table',tablename) ORDER BY schemaname,tablename) FROM pg_tables WHERE schemaname IN ('public','"+SCHEMA+"')")
+assert all(safety.matches(r'[a-z][a-z0-9_]*',x[k]) for x in tables for k in ['schema','table'])
+parts=["SELECT '"+x['schema']+'.'+x['table']+"' AS name,COALESCE(jsonb_agg(to_jsonb(r) ORDER BY to_jsonb(r)::text),'[]'::jsonb) AS rows FROM \""+x['schema']+'"."'+x['table']+'" r' for x in tables]
+data=q('SELECT jsonb_object_agg(name,rows) FROM ('+' UNION ALL '.join(parts)+') all_tables')
+catalog=q("SELECT jsonb_build_object('foreignKeys',(SELECT jsonb_agg(jsonb_build_object('oid',c.oid,'source',c.conrelid::regclass::text,'target',c.confrelid::regclass::text,'name',c.conname,'definition',pg_get_constraintdef(c.oid),'delete',c.confdeltype,'columns',(SELECT jsonb_agg(a.attname ORDER BY k.ordinality) FROM unnest(c.conkey) WITH ORDINALITY k(n,ordinality) JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.n),'targetColumns',(SELECT jsonb_agg(a.attname ORDER BY k.ordinality) FROM unnest(c.confkey) WITH ORDINALITY k(n,ordinality) JOIN pg_attribute a ON a.attrelid=c.confrelid AND a.attnum=k.n)) ORDER BY c.oid) FROM pg_constraint c WHERE contype='f'),'namespaces',(SELECT jsonb_agg(to_jsonb(n) ORDER BY oid) FROM pg_namespace n WHERE nspname IN ('public','"+SCHEMA+"')),'userTriggers',(SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY oid),'[]'::jsonb) FROM pg_trigger t WHERE NOT tgisinternal),'rules',(SELECT COALESCE(jsonb_agg(jsonb_build_object('table',r.ev_class::regclass::text,'definition',pg_get_ruledef(r.oid)) ORDER BY r.oid),'[]'::jsonb) FROM pg_rewrite r JOIN pg_class c ON c.oid=r.ev_class JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','"+SCHEMA+"')))")
+manifest={'binding':binding,'database':ident,'lockStat':list((lock/'owner.json').stat()[0:3]),'ownerSha256':hashlib.sha256((lock/'owner.json').read_bytes()).hexdigest(),'dataSha256':save('data.json',data),'catalogSha256':save('catalog.json',catalog)}
+save('binding.json',manifest)
+print(json.dumps({'ok':True,'readOnly':True,'tables':len(data),'rows':sum(map(len,data.values())),'databaseOid':ident['databaseOid'],'snapshot':str(OUT),'dataSha256':manifest['dataSha256']}))

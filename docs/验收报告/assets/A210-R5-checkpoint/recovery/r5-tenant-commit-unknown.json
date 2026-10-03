@@ -1,0 +1,6 @@
+{
+  "action": "commit",
+  "injectedAfterCommitReceiptLoss": true,
+  "planSha256": "9860d01d73591cba2f477bb16270ce8c2deeb5d6bb193051539c45dd9aa8af92",
+  "status": "unknown"
+}

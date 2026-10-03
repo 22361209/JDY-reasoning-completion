@@ -1,0 +1,10 @@
+{
+  "action": "rollback",
+  "after": "before",
+  "ok": true,
+  "planSha256": "0e666afc97ea47dad8e24e70beeaab3e4a3f1ded7e9c94fc247e5b56f1567af1",
+  "catalogSha256": "a396fa4c0d9a9da235a8547f40a946ad0aee257645fbe3bcb0829c0aa49206de",
+  "sqlSha256": "2f5c55335036bff70ac9a3663521cf386ed623afae5e63c9b004065f8e41c24f",
+  "rowsDeleted": 0,
+  "tablesVerified": 197
+}

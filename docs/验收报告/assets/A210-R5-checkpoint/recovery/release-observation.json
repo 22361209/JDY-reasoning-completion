@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "canonicalLockAbsent": true,
+  "oldReleasedDirectoryPrivate": true,
+  "oldOwnerDigest": "e3c4f236181e79ab128ecc74807421cb0cc74c3c2c8b8308356ebe24be0fe428",
+  "oldPrivateLedgerDirectoryEmpty": true,
+  "currentTargetedReleaseCommitted": true
+}

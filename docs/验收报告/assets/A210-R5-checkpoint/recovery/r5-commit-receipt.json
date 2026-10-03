@@ -1,0 +1,10 @@
+{
+  "action": "commit",
+  "after": "expectedAfter",
+  "ok": true,
+  "planSha256": "0e666afc97ea47dad8e24e70beeaab3e4a3f1ded7e9c94fc247e5b56f1567af1",
+  "catalogSha256": "a396fa4c0d9a9da235a8547f40a946ad0aee257645fbe3bcb0829c0aa49206de",
+  "sqlSha256": "1ed76987e945e7093d3b5a866645d53055a7f1d545bc27af1357dd1ec59fb451",
+  "rowsDeleted": 104,
+  "tablesVerified": 197
+}

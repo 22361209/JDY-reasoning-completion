@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "cases": 15,
+  "scope": "offline controller and SQL-shape contract; not real PG/API acceptance",
+  "results": [
+    {
+      "name": "normal exact ownership and zero residue",
+      "ok": true
+    },
+    {
+      "name": "collision grants no deletion authority",
+      "ok": true
+    },
+    {
+      "name": "lost response reconciled before creator audit cleanup",
+      "ok": true
+    },
+    {
+      "name": "missing creation audit retains unknown tenant",
+      "ok": true
+    },
+    {
+      "name": "namespace replacement retains tenant",
+      "ok": true
+    },
+    {
+      "name": "unknown business row refuses deletion",
+      "ok": true
+    },
+    {
+      "name": "unknown grant refuses deletion",
+      "ok": true
+    },
+    {
+      "name": "browser closure failure still closes identities but retains data",
+      "ok": true
+    },
+    {
+      "name": "request drain failure cannot be bypassed by cleanup flag",
+      "ok": true
+    },
+    {
+      "name": "UNMANAGED is not proof of drained requests",
+      "ok": true
+    },
+    {
+      "name": "CLOSED with an active request must retain tenant",
+      "ok": true
+    },
+    {
+      "name": "identity failure attempts all actors and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "business rollback failure refuses deletion",
+      "ok": true
+    },
+    {
+      "name": "database RESTRICT failure retains recovery files and tenant",
+      "ok": true
+    },
+    {
+      "name": "unknown registry deletion dependencies retain tenant",
+      "ok": true
+    }
+  ]
+}

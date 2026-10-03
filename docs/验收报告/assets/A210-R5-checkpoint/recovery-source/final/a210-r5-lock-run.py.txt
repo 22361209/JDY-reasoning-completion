@@ -1,0 +1,25 @@
+"""Hold the verified A207 runtime flock for the complete recovery phase."""
+import os,sys,pathlib,importlib.util,fcntl,stat,subprocess,json
+sys.dont_write_bytecode=True
+root=pathlib.Path('/Users/linzhenyue/Projects/JDY 推理补完')
+assert len(sys.argv)==2 and sys.argv[1] in ['rollback','commit','close-identities','tenant-rollback','tenant-commit','artifacts']
+spec=importlib.util.spec_from_file_location('safety',root/'scripts/prepare-isolated-capability-fixtures.py');safety=importlib.util.module_from_spec(spec);spec.loader.exec_module(safety)
+module=safety.load_runtime_module();runtime=module.Runtime(root,module.Docker())
+p=runtime.directory/'isolated-runtime.lock';fd=os.open(p,os.O_RDWR|os.O_NOFOLLOW)
+assert fd==3
+with os.fdopen(fd,'rb+') as lock:
+ st=os.fstat(fd);assert stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_nlink==1 and stat.S_IMODE(st.st_mode)==0o600
+ fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB);assert (p.stat().st_dev,p.stat().st_ino)==(st.st_dev,st.st_ino)
+ runtime.verify();binding=safety.runtime_binding(runtime)
+ assert binding==json.loads(pathlib.Path('/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa/r5-inventory/binding.json').read_text())['binding']
+ env={k:v for k,v in os.environ.items() if not k.startswith(('JDY_REGRESSION_','DOCKER_','PG','DYLD_','JDY_POSTGRES','JDY_DATABASE','JDY_REDIS'))}
+ env['JDY_R5_RUNTIME_LOCK_FD']='3'
+ env['PATH']='/Applications/Docker.app/Contents/Resources/bin:/usr/bin:/bin'
+ env['DOCKER_HOST']='unix://'+str(safety.SOCKET)
+ env['JDY_POSTGRES_CONTAINER']=binding['postgres']['id']
+ env['JDY_POSTGRES_USER']='jdy';env['JDY_POSTGRES_DATABASE']='jdy_erp'
+ env['JDY_REDIS_CONTAINER']='27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189'
+ env['JDY_REDIS_DB']='0'
+ result=subprocess.run(['/opt/homebrew/bin/node','/tmp/a210-r5-driver.mjs',sys.argv[1]],cwd=root,env=env,pass_fds=(fd,),check=False)
+ runtime.verify();assert safety.runtime_binding(runtime)==binding
+ sys.exit(result.returncode)

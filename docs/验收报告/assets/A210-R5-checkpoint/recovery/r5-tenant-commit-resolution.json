@@ -1,0 +1,13 @@
+{
+  "catalogSha256": "a396fa4c0d9a9da235a8547f40a946ad0aee257645fbe3bcb0829c0aa49206de",
+  "commitReplayed": false,
+  "namespaceCount": 0,
+  "ok": true,
+  "planSha256": "9860d01d73591cba2f477bb16270ce8c2deeb5d6bb193051539c45dd9aa8af92",
+  "readOnly": true,
+  "registryCount": 0,
+  "rows": 4600,
+  "runtimeUnchanged": true,
+  "status": "verified committed after injected receipt loss",
+  "tablesVerified": 105
+}

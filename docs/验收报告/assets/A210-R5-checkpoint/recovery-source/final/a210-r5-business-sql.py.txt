@@ -1,0 +1,95 @@
+"""Reviewed single-incident executor; exact snapshots, rollback first, no replay."""
+import os,sys,json,hashlib,pathlib,importlib.util,fcntl,stat,datetime
+sys.dont_write_bytecode=True
+ROOT=pathlib.Path('/Users/linzhenyue/Projects/JDY 推理补完')
+P=pathlib.Path('/tmp/a210-r4-a142-incident-5a8dba5236454e63b22a8beca7e3e2aa')
+PLAN_SHA='0e666afc97ea47dad8e24e70beeaab3e4a3f1ded7e9c94fc247e5b56f1567af1'
+CATALOG_SHA='a396fa4c0d9a9da235a8547f40a946ad0aee257645fbe3bcb0829c0aa49206de'
+OWNER_SHA='e3c4f236181e79ab128ecc74807421cb0cc74c3c2c8b8308356ebe24be0fe428'
+spec=importlib.util.spec_from_file_location('safety',ROOT/'scripts/prepare-isolated-capability-fixtures.py');safety=importlib.util.module_from_spec(spec);spec.loader.exec_module(safety)
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def lit(x):return "'"+str(x).replace("'","''")+"'"
+def ident(x):
+ assert safety.matches(r'[a-z][a-z0-9_]*',x)
+ return '"'+x+'"'
+def table(x):return '.'.join(map(ident,x.split('.')))
+def jsonb(x):return lit(json.dumps(x,separators=(',',':'),ensure_ascii=False))+'::jsonb'
+def save(name,value):safety.write_private_json_exclusive(P/name,value)
+def snapshots(names):
+ return '(SELECT jsonb_object_agg(name,rows) FROM ('+' UNION ALL '.join('SELECT '+lit(t)+' AS name,COALESCE(jsonb_agg(to_jsonb(r) ORDER BY to_jsonb(r)::text),\'[]\'::jsonb) AS rows FROM '+table(t)+' r' for t in names)+') snapshots)'
+CATALOG="""(SELECT jsonb_build_object(
+ 'tables',(SELECT jsonb_agg(to_jsonb(c)||jsonb_build_object('schema',n.nspname) ORDER BY c.oid) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','tenant_r6_a142_main_6290c01ba964271a') AND c.relkind IN ('r','p')),
+ 'constraints',(SELECT jsonb_agg(to_jsonb(c)||jsonb_build_object('definition',pg_get_constraintdef(c.oid)) ORDER BY c.oid) FROM pg_constraint c),
+ 'triggers',(SELECT jsonb_agg(to_jsonb(t)||jsonb_build_object('definition',pg_get_triggerdef(t.oid)) ORDER BY t.oid) FROM pg_trigger t),
+ 'rules',(SELECT jsonb_agg(to_jsonb(r)||jsonb_build_object('definition',pg_get_ruledef(r.oid)) ORDER BY r.oid) FROM pg_rewrite r),
+ 'inherits',(SELECT COALESCE(jsonb_agg(to_jsonb(i)),'[]'::jsonb) FROM pg_inherits i),
+ 'policies',(SELECT COALESCE(jsonb_agg(to_jsonb(p)),'[]'::jsonb) FROM pg_policy p)))"""
+def main(action):
+ assert action in ['catalog','rollback','commit','verify-before','verify-after']
+ assert sha(P/'r5-business-plan.json')==PLAN_SHA
+ plan=json.loads((P/'r5-business-plan.json').read_text());names=sorted(plan['before'])
+ lock=pathlib.Path(os.environ['TMPDIR'])/'jdy-erp-regression-suite.lock'
+ assert sha(lock/'owner.json')==OWNER_SHA
+ owner=json.loads((lock/'owner.json').read_text())
+ try:os.kill(owner['pid'],0)
+ except ProcessLookupError:pass
+ else:raise RuntimeError('Original owner is alive')
+ if action not in ['catalog','verify-before','verify-after']:
+  claim=json.loads((P/'r5-active-claim.json').read_text())
+  assert claim['pid']==os.getppid()
+  os.kill(claim['pid'],0)
+  latest=sorted(lock.glob('recovery.claim.*/claim.json'))[-1]
+  assert json.loads(latest.read_text())==claim and claim['staleOwner']==owner
+ module=safety.load_runtime_module();runtime=module.Runtime(ROOT,module.Docker())
+ path=runtime.directory/'isolated-runtime.lock'
+ inherited=os.environ.get('JDY_R5_RUNTIME_LOCK_FD')
+ assert inherited in (None,'3')
+ fd=os.dup(3) if inherited else os.open(path,os.O_RDWR|os.O_NOFOLLOW)
+ with os.fdopen(fd,'rb+') as stream:
+  st=os.fstat(stream.fileno());assert stat.S_ISREG(st.st_mode) and st.st_uid==os.getuid() and st.st_nlink==1 and stat.S_IMODE(st.st_mode)==0o600
+  fcntl.flock(stream,fcntl.LOCK_EX|fcntl.LOCK_NB);assert path.stat().st_ino==st.st_ino
+  runtime.verify();binding=safety.runtime_binding(runtime)
+  assert binding==json.loads((P/'r5-inventory/binding.json').read_text())['binding']
+  execute=lambda sql:safety.sql_execute(binding,sql)
+  observe=lambda:json.loads(execute('BEGIN READ ONLY; SELECT '+snapshots(names)+'; COMMIT;'))
+  if action=='catalog':
+   catalog=json.loads(execute('BEGIN READ ONLY; SELECT '+CATALOG+'; COMMIT;'))
+   # relpages/reltuples/allvisible are physical statistics, excluded from CAS.
+   for t in catalog['tables']:
+    for k in ['relpages','reltuples','relallvisible','relfrozenxid','relminmxid']:t.pop(k,None)
+   save('r5-catalog.json',catalog);print(json.dumps({'ok':True,'readOnly':True,'catalogSha256':sha(P/'r5-catalog.json')}));return
+  if action.startswith('verify-'):
+   expected=plan['before'] if action=='verify-before' else plan['expectedAfter']
+   observed=observe();assert observed==expected,'Full application data differs'
+   print(json.dumps({'ok':True,'readOnly':True,'state':action,'tables':len(names),'rows':sum(map(len,observed.values()))}));return
+  assert sha(P/'r5-catalog.json')==CATALOG_SHA
+  if action=='commit':
+   prior=safety.read_private_json(P/'r5-rollback-receipt.json');assert prior['ok'] is True and prior['planSha256']==PLAN_SHA and prior['catalogSha256']==CATALOG_SHA and prior['after']=='before'
+  intent='r5-'+action+'-intent.json';save(intent,{'planSha256':PLAN_SHA,'action':action,'startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'pid':os.getpid()})
+  catalog=safety.read_private_json(P/'r5-catalog.json')
+  # Catalog JSON minus physical statistics must stay identical under table locks.
+  clean_catalog="(SELECT jsonb_set(x,'{tables}',(SELECT jsonb_agg(t - ARRAY['relpages','reltuples','relallvisible','relfrozenxid','relminmxid'] ORDER BY (t->>'oid')::oid) FROM jsonb_array_elements(x->'tables') t)) FROM (SELECT "+CATALOG+" x) s)"
+  statements=['BEGIN; SET LOCAL lock_timeout=\'5s\'; SET LOCAL statement_timeout=\'30s\';', 'LOCK TABLE '+','.join(map(table,names))+' IN SHARE ROW EXCLUSIVE MODE;', 'DO $r5$ DECLARE n bigint; BEGIN',
+   'IF '+clean_catalog+' IS DISTINCT FROM '+jsonb(catalog)+" THEN RAISE EXCEPTION 'R5 catalog changed'; END IF;",
+   'IF '+snapshots(names)+' IS DISTINCT FROM '+jsonb(plan['before'])+" THEN RAISE EXCEPTION 'R5 full before snapshot changed'; END IF;"]
+  deleting=[x['table'] for x in plan['deletes']]
+  regclasses=','.join(lit(t)+'::regclass' for t in deleting)
+  statements.append("IF EXISTS(SELECT 1 FROM pg_class c WHERE c.oid IN ("+regclasses+") AND (c.relkind<>'r' OR c.relrowsecurity OR c.relforcerowsecurity OR EXISTS(SELECT 1 FROM pg_inherits i WHERE i.inhrelid=c.oid OR i.inhparent=c.oid) OR EXISTS(SELECT 1 FROM pg_rewrite r WHERE r.ev_class=c.oid) OR EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND NOT t.tgisinternal AND (t.tgtype & 8)<>0))) THEN RAISE EXCEPTION 'R5 unsafe delete side effects'; END IF;")
+  for item in plan['deletes']:
+   statements += ['DELETE FROM '+table(item['table'])+' WHERE id IN ('+','.join(lit(r['id'])+'::uuid' for r in item['rows'])+');','GET DIAGNOSTICS n = ROW_COUNT; IF n<>'+str(len(item['rows']))+" THEN RAISE EXCEPTION 'R5 rowcount mismatch'; END IF;"]
+  statements+=['IF '+snapshots(names)+' IS DISTINCT FROM '+jsonb(plan['expectedAfter'])+" THEN RAISE EXCEPTION 'R5 after snapshot differs'; END IF; END $r5$;",'ROLLBACK;' if action=='rollback' else 'COMMIT;',"SELECT 'A210-R5-"+action+"-terminal';"]
+  sql='\n'.join(statements)
+  try:
+   stdout=execute(sql);assert stdout.strip()=='A210-R5-'+action+'-terminal'
+   expected=plan['before'] if action=='rollback' else plan['expectedAfter']
+   observed=observe();assert observed==expected
+   runtime.verify();assert safety.runtime_binding(runtime)==binding
+   receipt={'ok':True,'planSha256':PLAN_SHA,'catalogSha256':CATALOG_SHA,'action':action,'after':'before' if action=='rollback' else 'expectedAfter','tablesVerified':len(names),'rowsDeleted':0 if action=='rollback' else sum(len(x['rows']) for x in plan['deletes']),'sqlSha256':hashlib.sha256(sql.encode()).hexdigest()}
+   save('r5-'+action+'-receipt.json',receipt);print(json.dumps(receipt))
+  except BaseException as error:
+   save('r5-'+action+'-unknown.json',{'planSha256':PLAN_SHA,'action':action,'status':'unknown','diagnostic':getattr(error,'diagnostic',None),'instruction':'Do not replay; inspect current state and retain claim/lock.'});raise
+if __name__=='__main__':
+ try:main(sys.argv[1])
+ except BaseException as error:
+  # SQL exceptions can contain full private snapshots; do not print them.
+  print(json.dumps({'ok':False,'errorType':type(error).__name__,'message':'R5 executor refused or outcome unknown; preserve private evidence and lock'}));sys.exit(1)

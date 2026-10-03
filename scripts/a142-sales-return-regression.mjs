@@ -120,6 +120,17 @@ function trackRequest(operation) {
   return operation;
 }
 
+// Logout has no business write. Its failure still fails the run, while the
+// server fences and identity cleanup independently prove authentication closure.
+function trackLogoutRequest(operation) {
+  pendingRequests.add(operation);
+  operation.then(
+    () => pendingRequests.delete(operation),
+    () => pendingRequests.delete(operation)
+  );
+  return operation;
+}
+
 async function settlePendingRequests() {
   while (pendingRequests.size > 0) await Promise.allSettled([...pendingRequests]);
 }
@@ -2250,7 +2261,7 @@ function inValues(values) {
 
 async function logoutSessions() {
   const results = await Promise.allSettled(Object.entries(cookies).filter(([, cookie]) => Boolean(cookie)).map(([key, cookie]) => (
-    trackRequest(actorFixtures[key].logout(cookie))
+    trackLogoutRequest(actorFixtures[key].logout(cookie))
   )));
   const failures = results.filter((result) => result.status === "rejected");
   if (failures.length > 0) throw new AggregateError(failures.map((result) => result.reason), "A142 fixture logout failed");
@@ -2266,6 +2277,28 @@ function cleanupSchema(schema) {
   const receiptBills = isPublic ? artifacts.receipts : [];
   const directSources = isPublic ? artifacts.directSources.public : artifacts.directSources.replay;
   const allSalesOuts = isPublic ? [...directSources, ...artifacts.salesOuts] : directSources;
+  // Recheck the already restored balance after logout/drain, under the same
+  // transaction as deletion. Never reapply a stock restore across that gap.
+  const stockGuard = isPublic && sharedStockBaseline ? `
+    DO $a142_business_stock_guard$
+    DECLARE locked_balance jsonb;
+    BEGIN
+      PERFORM 1 FROM public.inv_stock_balance WHERE id=${sqlLiteral(sharedStockBaseline.balance.id)}::uuid FOR UPDATE;
+      IF NOT FOUND THEN RAISE EXCEPTION 'A142 business cleanup refused: shared balance disappeared'; END IF;
+      SELECT ${normalizedStockBalanceSql("balance")} INTO locked_balance
+      FROM public.inv_stock_balance balance WHERE balance.id=${sqlLiteral(sharedStockBaseline.balance.id)}::uuid;
+      IF locked_balance IS DISTINCT FROM ${jsonbSql(sharedStockBaseline.balance)} THEN
+        RAISE EXCEPTION 'A142 business cleanup refused: restored complete shared balance changed';
+      END IF;
+      IF EXISTS (SELECT 1 FROM public.inv_stock_txn txn
+        WHERE txn.account_set_id=${sqlLiteral(sharedStockBaseline.balance.account_set_id)}::uuid
+          AND txn.product_id=${sqlLiteral(sharedStockBaseline.balance.product_id)}::uuid
+          AND txn.warehouse_id=${sqlLiteral(sharedStockBaseline.balance.warehouse_id)}::uuid
+          AND (${inventoryOwnershipPredicate("txn")})) THEN
+        RAISE EXCEPTION 'A142 business cleanup refused: owned shared postings remain';
+      END IF;
+    END $a142_business_stock_guard$;
+  ` : "";
   const publicOnly = isPublic ? `
     DELETE FROM ${t("inv_stock_txn")} txn
     USING ${t("md_warehouse")} warehouse
@@ -2285,6 +2318,7 @@ function cleanupSchema(schema) {
   ` : `DELETE FROM ${t("md_product")} WHERE code=${sqlLiteral(codes.replayProduct)};`;
   dbScalar(`
     BEGIN;
+    ${stockGuard}
     DELETE FROM ${t("sys_operation_log")}
     WHERE actor_username IN (${inValues(Object.values(users).map((user) => user.username))})
        OR target_no IN (${inValues([...returnBills, ...allSalesOuts, ...receiptBills])})
@@ -2319,6 +2353,7 @@ function cleanupSchema(schema) {
     DELETE FROM ${t("md_customer")} WHERE code IN (${sqlLiteral(codes.customerA)}, ${sqlLiteral(codes.customerB)});
     COMMIT;
   `);
+  if (stockGuard) evidence.cleanup.sharedStockRecheckedBeforeDeletion = true;
 }
 
 function cleanupLowRole() {
