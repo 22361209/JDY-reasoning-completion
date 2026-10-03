@@ -53,7 +53,7 @@ class PurchaseOrderRemarkIntegrationTest {
         var product = jdbcTemplate.queryForMap("""
             SELECT id::text AS id, code
             FROM md_product
-            WHERE enabled = TRUE AND audit_status = 'AUDITED'
+            WHERE enabled = TRUE AND audit_status = 'AUDITED' AND is_purchase = TRUE
             ORDER BY code
             LIMIT 1
             """);

@@ -23,7 +23,7 @@
       <strong>{{ category.name }}</strong>
       <small v-if="category.code">{{ category.code }}</small>
     </button>
-    <span v-if="!loading && categories.length === 0" class="product-category-sidebar__empty">
+    <span v-if="!loading && (message || categories.length === 0)" class="product-category-sidebar__empty">
       {{ message || "暂无类别" }}
     </span>
   </div>

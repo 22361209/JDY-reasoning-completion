@@ -9,8 +9,11 @@ import java.util.UUID;
 
 import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderDraftRequest;
 import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderLineRequest;
+import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
+import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
@@ -21,21 +24,26 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class PurchasePlanAppService {
+    private static final BillLifecycleTarget CAPABILITY_TARGET = new BillLifecycleTarget(
+        "purchase_plan", "purchase_plan_line", "plan_id", "PURCHASE", "purchase_plan");
     private final JdbcTemplate jdbcTemplate;
     private final ValidationService validationService;
     private final OperationLogService operationLogService;
     private final PurchaseOrderAppService purchaseOrderAppService;
+    private final ProductSnapshotService productSnapshotService;
 
     public PurchasePlanAppService(
         JdbcTemplate jdbcTemplate,
         ValidationService validationService,
         OperationLogService operationLogService,
-        PurchaseOrderAppService purchaseOrderAppService
+        PurchaseOrderAppService purchaseOrderAppService,
+        ProductSnapshotService productSnapshotService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.validationService = validationService;
         this.operationLogService = operationLogService;
         this.purchaseOrderAppService = purchaseOrderAppService;
+        this.productSnapshotService = productSnapshotService;
     }
 
     public Map<String, Object> detail(String billNo) {
@@ -109,11 +117,12 @@ public class PurchasePlanAppService {
         var planReference = findPlanReference(normalizedBillNo);
         var sourceRequisitionId = String.valueOf(planReference.get("sourceRequisitionId"));
         lockSourceRequisition(sourceRequisitionId, true);
-        lockSourceRequisitionLines(sourceRequisitionId);
-        var lines = sourceLineDemands(String.valueOf(planReference.get("id")));
         var plan = lockPlan(normalizedBillNo);
         requireSameSourceRequisition(plan, sourceRequisitionId);
         requireStatus(plan, BillStatus.DRAFT, "只有草稿采购计划可以审核");
+        productSnapshotService.requireForBill(CAPABILITY_TARGET, normalizedBillNo, Capability.PURCHASE);
+        lockSourceRequisitionLines(sourceRequisitionId);
+        var lines = sourceLineDemands(String.valueOf(planReference.get("id")));
         reserveSourceRequisitionLines(sourceRequisitionId, lines);
         transitionLocked(plan, BillStatus.DRAFT, BillStatus.AUDITED, "采购计划状态已变化，本次审核已回滚");
         return detail(normalizedBillNo);

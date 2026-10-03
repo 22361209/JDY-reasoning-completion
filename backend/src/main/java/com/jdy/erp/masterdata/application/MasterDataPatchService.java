@@ -378,6 +378,8 @@ public class MasterDataPatchService {
                        CASE WHEN is_subcontract THEN '是' ELSE '否' END AS "isSubcontract",
                        COALESCE(default_warehouse_code, '') AS "defaultWarehouseCode",
                        COALESCE(default_workshop, '') AS "defaultWorkshop",
+                       COALESCE((SELECT department.code FROM md_production_department department
+                                 WHERE department.id = md_product.default_workshop_id), '') AS "defaultWorkshopCode",
                        COALESCE(sale_unit, unit) AS "saleUnit",
                        COALESCE(purchase_unit, unit) AS "purchaseUnit",
                        COALESCE(bom_unit, unit) AS "bomUnit",

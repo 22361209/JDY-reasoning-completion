@@ -19,6 +19,9 @@ const product = {
   spec: "弹窗回填",
   category: "成品总成",
   unit: "只",
+  isPurchase: true,
+  isSale: true,
+  isInventory: true,
   status: "启用"
 };
 
@@ -45,7 +48,7 @@ async function requireApi(pathname, options = {}) {
 }
 
 async function upsertProduct() {
-  return upsertMasterDataFixture({ apiBase, type: "product", payload: product, audit: false });
+  return upsertMasterDataFixture({ apiBase, type: "product", payload: product, audit: true });
 }
 
 async function chooseFromDialog(page, openTestId, keyword, rowCode) {

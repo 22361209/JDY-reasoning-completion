@@ -83,6 +83,7 @@
           id-prefix="document-head"
           :lookup-open="field.name === 'partyCode' && !partyReadonly && activeSelector === partySelectorId"
           :lookup-options="partyLookupOptions"
+          :lookup-message="activeSelector === partySelectorId ? selectorMessage : ''"
           :lookup-highlight-index="selectorCursorIndex"
           :show-lookup-button="field.name === 'partyCode' && !partyReadonly"
           :lookup-button-test-id="field.name === 'partyCode' ? `${testPrefix}-party-open-selector` : ''"
@@ -144,6 +145,7 @@
         :batch-plan-delivery-date="batchPlanDeliveryDate"
         :active-selector="activeSelector"
         :selector-options="selectorOptions"
+        :selector-message="selectorMessage"
         :selector-cursor-index="selectorCursorIndex"
         :known-product-options="knownProductOptions"
         :dragging-line-index="draggingLineIndex"
@@ -214,6 +216,7 @@
         :label="masterSelectorDialogLabel"
         :keyword="masterSelectorDialogKeyword"
         :options="masterSelectorDialogOptions"
+        :product-selection="productSelection"
         @close="emit('closeMasterSelectorDialog')"
         @select="emit('selectMasterSelectorDialogRow', $event)"
       />
@@ -230,6 +233,7 @@ import FieldRenderer from "./fields/FieldRenderer.vue";
 import type { FieldDefinition, FieldLookupOption } from "./fields/types";
 import MasterSelectorDialog from "./MasterSelectorDialog.vue";
 import StandardDocument from "./StandardDocument.vue";
+import type { ProductSelection } from "../services/masterCandidateApi";
 
 interface DocumentFormState {
   billNo: string;
@@ -348,6 +352,8 @@ const props = withDefaults(defineProps<{
   batchPlanDeliveryDate?: string;
   activeSelector: string;
   selectorOptions: MasterOption[];
+  selectorMessage?: string;
+  productSelection?: ProductSelection;
   selectorCursorIndex: number;
   masterSelectorDialogOpen: boolean;
   masterSelectorDialogType: string;
@@ -361,6 +367,8 @@ const props = withDefaults(defineProps<{
   highlightedSourceLineNo: number | null;
 }>(), {
   lockMessage: "",
+  selectorMessage: "",
+  productSelection: "all",
   canOverrideLock: false,
   canRedReverse: undefined,
   showRedReverse: true,

@@ -580,10 +580,17 @@ try {
         return;
       }
       if (listKey === "product-master-list") {
-        await fulfillJson(route, sourceListResponse([
-          { id: ids.finishedProductId, code: ids.finishedProductCode, name: "A188 成品", spec: "A188-F", unit: "PCS", defaultWarehouseCode: "CK-001", defaultWorkshopCode: "SCB-A188", isProduce: "是", auditStatus: "已审核", status: "启用" },
-          { id: ids.materialProductId, code: ids.materialProductCode, name: "A188 子件", spec: "A188-M", unit: "PCS", defaultWarehouseCode: "CK-001", isProduce: "否", auditStatus: "已审核", status: "启用" }
-        ], view));
+        const columnFilters = JSON.parse(url.searchParams.get("columnFilters") || "{}");
+        const page = Number(url.searchParams.get("page") || 1);
+        const pageSize = Number(url.searchParams.get("pageSize") || 200);
+        assert(Number.isInteger(page) && page > 0 && Number.isInteger(pageSize) && pageSize > 0,
+          "product candidate request must have valid pagination", { page, pageSize });
+        const rows = [
+          { id: ids.finishedProductId, code: ids.finishedProductCode, name: "A188 成品", spec: "A188-F", unit: "PCS", defaultWarehouseCode: "CK-001", defaultWorkshopCode: "SCB-A188", isProduce: "是", isInventory: "是", isSale: "是", isPurchase: "否", auditStatus: "已审核", status: "启用" },
+          { id: ids.materialProductId, code: ids.materialProductCode, name: "A188 子件", spec: "A188-M", unit: "PCS", defaultWarehouseCode: "CK-001", isProduce: "否", isInventory: "是", isSale: "否", isPurchase: "是", auditStatus: "已审核", status: "启用" }
+        ].filter(row => (!keyword || `${row.code} ${row.name} ${row.spec}`.includes(keyword))
+          && Object.entries(columnFilters).every(([field, filter]) => filter.operator === "等于" && String(row[field] ?? "") === filter.value));
+        await fulfillJson(route, { page, pageSize, total: rows.length, view, rows: rows.slice((page - 1) * pageSize, page * pageSize) });
         return;
       }
       if (listKey === "warehouse-master-selector") {

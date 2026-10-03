@@ -1,16 +1,14 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
-import { isStructuredEntryClipboard, masterRowToOption, mergeMasterOptions, parseEntryClipboard } from "../../app/entryPaste";
+import { isStructuredEntryClipboard, masterRowToOption, parseEntryClipboard } from "../../app/entryPaste";
 import {
   documentLifecycleStatusLabel,
   lifecyclePolicyFor
 } from "../../app/documentLifecyclePolicy";
 import { taxAmounts } from "../../app/taxAmounts";
 import {
-  knownProductOptions,
   zeroReasonOptions,
   type DownstreamTraceState,
   type EntryPasteConflict,
-  type EntryPasteRefs,
   type LifecycleDocumentAction,
   type MasterOption,
   type OrderForm,
@@ -21,7 +19,7 @@ import {
   type RiskyDocumentAction,
   type ZeroEntryWarning
 } from "../../app/documentModel";
-import { fetchListRows } from "../../services/listApi";
+import { candidateLimitMessage, fetchMasterCandidates, fetchProductCandidates, loadEntryPasteCandidates, productSelectionForDocument } from "../../services/masterCandidateApi";
 import {
   auditDocument,
   deleteDocument,
@@ -155,6 +153,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const batchPlanDeliveryDate = ref(defaultPlanDeliveryDate());
   const activeSelector = ref("");
   const selectorOptions = ref<MasterOption[]>([]);
+  const selectorMessage = ref("");
+  const productSelection = productSelectionForDocument(config.documentType);
   const selectorCursorIndex = ref(0);
   const masterSelectorDialogOpen = ref(false);
   const masterSelectorDialogType = ref("");
@@ -248,6 +248,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   onBeforeUnmount(() => {
     documentModuleSnapshots.set(config.documentType, snapshotState());
+    invalidateLineTargets();
   });
 
   watch(
@@ -906,12 +907,16 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const requestSeq = entryPasteRequestSeq + 1;
     entryPasteRequestSeq = requestSeq;
-    const refs = await loadEntryPasteRefs();
+    const candidates = await loadEntryPasteCandidates(text, productSelection);
     const resolvedStartIndex = form.lines.indexOf(targetLine);
     if (requestSeq !== entryPasteRequestSeq || resolvedStartIndex < 0) {
       return;
     }
-    const pasteResult = parseEntryClipboard(text, refs, {
+    if (!candidates.ok) {
+      message.value = candidates.message;
+      return;
+    }
+    const pasteResult = parseEntryClipboard(text, candidates.refs, {
       fallbackWarehouseCode: batchWarehouseCode.value.trim() || "CK-001",
       defaultUnitPrice: config.defaultUnitPrice
     });
@@ -926,17 +931,6 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     applyPastedEntryLines(resolvedStartIndex, pasteResult.lines);
-  }
-
-  async function loadEntryPasteRefs(): Promise<EntryPasteRefs> {
-    const [productResult, warehouseResult] = await Promise.all([
-      fetchListRows("product-master-list", { keyword: "", status: "", page: 1, pageSize: 1000 }),
-      fetchListRows("warehouse-master-selector", { keyword: "", status: "", page: 1, pageSize: 1000 })
-    ]);
-    return {
-      products: mergeMasterOptions(productResult.ok && productResult.data ? productResult.data.rows.map(masterRowToOption) : [], knownProductOptions),
-      warehouses: warehouseResult.ok && warehouseResult.data ? warehouseResult.data.rows.map(masterRowToOption) : []
-    };
   }
 
   function applyPastedEntryLines(startIndex: number, pastedLines: OrderLineForm[]) {
@@ -972,11 +966,15 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function searchMasterOptions(type: string, keywordValue: string, selectorId: string) {
+    const requestSeq = selectorRequestSeq + 1;
+    selectorRequestSeq = requestSeq;
     activeSelector.value = selectorId;
     selectorOptions.value = [];
+    selectorMessage.value = "正在查询可选资料…";
     selectorCursorIndex.value = 0;
     const configuredOptions = masterOptionsForType(type);
     if (configuredOptions !== undefined) {
+      selectorMessage.value = "";
       const keyword = keywordValue.trim().toLowerCase();
       selectorOptions.value = configuredOptions.filter((option) => !keyword
         || `${option.code} ${option.name}`.toLowerCase().includes(keyword));
@@ -985,23 +983,25 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const listKey = masterSelectorListKey(type);
     if (!listKey) {
+      selectorMessage.value = "该资料选择器不可用。";
       selectorCursorIndex.value = -1;
       return;
     }
-    const requestSeq = selectorRequestSeq + 1;
-    selectorRequestSeq = requestSeq;
-    const result = await fetchListRows(listKey, {
+    const query = {
       keyword: keywordValue,
-      status: "",
       page: 1,
       pageSize: 20
-    });
+    };
+    const result = type === "product" ? await fetchProductCandidates(query, productSelection) : await fetchMasterCandidates(listKey, query);
     if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
       return;
     }
     selectorOptions.value = result.ok && result.data
       ? result.data.rows.map(masterRowToOption)
       : [];
+    selectorMessage.value = result.ok && result.data
+      ? candidateLimitMessage(result.data.total, selectorOptions.value.length) || (result.data.total ? "" : "没有符合条件的已审核启用资料。")
+      : result.message || "资料查询失败，请重试。";
     selectorCursorIndex.value = selectorOptions.value.length > 0 ? 0 : -1;
   }
 
@@ -1492,7 +1492,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     riskyActionImpact,
     riskyActionVerb,
     entryPasteConflictsResolved,
-    knownProductOptions,
+    knownProductOptions: [] as MasterOption[],
+    productSelection,
+    selectorMessage,
     startNew,
     loadByBillNo,
     refreshStock,

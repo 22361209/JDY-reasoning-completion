@@ -1,0 +1,358 @@
+{
+  "runId": "80cdba3e66e94c64a2d6f939c94d33ef",
+  "tier": "area:master-data",
+  "ok": false,
+  "total": 34,
+  "expectedTotal": 34,
+  "badCount": 16,
+  "scriptBadCount": 16,
+  "skipped": 0,
+  "startedAt": "2026-10-03T11:41:42.723Z",
+  "finishedAt": "2026-10-03T12:03:58.614Z",
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "376c51f0d9fb0ca0a12320d305292b72ed046d670112cbf57c26b0a58acadaa0",
+    "strictClean": false
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 116,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflightOk": true,
+  "rawEvidenceSha256": "974518e8799bb498ed2136b20cf7be9d59c0462a0cb67c8a6cdab05606e6611e",
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6741,
+      "startedAt": "2026-10-03T11:42:02.704Z",
+      "finishedAt": "2026-10-03T11:42:09.445Z"
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 2861,
+      "startedAt": "2026-10-03T11:42:09.582Z",
+      "finishedAt": "2026-10-03T11:42:12.443Z"
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3571,
+      "startedAt": "2026-10-03T11:42:12.582Z",
+      "finishedAt": "2026-10-03T11:42:16.153Z"
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 23157,
+      "startedAt": "2026-10-03T11:42:16.293Z",
+      "finishedAt": "2026-10-03T11:42:39.450Z"
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 28450,
+      "startedAt": "2026-10-03T11:42:39.585Z",
+      "finishedAt": "2026-10-03T11:43:08.035Z"
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3269,
+      "startedAt": "2026-10-03T11:43:08.171Z",
+      "finishedAt": "2026-10-03T11:43:11.440Z"
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3304,
+      "startedAt": "2026-10-03T11:43:11.575Z",
+      "finishedAt": "2026-10-03T11:43:14.879Z"
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3280,
+      "startedAt": "2026-10-03T11:43:15.014Z",
+      "finishedAt": "2026-10-03T11:43:18.294Z"
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3315,
+      "startedAt": "2026-10-03T11:43:18.428Z",
+      "finishedAt": "2026-10-03T11:43:21.743Z"
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3255,
+      "startedAt": "2026-10-03T11:43:21.881Z",
+      "finishedAt": "2026-10-03T11:43:25.136Z"
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 2324,
+      "startedAt": "2026-10-03T11:43:25.278Z",
+      "finishedAt": "2026-10-03T11:43:27.602Z"
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2325,
+      "startedAt": "2026-10-03T11:43:27.740Z",
+      "finishedAt": "2026-10-03T11:43:30.065Z"
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2341,
+      "startedAt": "2026-10-03T11:43:30.201Z",
+      "finishedAt": "2026-10-03T11:43:32.542Z"
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 37709,
+      "startedAt": "2026-10-03T11:43:32.677Z",
+      "finishedAt": "2026-10-03T11:44:10.386Z"
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 38129,
+      "startedAt": "2026-10-03T11:44:10.521Z",
+      "finishedAt": "2026-10-03T11:44:48.650Z"
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 36432,
+      "startedAt": "2026-10-03T11:44:48.786Z",
+      "finishedAt": "2026-10-03T11:45:25.218Z"
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 61912,
+      "startedAt": "2026-10-03T11:45:25.357Z",
+      "finishedAt": "2026-10-03T11:46:27.269Z"
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7071,
+      "startedAt": "2026-10-03T11:46:27.405Z",
+      "finishedAt": "2026-10-03T11:46:34.476Z"
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3942,
+      "startedAt": "2026-10-03T11:46:34.609Z",
+      "finishedAt": "2026-10-03T11:46:38.551Z"
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3951,
+      "startedAt": "2026-10-03T11:46:38.687Z",
+      "finishedAt": "2026-10-03T11:46:42.638Z"
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 2962,
+      "startedAt": "2026-10-03T11:46:42.772Z",
+      "finishedAt": "2026-10-03T11:46:45.734Z"
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3911,
+      "startedAt": "2026-10-03T11:46:45.871Z",
+      "finishedAt": "2026-10-03T11:46:49.782Z"
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4095,
+      "startedAt": "2026-10-03T11:46:49.918Z",
+      "finishedAt": "2026-10-03T11:46:54.013Z"
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 33027,
+      "startedAt": "2026-10-03T11:46:54.146Z",
+      "finishedAt": "2026-10-03T11:47:27.173Z"
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 39445,
+      "startedAt": "2026-10-03T11:47:27.306Z",
+      "finishedAt": "2026-10-03T11:48:06.751Z"
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 150035,
+      "startedAt": "2026-10-03T11:48:06.884Z",
+      "finishedAt": "2026-10-03T11:50:36.919Z"
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 53980,
+      "startedAt": "2026-10-03T11:50:37.057Z",
+      "finishedAt": "2026-10-03T11:51:31.037Z"
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 97998,
+      "startedAt": "2026-10-03T11:51:31.171Z",
+      "finishedAt": "2026-10-03T11:53:09.169Z"
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8703,
+      "startedAt": "2026-10-03T11:53:09.307Z",
+      "finishedAt": "2026-10-03T11:53:18.010Z"
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 17030,
+      "startedAt": "2026-10-03T11:53:18.144Z",
+      "finishedAt": "2026-10-03T11:53:35.174Z"
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14214,
+      "startedAt": "2026-10-03T11:53:35.315Z",
+      "finishedAt": "2026-10-03T11:53:49.529Z"
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 226647,
+      "startedAt": "2026-10-03T11:53:49.662Z",
+      "finishedAt": "2026-10-03T11:57:36.309Z"
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 214128,
+      "startedAt": "2026-10-03T11:57:36.447Z",
+      "finishedAt": "2026-10-03T12:01:10.575Z"
+    },
+    {
+      "script": "scripts/a210-material-capability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 141935,
+      "startedAt": "2026-10-03T12:01:10.714Z",
+      "finishedAt": "2026-10-03T12:03:32.649Z"
+    }
+  ],
+  "failureGroups": [
+    {
+      "kind": "fixed-seed-capabilities",
+      "scripts": [
+        "A90",
+        "A85",
+        "A93",
+        "A94",
+        "A105",
+        "A108",
+        "A110",
+        "A56"
+      ],
+      "next": "A210-R1"
+    },
+    {
+      "kind": "owned-product-fixture-missing-sale",
+      "scripts": [
+        "A23",
+        "A25",
+        "A26",
+        "A103",
+        "A113b"
+      ],
+      "next": "resume A210"
+    },
+    {
+      "kind": "legacy-static-contract",
+      "scripts": [
+        "A176",
+        "A115"
+      ],
+      "next": "resume A210; preserve casefold behavior"
+    },
+    {
+      "kind": "warehouse-mock-ignores-exact-filter",
+      "scripts": [
+        "A186-selector-bom"
+      ],
+      "next": "resume A210"
+    }
+  ]
+}

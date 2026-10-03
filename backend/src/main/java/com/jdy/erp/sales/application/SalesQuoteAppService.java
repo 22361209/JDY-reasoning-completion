@@ -10,6 +10,7 @@ import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
@@ -96,7 +97,7 @@ public class SalesQuoteAppService {
         jdbcTemplate.update("DELETE FROM sales_quote_line WHERE quote_id = ?::uuid", quoteId);
         var lineNo = 1;
         for (var line : request.lines()) {
-            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品");
+            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE);
             var warehouseId = optionalWarehouseId(line.warehouseCode());
             var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
             jdbcTemplate.update("""
@@ -128,6 +129,7 @@ public class SalesQuoteAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE);
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "报价数量必须大于 0");
         return lifecycleService.transition(
             BILL_TABLE,

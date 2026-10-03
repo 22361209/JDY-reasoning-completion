@@ -26,6 +26,7 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.shared.application.PostingContext;
 import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.RedReverseGuardService;
 import com.jdy.erp.shared.application.TaxAmountCalculator;
 import com.jdy.erp.shared.application.ValidationService;
@@ -265,6 +266,7 @@ public class SalesOutAppService {
 	        if (isRedBill(row)) {
 	            return auditRedBill(row, billNo);
 	        }
+	        productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.SALE, Capability.INVENTORY);
 	        var lines = postingLines(billNo);
         lifecycleService.guardSourceLineQuantities(DELIVERY_NOTICE_OUT_QUANTITY_GUARD, deliveryNoticeDemands(lines), billNo);
         for (var line : lines) {
@@ -508,7 +510,7 @@ public class SalesOutAppService {
     private void insertLines(Object billId, String defaultSourceOrderNo, List<SalesOutLineRequest> lines) {
         var lineNo = 1;
         for (var line : lines) {
-            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品");
+            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.SALE, Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
             var amounts = taxAmountCalculator.calculate(line.qty(), line.unitPrice(), line.taxRate());
             var sourceDeliveryNo = validationService.optionalText(line.sourceDeliveryNoticeNo() == null || line.sourceDeliveryNoticeNo().isBlank() ? line.sourceOrderNo() : line.sourceDeliveryNoticeNo());

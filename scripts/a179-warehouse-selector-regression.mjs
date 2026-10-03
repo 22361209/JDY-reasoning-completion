@@ -25,7 +25,8 @@ const [
   salesQuoteDocument,
   salesOrderDocument,
   purchaseOrderDocument,
-  purchaseInDocument
+  purchaseInDocument,
+  candidateApi
 ] = await Promise.all([
   source("backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java"),
   source("backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java"),
@@ -38,7 +39,8 @@ const [
   source("frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts"),
   source("frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts"),
   source("frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts"),
-  source("frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts")
+  source("frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts"),
+  source("frontend/src/services/masterCandidateApi.ts")
 ]);
 
 assert(
@@ -60,7 +62,8 @@ assert(
 );
 assert(
   documentModule.includes('warehouse: "warehouse-master-selector"')
-    && documentModule.includes('fetchListRows("warehouse-master-selector"')
+    && documentModule.includes("fetchMasterCandidates(listKey, query)")
+    && documentModule.includes("loadEntryPasteCandidates(text, productSelection)")
     && !documentModule.includes("knownWarehouseOptions"),
   "A179: shared business documents and paste matching must use only the live warehouse selector"
 );
@@ -74,9 +77,18 @@ for (const [label, wrapper] of [
 }
 assert(
   salesOutDocument.includes('warehouse: "warehouse-master-selector"')
-    && salesOutDocument.includes('fetchListRows("warehouse-master-selector"')
+    && salesOutDocument.includes("fetchMasterCandidates(masterSelectorListKey(type), query)")
+    && salesOutDocument.includes("loadEntryPasteCandidates(text, productSelection)")
     && !salesOutDocument.includes("knownWarehouseOptions"),
   "A179: sales-out warehouse entry and paste matching must use the live selector"
+);
+assert(
+  candidateApi.includes('exact("warehouse-master-selector", "code", warehouse)')
+    && candidateApi.includes('exact("warehouse-master-selector", "name", warehouse)')
+    && candidateApi.includes("await fetchMasterCandidates(listKey, query)")
+    && /fetchListRows\(listKey,[\s\S]*?columnFilters: buildApprovedEnabledFilters\(query\.columnFilters\)/.test(candidateApi)
+    && /status: \{ operator: "等于", value: "启用" \}, auditStatus: \{ operator: "等于", value: "已审核" \}/.test(candidateApi),
+  "A179: shared paste resolution must query real warehouse codes or names with approved-enabled filters before server pagination"
 );
 assert(
   outsourcingForm.includes('type === "warehouse" ? "warehouse-master-selector"'),

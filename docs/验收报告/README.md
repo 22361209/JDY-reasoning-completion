@@ -1,6 +1,6 @@
 ---
-reportCount: 221
-reportFileListSha256: 44766cc021aa03b5568ea4ffb12bef1fba0cf330ea5e3ce29d1fe7e78637eb26
+reportCount: 222
+reportFileListSha256: 8347889e657891b4c1446824500a9d0d9e327206fdc9b6284786a2e167d031c2
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 44766cc021aa03b5568ea4ffb12bef1fba0cf330ea5e3ce29d1fe7e786
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210 物料能力与真实候选阶段检查点](验收报告-A210-物料能力与真实候选阶段检查点-20261003.md)：targeted通过，master-data18/34，full未执行；种子依赖另包，A210未关闭。
 
 - [A209 在用物料维护、类别并发与启停](验收报告-A209-在用物料维护类别并发与启停-20261003.md)：维护与身份保护、类别并发、列表/详情启停；35项真实页面/API及跨运行后端覆盖。
 

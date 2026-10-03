@@ -17,7 +17,7 @@
           :value="value"
           :placeholder="lookupLoading ? '正在加载可选资料…' : field.placeholder"
           :readonly="field.readonly"
-          :disabled="controlDisabled"
+          :disabled="lookupInputDisabled"
           :data-testid="field.testId"
           autocomplete="off"
           @focus="emit('lookupOpen', field)"
@@ -37,6 +37,7 @@
           @click="emit('lookupButtonClick', field)"
         >{{ lookupButtonLabel }}</button>
         <span v-if="lookupOpen" :class="lookupMenuClasses">
+          <em v-if="lookupMessage" :data-testid="`${field.testId || field.name}-candidate-message`">{{ lookupMessage }}</em>
           <button
             v-for="(option, optionIndex) in lookupOptions"
             :key="`${field.name}-${option.value}-${option.label}`"
@@ -48,7 +49,7 @@
             <span v-if="option.label">{{ option.label }}</span>
             <small v-if="option.secondary">{{ option.secondary }}</small>
           </button>
-          <em v-if="lookupOptions.length === 0">没有匹配资料</em>
+          <em v-if="lookupOptions.length === 0 && !lookupMessage">{{ lookupLoading ? '正在查询可选资料…' : '没有匹配资料' }}</em>
         </span>
       </span>
     </template>
@@ -130,6 +131,7 @@ const props = withDefaults(defineProps<{
   lookupOpen?: boolean;
   lookupLoading?: boolean;
   lookupOptions?: FieldLookupOption[];
+  lookupMessage?: string;
   lookupHighlightIndex?: number;
   fileText?: string;
   idPrefix?: string;
@@ -145,6 +147,7 @@ const props = withDefaults(defineProps<{
   lookupOpen: false,
   lookupLoading: false,
   lookupOptions: () => [],
+  lookupMessage: "",
   lookupHighlightIndex: 0,
   fileText: "选择文件",
   idPrefix: "field",
@@ -177,7 +180,9 @@ const usesSuggestionList = computed(() => {
 
 const suggestionListId = computed(() => `${props.idPrefix}-${props.field.name}-options`);
 
-const controlDisabled = computed(() => props.disabled || props.lookupLoading || Boolean(props.field.readonly));
+// Candidate loading must not interrupt typing or turn focus into a blur event.
+const lookupInputDisabled = computed(() => props.disabled || Boolean(props.field.readonly));
+const controlDisabled = computed(() => lookupInputDisabled.value || props.lookupLoading);
 
 const labelClasses = computed(() => ({
   "field-wide": props.variant === "master" && props.field.span === 2,

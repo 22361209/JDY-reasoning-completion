@@ -1,0 +1,1066 @@
+{
+  "task": "A210",
+  "preparedAt": "2026-10-03T11:42:20.827638+00:00",
+  "baseHead": "ca3bf2b0",
+  "status": "checkpoint-targeted-passed-area-18-of-34-full-unused",
+  "backendPhases": [
+    {
+      "phase": "backend-targeted-01",
+      "start": "2026-10-03T11:18:37.717864+00:00",
+      "end": "2026-10-03T11:19:14.956923+00:00",
+      "exitCode": 1,
+      "sourceDigest": "1cc249351d5f7e8d6ab096a844a22e65bd0a5cb3e9e95d56a2598afbb7633aeb",
+      "sourceUnchanged": true,
+      "classes": [
+        {
+          "class": "com.jdy.erp.sales.application.SalesReturnAppServiceIntegrationTest",
+          "tests": 9,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.shared.application.TaxAmountCalculatorTest",
+          "tests": 3,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.sales.application.A210SalesCapabilityIntegrationTest",
+          "tests": 20,
+          "errors": 12,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": [
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[5]",
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[6]",
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[7]",
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[8]",
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[9]",
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[10]",
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[11]",
+            "directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[12]",
+            "oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[3]",
+            "oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[4]",
+            "oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[5]",
+            "oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[6]"
+          ]
+        },
+        {
+          "class": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest",
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.masterdata.api.MasterDataReferenceConcurrencyIntegrationTest",
+          "tests": 5,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest",
+          "tests": 19,
+          "errors": 6,
+          "failures": 1,
+          "skipped": 0,
+          "failedMethods": [
+            "a210InventoryDraftsRejectBothCodeAndUuidAndKeepExistingRowsUnchanged",
+            "auditedDeliverySaveIsZeroMutationAndPostingHistoryBlocksPhysicalDelete",
+            "a210StoredInventoryDraftsRecheckCapabilityBeforeStateStockOrLogsChange",
+            "migratedReservationAlreadyFollowedByLegacyReleaseIsNotReleasedTwice",
+            "migratedHeaderOnlyReservationUsesItsLegacyDeliveryPrefix",
+            "a210InventoryOnlyProductsAuditAndReverseAfterCapabilityIsRemoved",
+            "deliveryDeleteVersusAuditNeverLeavesOrphanInventoryHistory"
+          ]
+        },
+        {
+          "class": "com.jdy.erp.purchase.application.PurchasePlanOrderClosureIntegrationTest",
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.shared.application.OperationLogWriterContractTest",
+          "tests": 4,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "tests": 10,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest",
+          "tests": 18,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.shared.application.PostingPipelineTest",
+          "tests": 2,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.system.application.list.ProductCandidatePaginationIntegrationTest",
+          "tests": 1,
+          "errors": 1,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": [
+            "capabilityCandidatesFilterBeforeCountAndPaginationBeyondThreeHundredRows"
+          ]
+        },
+        {
+          "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+          "tests": 10,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.shared.application.ProductCapabilityIntegrationTest",
+          "tests": 4,
+          "errors": 4,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": [
+            "eachCapabilityRejectsIdAndCodeWhileLegacyReferencesAndOtherCapabilitiesRemainValid",
+            "combinedCapabilityAndLifecycleCannotBeBypassedAndTransactionIsMandatory",
+            "referenceWaitingForCommittedFlagChangeRechecksCurrentValue",
+            "capabilityReferencePreventsConcurrentNonKeyFlagChangeUntilTransactionEnds"
+          ]
+        },
+        {
+          "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+          "tests": 8,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest",
+          "tests": 10,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        },
+        {
+          "class": "com.jdy.erp.purchase.application.PurchaseOrderRemarkIntegrationTest",
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "failedMethods": []
+        }
+      ],
+      "totals": {
+        "tests": 130,
+        "errors": 23,
+        "failures": 1,
+        "skipped": 0
+      }
+    },
+    {
+      "phase": "backend-targeted-02",
+      "start": "2026-10-03T11:21:58.698777+00:00",
+      "end": "2026-10-03T11:22:09.809479+00:00",
+      "exitCode": 0,
+      "sourceDigest": "820d5bbf553aebc3486594db92af9d97f6baa8332e98d8faf6631493deb4d2e3",
+      "sourceUnchanged": true,
+      "classes": [
+        {
+          "class": "com.jdy.erp.sales.application.A210SalesCapabilityIntegrationTest",
+          "tests": 20,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest",
+          "tests": 19,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.jdy.erp.system.application.list.ProductCandidatePaginationIntegrationTest",
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.jdy.erp.shared.application.ProductCapabilityIntegrationTest",
+          "tests": 4,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "phase": "backend-tenant-empty-03",
+      "start": "2026-10-03T11:23:05.542991+00:00",
+      "end": "2026-10-03T11:23:14.357981+00:00",
+      "exitCode": 0,
+      "sourceDigest": "5493ae0e3e3c6c4e258bb21d01824d3111fded8d8aa53176b8d45d8db868aca0",
+      "sourceUnchanged": true,
+      "classes": [
+        {
+          "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "tests": 1,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "phase": "backend-workshop-response-04",
+      "start": "2026-10-03T11:25:29.320453+00:00",
+      "end": "2026-10-03T11:25:38.892762+00:00",
+      "exitCode": 0,
+      "sourceDigest": "ec9d522395b6dc5bca63f4547cc34c3c63eead94af34866fed66794743ff588a",
+      "sourceUnchanged": true,
+      "classes": [
+        {
+          "class": "com.jdy.erp.masterdata.application.MasterDataPatchServiceIntegrationTest",
+          "tests": 9,
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  ],
+  "backendCoverage": "130 cases completed across original run and 44-case corrected-fixture rerun; 1 selected tenant method refined; 9 workshop response cases additionally passed. Nested purchase/sales tests establish rejection matrix only; actual HTTP and non-nested production/inventory establish rollback boundaries.",
+  "frontendBuilds": [
+    {
+      "phase": "frontend-build-01",
+      "startedAt": "2026-10-03T11:11:25.167081+00:00",
+      "endedAt": "2026-10-03T11:11:30.051290+00:00",
+      "exitCode": 0,
+      "sourceBefore": "7220bad2b4fec98aa5d85c728c55ce21eacf96c928774db660d97b554c270fb6",
+      "sourceAfter": "7220bad2b4fec98aa5d85c728c55ce21eacf96c928774db660d97b554c270fb6",
+      "sourceUnchanged": true,
+      "logSha256": "4caa70219e09ea8a45799f4df696467e2139ea7b2d0b3be3125681a8814451bb"
+    },
+    {
+      "phase": "frontend-build-02",
+      "startedAt": "2026-10-03T11:29:20.792843+00:00",
+      "endedAt": "2026-10-03T11:29:25.615262+00:00",
+      "exitCode": 0,
+      "sourceBefore": "893d8c1f37e052dc918ca9e4d505694c9da518046b633b346f3f58718fa5e166",
+      "sourceAfter": "893d8c1f37e052dc918ca9e4d505694c9da518046b633b346f3f58718fa5e166",
+      "sourceUnchanged": true,
+      "logSha256": "2f0c19f61c936e982a84254e3f5763d3fc8ef48fdc6bd789b16391915bccb6a7"
+    },
+    {
+      "phase": "frontend-build-03",
+      "startedAt": "2026-10-03T11:34:51.921049+00:00",
+      "endedAt": "2026-10-03T11:34:56.822830+00:00",
+      "exitCode": 0,
+      "sourceBefore": "2af7ff0fc96e9c1d36e3f68ba527081a8ba45d2c2601175886944afb1a685d5c",
+      "sourceAfter": "2af7ff0fc96e9c1d36e3f68ba527081a8ba45d2c2601175886944afb1a685d5c",
+      "sourceUnchanged": true,
+      "logSha256": "28857e5227c7450e9df675225c26f6736a46e1a90e85a3618e49fa6c111d52c1"
+    },
+    {
+      "phase": "frontend-build-04",
+      "startedAt": "2026-10-03T11:35:28.655774+00:00",
+      "endedAt": "2026-10-03T11:35:33.377256+00:00",
+      "exitCode": 0,
+      "sourceBefore": "19df76d90610e1a6af54a36391b7d89d9a686342632b5dacfbbc97336c36552e",
+      "sourceAfter": "19df76d90610e1a6af54a36391b7d89d9a686342632b5dacfbbc97336c36552e",
+      "sourceUnchanged": true,
+      "logSha256": "2b387fbcaa19dc644eb68777ace975f73729818b5c45fdf3e56b279bf7251021"
+    },
+    {
+      "phase": "frontend-build-05",
+      "startedAt": "2026-10-03T11:39:26.615989+00:00",
+      "endedAt": "2026-10-03T11:39:31.390710+00:00",
+      "exitCode": 0,
+      "sourceBefore": "e7f9e6f6cb03cf630e90928e8308ea2b6048eeb31d8a49b38e97708475569ce8",
+      "sourceAfter": "e7f9e6f6cb03cf630e90928e8308ea2b6048eeb31d8a49b38e97708475569ce8",
+      "sourceUnchanged": true,
+      "logSha256": "de88ff71a7b0ed2c0038e61a326fd5b0df08c8a42d3c4fdb929f20facbd1284b"
+    }
+  ],
+  "candidateHelperContract": {
+    "passed": 10,
+    "failed": 0,
+    "logSha256": "9fb7fe70ae6a00bb13676e462ddc16338c643dfe9cbba450d05c31829dafe77d",
+    "helperCurrentSha256": "9ba31c6f025d7d21e925eb6ffbb4497f0b60b2c0670d5cf82e41d2d9cfab334e"
+  },
+  "targetedRuns": [
+    {
+      "runId": "b501b12046034a02a8607e2a387cd0ac",
+      "tier": "area:master-data",
+      "resultTier": "area:master-data-only-a210-material-capability-regression",
+      "ok": false,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 1,
+      "scriptBadCount": 1,
+      "skipped": 0,
+      "startedAt": "2026-10-03T11:30:14.198Z",
+      "finishedAt": "2026-10-03T11:31:43.931Z",
+      "executionIntegrity": {
+        "complete": true,
+        "rootDigest": "92cd365ddf33be7d7b7d8a0bf06e3009562cbc964bf7943f80a39e3bff900b20",
+        "strictClean": false
+      },
+      "processOwnership": {
+        "complete": true
+      },
+      "dockerLeaseClosure": {
+        "complete": true
+      },
+      "auxiliaryFixtures": {
+        "closed": true
+      },
+      "secretScan": {
+        "ok": true,
+        "residueFree": true,
+        "scannedChangedFiles": 31,
+        "exposedFiles": [],
+        "remediatedFiles": [],
+        "classificationErrors": [],
+        "cleanupErrors": [],
+        "residueFiles": []
+      },
+      "postflightOk": true,
+      "rawEvidenceSha256": "57a1b10abbc85e949a87d3d7d9108f28bbb8d2f70316a1d432e90c060a10eb60"
+    },
+    {
+      "runId": "693e2929006a4662b35b6359a70cf6a1",
+      "tier": "area:master-data",
+      "resultTier": "area:master-data-only-a210-material-capability-regression",
+      "ok": false,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 1,
+      "scriptBadCount": 1,
+      "skipped": 0,
+      "startedAt": "2026-10-03T11:32:16.222Z",
+      "finishedAt": "2026-10-03T11:33:48.888Z",
+      "executionIntegrity": {
+        "complete": true,
+        "rootDigest": "3d5fa5952c5a2dadbef9aad1ff1e6cfbaf3c8648c1ba8227b08813eba516b6fc",
+        "strictClean": false
+      },
+      "processOwnership": {
+        "complete": true
+      },
+      "dockerLeaseClosure": {
+        "complete": true
+      },
+      "auxiliaryFixtures": {
+        "closed": true
+      },
+      "secretScan": {
+        "ok": true,
+        "residueFree": true,
+        "scannedChangedFiles": 31,
+        "exposedFiles": [],
+        "remediatedFiles": [],
+        "classificationErrors": [],
+        "cleanupErrors": [],
+        "residueFiles": []
+      },
+      "postflightOk": true,
+      "rawEvidenceSha256": "d7da7af028675927e24260a41cc7a2c669c1ac1b3cab9f5b575840840614186b"
+    },
+    {
+      "runId": "720369ed4d074943b3fc1c7b866f5ab3",
+      "tier": "area:master-data",
+      "resultTier": "area:master-data-only-a210-material-capability-regression",
+      "ok": false,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 1,
+      "scriptBadCount": 1,
+      "skipped": 0,
+      "startedAt": "2026-10-03T11:35:36.476Z",
+      "finishedAt": "2026-10-03T11:37:17.766Z",
+      "executionIntegrity": {
+        "complete": true,
+        "rootDigest": "7de9f83e87e37c8d533e049ea30bfc115649bc6880b2d7722ae53d1d415be0cb",
+        "strictClean": false
+      },
+      "processOwnership": {
+        "complete": true
+      },
+      "dockerLeaseClosure": {
+        "complete": true
+      },
+      "auxiliaryFixtures": {
+        "closed": true
+      },
+      "secretScan": {
+        "ok": true,
+        "residueFree": true,
+        "scannedChangedFiles": 32,
+        "exposedFiles": [],
+        "remediatedFiles": [],
+        "classificationErrors": [],
+        "cleanupErrors": [],
+        "residueFiles": []
+      },
+      "postflightOk": true,
+      "rawEvidenceSha256": "5d240f4aa85cbb71289709cc8d3d9bcbfd1138180dda6b83f4a83bea49597854"
+    },
+    {
+      "runId": "5b1bdbf14f204ff594c40ace374f4419",
+      "tier": "area:master-data",
+      "resultTier": "area:master-data-only-a210-material-capability-regression",
+      "ok": true,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "startedAt": "2026-10-03T11:37:30.082Z",
+      "finishedAt": "2026-10-03T11:39:00.118Z",
+      "executionIntegrity": {
+        "complete": true,
+        "rootDigest": "0e2d40d675b17885123a8d586cf57cfee9f4fd139e8bef8e45a8ed429723e1d2",
+        "strictClean": false
+      },
+      "processOwnership": {
+        "complete": true
+      },
+      "dockerLeaseClosure": {
+        "complete": true
+      },
+      "auxiliaryFixtures": {
+        "closed": true
+      },
+      "secretScan": {
+        "ok": true,
+        "residueFree": true,
+        "scannedChangedFiles": 32,
+        "exposedFiles": [],
+        "remediatedFiles": [],
+        "classificationErrors": [],
+        "cleanupErrors": [],
+        "residueFiles": []
+      },
+      "postflightOk": true,
+      "rawEvidenceSha256": "b4ec4cddabaf43d439c17b0ba185a2c8d6557da5e112a6f04b1e7e59f379ac8a"
+    }
+  ],
+  "runtime": {
+    "checkedAt": "2026-10-03T11:37:49.639Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "apiBase": "http://127.0.0.1:8080",
+    "frontendBase": "http://127.0.0.1:5173",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "expectedBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+    "directBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+    "frontendBuildFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+    "inventoryFixtureCapability": true,
+    "cleanWorktree": null,
+    "sourceRunnerRunId": "5b1bdbf14f204ff594c40ace374f4419"
+  },
+  "screenshots": [
+    {
+      "path": "screenshots/delivery-notice-form-full-exact.png",
+      "sha256": "6bb299708ef8d38b34b01299e757ae26f05b95fa42b55b3c2cd748531f245194",
+      "bytes": 118327,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/delivery-notice-form-missing-keyword.png",
+      "sha256": "cdaa95977fdadae48a0922b6ddc0a2fcf7bef624563c09171e7503d325f9c1eb",
+      "bytes": 116750,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/material-issue-form-full-exact.png",
+      "sha256": "2d55e7420229a6e02e0d7e4e6dbdb94736c3fb012a5afc0ca64724e6142f8c9a",
+      "bytes": 117316,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/material-issue-form-missing-keyword.png",
+      "sha256": "2fa1d2c280338787e10debc3b5caf861aa0329810ad0cae70e1878b4bc19fd53",
+      "bytes": 117141,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/other-in-form-full-exact.png",
+      "sha256": "d426730769e9d74967fa94a5e28c3ca9ba312050a0b90dd36e3aad70d7915c87",
+      "bytes": 117306,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/other-in-form-missing-keyword.png",
+      "sha256": "ed5b9b92c8daa6c8ba6fde936b946e5dd709ede431bc1d64c6643ba59e3d9162",
+      "bytes": 108135,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/other-out-form-full-exact.png",
+      "sha256": "7304ded0fd437b53bcbce646d67eeeddc9f1c2180addc8138c3abadb75f2293b",
+      "bytes": 117068,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/other-out-form-missing-keyword.png",
+      "sha256": "dc2905f2deb14b0f20c6ddad7306d9d3500361b737276e5acbb4617048141df9",
+      "bytes": 107381,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/product-in-form-full-exact.png",
+      "sha256": "9fd15bc6c9389de44a6090495e81b679496753857a754f2e492e1c35336cc3ed",
+      "bytes": 116881,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/product-in-form-missing-keyword.png",
+      "sha256": "c6501467901998724d5dd176d7cb7dcf8e3e97819f63d3eecffe3c7b6c6bc789",
+      "bytes": 110250,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/purchase-in-form-full-exact.png",
+      "sha256": "4b5867e54667f6a18345995e1eda07e430918bb99bc5c9db43f545dd0755c9db",
+      "bytes": 119242,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/purchase-in-form-missing-keyword.png",
+      "sha256": "690d102fa641e5d1065e736664d3f1b2de185991d624b553dce8c0331590e91d",
+      "bytes": 116099,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/purchase-order-form-full-exact.png",
+      "sha256": "d87da7257ee1ef4ba6089e942bde70d06d862bf105014fd3bc6002aff274efa3",
+      "bytes": 116371,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/purchase-order-form-missing-keyword.png",
+      "sha256": "85e77b36528b3557f42db2ae56a4fecf3f337c64014c9a6fb3d97a4b8c7b158e",
+      "bytes": 114234,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/sales-order-form-full-exact.png",
+      "sha256": "6d4397b7bad8911ea2b470f57fe54d38b29deb699ad16e338646ccf2d47c26da",
+      "bytes": 116919,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/sales-order-form-missing-keyword.png",
+      "sha256": "772175735e53d89c6e575d04103b6a923ab0be7b32943cfe51a0b7a44a132f8e",
+      "bytes": 113334,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/sales-out-form-full-exact.png",
+      "sha256": "fb1abcfb0e015c328f3042c8d4d0d0464fa03edd0d19ef3abcc48e080b1a530b",
+      "bytes": 118448,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/sales-out-form-missing-keyword.png",
+      "sha256": "a01f4114bb6a0f3e79e76dbadbb03793ee317ab9e079c4f8f339b063b1af8b10",
+      "bytes": 112829,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/sales-quote-form-full-exact.png",
+      "sha256": "e686f2a28e214ee42880511662207e384096318ba7003b4d739ebc81b2f3c631",
+      "bytes": 118951,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/sales-quote-form-missing-keyword.png",
+      "sha256": "d765df5ba2b68a5ad31a8f88cbbe586c62352251e5cfc7cf404440b1355e5bba",
+      "bytes": 109250,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/same-name-department-reopened-code.png",
+      "sha256": "0c96230e77cdaa184e40b90e2d672ad5bdfe62c50602323bd363d9d532a943a0",
+      "bytes": 141263,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/stock-count-form-full-exact.png",
+      "sha256": "3616bb46520a921a7d6141ef0bf1667c344aef21732ffbca01b2e3283dc97f73",
+      "bytes": 116585,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/stock-count-form-missing-keyword.png",
+      "sha256": "34fec88ce81386de8cb38f1481c64e9e65b434348a2755a276a0e43a134b7b24",
+      "bytes": 110328,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/stock-transfer-form-full-exact.png",
+      "sha256": "848ed104b7813b4a3e9c5bea2c6b449f03e03aac7c527b18204c01dfa8a16c75",
+      "bytes": 116204,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/stock-transfer-form-missing-keyword.png",
+      "sha256": "47378002c22841e5d6a96ec22ef94021879b8fe214465e9f92de0afb1c1ccbb0",
+      "bytes": 112729,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/strict-name-dictionary-broad.png",
+      "sha256": "59bdfda5fb584693a5cadb268fe81dc367476f1d2c0597b9acdd68817e6c5403",
+      "bytes": 172148,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/ui-bom-child-full-exact.png",
+      "sha256": "02bad3f97d7ee8a7a231034ce6b27ac725e72874edead2e7e3e760107dbdb7e2",
+      "bytes": 119998,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/ui-bom-parent-full-exact.png",
+      "sha256": "3d81b087b7ea0071416a0b1fb1479cd6176de3172cfa0a578e14f60a5236189d",
+      "bytes": 120999,
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "path": "screenshots/ui-production-plan-full-exact.png",
+      "sha256": "62aabdddad854c62f493587724a6b793e627bdc496a3cf855ead23f4684a761d",
+      "bytes": 118498,
+      "width": 1600,
+      "height": 1000
+    }
+  ],
+  "fullRuns": 0,
+  "area": {
+    "runId": "80cdba3e66e94c64a2d6f939c94d33ef",
+    "tier": "area:master-data",
+    "ok": false,
+    "total": 34,
+    "expectedTotal": 34,
+    "badCount": 16,
+    "scriptBadCount": 16,
+    "skipped": 0,
+    "startedAt": "2026-10-03T11:41:42.723Z",
+    "finishedAt": "2026-10-03T12:03:58.614Z",
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "376c51f0d9fb0ca0a12320d305292b72ed046d670112cbf57c26b0a58acadaa0",
+      "strictClean": false
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 116,
+      "exposedFiles": [],
+      "remediatedFiles": [],
+      "classificationErrors": [],
+      "cleanupErrors": [],
+      "residueFiles": []
+    },
+    "postflightOk": true,
+    "rawEvidenceSha256": "974518e8799bb498ed2136b20cf7be9d59c0462a0cb67c8a6cdab05606e6611e",
+    "results": [
+      {
+        "script": "scripts/a59-formal-login-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 6741,
+        "startedAt": "2026-10-03T11:42:02.704Z",
+        "finishedAt": "2026-10-03T11:42:09.445Z"
+      },
+      {
+        "script": "scripts/a90-numbering-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 2861,
+        "startedAt": "2026-10-03T11:42:09.582Z",
+        "finishedAt": "2026-10-03T11:42:12.443Z"
+      },
+      {
+        "script": "scripts/a85-finance-posting-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3571,
+        "startedAt": "2026-10-03T11:42:12.582Z",
+        "finishedAt": "2026-10-03T11:42:16.153Z"
+      },
+      {
+        "script": "scripts/a86-other-stock-in-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 23157,
+        "startedAt": "2026-10-03T11:42:16.293Z",
+        "finishedAt": "2026-10-03T11:42:39.450Z"
+      },
+      {
+        "script": "scripts/a87-other-stock-out-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 28450,
+        "startedAt": "2026-10-03T11:42:39.585Z",
+        "finishedAt": "2026-10-03T11:43:08.035Z"
+      },
+      {
+        "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3269,
+        "startedAt": "2026-10-03T11:43:08.171Z",
+        "finishedAt": "2026-10-03T11:43:11.440Z"
+      },
+      {
+        "script": "scripts/a94-tax-amount-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3304,
+        "startedAt": "2026-10-03T11:43:11.575Z",
+        "finishedAt": "2026-10-03T11:43:14.879Z"
+      },
+      {
+        "script": "scripts/a105-bill-lifecycle-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3280,
+        "startedAt": "2026-10-03T11:43:15.014Z",
+        "finishedAt": "2026-10-03T11:43:18.294Z"
+      },
+      {
+        "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3315,
+        "startedAt": "2026-10-03T11:43:18.428Z",
+        "finishedAt": "2026-10-03T11:43:21.743Z"
+      },
+      {
+        "script": "scripts/a110-table-display-brand-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3255,
+        "startedAt": "2026-10-03T11:43:21.881Z",
+        "finishedAt": "2026-10-03T11:43:25.136Z"
+      },
+      {
+        "script": "scripts/a176-uat-defects-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 2324,
+        "startedAt": "2026-10-03T11:43:25.278Z",
+        "finishedAt": "2026-10-03T11:43:27.602Z"
+      },
+      {
+        "script": "scripts/a179-warehouse-selector-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 2325,
+        "startedAt": "2026-10-03T11:43:27.740Z",
+        "finishedAt": "2026-10-03T11:43:30.065Z"
+      },
+      {
+        "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 2341,
+        "startedAt": "2026-10-03T11:43:30.201Z",
+        "finishedAt": "2026-10-03T11:43:32.542Z"
+      },
+      {
+        "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 37709,
+        "startedAt": "2026-10-03T11:43:32.677Z",
+        "finishedAt": "2026-10-03T11:44:10.386Z"
+      },
+      {
+        "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 38129,
+        "startedAt": "2026-10-03T11:44:10.521Z",
+        "finishedAt": "2026-10-03T11:44:48.650Z"
+      },
+      {
+        "script": "scripts/a26-selector-next-field-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 36432,
+        "startedAt": "2026-10-03T11:44:48.786Z",
+        "finishedAt": "2026-10-03T11:45:25.218Z"
+      },
+      {
+        "script": "scripts/a56-backend-permission-guard-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 61912,
+        "startedAt": "2026-10-03T11:45:25.357Z",
+        "finishedAt": "2026-10-03T11:46:27.269Z"
+      },
+      {
+        "script": "scripts/a96-master-selector-dialog-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 7071,
+        "startedAt": "2026-10-03T11:46:27.405Z",
+        "finishedAt": "2026-10-03T11:46:34.476Z"
+      },
+      {
+        "script": "scripts/a103-price-memory-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3942,
+        "startedAt": "2026-10-03T11:46:34.609Z",
+        "finishedAt": "2026-10-03T11:46:38.551Z"
+      },
+      {
+        "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 3951,
+        "startedAt": "2026-10-03T11:46:38.687Z",
+        "finishedAt": "2026-10-03T11:46:42.638Z"
+      },
+      {
+        "script": "scripts/a115-metadata-definition-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 2962,
+        "startedAt": "2026-10-03T11:46:42.772Z",
+        "finishedAt": "2026-10-03T11:46:45.734Z"
+      },
+      {
+        "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 3911,
+        "startedAt": "2026-10-03T11:46:45.871Z",
+        "finishedAt": "2026-10-03T11:46:49.782Z"
+      },
+      {
+        "script": "scripts/a116b-production-source-chain-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 4095,
+        "startedAt": "2026-10-03T11:46:49.918Z",
+        "finishedAt": "2026-10-03T11:46:54.013Z"
+      },
+      {
+        "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 33027,
+        "startedAt": "2026-10-03T11:46:54.146Z",
+        "finishedAt": "2026-10-03T11:47:27.173Z"
+      },
+      {
+        "script": "scripts/a160-master-data-publication-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 39445,
+        "startedAt": "2026-10-03T11:47:27.306Z",
+        "finishedAt": "2026-10-03T11:48:06.751Z"
+      },
+      {
+        "script": "scripts/a140-employee-financial-account-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 150035,
+        "startedAt": "2026-10-03T11:48:06.884Z",
+        "finishedAt": "2026-10-03T11:50:36.919Z"
+      },
+      {
+        "script": "scripts/a143-master-data-import-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 53980,
+        "startedAt": "2026-10-03T11:50:37.057Z",
+        "finishedAt": "2026-10-03T11:51:31.037Z"
+      },
+      {
+        "script": "scripts/a143-master-data-import-migration-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 97998,
+        "startedAt": "2026-10-03T11:51:31.171Z",
+        "finishedAt": "2026-10-03T11:53:09.169Z"
+      },
+      {
+        "script": "scripts/a184-a166-usability-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 8703,
+        "startedAt": "2026-10-03T11:53:09.307Z",
+        "finishedAt": "2026-10-03T11:53:18.010Z"
+      },
+      {
+        "script": "scripts/a186-selector-bom-regression.mjs",
+        "ok": false,
+        "status": 1,
+        "durationMs": 17030,
+        "startedAt": "2026-10-03T11:53:18.144Z",
+        "finishedAt": "2026-10-03T11:53:35.174Z"
+      },
+      {
+        "script": "scripts/a186-permission-masterdata-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 14214,
+        "startedAt": "2026-10-03T11:53:35.315Z",
+        "finishedAt": "2026-10-03T11:53:49.529Z"
+      },
+      {
+        "script": "scripts/a198-database-pagination-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 226647,
+        "startedAt": "2026-10-03T11:53:49.662Z",
+        "finishedAt": "2026-10-03T11:57:36.309Z"
+      },
+      {
+        "script": "scripts/a209-master-maintenance-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 214128,
+        "startedAt": "2026-10-03T11:57:36.447Z",
+        "finishedAt": "2026-10-03T12:01:10.575Z"
+      },
+      {
+        "script": "scripts/a210-material-capability-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 141935,
+        "startedAt": "2026-10-03T12:01:10.714Z",
+        "finishedAt": "2026-10-03T12:03:32.649Z"
+      }
+    ],
+    "failureGroups": [
+      {
+        "kind": "fixed-seed-capabilities",
+        "scripts": [
+          "A90",
+          "A85",
+          "A93",
+          "A94",
+          "A105",
+          "A108",
+          "A110",
+          "A56"
+        ],
+        "next": "A210-R1"
+      },
+      {
+        "kind": "owned-product-fixture-missing-sale",
+        "scripts": [
+          "A23",
+          "A25",
+          "A26",
+          "A103",
+          "A113b"
+        ],
+        "next": "resume A210"
+      },
+      {
+        "kind": "legacy-static-contract",
+        "scripts": [
+          "A176",
+          "A115"
+        ],
+        "next": "resume A210; preserve casefold behavior"
+      },
+      {
+        "kind": "warehouse-mock-ignores-exact-filter",
+        "scripts": [
+          "A186-selector-bom"
+        ],
+        "next": "resume A210"
+      }
+    ]
+  },
+  "outOfScope": [
+    "A210-OUT-01: Existing manual delivery notice null sourceLineNo unboxing; not changed, separate candidate."
+  ],
+  "notes": [
+    "Actual browser missing keyword is not empty-tenant proof; backend selected tenant method proves empty tenant.",
+    "Required filter override is helper contract, not a UI test of unavailable filter columns.",
+    "Concurrent row-lock test uses blocked Future, not database wait_event evidence.",
+    "Fault-after-seed switch is implemented, not executed in isolation; three actual failure runs prove cleanup after live requests.",
+    "No push or deployment; original business resources are not used.",
+    "UI total is 17 scenarios across 15 distinct entryIds, not 17 independent pages."
+  ]
+}

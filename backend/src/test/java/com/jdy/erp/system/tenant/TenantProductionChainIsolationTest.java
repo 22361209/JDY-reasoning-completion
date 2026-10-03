@@ -17,6 +17,15 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import com.jdy.erp.inventory.application.OpeningStockService;
+import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
+import com.jdy.erp.system.application.list.StubListSeedRowsProvider;
+import com.jdy.erp.system.application.list.ListQueryRequest;
+import com.jdy.erp.system.application.list.ListQueryContractRegistry;
+import com.jdy.erp.system.application.list.ListQuerySupport;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import com.jdy.erp.masterdata.api.MasterDataController;
 import com.jdy.erp.production.application.MaterialIssueAppService;
 import com.jdy.erp.production.application.ProductInAppService;
@@ -93,6 +102,10 @@ class TenantProductionChainIsolationTest {
     @Autowired
     private TenantDataSourceRegistry tenantDataSourceRegistry;
 
+    @Autowired private ProductSnapshotService productSnapshotService;
+    @Autowired private StubListSeedRowsProvider candidates;
+    @Autowired private PlatformTransactionManager transactionManager;
+
     private final List<String> createdCodes = new ArrayList<>();
     private final List<String> createdSchemas = new ArrayList<>();
     private IsolatedAdminFixture.Identity fixture;
@@ -119,6 +132,50 @@ class TenantProductionChainIsolationTest {
             platformJdbcTemplate.update("DELETE FROM sys_account_set WHERE code = ?", code);
         }
         IsolatedAdminFixture.remove(platformJdbcTemplate, fixture);
+    }
+
+    @Test
+    void sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly() {
+        var publicBefore = platformJdbcTemplate.queryForList("SELECT * FROM md_product WHERE code=?", COMPONENT_CODE);
+        var tenantA = createManagedAccountSet("A210CAPA");
+        var tenantB = createManagedAccountSet("A210CAPB");
+        useTenant(tenantA);
+        var emptyRequest = new ListQueryRequest("product-master-list", "", "", 1, 20, "header", "code", "asc",
+            "", "", "", "", "", "", "current", "", "", false);
+        var emptyPage = candidates.queryPage(emptyRequest,
+            new ListQueryContractRegistry().contractFor(emptyRequest.listKey(), emptyRequest.view()),
+            new ListQuerySupport(new ObjectMapper()));
+        assertThat(emptyPage.total()).isZero();
+        assertThat(emptyPage.rows()).isEmpty();
+        createProductionSetup("A210 A母件", "A210 A材料", "A210 A供应商");
+        var idA = jdbcTemplate.queryForObject("SELECT id::text FROM md_product WHERE code=?", String.class, COMPONENT_CODE);
+        jdbcTemplate.update("UPDATE md_product SET is_purchase=FALSE WHERE code=?", COMPONENT_CODE);
+        var filter = "{\"status\":{\"operator\":\"等于\",\"value\":\"启用\"},"
+            + "\"auditStatus\":{\"operator\":\"等于\",\"value\":\"已审核\"},"
+            + "\"isPurchase\":{\"operator\":\"等于\",\"value\":\"是\"}}";
+        var request = new ListQueryRequest("product-master-list", COMPONENT_CODE, "", 1, 20, "header", "code", "asc",
+            filter, "", "", "", "", "", "current", "", "", false);
+        var registry = new ListQueryContractRegistry();
+        var support = new ListQuerySupport(new ObjectMapper());
+        assertThat(candidates.queryPage(request, registry.contractFor(request.listKey(), request.view()), support).total()).isZero();
+        assertThatThrownBy(() -> new TransactionTemplate(transactionManager).execute(status ->
+            productSnapshotService.resolveForReference(null, COMPONENT_CODE, "物料", Capability.PURCHASE)))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("可采购");
+        useTenant(tenantB);
+        createProductionSetup("A210 B母件", "A210 B材料", "A210 B供应商");
+        var productB = new TransactionTemplate(transactionManager).execute(status ->
+            productSnapshotService.resolveForReference(null, COMPONENT_CODE, "物料", Capability.PURCHASE));
+        assertThat(productB.name()).isEqualTo("A210 B材料");
+        assertThat(productB.id()).isNotEqualTo(idA);
+        var page = candidates.queryPage(request, registry.contractFor(request.listKey(), request.view()), support);
+        assertThat(page.total()).isOne();
+        assertThat(page.rows().getFirst().get("id")).isEqualTo(productB.id());
+        assertThatThrownBy(() -> new TransactionTemplate(transactionManager).execute(status ->
+            productSnapshotService.resolveForReference(idA, null, "物料", Capability.PURCHASE)))
+            .isInstanceOf(ResponseStatusException.class).hasMessageContaining("不存在");
+        useTenant(tenantA);
+        assertThat(candidates.queryPage(request, registry.contractFor(request.listKey(), request.view()), support).total()).isZero();
+        assertThat(platformJdbcTemplate.queryForList("SELECT * FROM md_product WHERE code=?", COMPONENT_CODE)).isEqualTo(publicBefore);
     }
 
     @Test

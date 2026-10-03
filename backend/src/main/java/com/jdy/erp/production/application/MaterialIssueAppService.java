@@ -11,6 +11,9 @@ import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.LookupService;
+import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
+import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
@@ -32,6 +35,7 @@ public class MaterialIssueAppService {
 
     private final JdbcTemplate jdbcTemplate;
     private final LookupService lookupService;
+    private final ProductSnapshotService productSnapshotService;
     private final ValidationService validationService;
     private final PostingPipeline postingPipeline;
     private final OperationLogService operationLogService;
@@ -44,6 +48,7 @@ public class MaterialIssueAppService {
     public MaterialIssueAppService(
         JdbcTemplate jdbcTemplate,
         LookupService lookupService,
+        ProductSnapshotService productSnapshotService,
         ValidationService validationService,
         PostingPipeline postingPipeline,
         OperationLogService operationLogService,
@@ -55,6 +60,7 @@ public class MaterialIssueAppService {
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
+        this.productSnapshotService = productSnapshotService;
         this.validationService = validationService;
         this.postingPipeline = postingPipeline;
         this.operationLogService = operationLogService;
@@ -358,6 +364,8 @@ public class MaterialIssueAppService {
 	            return auditRedBill(issue, billNo);
 	        }
 	        requireExecutableTask(issue, "领料");
+            productSnapshotService.requireForBill(new BillLifecycleTarget(BILL_TABLE,
+                "production_material_issue_line", "issue_id", "PRODUCTION", BILL_TABLE), billNo, Capability.INVENTORY);
 	        validateIssueQtyWithinTask(billNo, String.valueOf(issue.get("taskId")));
 	        postIssueLines(billNo, BigDecimal.ONE.negate(), "PRODUCTION_ISSUE", PostingAction.AUDIT);
 	        applyIssueQtyToTask(issue.get("id"), issue.get("taskId"));
@@ -466,6 +474,8 @@ public class MaterialIssueAppService {
             var requestLine = matchingRequestLine(requestedLines, line, index);
             var requestedQty = requestedIssueQty(requestLine, remainingQty);
             if (requestedQty.compareTo(BigDecimal.ZERO) > 0) {
+                productSnapshotService.resolveForReference(String.valueOf(line.get("productId")), null,
+                    "领料子件", Capability.INVENTORY);
                 var warehouseCode = requestLine == null ? null : validationService.optionalText(requestLine.warehouseCode());
                 if (warehouseCode == null) {
                     warehouseCode = fallbackWarehouseCode;

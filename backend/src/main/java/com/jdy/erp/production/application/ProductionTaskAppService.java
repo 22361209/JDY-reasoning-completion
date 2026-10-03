@@ -14,6 +14,9 @@ import java.util.UUID;
 import com.jdy.erp.purchase.application.PurchaseRequisitionAppService;
 import com.jdy.erp.purchase.application.PurchaseRequisitionAppService.GeneratedLine;
 import com.jdy.erp.shared.application.LookupService;
+import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
+import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
@@ -31,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class ProductionTaskAppService {
     private final JdbcTemplate jdbcTemplate;
     private final LookupService lookupService;
+    private final ProductSnapshotService productSnapshotService;
     private final ValidationService validationService;
     private final OperationLogService operationLogService;
     private final NumberingService numberingService;
@@ -38,9 +42,10 @@ public class ProductionTaskAppService {
     private final CurrentSessionService currentSessionService;
     private final PurchaseRequisitionAppService purchaseRequisitionAppService;
 
-    public ProductionTaskAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, TenantDataScopeService tenantDataScopeService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService) {
+    public ProductionTaskAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, OperationLogService operationLogService, NumberingService numberingService, TenantDataScopeService tenantDataScopeService, CurrentSessionService currentSessionService, PurchaseRequisitionAppService purchaseRequisitionAppService, ProductSnapshotService productSnapshotService) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
+        this.productSnapshotService = productSnapshotService;
         this.validationService = validationService;
         this.operationLogService = operationLogService;
         this.numberingService = numberingService;
@@ -52,8 +57,6 @@ public class ProductionTaskAppService {
     @Transactional
     public Map<String, Object> saveBom(BomRequest request) {
         var productCode = validationService.required(request.productCode(), "母件编码");
-        var product = lookupAuditedMaterial(productCode, "母件", true);
-        var productId = String.valueOf(product.get("id"));
         var requestedCode = validationService.required(request.code(), "BOM 编码");
         var bomQty = positive(request.qty(), "母件数量");
         var userId = currentSessionService.currentUserId();
@@ -64,7 +67,10 @@ public class ProductionTaskAppService {
               AND audit_status = 'DRAFT'
             ORDER BY updated_at DESC
             LIMIT 1
+            FOR UPDATE
             """, requestedCode);
+        var product = lookupAuditedMaterial(productCode, "母件", true);
+        var productId = String.valueOf(product.get("id"));
         var versionNo = jdbcTemplate.queryForObject(
             "SELECT COALESCE(MAX(version_no), 0) + 1 FROM prod_bom WHERE product_id = ?::uuid",
             Integer.class,
@@ -251,6 +257,12 @@ public class ProductionTaskAppService {
         var bomId = String.valueOf(bom.get("id"));
         var productId = String.valueOf(bom.get("productId"));
         var userId = currentSessionService.currentUserId();
+        productSnapshotService.resolveForReference(productId, null, "BOM母件", Capability.PRODUCE);
+        var materials = jdbcTemplate.queryForList(
+            "SELECT DISTINCT material_id::text AS id FROM prod_bom_line WHERE bom_id = ?::uuid ORDER BY id", bomId);
+        for (var material : materials) {
+            productSnapshotService.resolveForReference(String.valueOf(material.get("id")), null, "BOM子件", Capability.INVENTORY);
+        }
         var lineCount = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM prod_bom_line WHERE bom_id = ?::uuid", Integer.class, bomId);
         if (lineCount == null || lineCount == 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "BOM 至少需要一条子件明细");
@@ -527,6 +539,8 @@ public class ProductionTaskAppService {
     }
 
     private Map<String, Object> lookupAuditedMaterial(String code, String label, boolean requireProduce) {
+        productSnapshotService.resolveForReference(null, validationService.required(code, label), label,
+            requireProduce ? Capability.PRODUCE : Capability.INVENTORY);
         var rows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    code,
@@ -684,6 +698,8 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> auditPlan(String planNo) {
+        productSnapshotService.requireForBill(new BillLifecycleTarget("production_plan", "production_plan_line",
+            "plan_id", "PRODUCTION", "production_plan"), validationService.required(planNo, "生产计划单号"), Capability.PRODUCE);
         return transitionPlan(planNo, BillStatus.DRAFT, BillStatus.AUDITED, "AUDIT_PLAN", "只有草稿生产计划可以审核");
     }
 
@@ -831,6 +847,7 @@ public class ProductionTaskAppService {
     }
 
     private Map<String, Object> createTaskFromSource(String requestedBillNo, Map<String, Object> source, String requestedTaskId) {
+        productSnapshotService.resolveForReference(String.valueOf(source.get("productId")), null, "生产母件", Capability.PRODUCE);
         var billNo = numberingService.assignBillNo("productionTask", requestedBillNo);
         var sourceKind = String.valueOf(source.getOrDefault("sourceKind", source.get("planId") == null ? "MANUAL" : "PLAN_ROOT"));
         var sourceLevel = source.get("sourceLevel") instanceof Number value ? value.intValue() : 0;
@@ -1060,6 +1077,13 @@ public class ProductionTaskAppService {
 
     @Transactional
     public Map<String, Object> auditTask(String billNo) {
+        var products = jdbcTemplate.queryForList(
+            "SELECT product_id::text AS id FROM production_task WHERE bill_no = ? FOR UPDATE",
+            validationService.required(billNo, "生产任务单号"));
+        if (!products.isEmpty()) {
+            productSnapshotService.resolveForReference(String.valueOf(products.get(0).get("id")), null,
+                "生产母件", Capability.PRODUCE);
+        }
         var rows = jdbcTemplate.queryForList("""
             UPDATE production_task
             SET status = ?,
@@ -1382,6 +1406,8 @@ public class ProductionTaskAppService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "第 " + lineNo + " 行母件分录不能为空");
             }
             var bom = resolveCurrentBomForPlan(line.productId(), line.productCode(), line.bomCode());
+            productSnapshotService.resolveForReference(String.valueOf(bom.get("productId")), null,
+                "生产计划母件", Capability.PRODUCE);
             var warehouseId = resolveWarehouseId(
                 preferredText(line.warehouseCode(), request.warehouseCode()),
                 (String) bom.get("defaultWarehouseId")

@@ -89,6 +89,7 @@
             <strong>{{ option.code }}</strong>
             <span>{{ option.name }}</span>
           </button>
+          <em v-if="materialLookupMessage">{{ materialLookupMessage }}</em>
           <em v-if="filteredMaterialOptions(line.materialCode).length === 0">没有匹配物料</em>
         </span>
       </span>
@@ -152,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+import { fetchProductCandidates, candidateLimitMessage } from "../services/masterCandidateApi";
 import { computed, ref } from "vue";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
@@ -196,7 +198,6 @@ interface BomEntryColumn extends TableCoreColumn {
 const props = defineProps<{
   lines: BomEntryLine[];
   isDraft: boolean;
-  materialOptions: BomMaterialOption[];
 }>();
 
 const emit = defineEmits<{
@@ -208,6 +209,9 @@ const emit = defineEmits<{
 
 const activeMaterialLookupIndex = ref<number | null>(null);
 const materialLookupCursor = ref(0);
+const materialLookupOptions = ref<BomMaterialOption[]>([]);
+const materialLookupMessage = ref("");
+let materialLookupSeq = 0;
 const columnDialogOpen = ref(false);
 const lines = computed(() => props.lines);
 const isDraft = computed(() => props.isDraft);
@@ -404,6 +408,25 @@ function persistBomColumnPreferences() {
 function openMaterialLookup(index: number) {
   activeMaterialLookupIndex.value = index;
   materialLookupCursor.value = 0;
+  void searchMaterialOptions(index);
+}
+
+async function searchMaterialOptions(index: number) {
+  const keyword = props.lines[index]?.materialCode ?? "";
+  const seq = ++materialLookupSeq;
+  materialLookupOptions.value = [];
+  materialLookupMessage.value = "正在查询物料…";
+  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "inventory");
+  if (seq !== materialLookupSeq || activeMaterialLookupIndex.value !== index
+    || keyword !== props.lines[index]?.materialCode) return;
+  materialLookupMessage.value = result.ok && result.data
+    ? candidateLimitMessage(result.data.total, result.data.rows.length) : result.message;
+  materialLookupOptions.value = result.ok && result.data ? result.data.rows.map((row) => ({
+    code: String(row.code ?? ""), name: String(row.name ?? ""), spec: String(row.spec ?? ""),
+    unit: String(row.unit ?? ""), defaultWarehouseCode: String(row.defaultWarehouseCode ?? ""),
+    isProduce: row.isProduce === "是", searchText: ""
+  })) : [];
+  applyExactMaterialMatch(props.lines[index]!, result.ok && result.data?.total === 1);
 }
 
 function closeMaterialLookupLater() {
@@ -414,16 +437,14 @@ function closeMaterialLookupLater() {
 
 function handleMaterialInput(line: BomEntryLine, index: number) {
   openMaterialLookup(index);
-  applyExactMaterialMatch(line);
+  line.materialName = "";
+  line.spec = "";
+  line.unit = "";
   emit("markDirty");
 }
 
-function filteredMaterialOptions(keyword: string) {
-  const normalized = normalizeLookupText(keyword);
-  const options = normalized
-    ? props.materialOptions.filter((option) => option.searchText.includes(normalized))
-    : props.materialOptions;
-  return options.slice(0, 24);
+function filteredMaterialOptions(_keyword: string) {
+  return materialLookupOptions.value;
 }
 
 function moveMaterialLookup(delta: number) {
@@ -459,9 +480,11 @@ function selectLineMaterial(line: BomEntryLine, option: BomMaterialOption) {
   emit("markDirty");
 }
 
-function applyExactMaterialMatch(line: BomEntryLine) {
+function applyExactMaterialMatch(line: BomEntryLine, uniqueCandidate: boolean) {
   const normalized = normalizeLookupText(line.materialCode);
-  const option = props.materialOptions.find((item) => normalizeLookupText(item.code) === normalized || normalizeLookupText(item.name) === normalized);
+  const matches = materialLookupOptions.value.filter((item) => normalizeLookupText(item.name) === normalized);
+  const option = materialLookupOptions.value.find((item) => normalizeLookupText(item.code) === normalized)
+    ?? (uniqueCandidate && matches.length === 1 ? matches[0] : undefined);
   if (option) {
     line.materialName = option.name;
     line.spec = option.spec;

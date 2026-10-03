@@ -45,6 +45,8 @@
     :batch-warehouse-code="document.batchWarehouseCode.value"
     :active-selector="document.activeSelector.value"
     :selector-options="document.selectorOptions.value"
+    :selector-message="document.selectorMessage.value"
+    :product-selection="document.productSelection"
     :selector-cursor-index="document.selectorCursorIndex.value"
     :master-selector-dialog-open="document.masterSelectorDialogOpen.value"
     :master-selector-dialog-type="document.masterSelectorDialogType.value"

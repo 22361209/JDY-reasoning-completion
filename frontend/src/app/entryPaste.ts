@@ -34,6 +34,20 @@ export function isStructuredEntryClipboard(text: string) {
   return /[;,]/.test(text);
 }
 
+export function entryClipboardLookupTerms(text: string) {
+  const rows = text.split(/\r?\n/).map(row => row.trim()).filter(Boolean)
+    .map(row => row.split(/\t|,|;/).map(cell => cell.trim())).filter(cells => cells.some(Boolean));
+  if (!rows.length) return [];
+  const header = detectEntryPasteHeader(rows[0]);
+  return (header ? rows.slice(1) : rows).map(cells => ({
+    productCode: cellByHeader(cells, header, "productCode", header ? -1 : 0),
+    productName: cellByHeader(cells, header, "productName", header ? -1 : 0),
+    spec: cellByHeader(cells, header, "spec", -1),
+    warehouseCode: cellByHeader(cells, header, "warehouseCode", header ? -1 : 1),
+    warehouseName: cellByHeader(cells, header, "warehouseName", -1)
+  }));
+}
+
 export function parseEntryClipboard(
   text: string,
   refs: EntryPasteRefs,
@@ -169,13 +183,13 @@ function matchProduct(productToken: string, productName: string, productSpec: st
   if (exactByCode) {
     return { product: exactByCode, candidates: [] };
   }
-  const normalizedName = normalizePasteText(productName || productToken);
-  const normalizedSpec = normalizePasteText(productSpec);
+  const normalizedName = (productName || productToken).trim();
+  const normalizedSpec = productSpec.trim();
   if (!normalizedName) {
     return { candidates: [] };
   }
-  const sameName = products.filter((option) => normalizePasteText(option.name) === normalizedName);
-  const exactNameAndSpec = sameName.filter((option) => normalizePasteText(option.spec ?? "") === normalizedSpec);
+  const sameName = products.filter((option) => option.name.trim() === normalizedName);
+  const exactNameAndSpec = sameName.filter((option) => (option.spec ?? "").trim() === normalizedSpec);
   if (normalizedSpec && exactNameAndSpec.length === 1) {
     return { product: exactNameAndSpec[0], candidates: [] };
   }
@@ -185,29 +199,24 @@ function matchProduct(productToken: string, productName: string, productSpec: st
   if (sameName.length > 1) {
     return { candidates: exactNameAndSpec.length > 1 ? exactNameAndSpec : sameName };
   }
-  const joinedText = normalizePasteText(`${productName || productToken}${productSpec}`);
-  const joinedMatches = products.filter((option) => normalizePasteText(`${option.name}${option.spec ?? ""}`) === joinedText);
-  if (joinedMatches.length === 1) {
-    return { product: joinedMatches[0], candidates: [] };
-  }
-  return joinedMatches.length > 1 ? { candidates: joinedMatches } : { candidates: [] };
+  return { candidates: [] };
 }
 
 function matchMasterOption(token: string, options: MasterOption[]) {
-  const normalized = normalizePasteText(token);
+  const normalized = token.trim();
   if (!normalized) {
     return undefined;
   }
   return matchMasterOptionCode(token, options)
-    ?? options.find((option) => normalizePasteText(option.name) === normalized);
+    ?? options.find((option) => option.name.trim() === normalized);
 }
 
 function matchMasterOptionCode(token: string, options: MasterOption[]) {
-  const normalized = normalizePasteText(token);
+  const normalized = token.trim();
   if (!normalized) {
     return undefined;
   }
-  return options.find((option) => normalizePasteText(option.code) === normalized);
+  return options.find((option) => option.code.trim() === normalized);
 }
 
 function normalizePasteText(value: string | undefined) {

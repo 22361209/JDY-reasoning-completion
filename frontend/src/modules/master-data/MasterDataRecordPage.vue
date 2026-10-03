@@ -32,6 +32,7 @@
               :lookup-open="isLookupOpen(field)"
               :lookup-loading="Boolean(lookupLoading[field.name])"
               :lookup-options="filteredLookupOptions(field)"
+              :lookup-message="lookupMessage(field)"
               :lookup-highlight-index="lookupHighlightIndex"
               :file-text="fileFieldText(field)"
               id-prefix="master-record"
@@ -74,7 +75,7 @@ import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
-import { fetchListRows } from "../../services/listApi";
+import { fetchMasterCandidates } from "../../services/masterCandidateApi";
 import { canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited, isMasterDataFieldEditable } from "./auditedMaintenance";
 import type { MasterDataField } from "./types";
 
@@ -119,6 +120,7 @@ const emit = defineEmits<{
 }>();
 
 const lookupOptions = reactive<Record<string, LookupOption[]>>({});
+const lookupTotals = reactive<Record<string, number>>({});
 const lookupLoading = reactive<Record<string, boolean>>({});
 const activeLookupField = ref("");
 const lookupHighlightIndex = ref(0);
@@ -189,10 +191,13 @@ watch(
 
 watch(() => props.recordId, () => {
   cancelPendingLookupQueries();
+  for (const name of Object.keys(lookupOptions)) delete lookupOptions[name];
+  for (const name of Object.keys(lookupTotals)) delete lookupTotals[name];
   activeLookupField.value = "";
   lookupHighlightIndex.value = 0;
   localError.value = "";
   pendingLookupCreate.value = null;
+  void loadLookupOptions();
 });
 
 function sectionClasses(section: { title: string; fields: MasterDataField[] }) {
@@ -260,43 +265,41 @@ async function loadLookupOptions() {
 async function queryLookupOptions(
   field: MasterDataField,
   keyword: string,
-  options: { showLoading: boolean; updateCache: boolean }
-): Promise<{ options: LookupOption[]; error: string; stale: boolean }> {
+  options: { showLoading: boolean; updateCache: boolean; exactField?: string }
+): Promise<{ options: LookupOption[]; total: number; error: string; stale: boolean }> {
   const lookup = field.lookup;
   if (!lookup) {
-    return { options: [], error: "", stale: false };
+    return { options: [], total: 0, error: "", stale: false };
   }
   const requestSeq = (lookupRequestSeq[field.name] ?? 0) + 1;
   lookupRequestSeq[field.name] = requestSeq;
-  if (options.showLoading) {
-    lookupLoadingRequestSeq[field.name] = requestSeq;
-    lookupLoading[field.name] = true;
-  }
+  lookupLoadingRequestSeq[field.name] = requestSeq;
+  lookupLoading[field.name] = options.showLoading;
   try {
-    const result = await fetchListRows(lookup.listKey, {
-      keyword,
-      status: "启用",
+    const result = await fetchMasterCandidates(lookup.listKey, {
+      keyword: options.exactField ? "" : keyword,
       page: 1,
-      pageSize: lookup.pageSize ?? 300
+      pageSize: options.exactField ? 2 : lookup.pageSize ?? 24,
+      columnFilters: options.exactField ? { [options.exactField]: { operator: "等于", value: keyword } } : undefined
     });
     if (requestSeq !== lookupRequestSeq[field.name]) {
-      return { options: [], error: "", stale: true };
+      return { options: [], total: 0, error: "", stale: true };
     }
     if (!result.ok || !result.data) {
       if (options.updateCache) {
         lookupOptions[field.name] = [];
+        lookupTotals[field.name] = 0;
       }
-      return { options: [], error: result.message || `${field.label}资料加载失败。`, stale: false };
+      return { options: [], total: 0, error: result.message || `${field.label}资料加载失败。`, stale: false };
     }
-    const fetchedOptions = result.data.rows
-      .filter((row) => String(row.auditStatus ?? "已审核") === "已审核")
-      .map((row) => rowToLookupOption(field, row));
+    const fetchedOptions = result.data.rows.map((row) => rowToLookupOption(field, row));
     if (options.updateCache) {
       lookupOptions[field.name] = fetchedOptions;
+      lookupTotals[field.name] = result.data.total;
     }
-    return { options: fetchedOptions, error: "", stale: false };
+    return { options: fetchedOptions, total: result.data.total, error: "", stale: false };
   } finally {
-    if (options.showLoading && lookupLoadingRequestSeq[field.name] === requestSeq) {
+    if (lookupLoadingRequestSeq[field.name] === requestSeq && lookupRequestSeq[field.name] === requestSeq) {
       lookupLoadingRequestSeq[field.name] = undefined;
       lookupLoading[field.name] = false;
     }
@@ -328,13 +331,7 @@ function rowToLookupOption(field: MasterDataField, row: Record<string, unknown>)
 
 function allLookupOptions(field: MasterDataField) {
   const dynamicOptions = lookupOptions[field.name] ?? [];
-  const recentlyAuditedValue = props.recentlyAuditedLookupValues?.[field.name]?.trim();
-  const recentlyAuditedOption = recentlyAuditedValue ? [{
-    value: recentlyAuditedValue,
-    label: "",
-    secondary: "刚审核的新建资料",
-    searchText: normalizeLookupText(recentlyAuditedValue)
-  }] : [];
+  if (field.lookup) return dynamicOptions;
   const staticOptions = (field.suggestions ?? []).map((suggestion) => ({
     value: suggestion,
     label: "",
@@ -342,7 +339,7 @@ function allLookupOptions(field: MasterDataField) {
     searchText: normalizeLookupText(suggestion)
   }));
   const deduped = new Map<string, LookupOption>();
-  [...recentlyAuditedOption, ...dynamicOptions, ...staticOptions].forEach((option) => {
+  staticOptions.forEach((option) => {
     const key = normalizeLookupText(option.value);
     if (option.value && !deduped.has(key)) {
       deduped.set(key, option);
@@ -354,10 +351,19 @@ function allLookupOptions(field: MasterDataField) {
 function filteredLookupOptions(field: MasterDataField) {
   const keyword = normalizeLookupText(props.form[field.name] ?? "");
   const options = allLookupOptions(field);
+  if (field.lookup) return options.slice(0, 24);
   if (!keyword) {
     return options.slice(0, 24);
   }
   return options.filter((option) => option.searchText.includes(keyword)).slice(0, 24);
+}
+
+function lookupMessage(field: MasterDataField) {
+  if (!field.lookup) return "";
+  if (lookupLoading[field.name]) return "正在查询可选资料…";
+  const total = lookupTotals[field.name] ?? 0;
+  const shown = filteredLookupOptions(field).length;
+  return total > shown ? `当前显示 ${shown} 条，共 ${total} 条；请输入更精确的编码或名称。` : "";
 }
 
 function normalizeLookupText(value: string) {
@@ -390,6 +396,7 @@ function openLookup(field: MasterDataField) {
   lookupValidationSeq[field.name] = (lookupValidationSeq[field.name] ?? 0) + 1;
   lookupHighlightIndex.value = 0;
   localError.value = "";
+  if (field.lookup) scheduleLookupQuery(field, String(props.form[field.name] ?? ""));
 }
 
 function handleLookupInput(field: MasterDataField, value: string) {
@@ -410,10 +417,14 @@ function scheduleLookupQuery(field: MasterDataField, keyword: string) {
   if (pendingTimer !== undefined) {
     window.clearTimeout(pendingTimer);
   }
+  lookupRequestSeq[field.name] = (lookupRequestSeq[field.name] ?? 0) + 1;
+  lookupOptions[field.name] = [];
+  lookupTotals[field.name] = 0;
+  lookupLoading[field.name] = true;
   lookupQueryTimers[field.name] = window.setTimeout(async () => {
     lookupQueryTimers[field.name] = undefined;
     const result = await queryLookupOptions(field, keyword, {
-      showLoading: false,
+      showLoading: true,
       updateCache: true
     });
     if (result.stale) {
@@ -517,6 +528,13 @@ function closeLookupLater(field: MasterDataField) {
       || normalizeLookupText(props.form[field.name] ?? "") !== normalizeLookupText(rawValue)) {
       return;
     }
+    // Older records may carry only a department name. Focusing and leaving an
+    // unchanged value must not guess its identity or turn it into a new edit.
+    if (props.persisted && props.masterType === "product" && field.name === "defaultWorkshop"
+      && rawValue === String(props.originalForm[field.name] ?? "")) {
+      if (activeLookupField.value === field.name) activeLookupField.value = "";
+      return;
+    }
     const result = await resolveLookupOptionExactly(field, rawValue);
     if (isFieldDisabled(field) || validationSeq !== lookupValidationSeq[field.name]
       || normalizeLookupText(props.form[field.name] ?? "") !== normalizeLookupText(rawValue)) {
@@ -614,28 +632,18 @@ async function resolveLookupOptionExactly(field: MasterDataField, rawValue: stri
   if (!field.lookup) {
     return { option: resolveLookupOption(field, rawValue), error: "", stale: false };
   }
-  const cachedOption = resolveLookupOption(field, rawValue);
-  if (cachedOption) {
-    return { option: cachedOption, error: "", stale: false };
+  const exactFields = [...new Set([field.lookup.valueField ?? "code",
+    ...[...(field.lookup.displayFields ?? ["code", "name"]), ...(field.lookup.searchFields ?? [])]
+      .filter(name => name === "code" || name === "name")])];
+  for (const exactField of exactFields) {
+    const result = await queryLookupOptions(field, rawValue.trim(), { showLoading: false, updateCache: false, exactField });
+    if (result.stale) return { option: null, error: "", stale: true };
+    if (result.error) return { option: null, error: result.error, stale: false };
+    if (result.total > 1) return { option: null, error: `${field.label}存在同名资料，请使用唯一编码。`, stale: false };
+    const option = result.options.find((candidate) => lookupOptionMatchesExactly(candidate, value)) ?? null;
+    if (option) return { option, error: "", stale: false };
   }
-  const result = await queryLookupOptions(field, rawValue.trim(), {
-    showLoading: false,
-    updateCache: false
-  });
-  if (result.stale) {
-    return { option: null, error: "", stale: true };
-  }
-  if (result.error) {
-    return { option: null, error: result.error, stale: false };
-  }
-  const option = result.options.find((candidate) => lookupOptionMatchesExactly(candidate, value)) ?? null;
-  if (option) {
-    lookupOptions[field.name] = [
-      option,
-      ...(lookupOptions[field.name] ?? []).filter((candidate) => normalizeLookupText(candidate.value) !== normalizeLookupText(option.value))
-    ];
-  }
-  return { option, error: "", stale: false };
+  return { option: null, error: "", stale: false };
 }
 
 function lookupOptionMatchesExactly(option: LookupOption, normalizedValue: string) {
@@ -735,6 +743,7 @@ function cancelLookupQueryTimer(fieldName: string) {
   if (timer !== undefined) {
     window.clearTimeout(timer);
     lookupQueryTimers[fieldName] = undefined;
+    lookupLoading[fieldName] = false;
   }
 }
 

@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { fetchListRows } from "../services/listApi";
+import { fetchMasterCandidates } from "../services/masterCandidateApi";
 
 export interface ProductCategoryFacet {
   code: string;
@@ -17,7 +17,7 @@ export function useProductCategoryFacet() {
     categoryRequestSeq = seq;
     loadingCategories.value = true;
     categoryMessage.value = "";
-    const result = await fetchListRows("product-category-list", {
+    const result = await fetchMasterCandidates("product-category-list", {
       keyword: "",
       status: "",
       page: 1,
@@ -40,6 +40,9 @@ export function useProductCategoryFacet() {
       code: String(row.code ?? ""),
       name: String(row.name ?? "")
     })).filter((category) => category.name);
+    if (result.data.total > categories.value.length) {
+      categoryMessage.value = `当前显示 ${categories.value.length} 个类别，共 ${result.data.total} 个；未显示的类别可通过物料关键词继续检索。`;
+    }
   }
 
   return {

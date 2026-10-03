@@ -1,7 +1,6 @@
-import { computed, nextTick, reactive, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
 import {
   initialSalesOutForm,
-  knownProductOptions,
   normalizeDocumentCurrency,
   zeroReasonOptions,
   type DownstreamTraceState,
@@ -23,7 +22,7 @@ import {
 } from "../../../app/documentLifecyclePolicy";
 import { taxAmounts } from "../../../app/taxAmounts";
 import { isStructuredEntryClipboard } from "../../../app/entryPaste";
-import { fetchListRows } from "../../../services/listApi";
+import { candidateLimitMessage, fetchMasterCandidates, fetchProductCandidates, loadEntryPasteCandidates } from "../../../services/masterCandidateApi";
 import {
   auditDocument,
   deleteDocument,
@@ -108,6 +107,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const batchPlanDeliveryDate = ref("");
   const activeSelector = ref("");
   const selectorOptions = ref<MasterOption[]>([]);
+  const selectorMessage = ref("");
+  const productSelection = "sale-inventory" as const;
+  onBeforeUnmount(() => invalidateLineTargets());
   const selectorCursorIndex = ref(0);
   const masterSelectorDialogOpen = ref(false);
   const masterSelectorDialogType = ref("");
@@ -815,12 +817,16 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     const requestSeq = entryPasteRequestSeq + 1;
     entryPasteRequestSeq = requestSeq;
-    const refs = await loadEntryPasteRefs();
+    const candidates = await loadEntryPasteCandidates(text, productSelection);
     const resolvedStartIndex = form.lines.indexOf(targetLine);
     if (requestSeq !== entryPasteRequestSeq || resolvedStartIndex < 0) {
       return;
     }
-    const pasteResult = parseEntryClipboard(text, refs);
+    if (!candidates.ok) {
+      message.value = candidates.message;
+      return;
+    }
+    const pasteResult = parseEntryClipboard(text, candidates.refs);
     if (pasteResult.lines.length === 0) {
       message.value = "未识别到可粘贴的分录。";
       return;
@@ -832,17 +838,6 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       return;
     }
     applyPastedEntryLines(resolvedStartIndex, pasteResult.lines);
-  }
-
-  async function loadEntryPasteRefs(): Promise<EntryPasteRefs> {
-    const [productResult, warehouseResult] = await Promise.all([
-      fetchListRows("product-master-list", { keyword: "", status: "", page: 1, pageSize: 1000 }),
-      fetchListRows("warehouse-master-selector", { keyword: "", status: "", page: 1, pageSize: 1000 })
-    ]);
-    return {
-      products: mergeMasterOptions(productResult.ok && productResult.data ? productResult.data.rows.map(masterRowToOption) : [], knownProductOptions),
-      warehouses: warehouseResult.ok && warehouseResult.data ? warehouseResult.data.rows.map(masterRowToOption) : []
-    };
   }
 
   function applyPastedEntryLines(startIndex: number, pastedLines: OrderLineForm[]) {
@@ -1020,18 +1015,24 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   async function searchMasterOptions(type: string, keywordValue: string, selectorId: string) {
     activeSelector.value = selectorId;
     selectorOptions.value = [];
+    selectorMessage.value = "正在查询可选资料…";
     selectorCursorIndex.value = 0;
     const requestSeq = selectorRequestSeq + 1;
     selectorRequestSeq = requestSeq;
-    const result = await fetchListRows(masterSelectorListKey(type), { keyword: keywordValue, status: "", page: 1, pageSize: 20 });
+    const query = { keyword: keywordValue, page: 1, pageSize: 20 };
+    const result = type === "product" ? await fetchProductCandidates(query, productSelection)
+      : await fetchMasterCandidates(masterSelectorListKey(type), query);
     if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
       return;
     }
     if (!result.ok || !result.data) {
       selectorOptions.value = [];
+      selectorMessage.value = result.message || "资料查询失败，请重试。";
       return;
     }
     selectorOptions.value = result.data.rows.map(masterRowToOption);
+    selectorMessage.value = candidateLimitMessage(result.data.total, selectorOptions.value.length)
+      || (result.data.total ? "" : "没有符合条件的已审核启用资料。");
     selectorCursorIndex.value = selectorOptions.value.length > 0 ? 0 : -1;
   }
 
@@ -1205,6 +1206,8 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     batchPlanDeliveryDate,
     activeSelector,
     selectorOptions,
+    selectorMessage,
+    productSelection,
     selectorCursorIndex,
     masterSelectorDialogOpen,
     masterSelectorDialogType,
@@ -1600,16 +1603,6 @@ function masterRowToOption(row: Record<string, unknown>): MasterOption {
   };
 }
 
-function mergeMasterOptions(primary: MasterOption[], fallback: MasterOption[]) {
-  const byCode = new Map<string, MasterOption>();
-  [...fallback, ...primary].forEach((option) => {
-    if (option.code) {
-      byCode.set(option.code, option);
-    }
-  });
-  return Array.from(byCode.values());
-}
-
 function parseEntryClipboard(text: string, refs: EntryPasteRefs): { lines: OrderLineForm[]; conflicts: EntryPasteConflict[] } {
   const rows = text.split(/\r?\n/).map((row) => row.trim()).filter(Boolean).map((row) => row.split(/\t|,|;/).map((cell) => cell.trim())).filter((cells) => cells.some(Boolean));
   if (rows.length === 0) {
@@ -1723,13 +1716,13 @@ function matchProduct(productToken: string, productName: string, productSpec: st
   if (exactByCode) {
     return { product: exactByCode, candidates: [] };
   }
-  const normalizedName = normalizePasteText(productName || productToken);
-  const normalizedSpec = normalizePasteText(productSpec);
+  const normalizedName = (productName || productToken).trim();
+  const normalizedSpec = productSpec.trim();
   if (!normalizedName) {
     return { candidates: [] };
   }
-  const sameName = products.filter((option) => normalizePasteText(option.name) === normalizedName);
-  const exactNameAndSpec = sameName.filter((option) => normalizePasteText(option.spec ?? "") === normalizedSpec);
+  const sameName = products.filter((option) => option.name.trim() === normalizedName);
+  const exactNameAndSpec = sameName.filter((option) => (option.spec ?? "").trim() === normalizedSpec);
   if (normalizedSpec && exactNameAndSpec.length === 1) {
     return { product: exactNameAndSpec[0], candidates: [] };
   }
@@ -1743,19 +1736,19 @@ function matchProduct(productToken: string, productName: string, productSpec: st
 }
 
 function matchMasterOption(token: string, options: MasterOption[]) {
-  const normalized = normalizePasteText(token);
+  const normalized = token.trim();
   if (!normalized) {
     return undefined;
   }
-  return matchMasterOptionCode(token, options) ?? options.find((option) => normalizePasteText(option.name) === normalized);
+  return matchMasterOptionCode(token, options) ?? options.find((option) => option.name.trim() === normalized);
 }
 
 function matchMasterOptionCode(token: string, options: MasterOption[]) {
-  const normalized = normalizePasteText(token);
+  const normalized = token.trim();
   if (!normalized) {
     return undefined;
   }
-  return options.find((option) => normalizePasteText(option.code) === normalized);
+  return options.find((option) => option.code.trim() === normalized);
 }
 
 function normalizePasteText(value: string | undefined) {

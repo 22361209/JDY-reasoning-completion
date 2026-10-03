@@ -69,7 +69,7 @@ class PurchasePlanOrderClosureIntegrationTest {
         var product = jdbcTemplate.queryForMap("""
             SELECT id::text AS id, code, name, COALESCE(spec, '') AS spec, COALESCE(unit, '') AS unit
             FROM md_product
-            WHERE enabled = TRUE AND audit_status = 'AUDITED'
+            WHERE enabled = TRUE AND audit_status = 'AUDITED' AND is_purchase = TRUE
             ORDER BY code
             LIMIT 1
             """);

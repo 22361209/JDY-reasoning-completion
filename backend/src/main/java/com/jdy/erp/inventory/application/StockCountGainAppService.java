@@ -14,6 +14,7 @@ import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.PostingContext;
 import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.http.HttpStatus;
@@ -136,6 +137,7 @@ public class StockCountGainAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
             "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "AUDIT", "stock_count_gain", "盘盈单不存在或已审核");
         for (var line : postingLines(billNo)) {
@@ -172,7 +174,7 @@ public class StockCountGainAppService {
     private void insertLines(Object billId, List<StockCountGainLineRequest> lines) {
         var lineNo = 1;
         for (var line : lines) {
-            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品");
+            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
             var qty = positive(line.qty(), "数量");
             var unitPrice = nonNegativePrice(line.unitPrice());

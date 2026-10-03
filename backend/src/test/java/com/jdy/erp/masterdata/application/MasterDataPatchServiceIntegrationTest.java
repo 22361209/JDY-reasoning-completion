@@ -86,6 +86,7 @@ class MasterDataPatchServiceIntegrationTest {
         assertThat(productResult.body())
             .containsEntry("code", productCode)
             .containsEntry("remark", "新备注")
+            .containsEntry("defaultWorkshopCode", "CY")
             .containsKeys("id", "systemNo", "name", "version", "auditStatus", "status", "defaultSalePrice", "drawingFileName");
 
         var customerCode = "KH-A138-" + suffix;

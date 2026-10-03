@@ -68,6 +68,9 @@ class InventoryFormalPostingTraceIntegrationTest {
     private StockTransferAppService stockTransferAppService;
 
     @Autowired
+    private StockCountAppService stockCountAppService;
+
+    @Autowired
     private OpeningStockService openingStockService;
 
     @Autowired
@@ -106,6 +109,7 @@ class InventoryFormalPostingTraceIntegrationTest {
     private String customerCode;
     private String runPrefix;
     private String isolatedAccountSetId;
+    private String nonInventoryProductId;
 
     @BeforeEach
     void setUp() {
@@ -174,6 +178,100 @@ class InventoryFormalPostingTraceIntegrationTest {
 
         assertBalanceAndLedger(sourceWarehouseId, "100");
         assertBalanceAndLedger(targetWarehouseId, "0");
+    }
+
+    @Test
+    void a210InventoryDraftsRejectBothCodeAndUuidAndKeepExistingRowsUnchanged() {
+        for (var kind : CapabilityDocument.values()) {
+            var billNo = runPrefix + "-A210-SAVE-" + kind.name();
+            seedCapabilityDraftHeader(kind, billNo);
+            setInventoryCapability(false);
+            var emptyDraft = capabilityDocumentSnapshot(kind, billNo);
+            assertInventoryCapabilityRejected(() -> saveCapabilityDraft(kind, billNo, false));
+            assertThat(capabilityDocumentSnapshot(kind, billNo)).as("%s code save rollback", kind).isEqualTo(emptyDraft);
+            assertInventoryCapabilityRejected(() -> saveCapabilityDraft(kind, billNo, true));
+            assertThat(capabilityDocumentSnapshot(kind, billNo)).as("%s UUID save rollback", kind).isEqualTo(emptyDraft);
+
+            setInventoryCapability(true);
+            saveCapabilityDraft(kind, billNo, true);
+            var existing = capabilityDocumentSnapshot(kind, billNo);
+            setInventoryCapability(false);
+            assertInventoryCapabilityRejected(() -> saveCapabilityDraft(kind, billNo, false));
+            assertThat(capabilityDocumentSnapshot(kind, billNo)).as("%s replacement rollback", kind).isEqualTo(existing);
+        }
+    }
+
+    @Test
+    void a210StoredInventoryDraftsRecheckCapabilityBeforeStateStockOrLogsChange() {
+        for (var kind : CapabilityDocument.values()) {
+            setInventoryCapability(true);
+            var billNo = runPrefix + "-A210-AUDIT-" + kind.name();
+            seedCapabilityDraftHeader(kind, billNo);
+            saveCapabilityDraft(kind, billNo, true);
+            var before = capabilityDocumentSnapshot(kind, billNo);
+            setInventoryCapability(false);
+
+            assertInventoryCapabilityRejected(() -> auditCapabilityDraft(kind, billNo));
+
+            assertThat(capabilityDocumentSnapshot(kind, billNo)).as("%s audit rollback", kind).isEqualTo(before);
+        }
+    }
+
+    @Test
+    void a210InventoryOnlyProductsAuditAndReverseAfterCapabilityIsRemoved() {
+        jdbcTemplate.update("""
+            UPDATE md_product
+            SET is_purchase = FALSE, is_sale = FALSE, is_produce = FALSE, is_subcontract = FALSE
+            WHERE id = ?::uuid
+            """, productId);
+        for (var kind : CapabilityDocument.values()) {
+            setInventoryCapability(true);
+            var billNo = runPrefix + "-A210-REVERSE-" + kind.name();
+            seedCapabilityDraftHeader(kind, billNo);
+            saveCapabilityDraft(kind, billNo, false);
+            var quantities = inventoryQuantities();
+            auditCapabilityDraft(kind, billNo);
+            assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM " + kind.table + " WHERE bill_no = ?", String.class, billNo
+            )).as("%s audit", kind).isEqualTo("AUDITED");
+
+            setInventoryCapability(false);
+            reverseCapabilityDraft(kind, billNo);
+
+            assertThat(jdbcTemplate.queryForObject(
+                "SELECT status FROM " + kind.table + " WHERE bill_no = ?", String.class, billNo
+            )).as("%s reverse remains available", kind).isEqualTo("DRAFT");
+            assertThat(inventoryQuantities()).as("%s reverse restores both warehouses", kind).isEqualTo(quantities);
+        }
+    }
+
+    @Test
+    void a210OpeningStockRejectsNonInventoryProductAndRollsBackEarlierRows() {
+        var blockedCode = productCode + "-NONSTOCK";
+        nonInventoryProductId = jdbcTemplate.queryForObject("""
+            INSERT INTO md_product (
+                code, name, spec, unit, product_category_id, unit_id, enabled, audit_status, is_inventory
+            )
+            SELECT ?, ?, spec, unit, product_category_id, unit_id, TRUE, 'AUDITED', FALSE
+            FROM md_product WHERE id = ?::uuid
+            RETURNING id::text
+            """, String.class, blockedCode, runPrefix + " 不可库存", productId);
+        var before = capabilityInventorySnapshot();
+
+        assertInventoryCapabilityRejected(() -> openingStockService.saveRows(List.of(
+            openingLine("120"),
+            new OpeningStockService.OpeningStockLineRequest(blockedCode, sourceWarehouseCode, BigDecimal.ONE, BigDecimal.ONE, null)
+        )));
+
+        assertThat(capabilityInventorySnapshot()).isEqualTo(before);
+        for (var table : List.of("inv_stock_balance", "inv_stock_txn", "inv_stock_opening")) {
+            assertThat(jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM " + table + " WHERE product_id = ?::uuid", Integer.class, nonInventoryProductId
+            )).as("%s has no rejected opening row", table).isZero();
+        }
+        setInventoryCapability(false);
+        assertInventoryCapabilityRejected(() -> openingStockService.saveRows(List.of(openingLine("120"))));
+        assertThat(capabilityInventorySnapshot()).isEqualTo(before);
     }
 
     @Test
@@ -733,6 +831,99 @@ class InventoryFormalPostingTraceIntegrationTest {
         );
     }
 
+    private void setInventoryCapability(boolean enabled) {
+        jdbcTemplate.update("UPDATE md_product SET is_inventory = ? WHERE id = ?::uuid", enabled, productId);
+    }
+
+    private void assertInventoryCapabilityRejected(Runnable action) {
+        assertThatThrownBy(action::run).isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+            assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+            assertThat(exception.getReason()).contains("可库存");
+        });
+    }
+
+    private Map<String, Object> capabilityInventorySnapshot() {
+        return Map.of(
+            "balances", jdbcTemplate.queryForList("SELECT * FROM inv_stock_balance WHERE product_id = ?::uuid ORDER BY id", productId),
+            "facts", jdbcTemplate.queryForList("SELECT * FROM inv_stock_txn WHERE product_id = ?::uuid ORDER BY id", productId),
+            "opening", jdbcTemplate.queryForList("SELECT * FROM inv_stock_opening WHERE product_id = ?::uuid ORDER BY id", productId)
+        );
+    }
+
+    private List<Map<String, Object>> inventoryQuantities() {
+        return jdbcTemplate.queryForList("""
+            SELECT warehouse_id, qty_on_hand, qty_available, qty_reserved
+            FROM inv_stock_balance WHERE product_id = ?::uuid ORDER BY warehouse_id
+            """, productId);
+    }
+
+    private Map<String, Object> capabilityDocumentSnapshot(CapabilityDocument kind, String billNo) {
+        return Map.of(
+            "header", jdbcTemplate.queryForList("SELECT * FROM " + kind.table + " WHERE bill_no = ?", billNo),
+            "lines", jdbcTemplate.queryForList("SELECT line.* FROM " + kind.table + "_line line JOIN "
+                + kind.table + " bill ON bill.id = line.bill_id WHERE bill.bill_no = ? ORDER BY line.line_no", billNo),
+            "inventory", capabilityInventorySnapshot(),
+            "logs", jdbcTemplate.queryForList("SELECT * FROM sys_operation_log WHERE target_no = ? ORDER BY id", billNo),
+            "gain", jdbcTemplate.queryForList("SELECT * FROM stock_count_gain WHERE bill_no = ?", "PY-" + billNo),
+            "loss", jdbcTemplate.queryForList("SELECT * FROM stock_count_loss WHERE bill_no = ?", "PK-" + billNo)
+        );
+    }
+
+    private void seedCapabilityDraftHeader(CapabilityDocument kind, String billNo) {
+        // The formal API accepts an explicit number only for an existing draft. Keep the
+        // owned number for precise cleanup, then exercise actual save/replace/audit services.
+        assertThat(jdbcTemplate.update("INSERT INTO " + kind.table
+            + " (bill_no, bill_date, status) VALUES (?, ?, 'DRAFT')", billNo, BUSINESS_DATE)).isEqualTo(1);
+    }
+
+    private void saveCapabilityDraft(CapabilityDocument kind, String billNo, boolean byId) {
+        var id = byId ? productId : null;
+        var date = BUSINESS_DATE.toString();
+        var qty = new BigDecimal("2");
+        switch (kind) {
+            case IN -> otherStockInAppService.saveDraft(new OtherStockInAppService.OtherStockInDraftRequest(
+                billNo, null, date, "A210", "A210", List.of(new OtherStockInAppService.OtherStockInLineRequest(
+                    id, productCode, sourceWarehouseCode, null, qty, BigDecimal.ONE, null))));
+            case OUT -> otherStockOutAppService.saveDraft(new OtherStockOutAppService.OtherStockOutDraftRequest(
+                billNo, null, date, "A210", "A210", List.of(new OtherStockOutAppService.OtherStockOutLineRequest(
+                    id, productCode, sourceWarehouseCode, null, qty, BigDecimal.ONE, null))));
+            case TRANSFER -> stockTransferAppService.saveDraft(new StockTransferAppService.StockTransferDraftRequest(
+                billNo, null, date, "A210", "A210", List.of(new StockTransferAppService.StockTransferLineRequest(
+                    id, productCode, sourceWarehouseCode, targetWarehouseCode, null, qty, BigDecimal.ONE, null))));
+            case COUNT -> stockCountAppService.saveDraft(new StockCountAppService.StockCountDraftRequest(
+                billNo, null, date, "A210", "A210", List.of(new StockCountAppService.StockCountLineRequest(
+                    id, productCode, sourceWarehouseCode, null, new BigDecimal("100"), BigDecimal.ONE, null))));
+            case GAIN -> stockCountGainAppService.saveDraft(new StockCountGainAppService.StockCountGainDraftRequest(
+                billNo, null, date, "A210", "A210", List.of(new StockCountGainAppService.StockCountGainLineRequest(
+                    id, productCode, sourceWarehouseCode, null, qty, BigDecimal.ONE, null))));
+            case LOSS -> stockCountLossAppService.saveDraft(new StockCountLossAppService.StockCountLossDraftRequest(
+                billNo, null, date, "A210", "A210", List.of(new StockCountLossAppService.StockCountLossLineRequest(
+                    id, productCode, sourceWarehouseCode, null, qty, BigDecimal.ONE, null))));
+        }
+    }
+
+    private void auditCapabilityDraft(CapabilityDocument kind, String billNo) {
+        switch (kind) {
+            case IN -> otherStockInAppService.audit(billNo);
+            case OUT -> otherStockOutAppService.audit(billNo);
+            case TRANSFER -> stockTransferAppService.audit(billNo);
+            case COUNT -> stockCountAppService.audit(billNo);
+            case GAIN -> stockCountGainAppService.audit(billNo);
+            case LOSS -> stockCountLossAppService.audit(billNo);
+        }
+    }
+
+    private void reverseCapabilityDraft(CapabilityDocument kind, String billNo) {
+        switch (kind) {
+            case IN -> otherStockInAppService.reverse(billNo);
+            case OUT -> otherStockOutAppService.reverse(billNo);
+            case TRANSFER -> stockTransferAppService.reverse(billNo);
+            case COUNT -> stockCountAppService.reverse(billNo);
+            case GAIN -> stockCountGainAppService.reverse(billNo);
+            case LOSS -> stockCountLossAppService.reverse(billNo);
+        }
+    }
+
     private Map<String, Object> stockTriple() {
         return jdbcTemplate.queryForMap("""
             SELECT qty_on_hand AS "onHand",
@@ -962,9 +1153,9 @@ class InventoryFormalPostingTraceIntegrationTest {
         targetWarehouseCode = "CK-T-" + runPrefix;
         productId = jdbcTemplate.queryForObject("""
             INSERT INTO md_product (
-                code, name, spec, unit, product_category_id, unit_id, enabled, audit_status
+                code, name, spec, unit, product_category_id, unit_id, enabled, audit_status, is_sale
             )
-            SELECT ?, ?, '', unit.code, category.id, unit.id, TRUE, 'AUDITED'
+            SELECT ?, ?, '', unit.code, category.id, unit.id, TRUE, 'AUDITED', TRUE
             FROM md_product_category category
             CROSS JOIN md_unit unit
             WHERE category.code = 'YCL' AND unit.code = 'PCS'
@@ -1370,6 +1561,7 @@ class InventoryFormalPostingTraceIntegrationTest {
             jdbcTemplate.update("DELETE FROM stock_count_gain WHERE bill_no LIKE ?", runPrefix + "%");
             jdbcTemplate.update("DELETE FROM stock_count_loss WHERE bill_no LIKE ?", runPrefix + "%");
             jdbcTemplate.update("DELETE FROM stock_transfer WHERE bill_no LIKE ?", runPrefix + "%");
+            jdbcTemplate.update("DELETE FROM stock_count WHERE bill_no LIKE ?", runPrefix + "%");
             jdbcTemplate.update("DELETE FROM delivery_notice WHERE bill_no LIKE ?", runPrefix + "%");
         }
         if (isolatedAccountSetId != null) {
@@ -1377,6 +1569,12 @@ class InventoryFormalPostingTraceIntegrationTest {
             isolatedAccountSetId = null;
         }
         jdbcTemplate.update("DELETE FROM md_product WHERE id = ?::uuid", productId);
+        if (nonInventoryProductId != null) {
+            jdbcTemplate.update("DELETE FROM inv_stock_txn WHERE product_id = ?::uuid", nonInventoryProductId);
+            jdbcTemplate.update("DELETE FROM inv_stock_opening WHERE product_id = ?::uuid", nonInventoryProductId);
+            jdbcTemplate.update("DELETE FROM inv_stock_balance WHERE product_id = ?::uuid", nonInventoryProductId);
+            jdbcTemplate.update("DELETE FROM md_product WHERE id = ?::uuid", nonInventoryProductId);
+        }
         if (customerId != null) {
             jdbcTemplate.update("DELETE FROM md_customer WHERE id = ?::uuid", customerId);
         }
@@ -1385,6 +1583,17 @@ class InventoryFormalPostingTraceIntegrationTest {
         }
         if (targetWarehouseId != null) {
             jdbcTemplate.update("DELETE FROM md_warehouse WHERE id = ?::uuid", targetWarehouseId);
+        }
+    }
+
+    private enum CapabilityDocument {
+        IN("other_stock_in"), OUT("other_stock_out"), TRANSFER("stock_transfer"),
+        COUNT("stock_count"), GAIN("stock_count_gain"), LOSS("stock_count_loss");
+
+        private final String table;
+
+        CapabilityDocument(String table) {
+            this.table = table;
         }
     }
 

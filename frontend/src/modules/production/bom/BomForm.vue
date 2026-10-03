@@ -107,7 +107,8 @@
                   <span>{{ option.name }}</span>
                 </button>
                 <span v-if="parentMaterialLookupLoading" class="master-selector__loading">正在查询可自制母件…</span>
-                <em v-else-if="filteredParentMaterialOptions.length === 0">没有匹配的可自制母件</em>
+                <em v-if="parentMaterialLookupMessage">{{ parentMaterialLookupMessage }}</em>
+                <em v-if="!parentMaterialLookupLoading && filteredParentMaterialOptions.length === 0">没有匹配的可自制母件</em>
               </span>
             </span>
           </label>
@@ -141,7 +142,6 @@
         <BomEntryTable
           :lines="form.lines"
           :is-draft="!isAudited"
-          :material-options="materialOptions"
           @mark-dirty="markDirty"
           @insert-line-after="insertLineAfter"
           @remove-line="removeLine"
@@ -154,6 +154,7 @@
   <MasterSelectorDialog
     :open="materialSelectorDialogOpen"
     type="product"
+    product-selection="inventory"
     title="选择子件物料"
     label="物料"
     :keyword="materialSelectorKeyword"
@@ -195,12 +196,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import BomEntryTable, { type BomEntryLine, type BomMaterialOption } from "../../../components/BomEntryTable.vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
-import { fetchListRows } from "../../../services/listApi";
+import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import { auditBom, deleteBom, fetchBomAuditPreview, fetchBomDetail, reverseBom, saveBom, setBomEnabled, type BomAuditConfirmation } from "../../../services/productionApi";
 
 defineProps<{
@@ -216,7 +217,7 @@ const emit = defineEmits<{
 
 const message = ref("");
 const hasError = ref(false);
-const materialOptions = ref<BomMaterialOption[]>([]);
+const parentMaterialLookupMessage = ref("");
 const pendingCopiedAuditConfirm = ref(false);
 const pendingAuditPreviewMessage = ref("");
 const pendingAuditLatestBomCode = ref("");
@@ -251,13 +252,7 @@ const form = reactive({
 });
 
 const isAudited = computed(() => form.auditStatus === "AUDITED");
-const parentMaterialOptions = computed(() => materialOptions.value.filter((option) => option.isProduce));
-const filteredParentMaterialOptions = computed(() => {
-  const options = form.productCode.trim()
-    ? parentMaterialLookupOptions.value
-    : parentMaterialOptions.value;
-  return options.slice(0, 24);
-});
+const filteredParentMaterialOptions = computed(() => parentMaterialLookupOptions.value);
 const statusClass = computed(() => isAudited.value ? "audited" : "draft");
 const statusText = computed(() => {
   const audit = isAudited.value ? "已审核" : "草稿";
@@ -265,9 +260,6 @@ const statusText = computed(() => {
   return `${status} / ${audit}`;
 });
 
-onMounted(() => {
-  void loadMaterialOptions();
-});
 
 function blankLine(): BomEntryLine {
   return {
@@ -383,38 +375,6 @@ function removeLine(index: number) {
   }
   form.lines.splice(index, 1);
   markDirty();
-}
-
-async function loadMaterialOptions() {
-  const result = await fetchListRows("product-master-list", {
-    keyword: "",
-    status: "启用",
-    page: 1,
-    pageSize: 1000
-  });
-  if (!result.ok || !result.data) {
-    materialOptions.value = [];
-    return;
-  }
-  materialOptions.value = result.data.rows
-    .filter((row) => String(row.auditStatus ?? "已审核") === "已审核")
-    .map((row) => {
-      const code = text(row.code);
-      const name = text(row.name);
-      const spec = text(row.spec);
-      const unit = text(row.unit);
-      const defaultWarehouseCode = text(row.defaultWarehouseCode);
-      return {
-        code,
-        name,
-        spec,
-        unit,
-        defaultWarehouseCode,
-        isProduce: String(row.isProduce ?? "") === "是",
-        searchText: normalizeLookupText(`${code} ${name} ${spec} ${unit}`)
-      };
-    })
-    .filter((option) => option.code);
 }
 
 function normalizeLookupText(value: string) {
@@ -635,6 +595,7 @@ function openParentMaterialLookup() {
   }
   parentMaterialLookupOpen.value = true;
   parentMaterialLookupCursor.value = 0;
+  scheduleParentMaterialLookup(form.productCode);
 }
 
 function closeParentMaterialLookupLater() {
@@ -664,10 +625,6 @@ function scheduleParentMaterialLookup(keywordSource: string) {
   const requestSeq = ++parentMaterialLookupRequestSeq;
   parentMaterialLookupOptions.value = [];
   parentMaterialLookupCursor.value = 0;
-  if (!keyword) {
-    parentMaterialLookupLoading.value = false;
-    return;
-  }
   parentMaterialLookupLoading.value = true;
   parentMaterialLookupTimer = window.setTimeout(() => {
     parentMaterialLookupTimer = undefined;
@@ -682,29 +639,13 @@ function resetParentMaterialLookup() {
   }
   parentMaterialLookupRequestSeq += 1;
   parentMaterialLookupOptions.value = [];
+  parentMaterialLookupMessage.value = "";
   parentMaterialLookupLoading.value = false;
 }
 
 async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq: number) {
   const keyword = keywordSource.trim();
-  if (!keyword) {
-    if (requestSeq === parentMaterialLookupRequestSeq) {
-      parentMaterialLookupOptions.value = [];
-      parentMaterialLookupLoading.value = false;
-    }
-    return;
-  }
-  const result = await fetchListRows("product-master-list", {
-    keyword,
-    status: "",
-    page: 1,
-    pageSize: 24,
-    columnFilters: {
-      isProduce: { operator: "等于", value: "是" },
-      status: { operator: "等于", value: "启用" },
-      auditStatus: { operator: "等于", value: "已审核" }
-    }
-  });
+  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 24 }, "produce");
   if (requestSeq !== parentMaterialLookupRequestSeq) {
     return;
   }
@@ -712,6 +653,8 @@ async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq
     return;
   }
   parentMaterialLookupLoading.value = false;
+  parentMaterialLookupMessage.value = result.ok && result.data
+    ? candidateLimitMessage(result.data.total, result.data.rows.length) : result.message;
   if (!result.ok || !result.data) {
     parentMaterialLookupOptions.value = [];
     return;
@@ -720,10 +663,10 @@ async function loadParentMaterialLookupOptions(keywordSource: string, requestSeq
     .filter((row) => String(row.auditStatus ?? "") === "已审核" && String(row.isProduce ?? "") === "是" && String(row.status ?? "") === "启用")
     .map(materialOptionFromRow)
     .filter((option) => option.code);
-  const exact = parentMaterialLookupOptions.value.find((option) => {
-    const value = normalizeLookupText(form.productCode);
-    return normalizeLookupText(option.code) === value || normalizeLookupText(option.name) === value;
-  });
+  const value = normalizeLookupText(form.productCode);
+  const nameMatches = parentMaterialLookupOptions.value.filter((option) => normalizeLookupText(option.name) === value);
+  const exact = parentMaterialLookupOptions.value.find((option) => normalizeLookupText(option.code) === value)
+    ?? (result.data.total === 1 && nameMatches.length === 1 ? nameMatches[0] : undefined);
   if (exact) {
     selectParentMaterialOption(exact);
   }

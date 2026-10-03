@@ -54,13 +54,15 @@
     :batch-plan-delivery-date="document.batchPlanDeliveryDate.value"
     :active-selector="document.activeSelector.value"
     :selector-options="document.selectorOptions.value"
+    :selector-message="document.selectorMessage.value"
+    :product-selection="document.productSelection"
     :selector-cursor-index="document.selectorCursorIndex.value"
     :master-selector-dialog-open="document.masterSelectorDialogOpen.value"
     :master-selector-dialog-type="document.masterSelectorDialogType.value"
     :master-selector-dialog-title="document.masterSelectorDialogTitle.value"
     :master-selector-dialog-label="document.masterSelectorDialogLabel.value"
     :master-selector-dialog-keyword="document.masterSelectorDialogKeyword.value"
-    :known-product-options="knownProductOptions"
+    :known-product-options="[]"
     :dragging-line-index="document.draggingLineIndex.value"
     :highlighted-source-bill-no="document.highlightedSourceBillNo.value"
     :highlighted-source-line-no="document.highlightedSourceLineNo.value"
@@ -204,7 +206,7 @@
 import DocumentForm from "../../../components/DocumentForm.vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
-import { knownProductOptions, normalizeDocumentCurrency, type MasterOption, type PendingPushLine } from "../../../app/documentModel";
+import { normalizeDocumentCurrency, type MasterOption, type PendingPushLine } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
 import { fetchSelectableDeliveryNoticeLines, type SelectableDeliveryNoticeLine } from "../../../services/salesOrderApi";

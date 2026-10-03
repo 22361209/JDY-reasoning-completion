@@ -102,7 +102,7 @@ export function formatOptionalWeight(value: number | string | undefined) {
   return weight.toFixed(2);
 }
 
-export function entryProductInfo(line: EntryLine, selectorOptions: MasterOption[], knownProductOptions: MasterOption[]) {
+export function entryProductInfo(line: EntryLine, selectorOptions: MasterOption[]) {
   if (line.productName || line.spec || line.unit || line.netWeight || line.grossWeight) {
     return {
       name: line.productName ?? "",
@@ -112,8 +112,7 @@ export function entryProductInfo(line: EntryLine, selectorOptions: MasterOption[
       grossWeight: line.grossWeight
     };
   }
-  const product = selectorOptions.find((option) => option.code === line.productCode)
-    ?? knownProductOptions.find((option) => option.code === line.productCode);
+  const product = selectorOptions.find((option) => option.code === line.productCode);
   return product
     ? { name: product.name, spec: product.spec ?? "", unit: product.unit ?? "", netWeight: product.netWeight ?? "", grossWeight: product.grossWeight ?? "" }
     : { name: "", spec: "", unit: "", netWeight: "", grossWeight: "" };

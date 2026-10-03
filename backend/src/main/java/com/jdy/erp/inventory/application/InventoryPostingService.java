@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.shared.application.LookupService;
+import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
@@ -18,15 +20,18 @@ import org.springframework.web.server.ResponseStatusException;
 public class InventoryPostingService {
     private final JdbcTemplate jdbcTemplate;
     private final LookupService lookupService;
+    private final ProductSnapshotService productSnapshotService;
     private final TenantDataScopeService tenantDataScopeService;
 
     public InventoryPostingService(
         JdbcTemplate jdbcTemplate,
         LookupService lookupService,
+        ProductSnapshotService productSnapshotService,
         TenantDataScopeService tenantDataScopeService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
+        this.productSnapshotService = productSnapshotService;
         this.tenantDataScopeService = tenantDataScopeService;
     }
 
@@ -192,12 +197,29 @@ public class InventoryPostingService {
     }
 
     private PostingSource resolveSource(InventoryPostingCommand command) {
-        var productId = lookupService.lookupEnabledIdForReference("md_product", command.productCode(), "商品");
+        var capabilities = forwardCapabilities(command);
+        var productId = productSnapshotService.resolveForReference(null, command.productCode(), "商品", capabilities).id();
         var warehouseId = lookupService.lookupEnabledId("md_warehouse", command.warehouseCode(), "仓库");
         var source = new PostingSource(inventoryScopeId(), productId, warehouseId);
         lockPostingFact(command, source);
         assertNoActiveForwardFact(command, source);
         return source;
+    }
+
+    private Capability[] forwardCapabilities(InventoryPostingCommand command) {
+        if (command.postingAction() != PostingAction.AUDIT && command.postingAction() != PostingAction.RESERVE) {
+            return new Capability[0];
+        }
+        // A source return also uses AUDIT. Only these named positive business flows add new
+        // capability requirements; reversal and source-return trace contracts stay unchanged.
+        return switch (command.sourceBillType().trim()) {
+            case "SALES_OUT", "DELIVERY_NOTICE" -> new Capability[] { Capability.SALE, Capability.INVENTORY };
+            case "PURCHASE_IN" -> new Capability[] { Capability.PURCHASE, Capability.INVENTORY };
+            case "PRODUCTION_COMPLETION" -> new Capability[] { Capability.PRODUCE, Capability.INVENTORY };
+            case "PRODUCTION_MATERIAL_ISSUE", "OTHER_STOCK_IN", "OTHER_STOCK_OUT", "STOCK_TRANSFER",
+                 "STOCK_COUNT_GAIN", "STOCK_COUNT_LOSS" -> new Capability[] { Capability.INVENTORY };
+            default -> new Capability[0];
+        };
     }
 
     private void ensureBalance(String accountSetId, String productId, String warehouseId) {

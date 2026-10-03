@@ -99,6 +99,7 @@
             <strong>{{ option.code }}</strong>
             <span>{{ option.name }}{{ option.spec ? ` / ${option.spec}` : '' }}</span>
           </button>
+          <em v-if="productLookupMessage">{{ productLookupMessage }}</em>
           <em v-if="productOptions.length === 0">没有匹配的可自制母件</em>
         </span>
       </span>
@@ -238,6 +239,7 @@ const props = defineProps<{
   productOptions: MasterOption[];
   activeProductLookupIndex: number | null;
   productLookupCursor: number;
+  productLookupMessage?: string;
 }>();
 
 const emit = defineEmits<{

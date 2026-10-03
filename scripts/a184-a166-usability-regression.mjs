@@ -185,7 +185,7 @@ try {
     const url = new URL(request.url());
     const keyword = url.searchParams.get("keyword") ?? "";
     const pageSize = url.searchParams.get("pageSize") ?? "";
-    const status = url.searchParams.get("status") ?? "";
+    const columnFilters = JSON.parse(url.searchParams.get("columnFilters") || "{}");
 
     if (url.pathname === "/api/lists/product-master-list" && keyword === slowKeyword) {
       evidence.requests.slowBomLookups += 1;
@@ -242,8 +242,11 @@ try {
       selectorFreshSeen.release(true);
       return;
     }
-    if (url.pathname === "/api/lists/product-name-list" && pageSize === "300" && status === "启用") {
-      if (!keyword && evidence.requests.initialProductNameLookups < 2) {
+    if (url.pathname === "/api/lists/product-name-list" && ["24", "2"].includes(pageSize)) {
+      assert(columnFilters.status?.operator === "等于" && columnFilters.status?.value === "启用"
+        && columnFilters.auditStatus?.operator === "等于" && columnFilters.auditStatus?.value === "已审核",
+      "name candidates require approved enabled server filters", columnFilters);
+      if (!keyword && pageSize === "24" && evidence.requests.initialProductNameLookups < 2) {
         const index = evidence.requests.initialProductNameLookups;
         evidence.requests.initialProductNameLookups += 1;
         initialLookupSeen[index].release(true);
@@ -252,9 +255,12 @@ try {
         initialLookupResponded[index].release(true);
         return;
       }
-      if (keyword === mockProductName) {
+      if (keyword === mockProductName || columnFilters.name?.value === mockProductName || columnFilters.code?.value === mockProductName) {
         evidence.requests.exactProductNameLookups += 1;
-        await fulfillJson(route, listPayload([], pageSize));
+        const rows = evidence.requests.mockedProductNameWrites.includes("audit")
+          ? [{ id: mockProductNameId, code: mockProductName, name: mockProductName, status: "启用", auditStatus: "已审核", version: 1 }]
+          : [];
+        await fulfillJson(route, listPayload(rows, pageSize));
         return;
       }
     }
@@ -345,7 +351,7 @@ try {
   await page.getByTestId("master-record-category").waitFor({ state: "visible", timeout: 10000 });
   await waitForSignal(initialLookupSeen[0]);
   let nameInput = page.getByTestId("master-record-name");
-  assert(await nameInput.isDisabled(), "first product-name lookup should disable the name field");
+  assert(await nameInput.isEditable(), "first product-name lookup must allow typing while candidates load");
   assert((await nameInput.getAttribute("placeholder"))?.includes("正在加载"), "first lookup should expose a loading placeholder");
 
   await openList(page, "module-基础资料", "entry-product-name-list", "list-page-product-name-list");
@@ -356,7 +362,7 @@ try {
   await page.getByTestId("master-record-category").waitFor({ state: "visible", timeout: 10000 });
   await waitForSignal(initialLookupSeen[1]);
   nameInput = page.getByTestId("master-record-name");
-  assert(await nameInput.isDisabled(), "second product-name lookup should own the loading state");
+  assert(await nameInput.isEditable(), "second product-name lookup must keep the field editable");
 
   initialLookupRelease[0].release(true);
   await waitForSignal(initialLookupResponded[0]);
@@ -364,22 +370,23 @@ try {
     const input = document.querySelector('[data-testid="master-record-name"]');
     const stableKey = "__a184MasterLoadingStableFrames";
     const matches = input instanceof HTMLInputElement
-      && input.disabled
+      && !input.disabled
       && input.placeholder.includes("正在加载");
     window[stableKey] = matches ? Number(window[stableKey] ?? 0) + 1 : 0;
     return window[stableKey] >= 3;
   }, undefined, { polling: "raf", timeout: 1000 });
-  assert(await nameInput.isDisabled(), "stale first response must not enable the name field while request two is pending");
+  assert(await nameInput.isEditable(), "stale first response must not disable typing while request two is pending");
   assert((await nameInput.getAttribute("placeholder"))?.includes("正在加载"),
     "stale first response must not remove the newer loading placeholder");
   initialLookupRelease[1].release(true);
   await waitForSignal(initialLookupResponded[1]);
   await page.waitForFunction(() => {
     const input = document.querySelector('[data-testid="master-record-name"]');
-    return input instanceof HTMLInputElement && !input.disabled;
+    return input instanceof HTMLInputElement && !input.disabled && !input.placeholder.includes("正在加载");
   });
   evidence.checks.masterLookupLoading = {
-    staleResponsePreservedDisabledState: true,
+    staleResponsePreservedLoadingState: true,
+    loadingInputRemainedEditable: true,
     initialRequests: evidence.requests.initialProductNameLookups
   };
 

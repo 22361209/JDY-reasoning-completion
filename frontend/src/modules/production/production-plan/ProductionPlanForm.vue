@@ -63,6 +63,7 @@
         :lines="entryLines"
         :is-draft="isDraft"
         :product-options="productLookupOptions"
+        :product-lookup-message="productLookupMessage"
         :active-product-lookup-index="activeProductLookupIndex"
         :product-lookup-cursor="productLookupCursor"
         @mark-dirty="markDirty"
@@ -82,6 +83,7 @@
   <MasterSelectorDialog
     :open="productSelectorOpen"
     type="product"
+    product-selection="produce"
     title="选择生产计划母件"
     label="物料"
     :keyword="productSelectorKeyword"
@@ -97,6 +99,7 @@ import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import ProductionPlanEntryTable, { type ProductionPlanEntryLine } from "../../../components/ProductionPlanEntryTable.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 import { fetchListRows } from "../../../services/listApi";
+import { fetchProductCandidates, candidateLimitMessage } from "../../../services/masterCandidateApi";
 import {
   auditProductionPlan,
   createProductionPlan,
@@ -122,6 +125,7 @@ const status = ref("DRAFT");
 const productSelectorOpen = ref(false);
 const productSelectorLineIndex = ref<number | null>(null);
 const productSelectorKeyword = ref("");
+const productLookupMessage = ref("");
 const productLookupOptions = ref<MasterOption[]>([]);
 const activeProductLookupIndex = ref<number | null>(null);
 const productLookupCursor = ref(0);
@@ -378,19 +382,12 @@ async function searchProductOptions(keyword: string, index: number) {
   productLookupCursor.value = 0;
   const requestSeq = productLookupRequestSeq + 1;
   productLookupRequestSeq = requestSeq;
-  const result = await fetchListRows("product-master-list", {
-    keyword,
-    status: "启用",
-    page: 1,
-    pageSize: 20,
-    columnFilters: {
-      auditStatus: { operator: "等于", value: "已审核" },
-      isProduce: { operator: "等于", value: "是" }
-    }
-  });
+  const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "produce");
   if (requestSeq !== productLookupRequestSeq || activeProductLookupIndex.value !== index) {
     return;
   }
+  productLookupMessage.value = result.ok && result.data
+    ? candidateLimitMessage(result.data.total, result.data.rows.length) : result.message;
   productLookupOptions.value = result.ok && result.data
     ? result.data.rows.map(masterRowToProductOption).filter(isEligibleProductOption)
     : [];

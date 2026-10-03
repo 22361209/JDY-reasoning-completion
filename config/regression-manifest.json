@@ -249,7 +249,8 @@
       "scripts/a186-selector-bom-regression.mjs",
       "scripts/a186-permission-masterdata-regression.mjs",
       "scripts/a198-database-pagination-regression.mjs",
-      "scripts/a209-master-maintenance-regression.mjs"
+      "scripts/a209-master-maintenance-regression.mjs",
+      "scripts/a210-material-capability-regression.mjs"
     ],
     "reports": [
       "scripts/a145-report-query-foundation-regression.mjs",
@@ -421,7 +422,8 @@
     "scripts/a199-backup-restore-regression.mjs",
     "scripts/a200-material-return-regression.mjs",
     "scripts/a202-backup-location-regression.mjs",
-    "scripts/a209-master-maintenance-regression.mjs"
+    "scripts/a209-master-maintenance-regression.mjs",
+    "scripts/a210-material-capability-regression.mjs"
   ],
   "exemptions": [
     {

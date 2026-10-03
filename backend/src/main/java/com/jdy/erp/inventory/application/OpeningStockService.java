@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 import com.jdy.erp.shared.application.LookupService;
+import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.tenant.TenantDataScopeService;
@@ -19,6 +21,7 @@ import org.springframework.http.HttpStatus;
 public class OpeningStockService {
     private final JdbcTemplate jdbcTemplate;
     private final LookupService lookupService;
+    private final ProductSnapshotService productSnapshotService;
     private final ValidationService validationService;
     private final CurrentSessionService currentSessionService;
     private final TenantDataScopeService tenantDataScopeService;
@@ -26,12 +29,14 @@ public class OpeningStockService {
     public OpeningStockService(
         JdbcTemplate jdbcTemplate,
         LookupService lookupService,
+        ProductSnapshotService productSnapshotService,
         ValidationService validationService,
         CurrentSessionService currentSessionService,
         TenantDataScopeService tenantDataScopeService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
+        this.productSnapshotService = productSnapshotService;
         this.validationService = validationService;
         this.currentSessionService = currentSessionService;
         this.tenantDataScopeService = tenantDataScopeService;
@@ -78,7 +83,7 @@ public class OpeningStockService {
         var qty = nonNegative(line.qty(), "期初数量");
         var unitCost = optionalNonNegative(line.unitCost(), "单位成本");
         var amount = unitCost == null ? null : qty.multiply(unitCost).setScale(2, RoundingMode.HALF_UP);
-        var productId = lookupService.lookupEnabledIdForReference("md_product", productCode, "物料");
+        var productId = productSnapshotService.resolveForReference(null, productCode, "物料", Capability.INVENTORY).id();
         var warehouseId = lookupService.lookupEnabledId("md_warehouse", warehouseCode, "仓库");
         jdbcTemplate.update("""
             INSERT INTO inv_stock_balance (

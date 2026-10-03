@@ -162,7 +162,8 @@ class OperationLogWriterContractTest {
             mock(NumberingService.class),
             mock(TenantDataScopeService.class),
             currentSessionService,
-            mock(PurchaseRequisitionAppService.class)
+            mock(PurchaseRequisitionAppService.class),
+            mock(ProductSnapshotService.class)
         );
 
         service.setBomEnabled("BOM-001", true);

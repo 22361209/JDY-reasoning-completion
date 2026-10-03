@@ -71,6 +71,7 @@
                   @click="emit('openMasterSelectorDialog', 'product', selectorIdForLine(lineIndex, 'product'), line.productCode)"
                 >...</button>
                 <span v-if="activeSelector === selectorIdForLine(lineIndex, 'product')" class="master-selector__menu">
+                  <em v-if="selectorMessage" :data-testid="`${lineProductTestId(lineIndex)}-candidate-message`">{{ selectorMessage }}</em>
                   <button
                     v-for="(option, optionIndex) in selectorOptions"
                     :key="option.code"
@@ -155,6 +156,7 @@
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'warehouse'), line.warehouseCode)"
                 >...</button>
                 <span v-if="activeSelector === selectorIdForLine(lineIndex, 'warehouse')" class="master-selector__menu">
+                  <em v-if="selectorMessage">{{ selectorMessage }}</em>
                   <button
                     v-for="(option, optionIndex) in selectorOptions"
                     :key="option.code"
@@ -189,6 +191,7 @@
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'target-warehouse'), line.targetWarehouseCode || '')"
                 >...</button>
                 <span v-if="activeSelector === selectorIdForLine(lineIndex, 'target-warehouse')" class="master-selector__menu">
+                  <em v-if="selectorMessage">{{ selectorMessage }}</em>
                   <button
                     v-for="(option, optionIndex) in selectorOptions"
                     :key="option.code"
@@ -516,6 +519,7 @@ const props = withDefaults(defineProps<{
   batchPlanDeliveryDate?: string;
   activeSelector: string;
   selectorOptions: MasterOption[];
+  selectorMessage?: string;
   selectorCursorIndex: number;
   knownProductOptions: MasterOption[];
   draggingLineIndex: number | null;
@@ -1324,7 +1328,7 @@ function formatPrice(value: number | string | undefined) {
 }
 
 function productInfo(line: EntryLine) {
-  return entryProductInfo(line, props.selectorOptions, props.knownProductOptions);
+  return entryProductInfo(line, props.selectorOptions);
 }
 
 function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, cell: EditableLineCell, selectorId = "") {

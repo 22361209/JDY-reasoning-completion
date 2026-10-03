@@ -2973,7 +2973,8 @@ function newMasterForm(listKey: string, row: Record<string, unknown> | null, opt
   const form: Record<string, string> = {};
   definition.fields.forEach((field) => {
     if (row) {
-      let value = String(row[field.name] ?? "");
+      let value = String(listKey === "product-master-list" && field.name === "defaultWorkshop"
+        ? row.defaultWorkshopCode || row[field.name] || "" : row[field.name] ?? "");
       if (field.type === "checkbox") {
         value = value === "是" || value === "true" ? "true" : "false";
       }
@@ -3487,7 +3488,8 @@ function mergeMasterDataResponse(record: MasterRecordState, row: Record<string, 
       return;
     }
     const field = record.fields.find((candidate) => candidate.name === key);
-    const value = row[key];
+    const value = record.listKey === "product-master-list" && key === "defaultWorkshop"
+      ? row.defaultWorkshopCode || row[key] || "" : row[key];
     record.form[key] = field?.type === "checkbox"
       ? normalizeMasterCheckboxValue(value)
       : String(value ?? "");

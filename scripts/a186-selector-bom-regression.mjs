@@ -24,6 +24,9 @@ const product = {
   defaultWarehouseCode: "CK-001",
   defaultWorkshopCode: "SCBM-001",
   isProduce: "是",
+  isSale: "是",
+  isPurchase: "是",
+  isInventory: "是",
   status: "启用",
   auditStatus: "已审核"
 };

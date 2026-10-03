@@ -10,7 +10,10 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.jdy.erp.shared.application.LookupService;
+import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.NumberingService;
+import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -23,22 +26,27 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class PurchaseRequisitionAppService {
     private static final SupplierSnapshot NO_SUPPLIER = new SupplierSnapshot(null, null, null);
+    private static final BillLifecycleTarget CAPABILITY_TARGET = new BillLifecycleTarget(
+        "purchase_requisition", "purchase_requisition_line", "requisition_id", "PURCHASE", "purchase_requisition");
 
     private final JdbcTemplate jdbcTemplate;
     private final LookupService lookupService;
     private final ValidationService validationService;
     private final NumberingService numberingService;
+    private final ProductSnapshotService productSnapshotService;
 
     public PurchaseRequisitionAppService(
         JdbcTemplate jdbcTemplate,
         LookupService lookupService,
         ValidationService validationService,
-        NumberingService numberingService
+        NumberingService numberingService,
+        ProductSnapshotService productSnapshotService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
         this.numberingService = numberingService;
+        this.productSnapshotService = productSnapshotService;
     }
 
     /**
@@ -284,6 +292,8 @@ public class PurchaseRequisitionAppService {
             if (current == null) {
                 throw badRequest("草稿不支持新增或替换采购申请分录");
             }
+            productSnapshotService.resolveForReference(String.valueOf(current.get("productId")), null,
+                "第 " + current.get("lineNo") + " 行物料", Capability.PURCHASE);
             var qty = validationService.positive(line.qty(), "第 " + current.get("lineNo") + " 行数量");
             var occupied = decimalValue(current.get("orderedQty")).add(decimalValue(current.get("plannedQty")));
             if (qty.compareTo(occupied) < 0) {
@@ -361,6 +371,7 @@ public class PurchaseRequisitionAppService {
         var normalizedBillNo = validationService.required(billNo, "采购申请单号");
         var header = lockRequisition(normalizedBillNo);
         requireStatus(header, BillStatus.DRAFT, "只有草稿采购申请可以审核");
+        productSnapshotService.requireForBill(CAPABILITY_TARGET, normalizedBillNo, Capability.PURCHASE);
         var lines = lockRequisitionLines(header.get("id"));
         if (lines.isEmpty()) {
             throw badRequest("采购申请至少需要一条分录");
@@ -479,6 +490,8 @@ public class PurchaseRequisitionAppService {
         if (positiveLines.isEmpty()) {
             throw conflict("采购申请没有未生成计划的剩余可下推数量");
         }
+        positiveLines.stream().map(PushDownLine::productId).distinct().sorted().forEach(productId ->
+            productSnapshotService.resolveForReference(productId, null, "采购计划物料", Capability.PURCHASE));
 
         var grouped = new LinkedHashMap<String, List<PushDownLine>>();
         for (var line : positiveLines) {
@@ -626,14 +639,7 @@ public class PurchaseRequisitionAppService {
         }
 
         var productId = requiredUuid(line.productId(), "第 " + lineNo + " 行物料主键");
-        var product = jdbcTemplate.queryForObject(
-            "SELECT COUNT(*) FROM md_product WHERE id = ?::uuid",
-            Integer.class,
-            productId
-        );
-        if (product == null || product != 1) {
-            throw badRequest("第 " + lineNo + " 行物料不存在");
-        }
+        productSnapshotService.resolveForReference(productId, null, "第 " + lineNo + " 行物料", Capability.PURCHASE);
 
         var warehouseId = optionalUuid(line.warehouseId(), "第 " + lineNo + " 行仓库主键");
         if (warehouseId != null) {
@@ -753,6 +759,7 @@ public class PurchaseRequisitionAppService {
         return jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    line_no AS "lineNo",
+                   product_id::text AS "productId",
                    qty,
                    COALESCE(ordered_qty, 0) AS "orderedQty",
                    COALESCE(planned_qty, 0) AS "plannedQty"

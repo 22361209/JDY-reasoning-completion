@@ -53,13 +53,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { MasterOption } from "./EntryTable.vue";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn, type SourceSelectorQueryChange } from "./SourceSelectorDialog.vue";
 import { useProductCategoryFacet } from "./useProductCategoryFacet";
 import { masterSelectorDefinition } from "../modules/master-data/registry";
-import { fetchListRows } from "../services/listApi";
+import { fetchMasterCandidates, fetchProductCandidates, type ProductSelection } from "../services/masterCandidateApi";
 
 type SelectorRow = MasterOption;
 
@@ -70,7 +70,7 @@ const props = defineProps<{
   label: string;
   keyword: string;
   options?: MasterOption[];
-  productSelection?: "all" | "produce";
+  productSelection?: ProductSelection;
 }>();
 
 const emit = defineEmits<{
@@ -97,7 +97,7 @@ const {
 let requestSeq = 0;
 
 const selectorDefinition = computed(() => masterSelectorDefinition(props.type));
-const usesInjectedOptions = computed(() => props.options !== undefined);
+const usesInjectedOptions = computed(() => props.options !== undefined && !selectorDefinition.value);
 const listKey = computed(() => selectorDefinition.value?.listKey ?? "");
 const selectorColumns = computed<SourceSelectorColumn[]>(() => [
   { key: "selection", title: "", width: 48, visible: true, configurable: false, filterable: false, resizable: false },
@@ -154,12 +154,14 @@ function changeCategory(category: string) {
 }
 
 function selectRow(row: unknown) {
+  if (loading.value) return;
   const option = row as SelectorRow;
   selectedCode.value = option.code;
   emit("select", option);
 }
 
 function confirmSelected() {
+  if (loading.value) return;
   const row = rows.value.find((item) => item.code === selectedCode.value);
   if (row) {
     emit("select", row);
@@ -202,23 +204,22 @@ async function loadRows() {
   const seq = requestSeq + 1;
   requestSeq = seq;
   loading.value = true;
+  rows.value = [];
+  selectedCode.value = "";
   message.value = "";
   const filters = { ...columnFilters.value };
   if (props.type === "product" && selectedCategory.value) {
     filters.category = { operator: "等于", value: selectedCategory.value };
   }
-  if (props.type === "product" && props.productSelection === "produce") {
-    filters.isProduce = { operator: "等于", value: "是" };
-    filters.status = { operator: "等于", value: "启用" };
-    filters.auditStatus = { operator: "等于", value: "已审核" };
-  }
-  const result = await fetchListRows(listKey.value, {
+  const query = {
     keyword: draftKeyword.value,
-    status: "",
     page: page.value,
     pageSize: pageSize.value,
     columnFilters: Object.keys(filters).length ? filters : undefined
-  });
+  };
+  const result = props.type === "product"
+    ? await fetchProductCandidates(query, props.productSelection ?? "all")
+    : await fetchMasterCandidates(listKey.value, query);
   if (seq !== requestSeq) {
     return;
   }
@@ -229,10 +230,7 @@ async function loadRows() {
     message.value = result.message || "主数据列表加载失败。";
     return;
   }
-  const eligibleRows = props.type === "product" && props.productSelection === "produce"
-    ? result.data.rows.filter((row) => row.status === "启用" && row.auditStatus === "已审核" && row.isProduce === "是")
-    : result.data.rows;
-  rows.value = eligibleRows.map(masterRowToOption);
+  rows.value = result.data.rows.map(masterRowToOption);
   total.value = result.data.total;
 }
 
@@ -254,6 +252,9 @@ function masterRowToOption(row: Record<string, unknown>): SelectorRow {
 
 watch(() => props.open, (open) => {
   if (!open) {
+    requestSeq += 1;
+    rows.value = [];
+    loading.value = false;
     return;
   }
   rows.value = [];
@@ -287,4 +288,14 @@ watch(() => props.options, () => {
     void loadRows();
   }
 }, { deep: true });
+
+watch(() => props.productSelection, () => {
+  if (props.open && props.type === "product") {
+    rows.value = [];
+    selectedCode.value = "";
+    page.value = 1;
+    void loadRows();
+  }
+});
+onBeforeUnmount(() => { requestSeq += 1; });
 </script>

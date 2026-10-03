@@ -17,6 +17,8 @@ import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.shared.application.PostingContext;
 import com.jdy.erp.shared.application.PostingPipeline;
 import com.jdy.erp.shared.application.ProductSnapshotService;
+import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
+import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.RedReverseGuardService;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.shared.domain.BillStatus;
@@ -150,6 +152,8 @@ public class ProductInAppService {
         var existingDraft = lockExistingDraft(productInBillNo);
         var sourceTaskNo = validationService.required(request.sourceOrderNo(), "生产任务单号");
         var task = completionTask(sourceTaskNo);
+        productSnapshotService.resolveForReference(String.valueOf(task.get("product_id")), null,
+            "完工商品", Capability.PRODUCE, Capability.INVENTORY);
         redReverseGuardService.assertNotRedDraftForBillNo(BILL_TABLE, productInBillNo, "产品入库单");
         var taskId = String.valueOf(task.get("id"));
         if (existingDraft != null && !taskId.equals(existingDraft.taskId())) {
@@ -270,6 +274,9 @@ public class ProductInAppService {
 	            return auditRedBill(completion, billNo);
 	        }
 	        requireExecutableTask(completion, "完工入库");
+            productSnapshotService.requireForBill(new BillLifecycleTarget(BILL_TABLE,
+                "production_completion_line", "completion_id", "PRODUCTION", BILL_TABLE), billNo,
+                Capability.PRODUCE, Capability.INVENTORY);
 	        var qty = (BigDecimal) completion.get("qty");
 	        validateCompletionLinesMatchTask(String.valueOf(completion.get("id")), String.valueOf(completion.get("taskId")), qty);
 	        validateCompletionQtyWithinTask(String.valueOf(completion.get("taskId")), qty);
@@ -582,7 +589,7 @@ public class ProductInAppService {
         }
         for (var index = 0; index < requestLines.size(); index += 1) {
             var line = requestLines.get(index);
-            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "完工商品");
+            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "完工商品", Capability.PRODUCE, Capability.INVENTORY);
             var warehouseId = lookupService.lookupEnabledId("md_warehouse", validationService.required(line.warehouseCode(), "完工仓库"), "完工仓库");
             var existing = existingDraft.lines().get(index);
             if (!existing.productId().equals(product.id()) || !existing.warehouseId().equals(warehouseId)) {
@@ -658,7 +665,7 @@ public class ProductInAppService {
                 && (line.lineNo() <= 0 || !explicitLineNos.add(line.lineNo()))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "产品入库分录行号必须为不重复的正整数");
             }
-            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "完工商品");
+            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "完工商品", Capability.PRODUCE, Capability.INVENTORY);
             if (!String.valueOf(task.get("product_id")).equals(product.id())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "产品入库分录必须与来源生产任务母件一致");
             }
