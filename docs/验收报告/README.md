@@ -1,6 +1,6 @@
 ---
-reportCount: 220
-reportFileListSha256: 28e77d08834bc38c149396519ebde6252e0856553d15962807acc26b3f9a4cf0
+reportCount: 221
+reportFileListSha256: 44766cc021aa03b5568ea4ffb12bef1fba0cf330ea5e3ce29d1fe7e78637eb26
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 28e77d08834bc38c149396519ebde6252e0856553d15962807acc26b3f
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A209 在用物料维护、类别并发与启停](验收报告-A209-在用物料维护类别并发与启停-20261003.md)：维护与身份保护、类别并发、列表/详情启停；35项真实页面/API及跨运行后端覆盖。
 
 - [A209-R1 主数据验证兼容最终收口](验收报告-A209-R1-主数据验证兼容最终收口-20261003.md)：五项修复逐一承接最终通过证据，原32/33失败保留。
 

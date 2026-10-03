@@ -1,0 +1,297 @@
+{
+  "taskId": "A209",
+  "baseline": "0e8ec9d30d22503d7df2314bd13b52c6cdc0bcf9",
+  "originalImplementation": "8f155a09",
+  "sources": [
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java",
+      "sha256": "bdf22c409b20762c55d59933032e2c00080f0ef77d606859c4f078e80c0a53db",
+      "comparison": "8f155a09",
+      "comparisonSha256": "bdf22c409b20762c55d59933032e2c00080f0ef77d606859c4f078e80c0a53db"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java",
+      "sha256": "7e30b76e4658576919d68bdc1cd728107898d9ccd3678bbf32eb6fae11f280e4",
+      "comparison": "8f155a09",
+      "comparisonSha256": "7e30b76e4658576919d68bdc1cd728107898d9ccd3678bbf32eb6fae11f280e4"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java",
+      "sha256": "974f71a71fc26e61dbdac6a5b0d8e7f2875f2edfe72bfe9a7911ee91882b975f",
+      "comparison": "8f155a09",
+      "comparisonSha256": "974f71a71fc26e61dbdac6a5b0d8e7f2875f2edfe72bfe9a7911ee91882b975f"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+      "sha256": "caffe02b90da72e0add289425f1fd115d38af10d4253062ab98d4b97ce639f14",
+      "comparison": "8f155a09",
+      "comparisonSha256": "caffe02b90da72e0add289425f1fd115d38af10d4253062ab98d4b97ce639f14"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/api/MasterDataControllerIntegrationTest.java",
+      "sha256": "b139a233644ebe0b261889c3c0a38eb93701193e0d3cb21c775d0c0dabe0ad62",
+      "comparison": "8f155a09",
+      "comparisonSha256": "b139a233644ebe0b261889c3c0a38eb93701193e0d3cb21c775d0c0dabe0ad62"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/A209MasterMaintenanceConcurrencyIntegrationTest.java",
+      "sha256": "cf2c02963501ed84c84e8f4373a40f07ee47bcfa158f9ee286c7a86b254ea977",
+      "comparison": "8f155a09",
+      "comparisonSha256": "cf2c02963501ed84c84e8f4373a40f07ee47bcfa158f9ee286c7a86b254ea977"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/A209MasterMaintenanceIntegrationTest.java",
+      "sha256": "440672e004133f09cb18962aef0aa41f9c2adccc3ca57569086ab841379d7199",
+      "comparison": "8f155a09",
+      "comparisonSha256": "440672e004133f09cb18962aef0aa41f9c2adccc3ca57569086ab841379d7199"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataCreateServiceIntegrationTest.java",
+      "sha256": "4c8e2a11b0ef9a12e55caf315acc755d22a864366e5d18b5e254e2f098d33b5b",
+      "comparison": "1af90135",
+      "comparisonSha256": "4c8e2a11b0ef9a12e55caf315acc755d22a864366e5d18b5e254e2f098d33b5b"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataPatchServiceIntegrationTest.java",
+      "sha256": "c060b5df9abbe265470c6dc6cae48a8d00049947180da2456461842804fb2938",
+      "comparison": "8f155a09",
+      "comparisonSha256": "c060b5df9abbe265470c6dc6cae48a8d00049947180da2456461842804fb2938"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "66796dd632f9a57c212f5b014135eb3912155bf470b4b33ac89d52e7a4395e84",
+      "comparison": "8f155a09",
+      "comparisonSha256": "66796dd632f9a57c212f5b014135eb3912155bf470b4b33ac89d52e7a4395e84"
+    },
+    {
+      "path": "frontend/src/app/App.vue",
+      "sha256": "d57d78d7bf41732f1a998b74fa66b857b96498f93733787c82d3f1aaaefc72a0",
+      "comparison": "8f155a09",
+      "comparisonSha256": "d57d78d7bf41732f1a998b74fa66b857b96498f93733787c82d3f1aaaefc72a0"
+    },
+    {
+      "path": "frontend/src/components/DataListPage.vue",
+      "sha256": "63cbd233a212a184cf2a7ecb251d08770463cda8892748b7b4a6ee8c8902b47a",
+      "comparison": "8f155a09",
+      "comparisonSha256": "63cbd233a212a184cf2a7ecb251d08770463cda8892748b7b4a6ee8c8902b47a"
+    },
+    {
+      "path": "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "sha256": "321efc739eeb8d69fcfc0f53e2c8204a5dde23c625df8c59554dfb783d95a710",
+      "comparison": "8f155a09",
+      "comparisonSha256": "321efc739eeb8d69fcfc0f53e2c8204a5dde23c625df8c59554dfb783d95a710"
+    },
+    {
+      "path": "frontend/src/modules/master-data/auditedMaintenance.ts",
+      "sha256": "de53fa287e4a1ffe03348addabc3b5ad7809ff3def82a0ccbf97462edd4b037e",
+      "comparison": "8f155a09",
+      "comparisonSha256": "de53fa287e4a1ffe03348addabc3b5ad7809ff3def82a0ccbf97462edd4b037e"
+    },
+    {
+      "path": "frontend/src/modules/master-data/registry.ts",
+      "sha256": "92e14a64b308508253c24f84bcfa73b819ef0a1ad2c431c2d9e6e2e6ee7acb4e",
+      "comparison": "8f155a09",
+      "comparisonSha256": "92e14a64b308508253c24f84bcfa73b819ef0a1ad2c431c2d9e6e2e6ee7acb4e"
+    },
+    {
+      "path": "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+      "sha256": "8327104ded1933b69eeb212d32ebf7c34f85cf2e07258d4f2b77cef2529438cf",
+      "comparison": "8f155a09",
+      "comparisonSha256": "8327104ded1933b69eeb212d32ebf7c34f85cf2e07258d4f2b77cef2529438cf"
+    },
+    {
+      "path": "scripts/a209-master-maintenance-regression.mjs",
+      "sha256": "9d3b255d65921df39c2fa38850e28f779e3c194927f485f542dfff9be2ff8880",
+      "comparison": "8f155a09",
+      "comparisonSha256": "9d3b255d65921df39c2fa38850e28f779e3c194927f485f542dfff9be2ff8880"
+    }
+  ],
+  "allowedDependencyDifferences": [
+    "backend/src/main/resources/db/migration/V126__normalize_material_return_status_constraint.sql",
+    "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataCreateServiceIntegrationTest.java",
+    "backend/src/test/java/com/jdy/erp/system/tenant/MaterialReturnStatusConstraintMigrationIntegrationTest.java"
+  ],
+  "frontendTree": {
+    "original": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f",
+    "current": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f"
+  },
+  "backendOriginalAndRepair": {
+    "path": "verification/logs/a209-backend-tests.log",
+    "sha256": "c70ac92a8bf04bcb828519b8e43369631ffa68d9ba8304dabdd4c2000c3c6bae",
+    "bytes": 30972,
+    "originalTests": 42,
+    "originalPassed": 41,
+    "originalFailures": 1,
+    "originalBuildStatus": "BUILD FAILURE",
+    "suites": [
+      {
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "6.616",
+        "class": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest"
+      },
+      {
+        "tests": "9",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "0.778",
+        "class": "com.jdy.erp.masterdata.api.MasterDataReferenceIntegrationTest"
+      },
+      {
+        "tests": "4",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "0.486",
+        "class": "com.jdy.erp.masterdata.api.MasterDataControllerIntegrationTest"
+      },
+      {
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "1.132",
+        "class": "com.jdy.erp.masterdata.api.MasterDataReferenceConcurrencyIntegrationTest"
+      },
+      {
+        "tests": "9",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "0.848",
+        "class": "com.jdy.erp.masterdata.application.MasterDataPatchServiceIntegrationTest"
+      },
+      {
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "0.084",
+        "class": "com.jdy.erp.masterdata.application.A209MasterMaintenanceIntegrationTest"
+      },
+      {
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "0.851",
+        "class": "com.jdy.erp.masterdata.application.A209MasterMaintenanceConcurrencyIntegrationTest"
+      },
+      {
+        "tests": "4",
+        "failures": "1",
+        "errors": "0",
+        "skipped": "0",
+        "seconds": "0.039",
+        "class": "com.jdy.erp.masterdata.application.MasterDataCreateServiceIntegrationTest"
+      }
+    ],
+    "repairedMethod": "manualCreateKeepsExistingContractsForEightImportTypesAndProductionDepartment",
+    "repairEvidence": "docs/验收报告/assets/A209-R1/backend-create-test-summary.json",
+    "repairEvidenceSha256": "5b3d458f6844fe5acf57ce9d5303a02d0de8e8e98b9b5f1c43f2095edd9e33dd",
+    "repairPassed": 1,
+    "combinedPassCoverage": 42,
+    "singleRunAllPassed": false
+  },
+  "frontendBuild": {
+    "path": "verification/logs/a209-frontend-build-03.log",
+    "sha256": "65da8cde130a69eedfacba0b83dfd5328d0886b139eef663121caf69a80fb767",
+    "bytes": 773,
+    "observedCommand": "vue-tsc -b && vite build",
+    "modulesTransformed": 251,
+    "viteSeconds": 1.28,
+    "embeddedTimestamp": null,
+    "embeddedExitCode": null,
+    "embeddedSourceIdentity": null,
+    "applicability": "The original accepted checkpoint records the final frontend build. Its frontend tree is unchanged now; the raw log itself has no timestamp, exit code or source attestation."
+  },
+  "uiApi": {
+    "run": "A209-139ba449fd095dd7",
+    "assertions": [
+      "真实详情读取已审核采购历史与已审核BOM引用",
+      "有采购/BOM引用的已审核物料可维护参考价和默认仓，版本递增且审核及启用状态保持",
+      "身份字段保护",
+      "混合字段原子拒绝",
+      "旧版本冲突",
+      "非法默认仓原子回滚",
+      "仓库角色维护拒绝",
+      "直接启停接口仍拒绝无维护权限角色",
+      "类别创建响应包含初始version0",
+      "类别A读草稿后B审核并引用，A旧版本保存409且审核状态与引用不回退",
+      "已审核类别当前版本仍受审核保护",
+      "维护日志记录真实AUDITED/启用状态及前后版本",
+      "并发场景页面A保留旧参考价，API B先保存新参考价",
+      "旧页面启停只改变状态，不覆盖另一操作已保存的新参考价",
+      "启停返回跳跃版本时旧页面失效只读，提示关闭刷新并阻止旧字段再保存",
+      "版本失效的旧页面不能通过维护、反审核或启停恢复旧字段编辑",
+      "关闭旧页签并刷新重开看到并发保存的新参考价",
+      "已审核物料详情查看模式可直接启停",
+      "详情禁用保持审核并递增版本",
+      "详情启用保持审核并递增版本",
+      "已审核物料展示分级维护提示",
+      "维护模式身份字段code只读",
+      "维护模式身份字段name只读",
+      "维护模式身份字段spec只读",
+      "维护模式身份字段category只读",
+      "维护模式身份字段unit只读",
+      "维护模式身份字段isPurchase只读",
+      "参考采购价及默认仓库可编辑",
+      "存在未保存修改时详情启停被阻止",
+      "浏览器真实PATCH保存保持已审核且递增版本",
+      "整页刷新重开仍保留维护后的参考价和默认仓",
+      "列表禁用与详情动作一致",
+      "列表启用保持审核且使用最新版本",
+      "维护与列表/详情启停后采购历史、BOM、计划、任务及冻结材料快照逐字段不变",
+      "本轮全部业务夹具及关联分录零残留"
+    ],
+    "passed": 35,
+    "cleanup": true,
+    "suiteRunId": "42d84ecf64744022a5557d80abdf45c0"
+  },
+  "evidence": [
+    {
+      "path": "docs/验收报告/assets/A209-R2/a209-master-maintenance-summary.json",
+      "sha256": "bb277ba1cb0de3a2dc7cb6c3eeb032254e52db16e13fbbfef1d7ea099b55d41b",
+      "bytes": 2707
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "sha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "bytes": 12293
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/audited-product-maintenance.png",
+      "sha256": "5f8c22231c7d77190065401376bfd1f1474fde3fe87ae898730eb06bf9ee2886",
+      "bytes": 155835
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/audited-product-list.png",
+      "sha256": "03379d06c2c881ecebfbe2cb5d499812c3247f4fbc69d5e223f2738e36e3ddaa",
+      "bytes": 127932
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/stale-page-status-conflict.png",
+      "sha256": "7d91b5b91587fcb065b03c400d89dfd7a61fa9a9d628cc577c3c36676d396f99",
+      "bytes": 155281
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1-final/closure-evidence.json",
+      "sha256": "b3c1e1fcaee32d363331fb53824e7a122566524d97c0d2374190600fb9962c5e",
+      "bytes": 6253
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2-final/closure-evidence.json",
+      "sha256": "15c7f6c86a30c514d9018a34dbf4012408bc65ed6508836eb4e4a11780485728",
+      "bytes": 5696
+    },
+    {
+      "path": "docs/archive/2026-10-03-A209-验收受阻检查点.md",
+      "sha256": "81a44fba4fa2d8aa898d2cdb0e189b2fd5fe477399a882904b2fddd097304193",
+      "bytes": 9679
+    }
+  ],
+  "boundary": "Current closure reuses verified unchanged behavior; it does not rerun backend, frontend build or area, and does not close A210-A213 product-master scope."
+}
