@@ -1,0 +1,21 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "verdict": "PASS",
+  "sourceSha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+  "movedBlockBytes": 2582,
+  "movedBlockSha256": "6024e937d6b02172a9a2b81d678bb07e1b1b837644a22b4b99a9e405dce2c380",
+  "checks": {
+    "movedBlockByteIdentical": true,
+    "remainingEntireSourceIdentical": true,
+    "awaitSourceStopAndPrefixCleanupBeforeBad": true,
+    "awaitBadStopAndDummyCloseBeforeMain": true,
+    "anyFailurePreventsMainAndOuterCleanupRetained": true,
+    "spawnRegistryFallbackRetained": true,
+    "responses167AndAllAssertionsRetained": true,
+    "fixtureUsersExcludedFromFingerprintAndGlobalUnknownsSeparate": true
+  },
+  "limits": [
+    "Static source review, not real runtime verification or proof of R7 cause.",
+    "52 fixture users now exist when main backend starts; intentional scenario timing difference."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "verdict": "PASS",
+  "sourceSha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+  "contractSha256": "1078a16ec2b78273d12e83020950d97e0fb46c7aaa117bbbcb1ddee6a7bf13d3",
+  "count": 53,
+  "executedBy": "root",
+  "reviewerExecutedContract": false,
+  "checks": {
+    "actualSourceAndAuthSourceHashesMatched": true,
+    "actualOrchestrationLifecycleAndAssertionsExecuted": true,
+    "wrappersCallOriginalFunctions": true,
+    "delayedThreeAwaitBoundaries": true,
+    "maxActiveOneAnd167Responses": true,
+    "faultInjectionHitFailureAndNoLaterWork": true,
+    "cleanupFailureNotMisreportedRestored": true,
+    "vmLimitsExplicit": true,
+    "zeroCaseDevelopmentFailurePreserved": true
+  }
+}

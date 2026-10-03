@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "runId": "83a7b1ecc66a4fc980b9a8f8e5571f9f",
+  "rootDigest": "cea6246af981f2da5a1399c45332102ef73ed5c53c50ff66e91fb639258f96c8",
+  "sources": [
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/a210-r7-password-reset-transport-contract.mjs",
+      "sha256": "d6e2bc34699056d6b9e7d4cc9ad18fc7f660c06249d24b05c94ba8cada7afdbb",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/a210-r12-isolation-order-contract.mjs",
+      "sha256": "1078a16ec2b78273d12e83020950d97e0fb46c7aaa117bbbcb1ddee6a7bf13d3",
+      "matchesBaseline": true
+    }
+  ],
+  "guardUnchanged": {
+    "path": "scripts/helpers/regression-child-process-guard.mjs",
+    "sha256": "f2a6599573d0c9f155d9fdb61c2417bda9f49b2e797b4b6092c02d69a9974e76"
+  },
+  "baselinePrivateSource": "/tmp/a210-r12-preserved-b1763f621e724c72bb9cd8b9aa5f92e3/execution-baseline.json",
+  "baselineOriginalSha256": "0454f3a1803826ef3f2c82a850a763140a9f20c88312e954bba98c87b3903654"
+}

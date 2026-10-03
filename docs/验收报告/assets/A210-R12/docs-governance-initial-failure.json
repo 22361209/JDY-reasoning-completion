@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "stage": "documentation-structure",
+  "errors": [
+    "record-and-package authorization token absent from body",
+    "expected allowed-path heading absent",
+    "expected exclusions heading absent",
+    "stopping-conditions label absent"
+  ],
+  "businessGateRerun": false,
+  "correction": "Use required headings and repeat already-authorized continuation token in task body; execution scope and budgets unchanged."
+}

@@ -1,0 +1,10 @@
+{
+  "stage": "vm-compilation",
+  "contractSha256": "7c0513697c195af86398c9ea53fa889c454426d1c71dae4e89776d065969f5fe",
+  "sourceSha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+  "exitCode": 1,
+  "message": "SyntaxError: Unexpected token async at actual-a135-r12-contract.vm:281",
+  "cause": "extract pattern accepted a column-zero destructured parameter closing brace before full function body",
+  "casesExecuted": 0,
+  "externalBusinessIoExecuted": false
+}

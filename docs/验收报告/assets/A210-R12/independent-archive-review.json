@@ -1,0 +1,21 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "verdict": "PASS",
+  "runId": "83a7b1ecc66a4fc980b9a8f8e5571f9f",
+  "reviewedFiles": 20,
+  "indexedEntries": 19,
+  "checks": {
+    "physicalIndexPathsSizesHashes": true,
+    "provenance16ByteCopiesAndOneExactWhitelistProjection": true,
+    "baseAndPrivateRunnerChildBindingEqual": true,
+    "threeSourceVersionsMatchFrozenBaseline": true,
+    "guardBaselineCaptureJournalMatched": true,
+    "twoPngExactPrivateBytes": true,
+    "publicProjectionNoRuntimeSecretsRawLogsLedger": true,
+    "reportBoundariesAccurate": true
+  },
+  "limits": [
+    "This review covers20 files before appended archive review and governance receipts.",
+    "No additional business execution or database reads."
+  ]
+}

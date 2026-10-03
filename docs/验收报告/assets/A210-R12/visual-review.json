@@ -1,0 +1,27 @@
+{
+  "reviewer": "root",
+  "verdict": "PASS",
+  "runId": "83a7b1ecc66a4fc980b9a8f8e5571f9f",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a135-public-login-20261003214303.png",
+      "sha256": "9a2821fa2c1424114b1087764a0ef833f08717ffb61bfe56ebb7b43b085b6fa7",
+      "width": 1366,
+      "height": 768
+    },
+    {
+      "source": "verification/playwright/a135-warehouse-authorized-account-sets-20261003214303.png",
+      "sha256": "00be1577c1663e360ebecc0f01b81ec6a2d60da1bae1f9868c940cd8125b5f76",
+      "width": 1366,
+      "height": 768
+    }
+  ],
+  "findings": [
+    "Current public login is rendered at1366x768 with BLD-TEST selector and no entered password.",
+    "Warehouse page renders authorized BLD-TEST account menu, warehouse role label and normal page content, no error overlay."
+  ],
+  "limits": [
+    "Checks the original A135 public/account-scope visual contract only, not all role/action permissions or complete ERP usability.",
+    "Existing remember-password behavior is a separately recorded A223 issue, not changed or accepted here."
+  ]
+}

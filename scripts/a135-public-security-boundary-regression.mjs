@@ -1272,54 +1272,6 @@ async function runPasswordResetIsolation() {
     await stopIsolatedBackend(sourceBackend);
     isolation.cleanup.redisKeysDeleted.source = clearRedisPrefix(sourcePrefix);
 
-    const mainBackend = await startIsolatedBackend({
-      name: `main-${token}`,
-      profile: "local",
-      redisPrefix: mainPrefix,
-      globalMax: 100,
-      sourceMax: 1000,
-      accountMax: 1,
-      maxPending: 50,
-      processRegistry: processes
-    });
-    isolation.processes.push({ name: mainBackend.name, port: mainBackend.port, log: path.relative(rootDir, mainBackend.logPath) });
-    passwordResetCheckpoint = "global-requests";
-    for (let index = 0; index < 100; index += 1) {
-      const response = await postPasswordReset(mainBackend.baseUrl, globalUnknowns[index], `A135 global probe ${token} ${index + 1}`);
-      verifyResponse(response, `global request ${index + 1}`);
-    }
-    passwordResetCheckpoint = "global-before-snapshot";
-    const globalBeforeLimit = await redisSnapshot(mainPrefix, 102);
-    passwordResetCheckpoint = "global-rejection";
-    const globalLimitResponse = await postAlreadyRateLimitedPasswordReset(
-      mainBackend.baseUrl,
-      globalUnknowns[100],
-      `A135 global probe ${token} 101`,
-      mainPrefix
-    );
-    verifyResponse(globalLimitResponse, "global request 101");
-    passwordResetCheckpoint = "global-after-snapshot";
-    const globalAfterLimit = await redisSnapshot(mainPrefix, 102);
-    passwordResetCheckpoint = "global-assertions";
-    const globalKeys = redisRateKeys(mainPrefix, "127.0.0.1", globalUnknowns[0]);
-    const globalRejectedAccountKey = redisRateKeys(mainPrefix, "127.0.0.1", globalUnknowns[100]).account;
-    assert(globalBeforeLimit.values[globalKeys.global] === 100 && globalBeforeLimit.values[globalKeys.source] === 100, `global counters should be 100 before rejection: ${JSON.stringify(globalBeforeLimit.values)}`);
-    assert(canonicalJson(globalAfterLimit.values) === canonicalJson(globalBeforeLimit.values), "the 101st global request must not increment any Redis counter");
-    assert(!globalAfterLimit.keys.includes(globalRejectedAccountKey), "the 101st global request must not create its account key");
-    assert(globalAfterLimit.keys.length === 102, `global limiter should contain global + source + 100 account keys, got ${globalAfterLimit.keys.length}`);
-    assertRedisKeysContainNoPlaintext(globalAfterLimit.keys, ["127.0.0.1", ...globalUnknowns, `A135 global probe ${token}`], "global limiter");
-    assert(canonicalJson(passwordResetFingerprint()) === canonicalJson(baselineFingerprint), "global limiting must not change password-reset request/log/outbox data");
-    isolation.global = {
-      requests: 101,
-      snapshotElapsedMs: { before: globalBeforeLimit.elapsedMs, after: globalAfterLimit.elapsedMs },
-      globalCount: globalAfterLimit.values[globalKeys.global],
-      sourceCount: globalAfterLimit.values[globalKeys.source],
-      accountKeyCount: globalAfterLimit.keys.filter((key) => key.includes(":account:")).length,
-      rejectedAccountKeyCreated: globalAfterLimit.keys.includes(globalRejectedAccountKey),
-      databaseUnchanged: true
-    };
-    isolation.cleanup.redisKeysDeleted.mainUnknown = clearRedisPrefix(mainPrefix);
-
     passwordResetCheckpoint = "bad-redis";
     isolation.fixtureUsers = createPasswordResetUsers(userPrefix, fixtureUsers.length);
     dummyServer = await startDisconnectingTcpServer();
@@ -1372,6 +1324,54 @@ async function runPasswordResetIsolation() {
         dummyServer = null;
       }
     }
+
+    const mainBackend = await startIsolatedBackend({
+      name: `main-${token}`,
+      profile: "local",
+      redisPrefix: mainPrefix,
+      globalMax: 100,
+      sourceMax: 1000,
+      accountMax: 1,
+      maxPending: 50,
+      processRegistry: processes
+    });
+    isolation.processes.push({ name: mainBackend.name, port: mainBackend.port, log: path.relative(rootDir, mainBackend.logPath) });
+    passwordResetCheckpoint = "global-requests";
+    for (let index = 0; index < 100; index += 1) {
+      const response = await postPasswordReset(mainBackend.baseUrl, globalUnknowns[index], `A135 global probe ${token} ${index + 1}`);
+      verifyResponse(response, `global request ${index + 1}`);
+    }
+    passwordResetCheckpoint = "global-before-snapshot";
+    const globalBeforeLimit = await redisSnapshot(mainPrefix, 102);
+    passwordResetCheckpoint = "global-rejection";
+    const globalLimitResponse = await postAlreadyRateLimitedPasswordReset(
+      mainBackend.baseUrl,
+      globalUnknowns[100],
+      `A135 global probe ${token} 101`,
+      mainPrefix
+    );
+    verifyResponse(globalLimitResponse, "global request 101");
+    passwordResetCheckpoint = "global-after-snapshot";
+    const globalAfterLimit = await redisSnapshot(mainPrefix, 102);
+    passwordResetCheckpoint = "global-assertions";
+    const globalKeys = redisRateKeys(mainPrefix, "127.0.0.1", globalUnknowns[0]);
+    const globalRejectedAccountKey = redisRateKeys(mainPrefix, "127.0.0.1", globalUnknowns[100]).account;
+    assert(globalBeforeLimit.values[globalKeys.global] === 100 && globalBeforeLimit.values[globalKeys.source] === 100, `global counters should be 100 before rejection: ${JSON.stringify(globalBeforeLimit.values)}`);
+    assert(canonicalJson(globalAfterLimit.values) === canonicalJson(globalBeforeLimit.values), "the 101st global request must not increment any Redis counter");
+    assert(!globalAfterLimit.keys.includes(globalRejectedAccountKey), "the 101st global request must not create its account key");
+    assert(globalAfterLimit.keys.length === 102, `global limiter should contain global + source + 100 account keys, got ${globalAfterLimit.keys.length}`);
+    assertRedisKeysContainNoPlaintext(globalAfterLimit.keys, ["127.0.0.1", ...globalUnknowns, `A135 global probe ${token}`], "global limiter");
+    assert(canonicalJson(passwordResetFingerprint()) === canonicalJson(baselineFingerprint), "global limiting must not change password-reset request/log/outbox data");
+    isolation.global = {
+      requests: 101,
+      snapshotElapsedMs: { before: globalBeforeLimit.elapsedMs, after: globalAfterLimit.elapsedMs },
+      globalCount: globalAfterLimit.values[globalKeys.global],
+      sourceCount: globalAfterLimit.values[globalKeys.source],
+      accountKeyCount: globalAfterLimit.keys.filter((key) => key.includes(":account:")).length,
+      rejectedAccountKeyCreated: globalAfterLimit.keys.includes(globalRejectedAccountKey),
+      databaseUnchanged: true
+    };
+    isolation.cleanup.redisKeysDeleted.mainUnknown = clearRedisPrefix(mainPrefix);
 
     passwordResetCheckpoint = "known-accounts";
     const user1 = fixtureUsers[0];

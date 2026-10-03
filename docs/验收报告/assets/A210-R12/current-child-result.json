@@ -1,0 +1,372 @@
+{
+  "batch": "20261003214303",
+  "generatedAt": "2026-10-03T21:43:03.589Z",
+  "ok": true,
+  "requests": [
+    {
+      "label": "anonymous session",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "anonymous account sets",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "anonymous account-set management",
+      "expectedStatus": 401,
+      "actualStatus": 401
+    },
+    {
+      "label": "ADMIN account sets",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE account sets",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "FINANCE account sets",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "ADMIN account-set management",
+      "expectedStatus": 200,
+      "actualStatus": 200
+    },
+    {
+      "label": "WAREHOUSE account-set management",
+      "expectedStatus": 403,
+      "actualStatus": 403
+    }
+  ],
+  "anonymous": {
+    "session": {
+      "authenticated": false
+    },
+    "accountSetCodes": [
+      "BLD-TEST"
+    ]
+  },
+  "authenticated": {
+    "ADMIN": {
+      "current": "BLD-TEST",
+      "accountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "WAREHOUSE": {
+      "current": "BLD-TEST",
+      "accountSetCodes": [
+        "BLD-TEST"
+      ]
+    },
+    "FINANCE": {
+      "current": "BLD-TEST",
+      "accountSetCodes": [
+        "BLD-TEST"
+      ]
+    }
+  },
+  "management": {
+    "anonymousStatus": 401,
+    "adminStatus": 200,
+    "warehouseStatus": 403,
+    "adminAccountSetCodes": [
+      "BLD-TEST"
+    ]
+  },
+  "passwordReset": {
+    "token": "7322d24b585c",
+    "ok": true,
+    "source": {
+      "requests": 11,
+      "snapshotElapsedMs": {
+        "before": 47429,
+        "after": 47408
+      },
+      "applicationDefaultLimitsUsed": true,
+      "forwardedForVaried": true,
+      "globalCount": 10,
+      "sourceCount": 10,
+      "accountKeyCount": 10,
+      "rejectedAccountKeyCreated": false,
+      "redisKeyCount": 12,
+      "ttlMs": {
+        "jdy:a135:{7322d24b585c-source}:global": 895,
+        "jdy:a135:{7322d24b585c-source}:source:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0": 537089,
+        "jdy:a135:{7322d24b585c-source}:account:4041190d7d53cf6f02b0d54ee093cdcd337b7a515d4d5b1374b24cdac000838c": 835233,
+        "jdy:a135:{7322d24b585c-source}:account:40b32c9aaf7ef3cbf60ac48339685cebb4b48984034c85e28e10b2303f2056b8": 835219,
+        "jdy:a135:{7322d24b585c-source}:account:4d0ec355b0f4a23c1c2073bab08091ffac65bc6454f4b494833b907200968e5e": 826439,
+        "jdy:a135:{7322d24b585c-source}:account:6f118218be7799bff5ae73859326609284af09a3006932191d8e1b6523582dc9": 825144,
+        "jdy:a135:{7322d24b585c-source}:account:9073feeba11c3e5d5ea707c0b1f3be21ea4226a71aa3edc941279c87029a2821": 821927,
+        "jdy:a135:{7322d24b585c-source}:account:ab73aeda8bbfafcec49b691e571ec17ebdd48d63598a96d36c07c4c7c3d18078": 816886,
+        "jdy:a135:{7322d24b585c-source}:account:b11eefebb378ee304745ee534ccde45581b6c65ccad04f323eb3991c16ef41db": 814961,
+        "jdy:a135:{7322d24b585c-source}:account:b9b5b5625202a203a922060538f9ff7be8fc6437eab603de265ea4991a906948": 808032,
+        "jdy:a135:{7322d24b585c-source}:account:c5d807f7968a2ca12611f840c3e850584339497982b31c445a99d1f75d067c19": 802933,
+        "jdy:a135:{7322d24b585c-source}:account:f9deea20080d24cfea351af6d8ad61edeb2b6930bce4489d5288a2a09ab54062": 804167
+      },
+      "databaseUnchanged": true
+    },
+    "global": {
+      "requests": 101,
+      "snapshotElapsedMs": {
+        "before": 389560,
+        "after": 390699
+      },
+      "globalCount": 100,
+      "sourceCount": 100,
+      "accountKeyCount": 100,
+      "rejectedAccountKeyCreated": false,
+      "databaseUnchanged": true
+    },
+    "badRedis": {
+      "status": 200,
+      "dummyPort": 52442,
+      "disconnectingServerConnections": 1,
+      "databaseUnchanged": true,
+      "warning": {
+        "exactMessage": "密码找回 Redis 限流不可用，本次申请已 fail-closed 且未持久化",
+        "count": 1,
+        "severity": "WARN",
+        "sensitiveValuesAbsent": true
+      }
+    },
+    "profileGuard": {
+      "expectedMessage": "非 local/test/regression 环境不得放宽密码找回 Redis 门禁",
+      "probes": [
+        {
+          "label": "default",
+          "profiles": "<default>",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 52213,
+          "log": "verification/a135-password-reset-isolation/profile-guard-default-7322d24b585c-20261003214303.log"
+        },
+        {
+          "label": "production",
+          "profiles": "production",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 52236,
+          "log": "verification/a135-password-reset-isolation/profile-guard-production-7322d24b585c-20261003214303.log"
+        },
+        {
+          "label": "local-production",
+          "profiles": "local,production",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 52249,
+          "log": "verification/a135-password-reset-isolation/profile-guard-local-production-7322d24b585c-20261003214303.log"
+        }
+      ]
+    },
+    "knownAccounts": {
+      "firstRequest": {
+        "contactNote": "A135 first contact 7322d24b585c",
+        "state": {
+          "done": 0,
+          "roles": 52,
+          "users": 52,
+          "grants": 52,
+          "outbox": 0,
+          "pending": 1,
+          "requests": 1,
+          "requestLogs": 1
+        }
+      },
+      "repeatPreservedFirstRow": true,
+      "databaseCooldownRejected": true,
+      "pendingCapRejectedUser": "a135pr7322d24b585c52",
+      "finalState": {
+        "done": 1,
+        "roles": 52,
+        "users": 52,
+        "grants": 52,
+        "outbox": 0,
+        "pending": 50,
+        "requests": 51,
+        "requestLogs": 51
+      },
+      "finalRedisKeyCount": 53,
+      "finalRedisGlobalCount": 51,
+      "finalRedisSourceCount": 51
+    },
+    "responseContract": {
+      "responsesCompared": 167,
+      "status": 200,
+      "body": {
+        "ok": true,
+        "message": "已提交找回申请，请联系管理员完成身份核验和密码重置。"
+      },
+      "exactKeys": [
+        "message",
+        "ok"
+      ],
+      "retryAfterAbsent": true,
+      "forbiddenExistenceKeysAbsent": true
+    },
+    "transportDiagnostics": [],
+    "processes": [
+      {
+        "name": "profile-guard-default-7322d24b585c",
+        "port": 52213,
+        "log": "verification/a135-password-reset-isolation/profile-guard-default-7322d24b585c-20261003214303.log"
+      },
+      {
+        "name": "profile-guard-production-7322d24b585c",
+        "port": 52236,
+        "log": "verification/a135-password-reset-isolation/profile-guard-production-7322d24b585c-20261003214303.log"
+      },
+      {
+        "name": "profile-guard-local-production-7322d24b585c",
+        "port": 52249,
+        "log": "verification/a135-password-reset-isolation/profile-guard-local-production-7322d24b585c-20261003214303.log"
+      },
+      {
+        "name": "source-7322d24b585c",
+        "port": 52265,
+        "log": "verification/a135-password-reset-isolation/source-7322d24b585c-20261003214303.log"
+      },
+      {
+        "name": "bad-redis-7322d24b585c",
+        "port": 52443,
+        "log": "verification/a135-password-reset-isolation/bad-redis-7322d24b585c-20261003214303.log"
+      },
+      {
+        "name": "main-7322d24b585c",
+        "port": 52482,
+        "log": "verification/a135-password-reset-isolation/main-7322d24b585c-20261003214303.log"
+      }
+    ],
+    "cleanup": {
+      "redisKeysDeleted": {
+        "source": 11,
+        "mainUnknown": 100,
+        "beforeCooldown": 3,
+        "beforePendingCap": 3,
+        "jdy:a135:{7322d24b585c-source}": 0,
+        "jdy:a135:{7322d24b585c-main}": 53,
+        "jdy:a135:{7322d24b585c-bad}": 0,
+        "jdy:a135:{7322d24b585c-guard-default}": 0,
+        "jdy:a135:{7322d24b585c-guard-production}": 0,
+        "jdy:a135:{7322d24b585c-guard-local-production}": 0
+      },
+      "errors": [],
+      "signalHandling": {
+        "graceful": [
+          "SIGHUP",
+          "SIGINT",
+          "SIGTERM"
+        ],
+        "uncatchable": {
+          "SIGKILL": "cleanup cannot run; unique database and Redis prefixes remain discoverable for manual residue removal"
+        }
+      },
+      "exitLastResortKills": [],
+      "fixtureResidue": {
+        "done": 0,
+        "roles": 0,
+        "users": 0,
+        "grants": 0,
+        "outbox": 0,
+        "pending": 0,
+        "requests": 0,
+        "requestLogs": 0
+      },
+      "fixtureRequestResidue": 0,
+      "restoredFingerprint": {
+        "requests": "9c3e458b9f7c2412131aede1d98e0253",
+        "requestLogs": "1c11a8633f77cdb93c5595aa10e9481e",
+        "resetOutbox": "0347bc71f0129e5e7e809bc9e2392b17"
+      },
+      "fingerprintRestored": true,
+      "forcedProcessKills": []
+    },
+    "baselineFingerprint": {
+      "requests": "9c3e458b9f7c2412131aede1d98e0253",
+      "requestLogs": "1c11a8633f77cdb93c5595aa10e9481e",
+      "resetOutbox": "0347bc71f0129e5e7e809bc9e2392b17"
+    },
+    "baselinePendingCount": 0,
+    "fixtureUsers": {
+      "done": 0,
+      "roles": 52,
+      "users": 52,
+      "grants": 52,
+      "outbox": 0,
+      "pending": 0,
+      "requests": 0,
+      "requestLogs": 0
+    }
+  },
+  "browser": {
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "consoleMessages": [],
+    "failedResponses": [],
+    "screenshots": [
+      "verification/playwright/a135-public-login-20261003214303.png",
+      "verification/playwright/a135-warehouse-authorized-account-sets-20261003214303.png"
+    ],
+    "publicLoginOptions": [
+      {
+        "value": "BLD-TEST",
+        "text": "博莱德机械测试账套 / BLD-TEST"
+      }
+    ],
+    "authorizedApiAccountSetCodes": [
+      "BLD-TEST"
+    ],
+    "warehouseMenuRows": [
+      {
+        "testId": "tenant-switch-BLD-TEST",
+        "text": "博莱德机械测试账套BLD-TEST / 已初始化"
+      }
+    ],
+    "postLogoutPublicAccountSetCodes": [
+      "BLD-TEST"
+    ]
+  },
+  "cleanup": {
+    "apiSessions": {
+      "ADMIN": 200,
+      "WAREHOUSE": 200,
+      "FINANCE": 200
+    },
+    "browserSession": 200,
+    "errors": []
+  },
+  "intentionalSideEffects": {
+    "loginAuditRetained": true,
+    "sessionLifecycleUpdatesRetained": true,
+    "loginAttempts": [
+      "ADMIN API",
+      "WAREHOUSE API",
+      "FINANCE API",
+      "WAREHOUSE browser"
+    ],
+    "note": "The script creates no business fixture. It logs out every session but retains normal successful-login audit rows and login/logout session version updates as required by the A135 contract.",
+    "passwordResetFixturesRestored": true,
+    "passwordResetIsolationLogsRetained": [
+      "verification/a135-password-reset-isolation/profile-guard-default-7322d24b585c-20261003214303.log",
+      "verification/a135-password-reset-isolation/profile-guard-production-7322d24b585c-20261003214303.log",
+      "verification/a135-password-reset-isolation/profile-guard-local-production-7322d24b585c-20261003214303.log",
+      "verification/a135-password-reset-isolation/source-7322d24b585c-20261003214303.log",
+      "verification/a135-password-reset-isolation/bad-redis-7322d24b585c-20261003214303.log",
+      "verification/a135-password-reset-isolation/main-7322d24b585c-20261003214303.log"
+    ]
+  }
+}

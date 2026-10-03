@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "baselineSha256": "99b910ced7736fb5e6c0f51e5eb694a8a42e0ac4e05791cee9a8cb7e0fe8ed32",
+  "sourceSha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+  "movedBlockSha256": "6024e937d6b02172a9a2b81d678bb07e1b1b837644a22b4b99a9e405dce2c380",
+  "movedBlockBytes": 2582,
+  "sourceBytesUnchanged": true,
+  "sourceExcludingMovedBlockIdentical": true,
+  "position": "after source stop and prefix cleanup, before main backend creation",
+  "parametersAssertionsLifecycleCleanupUnchanged": true
+}
