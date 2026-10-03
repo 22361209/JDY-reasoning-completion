@@ -1,0 +1,65 @@
+{
+  "runId": "250551fc755b4244ad4c4832699b2e51",
+  "ok": true,
+  "tier": "area:system",
+  "resultTier": "area:system-only-a153-6e-closure-regression",
+  "startedAt": "2026-10-03T10:24:30.722Z",
+  "finishedAt": "2026-10-03T10:28:09.715Z",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 190073,
+      "startedAt": "2026-10-03T10:24:49.379Z",
+      "finishedAt": "2026-10-03T10:27:59.452Z",
+      "sharedStateInvariantError": null,
+      "bundleResult": {
+        "taskId": "A208",
+        "entry": "A153",
+        "mode": "STRICT_CURRENT_BUNDLE",
+        "ok": true,
+        "runId": "eeddb5530a2a5e2255d60643cff1d2e9",
+        "evidenceDirectory": "verification/a208/eeddb5530a2a5e2255d60643cff1d2e9",
+        "identity": {
+          "gitHead": "4ae85aee136ec6c6127f4b3d8e30f4793fc2c394",
+          "sourceSha256": "0147e65483f6e28a56e4d9f3cba27344ad95227299fa91c9acecd77fa8a9ff1f",
+          "sourceFileCount": 936,
+          "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+          "runnerSha256": "9581f973863d32dad9a2f2d7e05d69af2b95b1c6c18471421dbf03b92788ca55"
+        },
+        "routes": 22,
+        "monetaryRuns": 28,
+        "screenshotCount": 22,
+        "bundleSha256": "1ea3976ef1ab185fcdb1e1ea75063ba72281db8f11d04c7d280a67bff45601ef",
+        "faultRecovery": true,
+        "historicalEvidenceModified": false
+      }
+    }
+  ],
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "49fca4f25c17791376aa01a9a1176f3428e00cd5ea62c417fff0960a455a3e16",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true
+  },
+  "postflightOk": true,
+  "note": "R7 standard targeted 1/1; no full or single complete system area claim. Raw suite remains private."
+}

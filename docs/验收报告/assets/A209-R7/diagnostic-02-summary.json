@@ -1,0 +1,134 @@
+{
+  "runId": "5998227b1a5d6521428647380b583518",
+  "phase": "formal",
+  "startedAt": "2026-10-03T10:15:02.861Z",
+  "completedAt": "2026-10-03T10:17:28.901Z",
+  "failures": [
+    {
+      "name": "AssertionError",
+      "message": "Expected values to be strictly equal:\n\n2 !== 0\n"
+    },
+    {
+      "name": "Error",
+      "message": "A208 outbound transport closure unproven"
+    },
+    {
+      "name": "AssertionError",
+      "message": "A208 proxy errors including transport closure must be zero\n\n2 !== 0\n"
+    }
+  ],
+  "cleanupOk": true,
+  "browserProxy": {
+    "origin": "http://127.0.0.1:60411",
+    "backendOrigin": "http://127.0.0.1:60343",
+    "frontendOrigin": "http://127.0.0.1:5173",
+    "apiRequests": 382,
+    "assetRequests": 1830,
+    "rejectedRequests": 0,
+    "adjustmentRequests": 0,
+    "upstreamErrors": 2,
+    "hmrConnections": 10,
+    "transportRequestCount": 2222,
+    "upstreamDiagnostics": [
+      {
+        "requestId": 307,
+        "channel": "http",
+        "target": "api",
+        "method": "DELETE",
+        "pathname": "/api/document-locks/salesOut/A208-26b984396caef168-PUB-P01-CNY-OUT",
+        "errorCode": "ETIMEDOUT",
+        "phase": "response",
+        "proxyClosing": false,
+        "localClose": {
+          "reason": "upstream-timeout",
+          "sequence": 5
+        },
+        "events": [
+          {
+            "sequence": 1,
+            "event": "request-created"
+          },
+          {
+            "sequence": 2,
+            "event": "connection-assigned"
+          },
+          {
+            "sequence": 3,
+            "event": "downstream-close"
+          },
+          {
+            "sequence": 4,
+            "event": "response-headers"
+          },
+          {
+            "sequence": 5,
+            "event": "upstream-timeout"
+          },
+          {
+            "sequence": 6,
+            "event": "connection-error"
+          }
+        ],
+        "eventsDropped": 0
+      },
+      {
+        "requestId": 307,
+        "channel": "http",
+        "target": "api",
+        "method": "DELETE",
+        "pathname": "/api/document-locks/salesOut/A208-26b984396caef168-PUB-P01-CNY-OUT",
+        "errorCode": "ETIMEDOUT",
+        "phase": "response",
+        "proxyClosing": false,
+        "localClose": {
+          "reason": "upstream-timeout",
+          "sequence": 5
+        },
+        "events": [
+          {
+            "sequence": 1,
+            "event": "request-created"
+          },
+          {
+            "sequence": 2,
+            "event": "connection-assigned"
+          },
+          {
+            "sequence": 3,
+            "event": "downstream-close"
+          },
+          {
+            "sequence": 4,
+            "event": "response-headers"
+          },
+          {
+            "sequence": 5,
+            "event": "upstream-timeout"
+          },
+          {
+            "sequence": 6,
+            "event": "connection-error"
+          },
+          {
+            "sequence": 7,
+            "event": "request-error"
+          }
+        ],
+        "eventsDropped": 0
+      }
+    ],
+    "upstreamDiagnosticsDropped": 0,
+    "proxyClosing": true,
+    "transportClosure": {
+      "observed": 4471,
+      "closed": 4469,
+      "pending": 2,
+      "pendingKinds": {
+        "http-response": 2
+      }
+    }
+  },
+  "source": "verification/a209-r7/diagnostic-02-formal.json",
+  "sourceSha256": "be9a1904feca7751fb45d7386f73ae4e9562cbb1c9b0f2450fa04654296e60ef",
+  "note": "Historical failed diagnostic retained; no passing bundle."
+}

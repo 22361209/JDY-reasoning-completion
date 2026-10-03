@@ -1,0 +1,181 @@
+{
+  "bundleSha256": "1ea3976ef1ab185fcdb1e1ea75063ba72281db8f11d04c7d280a67bff45601ef",
+  "closure": {
+    "completeSecondReadRequired": true,
+    "consumerRequiresAbsentLock": true,
+    "markerRenamedAndReadBackUnderLock": true,
+    "protocol": "A208_STAGE_LOCK_MARKER_READBACK_CLEAN_RELEASE_DOUBLE_READ_V1",
+    "transactionResidueAtRelease": 0
+  },
+  "committedAt": "2026-10-03T10:27:51.935Z",
+  "consumable": true,
+  "fault": {
+    "path": "fault.json",
+    "sha256": "da9d5dd5f0e56dbbcaabda842e743a8f685e23b40aacb98792c86a14e8ed464f"
+  },
+  "formal": {
+    "path": "formal.json",
+    "sha256": "7ed3ab3bc88920dcba5081d59b1773e3e8911b57c97b26fd41dde1f4d743ff97"
+  },
+  "identitySha256": "712347bd67d842046d6832d4e82219877c59b04e2f88bea212017395d9bb9f9e",
+  "runId": "eeddb5530a2a5e2255d60643cff1d2e9",
+  "screenshots": [
+    {
+      "height": 768,
+      "name": "inventory-movement-detail-1366x768.png",
+      "path": "screenshots/inventory-movement-detail-1366x768.png",
+      "sha256": "eb1b36bcf7549b8cef0cb43e2ba2675e408ec31ccd4ac9b2d794327daa2e198d",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "inventory-movement-detail-1920x1080.png",
+      "path": "screenshots/inventory-movement-detail-1920x1080.png",
+      "sha256": "f04b6b68b311d4d0521a37cbab30c0066b0cc6e546b60631c53e1833056db189",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "material-scrap-form-1366x768.png",
+      "path": "screenshots/material-scrap-form-1366x768.png",
+      "sha256": "46223757d9f4164fa305258e1e707915499b93dd7d01e5936bfc2cc3b8d27d99",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "material-scrap-form-1920x1080.png",
+      "path": "screenshots/material-scrap-form-1920x1080.png",
+      "sha256": "0f8ebab39dcd97932075a890f1ed2f5a057180cf6f49df570b9e45a05bb29d0c",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "material-scrap-summary-1366x768.png",
+      "path": "screenshots/material-scrap-summary-1366x768.png",
+      "sha256": "6214894eea4d5d2b0cffb9c670594dd49f2c832e8eb5277e3f89f52a596d1834",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "material-scrap-summary-1920x1080.png",
+      "path": "screenshots/material-scrap-summary-1920x1080.png",
+      "sha256": "75fb9b7fb1f31a4f07207b8c8522ab435251d10f92bb5708980345215e3b93f4",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "numbering-rule-settings-1366x768.png",
+      "path": "screenshots/numbering-rule-settings-1366x768.png",
+      "sha256": "679222ad0a055ed5def7cbfe9c122142b3e632da821c6f9a8b901c46dc0e15e2",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "numbering-rule-settings-1920x1080.png",
+      "path": "screenshots/numbering-rule-settings-1920x1080.png",
+      "sha256": "6096bca06ced56d3c46b43b96676fa2ac103054079009073dabba04a777e2d9e",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "payable-detail-1366x768.png",
+      "path": "screenshots/payable-detail-1366x768.png",
+      "sha256": "c08340855075194ed17df4e6a9b1dbf5022d32f0cc2ef50ec6abaf29807f5ec3",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "payable-detail-1920x1080.png",
+      "path": "screenshots/payable-detail-1920x1080.png",
+      "sha256": "e72ac5879db35a2ea610120382d4d0fdc149d3e7392cb97e0221f573caa6338b",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "payable-summary-1366x768.png",
+      "path": "screenshots/payable-summary-1366x768.png",
+      "sha256": "f8a10057fb59dd8418f93c84f3e51a95c55c96538ee8468e53bde7cd06eaefab",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "payable-summary-1920x1080.png",
+      "path": "screenshots/payable-summary-1920x1080.png",
+      "sha256": "3da4ab7c9811c1c7aa222fd66a1a6ffe5e119cba7ca44e0db59d842a7ffe3b9f",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "receivable-detail-1366x768.png",
+      "path": "screenshots/receivable-detail-1366x768.png",
+      "sha256": "711db670e4037983c660eb4e0b753750e962f4016e2b10b42bdec1c801d69aae",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "receivable-detail-1920x1080.png",
+      "path": "screenshots/receivable-detail-1920x1080.png",
+      "sha256": "228a86473c46b0ae4a2b4b2796c014b18e2ef1bafa7bf73e9a11f7b961959ae6",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "receivable-summary-1366x768.png",
+      "path": "screenshots/receivable-summary-1366x768.png",
+      "sha256": "839596df01c63b5a94bc1127e6d6a0cd428ff6919536b80f822ae880997248a4",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "receivable-summary-1920x1080.png",
+      "path": "screenshots/receivable-summary-1920x1080.png",
+      "sha256": "da5a0b4e68d77805897349ae966b6c61a45c02edef28f7da437fc4cc0c8f058e",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "sales-detail-1366x768.png",
+      "path": "screenshots/sales-detail-1366x768.png",
+      "sha256": "b3a48255030fff8056a9ea42cfcb9d1ea8d0ff5a071c65d99cc78801396541a8",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "sales-detail-1920x1080.png",
+      "path": "screenshots/sales-detail-1920x1080.png",
+      "sha256": "c0441b6fb0f7392d79f30d22d34773313ac5e4a8303be4825ca64c0623a25aef",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "sales-order-tracking-1366x768.png",
+      "path": "screenshots/sales-order-tracking-1366x768.png",
+      "sha256": "561d1bd993f34b86d906ff80bcc4104ec945d171571e7b1a06d46ab330711f23",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "sales-order-tracking-1920x1080.png",
+      "path": "screenshots/sales-order-tracking-1920x1080.png",
+      "sha256": "1f393fefd212cbabf7a97d2e14c34c507ef37b727b98fc1e33265e264d7ab2ad",
+      "width": 1920
+    },
+    {
+      "height": 768,
+      "name": "sales-summary-1366x768.png",
+      "path": "screenshots/sales-summary-1366x768.png",
+      "sha256": "5a0c17b5596aeb7b59726773471e0d69e1422945f7015dde517d3ac221ce1ee5",
+      "width": 1366
+    },
+    {
+      "height": 1080,
+      "name": "sales-summary-1920x1080.png",
+      "path": "screenshots/sales-summary-1920x1080.png",
+      "sha256": "7c9af700ec597fff6da1e7060eb48d23e4b3778cca682cca1041a25188bc7d7f",
+      "width": 1920
+    }
+  ],
+  "state": "COMMITTED",
+  "taskId": "A208",
+  "version": 1
+}

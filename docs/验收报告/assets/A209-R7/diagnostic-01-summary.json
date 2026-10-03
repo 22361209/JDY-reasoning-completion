@@ -1,0 +1,25 @@
+{
+  "runId": "cbbbf14615b729465ef7b63eb45f4382",
+  "phase": "formal",
+  "startedAt": "2026-10-03T10:08:48.362Z",
+  "completedAt": "2026-10-03T10:11:13.723Z",
+  "failures": [
+    {
+      "name": "AssertionError",
+      "message": "Expected values to be strictly equal:\n\n2 !== 0\n"
+    },
+    {
+      "name": "Error",
+      "message": "A208 outbound transport closure unproven"
+    },
+    {
+      "name": "AssertionError",
+      "message": "A208 proxy errors including transport closure must be zero\n\n2 !== 0\n"
+    }
+  ],
+  "cleanupOk": true,
+  "browserProxy": null,
+  "source": "verification/a209-r7/diagnostic-01-formal.json",
+  "sourceSha256": "c667089f376a1b2fc6334b5c49a49cfcac3f1f11aaba2a40b21319cb80c376d8",
+  "note": "Historical failed diagnostic retained; no passing bundle."
+}

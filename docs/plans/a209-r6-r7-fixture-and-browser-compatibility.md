@@ -5,7 +5,7 @@ owner: project-governance
 
 # A209 已确认追加：独立测试账套与页面验收代理
 
-用户本轮明确“确认追加”，记user_authorized_20261003_a209_r6_r7，一并批准两包；现激活R6，R7在R6独立验收提交后连续执行，无需重复确认。R4/R5已按前次确认完成并分别提交b1e702ad、87d553f9；R3恢复覆盖得到35/38通过，剩余3个范围外失败触发停止。原18包仍2/18，不能宣称交付完成。失败和来源见[第二检查点](../archive/2026-10-03-A209-R3-覆盖收口第二检查点.md)与[38项覆盖表](../验收报告/assets/A209-R3-closure/coverage-map.json)。
+用户本轮明确“确认追加”，记user_authorized_20261003_a209_r6_r7，一并批准两包；R6已独立验收提交4ae85aee，现激活R7连续执行，无需重复确认。R4/R5已按前次确认完成并分别提交b1e702ad、87d553f9；R3恢复覆盖得到35/38通过，剩余3个范围外失败触发停止。原18包仍2/18，不能宣称交付完成。失败和来源见[第二检查点](../archive/2026-10-03-A209-R3-覆盖收口第二检查点.md)与[38项覆盖表](../验收报告/assets/A209-R3-closure/coverage-map.json)。
 
 ## A209-R6：A141/A142 独立测试账套与失败恢复
 
@@ -34,3 +34,5 @@ owner: project-governance
 每包时间、Goal tokens、累计子代理、上下文压缩次数unbounded，沿用user_authorized_20261003_unbounded_tokens_agents和user_authorized_20261003_unbounded_compactions；maxCommits10（预计1—3），maxConcurrentSubagents3、maxFullGateRuns0、outOfScopePolicy record-and-package，outOfScopeAuthorization user_authorized_20261003_out_of_scope_continuation。root独占DB/runtime/门禁/提交，门禁期间冻结源码与index；所有子代理使用最小上下文。有限提交70%或10提交停止报告；用户已取消本轮3个范围外失败停等条件，必要依赖按独立包连续处理。
 
 两包确认后仍只激活一个正式包，R6→R7分别独立review、验收、归档、本地commit。再按源码/版本适用性补齐R3的38项覆盖，依次关闭R2/R1/A209，继续A210—A224；不将跨运行targeted拼成一次完整area通过。不得重跑已通过且未改动项，不新增full，不push、不上线、不覆盖原业务容器/卷或未授权账套。本确认不修改原采购、物料、生产、备份业务决策，除用户已取消的3个范围外失败停等条件外，其他停止条件不变。
+
+R7最终验收完成：39合同与A153标准targeted1/1通过，22图/28报表/完整权限与恢复、排空4/4和4469对象关闭，源码/截图/证据独立复核通过；见[报告](../验收报告/验收报告-A209-R7-页面验收代理诊断与连接清理-20261003.md)。本地提交后继续已授权R3→R2→R1→A209，无需重复确认。

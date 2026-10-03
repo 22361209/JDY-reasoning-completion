@@ -1319,7 +1319,10 @@ async function currentPhase(runId, phase, identity) {
   // Keep phase diagnostics even when no publishable bundle can be produced.
   // Select evidence explicitly: fixture credentials and response bodies stay private.
   const phaseErrors = error instanceof AggregateError ? error.errors : error ? [error] : [];
-  const browserFailure = phaseErrors.find((item) => item.a208BrowserEvidence)?.a208BrowserEvidence;
+  // Browser cleanup can aggregate failures while attaching its evidence to the
+  // aggregate itself; inspect that envelope before projecting its causes.
+  const browserFailure = error?.a208BrowserEvidence
+    ?? phaseErrors.find((item) => item.a208BrowserEvidence)?.a208BrowserEvidence;
   const observedBrowser = browserResult?.evidence ?? browserFailure;
   writeFileSync(path.join(currentRoot, "verification/logs", `a208-${runId}-${phase}-result.json`),
     `${JSON.stringify({

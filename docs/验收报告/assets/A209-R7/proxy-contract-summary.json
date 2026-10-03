@@ -1,0 +1,10 @@
+{
+  "tests": 39,
+  "passed": 39,
+  "failed": 0,
+  "durationMs": 228.912917,
+  "nativeHttpCases": 2,
+  "offlineCases": 37,
+  "sourceLog": "verification/a209-r7/proxy-contract-final.log",
+  "sourceSha256": "aef946d334203dffbb451138e21e69387fed2f089e91b4314e5605206e45e23a"
+}

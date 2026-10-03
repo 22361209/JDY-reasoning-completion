@@ -1,0 +1,219 @@
+{
+  "taskId": "A209-R7",
+  "suiteRunId": "250551fc755b4244ad4c4832699b2e51",
+  "childRunId": "eeddb5530a2a5e2255d60643cff1d2e9",
+  "identity": {
+    "gitHead": "4ae85aee136ec6c6127f4b3d8e30f4793fc2c394",
+    "sourceSha256": "0147e65483f6e28a56e4d9f3cba27344ad95227299fa91c9acecd77fa8a9ff1f",
+    "sourceFileCount": 936,
+    "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "runnerSha256": "9581f973863d32dad9a2f2d7e05d69af2b95b1c6c18471421dbf03b92788ca55"
+  },
+  "bundleSha256": "1ea3976ef1ab185fcdb1e1ea75063ba72281db8f11d04c7d280a67bff45601ef",
+  "sourceFiles": [
+    {
+      "path": "scripts/helpers/a208-current-browser.mjs",
+      "sha256": "e1ecd9b3446ee065b137a7aabc5fc010f0b4f28c879b383c6e06f898a593ed34",
+      "bytes": 59665
+    },
+    {
+      "path": "scripts/tests/a208-current-browser.test.mjs",
+      "sha256": "26d56f61c354de694c6c9f831899324addbd8d717ed801439b762aa11027e8b1",
+      "bytes": 57284
+    },
+    {
+      "path": "scripts/a153-6e-closure-regression.mjs",
+      "sha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+      "bytes": 94115
+    }
+  ],
+  "assets": [
+    {
+      "path": "docs/验收报告/assets/A209-R7/accepted-suite-summary.json",
+      "sha256": "3772ea42df2250a052c2d43a1fa160addc769981bad4ae83cead195ec26b8d4f",
+      "bytes": 2091
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/auth-contract-final.json",
+      "sha256": "9cbe1de0aa25750020a06f80d8ddc55d2e891adf0e75649a38dce9d00dbe4b31",
+      "bytes": 170
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/commit.json",
+      "sha256": "c54715146d09d95ee86ff432bf4e9adad40339a8e57c21c60c5e6acb8dae2614",
+      "bytes": 6379
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/fault.json",
+      "sha256": "da9d5dd5f0e56dbbcaabda842e743a8f685e23b40aacb98792c86a14e8ed464f",
+      "bytes": 753890
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/formal.json",
+      "sha256": "7ed3ab3bc88920dcba5081d59b1773e3e8911b57c97b26fd41dde1f4d743ff97",
+      "bytes": 3218995
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/inventory-movement-detail-1366x768.png",
+      "sha256": "eb1b36bcf7549b8cef0cb43e2ba2675e408ec31ccd4ac9b2d794327daa2e198d",
+      "bytes": 159517
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/inventory-movement-detail-1920x1080.png",
+      "sha256": "f04b6b68b311d4d0521a37cbab30c0066b0cc6e546b60631c53e1833056db189",
+      "bytes": 424289
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/material-scrap-form-1366x768.png",
+      "sha256": "46223757d9f4164fa305258e1e707915499b93dd7d01e5936bfc2cc3b8d27d99",
+      "bytes": 191146
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/material-scrap-form-1920x1080.png",
+      "sha256": "0f8ebab39dcd97932075a890f1ed2f5a057180cf6f49df570b9e45a05bb29d0c",
+      "bytes": 364611
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/material-scrap-summary-1366x768.png",
+      "sha256": "6214894eea4d5d2b0cffb9c670594dd49f2c832e8eb5277e3f89f52a596d1834",
+      "bytes": 168298
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/material-scrap-summary-1920x1080.png",
+      "sha256": "75fb9b7fb1f31a4f07207b8c8522ab435251d10f92bb5708980345215e3b93f4",
+      "bytes": 246399
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/numbering-rule-settings-1366x768.png",
+      "sha256": "679222ad0a055ed5def7cbfe9c122142b3e632da821c6f9a8b901c46dc0e15e2",
+      "bytes": 171765
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/numbering-rule-settings-1920x1080.png",
+      "sha256": "6096bca06ced56d3c46b43b96676fa2ac103054079009073dabba04a777e2d9e",
+      "bytes": 253964
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/payable-detail-1366x768.png",
+      "sha256": "c08340855075194ed17df4e6a9b1dbf5022d32f0cc2ef50ec6abaf29807f5ec3",
+      "bytes": 168156
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/payable-detail-1920x1080.png",
+      "sha256": "e72ac5879db35a2ea610120382d4d0fdc149d3e7392cb97e0221f573caa6338b",
+      "bytes": 244885
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/payable-summary-1366x768.png",
+      "sha256": "f8a10057fb59dd8418f93c84f3e51a95c55c96538ee8468e53bde7cd06eaefab",
+      "bytes": 169445
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/payable-summary-1920x1080.png",
+      "sha256": "3da4ab7c9811c1c7aa222fd66a1a6ffe5e119cba7ca44e0db59d842a7ffe3b9f",
+      "bytes": 236906
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/receivable-detail-1366x768.png",
+      "sha256": "711db670e4037983c660eb4e0b753750e962f4016e2b10b42bdec1c801d69aae",
+      "bytes": 177917
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/receivable-detail-1920x1080.png",
+      "sha256": "228a86473c46b0ae4a2b4b2796c014b18e2ef1bafa7bf73e9a11f7b961959ae6",
+      "bytes": 253231
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/receivable-summary-1366x768.png",
+      "sha256": "839596df01c63b5a94bc1127e6d6a0cd428ff6919536b80f822ae880997248a4",
+      "bytes": 182330
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/receivable-summary-1920x1080.png",
+      "sha256": "da5a0b4e68d77805897349ae966b6c61a45c02edef28f7da437fc4cc0c8f058e",
+      "bytes": 243887
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/sales-detail-1366x768.png",
+      "sha256": "b3a48255030fff8056a9ea42cfcb9d1ea8d0ff5a071c65d99cc78801396541a8",
+      "bytes": 165166
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/sales-detail-1920x1080.png",
+      "sha256": "c0441b6fb0f7392d79f30d22d34773313ac5e4a8303be4825ca64c0623a25aef",
+      "bytes": 310430
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/sales-order-tracking-1366x768.png",
+      "sha256": "561d1bd993f34b86d906ff80bcc4104ec945d171571e7b1a06d46ab330711f23",
+      "bytes": 168696
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/sales-order-tracking-1920x1080.png",
+      "sha256": "1f393fefd212cbabf7a97d2e14c34c507ef37b727b98fc1e33265e264d7ab2ad",
+      "bytes": 281609
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/sales-summary-1366x768.png",
+      "sha256": "5a0c17b5596aeb7b59726773471e0d69e1422945f7015dde517d3ac221ce1ee5",
+      "bytes": 140556
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/current/screenshots/sales-summary-1920x1080.png",
+      "sha256": "7c9af700ec597fff6da1e7060eb48d23e4b3778cca682cca1041a25188bc7d7f",
+      "bytes": 236355
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/diagnostic-01-summary.json",
+      "sha256": "a5b46749866a64225e2c1efd4929eaf7362ea651a5e3a848a90c927c0f15f099",
+      "bytes": 790
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/diagnostic-02-summary.json",
+      "sha256": "d024667a8ae2162ccb155ab09b54c1b08cecd0351f0bae56b1a4bc1393742a31",
+      "bytes": 3496
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/proxy-contract-summary.json",
+      "sha256": "8c4ef2b8c4e3f85ad1a04af76813822eec689bd0dd333b2a4bc8d8c6601f5e96",
+      "bytes": 273
+    }
+  ],
+  "privateSources": [
+    {
+      "path": "verification/a209-r7/final-suite.json",
+      "sha256": "0b09bd91730eafba73c25fc16b9cbcdff83a97ad5544b1ca91ab811f90fa4379",
+      "bytes": 15162
+    },
+    {
+      "path": "verification/a209-r7/diagnostic-suite.json",
+      "sha256": "2729a6e5450ed399745c0a3da531eeda005f4eec1142e55bc6b638a8f67f5923",
+      "bytes": 15036
+    },
+    {
+      "path": "verification/a209-r7/diagnostic-02-suite.json",
+      "sha256": "996a978745e8991d7adfb8c2b7e0debc74ad767d167c9f92bf327cf0e2afaa1f",
+      "bytes": 15036
+    },
+    {
+      "path": "verification/a209-r7/final-fault.json",
+      "sha256": "6daa11a30c32b627330df7dd4ef043649de7947294bdbd5ddc99053e65ae4afd",
+      "bytes": 1899
+    },
+    {
+      "path": "verification/a209-r7/final-formal.json",
+      "sha256": "3e803f2ce1804ee1efcc657431fa744bc43b57bb4ce1717e26c857640224e9f7",
+      "bytes": 13242
+    },
+    {
+      "path": "verification/a209-r7/proxy-contract-final.log",
+      "sha256": "aef946d334203dffbb451138e21e69387fed2f089e91b4314e5605206e45e23a",
+      "bytes": 4241
+    },
+    {
+      "path": "verification/a209-r7/auth-contract-final.json",
+      "sha256": "9cbe1de0aa25750020a06f80d8ddc55d2e891adf0e75649a38dce9d00dbe4b31",
+      "bytes": 170
+    }
+  ]
+}
