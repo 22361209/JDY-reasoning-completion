@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "e44d65d1d04571845573e9b9faf3f66361f96e20091cd9c9d632b72b69e24423"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "c4088baded0b615f1c3485c994a2e99dad7e8b94453481acfc043af76fd8d4a2"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "9050922b22a1cbe1544da6339d9c9c8c353ec3c4b375a25873a8ef40686f25ab"
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "4d52c08a96cb84572afae0d9c4de102b7e0bd614e834ae38e68128af66a4ce6b"
+    }
+  ],
+  "resolvedFinding": "Invalid-label cases initially used owner:null, masking label check; fixed to valid owner, precise assertion origin and zero side effects.",
+  "conclusions": [
+    "Exact labels and per-label document family.",
+    "Original A141/A142 numbering and cleanup checks preserved.",
+    "Only exact A163 importer added.",
+    "Contracts invoke actual helper/classifier."
+  ],
+  "scope": "Read-only source review; no tests run."
+}

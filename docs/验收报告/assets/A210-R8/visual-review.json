@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "runId": "b802c8ba0acf418f87e4c0a1a56be845",
+  "batch": "20261003222916-e1008abe",
+  "reviewers": [
+    "/root",
+    "/root/a208_identity_review/future_output_paths"
+  ],
+  "method": "Both reviewers loaded actual captured original PNG pixels; SHA, magic/IEND and dimensions checked. Final capture binding separately verified.",
+  "screenshots": [
+    {
+      "source": "verification/playwright/a163-wide-cash-transfer-20261003222916-e1008abe.png",
+      "sha256": "46e772fce8873532d6603a9062d88c798a9fc88698d9853bde3f43746fd4e4f3",
+      "bytes": 89809,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "source": "verification/playwright/a163-narrow-cash-transfer-20261003222916-e1008abe.png",
+      "sha256": "e57536555789502df8e228c03c7cebb3bd1b4140ef2a9031df1fb37c261c4ee8",
+      "bytes": 53177,
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "observations": {
+    "wide": "ZJZZ000005 visible as DRAFT/v4, reverse-success message, CNY/12.5 and exact current-batch source/target accounts and remark; no error overlay.",
+    "narrow": "New draft/v0, save-to-generate bill number, source placeholder and currency placeholder visible. Right-side date/target/amount fields lie outside 390px viewport."
+  },
+  "limitations": [
+    "Screenshots do not independently prove database reversal.",
+    "Dropdowns closed; complete candidates and permissions rely on same-run DOM/API evidence.",
+    "Narrow image itself has no batch text; source identity depends on exact capture/time/parent-child binding.",
+    "No claim of fully responsive mobile layout."
+  ],
+  "outOfScope": [
+    {
+      "id": "A210-R8-OUT-01",
+      "status": "Existing layout limitation observed; no CSS changes in this verification task; independent future candidate, not R8 diff failure.",
+      "finding": "390px viewport clips right-side cash-transfer fields and explanatory text.",
+      "deliveryBoundary": "Current delivery target is local desktop; do not label narrow screenshot as full mobile acceptance."
+    }
+  ]
+}

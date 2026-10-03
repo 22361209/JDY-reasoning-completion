@@ -1,0 +1,18 @@
+{
+  "event": "finish",
+  "exitCode": 0,
+  "runId": "b802c8ba0acf418f87e4c0a1a56be845",
+  "ok": true,
+  "privateDirectory": "/tmp/a210-r8-preserved-328d0093ea3c43c2a25ab4ab50a36d8a",
+  "captureCount": 58,
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  }
+}

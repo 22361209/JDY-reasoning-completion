@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -18,13 +19,14 @@ const actorId = "11111111-1111-4111-8111-111111111111";
 const tenantId = "22222222-2222-4222-8222-222222222222";
 const unknownId = "33333333-3333-4333-8333-333333333333";
 const results = [];
-async function run(name, test) {
+async function run(name, test, { label = "a141_main" } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), "r6-contract-"));
   const originalFetch = globalThis.fetch;
   let active = false, row, plan, ownerClosed = false, audit = true;
   let drift = false, dataDrift = false, unknownGrant = false, dropFailure = false, drainFailure = false, identityFailure = false;
   let collision = false, responseLost = false, dropCalls = 0, businessActorClosed = false;
   let badDrainState = null, badActiveCount = 0, unknownRegistry = false;
+  let numberRow = null;
   const fences = new Map();
   const initialData = Object.fromEntries(tables.map(t => [t, { count: defaults[t]?.length || 0, sha256: "a".repeat(64) }]));
   const makeActor = (userId, username) => ({
@@ -54,7 +56,8 @@ async function run(name, test) {
       case "database": value = { database: "jdy_erp", startedAt: "2026-10-03", databaseOid: 10 }; break;
       case "admin": return "b".repeat(64);
       case "tables": value = tables; break;
-      case "data": value = structuredClone(initialData); if (dataDrift) value.fixture_table_0.count = 1; break;
+      case "data": value = structuredClone(initialData); if (dataDrift) value.fixture_table_0.count = 1;
+        if (numberRow) value.document_number_sequence = { count: 1, sha256: "e".repeat(64) }; break;
       case "metadata": value = { oid: drift ? "43" : "42", sha256: drift ? "d".repeat(64) : "c".repeat(64) }; break;
       case "candidates": value = active || collision ? [row ?? { id: tenantId }] : []; break;
       case "namespace-count": return active || collision ? "1" : "0";
@@ -65,6 +68,10 @@ async function run(name, test) {
       }
       case "initial-grants": value = [grant]; break;
       case "final-grants": value = ownerClosed ? [] : [grant]; if (unknownGrant) value.push({ ...grant, id: unknownId }); break;
+      case "numbering":
+        assert(statement.includes(`WHERE document_type='${label.startsWith("a163_") ? "cashTransfer" : "arReceipt"}'`));
+        value = numberRow; break;
+      case "numbering-final": value = numberRow ? [numberRow] : []; break;
       case "drop":
         dropCalls++;
         assert(statement.includes("BEGIN;") && statement.includes("COMMIT;"));
@@ -98,13 +105,25 @@ async function run(name, test) {
     return { status: 200, text: async () => JSON.stringify({ accountSet: { id: tenantId } }) };
   };
   const fixture = createOwnedAccountSetFixture({ rootDir: root, apiBase: "http://127.0.0.1:8080",
-    runId: "contract12345678", label: "a141_main", sql, owner: actor });
+    runId: "contract12345678", label, sql, owner: actor });
   const close = async (businessRestored = true) => {
     await fixture.drain({ clientsClosed: true }); await fixture.cleanupIdentities();
     return fixture.cleanup({ businessRestored });
   };
   try {
     await test({ fixture, close, secondActor,
+      number: (changes = {}) => {
+        assert(plan, "create must establish the exact schema before numbering");
+        const bytes = createHash("md5").update(`numbering:jdy_erp:${plan.schemaName}`).digest();
+        bytes[6] = (bytes[6] & 15) | 48; bytes[8] = (bytes[8] & 63) | 128;
+        const h = bytes.toString("hex");
+        numberRow = { id: unknownId,
+          account_set_id: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`,
+          document_type: label.startsWith("a163_") ? "cashTransfer" : "arReceipt",
+          prefix: label.startsWith("a163_") ? "ZJZZ" : "SKD",
+          description: label.startsWith("a163_") ? "资金转账单" : "收款单",
+          last_number: 1, version: 1, width: 6, enabled: true, ...changes };
+      },
       set: changes => { ({ drift = drift, dataDrift = dataDrift, unknownGrant = unknownGrant,
         dropFailure = dropFailure, drainFailure = drainFailure, identityFailure = identityFailure,
         collision = collision, responseLost = responseLost, audit = audit, badDrainState = badDrainState,
@@ -183,4 +202,49 @@ await run("unknown registry deletion dependencies retain tenant", async ({ fixtu
   await fixture.create(); set({ unknownRegistry: true }); await assert.rejects(close(), /unknown registry/);
   assert(state().active && state().dropCalls === 1);
 });
+for (const label of ["a141_main", "a141_fault", "a142_main", "a142_fault", "a163_main", "a163_fault"]) {
+  await run(`${label}: exact first numbering survives closure and RESTRICT cleanup`, async ({ fixture, close, number, state }) => {
+    await fixture.create(); number();
+    const transfer = label.startsWith("a163_");
+    fixture.recordNumberedDocument(transfer ? "cashTransfer" : "arReceipt", transfer ? "ZJZZ000001" : "SKD000001");
+    assert.throws(() => fixture.recordNumberedDocument(transfer ? "cashTransfer" : "arReceipt", transfer ? "ZJZZ000001" : "SKD000001"), /only one/);
+    const result = await close(); assert.equal(result.numberedDocuments, 1);
+    assert(result.removed && !state().active && state().dropCalls === 1);
+  }, { label });
+  await run(`${label}: cross-family and nonfirst document cannot authorize numbering`, async ({ fixture, close, number, state }) => {
+    await fixture.create(); number();
+    const transfer = label.startsWith("a163_");
+    assert.throws(() => fixture.recordNumberedDocument(transfer ? "arReceipt" : "cashTransfer", transfer ? "SKD000001" : "ZJZZ000001"));
+    assert.throws(() => fixture.recordNumberedDocument(transfer ? "cashTransfer" : "arReceipt", transfer ? "ZJZZ000002" : "SKD000002"));
+    await assert.rejects(close()); assert.equal(state().dropCalls, 0);
+  }, { label });
+}
+for (const [field, value] of Object.entries({ id: "not-a-uuid", account_set_id: tenantId,
+  document_type: "arReceipt", prefix: "SKD", description: "收款单", last_number: 2,
+  version: 0, width: 5, enabled: false })) {
+  await run(`A163 numbering ${field} drift refuses ownership and deletion`, async ({ fixture, close, number, state }) => {
+    await fixture.create(); number({ [field]: value });
+    assert.throws(() => fixture.recordNumberedDocument("cashTransfer", "ZJZZ000001"));
+    await assert.rejects(close()); assert.equal(state().dropCalls, 0);
+  }, { label: "a163_main" });
+}
+await run("A163 recorded number later changed refuses final cleanup", async ({ fixture, close, number, state }) => {
+  await fixture.create(); number(); fixture.recordNumberedDocument("cashTransfer", "ZJZZ000001");
+  number({ last_number: 2, version: 2 });
+  await assert.rejects(close()); assert.equal(state().dropCalls, 0);
+}, { label: "a163_main" });
+for (const label of ["a163", "a163_other", "a163_main_extra", "a164_main", "A163_main"]) {
+  const root = mkdtempSync(path.join(tmpdir(), "r8-label-contract-"));
+  const calls = [];
+  const owner = { userId: actorId, username: "r_a163_owner_0123456789abcdef",
+    login: async () => calls.push("login"), openRequestFence: async () => calls.push("open"),
+    closeAndDrainRequestFence: async () => calls.push("drain"), cleanup: async () => calls.push("cleanup") };
+  try {
+    assert.throws(() => createOwnedAccountSetFixture({ rootDir: root, apiBase: "http://127.0.0.1:8080", label,
+      runId: "contract12345678", sql: () => { calls.push("sql"); return "null"; }, owner }),
+    error => error.code === "ERR_ASSERTION" && error.actual === label && error.operator === "match");
+    assert.deepEqual(calls, []); assert.deepEqual(readdirSync(root), []);
+    results.push({ name: `${label}: unsupported label rejected before side effects`, ok: true });
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
 console.log(JSON.stringify({ ok: true, cases: results.length, scope: "offline controller and SQL-shape contract; not real PG/API acceptance", results }, null, 2));

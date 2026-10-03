@@ -33,7 +33,7 @@ function assertActor(actor) {
  * created tenant and the actual closure results of its registered identities. */
 export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, sql, owner }) {
   assert.equal(apiBase, "http://127.0.0.1:8080");
-  assert.match(label, /^(?:a141|a142)_(?:main|fault)$/);
+  assert.match(label, /^(?:a141|a142|a163)_(?:main|fault)$/);
   assert.match(runId, /^[a-zA-Z0-9_-]{8,80}$/);
   assert.equal(typeof sql, "function");
   assertActor(owner);
@@ -178,14 +178,19 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
   }
   function recordNumberedDocument(documentType, billNo) {
     assert(account && !cleanupStarted);
-    assert.equal(documentType, "arReceipt"); assert.match(billNo, /^SKD[0-9]{6}$/);
-    assert.equal(numbers.size, 0, "R6 only the known single replay receipt may allocate a number");
-    assert.equal(billNo, "SKD000001", "R6 replay numbering must begin at one");
-    const row = query("numbering", `SELECT to_jsonb(s) FROM ${identifier(plan.schemaName)}.document_number_sequence s WHERE document_type='arReceipt'`);
+    // A163 owns a transfer-only numbering contract. Existing receipt fixtures
+    // cannot authorize a transfer row, nor can A163 authorize receipt numbering.
+    const expected = label.startsWith("a163_")
+      ? { type: "cashTransfer", prefix: "ZJZZ", description: "资金转账单" }
+      : { type: "arReceipt", prefix: "SKD", description: "收款单" };
+    assert.equal(documentType, expected.type);
+    assert.equal(numbers.size, 0, "R6 only one known document may allocate a number");
+    assert.equal(billNo, `${expected.prefix}000001`, "R6 owned numbering must begin at one");
+    const row = query("numbering", `SELECT to_jsonb(s) FROM ${identifier(plan.schemaName)}.document_number_sequence s WHERE document_type=${literal(expected.type)}`);
     assert(row && row.account_set_id === numberingScope(baseline.database.database, plan.schemaName)
-      && row.document_type === documentType && row.prefix === "SKD" && row.description === "收款单"
+      && row.document_type === expected.type && row.prefix === expected.prefix && row.description === expected.description
       && row.last_number === 1 && row.version === 1 && row.width === 6 && row.enabled === true,
-    "R6 unexpected replay numbering row");
+    "R6 unexpected owned numbering row");
     uuid(row.id);
     numbers.set(documentType, row); journal("numbering", { documentType, billNo, row });
   }

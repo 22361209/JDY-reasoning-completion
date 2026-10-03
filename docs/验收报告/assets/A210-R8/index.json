@@ -1,0 +1,135 @@
+{
+  "files": 26,
+  "entries": [
+    {
+      "path": "admin-contract-source.json",
+      "bytes": 208,
+      "sha256": "b915f72105f750a49f232a5f4a8d944e878a61e37094f2c6c06bb2157fa547f7"
+    },
+    {
+      "path": "admin-contract.json",
+      "bytes": 170,
+      "sha256": "27ac9641e4f404816dea3f894f79ef9c1cc543daf3d86678e78d58067551e332"
+    },
+    {
+      "path": "cleanup-contract.json",
+      "bytes": 118406,
+      "sha256": "c82ba9856e2cf74852267c15f9ae3bf8226d812c86a7fb2efe2a58209703aa92"
+    },
+    {
+      "path": "current-child-result.json",
+      "bytes": 8367,
+      "sha256": "6803de4d32ae7cd9a8e1fb863570286ceffae56632cb3a5089ca3cf634de1fd7"
+    },
+    {
+      "path": "docs-governance.json",
+      "bytes": 183,
+      "sha256": "4c732a7e149bf171fc635ab04af5d1632c59ef5c143eadd3b3ebaee9613d73d0"
+    },
+    {
+      "path": "independent-archive-review.json",
+      "bytes": 935,
+      "sha256": "87e6c8c5bb9942f63aac065febcd0dbd43db279943ae7f9aa00514de4f1d1a3b"
+    },
+    {
+      "path": "independent-contract-review.json",
+      "bytes": 1250,
+      "sha256": "343bf1b135db50df39b6644cf5734df1c89184ca55f9a001e763b856e4af6c3f"
+    },
+    {
+      "path": "independent-evidence-review.json",
+      "bytes": 2709,
+      "sha256": "0946cc5d9a5ceb39fe8cf27767bb25728303adac33d97e77144d11815e539c43"
+    },
+    {
+      "path": "independent-shared-source-review.json",
+      "bytes": 1201,
+      "sha256": "cd51c28337da831ec90c49d6f8628187504c21eb7e3ef11c9226fad000e99898"
+    },
+    {
+      "path": "independent-source-review.json",
+      "bytes": 1544,
+      "sha256": "c8b0d4848393bc847a26d4c5a0cf3e5a18be85f81e1abe0e20af83bd4b712d82"
+    },
+    {
+      "path": "offline-contracts.json",
+      "bytes": 2393,
+      "sha256": "3c1f78bb3776900efbed3e66423b8067fad810f6c292fd374b99e5aefe40e4c1"
+    },
+    {
+      "path": "owned-contract.json",
+      "bytes": 4592,
+      "sha256": "6a31419ee717691c44ae0d436a47f21af86943a431a4942088c360a265dd97b0"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 9971,
+      "sha256": "011240a9052b0ef81ed347e18b5b8f5344a6a997a241f12f9ca4461373c0f595"
+    },
+    {
+      "path": "review-binding.json",
+      "bytes": 6185,
+      "sha256": "8c5c3cb67b5e4ad2aa409787f3d2e8f3f9e40310238b47b6795cb542b66be567"
+    },
+    {
+      "path": "runner-summary.json",
+      "bytes": 1442,
+      "sha256": "fb211ab163aac4f49fe2a2afffdc7f0990f89b40c59d631394bbb4053f13eee4"
+    },
+    {
+      "path": "screenshots/a163-narrow-cash-transfer-20261003222916-e1008abe.png",
+      "bytes": 53177,
+      "sha256": "e57536555789502df8e228c03c7cebb3bd1b4140ef2a9031df1fb37c261c4ee8"
+    },
+    {
+      "path": "screenshots/a163-wide-cash-transfer-20261003222916-e1008abe.png",
+      "bytes": 89809,
+      "sha256": "46e772fce8873532d6603a9062d88c798a9fc88698d9853bde3f43746fd4e4f3"
+    },
+    {
+      "path": "source/scripts/a163-cash-transfer-regression.mjs.txt",
+      "bytes": 70974,
+      "sha256": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0"
+    },
+    {
+      "path": "source/scripts/a210-r8-cleanup-contract.mjs.txt",
+      "bytes": 44222,
+      "sha256": "c2e22a6f7196bd4e602d90e82db212818392a8067107d998212c8975e91db04e"
+    },
+    {
+      "path": "source/scripts/helpers/regression-owned-account-set-fixture.mjs.txt",
+      "bytes": 24772,
+      "sha256": "e44d65d1d04571845573e9b9faf3f66361f96e20091cd9c9d632b72b69e24423"
+    },
+    {
+      "path": "source/scripts/helpers/regression-preflight.mjs.txt",
+      "bytes": 107401,
+      "sha256": "c4088baded0b615f1c3485c994a2e99dad7e8b94453481acfc043af76fd8d4a2"
+    },
+    {
+      "path": "source/scripts/regression-admin-credential-contract.mjs.txt",
+      "bytes": 53196,
+      "sha256": "9050922b22a1cbe1544da6339d9c9c8c353ec3c4b375a25873a8ef40686f25ab"
+    },
+    {
+      "path": "source/scripts/regression-owned-account-set-fixture-contract.mjs.txt",
+      "bytes": 17318,
+      "sha256": "4d52c08a96cb84572afae0d9c4de102b7e0bd614e834ae38e68128af66a4ce6b"
+    },
+    {
+      "path": "source-binding.json",
+      "bytes": 1695,
+      "sha256": "ae3c6c73dbccf1b1e9c6248630fbe257b5d85f742868ef65d87343bb9d8f1a0e"
+    },
+    {
+      "path": "terminal.json",
+      "bytes": 393,
+      "sha256": "3ba262883dafb7bdc83d415bdadd373931a4481bab978e622ca402c31333cb2c"
+    },
+    {
+      "path": "visual-review.json",
+      "bytes": 2028,
+      "sha256": "20f98a178a2b2a07e4a16747d818348cb0e84e1f632546542e7e4d866bb22ed6"
+    }
+  ]
+}

@@ -883,13 +883,13 @@ assertA208Blocked("A119 snapshot helper cannot be re-exported", "scripts/helpers
   'export * from "./a119-owned-account-snapshot.mjs";', "audited static regression module set");
 adversarialCases += 2;
 const ownedAccountImport = 'import { createOwnedAccountSetFixture } from "./helpers/regression-owned-account-set-fixture.mjs";';
-for (const script of ["scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs"]) {
+for (const script of ["scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs", "scripts/a163-cash-transfer-regression.mjs"]) {
   const actualSource = await readFile(path.join(rootDir, script), "utf8");
-  assert(actualSource.includes('from "./helpers/regression-owned-account-set-fixture.mjs"'), "R6 entries must use the reviewed owned-account helper");
-  assert.deepEqual(classify(script, actualSource).violations, [], "R6 full entry source must preserve its credential boundary");
+  assert(actualSource.includes('from "./helpers/regression-owned-account-set-fixture.mjs"'), "Owned-account entries must use the reviewed owned-account helper");
+  assert.deepEqual(classify(script, actualSource).violations, [], "Owned-account full entry source must preserve its credential boundary");
 }
-for (const importer of ["scripts/a119-account-set-switch-ui-regression.mjs", a208EntryScript, "scripts/unknown-owned-account-regression.mjs"]) {
-  assertA208Blocked("owned-account helper is restricted to the two R6 entries", importer, ownedAccountImport, "audited static regression module set");
+for (const importer of ["scripts/a119-account-set-switch-ui-regression.mjs", a208EntryScript, "scripts/unknown-owned-account-regression.mjs", "scripts/a163-other-regression.mjs", "scripts/a163-cash-transfer-regression-copy.mjs"]) {
+  assertA208Blocked("owned-account helper is restricted to exact reviewed entries", importer, ownedAccountImport, "audited static regression module set");
   adversarialCases += 1;
 }
 assertA208Blocked("owned-account helper cannot be re-exported by another helper", "scripts/helpers/contract-owned-account-proxy.mjs",

@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "reviewer": "/root/a209_acceptance_design",
+  "scope": "Initial 25-file public archive and report independent read-only review",
+  "initialIndexSha256": "fdfedc4fc3b4b16b254c4791aaab8e0125a617e87964c3845822016ace3ba221",
+  "initialFiles": 25,
+  "initialIndexEntries": 24,
+  "allPathsSizesAndShaVerified": true,
+  "byteCopiesVerified": 21,
+  "runnerWhitelistProjectionVerified": true,
+  "sourceFilesMatchedCurrentAndExecutionBaseline": 6,
+  "privateObjectsVerified": 58,
+  "currentChildBindingVerified": true,
+  "oldRestoredChildExcluded": true,
+  "visual": "Reused existing two-reviewer actual pixel record; no repeated visual claim.",
+  "reportLimitationsAccurate": true,
+  "blockingFindings": [],
+  "limits": [
+    "Ledger signature review reused already archived independent review, not re-run in this archive pass.",
+    "Root will append this review and governance receipt and verify rebuilt final index."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "runId": "b802c8ba0acf418f87e4c0a1a56be845",
+  "rootDigest": "84802240c2ca9de6566f38cc7d2849c00649fdfd447f63f906d6dc2f7b0386d8",
+  "sources": [
+    {
+      "path": "scripts/a163-cash-transfer-regression.mjs",
+      "sha256": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/a210-r8-cleanup-contract.mjs",
+      "sha256": "c2e22a6f7196bd4e602d90e82db212818392a8067107d998212c8975e91db04e",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "e44d65d1d04571845573e9b9faf3f66361f96e20091cd9c9d632b72b69e24423",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "c4088baded0b615f1c3485c994a2e99dad7e8b94453481acfc043af76fd8d4a2",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "9050922b22a1cbe1544da6339d9c9c8c353ec3c4b375a25873a8ef40686f25ab",
+      "matchesBaseline": true
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "4d52c08a96cb84572afae0d9c4de102b7e0bd614e834ae38e68128af66a4ce6b",
+      "matchesBaseline": true
+    }
+  ],
+  "guardUnchanged": {
+    "path": "scripts/helpers/regression-child-process-guard.mjs",
+    "sha256": "f2a6599573d0c9f155d9fdb61c2417bda9f49b2e797b4b6092c02d69a9974e76"
+  },
+  "baselinePrivateSource": "/tmp/a210-r8-preserved-328d0093ea3c43c2a25ab4ab50a36d8a/execution-baseline.json",
+  "baselineOriginalSha256": "d350aa6863dd564476dabf76d00090d1d2d8714c384b1c573e364fcbf388afbe"
+}

@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "reviewer": "/root/a209_acceptance_design",
+  "contractSha256": "c2e22a6f7196bd4e602d90e82db212818392a8067107d998212c8975e91db04e",
+  "resultSha256": "c82ba9856e2cf74852267c15f9ae3bf8226d812c86a7fb2efe2a58209703aa92",
+  "sourceDigests": {
+    "scripts/a163-cash-transfer-regression.mjs": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "e44d65d1d04571845573e9b9faf3f66361f96e20091cd9c9d632b72b69e24423"
+  },
+  "modes": 101,
+  "normalSuccess": 1,
+  "expectedFailures": 100,
+  "explicitFaults": 39,
+  "allExplicitFaultsHit": true,
+  "maximumConcurrentLogouts": 1,
+  "blockingFindings": [],
+  "conclusions": [
+    "Actual top-level/init/cleanup/request/browser/SQL/log paths and shared registration/drain/identity-cleanup/hasActor execute.",
+    "runBusiness and external I/O model boundaries explicit.",
+    "Seven-log exact-ID and actor residual paths independently checked."
+  ],
+  "limitations": [
+    "SQL model proves text bindings and rejection propagation, not PostgreSQL locks, FK or transactions.",
+    "Complete lost-creation ownership proof belongs to shared 42-case controller contract.",
+    "No redaction adversarial test claim."
+  ]
+}

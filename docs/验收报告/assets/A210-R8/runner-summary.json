@@ -1,0 +1,48 @@
+{
+  "runId": "b802c8ba0acf418f87e4c0a1a56be845",
+  "ok": true,
+  "tier": "area:finance",
+  "resultTier": "area:finance-only-a163-cash-transfer-regression",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T22:28:47.070Z",
+  "finishedAt": "2026-10-03T22:32:36.507Z",
+  "entry": {
+    "script": "scripts/a163-cash-transfer-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "durationMs": 188544,
+    "startedAt": "2026-10-03T22:29:14.729Z",
+    "finishedAt": "2026-10-03T22:32:23.273Z",
+    "sharedStateInvariantError": null
+  },
+  "rootDigest": "84802240c2ca9de6566f38cc7d2849c00649fdfd447f63f906d6dc2f7b0386d8",
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "stdoutTailSha256": "add171830548ef5c31a6410abfa1c04e455e8f9a9704d9a142cfe07e1fc69f9a",
+  "stderrTailSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "preflightOk": true,
+  "setupOk": true,
+  "secretScanOk": true,
+  "secretScanFileCount": 54,
+  "suiteIdentityCleanup": {
+    "cleaned": false,
+    "runtimeAccessCleaned": true,
+    "closed": true,
+    "principalDeleted": false,
+    "retainedDisabled": true,
+    "reusableTombstone": true
+  },
+  "rawOutputPublication": "Raw stdout/stderr, logs, owner and signed ledger remain private."
+}

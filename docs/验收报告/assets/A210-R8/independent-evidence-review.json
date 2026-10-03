@@ -1,0 +1,78 @@
+{
+  "verdict": "PASS",
+  "ok": true,
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "runId": "b802c8ba0acf418f87e4c0a1a56be845",
+  "childSha256": "6803de4d32ae7cd9a8e1fb863570286ceffae56632cb3a5089ca3cf634de1fd7",
+  "sourceSha256": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0",
+  "blockingFindings": [],
+  "parent": {
+    "total": 1,
+    "status": 0,
+    "bad": 0,
+    "skipped": 0,
+    "entryStartedAt": "2026-10-03T22:29:14.729Z",
+    "entryFinishedAt": "2026-10-03T22:32:23.273Z",
+    "durationMs": 188544,
+    "eightOriginalClosuresAllTrue": true,
+    "terminalClosuresEqualOriginal": true
+  },
+  "binding": {
+    "fullChildSerializedTailEqualsOriginal4000Characters": true,
+    "childGeneratedAtInsideEntry": true,
+    "uniqueCurrentFixedPathCapture": true,
+    "basePrivateOriginalBytesEqual": true,
+    "sourceFilesVerified": 6,
+    "offlineReceiptsVerified": 7,
+    "all58CapturedOriginalBytesAndShaVerified": true
+  },
+  "ledger": {
+    "bytes": 231703,
+    "sha256": "0cb2bca9daa57b5d172af5982c336247f331d55dad96fa005e7c1614e0ca5cc7",
+    "records": 468,
+    "allSignaturesAndChainVerified": true,
+    "ownerReferenceAndObservedFileIdentityMatch": true,
+    "uniqueFinalSeal": true,
+    "dockerIntents": 232,
+    "completed": 232,
+    "aborted": 0,
+    "psql": 171,
+    "redis": 61
+  },
+  "cleanup": {
+    "ownedRowsBeforeRestore": [
+      2,
+      1,
+      4
+    ],
+    "exactOwnedArrayShaAndUUIDsMatchChild": true,
+    "tenantDraftVersion": 2,
+    "tenantBillNo": "ZJZZ000001",
+    "fourActorDrainStatesAllClosedZeroActive": true,
+    "exactFourIdentityIdsClosed": true,
+    "controllerRemovedAndOtherAccountsAndSharedAdminUnchanged": true,
+    "logIDsExactAndAttributionVerified": true,
+    "logActionCounts": {
+      "LOGIN": 1,
+      "AUDIT": 1,
+      "REVERSE": 1,
+      "WRITE_DENIED": 4
+    },
+    "postCleanupExactIdActorUserZero": true,
+    "publicSevenAccountsDisabled": true,
+    "publicFiveBillsRetained": true,
+    "publicNetZeroSupport": "Actual-source assertions plus current successful child; no new database query."
+  },
+  "secrets": {
+    "scannedChangedFiles": 54,
+    "allErrorAndResidueListsEmpty": true,
+    "suitePrincipalDeleted": false,
+    "suiteRetainedDisabledReusableTombstone": true
+  },
+  "visual": "Two original PNGs inspected; source now bound. Narrow clipping retained as limitation.",
+  "limitations": [
+    "VM/helper models do not prove real PG fault injection or lock/FK/CAS adversarial behavior.",
+    "unknownDependenciesRejected records normal-path checks; no unknown FK/trigger was injected in the live run.",
+    "Single targeted acceptance only, no whole area/full claim; historical A163 failure retained."
+  ]
+}

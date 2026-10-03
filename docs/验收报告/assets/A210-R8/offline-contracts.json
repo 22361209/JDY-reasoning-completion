@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "e44d65d1d04571845573e9b9faf3f66361f96e20091cd9c9d632b72b69e24423"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "c4088baded0b615f1c3485c994a2e99dad7e8b94453481acfc043af76fd8d4a2"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "9050922b22a1cbe1544da6339d9c9c8c353ec3c4b375a25873a8ef40686f25ab"
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "4d52c08a96cb84572afae0d9c4de102b7e0bd614e834ae38e68128af66a4ce6b"
+    },
+    {
+      "path": "scripts/a163-cash-transfer-regression.mjs",
+      "sha256": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0"
+    },
+    {
+      "path": "scripts/a210-r8-cleanup-contract.mjs",
+      "sha256": "c2e22a6f7196bd4e602d90e82db212818392a8067107d998212c8975e91db04e"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "verification/a210-r8/owned-contract.json",
+      "sha256": "6a31419ee717691c44ae0d436a47f21af86943a431a4942088c360a265dd97b0"
+    },
+    {
+      "path": "verification/a210-r8/admin-contract.json",
+      "sha256": "27ac9641e4f404816dea3f894f79ef9c1cc543daf3d86678e78d58067551e332"
+    },
+    {
+      "path": "verification/a210-r8/admin-contract-source.json",
+      "sha256": "b915f72105f750a49f232a5f4a8d944e878a61e37094f2c6c06bb2157fa547f7"
+    },
+    {
+      "path": "verification/a210-r8/cleanup-contract.json",
+      "sha256": "c82ba9856e2cf74852267c15f9ae3bf8226d812c86a7fb2efe2a58209703aa92"
+    },
+    {
+      "path": "verification/a210-r8/independent-shared-source-review.json",
+      "sha256": "cd51c28337da831ec90c49d6f8628187504c21eb7e3ef11c9226fad000e99898"
+    },
+    {
+      "path": "verification/a210-r8/independent-source-review.json",
+      "sha256": "c8b0d4848393bc847a26d4c5a0cf3e5a18be85f81e1abe0e20af83bd4b712d82"
+    },
+    {
+      "path": "verification/a210-r8/independent-contract-review.json",
+      "sha256": "343bf1b135db50df39b6644cf5734df1c89184ca55f9a001e763b856e4af6c3f"
+    }
+  ],
+  "counts": {
+    "owned": 42,
+    "cleanup": 101,
+    "adminAdversarial": 189,
+    "a136Adversarial": 48,
+    "manifestScanned": 162
+  },
+  "limitations": [
+    "Offline control-flow and SQL-shape model only; actual targeted run required."
+  ]
+}

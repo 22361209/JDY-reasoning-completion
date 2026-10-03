@@ -1,0 +1,164 @@
+{
+  "ok": true,
+  "runId": "b802c8ba0acf418f87e4c0a1a56be845",
+  "script": "scripts/a163-cash-transfer-regression.mjs",
+  "scriptSha256": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0",
+  "rootDigest": "84802240c2ca9de6566f38cc7d2849c00649fdfd447f63f906d6dc2f7b0386d8",
+  "childSource": "verification/a163-cash-transfer-regression.json",
+  "childOriginalSha256": "6803de4d32ae7cd9a8e1fb863570286ceffae56632cb3a5089ca3cf634de1fd7",
+  "childBatch": "20261003222916-e1008abe",
+  "binding": "actual full JSON stdout tail plus entry time, batch, fixed-path capture source and original SHA; old restored candidates excluded",
+  "childOk": true,
+  "cleanup": {
+    "attempted": true,
+    "disabledAccounts": [
+      "A184-SNAP-20261003222916-e1008abe-A",
+      "A184-SNAP-20261003222916-e1008abe-D",
+      "A163-CNY-T-20261003222916-e1008abe",
+      "A184-SNAP-20261003222916-e1008abe-B",
+      "A163-USD-20261003222916-e1008abe",
+      "A163-CNY-S-20261003222916-e1008abe",
+      "A184-SNAP-20261003222916-e1008abe-C",
+      "A163-T-S-20261003222916-e1008abe",
+      "A163-T-T-20261003222916-e1008abe"
+    ],
+    "phaseErrors": [],
+    "requestsDrained": true,
+    "identitiesClosed": true,
+    "businessRestored": true,
+    "publicBusinessRetained": true,
+    "tenantBusinessRestored": true,
+    "recoveryPath": "verification/a210-r8-recovery/20261003222916-e1008abe/business-recovery/0038-final.json",
+    "sessionsLoggedOut": true,
+    "ownedExactRestore": {
+      "tables": {
+        "cash_transfer_fact": {
+          "count": 4,
+          "ids": [
+            "0cfa885b-36a4-4b06-baee-2e3c40596c39",
+            "4b817ea1-e6e3-4aed-8d19-97947bdd413e",
+            "6f908832-ffff-4d5f-bdee-c4b2eadb2e09",
+            "734a28d1-2ec5-479f-9363-d90d089aac92"
+          ],
+          "sha256": "67e028654099a01bbd6278496c1c73eedbb836a3348683b28a2c4d9060e3f5dc"
+        },
+        "cash_transfer": {
+          "count": 1,
+          "ids": [
+            "abb6819d-fe87-4f51-b80c-2c7840aabf87"
+          ],
+          "sha256": "ecda1d9ee47614b2d85e61d5d61a9cda0b3e040f00657d4fd005dd0e5d899ea1"
+        },
+        "md_financial_account": {
+          "count": 2,
+          "ids": [
+            "3e44bd64-27d8-4e0f-ac58-108fba466cd9",
+            "65525765-3936-4df2-b9af-41f3aa21e4ba"
+          ],
+          "sha256": "4a7636d7f7a94644b28391fcd696b44ea65fbb119f3cb89e171beb4058c3aaa6"
+        }
+      },
+      "fullRowsComparedUnderLock": true,
+      "exactFactSetCompared": true,
+      "deletionOrder": [
+        "cash_transfer_fact",
+        "cash_transfer",
+        "md_financial_account"
+      ],
+      "unknownDependenciesRejected": true,
+      "independentReadbackEmpty": true,
+      "numberingRetainedForController": true
+    },
+    "transferOnlyOperationLogs": {
+      "capturedIds": [
+        "016adc24-0db5-4f87-b736-e6026c3754e1",
+        "2b151b58-8aa9-4bf1-92ce-36f7ca3d6751",
+        "2d780f5b-bf01-4682-9b74-0ba9b1449ff5",
+        "2fd1aedd-3b43-4324-b4b1-b764397971d7",
+        "58ee7eae-182e-4b98-a870-e86f09437026",
+        "d1efe64e-d4cf-49ef-a20f-d8537ce00b10",
+        "e9f38179-b8b2-4a80-9a93-068ae466c513"
+      ],
+      "capturedCount": 7,
+      "capturedAfterLogout": true,
+      "capturedAfterDrain": true,
+      "exactIdsAbsent": true,
+      "actorRowsAbsent": true,
+      "removedCapturedCount": 7,
+      "removalEvidence": "captured exact ID set and actor rows absent after auth fixture cleanup"
+    },
+    "roleRemoved": true,
+    "requestOutcomeUncertain": false,
+    "pendingRequests": 0,
+    "pendingBrowserWrites": 0,
+    "clientsClosed": true,
+    "ownedAccountSet": {
+      "label": "a163_main",
+      "plan": {
+        "code": "A209R6-A163_MAIN-E7AD096BDC272C17",
+        "schemaName": "tenant_r6_a163_main_e7ad096bdc272c17",
+        "name": "R6 a163_main e7ad096bdc272c17",
+        "environment": "R6 owned 20261003222916-e1008abe",
+        "accountingPeriod": "2026-10",
+        "businessPeriod": "2026-10"
+      },
+      "attempted": true,
+      "ownershipVerified": true,
+      "clientsClosed": true,
+      "requestsDrained": true,
+      "identitiesClosed": true,
+      "removed": true,
+      "lastRecoveryPath": "verification/a209-r6/a163_main-e7ad096bdc272c17-009-closed.json",
+      "accountId": "e555ff5b-af53-4522-b14e-b858e092dd84",
+      "schemaOid": "859278",
+      "ownershipRecheckPassed": true,
+      "otherAccountsUnchanged": true,
+      "sharedAdminUnchanged": true,
+      "ok": true,
+      "registeredActors": 4,
+      "drainedActors": 4,
+      "closedActors": 4,
+      "numberedDocuments": 1
+    },
+    "globalActorOrphans": {
+      "baseline": 0,
+      "final": 0
+    }
+  },
+  "screenshots": [
+    {
+      "source": "verification/playwright/a163-wide-cash-transfer-20261003222916-e1008abe.png",
+      "sha256": "46e772fce8873532d6603a9062d88c798a9fc88698d9853bde3f43746fd4e4f3",
+      "bytes": 89809,
+      "width": 1440,
+      "height": 900,
+      "privatePath": "/tmp/a210-r8-preserved-328d0093ea3c43c2a25ab4ab50a36d8a/verified-screenshots/a163-wide-cash-transfer-20261003222916-e1008abe.png"
+    },
+    {
+      "source": "verification/playwright/a163-narrow-cash-transfer-20261003222916-e1008abe.png",
+      "sha256": "e57536555789502df8e228c03c7cebb3bd1b4140ef2a9031df1fb37c261c4ee8",
+      "bytes": 53177,
+      "width": 390,
+      "height": 844,
+      "privatePath": "/tmp/a210-r8-preserved-328d0093ea3c43c2a25ab4ab50a36d8a/verified-screenshots/a163-narrow-cash-transfer-20261003222916-e1008abe.png"
+    }
+  ],
+  "missingScreenshots": [],
+  "ledger": {
+    "originalSha256": "0cb2bca9daa57b5d172af5982c336247f331d55dad96fa005e7c1614e0ca5cc7",
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 232,
+    "dockerCompletedCount": 232,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 171,
+      "redis-cli": 61
+    }
+  },
+  "limitations": [
+    "Signature/count verification consumes captured original bytes and observed owner reference; parent runner independently proved process and Docker closure. Raw ledger and owner remain private.",
+    "PNG source/dimensions bound here; separate actual pixel review required."
+  ]
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 234
-reportFileListSha256: 838e68d0c06e5bae6c23c53b85312dbfff38f8079b87fc3199b0580871ffbad9
+reportCount: 235
+reportFileListSha256: fe288e7c41db72f907b6963cb7081a60037ffa5eaeace5a71e79a9e98b0d3180
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 838e68d0c06e5bae6c23c53b85312dbfff38f8079b87fc3199b0580871
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R8 资金转账验证独立账套与清理闭合](验收报告-A210-R8-资金转账验证独立账套与清理闭合-20261004.md)：42+101离线合同、身份边界、真实targeted1/1和八闭包通过；专属账套精确清理，保留public原合同及窄屏裁切局限。
 
 - [A210-R7 异步读取与密码找回验证最终收口](验收报告-A210-R7-异步读取与密码找回验证最终收口-20261004.md)：当前R12完整PASS与17个原函数保持的适用性核对；旧两次失败不改写。
 

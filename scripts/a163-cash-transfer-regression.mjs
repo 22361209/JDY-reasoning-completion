@@ -1,16 +1,15 @@
 #!/usr/bin/env node
-import { encodePassword } from "./helpers/password-hash.mjs";
-
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import {
   createIsolatedAdminSessionFixture,
-  loginApi,
-  logoutApiSession
+  createIsolatedRoleSessionFixture
 } from "./helpers/regression-auth.mjs";
+import { createOwnedAccountSetFixture } from "./helpers/regression-owned-account-set-fixture.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const apiBase = "http://127.0.0.1:8080";
@@ -20,21 +19,139 @@ const resultPath = path.join(rootDir, "verification/a163-cash-transfer-regressio
 const screenshotDir = path.join(rootDir, "verification/playwright");
 const accountCodes = { cnySource: `A163-CNY-S-${batch}`, cnyTarget: `A163-CNY-T-${batch}`, usd: `A163-USD-${batch}` };
 const snapshotCodes = Object.fromEntries(["A", "B", "C", "D"].map((suffix) => [suffix.toLowerCase(), `A184-SNAP-${batch}-${suffix}`]));
-const tenantCode = "A119OPS-49F5546B";
+let tenantCode = "";
 const tenantCodes = { source: `A163-T-S-${batch}`, target: `A163-T-T-${batch}` };
-const transferOnlyFixture = {
-  roleCode: `A183CT-${batch}`,
-  username: `a183ct-${batch}`,
-  password: `A183ct-${batch}!`
-};
+const transferOnlyFixture = { roleCode: `A163CT-${batch}`.toUpperCase(), roleId: randomUUID(), permissionId: randomUUID() };
+const recoveryDirectory = path.join(rootDir, "verification", "a210-r8-recovery", batch, "business-recovery");
+const actorFixtures = {}, actorCookies = new Map(), pendingRequests = new Set(), browserWrites = new Map(), browsers = new Set();
+const publicOwnedAccountIds = new Map(), tenantOwnedAccountIds = new Map();
+const transferIntents = [], disabledAccounts = [];
+let creator = null, identity = null, ownedAccountSet = null, ownedAccount = null;
+let warehouseCookie = "", transferOnlyCookie = "", adminCookie = "", tenantCookie = "", tenantSchema = "";
+let globalActorOrphanBaseline = null, roleSnapshot = null, roleAttempted = false;
+let requestOutcomeUncertain = false, clientClosureFailed = false, cleanupSqlUncertain = false;
+let permissionEvidence = null, evidence = null, primaryError = null, businessComplete = false;
+let recoveryIndex = 0, ownedNumberRecorded = false, tenantRestoreSnapshot = null;
+let transferOnlyLogSnapshot = null;
+const cleanupEvidence = { attempted: false, disabledAccounts, phaseErrors: [], requestsDrained: false, identitiesClosed: false,
+  businessRestored: false, publicBusinessRetained: true, tenantBusinessRestored: false };
+
+function safeError(error) {
+  let text = error instanceof Error ? error.message : String(error);
+  const secrets = new Set([...actorCookies.values()].flatMap(cookies => [...cookies]));
+  for (const actor of Object.values(actorFixtures)) for (const value of actor.sensitiveArtifactValues()) secrets.add(value);
+  for (const secret of [...secrets].filter(Boolean).sort((a, b) => b.length - a.length)) {
+    text = text.replaceAll(secret, "[REDACTED]").replaceAll(JSON.stringify(secret).slice(1, -1), "[REDACTED]");
+  }
+  return text.slice(0, 2400);
+}
+function persistRecovery(stage) {
+  mkdirSync(recoveryDirectory, { recursive: true, mode: 0o700 });
+  const filename = path.join(recoveryDirectory, `${String(recoveryIndex++).padStart(4, "0")}-${stage}.json`);
+  const data = { batch, stage, capturedAt: new Date().toISOString(), ownedAccount,
+    ownedController: ownedAccountSet?.evidence() ?? null,
+    actors: Object.fromEntries(Object.entries(actorFixtures).map(([key, actor]) => [key, { userId: actor.userId, username: actor.username,
+      roleCode: actor.roleCode, generation: actor.requestFenceGeneration, registered: Boolean(ownedAccountSet?.hasActor(actor)) }])),
+    transferOnlyFixture, roleAttempted, roleSnapshot, publicAccounts: [...publicOwnedAccountIds], tenantAccounts: [...tenantOwnedAccountIds],
+    transferIntents, tenantRestoreSnapshot, transferOnlyLogSnapshot, ownedNumberRecorded, requestOutcomeUncertain, clientClosureFailed, cleanupSqlUncertain,
+    cleanup: cleanupEvidence };
+  writeFileSync(filename, `${JSON.stringify(data, null, 2)}\n`, { flag: "wx", mode: 0o600 });
+  cleanupEvidence.recoveryPath = path.relative(rootDir, filename);
+}
+function trackOperation(operation, { businessWrite = false } = {}) {
+  pendingRequests.add(operation);
+  operation.then(() => pendingRequests.delete(operation), () => {
+    if (businessWrite) requestOutcomeUncertain = true;
+    pendingRequests.delete(operation);
+  });
+  return operation;
+}
+async function settlePendingRequests() {
+  while (pendingRequests.size) await Promise.allSettled([...pendingRequests]);
+}
+function rememberActor(key, actor) {
+  actorFixtures[key] = actor;
+  actorCookies.set(actor, new Set());
+  const login = actor.login;
+  actor.login = async (...args) => {
+    const cookie = await trackOperation(login(...args));
+    actorCookies.get(actor).add(cookie);
+    return cookie;
+  };
+  return actor;
+}
+function trackBrowserContext(context) {
+  context.on("request", req => {
+    const url = new URL(req.url());
+    if (url.hostname !== "127.0.0.1" || !url.pathname.startsWith("/api/") || ["GET", "HEAD", "OPTIONS"].includes(req.method())) return;
+    let resolve;
+    const promise = new Promise(done => { resolve = done; });
+    browserWrites.set(req, { promise, resolve });
+  });
+  context.on("response", response => {
+    const req = response.request(), url = new URL(response.url());
+    if (url.hostname !== "127.0.0.1" || !url.pathname.startsWith("/api/") || ["GET", "HEAD", "OPTIONS"].includes(req.method())) return;
+    if (response.status() >= 500) requestOutcomeUncertain = true;
+    if (req.method() === "POST" && url.pathname === "/api/cash-transfers/draft" && response.ok()) {
+      const receipt = (async () => {
+        const data = await response.json(), body = req.postDataJSON();
+        assert(typeof data.id === "string" && typeof data.billNo === "string", "A163 browser transfer receipt must carry identity");
+        transferIntents.push({ ...body, schema: "public", id: data.id, billNo: data.billNo });
+        persistRecovery("browser-transfer-created");
+      })();
+      trackOperation(receipt, { businessWrite: true }).catch(() => {});
+    }
+  });
+  const finish = (req, failed) => {
+    const row = browserWrites.get(req);
+    if (!row) return;
+    if (failed) requestOutcomeUncertain = true;
+    browserWrites.delete(req); row.resolve();
+  };
+  context.on("requestfinished", req => finish(req, false));
+  context.on("requestfailed", req => finish(req, true));
+  return context;
+}
+async function settleBrowserWrites() {
+  let timer;
+  try {
+    await Promise.race([
+      (async () => { while (browserWrites.size) await Promise.all([...browserWrites.values()].map(row => row.promise)); })(),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("A163 browser writes did not settle")), 30000); })
+    ]);
+  } catch (error) { requestOutcomeUncertain = true; throw error; }
+  finally { clearTimeout(timer); }
+}
+async function closeBrowserClients() {
+  const errors = [];
+  try { await settleBrowserWrites(); } catch (error) { errors.push(error); }
+  for (const browser of [...browsers]) {
+    try { await browser.close(); assert(!browser.isConnected(), "A163 browser still connected"); browsers.delete(browser); }
+    catch (error) { clientClosureFailed = true; errors.push(error); }
+  }
+  if (errors.length) throw new AggregateError(errors, "A163 browser closure failed");
+}
 
 function assert(condition, message) { if (!condition) throw new Error(message); }
 async function request(cookie, pathname, options = {}) {
-  const headers = new Headers(options.body === undefined ? undefined : { "Content-Type": "application/json" });
-  if (cookie) headers.set("Cookie", cookie);
-  const response = await fetch(`${apiBase}${pathname}`, { method: options.method ?? "GET", headers, body: options.body === undefined ? undefined : JSON.stringify(options.body) });
-  const text = await response.text();
-  return { status: response.status, text, data: text ? JSON.parse(text) : {} };
+  const method = options.method ?? "GET";
+  return trackOperation((async () => {
+    const headers = new Headers(options.body === undefined ? undefined : { "Content-Type": "application/json" });
+    const sessionCookie = cookie || adminCookie;
+    assert(sessionCookie, "A163 requires an explicit owned session");
+    headers.set("Cookie", sessionCookie);
+    const response = await fetch(`${apiBase}${pathname}`, { method, headers, body: options.body === undefined ? undefined : JSON.stringify(options.body), signal: AbortSignal.timeout(30000) });
+    const text = await response.text();
+    if (!["GET", "HEAD", "OPTIONS"].includes(method) && response.status >= 500) requestOutcomeUncertain = true;
+    const data = text ? JSON.parse(text) : {};
+    if (method === "POST" && pathname === "/api/cash-transfers/draft" && response.ok) {
+      assert(typeof data.id === "string" && typeof data.billNo === "string", "A163 transfer save receipt must carry identity");
+      const schema = sessionCookie === tenantCookie ? tenantSchema : "public";
+      transferIntents.push({ ...options.body, schema, id: data.id, billNo: data.billNo });
+      persistRecovery("transfer-created");
+    }
+    return { status: response.status, text, data };
+  })(), { businessWrite: !["GET", "HEAD", "OPTIONS"].includes(method) });
 }
 async function admin(pathname, options = {}) { const response = await request("", pathname, options); assert(response.status >= 200 && response.status < 300, `${options.method ?? "GET"} ${pathname} failed ${response.status}: ${response.text}`); return response.data; }
 function scalar(sql) { return execFileSync("docker", ["exec", "jdy-erp-postgres", "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", "jdy", "-d", "jdy_erp", "-qAt", "-c", sql], { encoding: "utf8" }).trim(); }
@@ -48,11 +165,14 @@ async function requireOk(cookie, pathname, options = {}) {
 }
 async function createAuditedAccount(cookie, code, name, currency, ownership) {
   const remark = `A163 ${batch}`;
-  ownership.set(code, { id: "", remark });
+  const schema = cookie === tenantCookie && tenantCookie ? tenantSchema : "public";
+  assert(Number(scalar(`SELECT count(*) FROM ${schemaIdentifier(schema)}.md_financial_account WHERE code=${sqlLiteral(code)}`)) === 0, "A163 account code must be unused");
+  const intent = { id: "", remark, code, name, currency, accountType: "CASH", schema };
+  ownership.set(code, intent); persistRecovery("account-create-intent");
   const created = await requireOk(cookie, "/api/master-data/financialAccount", { method: "POST", body: { code, name, accountType: "CASH", currency, remark } });
   const id = String(created.id ?? "");
   assert(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id), `created financial account must return an owned UUID: ${code}`);
-  ownership.set(code, { id, remark });
+  ownership.set(code, { ...intent, id }); persistRecovery("account-created");
   await requireOk(cookie, `/api/master-data/financialAccount/${encodeURIComponent(code)}/audit`, { method: "POST" });
   return id;
 }
@@ -61,77 +181,49 @@ async function lifecycleLog(cookie, billNo, action) {
   assert((response.rows ?? []).some((row) => row.targetNo === billNo && row.targetType === "cash_transfer" && row.action === action && row.status === "成功"), `operation log missing ${action} for ${billNo}`);
 }
 
-const globalActorOrphanBaseline = Number(scalar(`
-  SELECT count(*)
-  FROM public.sys_operation_log log_row
-  LEFT JOIN public.sys_user user_row ON user_row.id=log_row.operated_by
-  WHERE log_row.operated_by IS NOT NULL AND user_row.id IS NULL
-`));
-assert(globalActorOrphanBaseline === 0, `A163 global actor orphan baseline must be zero before fixture creation, got ${globalActorOrphanBaseline}`);
-await mkdir(screenshotDir, { recursive: true });
-const identity = createIsolatedAdminSessionFixture(apiBase, {
-  label: "a163",
-  accountSetCodes: ["BLD-TEST", tenantCode],
-  defaultAccountSetCode: "BLD-TEST",
-  // The fixture alone owns the cross-account-set sessions opened by this
-  // regression; its closer may safely release only those Redis sessions.
-  allowForcedRedisRelease: true
-});
-let warehouseCookie = "";
-let transferOnlyCookie = "";
-let tenantSchema = "";
-const disabledAccounts = [];
-const publicOwnedAccountIds = new Map();
-const tenantOwnedAccountIds = new Map();
-let permissionEvidence = null;
-let transferOnlyOwnership = null;
-let evidence = null;
-let primaryError = null;
-try {
-await identity.installForApi("BLD-TEST");
-const fixtureResidue = Number(scalar(`
-  SELECT (SELECT count(*) FROM public.sys_role WHERE code=${sqlLiteral(transferOnlyFixture.roleCode)})
-       + (SELECT count(*) FROM public.sys_user WHERE username=${sqlLiteral(transferOnlyFixture.username)})
-`));
-assert(fixtureResidue === 0, "A183 transfer-only role fixture must start without residue");
-const fixtureRows = Number(scalar(`
-  BEGIN;
-  INSERT INTO public.sys_role (code, name, enabled)
-  VALUES (${sqlLiteral(transferOnlyFixture.roleCode)}, 'A183 资金转账最小权限', TRUE);
-  INSERT INTO public.sys_permission (role_id, permission_code, enabled)
-  SELECT id, 'finance.cash_transfer.audit', TRUE
-  FROM public.sys_role WHERE code=${sqlLiteral(transferOnlyFixture.roleCode)};
-  INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
-  SELECT ${sqlLiteral(transferOnlyFixture.username)}, 'A183 资金转账最小权限用户', ${sqlLiteral(encodePassword(transferOnlyFixture.password))}, TRUE, id
-  FROM public.sys_account_set WHERE code='BLD-TEST' AND enabled=TRUE;
-  INSERT INTO public.sys_user_role (user_id, role_id)
-  SELECT app_user.id, role_row.id
-  FROM public.sys_user app_user
-  JOIN public.sys_role role_row ON role_row.code=${sqlLiteral(transferOnlyFixture.roleCode)}
-  WHERE app_user.username=${sqlLiteral(transferOnlyFixture.username)};
-  INSERT INTO public.sys_user_account_set (user_id, account_set_id, role_code, is_default, enabled)
-  SELECT app_user.id, account_set.id, ${sqlLiteral(transferOnlyFixture.roleCode)}, TRUE, TRUE
-  FROM public.sys_user app_user
-  JOIN public.sys_account_set account_set ON account_set.code='BLD-TEST' AND account_set.enabled=TRUE
-  WHERE app_user.username=${sqlLiteral(transferOnlyFixture.username)};
-  COMMIT;
-  SELECT (SELECT count(*) FROM public.sys_role WHERE code=${sqlLiteral(transferOnlyFixture.roleCode)})
-       + (SELECT count(*) FROM public.sys_permission permission_row JOIN public.sys_role role_row ON role_row.id=permission_row.role_id WHERE role_row.code=${sqlLiteral(transferOnlyFixture.roleCode)})
-       + (SELECT count(*) FROM public.sys_user WHERE username=${sqlLiteral(transferOnlyFixture.username)})
-       + (SELECT count(*) FROM public.sys_user_role role_link JOIN public.sys_user app_user ON app_user.id=role_link.user_id WHERE app_user.username=${sqlLiteral(transferOnlyFixture.username)})
-       + (SELECT count(*) FROM public.sys_user_account_set grant_row JOIN public.sys_user app_user ON app_user.id=grant_row.user_id WHERE app_user.username=${sqlLiteral(transferOnlyFixture.username)});
-`));
-assert(fixtureRows === 5, `A183 transfer-only role fixture must create five closed rows, got ${fixtureRows}`);
-const fixtureOwnershipText = scalar(`
-  SELECT role_row.id::text || '|' || app_user.id::text
-  FROM public.sys_role role_row
-  JOIN public.sys_user app_user ON app_user.username=${sqlLiteral(transferOnlyFixture.username)}
-  WHERE role_row.code=${sqlLiteral(transferOnlyFixture.roleCode)}
-`);
-const [fixtureRoleId, fixtureUserId] = fixtureOwnershipText.split("|");
-assert(/^[0-9a-f-]{36}$/i.test(fixtureRoleId) && /^[0-9a-f-]{36}$/i.test(fixtureUserId), "A183 transfer-only fixture must capture exact role/user ownership UUIDs");
-transferOnlyOwnership = { roleId: fixtureRoleId, userId: fixtureUserId };
-transferOnlyCookie = await loginApi(apiBase, transferOnlyFixture.username, transferOnlyFixture.password, "BLD-TEST");
+function jsonSql(statement) { return JSON.parse(scalar(statement)); }
+function tableRowsSql(schema, table) { return `SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id), '[]'::jsonb) FROM ${schemaIdentifier(schema)}.${schemaIdentifier(table)} r`; }
+function roleStateSql() {
+  return `SELECT jsonb_build_object('roles',(SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb) FROM public.sys_role r WHERE id=${sqlLiteral(transferOnlyFixture.roleId)}::uuid OR code=${sqlLiteral(transferOnlyFixture.roleCode)}),
+    'permissions',(SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY id),'[]'::jsonb) FROM public.sys_permission p WHERE role_id=${sqlLiteral(transferOnlyFixture.roleId)}::uuid OR id=${sqlLiteral(transferOnlyFixture.permissionId)}::uuid))`;
+}
+function createTransferRole() {
+  assert(Object.values(jsonSql(roleStateSql())).every(rows => rows.length === 0), "A163 role UUID/code must be unused");
+  roleAttempted = true; persistRecovery("role-intent");
+  scalar(`BEGIN;
+    INSERT INTO public.sys_role (id,code,name,enabled) VALUES (${sqlLiteral(transferOnlyFixture.roleId)}::uuid,${sqlLiteral(transferOnlyFixture.roleCode)},'A163 资金转账最小权限',TRUE);
+    INSERT INTO public.sys_permission (id,role_id,permission_code,enabled) VALUES (${sqlLiteral(transferOnlyFixture.permissionId)}::uuid,${sqlLiteral(transferOnlyFixture.roleId)}::uuid,'finance.cash_transfer.audit',TRUE);
+    COMMIT;`);
+  roleSnapshot = jsonSql(roleStateSql());
+  assert(sameJson(roleSnapshot, { roles: [{ id: transferOnlyFixture.roleId, code: transferOnlyFixture.roleCode,
+    name: "A163 资金转账最小权限", enabled: true }], permissions: [{ id: transferOnlyFixture.permissionId,
+    role_id: transferOnlyFixture.roleId, permission_code: "finance.cash_transfer.audit", enabled: true }] }),
+  "A163 exact planned role and permission creation failed");
+  persistRecovery("role-created");
+}
+async function initializeFixtures() {
+  globalActorOrphanBaseline = Number(scalar(`SELECT count(*) FROM public.sys_operation_log l LEFT JOIN public.sys_user u ON u.id=l.operated_by WHERE l.operated_by IS NOT NULL AND u.id IS NULL`));
+  assert(globalActorOrphanBaseline === 0, "A163 actor orphan baseline must be zero");
+  await mkdir(screenshotDir, { recursive: true });
+  creator = rememberActor("creator", createIsolatedAdminSessionFixture(apiBase, { label: "a163_create", autoManageRequestFence: true, allowForcedRedisRelease: true }));
+  ownedAccountSet = createOwnedAccountSetFixture({ rootDir, apiBase, runId: batch, label: "a163_main", sql: scalar, owner: creator });
+  persistRecovery("before-account-create");
+  ownedAccount = await ownedAccountSet.create();
+  tenantCode = ownedAccount.code; tenantSchema = ownedAccount.schemaName;
+  assert(ownedAccount.enabled && tenantSchema !== "public", "A163 requires the current run owned tenant");
+  createTransferRole();
+  identity = rememberActor("admin", createIsolatedAdminSessionFixture(apiBase, { label: "a163_admin", accountSetCodes: ["BLD-TEST", tenantCode], defaultAccountSetCode: "BLD-TEST", autoManageRequestFence: true, allowForcedRedisRelease: true }));
+  await ownedAccountSet.registerActor(identity);
+  const warehouse = rememberActor("warehouse", createIsolatedRoleSessionFixture(apiBase, { label: "a163_warehouse", roleCode: "WAREHOUSE", expectedRole: "仓库员", accountSetCodes: ["BLD-TEST"], autoManageRequestFence: true, allowForcedRedisRelease: true }));
+  await ownedAccountSet.registerActor(warehouse);
+  const transferOnly = rememberActor("transferOnly", createIsolatedRoleSessionFixture(apiBase, { label: "a163_cash", roleCode: transferOnlyFixture.roleCode, expectedRole: "A163 资金转账最小权限", accountSetCodes: ["BLD-TEST"], autoManageRequestFence: true, allowForcedRedisRelease: true }));
+  await ownedAccountSet.registerActor(transferOnly);
+  adminCookie = await identity.login("BLD-TEST");
+  warehouseCookie = await warehouse.login("BLD-TEST");
+  transferOnlyCookie = await transferOnly.login("BLD-TEST");
+  persistRecovery("initialized");
+}
+async function runBusiness() {
 const controller = await readFile(path.join(rootDir, "backend/src/main/java/com/jdy/erp/finance/api/CashTransferController.java"), "utf8");
 for (const action of ["detail", "saveDraft", "audit", "reverse"]) assert(new RegExp(`@RequirePermission\\(\\"finance\\.cash_transfer\\.audit\\"\\)[\\s\\S]{0,260}?\\b${action}\\s*\\(`).test(controller), `${action} must require finance.cash_transfer.audit`);
 const cashTransferService = await readFile(path.join(rootDir, "backend/src/main/java/com/jdy/erp/finance/application/CashTransferAppService.java"), "utf8");
@@ -139,7 +231,6 @@ const cashTransferForm = await readFile(path.join(rootDir, "frontend/src/modules
 assert(cashTransferService.includes("catch (DataIntegrityViolationException exception)") && cashTransferService.includes("资金转账事实已发生变化"), "cash-transfer fact conflicts must become a safe business 409");
 assert(/response\.status >= 500[\s\S]{0,180}?资金转账处理失败，请刷新单据后重试。/.test(cashTransferForm), "cash-transfer UI must not render unknown 5xx database details");
 
-warehouseCookie = await loginApi(apiBase, "warehouse", "warehouse123", "BLD-TEST");
 const deniedDraft = await request(warehouseCookie, "/api/cash-transfers/draft", { method: "POST", body: {} });
 const deniedAudit = await request(warehouseCookie, `/api/cash-transfers/A163-${batch}/audit`, { method: "POST" });
 const deniedDetail = await request(warehouseCookie, `/api/cash-transfers/A163-${batch}`);
@@ -262,13 +353,16 @@ assert(concurrentAudits.map((response) => response.status).sort((left, right) =>
 assert(scalar(`SELECT count(*) FROM public.cash_transfer_fact f JOIN public.cash_transfer t ON t.id=f.cash_transfer_id WHERE t.bill_no='${concurrentBillNo}' AND posting_action='AUDIT'`) === "2", "concurrent audit must write exactly two facts once");
 await admin(`/api/cash-transfers/${encodeURIComponent(concurrentBillNo)}/reverse`, { method: "POST" });
 
-const tenantCookie = await identity.login(tenantCode);
+tenantCookie = await identity.login(tenantCode);
 const tenantSession = await requireOk(tenantCookie, "/api/system/session");
-tenantSchema = String(tenantSession.tenant?.schemaName ?? "");
+assert(tenantSession.tenant?.schemaName === tenantSchema && tenantSession.tenant?.code === tenantCode,
+  "A163 tenant session must match the current run owned account");
 const tenantSourceId = await createAuditedAccount(tenantCookie, tenantCodes.source, "A163 tenant CNY 转出", "CNY", tenantOwnedAccountIds);
 const tenantTargetId = await createAuditedAccount(tenantCookie, tenantCodes.target, "A163 tenant CNY 转入", "CNY", tenantOwnedAccountIds);
 const tenantTransfer = await requireOk(tenantCookie, "/api/cash-transfers/draft", { method: "POST", body: { billDate: "2026-07-16", sourceAccountId: tenantSourceId, targetAccountId: tenantTargetId, amount: 3, remark: `A163 tenant ${batch}` } });
 const tenantBillNo = String(tenantTransfer.billNo);
+ownedAccountSet.recordNumberedDocument("cashTransfer", tenantBillNo); ownedNumberRecorded = true;
+persistRecovery("tenant-number-recorded");
 await requireOk(tenantCookie, `/api/cash-transfers/${encodeURIComponent(tenantBillNo)}/audit`, { method: "POST" });
 assert(tenantScalar(tenantSchema, `SELECT count(*) FROM cash_transfer_fact f JOIN cash_transfer t ON t.id=f.cash_transfer_id WHERE t.bill_no='${tenantBillNo}' AND posting_action='AUDIT'`) === "2", "tenant transfer must write its two facts inside the routed tenant");
 assert(scalar(`SELECT count(*) FROM public.cash_transfer WHERE id='${String(tenantTransfer.id)}'::uuid`) === "0", "tenant transfer must not leak into public schema");
@@ -277,12 +371,16 @@ await requireOk(tenantCookie, `/api/cash-transfers/${encodeURIComponent(tenantBi
 const browserEvidence = [];
 let browserLifecycleBillNo = "";
 for (const viewport of [{ width: 1440, height: 900, name: "wide" }, { width: 390, height: 844, name: "narrow" }]) {
-  const browser = await chromium.launch({ headless: true });
-  const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+  let browser = null, context = null;
   let browserCookie = "";
   let browserPrimaryError = null;
   try {
-    browserCookie = await identity.installInBrowser(context, "BLD-TEST");
+    try { browser = await chromium.launch({ headless: true }); }
+    catch (error) { clientClosureFailed = true; throw error; }
+    browsers.add(browser);
+    context = trackBrowserContext(await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } }));
+    browserCookie = await trackOperation(identity.installInBrowser(context, "BLD-TEST"));
+    actorCookies.get(identity).add(browserCookie);
     const page = await context.newPage();
     await page.goto(frontendUrl, { waitUntil: "networkidle" });
     const browserSession = await page.evaluate(async () => {
@@ -429,17 +527,13 @@ for (const viewport of [{ width: 1440, height: 900, name: "wide" }, { width: 390
     browserPrimaryError = error;
   }
   const browserCleanupErrors = [];
-  if (browserCookie) {
-    try {
-      await identity.logout(browserCookie);
-    } catch (error) {
-      browserCleanupErrors.push(error instanceof Error ? error.message : String(error));
-    }
-  }
   try {
-    await browser.close();
-  } catch (error) {
-    browserCleanupErrors.push(error instanceof Error ? error.message : String(error));
+    await settleBrowserWrites(); await settlePendingRequests();
+    if (browser) { await browser.close(); assert(!browser.isConnected(), "A163 browser must close"); browsers.delete(browser); }
+  } catch (error) { clientClosureFailed = true; browserCleanupErrors.push(safeError(error)); }
+  if (browserCookie) {
+    try { await trackOperation(identity.logout(browserCookie)); }
+    catch (error) { browserCleanupErrors.push(safeError(error)); }
   }
   if (browserPrimaryError) {
     if (browserCleanupErrors.length > 0) {
@@ -457,297 +551,312 @@ assert(/^ZJZZ\d{6}$/.test(browserLifecycleBillNo), "wide browser run must comple
 assert(scalar(`SELECT string_agg(DISTINCT posting_action || ':' || posting_version::text, ',' ORDER BY posting_action || ':' || posting_version::text) FROM public.cash_transfer_fact f JOIN public.cash_transfer t ON t.id=f.cash_transfer_id WHERE t.bill_no='${browserLifecycleBillNo}'`) === "AUDIT:1,AUDIT:3,REVERSE:2,REVERSE:4", "browser lifecycle must append four versioned posting legs");
 assert(scalar(`SELECT coalesce(sum(amount_delta), 0)::text FROM public.cash_transfer_fact f JOIN public.cash_transfer t ON t.id=f.cash_transfer_id WHERE t.bill_no='${browserLifecycleBillNo}'`) === "0.00", "browser lifecycle cleanup reverse must return both accounts to net zero");
 
-evidence = { ok: true, batch, billNo, accounts: { ...accountCodes, snapshot: snapshotCodes }, snapshotPaging: snapshotPagingEvidence, deniedWrites: [deniedDraft.status, deniedAudit.status], permissions: permissionEvidence, facts: { audit: "-12.50,12.50", lifecycleVersions: [1, 2, 3, 4], netAfterSecondReverse: "0.00", concurrentAuditStatuses: concurrentAudits.map((response) => response.status).sort((left, right) => left - right) }, tenant: { code: tenantCode, billNo: tenantBillNo, schema: tenantSchema }, browserLifecycleBillNo, browser: browserEvidence, cleanup: { disabledAccounts } };
-} catch (error) {
-  primaryError = error;
+evidence = { ok: true, batch, billNo, accounts: { ...accountCodes, snapshot: snapshotCodes }, snapshotPaging: snapshotPagingEvidence, deniedWrites: [deniedDraft.status, deniedAudit.status], permissions: permissionEvidence, facts: { audit: "-12.50,12.50", lifecycleVersions: [1, 2, 3, 4], netAfterSecondReverse: "0.00", concurrentAuditStatuses: concurrentAudits.map((response) => response.status).sort((left, right) => left - right) }, tenant: { code: tenantCode, billNo: tenantBillNo, schema: tenantSchema }, browserLifecycleBillNo, browser: browserEvidence, cleanup: cleanupEvidence };
+businessComplete = true;
 }
 
-const cleanupErrors = [];
-try {
-  const auditedBills = scalar(`
-    SELECT coalesce(string_agg(bill_no, ',' ORDER BY bill_no), '')
-    FROM public.cash_transfer
-    WHERE status='AUDITED' AND COALESCE(remark, '') LIKE ${sqlLiteral(`%${batch}%`)}
-  `).split(",").filter(Boolean);
-  for (const cleanupBillNo of auditedBills) {
+function sameJson(left, right) {
+  const canonical = value => Array.isArray(value) ? value.map(canonical) : value && typeof value === "object"
+    ? Object.fromEntries(Object.keys(value).sort().map(key => [key, canonical(value[key])])) : value;
+  return JSON.stringify(canonical(left)) === JSON.stringify(canonical(right));
+}
+function idsSql(rows) {
+  assert(rows.every(row => /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(row.id)), "A163 invalid owned UUID");
+  return rows.length ? rows.map(row => `${sqlLiteral(row.id)}::uuid`).join(",") : "NULL::uuid";
+}
+function accountRows(schema, ownership) {
+  const rows = jsonSql(`SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY id),'[]'::jsonb) FROM ${schemaIdentifier(schema)}.md_financial_account a
+    WHERE code IN (${[...ownership.keys()].map(sqlLiteral).join(",") || "NULL"})`);
+  for (const [code, intent] of ownership) {
+    const matches = rows.filter(row => row.code === code);
+    if (!matches.length && !intent.id) continue;
+    assert(matches.length === 1, "A163 account source disappeared or duplicated");
+    const row = matches[0];
+    assert((!intent.id || row.id === intent.id) && row.remark === intent.remark && row.name === intent.name
+      && row.account_type === intent.accountType && row.currency === intent.currency,
+    "A163 account exact source readback mismatch");
+    // Readback identifies a source whose response could be lost. It never clears
+    // requestOutcomeUncertain or grants deletion authority after an unknown write.
+    if (!intent.id) { intent.id = row.id; persistRecovery("account-source-readback"); }
+  }
+  return rows;
+}
+function transferState(schema, accounts) {
+  const expected = transferIntents.filter(row => row.schema === schema);
+  const table = `${schemaIdentifier(schema)}.cash_transfer`;
+  const transfers = jsonSql(`SELECT COALESCE(jsonb_agg(to_jsonb(t) ORDER BY id),'[]'::jsonb) FROM ${table} t
+    WHERE source_account_id IN (${idsSql(accounts)}) OR target_account_id IN (${idsSql(accounts)})
+       OR id IN (${idsSql(expected)})`);
+  assert(transfers.length === expected.length, "A163 transfer source set changed");
+  for (const transfer of transfers) {
+    const intent = expected.find(row => row.id === transfer.id);
+    assert(intent && transfer.bill_no === intent.billNo && transfer.source_account_id === intent.sourceAccountId
+      && transfer.target_account_id === intent.targetAccountId && Number(transfer.amount) === Number(intent.amount)
+      && transfer.bill_date === intent.billDate && transfer.remark === intent.remark && transfer.currency === "CNY",
+    "A163 transfer immutable source fields changed");
+    assert(["DRAFT", "AUDITED"].includes(transfer.status) && Number.isSafeInteger(transfer.version)
+      && transfer.version >= 0 && transfer.version <= 4 && (transfer.status === "AUDITED") === (transfer.version % 2 === 1),
+    "A163 unexpected transfer lifecycle version");
+  }
+  const facts = jsonSql(`SELECT COALESCE(jsonb_agg(to_jsonb(f) ORDER BY id),'[]'::jsonb) FROM ${schemaIdentifier(schema)}.cash_transfer_fact f
+    WHERE cash_transfer_id IN (${idsSql(transfers)}) OR account_id IN (${idsSql(accounts)})`);
+  const expectedLegs = [];
+  for (const transfer of transfers) for (let version = 1; version <= transfer.version; version++) {
+    const action = version % 2 ? "AUDIT" : "REVERSE";
+    expectedLegs.push({ transferId: transfer.id, accountId: transfer.source_account_id, version, action,
+      amount: Number(transfer.amount) * (action === "AUDIT" ? -1 : 1) });
+    expectedLegs.push({ transferId: transfer.id, accountId: transfer.target_account_id, version, action,
+      amount: Number(transfer.amount) * (action === "AUDIT" ? 1 : -1) });
+  }
+  assert(facts.length === expectedLegs.length, "A163 complete fact set changed");
+  for (const leg of expectedLegs) assert(facts.filter(fact => fact.cash_transfer_id === leg.transferId
+    && fact.account_id === leg.accountId && fact.posting_version === leg.version && fact.posting_action === leg.action
+    && fact.currency === "CNY" && Number(fact.amount_delta) === leg.amount).length === 1, "A163 exact fact leg missing or changed");
+  return { transfers, facts };
+}
+async function normalizeBusiness() {
+  assert(!requestOutcomeUncertain && !clientClosureFailed && browsers.size === 0 && browserWrites.size === 0,
+    "A163 uncertain requests or clients prohibit business recovery");
+  for (const [schema, ownership] of [["public", publicOwnedAccountIds], [tenantSchema, tenantOwnedAccountIds]]) {
+    if (!schema || (!ownership.size && !transferIntents.some(row => row.schema === schema))) continue;
+    assert(identity, "A163 business recovery requires the original owned actor");
+    // Later tenant/browser login may have invalidated an earlier session. Obtain
+    // one proven route at a time; this does not retry an uncertain business write.
+    const cookie = await identity.login(schema === "public" ? "BLD-TEST" : tenantCode);
+    let accounts = accountRows(schema, ownership);
+    const before = transferState(schema, accounts);
+    persistRecovery("before-business-normalization");
+    for (const transfer of before.transfers) if (transfer.status === "AUDITED") {
+      await requireOk(cookie, `/api/cash-transfers/${encodeURIComponent(transfer.bill_no)}/reverse`, { method: "POST" });
+    }
+    const finalTransfers = transferState(schema, accounts);
+    assert(finalTransfers.transfers.every(row => row.status === "DRAFT"), "A163 retained transfers must be drafts");
+    for (const account of accounts) {
+      const net = finalTransfers.facts.filter(row => row.account_id === account.id).reduce((sum, row) => sum + Number(row.amount_delta), 0);
+      assert(Math.abs(net) < 0.000001, "A163 account facts must return to net zero");
+      if (account.enabled) await requireOk(cookie, `/api/master-data/financialAccount/${encodeURIComponent(account.code)}/status`, { method: "PATCH", body: { status: "禁用" } });
+    }
+    accounts = accountRows(schema, ownership);
+    assert(accounts.every(row => row.enabled === false), "A163 owned accounts must be disabled");
+    for (const account of accounts) if (!disabledAccounts.includes(account.code)) disabledAccounts.push(account.code);
+    if (schema !== "public") {
+      if (!ownedNumberRecorded && finalTransfers.transfers.length) {
+        assert(finalTransfers.transfers.length === 1, "A163 only one owned tenant transfer is permitted");
+        ownedAccountSet.recordNumberedDocument("cashTransfer", finalTransfers.transfers[0].bill_no);
+        ownedNumberRecorded = true;
+      }
+      tenantRestoreSnapshot = { schema, accounts, ...finalTransfers };
+    }
+  }
+  if (businessComplete) {
+    assert(publicOwnedAccountIds.size === 7 && tenantOwnedAccountIds.size === 2, "A163 successful fixture account counts changed");
+    assert(disabledAccounts.length === 9, "A163 must disable 7 public and 2 owned tenant accounts");
+    assert(tenantRestoreSnapshot?.transfers.length === 1 && tenantRestoreSnapshot.facts.length === 4,
+      "A163 owned tenant must end with one draft and four exact versioned facts");
+  }
+  persistRecovery("business-normalized");
+}
+async function logoutSessions() {
+  cleanupEvidence.sessionsLoggedOut = false;
+  const errors = [];
+  // Serial logout consumes its response and closes the dedicated client before
+  // the next actor's synchronous Redis snapshot can begin.
+  for (const actor of Object.values(actorFixtures)) for (const cookie of actorCookies.get(actor) ?? []) {
+    try { await trackOperation(actor.logout(cookie)); }
+    catch (error) { errors.push(error); }
+  }
+  if (errors.length) throw new AggregateError(errors, "A163 owned session logout failed");
+  cleanupEvidence.sessionsLoggedOut = true;
+}
+function captureTransferOnlyLogs() {
+  const actor = actorFixtures.transferOnly;
+  if (!actor) return [];
+  const rows = jsonSql(`SELECT COALESCE(jsonb_agg(to_jsonb(l) ORDER BY id),'[]'::jsonb) FROM public.sys_operation_log l
+    WHERE operated_by=${sqlLiteral(actor.userId)}::uuid OR actor_username=${sqlLiteral(actor.username)}`);
+  transferOnlyLogSnapshot = rows;
+  persistRecovery("operation-logs-before-identity-cleanup");
+  assert(rows.every(row => row.actor_type === "USER" && row.operated_by === actor.userId && row.actor_username === actor.username),
+    "A163 transfer-only operation log attribution changed");
+  if (businessComplete) assert(rows.length === 7, "A163 transfer-only actor must have exactly seven operation logs after logout");
+  const ids = rows.map(row => row.id);
+  idsSql(rows); assert(new Set(ids).size === ids.length, "A163 duplicate operation log IDs");
+  cleanupEvidence.transferOnlyOperationLogs = { capturedIds: ids, capturedCount: ids.length,
+    capturedAfterLogout: cleanupEvidence.sessionsLoggedOut === true, capturedAfterDrain: cleanupEvidence.requestsDrained === true,
+    exactIdsAbsent: false, actorRowsAbsent: false };
+  persistRecovery("operation-log-ids");
+  return ids;
+}
+function verifyTransferOnlyLogs(ids) {
+  const actor = actorFixtures.transferOnly;
+  if (!actor) return;
+  const counts = jsonSql(`SELECT jsonb_build_object('ids',(SELECT count(*) FROM public.sys_operation_log WHERE id IN (${idsSql(ids.map(id => ({ id })))})),
+    'actor',(SELECT count(*) FROM public.sys_operation_log WHERE operated_by=${sqlLiteral(actor.userId)}::uuid OR actor_username=${sqlLiteral(actor.username)}),
+    'user',(SELECT count(*) FROM public.sys_user WHERE id=${sqlLiteral(actor.userId)}::uuid OR username=${sqlLiteral(actor.username)}))`);
+  assert(Object.values(counts).every(count => count === 0), "A163 transfer-only identity/log residue remains");
+  assert(cleanupEvidence.transferOnlyOperationLogs, "A163 operation log IDs were not captured");
+  Object.assign(cleanupEvidence.transferOnlyOperationLogs, { exactIdsAbsent: true, actorRowsAbsent: true,
+    removedCapturedCount: ids.length, removalEvidence: "captured exact ID set and actor rows absent after auth fixture cleanup" });
+}
+function restoreOwnedBusiness() {
+  if (!ownedAccount) return;
+  assert(cleanupEvidence.requestsDrained && cleanupEvidence.sessionsLoggedOut && !requestOutcomeUncertain && !clientClosureFailed && !cleanupSqlUncertain,
+    "A163 owned deletion requires proven clients and request fences");
+  const schema = ownedAccount.schemaName;
+  const snapshot = tenantRestoreSnapshot ?? { schema, accounts: [], transfers: [], facts: [] };
+  assert(snapshot.schema === schema, "A163 owned schema mismatch");
+  const objects = { cash_transfer_fact: snapshot.facts, cash_transfer: snapshot.transfers, md_financial_account: snapshot.accounts };
+  const tables = jsonSql(`SELECT COALESCE(jsonb_agg(tablename ORDER BY tablename),'[]'::jsonb) FROM pg_tables WHERE schemaname=${sqlLiteral(schema)}`);
+  assert(tables.length === 92, "A163 tenant table set changed");
+  const catalogSql = `SELECT COALESCE(jsonb_agg(jsonb_build_object('id',c.oid,'definition',pg_get_constraintdef(c.oid),'from',c.conrelid::text,'to',c.confrelid::text) ORDER BY c.oid),'[]'::jsonb)
+    FROM pg_constraint c WHERE c.contype='f' AND c.confrelid IN (${Object.keys(objects).map(table => `${sqlLiteral(`${schema}.${table}`)}::regclass`).join(",")})`;
+  const catalog = jsonSql(catalogSql);
+  const schemaOid = ownedAccountSet.evidence().schemaOid;
+  assert(/^[0-9]+$/.test(String(schemaOid)), "A163 owned namespace identity is missing");
+  const checks = Object.entries(objects).map(([table, rows]) => `IF (${tableRowsSql(schema, table)}) IS DISTINCT FROM ${sqlLiteral(JSON.stringify(rows))}::jsonb THEN RAISE EXCEPTION 'A163 complete ${table} row set drift'; END IF;`).join("\n");
+  const deletions = Object.entries(objects).map(([table, rows]) => `
+    -- Every inbound reference is checked before the individual table is deleted,
+    -- including unknown cascading references. No ON DELETE CASCADE is trusted.
+    FOR dependency IN SELECT c.*,n.nspname AS source_schema,r.relname AS source_table,
+      a.attname AS source_column,b.attname AS target_column
+      FROM pg_constraint c JOIN pg_class r ON r.oid=c.conrelid JOIN pg_namespace n ON n.oid=r.relnamespace
+      LEFT JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=c.conkey[1]
+      LEFT JOIN pg_attribute b ON b.attrelid=c.confrelid AND b.attnum=c.confkey[1]
+      WHERE c.contype='f' AND c.confrelid=${sqlLiteral(`${schema}.${table}`)}::regclass
+    LOOP
+      IF array_length(dependency.conkey,1)<>1 OR array_length(dependency.confkey,1)<>1 OR dependency.target_column<>'id'
+        OR dependency.source_schema<>${sqlLiteral(schema)} THEN RAISE EXCEPTION 'A163 unknown external/composite dependency'; END IF;
+      EXECUTE format('SELECT count(*) FROM %I.%I WHERE %I IN (${idsSql(rows).replaceAll("'", "''")})',dependency.source_schema,dependency.source_table,dependency.source_column) INTO reference_count;
+      IF reference_count<>0 THEN RAISE EXCEPTION 'A163 live dependency blocks exact row deletion'; END IF;
+    END LOOP;
+    DELETE FROM ${schemaIdentifier(schema)}.${schemaIdentifier(table)} WHERE id IN (${idsSql(rows)});
+    GET DIAGNOSTICS deleted_count=ROW_COUNT;
+    IF deleted_count<>${rows.length} THEN RAISE EXCEPTION 'A163 exact UUID deletion count mismatch'; END IF;
+    IF EXISTS(SELECT 1 FROM ${schemaIdentifier(schema)}.${schemaIdentifier(table)}) THEN RAISE EXCEPTION 'A163 unexpected rows remain'; END IF;
+  `).join("\n");
+  persistRecovery("before-owned-restore");
+  try {
+    scalar(`BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='30s';
+      ${tables.map(table => `LOCK TABLE ${schemaIdentifier(schema)}.${schemaIdentifier(table)} IN ACCESS EXCLUSIVE MODE;`).join("\n")}
+      DO $a163_restore$ DECLARE dependency record; reference_count bigint; deleted_count bigint; BEGIN
+        IF (SELECT oid::text FROM pg_namespace WHERE nspname=${sqlLiteral(schema)}) IS DISTINCT FROM ${sqlLiteral(schemaOid)} THEN RAISE EXCEPTION 'A163 owned namespace replaced'; END IF;
+        IF (${catalogSql}) IS DISTINCT FROM ${sqlLiteral(JSON.stringify(catalog))}::jsonb THEN RAISE EXCEPTION 'A163 dependency catalog changed'; END IF;
+        IF EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=${sqlLiteral(schema)} AND c.relname IN ('cash_transfer_fact','cash_transfer','md_financial_account')
+          AND (c.relrowsecurity OR c.relforcerowsecurity OR EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND NOT t.tgisinternal)
+          OR EXISTS(SELECT 1 FROM pg_rewrite w WHERE w.ev_class=c.oid) OR EXISTS(SELECT 1 FROM pg_inherits i WHERE i.inhrelid=c.oid OR i.inhparent=c.oid)))
+          THEN RAISE EXCEPTION 'A163 unsupported deletion side effect'; END IF;
+        ${checks}
+        ${deletions}
+      END $a163_restore$; COMMIT;`);
+  } catch (error) { cleanupSqlUncertain = true; persistRecovery("owned-restore-unknown"); throw error; }
+  for (const table of Object.keys(objects)) assert(jsonSql(tableRowsSql(schema, table)).length === 0, "A163 owned restore independent readback failed");
+  cleanupEvidence.tenantBusinessRestored = true;
+  cleanupEvidence.ownedExactRestore = { tables: Object.fromEntries(Object.entries(objects).map(([table, rows]) => [table, { count: rows.length,
+    ids: rows.map(row => row.id), sha256: createHash("sha256").update(JSON.stringify(rows)).digest("hex") }])), fullRowsComparedUnderLock: true,
+    exactFactSetCompared: true, deletionOrder: Object.keys(objects), unknownDependenciesRejected: true, independentReadbackEmpty: true,
+    numberingRetainedForController: ownedNumberRecorded };
+  persistRecovery("owned-business-restored");
+}
+function cleanupTransferRole() {
+  if (!roleAttempted) return;
+  const expected = roleSnapshot ?? { roles: [{ id: transferOnlyFixture.roleId, code: transferOnlyFixture.roleCode, name: "A163 资金转账最小权限", enabled: true }],
+    permissions: [{ id: transferOnlyFixture.permissionId, role_id: transferOnlyFixture.roleId, permission_code: "finance.cash_transfer.audit", enabled: true }] };
+  const current = jsonSql(roleStateSql());
+  if (!current.roles.length && !current.permissions.length) { cleanupEvidence.roleRemoved = true; return; }
+  assert(sameJson(current, expected), "A163 planned role UUID/full-row source readback mismatch");
+  if (!roleSnapshot) { roleSnapshot = current; persistRecovery("role-source-readback"); }
+  persistRecovery("before-role-cleanup");
+  scalar(`BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='30s';
+    LOCK TABLE public.sys_role, public.sys_permission, public.sys_user_role, public.sys_user_account_set IN SHARE ROW EXCLUSIVE MODE;
+    DO $a163_role$ DECLARE deleted_count bigint; BEGIN
+      IF (${roleStateSql()}) IS DISTINCT FROM ${sqlLiteral(JSON.stringify(roleSnapshot))}::jsonb THEN RAISE EXCEPTION 'A163 role whole-row CAS changed'; END IF;
+      IF EXISTS(SELECT 1 FROM pg_constraint c WHERE c.contype='f' AND c.confrelid IN ('public.sys_role'::regclass,'public.sys_permission'::regclass)
+        AND NOT (c.confrelid='public.sys_role'::regclass AND c.conrelid IN ('public.sys_user_role'::regclass,'public.sys_permission'::regclass)
+          AND c.conkey=ARRAY[(SELECT attnum FROM pg_attribute WHERE attrelid=c.conrelid AND attname='role_id')]::smallint[]
+          AND c.confkey=ARRAY[(SELECT attnum FROM pg_attribute WHERE attrelid=c.confrelid AND attname='id')]::smallint[]))
+        THEN RAISE EXCEPTION 'A163 unknown role deletion dependency'; END IF;
+      IF EXISTS(SELECT 1 FROM pg_class c WHERE c.oid IN ('public.sys_role'::regclass,'public.sys_permission'::regclass)
+        AND (c.relrowsecurity OR c.relforcerowsecurity OR EXISTS(SELECT 1 FROM pg_trigger t WHERE t.tgrelid=c.oid AND NOT t.tgisinternal)
+          OR EXISTS(SELECT 1 FROM pg_rewrite w WHERE w.ev_class=c.oid) OR EXISTS(SELECT 1 FROM pg_inherits i WHERE i.inhrelid=c.oid OR i.inhparent=c.oid)))
+        THEN RAISE EXCEPTION 'A163 unsupported role deletion side effect'; END IF;
+      IF EXISTS(SELECT 1 FROM public.sys_user_role WHERE role_id=${sqlLiteral(transferOnlyFixture.roleId)}::uuid)
+        OR EXISTS(SELECT 1 FROM public.sys_user_account_set WHERE role_code=${sqlLiteral(transferOnlyFixture.roleCode)})
+        THEN RAISE EXCEPTION 'A163 role still referenced'; END IF;
+      DELETE FROM public.sys_permission WHERE id=${sqlLiteral(transferOnlyFixture.permissionId)}::uuid;
+      GET DIAGNOSTICS deleted_count=ROW_COUNT; IF deleted_count<>1 THEN RAISE EXCEPTION 'A163 permission deletion mismatch'; END IF;
+      DELETE FROM public.sys_role WHERE id=${sqlLiteral(transferOnlyFixture.roleId)}::uuid;
+      GET DIAGNOSTICS deleted_count=ROW_COUNT; IF deleted_count<>1 THEN RAISE EXCEPTION 'A163 role deletion mismatch'; END IF;
+    END $a163_role$; COMMIT;`);
+  assert(Object.values(jsonSql(roleStateSql())).every(rows => rows.length === 0), "A163 role residue remains");
+  cleanupEvidence.roleRemoved = true;
+}
+async function cleanup() {
+  cleanupEvidence.attempted = true;
+  const errors = cleanupEvidence.phaseErrors;
+  const recordError = (phase, error) => errors.push({ phase, message: safeError(error),
+    ...(error instanceof AggregateError ? { causes: error.errors.map(safeError) } : {}) });
+  let normalized = false, recoverySaved = false, logIds = null;
+  try { await closeBrowserClients(); } catch (error) { recordError("browser closure", error); }
+  await settlePendingRequests();
+  try { persistRecovery("before-cleanup"); recoverySaved = true; } catch (error) { recordError("durable recovery", error); }
+  if (!requestOutcomeUncertain && !clientClosureFailed && !browsers.size && recoverySaved) {
+    try { await normalizeBusiness(); normalized = true; } catch (error) { recordError("business normalization", error); }
+  } else recordError("business normalization", new Error("Unknown business writes or client/recovery state; retain fixtures"));
+  try { await logoutSessions(); } catch (error) { recordError("logout", error); }
+  await settlePendingRequests();
+  if (ownedAccountSet) {
     try {
-      await admin(`/api/cash-transfers/${encodeURIComponent(cleanupBillNo)}/reverse`, { method: "POST" });
-    } catch (error) {
-      cleanupErrors.push(`public transfer ${cleanupBillNo}: ${error instanceof Error ? error.message : String(error)}`);
-    }
+      await ownedAccountSet.drain({ clientsClosed: !clientClosureFailed && browsers.size === 0 && browserWrites.size === 0 && pendingRequests.size === 0 });
+      cleanupEvidence.requestsDrained = true;
+    } catch (error) { recordError("owned actor drain and creation readback", error); }
   }
-} catch (error) {
-  cleanupErrors.push(`public transfer discovery: ${error instanceof Error ? error.message : String(error)}`);
+  if (cleanupEvidence.requestsDrained && cleanupEvidence.sessionsLoggedOut && normalized && !requestOutcomeUncertain && recoverySaved) {
+    try { restoreOwnedBusiness(); } catch (error) { recordError("owned full-row restore", error); }
+  }
+  try { logIds = captureTransferOnlyLogs(); } catch (error) { recordError("capture exact operation logs", error); }
+  let registeredClosed = !ownedAccountSet;
+  try { if (ownedAccountSet) await ownedAccountSet.cleanupIdentities(); registeredClosed = true; }
+  catch (error) { recordError("registered identity cleanup", error); }
+  let unregisteredClosed = true;
+  for (const actor of Object.values(actorFixtures)) if (!ownedAccountSet?.hasActor(actor)) {
+    try { const result = await actor.cleanup({ allowForcedRedisRelease: true }); assert(result.closed === true, "A163 unregistered identity not closed"); }
+    catch (error) { unregisteredClosed = false; recordError("unregistered identity cleanup", error); }
+  }
+  cleanupEvidence.identitiesClosed = registeredClosed && unregisteredClosed;
+  if (logIds !== null) try { verifyTransferOnlyLogs(logIds); } catch (error) { recordError("operation log removal verification", error); }
+  if (cleanupEvidence.identitiesClosed) try { cleanupTransferRole(); } catch (error) { recordError("exact role cleanup", error); }
+  cleanupEvidence.requestOutcomeUncertain = requestOutcomeUncertain;
+  cleanupEvidence.pendingRequests = pendingRequests.size;
+  cleanupEvidence.pendingBrowserWrites = browserWrites.size;
+  cleanupEvidence.clientsClosed = !clientClosureFailed && browsers.size === 0;
+  cleanupEvidence.businessRestored = normalized && cleanupEvidence.sessionsLoggedOut && !requestOutcomeUncertain && !cleanupSqlUncertain && recoverySaved
+    && (!ownedAccount || cleanupEvidence.tenantBusinessRestored) && (!roleAttempted || cleanupEvidence.roleRemoved === true);
+  if (ownedAccountSet) {
+    try { await ownedAccountSet.cleanup({ businessRestored: cleanupEvidence.businessRestored }); }
+    catch (error) { recordError("owned account RESTRICT closure", error); }
+    cleanupEvidence.ownedAccountSet = ownedAccountSet.evidence();
+  }
+  if (globalActorOrphanBaseline !== null) try {
+    const final = Number(scalar(`SELECT count(*) FROM public.sys_operation_log l LEFT JOIN public.sys_user u ON u.id=l.operated_by WHERE l.operated_by IS NOT NULL AND u.id IS NULL`));
+    cleanupEvidence.globalActorOrphans = { baseline: globalActorOrphanBaseline, final };
+    assert(final === globalActorOrphanBaseline, "A163 actor orphan count changed");
+  } catch (error) { recordError("actor orphan verification", error); }
+  try { persistRecovery("final"); } catch (error) { recordError("final recovery persistence", error); }
+  if (errors.length) throw new Error(`A163 cleanup incomplete (${errors.length} phases); see structured evidence`);
 }
-if (tenantSchema) {
-  try {
-    const tenantCleanupCookie = await identity.login(tenantCode);
-    const auditedBills = tenantScalar(tenantSchema, `
-      SELECT coalesce(string_agg(bill_no, ',' ORDER BY bill_no), '')
-      FROM cash_transfer
-      WHERE status='AUDITED' AND COALESCE(remark, '') LIKE ${sqlLiteral(`%${batch}%`)}
-    `).split(",").filter(Boolean);
-    for (const cleanupBillNo of auditedBills) {
-      try {
-        await requireOk(tenantCleanupCookie, `/api/cash-transfers/${encodeURIComponent(cleanupBillNo)}/reverse`, { method: "POST" });
-      } catch (error) {
-        cleanupErrors.push(`tenant transfer ${cleanupBillNo}: ${error instanceof Error ? error.message : String(error)}`);
-      }
-    }
-    for (const [code, ownership] of tenantOwnedAccountIds) {
-      try {
-        const state = tenantScalar(tenantSchema, `SELECT coalesce((SELECT id::text || '|' || enabled::text || '|' || COALESCE(remark, '') FROM md_financial_account WHERE code=${sqlLiteral(code)}), '')`);
-        const [currentId, enabled, currentRemark] = state.split("|");
-        if (!state && !ownership.id) continue;
-        if (!state || (ownership.id && currentId !== ownership.id) || currentRemark !== ownership.remark) {
-          cleanupErrors.push(`tenant account ${code}: ownership mismatch, expected ${ownership.id || "exact code+remark"}`);
-          continue;
-        }
-        if (enabled === "true") await requireOk(tenantCleanupCookie, `/api/master-data/financialAccount/${encodeURIComponent(code)}/status`, { method: "PATCH", body: { status: "禁用" } });
-        const finalState = tenantScalar(tenantSchema, `SELECT coalesce((SELECT id::text || '|' || enabled::text || '|' || COALESCE(remark, '') FROM md_financial_account WHERE code=${sqlLiteral(code)}), '')`);
-        if (finalState === `${currentId}|false|${ownership.remark}`) disabledAccounts.push(code);
-        else cleanupErrors.push(`tenant account ${code}: expected ${currentId}|false|owned-remark, got ${finalState || "missing"}`);
-      } catch (error) {
-        cleanupErrors.push(`tenant account ${code}: ${error instanceof Error ? error.message : String(error)}`);
-      }
-    }
-  } catch (error) {
-    cleanupErrors.push(`tenant cleanup discovery: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-for (const [code, ownership] of publicOwnedAccountIds) {
-  try {
-    const state = scalar(`SELECT coalesce((SELECT id::text || '|' || enabled::text || '|' || COALESCE(remark, '') FROM public.md_financial_account WHERE code=${sqlLiteral(code)}), '')`);
-    const [currentId, enabled, currentRemark] = state.split("|");
-    if (!state && !ownership.id) continue;
-    if (!state || (ownership.id && currentId !== ownership.id) || currentRemark !== ownership.remark) {
-      cleanupErrors.push(`public account ${code}: ownership mismatch, expected ${ownership.id || "exact code+remark"}`);
-      continue;
-    }
-    if (enabled === "true") await admin(`/api/master-data/financialAccount/${encodeURIComponent(code)}/status`, { method: "PATCH", body: { status: "禁用" } });
-    const finalState = scalar(`SELECT coalesce((SELECT id::text || '|' || enabled::text || '|' || COALESCE(remark, '') FROM public.md_financial_account WHERE code=${sqlLiteral(code)}), '')`);
-    if (finalState === `${currentId}|false|${ownership.remark}`) disabledAccounts.push(code);
-    else cleanupErrors.push(`public account ${code}: expected ${currentId}|false|owned-remark, got ${finalState || "missing"}`);
-  } catch (error) {
-    cleanupErrors.push(`public account ${code}: ${error instanceof Error ? error.message : String(error)}`);
-  }
-}
-if (evidence) {
-  const expectedDisabledAccounts = [...Object.values(accountCodes), ...Object.values(snapshotCodes), ...Object.values(tenantCodes)].sort();
-  const actualDisabledAccounts = [...new Set(disabledAccounts)].sort();
-  if (JSON.stringify(actualDisabledAccounts) !== JSON.stringify(expectedDisabledAccounts)) {
-    cleanupErrors.push(`disabled account closure mismatch: expected ${expectedDisabledAccounts.join(",")}, got ${actualDisabledAccounts.join(",")}`);
-  }
-}
-if (warehouseCookie) {
-  try {
-    await logoutApiSession(apiBase, warehouseCookie);
-  } catch (error) {
-    cleanupErrors.push(error instanceof Error ? error.message : String(error));
-  }
-}
-if (transferOnlyCookie) {
-  try {
-    await logoutApiSession(apiBase, transferOnlyCookie);
-  } catch (error) {
-    cleanupErrors.push(error instanceof Error ? error.message : String(error));
-  }
+async function run() {
+  await initializeFixtures();
+  await runBusiness();
 }
 try {
-  await identity.cleanup();
+  await run();
 } catch (error) {
-  cleanupErrors.push(error instanceof Error ? error.message : String(error));
+  primaryError = error;
+} finally {
+  try { await cleanup(); } catch (error) { if (!primaryError) primaryError = error; }
 }
-try {
-  const discoveredOwnershipText = scalar(`
-    SELECT coalesce((
-             SELECT id::text FROM public.sys_role
-             WHERE code=${sqlLiteral(transferOnlyFixture.roleCode)}
-               AND name='A183 资金转账最小权限'
-           ), '') || '|' || coalesce((
-             SELECT id::text FROM public.sys_user
-             WHERE username=${sqlLiteral(transferOnlyFixture.username)}
-               AND display_name='A183 资金转账最小权限用户'
-           ), '')
-  `);
-  const [discoveredRoleId, discoveredUserId] = discoveredOwnershipText.split("|");
-  const cleanupOwnership = transferOnlyOwnership ?? (
-    discoveredRoleId && discoveredUserId
-      ? { roleId: discoveredRoleId, userId: discoveredUserId }
-      : null
-  );
-  if (!cleanupOwnership) {
-    const partialFixtureRows = Number(scalar(`
-      SELECT (SELECT count(*) FROM public.sys_role WHERE code=${sqlLiteral(transferOnlyFixture.roleCode)})
-           + (SELECT count(*) FROM public.sys_user WHERE username=${sqlLiteral(transferOnlyFixture.username)})
-    `));
-    assert(partialFixtureRows === 0, `transfer-only fixture ownership is incomplete: ${discoveredOwnershipText}`);
-  } else {
-    const residueText = scalar(`
-      BEGIN;
-      SET LOCAL lock_timeout='5s';
-      SET LOCAL statement_timeout='30s';
-      LOCK TABLE public.sys_user,
-                 public.sys_role,
-                 public.sys_user_role,
-                 public.sys_permission,
-                 public.sys_user_account_set,
-                 public.sys_session_account_scope,
-                 public.sys_operation_log
-      IN SHARE ROW EXCLUSIVE MODE;
-      DO $a163_guard$
-      BEGIN
-        IF (SELECT count(*) FROM public.sys_user
-            WHERE id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-              AND username=${sqlLiteral(transferOnlyFixture.username)}
-              AND display_name='A183 资金转账最小权限用户') <> 1 THEN
-          RAISE EXCEPTION 'A163 transfer-only user ownership drifted';
-        END IF;
-        IF (SELECT count(*) FROM public.sys_role
-            WHERE id=${sqlLiteral(cleanupOwnership.roleId)}::uuid
-              AND code=${sqlLiteral(transferOnlyFixture.roleCode)}
-              AND name='A183 资金转账最小权限') <> 1 THEN
-          RAISE EXCEPTION 'A163 transfer-only role ownership drifted';
-        END IF;
-        IF (SELECT count(*) FROM public.sys_permission
-            WHERE role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid) <> 1
-           OR (SELECT count(*) FROM public.sys_permission
-               WHERE role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid
-                 AND permission_code='finance.cash_transfer.audit'
-                 AND enabled=TRUE) <> 1 THEN
-          RAISE EXCEPTION 'A163 transfer-only permission ownership drifted';
-        END IF;
-        IF (SELECT count(*) FROM public.sys_user_role
-            WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-               OR role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid) <> 1
-           OR (SELECT count(*) FROM public.sys_user_role
-               WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-                 AND role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid) <> 1 THEN
-          RAISE EXCEPTION 'A163 transfer-only role link ownership drifted';
-        END IF;
-        IF (SELECT count(*) FROM public.sys_user_account_set
-            WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-               OR role_code=${sqlLiteral(transferOnlyFixture.roleCode)}) <> 1
-           OR (SELECT count(*)
-               FROM public.sys_user_account_set grant_row
-               JOIN public.sys_account_set account_set ON account_set.id=grant_row.account_set_id
-               WHERE grant_row.user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-                 AND account_set.code='BLD-TEST'
-                 AND grant_row.role_code=${sqlLiteral(transferOnlyFixture.roleCode)}
-                 AND grant_row.is_default=TRUE
-                 AND grant_row.enabled=TRUE) <> 1 THEN
-          RAISE EXCEPTION 'A163 transfer-only account-set grant ownership drifted';
-        END IF;
-        IF EXISTS (
-          SELECT 1 FROM public.sys_operation_log
-          WHERE (operated_by=${sqlLiteral(cleanupOwnership.userId)}::uuid
-                 OR actor_username=${sqlLiteral(transferOnlyFixture.username)})
-            AND (
-              actor_type IS DISTINCT FROM 'USER'
-              OR operated_by IS DISTINCT FROM ${sqlLiteral(cleanupOwnership.userId)}::uuid
-              OR actor_username IS DISTINCT FROM ${sqlLiteral(transferOnlyFixture.username)}
-              OR (actor_display_name IS NOT NULL
-                  AND actor_display_name IS DISTINCT FROM 'A183 资金转账最小权限用户')
-            )
-        ) THEN
-          RAISE EXCEPTION 'A163 transfer-only operation-log ownership drifted';
-        END IF;
-      END
-      $a163_guard$;
-      CREATE TEMP TABLE a163_owned_operation_logs ON COMMIT PRESERVE ROWS AS
-      SELECT id
-      FROM public.sys_operation_log
-      WHERE actor_type='USER'
-        AND operated_by=${sqlLiteral(cleanupOwnership.userId)}::uuid
-        AND actor_username=${sqlLiteral(transferOnlyFixture.username)};
-      DELETE FROM public.sys_operation_log
-      WHERE id IN (SELECT id FROM a163_owned_operation_logs);
-      DELETE FROM public.sys_user_account_set
-      WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-        AND role_code=${sqlLiteral(transferOnlyFixture.roleCode)};
-      DELETE FROM public.sys_session_account_scope
-      WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid;
-      DELETE FROM public.sys_user_role
-      WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-        AND role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid;
-      DELETE FROM public.sys_user
-      WHERE id=${sqlLiteral(cleanupOwnership.userId)}::uuid
-        AND username=${sqlLiteral(transferOnlyFixture.username)}
-        AND display_name='A183 资金转账最小权限用户';
-      DELETE FROM public.sys_permission
-      WHERE role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid
-        AND permission_code='finance.cash_transfer.audit';
-      DELETE FROM public.sys_role
-      WHERE id=${sqlLiteral(cleanupOwnership.roleId)}::uuid
-        AND code=${sqlLiteral(transferOnlyFixture.roleCode)}
-        AND name='A183 资金转账最小权限';
-      DO $a163_verify$
-      BEGIN
-        IF EXISTS (SELECT 1 FROM public.sys_role WHERE id=${sqlLiteral(cleanupOwnership.roleId)}::uuid)
-           OR EXISTS (SELECT 1 FROM public.sys_user WHERE id=${sqlLiteral(cleanupOwnership.userId)}::uuid)
-           OR EXISTS (SELECT 1 FROM public.sys_permission WHERE role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid)
-           OR EXISTS (SELECT 1 FROM public.sys_user_role WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid OR role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid)
-           OR EXISTS (SELECT 1 FROM public.sys_user_account_set WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid OR role_code=${sqlLiteral(transferOnlyFixture.roleCode)})
-           OR EXISTS (SELECT 1 FROM public.sys_session_account_scope WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid)
-           OR EXISTS (SELECT 1 FROM public.sys_operation_log WHERE operated_by=${sqlLiteral(cleanupOwnership.userId)}::uuid OR actor_username=${sqlLiteral(transferOnlyFixture.username)}) THEN
-          RAISE EXCEPTION 'A163 transfer-only fixture residue remains before commit';
-        END IF;
-      END
-      $a163_verify$;
-      COMMIT;
-      SELECT (SELECT count(*) FROM public.sys_role WHERE id=${sqlLiteral(cleanupOwnership.roleId)}::uuid) || '|'
-          || (SELECT count(*) FROM public.sys_user WHERE id=${sqlLiteral(cleanupOwnership.userId)}::uuid) || '|'
-          || (SELECT count(*) FROM public.sys_permission WHERE role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid) || '|'
-          || (SELECT count(*) FROM public.sys_user_role WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid OR role_id=${sqlLiteral(cleanupOwnership.roleId)}::uuid) || '|'
-          || (SELECT count(*) FROM public.sys_user_account_set WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid OR role_code=${sqlLiteral(transferOnlyFixture.roleCode)}) || '|'
-          || (SELECT count(*) FROM public.sys_session_account_scope WHERE user_id=${sqlLiteral(cleanupOwnership.userId)}::uuid) || '|'
-          || (SELECT count(*) FROM public.sys_operation_log WHERE operated_by=${sqlLiteral(cleanupOwnership.userId)}::uuid OR actor_username=${sqlLiteral(transferOnlyFixture.username)}) || '|'
-          || (SELECT count(*) FROM a163_owned_operation_logs);
-      DROP TABLE a163_owned_operation_logs;
-    `);
-    const residueParts = residueText.split("|");
-    assert(residueParts.length === 8 && residueParts.every((value) => /^\d+$/.test(value)), `invalid transfer-only cleanup evidence: ${residueText}`);
-    const [role, user, permission, roleLink, grant, sessionScope, operationLog, deletedOperationLogs] = residueParts.map(Number);
-    if (evidence) assert(deletedOperationLogs === 7, `transfer-only operation-log deletion count must be 7, got ${deletedOperationLogs}`);
-    const fixtureResidue = { role, user, permission, roleLink, grant, sessionScope, operationLog };
-    if (Object.values(fixtureResidue).some((count) => count !== 0)) cleanupErrors.push(`transfer-only fixture residue: ${JSON.stringify(fixtureResidue)}`);
-    else if (evidence) {
-      evidence.cleanup.transferOnlyFixtureResidue = fixtureResidue;
-      evidence.cleanup.deletedOperationLogs = deletedOperationLogs;
-    }
-  }
-} catch (error) {
-  cleanupErrors.push(`transfer-only fixture cleanup: ${error instanceof Error ? error.message : String(error)}`);
-}
-try {
-  const globalActorOrphanFinal = Number(scalar(`
-    SELECT count(*)
-    FROM public.sys_operation_log log_row
-    LEFT JOIN public.sys_user user_row ON user_row.id=log_row.operated_by
-    WHERE log_row.operated_by IS NOT NULL AND user_row.id IS NULL
-  `));
-  if (evidence) {
-    evidence.cleanup.globalActorOrphans = {
-      baseline: globalActorOrphanBaseline,
-      final: globalActorOrphanFinal
-    };
-  }
-  if (globalActorOrphanBaseline !== null && globalActorOrphanFinal !== globalActorOrphanBaseline) {
-    cleanupErrors.push(`global actor orphan drift: baseline=${globalActorOrphanBaseline}, final=${globalActorOrphanFinal}`);
-  }
-} catch (error) {
-  cleanupErrors.push(`global actor orphan verification: ${error instanceof Error ? error.message : String(error)}`);
-}
-if (primaryError) {
-  if (cleanupErrors.length > 0) {
-    throw new AggregateError(
-      [primaryError, ...cleanupErrors.map((message) => new Error(message))],
-      `A163 regression failed: ${primaryError instanceof Error ? primaryError.message : String(primaryError)}; cleanup failed: ${cleanupErrors.join("; ")}`
-    );
-  }
-  throw primaryError;
-}
-if (cleanupErrors.length > 0) throw new Error(`A163 session cleanup failed: ${cleanupErrors.join("; ")}`);
-assert(evidence, "A163 regression completed without result evidence");
+evidence = { ...(evidence ?? { batch, browser: [], permissions: permissionEvidence }), generatedAt: new Date().toISOString(),
+  ok: !primaryError && cleanupEvidence.phaseErrors.length === 0, cleanup: cleanupEvidence,
+  ownedAccountSet: ownedAccountSet?.evidence() ?? null, failure: primaryError ? safeError(primaryError) : null };
 await writeFile(resultPath, `${JSON.stringify(evidence, null, 2)}\n`);
 console.log(JSON.stringify(evidence, null, 2));
+if (!evidence.ok) process.exitCode = 1;
