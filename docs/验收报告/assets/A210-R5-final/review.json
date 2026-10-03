@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "reviewer": "/root/a209_acceptance_design",
+  "reviewedAt": "2026-10-04T02:45:24.011090+08:00",
+  "scope": "read-only final acceptance; no SQL/API/tests or recovery replay",
+  "archiveFilesVerified": {
+    "A210-R5-checkpoint": 47,
+    "A210-R6": 19
+  },
+  "sourceReferencesVerified": {
+    "R5": 42,
+    "R6": 14
+  },
+  "blockingFindings": [],
+  "checks": [
+    "all indexed bytes, SHA and tracked status",
+    "A142 outside logoutSessions byte equal",
+    "owned account helper and 15-case controller source unchanged",
+    "current 32-case contract source digests match",
+    "durable recovery, uncertainty, drain, fences, ownership, complete balance CAS preserved",
+    "original rollback/104-row commit/5 identities/tenant unknown-to-readonly resolution/artifact-lock evidence retained",
+    "R6 standard 399/20/2 PNG and 8 closures pass"
+  ],
+  "limitations": [
+    "Old R5 standard run remains FAIL.",
+    "15/32 modeled contracts do not prove real PostgreSQL drift behavior.",
+    "Injected receipt loss was not a natural network failure.",
+    "Original ECONNRESET transport cause remains unproved.",
+    "Not R4/A210/full completion."
+  ]
+}

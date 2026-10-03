@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "generatedAt": "2026-10-04T02:43:28.882131+08:00",
+  "head": "0adfe90f4e1efe3cc4348079605118d1d33126d7",
+  "archives": [
+    {
+      "path": "docs/验收报告/assets/A210-R5-checkpoint",
+      "indexSha256": "1e47ce56490cacacab9148e5ea36765b12691a00322ef15c25fc42239dc0b977",
+      "fileCount": 47,
+      "allIndexedFilesVerified": true,
+      "allTracked": true
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R6",
+      "indexSha256": "427ada515ac06aff16eaf41973d3942b3f94ace06c89846351c7264ed89858d4",
+      "fileCount": 19,
+      "allIndexedFilesVerified": true,
+      "allTracked": true
+    }
+  ],
+  "changedCodeSinceR5Checkpoint": [
+    "scripts/a142-sales-return-regression.mjs",
+    "scripts/a210-r5-cleanup-contract.mjs",
+    "scripts/a210-r6-logout-guard-contract.mjs",
+    "scripts/a210-r6-logout-transport-contract.mjs",
+    "scripts/helpers/regression-auth.mjs"
+  ],
+  "productAndConfigUnchanged": true,
+  "a142OutsideLogoutSessionsByteEqual": true,
+  "ownedAccountHelperByteEqual": true,
+  "currentSourceBinding": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+      "matchesR6ExecutionBaseline": true
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "b3dcf72526d4d32f793c9feff5cc7af7e20542ff1d9bbe31d6375657cfcacc2b",
+      "matchesR6ExecutionBaseline": true
+    },
+    {
+      "path": "scripts/a142-sales-return-regression.mjs",
+      "sha256": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+      "matchesR6ExecutionBaseline": true
+    },
+    {
+      "path": "scripts/a210-r5-cleanup-contract.mjs",
+      "sha256": "09eb96d0191c84e824a70dd91e78ac4d3905740c6798065578b64fdb6f5946e6",
+      "matchesR6ExecutionBaseline": true
+    }
+  ],
+  "evidenceMap": {
+    "originalIncidentRecovery": "../A210-R5-checkpoint/recovery/",
+    "originalRecoveryReview": "../A210-R5-checkpoint/review.json",
+    "originalContracts": "../A210-R5-checkpoint/contracts/",
+    "current32CleanupContract": "../A210-R6/contracts/cleanup-contract-01.json",
+    "currentTransportAndGuardContracts": "../A210-R6/contracts/",
+    "currentStandardRun": "../A210-R6/targeted/runner.json",
+    "currentChild": "../A210-R6/targeted/child.json",
+    "currentIndependentReview": "../A210-R6/independent-review.json"
+  },
+  "limitations": [
+    "Cross-run closure of R5, not rewriting either failed run or claiming full PASS.",
+    "The original incident recovery was not executed again.",
+    "The 32-source contract models SQL; real normal cleanup is proved by the current standard run.",
+    "R6 auth/cleanup source matches current; old global source digests intentionally differ."
+  ]
+}
