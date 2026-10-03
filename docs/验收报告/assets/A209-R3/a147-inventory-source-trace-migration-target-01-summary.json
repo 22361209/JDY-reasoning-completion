@@ -1,0 +1,47 @@
+{
+  "runId": "01b6b90a40a24f85b0521e23c89a82af",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T02:40:09.738Z",
+  "finishedAt": "2026-10-03T02:42:31.922Z",
+  "sourceSummarySha256": "e46782fa4e2e80cf5eda88db278b8737018c8936f2bd27f87f125b4a0b536d8b",
+  "results": [
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 112879,
+      "sharedStateInvariantError": null
+    }
+  ],
+  "closure": {
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "814fb7305659ac803f9af756fbd454cc9e4e14f09b593c7d100c0ab7f27f0543",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true
+    }
+  },
+  "postflightOk": true,
+  "identityClosed": true
+}

@@ -1,0 +1,301 @@
+{
+  "runId": "39338f68c6224e2abb1ccd5b028629ba",
+  "ok": false,
+  "total": 17,
+  "expectedTotal": 38,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 21,
+  "startedAt": "2026-10-03T02:11:09.036Z",
+  "finishedAt": "2026-10-03T02:28:55.868Z",
+  "terminationSignal": null,
+  "sourceSummarySha256": "bab6c225ea3772c4d15f82b2bac004a99eb2cb8765f66e059e1bafa3fdddad48",
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6722,
+      "startedAt": "2026-10-03T02:11:26.114Z",
+      "finishedAt": "2026-10-03T02:11:32.836Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8605,
+      "startedAt": "2026-10-03T02:11:32.964Z",
+      "finishedAt": "2026-10-03T02:11:41.569Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35467,
+      "startedAt": "2026-10-03T02:11:41.695Z",
+      "finishedAt": "2026-10-03T02:12:17.162Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22382,
+      "startedAt": "2026-10-03T02:12:17.289Z",
+      "finishedAt": "2026-10-03T02:12:39.671Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 26950,
+      "startedAt": "2026-10-03T02:12:39.796Z",
+      "finishedAt": "2026-10-03T02:13:06.746Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8308,
+      "startedAt": "2026-10-03T02:13:06.874Z",
+      "finishedAt": "2026-10-03T02:13:15.182Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6611,
+      "startedAt": "2026-10-03T02:13:15.310Z",
+      "finishedAt": "2026-10-03T02:13:21.921Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 27908,
+      "startedAt": "2026-10-03T02:13:22.052Z",
+      "finishedAt": "2026-10-03T02:13:49.960Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8958,
+      "startedAt": "2026-10-03T02:13:50.086Z",
+      "finishedAt": "2026-10-03T02:13:59.044Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6887,
+      "startedAt": "2026-10-03T02:13:59.173Z",
+      "finishedAt": "2026-10-03T02:14:06.060Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2778,
+      "startedAt": "2026-10-03T02:14:06.185Z",
+      "finishedAt": "2026-10-03T02:14:08.963Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2670,
+      "startedAt": "2026-10-03T02:14:09.087Z",
+      "finishedAt": "2026-10-03T02:14:11.757Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2714,
+      "startedAt": "2026-10-03T02:14:11.881Z",
+      "finishedAt": "2026-10-03T02:14:14.595Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 357316,
+      "startedAt": "2026-10-03T02:14:14.720Z",
+      "finishedAt": "2026-10-03T02:20:12.036Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 40674,
+      "startedAt": "2026-10-03T02:20:12.166Z",
+      "finishedAt": "2026-10-03T02:20:52.840Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a135-public-security-boundary-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 459936,
+      "startedAt": "2026-10-03T02:20:52.970Z",
+      "finishedAt": "2026-10-03T02:28:32.906Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 6921,
+      "startedAt": "2026-10-03T02:28:33.038Z",
+      "finishedAt": "2026-10-03T02:28:39.959Z",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "failure": {
+    "script": "scripts/a136-operation-log-actor-regression.mjs",
+    "classification": "pre-existing historical snapshot dependency, outside R3",
+    "message": "legacy total drifted: expected 130109, got 0"
+  },
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T02:11:25.410Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "expectedBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "directBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "frontendBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f"
+  },
+  "closure": {
+    "postflight": {
+      "ok": true,
+      "checkedAt": "2026-10-03T02:28:50.362Z",
+      "rolePermissionMatrix": {
+        "ADMIN": {
+          "enabled": true,
+          "permissionCodes": [
+            "document.lock.override",
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "finance.settle",
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_out.audit",
+            "inventory.stock.view",
+            "inventory.stock_alert.manage",
+            "inventory.stock_count.audit",
+            "inventory.stock_count_gain.audit",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_transfer.audit",
+            "master.data.manage",
+            "production.document.audit",
+            "production.task.audit",
+            "purchase.in.audit",
+            "purchase.order.audit",
+            "purchase.return.audit",
+            "sales.order.audit",
+            "sales.out.audit",
+            "system.account_set.manage",
+            "system.audit_log.view",
+            "system.notification_provider.manage",
+            "system.numbering_rule.manage",
+            "system.print_template.manage",
+            "system.role_permission.manage",
+            "system.security.manage"
+          ]
+        },
+        "FINANCE": {
+          "enabled": true,
+          "permissionCodes": [
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "finance.settle",
+            "system.audit_log.view"
+          ]
+        },
+        "WAREHOUSE": {
+          "enabled": true,
+          "permissionCodes": [
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_out.audit",
+            "inventory.stock.view",
+            "inventory.stock_alert.manage",
+            "inventory.stock_count.audit",
+            "inventory.stock_count_gain.audit",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_transfer.audit",
+            "production.document.audit",
+            "purchase.in.audit",
+            "sales.out.audit"
+          ]
+        }
+      },
+      "securitySettings": {
+        "repeatedLoginPolicy": "SINGLE_ACTIVE",
+        "sessionTimeoutMinutes": 30,
+        "sessionTimeoutSeconds": 1800,
+        "passwordPolicy": {
+          "minLength": 8,
+          "requireUppercase": true,
+          "requireLowercase": true,
+          "requireDigit": true,
+          "requireSymbol": true
+        }
+      },
+      "cleanWorktree": null
+    },
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "8a2247817bbf6075fe16eb48e63c2a0dfb42fc01f44ab123d02be867d6ed70fd",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 39,
+      "exposedFiles": [],
+      "remediatedFiles": [],
+      "classificationErrors": [],
+      "cleanupErrors": [],
+      "residueFiles": []
+    }
+  },
+  "suiteIdentityCleanup": {
+    "ok": true,
+    "mode": "suite-tombstone-admin",
+    "cleaned": false,
+    "runtimeAccessCleaned": true,
+    "closed": true,
+    "principalDeleted": false,
+    "retainedDisabled": true,
+    "reusableTombstone": true,
+    "forcedRedisSessionCount": 17,
+    "operationLogSchemaCount": 1
+  }
+}

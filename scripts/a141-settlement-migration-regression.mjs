@@ -26,6 +26,7 @@ const redisContainer = process.env.JDY_REDIS_CONTAINER || "jdy-erp-redis";
 const databaseUser = process.env.JDY_DATABASE_USER || "jdy";
 const databasePassword = process.env.JDY_DATABASE_PASSWORD || "jdy_dev";
 const token = randomBytes(6).toString("hex");
+const runResultPath = path.join(isolationDir, `a141-migration-${token}-result.json`);
 const upperToken = token.toUpperCase();
 const upgradeDatabase = `jdy_a141_mig_${token}`;
 const freshDatabase = `jdy_a141_fresh_${token}`;
@@ -39,6 +40,9 @@ const restoredImportBatchId = randomUUID();
 const redisNamespace = `jdy:a141:migration:${token}`;
 const passwordResetRedisPrefix = `jdy:a141:{migration-${token}}:password-reset`;
 const processes = [];
+const createdDatabases = new Set();
+// V125's frozen current managed catalog; V101-V104 historical oracles stay fixed.
+const latestTopology = Object.freeze({ managedTables: 92, checkConstraints: 130 });
 
 const fixtures = {
   public: makeFixture("PUBLIC"),
@@ -72,6 +76,7 @@ const result = {
     restoreApi: {}
   },
   fresh: {},
+  migrationExecutions: [],
   processes: [],
   cleanup: {
     errors: [],
@@ -85,6 +90,7 @@ const result = {
 let primaryError = null;
 let cleanupPromise = null;
 let signalBeingHandled = null;
+let resultWritePromise = Promise.resolve();
 
 function assert(condition, message) {
   if (!condition) {
@@ -94,6 +100,19 @@ function assert(condition, message) {
 
 function errorText(error) {
   return error instanceof Error ? error.stack ?? error.message : String(error);
+}
+
+function persistResult() {
+  resultWritePromise = resultWritePromise.catch((error) => {
+    recordCleanupError("previous result write", error);
+    result.ok = false;
+  }).then(async () => {
+    result.cleanup.createdDatabases = [...createdDatabases];
+    const source = `${JSON.stringify(result, null, 2)}\n`;
+    await writeFile(runResultPath, source);
+    await writeFile(resultPath, source);
+  });
+  return resultWritePromise;
 }
 
 function sqlLiteral(value) {
@@ -166,13 +185,19 @@ function sqlJson(database, statement) {
 }
 
 function createDatabase(database) {
+  assert(!signalBeingHandled, "cannot create a database after interruption");
+  assert(database === upgradeDatabase || database === freshDatabase, "database must belong to this run");
   assert(/^jdy_a141_(?:mig|fresh)_[a-f0-9]{12}$/.test(database), `refusing to create unsafe database ${database}`);
   execFileSync("docker", ["exec", container, "createdb", "-U", databaseUser, "-O", databaseUser, database], {
     encoding: "utf8"
   });
+  createdDatabases.add(database);
 }
 
 function dropDatabase(database) {
+  assert(createdDatabases.has(database), "database must have been created successfully by this run");
+  requireClosedOwnedProcesses(`drop database ${database}`);
+  assert(database === upgradeDatabase || database === freshDatabase, "database must belong to this run");
   assert(/^jdy_a141_(?:mig|fresh)_[a-f0-9]{12}$/.test(database), `refusing to drop unsafe database ${database}`);
   execFileSync(
     "docker",
@@ -181,14 +206,32 @@ function dropDatabase(database) {
   );
 }
 
-function flywayMigrate(database, target = null) {
+async function flywayMigrate(database, target = null) {
+  assert(!signalBeingHandled, "cannot migrate after interruption");
+  assert(database === upgradeDatabase || database === freshDatabase, "migration must use this run's isolated databases");
+  if (target == null) {
+    // The approved historical CLI reads SQL only. Application Flyway also
+    // resolves Java V124 from the compiled classpath at the current head.
+    const backend = await startBackend(database, "flyway");
+    await stopBackend(backend);
+    const latestHistory = migrationHistory(database);
+    assertPublishedMigrationHistory(latestHistory, "A141 current migration history");
+    assert(latestHistory.every((row) => row.success === true), "current migration history contains a failed migration");
+    assert(same(latestHistory.map((row) => row.script), migrationHead.sourceScripts), "current migration history must equal the complete SQL and Java source set");
+    result.migrationExecutions.push({
+      database, target: migrationHead.version, driver: "spring-boot:run / classpath:db/migration",
+      log: path.relative(rootDir, backend.logPath), processStopped: backend.stopped
+    });
+    return (await readFile(backend.logPath, "utf8")).split(/\r?\n/)
+      .filter((line) => /flyway|migrat/i.test(line)).slice(-20);
+  }
+  assert(target === 101 || target === 104, "historical Flyway target must be V101 or V104");
   const args = [
-    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://localhost:5432/${database}`,
     `-Dflyway.user=${databaseUser}`,
     `-Dflyway.password=${databasePassword}`,
-    "-Dflyway.locations=classpath:db/migration"
+    `-Dflyway.locations=filesystem:${migrationDir}`
   ];
   if (target != null) {
     args.push(`-Dflyway.target=${target}`);
@@ -198,6 +241,7 @@ function flywayMigrate(database, target = null) {
     encoding: "utf8",
     maxBuffer: 30 * 1024 * 1024
   });
+  result.migrationExecutions.push({ database, target: String(target), driver: "flyway-maven-plugin / filesystem SQL" });
   return output.trim().split(/\r?\n/).slice(-18);
 }
 
@@ -687,24 +731,33 @@ async function stopBackend(processInfo) {
   return processInfo.stopPromise;
 }
 
-async function startBackend() {
+async function startBackend(database = upgradeDatabase, purpose = "restore") {
+  assert(!signalBeingHandled, "cannot start a backend after interruption");
+  assert(database === upgradeDatabase || database === freshDatabase, "backend must use this run's isolated databases");
   const port = await reserveHttpPort();
-  const name = `a141-migration-${token}`;
+  assert(!signalBeingHandled, "backend startup interrupted before spawn");
+  const name = `a141-migration-${token}-${purpose}-${processes.length + 1}`;
   const logPath = path.join(isolationDir, `${name}.log`);
   const logFile = await open(logPath, "w");
+  if (signalBeingHandled) {
+    await logFile.close();
+    throw new Error("backend startup interrupted before spawn");
+  }
   const env = {
     ...process.env,
     JAVA_HOME: process.env.JAVA_HOME || "/opt/homebrew/opt/openjdk@21",
     JDY_SERVER_PORT: String(port),
-    JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${upgradeDatabase}`,
+    JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${database}`,
     JDY_DB_USERNAME: databaseUser,
     JDY_DB_PASSWORD: databasePassword,
     JDY_REDIS_HOST: "127.0.0.1",
     JDY_REDIS_PORT: "6379",
+    SPRING_FLYWAY_LOCATIONS: "classpath:db/migration",
     SPRING_SESSION_REDIS_NAMESPACE: redisNamespace,
     JDY_PASSWORD_RESET_REDIS_KEY_PREFIX: passwordResetRedisPrefix,
     JDY_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS: "3600000",
-    JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS: "3600000"
+    JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS: "3600000",
+    JDY_MASTER_DATA_IMPORT_CLEANUP_INITIAL_DELAY_MS: "3600000"
   };
   delete env.SPRING_PROFILES_DEFAULT;
   delete env.SPRING_PROFILES_INCLUDE;
@@ -735,6 +788,7 @@ async function startBackend() {
     await logFile.close();
   }
   for (let attempt = 1; attempt <= 240; attempt += 1) {
+    assert(!signalBeingHandled, "backend startup interrupted");
     if (processInfo.spawnError) {
       throw processInfo.spawnError;
     }
@@ -779,6 +833,7 @@ async function apiRequest(baseUrl, cookie, pathname, options = {}) {
 }
 
 function clearRedisNamespace() {
+  requireClosedOwnedProcesses("clear Redis namespace");
   const keysOutput = execFileSync(
     "docker",
     ["exec", redisContainer, "redis-cli", "--raw", "--scan", "--pattern", `${redisNamespace}:*`],
@@ -786,23 +841,65 @@ function clearRedisNamespace() {
   ).trim();
   const keys = keysOutput ? keysOutput.split(/\r?\n/).filter(Boolean) : [];
   for (const key of keys) {
+    requireClosedOwnedProcesses("delete Redis key");
     execFileSync("docker", ["exec", redisContainer, "redis-cli", "DEL", key], { encoding: "utf8" });
   }
   return keys.length;
 }
 
+function recordCleanupError(action, error) {
+  const message = `${action}: ${errorText(error)}`;
+  if (!result.cleanup.errors.includes(message)) result.cleanup.errors.push(message);
+}
+
+function observeOwnedProcesses() {
+  const states = processes.map((processInfo) => {
+    let alive = null;
+    try {
+      alive = processGroupIsAlive(processInfo);
+    } catch (error) {
+      processInfo.cleanupIdentityUnproven = true;
+      recordCleanupError(`inspect ${processInfo.name}`, error);
+    }
+    return {
+      name: processInfo.name, pid: processInfo.child?.pid ?? null,
+      log: path.relative(rootDir, processInfo.logPath),
+      status: processInfo.cleanupIdentityUnproven ? "unproven" : alive ? "running" : "closed"
+    };
+  });
+  result.cleanup.processStates = states;
+  result.cleanup.processResidue = states.filter((entry) => entry.status === "running").map((entry) => entry.name);
+  result.cleanup.unprovenProcesses = states.filter((entry) => entry.status === "unproven").map((entry) => entry.name);
+  result.cleanup.forcedProcessKills = processes.filter((entry) => entry.forcedKill).map((entry) => entry.name);
+  result.cleanup.processesClosed = states.every((entry) => entry.status === "closed");
+  return result.cleanup.processesClosed;
+}
+
+function requireClosedOwnedProcesses(action) {
+  if (observeOwnedProcesses()) return;
+  result.cleanup.retainedResources = {
+    databases: [upgradeDatabase, freshDatabase], redisNamespace,
+    passwordResetRedisPrefix, reason: "owned process closure could not be proven"
+  };
+  const error = new Error(`refusing ${action}; retain resources until all owned processes are proven closed`);
+  recordCleanupError("resource cleanup blocked", error);
+  throw error;
+}
+
 function exitLastResort() {
   for (const processInfo of [...processes].reverse()) {
-    if (!processGroupIsAlive(processInfo)) {
+    try {
+      if (!processGroupIsAlive(processInfo)) continue;
+    } catch (error) {
+      processInfo.cleanupIdentityUnproven = true;
+      recordCleanupError(`inspect before force ${processInfo.name}`, error);
       continue;
     }
     try {
       signalRegressionProcessTree(processInfo, "SIGKILL");
       processInfo.forcedKill = true;
     } catch (error) {
-      if (error?.code !== "ESRCH") {
-        // The asynchronous cleanup path records actionable failures.
-      }
+      recordCleanupError(`force ${processInfo.name}`, error);
     }
   }
 }
@@ -816,10 +913,19 @@ function cleanup() {
       try {
         await stopBackend(processInfo);
       } catch (error) {
-        result.cleanup.errors.push(`stop ${processInfo.name}: ${errorText(error)}`);
+        recordCleanupError(`stop ${processInfo.name}`, error);
       }
     }
     exitLastResort();
+    const deadline = Date.now() + 3_000;
+    while (!observeOwnedProcesses() && result.cleanup.unprovenProcesses.length === 0 && Date.now() < deadline) {
+      await sleep(100);
+    }
+    try {
+      requireClosedOwnedProcesses("cleanup Redis and databases");
+    } catch {
+      return;
+    }
     try {
       result.cleanup.redisKeysDeleted = clearRedisNamespace();
       const remaining = clearRedisNamespace();
@@ -828,6 +934,7 @@ function cleanup() {
       result.cleanup.errors.push(`Redis cleanup: ${errorText(error)}`);
     }
     for (const database of [upgradeDatabase, freshDatabase]) {
+      if (!createdDatabases.has(database)) continue;
       try {
         dropDatabase(database);
       } catch (error) {
@@ -849,15 +956,7 @@ function cleanup() {
     } catch (error) {
       result.cleanup.errors.push(`database residue check: ${errorText(error)}`);
     }
-    result.cleanup.processResidue = processes
-      .filter((processInfo) => processGroupIsAlive(processInfo))
-      .map((processInfo) => processInfo.name);
-    result.cleanup.forcedProcessKills = processes
-      .filter((processInfo) => processInfo.forcedKill)
-      .map((processInfo) => processInfo.name);
-    if (result.cleanup.processResidue.length > 0) {
-      result.cleanup.errors.push(`process residue remains: ${result.cleanup.processResidue.join(", ")}`);
-    }
+    observeOwnedProcesses();
   })();
   return cleanupPromise;
 }
@@ -882,11 +981,19 @@ for (const [signal, exitCode] of signalExitCodes) {
     signalBeingHandled = signal;
     primaryError ??= new Error(`received ${signal}`);
     process.exitCode = exitCode;
-    void cleanup().finally(async () => {
+    void cleanup().catch((error) => {
+      recordCleanupError("interrupted cleanup", error);
+    }).finally(async () => {
       result.ok = false;
       result.error = errorText(primaryError);
-      await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
-      removeLifecycleHandlers();
+      try {
+        await persistResult();
+      } finally {
+        removeLifecycleHandlers();
+        process.exitCode = exitCode;
+      }
+    }).catch((error) => {
+      console.error(errorText(error));
       process.exitCode = exitCode;
     });
   };
@@ -897,7 +1004,7 @@ process.on("exit", exitLastResort);
 
 try {
   createDatabase(upgradeDatabase);
-  result.upgrade.target101.flywayOutputTail = flywayMigrate(upgradeDatabase, 101);
+  result.upgrade.target101.flywayOutputTail = await flywayMigrate(upgradeDatabase, 101);
   const target101History = migrationHistory(upgradeDatabase);
   const target101Versions = target101History.map((row) => row.version);
   assert(target101History.every((row) => row.success === true), "target=101 history contains a failed migration");
@@ -924,7 +1031,7 @@ try {
     digestsBefore: Object.fromEntries(Object.entries(beforeSnapshots).map(([schema, value]) => [schema, digest(value)]))
   };
 
-  result.upgrade.migration102.flywayOutputTail = flywayMigrate(upgradeDatabase, 104);
+  result.upgrade.migration102.flywayOutputTail = await flywayMigrate(upgradeDatabase, 104);
   const migratedHistory = migrationHistory(upgradeDatabase);
   const v102Rows = migratedHistory.filter((row) => row.version === "102");
   const v103Rows = migratedHistory.filter((row) => row.version === "103");
@@ -1007,7 +1114,7 @@ try {
   assert(result.upgrade.migration104.managedConstraints > 0 && result.upgrade.migration104.backupConstraints === 0, "V104 managed/backup constraint modes differ from contract");
   assert(result.upgrade.migration104.accountSetForeignKeys === 0, "V104 must not add an account-set FK exemption");
 
-  result.upgrade.latest.flywayOutputTail = flywayMigrate(upgradeDatabase);
+  result.upgrade.latest.flywayOutputTail = await flywayMigrate(upgradeDatabase);
   const latestHistory = migrationHistory(upgradeDatabase);
   const latestMigrations = assertPublishedMigrationHistory(latestHistory, "A141 upgrade history");
   const currentHeadRows = latestHistory.filter((row) => row.version === migrationHead.version);
@@ -1015,8 +1122,8 @@ try {
   assert(currentHeadRows.length === 1 && currentHeadRows[0].success === true && currentHeadRows[0].script === migrationHead.script, `repository current head mismatch: ${JSON.stringify({ expected: migrationHead, actual: currentHeadRows })}`);
   assert(latestHistory.at(-1)?.version === migrationHead.version, `repository latest must be V${migrationHead.version}: ${JSON.stringify(latestHistory.at(-1))}`);
   assert(
-    Number(latestNumbering.publicChecks) === 119
-      && Number(latestNumbering.tenantChecks) === 119
+    Number(latestNumbering.publicChecks) === latestTopology.checkConstraints
+      && Number(latestNumbering.tenantChecks) === latestTopology.checkConstraints
       && Number(latestNumbering.versionCopies) === 3
       && Number(latestNumbering.legacyRows) === 0,
     `Current-head managed topology / V105 numbering shape mismatch: ${JSON.stringify(latestNumbering)}`
@@ -1034,7 +1141,7 @@ try {
     numbering: latestNumbering
   };
 
-  const repeatFlywayOutput = flywayMigrate(upgradeDatabase);
+  const repeatFlywayOutput = await flywayMigrate(upgradeDatabase);
   const repeatFlywayHistory = migrationHistory(upgradeDatabase);
   const repeatFlywaySnapshots = {
     public: migratedSnapshot("public", fixtures.public),
@@ -1068,7 +1175,7 @@ try {
     Number(psql(upgradeDatabase, `SELECT public.jdy_sync_tenant_schema(${sqlLiteral(tenantSchema)}, FALSE)`))
   ];
   const tenantAfterSync = migratedSnapshot(tenantSchema, fixtures.tenant);
-  assert(same(syncCounts, [90, 90]), `repeat tenant sync counts should be 90/90, got ${JSON.stringify(syncCounts)}`);
+  assert(same(syncCounts, Array(2).fill(latestTopology.managedTables)), `repeat tenant sync counts should match the frozen latest catalog, got ${JSON.stringify(syncCounts)}`);
   assert(same(tenantBeforeSync, tenantAfterSync), "repeat tenant sync changed migrated settlement data");
   result.upgrade.repeatTenantSync = {
     managedCounts: syncCounts,
@@ -1196,7 +1303,7 @@ try {
   }
 
   createDatabase(freshDatabase);
-  result.fresh.flywayOutputTail = flywayMigrate(freshDatabase);
+  result.fresh.flywayOutputTail = await flywayMigrate(freshDatabase);
   const freshHistory = migrationHistory(freshDatabase);
   const sourceFiles = migrationHead.sourceScripts;
   const historyScripts = freshHistory.map((row) => row.script);
@@ -1249,14 +1356,14 @@ try {
     )::text
   `);
   assert(freshHistory.at(-1)?.version === migrationHead.version, `fresh migration max version should be V${migrationHead.version}: ${JSON.stringify(freshHistory.at(-1))}`);
-  assert(Number(freshMetrics.managedTables) === 90, `fresh managed table count should be 90: ${JSON.stringify(freshMetrics)}`);
+  assert(Number(freshMetrics.managedTables) === latestTopology.managedTables, `fresh managed table count should match the frozen latest catalog: ${JSON.stringify(freshMetrics)}`);
   assert(Number(freshMetrics.formalTables) === 4, `fresh formal settlement table count should be four: ${JSON.stringify(freshMetrics)}`);
   assert(Number(freshMetrics.salesReturnTables) === 3, `fresh sales return table count should be three: ${JSON.stringify(freshMetrics)}`);
   assert(Number(freshMetrics.importBatchTables) === 1, `fresh import batch table count should be one: ${JSON.stringify(freshMetrics)}`);
   assert(Number(freshMetrics.receivableOffsetColumns) === 1, `fresh AR return offset column count should be one: ${JSON.stringify(freshMetrics)}`);
   assert(Number(freshMetrics.legacyReceipts) === 0 && Number(freshMetrics.legacyPayments) === 0, `fresh database unexpectedly contains legacy settlements: ${JSON.stringify(freshMetrics)}`);
   assert(Number(freshMetrics.nonPublicRegisteredTenants) === 0, `fresh database unexpectedly registered tenant schemas: ${JSON.stringify(freshMetrics)}`);
-  assert(Number(freshMetrics.managedChecks) === 119 && freshMetrics.numberingVersionType === "bigint", `fresh current-head topology/numbering metrics mismatch: ${JSON.stringify(freshMetrics)}`);
+  assert(Number(freshMetrics.managedChecks) === latestTopology.checkConstraints && freshMetrics.numberingVersionType === "bigint", `fresh current-head topology/numbering metrics mismatch: ${JSON.stringify(freshMetrics)}`);
   result.fresh = {
     ...result.fresh,
     historyCount: freshHistory.length,
@@ -1270,15 +1377,23 @@ try {
 } catch (error) {
   primaryError = error;
 } finally {
-  await cleanup();
-  removeLifecycleHandlers();
-  result.ok = primaryError == null && result.cleanup.errors.length === 0;
-  if (primaryError) {
-    result.error = errorText(primaryError);
-  } else if (result.cleanup.errors.length > 0) {
-    result.error = result.cleanup.errors.join("; ");
+  try {
+    await cleanup();
+  } catch (error) {
+    recordCleanupError("final cleanup", error);
+  } finally {
+    result.ok = primaryError == null && result.cleanup.errors.length === 0;
+    if (primaryError) {
+      result.error = errorText(primaryError);
+    } else if (result.cleanup.errors.length > 0) {
+      result.error = result.cleanup.errors.join("; ");
+    }
+    try {
+      await persistResult();
+    } finally {
+      removeLifecycleHandlers();
+    }
   }
-  await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
 }
 
 if (primaryError) {
@@ -1290,7 +1405,7 @@ if (result.cleanup.errors.length > 0) {
 
 console.log(JSON.stringify({
   ok: result.ok,
-  result: path.relative(rootDir, resultPath),
+  result: path.relative(rootDir, runResultPath),
   upgrade: {
     target: result.upgrade.target101.maxVersion,
     migrated: result.upgrade.migration102.history?.version,

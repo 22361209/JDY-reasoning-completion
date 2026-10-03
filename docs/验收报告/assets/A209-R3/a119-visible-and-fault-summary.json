@@ -1,0 +1,42 @@
+{
+  "runId": "4be8374c02e8d984",
+  "ok": true,
+  "startedAt": "2026-10-03T02:14:15.671Z",
+  "finishedAt": "2026-10-03T02:19:57.116Z",
+  "sourceSha256": "cd1cfb47a2e458fe5663b1afa55847daf67c9af1f45b26375292392d4bfa2b59",
+  "cases": [
+    {
+      "label": "normal",
+      "ok": true,
+      "assertions": {
+        "cancelKeepsDirtySalesOrderTab": true,
+        "cancelKeepsOriginalAccountSet": true,
+        "acceptRefreshesBusinessTabsToHome": true,
+        "homeShowsTargetAccountSet": true
+      },
+      "cleanup": {
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "ownershipVerified": true,
+        "identityClosed": true,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true
+      }
+    },
+    {
+      "label": "fault",
+      "ok": true,
+      "controlledAfterCreateFaultObserved": true,
+      "cleanup": {
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "ownershipVerified": true,
+        "identityClosed": true,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true
+      }
+    }
+  ]
+}

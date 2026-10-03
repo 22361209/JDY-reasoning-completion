@@ -65,32 +65,35 @@ const multilevelProductionPurchasePlanningMigrationPath = path.join(
 const container = process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres";
 const database = process.env.JDY_DATABASE || "jdy_erp";
 const databaseUser = process.env.JDY_DATABASE_USER || "jdy";
+const token = randomBytes(5).toString("hex");
 const writableTenantFixtures = [
   {
-    accountSetCode: "A119OPS-49F5546B",
-    schema: "tenant_a119ops_49f5546b",
+    id: randomUUID(),
+    accountSetCode: `A137-OPS-${token.toUpperCase()}`,
+    schema: `tenant_a137_ops_${token}`,
     enabled: true,
     initialized: false
   },
   {
-    accountSetCode: "A119UI",
-    schema: "tenant_a119ui",
+    id: randomUUID(),
+    accountSetCode: `A137-UI-${token.toUpperCase()}`,
+    schema: `tenant_a137_ui_${token}`,
     enabled: true,
     initialized: true
   }
 ];
 const writableFixtureSchemas = writableTenantFixtures.map((fixture) => fixture.schema);
 const expectedMetrics = {
-  baseTables: 90,
-  managedTables: 90,
-  primaryKeys: 90,
-  uniqueConstraints: 87,
-  foreignKeys: 199,
-  checkConstraints: 119,
+  baseTables: 92,
+  managedTables: 92,
+  primaryKeys: 92,
+  uniqueConstraints: 90,
+  foreignKeys: 203,
+  checkConstraints: 130,
   unvalidatedForeignKeys: 0,
   columnMismatchCount: 0,
   referenceConstraintMismatchCount: 0,
-  referenceForeignKeyCount: 199,
+  referenceForeignKeyCount: 203,
   referenceForeignKeyMismatchCount: 0,
   retiredTaxColumns: 0,
   forbiddenAccountSetForeignKeys: 0
@@ -110,7 +113,6 @@ const quarantinedActorMarkers = [
   "A136_ACTOR_20260713010936_d3ae85cc07",
   "A136_ACTOR_20260713013041_569a349279"
 ];
-const token = randomBytes(5).toString("hex");
 const tokenNumber = Number.parseInt(token.slice(0, 7), 16) + 1;
 const fixtureCode = `A137-${token.toUpperCase()}`;
 const topology = {
@@ -162,7 +164,7 @@ const result = {
   registeredTenantTopology: {},
   writableFixtureSync: {},
   mutationBoundary: {
-    allowedPersistentTenantFixtures: writableTenantFixtures,
+    allowedRunOwnedTenantFixtures: writableTenantFixtures,
     rollbackOnlyTemporarySchemas: [
       topology.schema,
       topology.missingSchema,
@@ -184,6 +186,11 @@ let primaryError = null;
 let registeredSchemas = [];
 let registeredTenantInventoryBaseline = [];
 const registeredTenantBaselines = new Map();
+const originalTenantBaselines = new Map();
+let originalInventory = null;
+let ownedCreationAttempted = false;
+const ownershipPath = path.join(verificationDir, `a137-${token}-ownership.json`);
+const runResultPath = path.join(verificationDir, `a137-${token}-result.json`);
 try {
   const migrationSource = await readFile(migrationPath, "utf8");
   const runtimeGuardMigrationSource = await readFile(runtimeGuardMigrationPath, "utf8");
@@ -535,6 +542,18 @@ try {
     sourceSha256: createHash("sha256").update(multilevelProductionPurchasePlanningMigrationSource).digest("hex")
   };
 
+  originalInventory = registeredTenantInventory();
+  assertRegisteredTenantInventory(originalInventory, true);
+  for (const registration of originalInventory) {
+    const metrics = sqlJson(schemaMetricsSql(registration.schema));
+    assertMetrics(registration.schema, metrics);
+    originalTenantBaselines.set(registration.schema, tenantFingerprints(registration.schema));
+  }
+  result.originalTenantInventory = originalInventory;
+  const ownership = JSON.stringify({ token, database, fixtures: writableTenantFixtures }, null, 2) + "\n";
+  await writeFile(ownershipPath, ownership, { flag: "wx", mode: 0o600 });
+  result.ownership = { path: path.relative(rootDir, ownershipPath), sha256: createHash("sha256").update(ownership).digest("hex") };
+  provisionRunOwnedTenants();
   registeredTenantInventoryBaseline = registeredTenantInventory();
   assertRegisteredTenantInventory(registeredTenantInventoryBaseline);
   result.registeredTenantInventory.before = registeredTenantInventoryBaseline;
@@ -566,7 +585,7 @@ try {
     const firstManagedCount = Number(sqlScalar(
       `SELECT public.jdy_sync_tenant_schema(${sqlLiteral(schema)}, FALSE)`
     ));
-    assert(firstManagedCount === 90, `${schema} first sync returned ${firstManagedCount}, expected 90`);
+    assert(firstManagedCount === 92, `${schema} first sync returned ${firstManagedCount}, expected 92`);
     const afterFirstMetrics = sqlJson(schemaMetricsSql(schema));
     assertMetrics(`${schema} after first sync`, afterFirstMetrics);
     const afterFirst = tenantFingerprints(schema);
@@ -574,7 +593,7 @@ try {
     const secondManagedCount = Number(sqlScalar(
       `SELECT public.jdy_sync_tenant_schema(${sqlLiteral(schema)}, FALSE)`
     ));
-    assert(secondManagedCount === 90, `${schema} second sync returned ${secondManagedCount}, expected 90`);
+    assert(secondManagedCount === 92, `${schema} second sync returned ${secondManagedCount}, expected 92`);
     const afterSecondMetrics = sqlJson(schemaMetricsSql(schema));
     assertMetrics(`${schema} after second sync`, afterSecondMetrics);
     const afterSecond = tenantFingerprints(schema);
@@ -656,25 +675,125 @@ try {
   } catch (tenantVerificationError) {
     result.registeredTenantVerificationError = errorText(tenantVerificationError);
   }
+} finally {
+  try {
+    removeRunOwnedTenants();
+    if (originalInventory !== null && originalTenantBaselines.size === originalInventory.length) {
+      const finalInventory = registeredTenantInventory();
+      assert(same(finalInventory, originalInventory), "A137 original tenant inventory changed after owned cleanup");
+      for (const registration of originalInventory) {
+        assertFingerprints(registration.schema, originalTenantBaselines.get(registration.schema),
+          tenantFingerprints(registration.schema), "owned fixture creation, checks and cleanup");
+      }
+      result.originalTenantInventoryUnchanged = true;
+    }
+  } catch (cleanupError) {
+    primaryError ||= cleanupError;
+    result.ok = false;
+    result.runOwnedCleanupError = errorText(cleanupError);
+  }
 }
 
 result.finishedAt = new Date().toISOString();
+await writeFile(runResultPath, `${JSON.stringify(result, null, 2)}\n`);
 await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
 console.log(JSON.stringify({
   ok: result.ok,
-  resultPath: path.relative(rootDir, resultPath),
+  resultPath: path.relative(rootDir, runResultPath),
   registeredSchemas: result.registeredSchemas ?? [],
   readOnlySchemas: Object.entries(result.registeredTenantTopology)
     .filter(([, tenant]) => tenant.mode === "read-only")
     .map(([schema]) => schema),
   writableFixtureSchemas,
   topologyChecks: Object.values(result.topologies).filter((entry) => entry?.ok === true).length,
-  cleanup: result.cleanup
+  cleanup: result.cleanup,
+  runOwnedCleanup: result.runOwnedCleanup,
+  originalTenantInventoryUnchanged: result.originalTenantInventoryUnchanged
 }, null, 2));
 
 if (primaryError) {
   console.error(errorText(primaryError));
   process.exitCode = 1;
+}
+
+
+function provisionRunOwnedTenants() {
+  for (const fixture of writableTenantFixtures) {
+    const occupied = Number(sqlScalar(`SELECT
+      (SELECT count(*) FROM public.sys_account_set WHERE id=${uuidLiteral(fixture.id)}
+        OR code=${sqlLiteral(fixture.accountSetCode)} OR schema_name=${sqlLiteral(fixture.schema)})
+      + (SELECT count(*) FROM pg_namespace WHERE nspname=${sqlLiteral(fixture.schema)})`));
+    assert(occupied === 0, `A137 owned fixture identity already exists: ${fixture.accountSetCode}`);
+  }
+  ownedCreationAttempted = true;
+  // Synchronous SQL owns both fixtures; no API identity, grants or in-flight
+  // application requests are involved. The two registrations commit together.
+  sqlScalar(`BEGIN; SET LOCAL lock_timeout='5s';
+    ${writableTenantFixtures.map(fixture => `
+      INSERT INTO public.sys_account_set(id,code,name,environment,database_name,schema_name,
+        attachment_prefix,redis_key_prefix,accounting_period,business_period,enabled,initialized)
+      VALUES (${uuidLiteral(fixture.id)},${sqlLiteral(fixture.accountSetCode)},${sqlLiteral(fixture.accountSetCode)},
+        ${sqlLiteral(`A137 owned ${token}`)},current_database(),${sqlLiteral(fixture.schema)},
+        ${sqlLiteral(`account-sets/${fixture.accountSetCode}`)},${sqlLiteral(fixture.accountSetCode)},
+        '2026-10','2026-10',TRUE,${fixture.initialized ? 'TRUE' : 'FALSE'});
+      SELECT public.jdy_sync_tenant_schema(${sqlLiteral(fixture.schema)},TRUE);
+    `).join('\n')}
+    COMMIT;`);
+}
+
+function removeRunOwnedTenants() {
+  if (!ownedCreationAttempted) return;
+  const existing = registeredTenantInventory();
+  for (const fixture of writableTenantFixtures) {
+    const claims = existing.filter(row => row.id === fixture.id || row.accountSetCode === fixture.accountSetCode || row.schema === fixture.schema);
+    const schemaExists = sqlScalar(`SELECT to_regnamespace(${sqlLiteral(fixture.schema)}) IS NOT NULL`) === 't';
+    if (claims.length === 0 && !schemaExists) continue;
+    assertFixtureWriteTarget(fixture, existing);
+    assert(schemaExists, `A137 owned schema missing: ${fixture.schema}`);
+    const baseline = registeredTenantBaselines.get(fixture.schema);
+    if (baseline) assertFingerprints(fixture.schema, baseline.fingerprints, tenantFingerprints(fixture.schema), 'before owned removal');
+    // All fixture business mutations ran in BEGIN/ROLLBACK transactions. Refuse
+    // to drop an owned tenant if any table contains data or a new reference exists.
+    sqlScalar(`BEGIN; SET LOCAL lock_timeout='5s';
+      SELECT id FROM public.sys_account_set WHERE id=${uuidLiteral(fixture.id)} FOR UPDATE;
+      DO $owned$ DECLARE table_row RECORD; row_count BIGINT; owned_tables TEXT; BEGIN
+        IF (SELECT count(*) FROM public.sys_account_set WHERE id=${uuidLiteral(fixture.id)}
+            AND code=${sqlLiteral(fixture.accountSetCode)} AND name=${sqlLiteral(fixture.accountSetCode)}
+            AND schema_name=${sqlLiteral(fixture.schema)} AND environment=${sqlLiteral(`A137 owned ${token}`)}
+            AND database_name=current_database() AND version=0 AND enabled=TRUE
+            AND initialized=${fixture.initialized ? 'TRUE' : 'FALSE'}) <> 1
+          THEN RAISE EXCEPTION 'A137 owned registration drift'; END IF;
+        IF EXISTS(SELECT 1 FROM public.sys_user WHERE default_account_set_id=${uuidLiteral(fixture.id)})
+          OR EXISTS(SELECT 1 FROM public.sys_session_account_scope WHERE account_set_id=${uuidLiteral(fixture.id)})
+          OR EXISTS(SELECT 1 FROM public.sys_account_set_backup WHERE account_set_id=${uuidLiteral(fixture.id)})
+          OR EXISTS(SELECT 1 FROM public.sys_user_account_set WHERE account_set_id=${uuidLiteral(fixture.id)})
+          THEN RAISE EXCEPTION 'A137 owned tenant acquired external references'; END IF;
+        IF (SELECT count(*) FROM pg_tables WHERE schemaname=${sqlLiteral(fixture.schema)}) <> 92
+          THEN RAISE EXCEPTION 'A137 owned table set drift'; END IF;
+        FOR table_row IN SELECT tablename FROM pg_tables WHERE schemaname=${sqlLiteral(fixture.schema)} ORDER BY tablename LOOP
+          EXECUTE format('LOCK TABLE %I.%I IN ACCESS EXCLUSIVE MODE',${sqlLiteral(fixture.schema)},table_row.tablename);
+          EXECUTE format('SELECT count(*) FROM %I.%I',${sqlLiteral(fixture.schema)},table_row.tablename) INTO row_count;
+          IF row_count<>0 THEN RAISE EXCEPTION 'A137 owned tenant has unexpected rows: %',table_row.tablename; END IF;
+        END LOOP;
+        IF EXISTS(SELECT 1 FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace
+          WHERE c.confrelid IN (SELECT cl.oid FROM pg_class cl JOIN pg_namespace ns ON ns.oid=cl.relnamespace WHERE ns.nspname=${sqlLiteral(fixture.schema)})
+          AND n.nspname<>${sqlLiteral(fixture.schema)}) THEN RAISE EXCEPTION 'A137 external schema references owned tables'; END IF;
+        SELECT string_agg(format('%I.%I',schemaname,tablename),', ' ORDER BY tablename)
+          INTO owned_tables FROM pg_tables WHERE schemaname=${sqlLiteral(fixture.schema)};
+        -- All mutually related owned tables are explicit targets; RESTRICT
+        -- rejects every external dependency instead of cascading into it.
+        EXECUTE 'DROP TABLE ' || owned_tables || ' RESTRICT';
+      END $owned$;
+      DROP SCHEMA ${quoteIdentifier(fixture.schema)} RESTRICT;
+      DELETE FROM public.sys_account_set WHERE id=${uuidLiteral(fixture.id)};
+      COMMIT;`);
+  }
+  const remaining = Number(sqlScalar(`SELECT
+    (SELECT count(*) FROM public.sys_account_set WHERE id=ANY(ARRAY[${writableTenantFixtures.map(f => uuidLiteral(f.id)).join(',')}])
+      OR code=ANY(${sqlTextArray(writableTenantFixtures.map(f => f.accountSetCode))}) OR schema_name=ANY(${sqlTextArray(writableFixtureSchemas)}))
+    + (SELECT count(*) FROM pg_namespace WHERE nspname=ANY(${sqlTextArray(writableFixtureSchemas)}))`));
+  assert(remaining === 0, 'A137 owned tenant residue remains');
+  result.runOwnedCleanup = { remaining, synchronousSqlOnly: true };
 }
 
 function runEnforcementChecks(firstFixture, secondFixture) {
@@ -901,7 +1020,7 @@ function runTopologyChecks() {
     BEGIN
       first_count := public.jdy_sync_tenant_schema(${sqlLiteral(topology.schema)}, FALSE);
       second_count := public.jdy_sync_tenant_schema(${sqlLiteral(topology.schema)}, FALSE);
-      IF first_count <> 90 OR second_count <> 90 THEN
+      IF first_count <> 92 OR second_count <> 92 THEN
         RAISE EXCEPTION 'A137 repeated create_missing=FALSE returned unexpected counts: first=% second=%',
           first_count, second_count;
       END IF;
@@ -1089,8 +1208,8 @@ function registeredTenantInventory() {
   `);
 }
 
-function assertRegisteredTenantInventory(inventory) {
-  assert(Array.isArray(inventory) && inventory.length > 0, "registered tenant inventory is empty");
+function assertRegisteredTenantInventory(inventory, allowEmpty = false) {
+  assert(Array.isArray(inventory) && (allowEmpty || inventory.length > 0), "registered tenant inventory is empty");
   const seenSchemas = new Set();
   const seenCodes = new Set();
   for (const registration of inventory) {
@@ -1099,8 +1218,10 @@ function assertRegisteredTenantInventory(inventory) {
     assert(/^[a-z][a-z0-9_]{0,62}$/.test(String(registration.schema ?? "")), `registered tenant schema is unsafe: ${JSON.stringify(registration)}`);
     assert(registration.database === database, `registered tenant database drifted: ${JSON.stringify(registration)}`);
     assert(typeof registration.enabled === "boolean" && typeof registration.initialized === "boolean", `registered tenant lifecycle flags are invalid: ${JSON.stringify(registration)}`);
-    assert(seenCodes.add(registration.accountSetCode), `registered tenant code is duplicated: ${registration.accountSetCode}`);
-    assert(seenSchemas.add(registration.schema), `registered tenant schema is duplicated: ${registration.schema}`);
+    assert(!seenCodes.has(registration.accountSetCode), `registered tenant code is duplicated: ${registration.accountSetCode}`);
+    assert(!seenSchemas.has(registration.schema), `registered tenant schema is duplicated: ${registration.schema}`);
+    seenCodes.add(registration.accountSetCode);
+    seenSchemas.add(registration.schema);
   }
 }
 
@@ -1112,7 +1233,8 @@ function assertFixtureWriteTarget(fixture, inventory) {
   assert(claims.length === 1, `writable fixture registration is not unique: ${JSON.stringify(fixture)} claims=${JSON.stringify(claims)}`);
   const [registration] = claims;
   assert(
-    registration.accountSetCode === fixture.accountSetCode
+    registration.id === fixture.id
+      && registration.accountSetCode === fixture.accountSetCode
       && registration.schema === fixture.schema
       && registration.database === database
       && registration.enabled === fixture.enabled

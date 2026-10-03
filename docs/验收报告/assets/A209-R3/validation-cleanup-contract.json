@@ -1,0 +1,58 @@
+{
+  "ok": true,
+  "kind": "mock-control-flow",
+  "sourceDigests": {
+    "a119-account-set-switch-ui-regression.mjs": "f4c1e8e3b5677b824e602982c7c75539211d5e28d5c00a6e17298ce53815a79f",
+    "a200-material-return-regression.mjs": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+    "a202-backup-location-regression.mjs": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42"
+  },
+  "cases": [
+    {
+      "name": "A119 after-create fault closes identity before exact owned-account removal",
+      "ok": true
+    },
+    {
+      "name": "A119 browser close failure retains the account and still attempts identity cleanup",
+      "ok": true
+    },
+    {
+      "name": "A119 drain or ownership failure always attempts identity cleanup and forbids account removal",
+      "ok": true
+    },
+    {
+      "name": "A200 seed fault preserves failure, writes private ownership first and cleans all mocked owned rows",
+      "ok": true
+    },
+    {
+      "name": "A200 rejected/open/active/unmanaged drain or failed client close forbids destructive SQL and closes both identities",
+      "ok": true
+    },
+    {
+      "name": "A200 foreign inventory source is rejected by real ownership validation before deletion",
+      "ok": true
+    },
+    {
+      "name": "A202 existing original row is persisted privately before save and restored before directory removal",
+      "ok": true
+    },
+    {
+      "name": "A202 originally absent setting produces the null-row restoration branch",
+      "ok": true
+    },
+    {
+      "name": "A202 database restoration refusal retains its directory and recovery evidence",
+      "ok": true
+    },
+    {
+      "name": "A202 rejected/open/active/unmanaged drain or browser close failure retains directory and still closes identities",
+      "ok": true
+    }
+  ],
+  "limitations": [
+    "No PostgreSQL, Redis, HTTP, browser, child process or real artifact write is executed.",
+    "SQL mocks acknowledge success or inject failure; they do not parse SQL or prove transaction, constraint, lock or restoration semantics.",
+    "A119 executes its extracted runCase with ownership/database collaborators mocked; A200/A202 execute their complete source with imports replaced by mocks.",
+    "Real UI assertions, SQL execution, fixture integration and final suite cleanup remain the responsibility of the formal area run."
+  ],
+  "scenarioCount": 20
+}

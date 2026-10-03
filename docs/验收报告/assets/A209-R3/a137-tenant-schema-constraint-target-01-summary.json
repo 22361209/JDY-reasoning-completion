@@ -1,0 +1,53 @@
+{
+  "runId": "35c5fc253f9147da80ddd80b7b381920",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T02:30:30.424Z",
+  "finishedAt": "2026-10-03T02:31:34.342Z",
+  "sourceSummarySha256": "fb8e1edba74d4e232069a8142f641e470685101eae8b0a0071ad0f49a2f48911",
+  "results": [
+    {
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 31394,
+      "sharedStateInvariantError": null
+    }
+  ],
+  "closure": {
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "814fb7305659ac803f9af756fbd454cc9e4e14f09b593c7d100c0ab7f27f0543",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 2,
+      "exposedFiles": [],
+      "remediatedFiles": [],
+      "classificationErrors": [],
+      "cleanupErrors": [],
+      "residueFiles": []
+    }
+  },
+  "postflightOk": true,
+  "identityClosed": true
+}

@@ -1,0 +1,148 @@
+{
+  "task": "A209-R3",
+  "state": "checkpoint_not_accepted",
+  "baseline": "68365df7",
+  "preparedAt": "2026-10-03T10:54:08.819903+08:00",
+  "elapsedSecondsAtCheckpoint": 3559,
+  "goalObservation": {
+    "tokensUsed": 5906564,
+    "tokensAtActivation": 4497182,
+    "budget": "unbounded"
+  },
+  "modifiedScripts": {
+    "passed": 8,
+    "failed": 2
+  },
+  "systemAttempt": {
+    "executed": 17,
+    "passed": 16,
+    "failed": 1,
+    "skipped": 21
+  },
+  "subsequentFirstTargets": {
+    "executed": 9,
+    "passed": 7,
+    "failed": 2
+  },
+  "outOfScopeFailedScripts": [
+    "A136",
+    "A141",
+    "A151"
+  ],
+  "outOfScopeRootCauses": 2,
+  "fullRuns": 0,
+  "productionPathsUnchanged": [
+    "backend",
+    "frontend",
+    "config",
+    "scripts/helpers"
+  ],
+  "runtime": {
+    "isolationVerified": true,
+    "backendHealth": "UP",
+    "frontendHttp": 200,
+    "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f"
+  },
+  "review": "independent read-only review; no remaining P0-P2 in R3 diff",
+  "limitations": [
+    "Original system run remains failed; targeted runs do not rewrite it.",
+    "12 system scripts have no execution in this R3 phase.",
+    "A141/A151 fresh stages after failed restore did not execute.",
+    "Mock cleanup contracts do not prove real SQL or operating-system signal behavior.",
+    "R3/R2/R1/A209 and overall 18-package Goal are not complete."
+  ],
+  "assets": [
+    {
+      "path": "a119-cancel-keeps-draft.png",
+      "sha256": "4db64d29aac66b5cbd89f7d12a3b611fb6ffb9f346940fead2a2957896b77778"
+    },
+    {
+      "path": "a119-switch-target-home.png",
+      "sha256": "c050e7aa508fa6ba320ad6e6c84543ead4ca18328c8c0b0b4216d143201fa9ff"
+    },
+    {
+      "path": "a119-visible-and-fault-summary.json",
+      "sha256": "414bbadff79b464cced7290b75e9b8e1bc7631e59ddcdfe3060fa0923c9962c3"
+    },
+    {
+      "path": "a137-tenant-schema-constraint-target-01-summary.json",
+      "sha256": "f8dba8f633f21c317b71b5836a490855fa2878e4662c28f22f38ebd0d737a117"
+    },
+    {
+      "path": "a141-settlement-migration-target-01-summary.json",
+      "sha256": "bd7bd1253b6f10db45ed95e4d1b370d6373e577e99b7dfed4d6f6063c4a5c096"
+    },
+    {
+      "path": "a142-sales-return-migration-target-01-summary.json",
+      "sha256": "de5d713d7a38ab130ceaf6cb05e5877c9cde8af85a6493ab2c32a4ce82466b64"
+    },
+    {
+      "path": "a146-numbering-rule-migration-target-01-summary.json",
+      "sha256": "df992e96f041bed23389ca23d9b483199449ba02756a9d93f32165440378445c"
+    },
+    {
+      "path": "a147-inventory-source-trace-migration-target-01-summary.json",
+      "sha256": "2c047abb1986cbedeac1e798cf6791edb277c34c8e52ccd854d36c8c0a549e4a"
+    },
+    {
+      "path": "a151-material-scrap-migration-target-01-summary.json",
+      "sha256": "aa7e16b486b630a7f2d0731c5d5ca107ea1a66a94480c4a3992353d5ba18d1cc"
+    },
+    {
+      "path": "a167-production-plan-multi-line-migration-target-01-summary.json",
+      "sha256": "8ad2a67aebf27599c0056f7331fdf4b725ef4b930b5836830ce89bda5a938cbe"
+    },
+    {
+      "path": "a200-material-return-target-01-summary.json",
+      "sha256": "fe07997f6f427319b67e0af9237f840f2efdec9f72592835b1ca99601197d5f3"
+    },
+    {
+      "path": "a200-return-audited.png",
+      "sha256": "bd705bfabb5d999db1d8515d7e700ae5b05249e7602064fa9e89e4ff522a5e2d"
+    },
+    {
+      "path": "a200-visible-summary.json",
+      "sha256": "2950cb3644efc6950e27be70db6db8d4c461a113b5a168d414eb7104dfab2c33"
+    },
+    {
+      "path": "a202-backup-location-target-01-summary.json",
+      "sha256": "871dc7436346d501576c8962c62ea4bf856ea69f6ae489c710c1e752f149b8dc"
+    },
+    {
+      "path": "a202-backup-location.png",
+      "sha256": "59246b78e799f4d16351c53fd4d27824f3c98233f0773feb15cc1b43b0a80f56"
+    },
+    {
+      "path": "a202-visible-summary.json",
+      "sha256": "84b72090966be787dfd3105e6c163854a7b6757123aacb20a4a3c7c723483750"
+    },
+    {
+      "path": "area-system-attempt-01-summary.json",
+      "sha256": "c5dfc78e1fbaf07b64cb3e6f3c57f572660b24a33c9ecc71ce2dca3aa1a96fde"
+    },
+    {
+      "path": "auth-contract.json",
+      "sha256": "f90d19e3d47e6a37cf12afdd23a618702a9f84ae8a703595a10f2f2790e806a1"
+    },
+    {
+      "path": "child-process-guard-contract.json",
+      "sha256": "3d766d4748ddf192580b8d67618d037d8e52ea53880850c038ceb1d403f134c0"
+    },
+    {
+      "path": "docs-governance-checkpoint.json",
+      "sha256": "c28396e2c2cfa5e6783c50a96251045d88217242b92638a4bb1a416032f519b4"
+    },
+    {
+      "path": "frozen-boundary.json",
+      "sha256": "12bf2e8988fe5742890916134d9983bdd79e0f11277953d86c641995d3d928b6"
+    },
+    {
+      "path": "migration-cleanup-contract.json",
+      "sha256": "3351c2d8adace4e5c7bfbdff1ffc5861995c6f00736d32a8114031c04503554e"
+    },
+    {
+      "path": "validation-cleanup-contract.json",
+      "sha256": "d0ac509167a5c193a7b760b81787c3335d76552a4baef94e105486deca3ea568"
+    }
+  ]
+}

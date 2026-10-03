@@ -1,0 +1,12 @@
+{
+  "baseline": "68365df7",
+  "verifiedAt": "2026-10-03T02:14:16.109726+00:00",
+  "unchangedPaths": [
+    "backend",
+    "frontend",
+    "config",
+    "scripts/helpers"
+  ],
+  "includesAllHistoricalMigrations": true,
+  "indexSha256": "b79bcf21c2206df3b2de3e1487e768e5f91f2dbd489a5e7c26c1fb46d8b0595f"
+}

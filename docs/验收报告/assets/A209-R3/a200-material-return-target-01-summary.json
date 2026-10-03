@@ -1,0 +1,47 @@
+{
+  "runId": "fd07b94f9e9a4832ab660c0f1f93e519",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T02:47:58.717Z",
+  "finishedAt": "2026-10-03T02:49:19.762Z",
+  "sourceSummarySha256": "bff077c2c07f2d2f15735eeeb38153c2050fb753e1ada61d68828392f585053e",
+  "results": [
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 54377,
+      "sharedStateInvariantError": null
+    }
+  ],
+  "closure": {
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "814fb7305659ac803f9af756fbd454cc9e4e14f09b593c7d100c0ab7f27f0543",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true
+    }
+  },
+  "postflightOk": true,
+  "identityClosed": true
+}

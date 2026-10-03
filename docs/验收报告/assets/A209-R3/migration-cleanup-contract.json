@@ -1,0 +1,189 @@
+{
+  "ok": true,
+  "scripts": 6,
+  "cases": 30,
+  "coverage": "extracted create/drop/stop/cleanup/persist functions and actual main finalization",
+  "limitations": [
+    "Docker, PostgreSQL, Redis, process identity, signals, file writes and polling time are mocked.",
+    "Does not prove OS process ownership, real migration behavior, signal delivery or filesystem durability.",
+    "Does not execute the complete migration scripts or their signal-handler callbacks."
+  ],
+  "sources": [
+    {
+      "script": "a141-settlement-migration-regression.mjs",
+      "sha256": "ddf1ed3038a5dad2f11bba7d73da34f63dd4a16e6a0b01a34e38ce44170ec727"
+    },
+    {
+      "script": "a142-sales-return-migration-regression.mjs",
+      "sha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441"
+    },
+    {
+      "script": "a146-numbering-rule-migration-regression.mjs",
+      "sha256": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122"
+    },
+    {
+      "script": "a147-inventory-source-trace-migration-regression.mjs",
+      "sha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686"
+    },
+    {
+      "script": "a151-material-scrap-migration-regression.mjs",
+      "sha256": "22506a0ea177b854997f3d28c7261d78273c1bba7c5ba9e8ae59bad8014d465e"
+    },
+    {
+      "script": "a167-production-plan-multi-line-migration-regression.mjs",
+      "sha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5"
+    }
+  ],
+  "results": [
+    {
+      "script": "a141-settlement-migration-regression.mjs",
+      "scenario": "create-rejected",
+      "ok": true
+    },
+    {
+      "script": "a141-settlement-migration-regression.mjs",
+      "scenario": "stoppable",
+      "ok": true
+    },
+    {
+      "script": "a141-settlement-migration-regression.mjs",
+      "scenario": "identity-error",
+      "ok": true
+    },
+    {
+      "script": "a141-settlement-migration-regression.mjs",
+      "scenario": "running",
+      "ok": true
+    },
+    {
+      "script": "a141-settlement-migration-regression.mjs",
+      "scenario": "cleanup-rejected",
+      "ok": true
+    },
+    {
+      "script": "a142-sales-return-migration-regression.mjs",
+      "scenario": "create-rejected",
+      "ok": true
+    },
+    {
+      "script": "a142-sales-return-migration-regression.mjs",
+      "scenario": "stoppable",
+      "ok": true
+    },
+    {
+      "script": "a142-sales-return-migration-regression.mjs",
+      "scenario": "identity-error",
+      "ok": true
+    },
+    {
+      "script": "a142-sales-return-migration-regression.mjs",
+      "scenario": "running",
+      "ok": true
+    },
+    {
+      "script": "a142-sales-return-migration-regression.mjs",
+      "scenario": "cleanup-rejected",
+      "ok": true
+    },
+    {
+      "script": "a146-numbering-rule-migration-regression.mjs",
+      "scenario": "create-rejected",
+      "ok": true
+    },
+    {
+      "script": "a146-numbering-rule-migration-regression.mjs",
+      "scenario": "stoppable",
+      "ok": true
+    },
+    {
+      "script": "a146-numbering-rule-migration-regression.mjs",
+      "scenario": "identity-error",
+      "ok": true
+    },
+    {
+      "script": "a146-numbering-rule-migration-regression.mjs",
+      "scenario": "running",
+      "ok": true
+    },
+    {
+      "script": "a146-numbering-rule-migration-regression.mjs",
+      "scenario": "cleanup-rejected",
+      "ok": true
+    },
+    {
+      "script": "a147-inventory-source-trace-migration-regression.mjs",
+      "scenario": "create-rejected",
+      "ok": true
+    },
+    {
+      "script": "a147-inventory-source-trace-migration-regression.mjs",
+      "scenario": "stoppable",
+      "ok": true
+    },
+    {
+      "script": "a147-inventory-source-trace-migration-regression.mjs",
+      "scenario": "identity-error",
+      "ok": true
+    },
+    {
+      "script": "a147-inventory-source-trace-migration-regression.mjs",
+      "scenario": "running",
+      "ok": true
+    },
+    {
+      "script": "a147-inventory-source-trace-migration-regression.mjs",
+      "scenario": "cleanup-rejected",
+      "ok": true
+    },
+    {
+      "script": "a151-material-scrap-migration-regression.mjs",
+      "scenario": "create-rejected",
+      "ok": true
+    },
+    {
+      "script": "a151-material-scrap-migration-regression.mjs",
+      "scenario": "stoppable",
+      "ok": true
+    },
+    {
+      "script": "a151-material-scrap-migration-regression.mjs",
+      "scenario": "identity-error",
+      "ok": true
+    },
+    {
+      "script": "a151-material-scrap-migration-regression.mjs",
+      "scenario": "running",
+      "ok": true
+    },
+    {
+      "script": "a151-material-scrap-migration-regression.mjs",
+      "scenario": "cleanup-rejected",
+      "ok": true
+    },
+    {
+      "script": "a167-production-plan-multi-line-migration-regression.mjs",
+      "scenario": "create-rejected",
+      "ok": true
+    },
+    {
+      "script": "a167-production-plan-multi-line-migration-regression.mjs",
+      "scenario": "stoppable",
+      "ok": true
+    },
+    {
+      "script": "a167-production-plan-multi-line-migration-regression.mjs",
+      "scenario": "identity-error",
+      "ok": true
+    },
+    {
+      "script": "a167-production-plan-multi-line-migration-regression.mjs",
+      "scenario": "running",
+      "ok": true
+    },
+    {
+      "script": "a167-production-plan-multi-line-migration-regression.mjs",
+      "scenario": "cleanup-rejected",
+      "ok": true
+    }
+  ]
+}

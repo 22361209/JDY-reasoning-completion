@@ -3,10 +3,11 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { open, readFile, unlink } from "node:fs/promises";
+import { mkdir, open, readFile, writeFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { assertPublishedMigrationHistory, currentMigrationHead } from "./helpers/current-migration-head.mjs";
 import { loginApi } from "./helpers/regression-auth.mjs";
 import {
   registerRegressionProcessTree,
@@ -15,12 +16,23 @@ import {
 } from "./helpers/regression-process-tree.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
+const rootDir = root;
 const migrationDir = path.join(root, "backend/src/main/resources/db/migration");
+const migrationHead = await currentMigrationHead(migrationDir);
 const container = process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres";
 const redisContainer = process.env.JDY_REDIS_CONTAINER || "jdy-erp-redis";
 const user = process.env.JDY_DATABASE_USER || "jdy";
 const password = process.env.JDY_DATABASE_PASSWORD || "jdy_dev";
+const databaseUser = user;
+const databasePassword = password;
 const token = randomBytes(6).toString("hex");
+const isolationDir = path.join(root, "verification/a147-migration-isolation");
+const resultPath = path.join(root, "verification/a147-inventory-source-trace-migration-regression.json");
+const runResultPath = path.join(isolationDir, `a147-migration-${token}-result.json`);
+const processes = [];
+let cleanupPromise = null;
+let signalBeingHandled = null;
+let resultWritePromise = Promise.resolve();
 const database = `jdy_a147_mig_${token}`;
 const freshDatabase = `jdy_a147_fresh_${token}`;
 const tenantSchema = `tenant_a147_mig_${token}`;
@@ -30,7 +42,20 @@ const tenantId = randomUUID();
 const newTenantId = randomUUID();
 const backupId = randomUUID();
 const redisNamespace = `jdy:a147:migration:${token}`;
-const passwordResetPrefix = `jdy:a147:{migration-${token}}:password-reset`;
+const passwordResetRedisPrefix = `jdy:a147:{migration-${token}}:password-reset`;
+const upgradeDatabase = database;
+const ownedDatabases = [database, freshDatabase];
+const createdDatabases = new Set();
+const migrationQuery = psqlDatabase;
+const result = {
+  ok: false, generatedAt: new Date().toISOString(), token,
+  runtime: { database, freshDatabase, tenantSchema, newTenantSchema, backupSchema },
+  migrationExecutions: [], processes: [],
+  restore: {},
+  cleanup: { databases: {}, residue: [], errors: [], processResidue: [], forcedProcessKills: [], redisKeysDeleted: 0, redisKeysRemaining: null },
+  failure: null
+};
+await mkdir(isolationDir, { recursive: true });
 
 const fixture = {
   categoryId: randomUUID(),
@@ -80,6 +105,7 @@ function identifier(value) {
 }
 
 function psqlDatabase(databaseName, statement) {
+  ensureRunning();
   return execFileSync(
     "docker",
     ["exec", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", user, "-d", databaseName, "-tAq", "-c", statement],
@@ -91,14 +117,17 @@ function psql(statement) {
   return psqlDatabase(database, statement);
 }
 
-function flyway(databaseName, target = null) {
+async function flyway(databaseName, target = null) {
+  ensureRunning();
+  assert(ownedDatabases.includes(databaseName), "migration database must belong to this run");
+  if (target == null) return migrateLatest(databaseName);
+  assert.equal(String(target), "104", "historical A147 target must be V104");
   const args = [
-    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://localhost:5432/${databaseName}`,
     `-Dflyway.user=${user}`,
     `-Dflyway.password=${password}`,
-    "-Dflyway.locations=classpath:db/migration"
+    `-Dflyway.locations=filesystem:${migrationDir}`
   ];
   if (target != null) args.push(`-Dflyway.target=${target}`);
   execFileSync("./scripts/backend-test.sh", args, {
@@ -383,6 +412,59 @@ function traceSnapshot(schema) {
   `).split(/\r?\n/).filter(Boolean);
 }
 
+function ensureRunning() {
+  if (signalBeingHandled) throw new Error(`migration interrupted by ${signalBeingHandled}`);
+}
+
+function errorText(error) {
+  return String(error instanceof Error ? error.stack ?? error.message : error)
+    .replaceAll(databasePassword, "[REDACTED]");
+}
+
+function persistResult() {
+  resultWritePromise = resultWritePromise.then(async () => {
+    result.runtime.createdDatabases = [...createdDatabases];
+    const source = `${JSON.stringify(result, null, 2)}\n`.replaceAll(databasePassword, "[REDACTED]");
+    await writeFile(runResultPath, source);
+    await writeFile(resultPath, source);
+  });
+  return resultWritePromise;
+}
+
+function assertCompleteHistory(databaseName) {
+  const rows = JSON.parse(migrationQuery(databaseName, `
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'version',version,'script',script,'type',type,'checksum',checksum,'success',success
+    ) ORDER BY installed_rank),'[]'::jsonb)::text
+    FROM public.flyway_schema_history WHERE version IS NOT NULL
+  `));
+  assert(rows.every((row) => row.success === true
+    && row.type === (row.script.startsWith("db.migration.") ? "JDBC" : "SQL")),
+  "latest history must contain successful SQL and Java migrations with exact types");
+  assert(JSON.stringify(rows.map((row) => row.script)) === JSON.stringify(migrationHead.sourceScripts),
+    "latest history must exactly match every repository SQL and Java migration");
+  assert(rows.at(-1)?.version === migrationHead.version && rows.at(-1)?.script === migrationHead.script,
+    "latest history must end at the repository migration head");
+  assertPublishedMigrationHistory(rows, "A147 complete migration history");
+  return rows;
+}
+
+async function migrateLatest(databaseName) {
+  ensureRunning();
+  const backend = await startBackend(databaseName, "flyway");
+  await stopBackend(backend);
+  ensureRunning();
+  const history = assertCompleteHistory(databaseName);
+  result.migrationExecutions.push({
+    database: databaseName, target: migrationHead.version,
+    driver: "spring-boot:run / classpath:db/migration",
+    log: path.relative(rootDir, backend.logPath), processStopped: backend.stopped,
+    history
+  });
+  return (await readFile(backend.logPath, "utf8")).split(/\r?\n/)
+    .filter((line) => /flyway|migrat/i.test(line)).slice(-20);
+}
+
 async function reserveHttpPort() {
   const server = http.createServer((_request, response) => response.end());
   await new Promise((resolve, reject) => {
@@ -392,11 +474,11 @@ async function reserveHttpPort() {
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
-  assert(port > 0, "failed to reserve an isolated backend port");
+  assert(port > 0 && port !== 8080, "failed to reserve isolated non-main backend port");
   return port;
 }
 
-async function tailFile(filePath, maximumLength = 12_000) {
+async function tailFile(filePath, maximumLength = 16_000) {
   try {
     return (await readFile(filePath, "utf8")).slice(-maximumLength);
   } catch {
@@ -408,70 +490,138 @@ function processGroupIsAlive(processInfo) {
   return regressionProcessTreeIsAlive(processInfo);
 }
 
-async function stopBackend(processInfo) {
-  if (!processGroupIsAlive(processInfo)) return;
-  signalRegressionProcessTree(processInfo, "SIGTERM");
-  const deadline = Date.now() + 8_000;
+async function waitForProcessGroupExit(processInfo, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
   while (processGroupIsAlive(processInfo) && Date.now() < deadline) await sleep(100);
-  if (processGroupIsAlive(processInfo)) {
-    signalRegressionProcessTree(processInfo, "SIGKILL");
-    const killDeadline = Date.now() + 3_000;
-    while (processGroupIsAlive(processInfo) && Date.now() < killDeadline) await sleep(100);
-  }
-  assert(!processGroupIsAlive(processInfo), "isolated A147 backend process group did not terminate");
+  return !processGroupIsAlive(processInfo);
 }
 
-async function startBackend() {
+async function stopBackend(processInfo) {
+  if (!processInfo || processInfo.stopped) return;
+  if (processInfo.stopPromise) return processInfo.stopPromise;
+  processInfo.stopPromise = (async () => {
+    if (!processGroupIsAlive(processInfo)) {
+      processInfo.stopped = true;
+      return;
+    }
+    try {
+      signalRegressionProcessTree(processInfo, "SIGTERM");
+    } catch (error) {
+      if (error?.code !== "ESRCH") throw error;
+    }
+    if (!await waitForProcessGroupExit(processInfo, 8_000)) {
+      processInfo.forcedKill = true;
+      try {
+        signalRegressionProcessTree(processInfo, "SIGKILL");
+      } catch (error) {
+        if (error?.code !== "ESRCH") throw error;
+      }
+      await waitForProcessGroupExit(processInfo, 3_000);
+    }
+    assert(!processGroupIsAlive(processInfo), `${processInfo.name} process group did not terminate`);
+    processInfo.stopped = true;
+  })();
+  return processInfo.stopPromise;
+}
+
+async function startBackend(database = upgradeDatabase, purpose = "restore") {
+  assert(database === upgradeDatabase || database === freshDatabase, "backend must use this run's isolated databases");
+  ensureRunning();
   const port = await reserveHttpPort();
-  assert.notEqual(port, 8080, "A147 migration regression must never bind the live backend port");
-  const logPath = path.join("/tmp", `a147-migration-backend-${token}.log`);
+  const name = `a147-migration-${token}-${purpose}-${processes.length + 1}`;
+  const logPath = path.join(isolationDir, `${name}.log`);
   const logFile = await open(logPath, "w");
   const env = {
     ...process.env,
-    JAVA_HOME: process.env.JAVA_HOME || "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
+    JAVA_HOME: process.env.JAVA_HOME || "/opt/homebrew/opt/openjdk@21",
     JDY_SERVER_PORT: String(port),
     JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${database}`,
-    JDY_DB_USERNAME: user,
-    JDY_DB_PASSWORD: password,
+    JDY_DB_USERNAME: databaseUser,
+    JDY_DB_PASSWORD: databasePassword,
     JDY_REDIS_HOST: "127.0.0.1",
     JDY_REDIS_PORT: "6379",
+    SPRING_FLYWAY_LOCATIONS: "classpath:db/migration",
     SPRING_SESSION_REDIS_NAMESPACE: redisNamespace,
-    JDY_PASSWORD_RESET_REDIS_KEY_PREFIX: passwordResetPrefix,
+    JDY_PASSWORD_RESET_REDIS_KEY_PREFIX: passwordResetRedisPrefix,
     JDY_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS: "3600000",
-    JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS: "3600000"
+    JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS: "3600000",
+    JDY_MASTER_DATA_IMPORT_CLEANUP_INITIAL_DELAY_MS: "3600000"
   };
-  delete env.SPRING_APPLICATION_JSON;
   delete env.SPRING_PROFILES_DEFAULT;
   delete env.SPRING_PROFILES_INCLUDE;
+  delete env.SPRING_APPLICATION_JSON;
+  if (signalBeingHandled) { await logFile.close(); ensureRunning(); }
   const child = spawn("./mvnw", ["spring-boot:run"], {
-    cwd: path.join(root, "backend"),
+    cwd: path.join(rootDir, "backend"),
     env,
     detached: false,
     stdio: ["ignore", logFile.fd, logFile.fd]
   });
-  const processInfo = { child, port, baseUrl: `http://127.0.0.1:${port}`, logPath, spawnError: null };
-  spawnedBackend = processInfo;
-  child.once("error", (error) => { processInfo.spawnError = error; });
+  const processInfo = {
+    name,
+    port,
+    baseUrl: `http://127.0.0.1:${port}`,
+    logPath,
+    child,
+    spawnError: null,
+    stopped: false,
+    forcedKill: false
+  };
+  processes.push(processInfo);
+  const processEvidence = { name, database, purpose, port, pid: child.pid ?? null, log: path.relative(rootDir, logPath), healthy: false };
+  result.processes.push(processEvidence);
+  child.once("error", (error) => {
+    processInfo.spawnError = error;
+  });
   try {
     registerRegressionProcessTree(processInfo);
   } finally {
     await logFile.close();
   }
   for (let attempt = 1; attempt <= 240; attempt += 1) {
+    ensureRunning();
     if (processInfo.spawnError) throw processInfo.spawnError;
-    if (child.exitCode != null) throw new Error(`isolated backend exited before health check:\n${await tailFile(logPath)}`);
+    if (processInfo.child.exitCode != null) {
+      throw new Error(`${name} exited before health check:\n${await tailFile(logPath)}`);
+    }
     try {
       const response = await fetch(`${processInfo.baseUrl}/api/system/health`, { signal: AbortSignal.timeout(1_000) });
-      if (response.ok) return processInfo;
+      if (response.ok) {
+        processEvidence.healthy = true;
+        ensureRunning();
+        return processInfo;
+      }
     } catch {
-      // Compilation or startup is still in progress.
+      // Build/start still in progress.
     }
     await sleep(500);
   }
-  throw new Error(`isolated backend did not become healthy:\n${await tailFile(logPath)}`);
+  throw new Error(`${name} did not become healthy:\n${await tailFile(logPath)}`);
+}
+
+function redisNamespaceKeys() {
+  const keys = new Set();
+  for (const pattern of [`${redisNamespace}:*`, `${passwordResetRedisPrefix}:*`]) {
+    const output = execFileSync(
+      "docker",
+      ["exec", redisContainer, "redis-cli", "--raw", "--scan", "--pattern", pattern],
+      { encoding: "utf8" }
+    ).trim();
+    for (const key of output ? output.split(/\r?\n/).filter(Boolean) : []) keys.add(key);
+  }
+  return [...keys].sort();
+}
+
+function clearRedisNamespace() {
+  const keys = redisNamespaceKeys();
+  for (const key of keys) {
+    execFileSync("docker", ["exec", redisContainer, "redis-cli", "DEL", key], { encoding: "utf8" });
+  }
+  return keys.length;
 }
 
 async function apiRequest(baseUrl, cookie, pathname, options = {}) {
+  ensureRunning();
   const headers = new Headers(options.headers ?? {});
   if (cookie) headers.set("Cookie", cookie);
   const response = await fetch(`${baseUrl}${pathname}`, {
@@ -490,43 +640,123 @@ async function apiRequest(baseUrl, cookie, pathname, options = {}) {
   return { status: response.status, data, text: responseText };
 }
 
-function clearRedisNamespace() {
-  for (const pattern of [`${redisNamespace}:*`, `${passwordResetPrefix}:*`]) {
-    const output = execFileSync(
-      "docker",
-      ["exec", redisContainer, "redis-cli", "--raw", "--scan", "--pattern", pattern],
-      { encoding: "utf8" }
-    ).trim();
-    for (const key of output ? output.split(/\r?\n/).filter(Boolean) : []) {
-      execFileSync("docker", ["exec", redisContainer, "redis-cli", "DEL", key], { encoding: "utf8" });
+function createDatabase(databaseName) {
+  ensureRunning();
+  assert(ownedDatabases.includes(databaseName), "create database must belong to this run");
+  execFileSync("docker", ["exec", container, "createdb", "-U", user, "-O", user, databaseName], { encoding: "utf8" });
+  createdDatabases.add(databaseName);
+}
+
+function dropDatabase(databaseName) {
+  assert(ownedDatabases.includes(databaseName) && createdDatabases.has(databaseName), "drop database requires successful creation by this run");
+  execFileSync("docker", ["exec", container, "dropdb", "-U", user, "--if-exists", "--force", databaseName], { encoding: "utf8" });
+}
+
+let spawnedBackend = null;
+let primaryError = null;
+function exitLastResort() {
+  for (const processInfo of [...processes].reverse()) {
+    try {
+      if (processGroupIsAlive(processInfo)) {
+        signalRegressionProcessTree(processInfo, "SIGKILL");
+        processInfo.forcedKill = true;
+      }
+    } catch {
+      // Cleanup records uncertain ownership; never signal an unproven PID.
     }
   }
 }
 
-function redisNamespaceKeys() {
-  return [`${redisNamespace}:*`, `${passwordResetPrefix}:*`].flatMap((pattern) => {
-    const output = execFileSync(
-      "docker",
-      ["exec", redisContainer, "redis-cli", "--raw", "--scan", "--pattern", pattern],
-      { encoding: "utf8" }
-    ).trim();
-    return output ? output.split(/\r?\n/).filter(Boolean) : [];
-  });
+function cleanup() {
+  if (cleanupPromise) return cleanupPromise;
+  cleanupPromise = (async () => {
+    for (const processInfo of [...processes].reverse()) {
+      try { await stopBackend(processInfo); }
+      catch (error) { result.cleanup.errors.push(`stop ${processInfo.name}: ${errorText(error)}`); }
+    }
+    let allStopped = true;
+    for (const processInfo of processes) {
+      try {
+        if (processGroupIsAlive(processInfo)) {
+          allStopped = false;
+          result.cleanup.processResidue.push(processInfo.name);
+        }
+      } catch (error) {
+        allStopped = false;
+        result.cleanup.processResidue.push(processInfo.name);
+        result.cleanup.errors.push(`process ownership: ${errorText(error)}`);
+      }
+    }
+    result.cleanup.processesClosed = allStopped;
+    result.cleanup.forcedProcessKills = processes.filter((processInfo) => processInfo.forcedKill).map((processInfo) => processInfo.name);
+    if (!allStopped) {
+      result.cleanup.errors.push("owned backend closure is unproven; retaining databases and Redis namespace for recovery");
+      return;
+    }
+    try {
+      result.cleanup.redisKeysDeleted += clearRedisNamespace();
+      result.cleanup.redisKeysRemaining = redisNamespaceKeys().length;
+      assert(result.cleanup.redisKeysRemaining === 0, "isolated Redis namespace must have zero residue");
+    } catch (error) { result.cleanup.errors.push(`Redis cleanup: ${errorText(error)}`); }
+    for (const databaseName of createdDatabases) {
+      try {
+        dropDatabase(databaseName);
+        result.cleanup.databases[databaseName] = true;
+      } catch (error) {
+        result.cleanup.databases[databaseName] = false;
+        result.cleanup.errors.push(`drop ${databaseName}: ${errorText(error)}`);
+      }
+    }
+    try {
+      result.cleanup.residue = JSON.parse(execFileSync("docker", ["exec", container, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", databaseUser, "-d", "postgres", "-tAq", "-c",
+        `SELECT COALESCE(jsonb_agg(datname ORDER BY datname),'[]'::jsonb)::text FROM pg_database WHERE datname IN (${ownedDatabases.map((name) => "'" + name + "'").join(",")})`
+      ], { encoding: "utf8" }).trim());
+      assert(result.cleanup.residue.length === 0, "isolated migration databases must leave zero residue");
+    } catch (error) { result.cleanup.errors.push(`database residue: ${errorText(error)}`); }
+  })();
+  return cleanupPromise;
 }
 
-let databaseCreated = false;
-let freshDatabaseCreated = false;
-let spawnedBackend = null;
+const signalExitCodes = new Map([["SIGHUP", 129], ["SIGINT", 130], ["SIGTERM", 143]]);
+const signalHandlers = new Map();
+function removeLifecycleHandlers() {
+  for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler);
+  process.removeListener("exit", exitLastResort);
+}
+for (const [signal, exitCode] of signalExitCodes) {
+  const handler = () => {
+    if (signalBeingHandled) return;
+    signalBeingHandled = signal;
+    primaryError ??= new Error(`received ${signal}`);
+    process.exitCode = exitCode;
+    void cleanup().catch((error) => {
+      result.cleanup.errors.push(`cleanup: ${errorText(error)}`);
+    }).finally(async () => {
+      result.ok = false;
+      result.failure = errorText(primaryError);
+      await persistResult();
+      removeLifecycleHandlers();
+      process.exitCode = exitCode;
+    });
+  };
+  signalHandlers.set(signal, handler);
+  process.on(signal, handler);
+}
+process.on("exit", exitLastResort);
+
+result.runtime = { ...result.runtime, ownedDatabases, redisNamespace, passwordResetRedisPrefix };
+await persistResult();
+ensureRunning();
+
 try {
-  execFileSync("docker", ["exec", container, "createdb", "-U", user, "-O", user, database], { encoding: "utf8" });
-  databaseCreated = true;
+  createDatabase(database);
   psqlDatabase(database, `ALTER DATABASE ${identifier(database)} SET timezone TO 'America/Los_Angeles'`);
   assert.equal(
     scalarDatabase(database, "SHOW timezone"),
     "America/Los_Angeles",
     "upgrade regression must exercise V106 under a non-Shanghai session time zone"
   );
-  flyway(database, "104");
+  await flyway(database, "104");
 
   insertAccountSet(tenantId, `A147-MIG-${token.toUpperCase()}`, tenantSchema);
   seedSchema("public", fixture.publicHeaderId, fixture.publicTxnId, fixture.publicBillNo, tenantId);
@@ -579,7 +809,7 @@ try {
     );
   `);
 
-  flyway(database);
+  await flyway(database);
   assertMigrationHistory(database);
 
   for (const schema of ["public", tenantSchema, backupSchema]) assertColumns(schema);
@@ -638,7 +868,7 @@ try {
     FROM public.flyway_schema_history
     ORDER BY installed_rank
   `);
-  flyway(database);
+  await flyway(database);
   const historyAfterRepeat = psql(`
     SELECT version || '|' || checksum || '|' || success
     FROM public.flyway_schema_history
@@ -649,9 +879,8 @@ try {
   for (const schema of ["public", tenantSchema]) assertIndexes(schema);
   assertExactPostingIndex(backupSchema);
 
-  execFileSync("docker", ["exec", container, "createdb", "-U", user, "-O", user, freshDatabase], { encoding: "utf8" });
-  freshDatabaseCreated = true;
-  flyway(freshDatabase);
+  createDatabase(freshDatabase);
+  await flyway(freshDatabase);
   assertMigrationHistory(freshDatabase);
   assertColumns("public", freshDatabase);
   assertIndexes("public", true, freshDatabase);
@@ -660,7 +889,7 @@ try {
     FROM public.flyway_schema_history
     ORDER BY installed_rank
   `);
-  flyway(freshDatabase);
+  await flyway(freshDatabase);
   assert.equal(psqlDatabase(freshDatabase, `
     SELECT version || '|' || checksum || '|' || success
     FROM public.flyway_schema_history
@@ -726,6 +955,7 @@ try {
     assert.equal(restoreResponse.data?.ok, true, `formal restore API did not report success: ${restoreResponse.text}`);
     const traceAfterRestore = traceSnapshot(tenantSchema);
     assert.deepEqual(traceAfterRestore, traceInBackup, "formal restore must exactly recover audit/reverse/re-audit trace semantics");
+    result.restore = { formalBackup, traceBeforeBackup, traceInBackup, traceAfterRestore };
     assertIndexes(tenantSchema);
     assert.equal(scalar(`
       SELECT count(*)
@@ -745,31 +975,28 @@ try {
     }
     if (spawnedBackend) {
       await stopBackend(spawnedBackend);
-      await unlink(spawnedBackend.logPath).catch(() => {});
       spawnedBackend = null;
     }
   }
-  clearRedisNamespace();
+  result.cleanup.redisKeysDeleted += clearRedisNamespace();
   assert.deepEqual(redisNamespaceKeys(), [], "isolated Redis namespace must be empty after backend shutdown");
 
-  console.log("A147 inventory source trace migration regression passed");
+  result.restore.formalBackupRestoreVerified = true;
+  result.ok = true;
+} catch (error) {
+  primaryError = error;
+  result.failure = errorText(error);
+  process.exitCode = 1;
 } finally {
-  if (spawnedBackend) {
-    await stopBackend(spawnedBackend).catch(() => {});
-    await unlink(spawnedBackend.logPath).catch(() => {});
-    spawnedBackend = null;
-  }
-  clearRedisNamespace();
-  if (databaseCreated) {
-    execFileSync("docker", ["exec", container, "dropdb", "-U", user, "--if-exists", "--force", database], { encoding: "utf8" });
-  }
-  if (freshDatabaseCreated) {
-    execFileSync("docker", ["exec", container, "dropdb", "-U", user, "--if-exists", "--force", freshDatabase], { encoding: "utf8" });
-  }
-  const residue = psqlDatabase("postgres", `
-    SELECT count(*)
-    FROM pg_database
-    WHERE datname IN (${literal(database)}, ${literal(freshDatabase)})
-  `);
-  assert.equal(residue, "0", "A147 migration regression must drop every random database");
+  try { await cleanup(); }
+  catch (error) { result.cleanup.errors.push(`cleanup: ${errorText(error)}`); }
+  result.ok = result.ok && !primaryError && !signalBeingHandled
+    && result.cleanup.errors.length === 0 && result.cleanup.residue.length === 0
+    && result.cleanup.processResidue.length === 0;
+  if (!result.ok) process.exitCode = signalBeingHandled ? signalExitCodes.get(signalBeingHandled) : 1;
+  await persistResult();
+  removeLifecycleHandlers();
 }
+
+if (!result.ok) console.error(JSON.stringify(result, null, 2).replaceAll(databasePassword, "[REDACTED]"));
+else console.log(JSON.stringify({ ok: true, resultPath: path.relative(rootDir, runResultPath), cleanup: result.cleanup }, null, 2));

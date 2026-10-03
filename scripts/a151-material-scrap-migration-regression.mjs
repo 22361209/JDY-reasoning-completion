@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
-import { mkdir, open, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, writeFile } from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -23,11 +23,13 @@ const migrationDir = path.join(root, "backend/src/main/resources/db/migration");
 const migrationHead = await currentMigrationHead(migrationDir);
 const migrationPath = path.join(migrationDir, "V108__production_material_scrap.sql");
 const resultPath = path.join(root, "verification/a151-material-scrap-migration-regression.json");
+const isolationDir = path.join(root, "verification/a151-material-scrap-migration-isolation");
 const container = process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres";
 const redisContainer = process.env.JDY_REDIS_CONTAINER || "jdy-erp-redis";
 const user = process.env.JDY_DATABASE_USER || "jdy";
 const password = process.env.JDY_DATABASE_PASSWORD || "jdy_dev";
 const token = randomBytes(6).toString("hex");
+const runResultPath = path.join(isolationDir, `a151-migration-${token}-result.json`);
 const upgradeDatabase = `jdy_a151_mig_${token}`;
 const freshDatabase = `jdy_a151_fresh_${token}`;
 const tenantSchema = `tenant_a151_mig_${token}`;
@@ -43,6 +45,14 @@ const backupName = `BK-A151-${token.toUpperCase()}`;
 const customerCode = `A151-C-${token.toUpperCase()}`;
 const redisNamespace = `jdy:a151:migration:${token}`;
 const passwordResetPrefix = `jdy:a151:{migration-${token}}:password-reset`;
+const processes = [];
+const createdDatabases = new Set();
+// V125 freezes the current managed topology. The four extra public FKs
+// reference platform tables; historical V107/V108 and backup counts stay fixed.
+const latestTopology = Object.freeze({
+  managedTables: 92, uniqueConstraints: 90, tenantForeignKeys: 203,
+  checkConstraints: 130, publicExtraForeignKeys: 4
+});
 
 const expectedHeaderColumns = [
   "id", "bill_no", "bill_date", "business_type", "source_issue_id", "workshop_id",
@@ -67,11 +77,27 @@ const result = {
   repeat: {},
   historicalBackupRestore: {},
   fresh: {},
-  cleanup: { databases: {}, redisKeys: [] },
+  migrationExecutions: [],
+  processes: [],
+  cleanup: { databases: {}, redisKeys: [], errors: [], processResidue: [], forcedProcessKills: [] },
   failure: null
 };
 
-await mkdir(path.dirname(resultPath), { recursive: true });
+await mkdir(isolationDir, { recursive: true });
+let resultWritePromise = Promise.resolve();
+
+function persistResult() {
+  resultWritePromise = resultWritePromise.catch((error) => {
+    recordCleanupError("previous result write", error);
+    result.ok = false;
+  }).then(async () => {
+    result.cleanup.createdDatabases = [...createdDatabases];
+    const source = `${JSON.stringify(result, null, 2)}\n`;
+    await writeFile(runResultPath, source);
+    await writeFile(resultPath, source);
+  });
+  return resultWritePromise;
+}
 
 function literal(value) {
   return `'${String(value).replaceAll("'", "''")}'`;
@@ -84,6 +110,7 @@ function identifier(value) {
 
 function safeDatabase(value) {
   assert.match(value, /^jdy_a151_(?:mig|fresh)_[a-f0-9]{12}$/, `unsafe database: ${value}`);
+  assert(value === upgradeDatabase || value === freshDatabase, "database must belong to this run");
   return value;
 }
 
@@ -105,29 +132,54 @@ function scalar(database, statement) {
 }
 
 function createDatabase(database) {
+  assert(!signalBeingHandled, "cannot create a database after interruption");
   execFileSync("docker", ["exec", container, "createdb", "-U", user, "-O", user, safeDatabase(database)], { encoding: "utf8" });
+  createdDatabases.add(database);
 }
 
 function dropDatabase(database) {
+  assert(createdDatabases.has(database), "database must have been created successfully by this run");
+  requireClosedOwnedProcesses(`drop database ${database}`);
   execFileSync("docker", ["exec", container, "dropdb", "-U", user, "--if-exists", "--force", safeDatabase(database)], { encoding: "utf8" });
 }
 
-function flyway(database, target = null) {
+async function flyway(database, target = null) {
+  assert(!signalBeingHandled, "cannot migrate after interruption");
+  safeDatabase(database);
+  if (target == null) {
+    // Filesystem Flyway covers the historical SQL boundary. The current
+    // application classpath is also required for Java migration V124.
+    const processInfo = await startBackend(database, "flyway");
+    await stopBackend(processInfo);
+    const latestHistory = history(database);
+    assertPublishedMigrationHistory(latestHistory, "A151 current migration history");
+    assert(latestHistory.every((row) => row.success === true), "current migration history contains a failed migration");
+    assert.deepEqual(latestHistory.map((row) => row.script), migrationHead.sourceScripts,
+      "current migration history must equal the complete SQL and Java source set");
+    result.migrationExecutions.push({
+      database, target: migrationHead.version, driver: "spring-boot:run / classpath:db/migration",
+      log: path.relative(root, processInfo.logPath), processStopped: processInfo.stopped
+    });
+    return (await readFile(processInfo.logPath, "utf8")).split(/\r?\n/)
+      .filter((line) => /flyway|migrat/i.test(line)).slice(-20);
+  }
+  assert.equal(target, 107, "historical Flyway target must be V107");
   const args = [
-    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${safeDatabase(database)}`,
     `-Dflyway.user=${user}`,
     `-Dflyway.password=${password}`,
-    "-Dflyway.locations=classpath:db/migration"
+    `-Dflyway.locations=filesystem:${migrationDir}`
   ];
   if (target != null) args.push(`-Dflyway.target=${target}`);
-  execFileSync("./scripts/backend-test.sh", args, {
+  const output = execFileSync("./scripts/backend-test.sh", args, {
     cwd: root,
     encoding: "utf8",
     maxBuffer: 50 * 1024 * 1024,
     stdio: ["ignore", "pipe", "pipe"]
   });
+  result.migrationExecutions.push({ database, target: String(target), driver: "flyway-maven-plugin / filesystem SQL" });
+  return output.trim().split(/\r?\n/).slice(-20);
 }
 
 function history(database) {
@@ -160,10 +212,15 @@ function topology(database, schema) {
   `);
 }
 
-function assertTopology(label, actual, expectedFk) {
+function assertTopology(label, actual, isPublic = false) {
   assert.deepEqual(
     Object.fromEntries(Object.entries(actual).map(([key, value]) => [key, Number(value)])),
-    { tables: 90, pk: 90, uk: 87, fk: expectedFk, check: 119 },
+    {
+      tables: latestTopology.managedTables, pk: latestTopology.managedTables,
+      uk: latestTopology.uniqueConstraints,
+      fk: latestTopology.tenantForeignKeys + (isPublic ? latestTopology.publicExtraForeignKeys : 0),
+      check: latestTopology.checkConstraints
+    },
     `${label} topology mismatch`
   );
 }
@@ -418,34 +475,61 @@ function processGroupIsAlive(processInfo) {
 }
 
 async function stopBackend(processInfo) {
-  if (!processGroupIsAlive(processInfo)) return;
-  signalRegressionProcessTree(processInfo, "SIGTERM");
-  const deadline = Date.now() + 8_000;
-  while (processGroupIsAlive(processInfo) && Date.now() < deadline) await sleep(100);
-  if (processGroupIsAlive(processInfo)) {
-    signalRegressionProcessTree(processInfo, "SIGKILL");
-    const killDeadline = Date.now() + 3_000;
-    while (processGroupIsAlive(processInfo) && Date.now() < killDeadline) await sleep(100);
-  }
-  assert(!processGroupIsAlive(processInfo), "isolated A151 backend process group did not terminate");
+  if (!processInfo || processInfo.stopped) return;
+  if (processInfo.stopPromise) return processInfo.stopPromise;
+  processInfo.stopPromise = (async () => {
+    if (!processGroupIsAlive(processInfo)) {
+      processInfo.stopped = true;
+      return;
+    }
+    try {
+      signalRegressionProcessTree(processInfo, "SIGTERM");
+    } catch (error) {
+      if (error?.code !== "ESRCH") throw error;
+    }
+    const deadline = Date.now() + 8_000;
+    while (processGroupIsAlive(processInfo) && Date.now() < deadline) await sleep(100);
+    if (processGroupIsAlive(processInfo)) {
+      processInfo.forcedKill = true;
+      try {
+        signalRegressionProcessTree(processInfo, "SIGKILL");
+      } catch (error) {
+        if (error?.code !== "ESRCH") throw error;
+      }
+      const killDeadline = Date.now() + 3_000;
+      while (processGroupIsAlive(processInfo) && Date.now() < killDeadline) await sleep(100);
+    }
+    assert(!processGroupIsAlive(processInfo), "isolated A151 backend process group did not terminate");
+    processInfo.stopped = true;
+  })();
+  return processInfo.stopPromise;
 }
 
-async function startBackend() {
+async function startBackend(database = upgradeDatabase, purpose = "restore") {
+  assert(!signalBeingHandled, "cannot start a backend after interruption");
+  safeDatabase(database);
   const port = await reserveHttpPort();
+  assert(!signalBeingHandled, "backend startup interrupted before spawn");
   assert.notEqual(port, 8080, "A151 migration regression must never bind the live backend port");
-  const logPath = path.join("/tmp", `a151-migration-backend-${token}.log`);
+  const name = `a151-migration-${token}-${purpose}-${processes.length + 1}`;
+  const logPath = path.join(isolationDir, `${name}.log`);
   const logFile = await open(logPath, "w");
+  if (signalBeingHandled) {
+    await logFile.close();
+    throw new Error("backend startup interrupted before spawn");
+  }
   const env = {
     ...process.env,
     JAVA_HOME: process.env.JAVA_HOME || "/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home",
     JDY_SERVER_PORT: String(port),
-    JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${upgradeDatabase}`,
+    JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${database}`,
     JDY_DB_USERNAME: user,
     JDY_DB_PASSWORD: password,
     JDY_DB_POOL_MINIMUM_IDLE: "0",
     JDY_DB_POOL_MAXIMUM_SIZE: "4",
     JDY_REDIS_HOST: "127.0.0.1",
     JDY_REDIS_PORT: "6379",
+    SPRING_FLYWAY_LOCATIONS: "classpath:db/migration",
     SPRING_SESSION_REDIS_NAMESPACE: redisNamespace,
     JDY_PASSWORD_RESET_REDIS_KEY_PREFIX: passwordResetPrefix,
     JDY_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS: "3600000",
@@ -461,8 +545,11 @@ async function startBackend() {
     detached: false,
     stdio: ["ignore", logFile.fd, logFile.fd]
   });
-  const processInfo = { child, port, baseUrl: `http://127.0.0.1:${port}`, logPath, spawnError: null };
-  backend = processInfo;
+  const processInfo = {
+    name, child, port, baseUrl: `http://127.0.0.1:${port}`, logPath,
+    spawnError: null, stopped: false, forcedKill: false
+  };
+  processes.push(processInfo);
   child.once("error", (error) => { processInfo.spawnError = error; });
   try {
     registerRegressionProcessTree(processInfo);
@@ -470,11 +557,15 @@ async function startBackend() {
     await logFile.close();
   }
   for (let attempt = 1; attempt <= 240; attempt += 1) {
+    assert(!signalBeingHandled, "backend startup interrupted");
     if (processInfo.spawnError) throw processInfo.spawnError;
     if (child.exitCode != null) throw new Error(`isolated backend exited before health check:\n${await tailFile(logPath)}`);
     try {
       const response = await fetch(`${processInfo.baseUrl}/api/system/health`, { signal: AbortSignal.timeout(1_000) });
-      if (response.ok) return processInfo;
+      if (response.ok) {
+        result.processes.push({ name, database, purpose, port, log: path.relative(root, logPath) });
+        return processInfo;
+      }
     } catch {
       // Maven compilation or backend startup is still in progress.
     }
@@ -514,15 +605,160 @@ function redisKeys() {
 }
 
 function clearRedisKeys() {
+  requireClosedOwnedProcesses("clear Redis namespace");
   for (const key of redisKeys()) {
+    requireClosedOwnedProcesses("delete Redis key");
     execFileSync("docker", ["exec", redisContainer, "redis-cli", "DEL", key], { encoding: "utf8" });
   }
 }
 
-let upgradeCreated = false;
-let freshCreated = false;
+function recordCleanupError(action, error) {
+  const message = `${action}: ${error?.stack ?? String(error)}`;
+  if (!result.cleanup.errors.includes(message)) result.cleanup.errors.push(message);
+}
+
+function observeOwnedProcesses() {
+  const states = processes.map((processInfo) => {
+    let alive = null;
+    try {
+      alive = processGroupIsAlive(processInfo);
+    } catch (error) {
+      processInfo.cleanupIdentityUnproven = true;
+      recordCleanupError(`inspect ${processInfo.name}`, error);
+    }
+    return {
+      name: processInfo.name, pid: processInfo.child?.pid ?? null,
+      log: path.relative(root, processInfo.logPath),
+      status: processInfo.cleanupIdentityUnproven ? "unproven" : alive ? "running" : "closed"
+    };
+  });
+  result.cleanup.processStates = states;
+  result.cleanup.processResidue = states.filter((entry) => entry.status === "running").map((entry) => entry.name);
+  result.cleanup.unprovenProcesses = states.filter((entry) => entry.status === "unproven").map((entry) => entry.name);
+  result.cleanup.forcedProcessKills = processes.filter((entry) => entry.forcedKill).map((entry) => entry.name);
+  result.cleanup.processesClosed = states.every((entry) => entry.status === "closed");
+  return result.cleanup.processesClosed;
+}
+
+function requireClosedOwnedProcesses(action) {
+  if (observeOwnedProcesses()) return;
+  result.cleanup.retainedResources = {
+    databases: [upgradeDatabase, freshDatabase], redisNamespace,
+    passwordResetPrefix, reason: "owned process closure could not be proven"
+  };
+  const error = new Error(`refusing ${action}; retain resources until all owned processes are proven closed`);
+  recordCleanupError("resource cleanup blocked", error);
+  throw error;
+}
+
+function exitLastResort() {
+  for (const processInfo of [...processes].reverse()) {
+    try {
+      if (!processGroupIsAlive(processInfo)) continue;
+    } catch (error) {
+      processInfo.cleanupIdentityUnproven = true;
+      recordCleanupError(`inspect before force ${processInfo.name}`, error);
+      continue;
+    }
+    try {
+      signalRegressionProcessTree(processInfo, "SIGKILL");
+      processInfo.forcedKill = true;
+    } catch (error) {
+      recordCleanupError(`force ${processInfo.name}`, error);
+    }
+  }
+}
+
+function cleanup() {
+  if (cleanupPromise) return cleanupPromise;
+  cleanupPromise = (async () => {
+    for (const processInfo of [...processes].reverse()) {
+      try {
+        await stopBackend(processInfo);
+      } catch (error) {
+        recordCleanupError(`stop ${processInfo.name}`, error);
+      }
+    }
+    exitLastResort();
+    const deadline = Date.now() + 3_000;
+    while (!observeOwnedProcesses() && result.cleanup.unprovenProcesses.length === 0 && Date.now() < deadline) {
+      await sleep(100);
+    }
+    try {
+      requireClosedOwnedProcesses("cleanup Redis and databases");
+    } catch {
+      return;
+    }
+    try {
+      clearRedisKeys();
+      result.cleanup.redisKeys = redisKeys();
+      assert.deepEqual(result.cleanup.redisKeys, [], "temporary A151 Redis keys must be removed");
+    } catch (error) {
+      result.cleanup.errors.push(`Redis cleanup: ${error?.stack ?? String(error)}`);
+    }
+    for (const database of [freshDatabase, upgradeDatabase]) {
+      if (!createdDatabases.has(database)) continue;
+      try {
+        dropDatabase(database);
+      } catch (error) {
+        result.cleanup.errors.push(`drop ${database}: ${error?.stack ?? String(error)}`);
+      }
+    }
+    try {
+      // Query maintenance DB only after stopping all processes and dropping the
+      // two exact databases owned by this run.
+      const residue = execFileSync(
+        "docker",
+        ["exec", container, "psql", "-X", "-U", user, "-d", "postgres", "-tAq", "-c",
+          `SELECT COALESCE(string_agg(datname, ',' ORDER BY datname), '') FROM pg_database WHERE datname IN (${literal(upgradeDatabase)}, ${literal(freshDatabase)})`],
+        { encoding: "utf8" }
+      ).trim();
+      result.cleanup.databases = { residue };
+      assert.equal(residue, "", "temporary A151 databases must be removed");
+    } catch (error) {
+      result.cleanup.errors.push(`database residue: ${error?.stack ?? String(error)}`);
+    }
+  })();
+  return cleanupPromise;
+}
+
 let backend = null;
 let primaryError = null;
+let cleanupPromise = null;
+let signalBeingHandled = null;
+
+const signalExitCodes = new Map([["SIGHUP", 129], ["SIGINT", 130], ["SIGTERM", 143]]);
+const signalHandlers = new Map();
+function removeLifecycleHandlers() {
+  for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler);
+  process.removeListener("exit", exitLastResort);
+}
+for (const [signal, exitCode] of signalExitCodes) {
+  const handler = () => {
+    if (signalBeingHandled) return;
+    signalBeingHandled = signal;
+    primaryError ??= new Error(`received ${signal}`);
+    process.exitCode = exitCode;
+    void cleanup().catch((error) => {
+      recordCleanupError("interrupted cleanup", error);
+    }).finally(async () => {
+      result.ok = false;
+      result.failure = primaryError?.stack ?? String(primaryError);
+      try {
+        await persistResult();
+      } finally {
+        removeLifecycleHandlers();
+        process.exitCode = exitCode;
+      }
+    }).catch((error) => {
+      console.error(error?.stack ?? String(error));
+      process.exitCode = exitCode;
+    });
+  };
+  signalHandlers.set(signal, handler);
+  process.on(signal, handler);
+}
+process.on("exit", exitLastResort);
 
 try {
   const migrationSource = await readFile(migrationPath, "utf8");
@@ -531,8 +767,7 @@ try {
   assert(migrationSource.includes("expected=84/79/176/97"), "V108 must freeze the tenant sync topology");
 
   createDatabase(upgradeDatabase);
-  upgradeCreated = true;
-  flyway(upgradeDatabase, 107);
+  result.upgrade.historicalFlywayOutput = await flyway(upgradeDatabase, 107);
 } catch (error) {
   primaryError = error;
   result.failure = error?.stack ?? String(error);
@@ -543,7 +778,7 @@ if (!primaryError) {
     seedUpgradeFixture();
     assert.equal(scalar(upgradeDatabase, `SELECT public.jdy_sync_tenant_schema(${literal(tenantSchema)}, FALSE)`), "82", "pre-V108 tenant topology must remain the frozen V105 shape");
 
-    flyway(upgradeDatabase);
+    const upgradeFlywayOutput = await flyway(upgradeDatabase);
     const upgradeHistory = history(upgradeDatabase);
     assertPublishedMigrationHistory(upgradeHistory, "A151 upgrade history");
     const currentHeadRows = upgradeHistory.filter((row) => row.version === migrationHead.version);
@@ -553,8 +788,8 @@ if (!primaryError) {
     assert.equal(upgradeHistory.at(-1)?.version, migrationHead.version, `repository latest upgrade must end at V${migrationHead.version}`);
     const publicTopology = topology(upgradeDatabase, "public");
     const tenantTopology = topology(upgradeDatabase, tenantSchema);
-    assertTopology("upgrade public", publicTopology, 203);
-    assertTopology("upgrade tenant", tenantTopology, 199);
+    assertTopology("upgrade public", publicTopology, true);
+    assertTopology("upgrade tenant", tenantTopology);
     assertScrapShape(upgradeDatabase, "public");
     assertScrapShape(upgradeDatabase, tenantSchema);
     assertStockInMatrix(upgradeDatabase, "public");
@@ -567,13 +802,16 @@ if (!primaryError) {
       Number(scalar(upgradeDatabase, `SELECT public.jdy_sync_tenant_schema(${literal(tenantSchema)}, FALSE)`)),
       Number(scalar(upgradeDatabase, `SELECT public.jdy_sync_tenant_schema(${literal(tenantSchema)}, FALSE)`))
     ];
-    assert.deepEqual(syncCounts, [90, 90], "repeat existing-tenant sync must be stable");
+    assert.deepEqual(syncCounts, Array(2).fill(latestTopology.managedTables), "repeat existing-tenant sync must be stable");
     insertAccountSet(upgradeDatabase, newTenantId, `A151-NEW-${token.toUpperCase()}`, newTenantSchema, true);
-    assertTopology("new tenant", topology(upgradeDatabase, newTenantSchema), 199);
+    assertTopology("new tenant", topology(upgradeDatabase, newTenantSchema));
     assertScrapShape(upgradeDatabase, newTenantSchema);
     assertStockInMatrix(upgradeDatabase, newTenantSchema);
 
     result.upgrade = {
+      ...result.upgrade,
+      flywayOutput: upgradeFlywayOutput,
+      migrationHistory: upgradeHistory,
       history: upgradeHistory.at(-1),
       currentMigrationHead: migrationHead,
       publicTopology,
@@ -583,7 +821,7 @@ if (!primaryError) {
     };
 
     const historyBeforeRepeat = JSON.stringify(upgradeHistory);
-    flyway(upgradeDatabase);
+    const repeatFlywayOutput = await flyway(upgradeDatabase);
     const historyAfterRepeat = JSON.stringify(history(upgradeDatabase));
     assert.equal(historyAfterRepeat, historyBeforeRepeat, "repeat Flyway migrate must be a no-op");
     assert.equal(scalar(upgradeDatabase, "SELECT count(*) FROM public.flyway_schema_history WHERE version='109'"), "1", "V109 history must remain singular");
@@ -592,7 +830,7 @@ if (!primaryError) {
     assert.equal(scalar(upgradeDatabase, "SELECT count(*) FROM public.flyway_schema_history WHERE version='112'"), "1", "V112 history must remain singular");
     assert.equal(scalar(upgradeDatabase, "SELECT count(*) FROM public.flyway_schema_history WHERE version='113'"), "1", "V113 history must remain singular");
     assert.equal(scalar(upgradeDatabase, `SELECT count(*) FROM public.flyway_schema_history WHERE version=${literal(migrationHead.version)}`), "1", "repository current head history must remain singular");
-    result.repeat = { noOp: true, v108Rows: 1, v109Rows: 1, v110Rows: 1, v111Rows: 1, v112Rows: 1, v113Rows: 1, currentHeadRows: 1 };
+    result.repeat = { flywayOutput: repeatFlywayOutput, noOp: true, v108Rows: 1, v109Rows: 1, v110Rows: 1, v111Rows: 1, v112Rows: 1, v113Rows: 1, currentHeadRows: 1 };
 
     psql(upgradeDatabase, `DELETE FROM ${identifier(tenantSchema)}.md_customer WHERE code=${literal(customerCode)}`);
     assert.equal(scalar(upgradeDatabase, `SELECT count(*) FROM ${identifier(tenantSchema)}.md_customer WHERE code=${literal(customerCode)}`), "0", "tenant mutation must remove historical customer before restore");
@@ -618,22 +856,20 @@ if (!primaryError) {
         restoredCustomer: customerCode,
         scrapRows: 0,
         backupMetadataTableCount: 82,
-        targetManagedTables: 90
+        targetManagedTables: latestTopology.managedTables
       };
       await apiRequest(backend.baseUrl, cookie, "/api/system/logout", { method: "POST", timeoutMs: 10_000 });
       cookie = null;
     } finally {
       if (cookie) await apiRequest(backend.baseUrl, cookie, "/api/system/logout", { method: "POST", timeoutMs: 10_000 }).catch(() => null);
       await stopBackend(backend);
-      await unlink(backend.logPath).catch(() => {});
       backend = null;
     }
     clearRedisKeys();
     assert.deepEqual(redisKeys(), [], "isolated Redis namespace must be empty after backend shutdown");
 
     createDatabase(freshDatabase);
-    freshCreated = true;
-    flyway(freshDatabase);
+    const freshFlywayOutput = await flyway(freshDatabase);
     const freshHistory = history(freshDatabase);
     assertPublishedMigrationHistory(freshHistory, "A151 fresh history");
     const freshCurrentHeadRows = freshHistory.filter((row) => row.version === migrationHead.version);
@@ -641,19 +877,22 @@ if (!primaryError) {
     assert.equal(freshCurrentHeadRows[0].success, true, "fresh repository current head must be successful");
     assert.equal(freshCurrentHeadRows[0].script, migrationHead.script, "fresh repository current head script must match migration sources");
     assert.equal(freshHistory.at(-1)?.version, migrationHead.version, `fresh V1-to-latest migration must end at V${migrationHead.version}`);
-    assertTopology("fresh public", topology(freshDatabase, "public"), 203);
+    assertTopology("fresh public", topology(freshDatabase, "public"), true);
     assertScrapShape(freshDatabase, "public");
     insertAccountSet(freshDatabase, freshTenantId, `A151-FRESH-${token.toUpperCase()}`, freshTenantSchema, true);
     const freshTenantTopology = topology(freshDatabase, freshTenantSchema);
-    assertTopology("fresh tenant", freshTenantTopology, 199);
+    assertTopology("fresh tenant", freshTenantTopology);
     assertScrapShape(freshDatabase, freshTenantSchema);
     assertStockInMatrix(freshDatabase, "public");
     assertStockInMatrix(freshDatabase, freshTenantSchema);
-    assert.equal(scalar(freshDatabase, `SELECT public.jdy_sync_tenant_schema(${literal(freshTenantSchema)}, FALSE)`), "90", "fresh tenant repeat sync must return 90");
+    assert.equal(scalar(freshDatabase, `SELECT public.jdy_sync_tenant_schema(${literal(freshTenantSchema)}, FALSE)`), String(latestTopology.managedTables), "fresh tenant repeat sync must return the frozen latest managed count");
     const freshHistoryBeforeRepeat = JSON.stringify(freshHistory);
-    flyway(freshDatabase);
+    const freshRepeatFlywayOutput = await flyway(freshDatabase);
     assert.equal(JSON.stringify(history(freshDatabase)), freshHistoryBeforeRepeat, "fresh repeat Flyway migrate must be a no-op");
     result.fresh = {
+      flywayOutput: freshFlywayOutput,
+      repeatFlywayOutput: freshRepeatFlywayOutput,
+      migrationHistory: freshHistory,
       history: freshHistory.at(-1),
       currentMigrationHead: migrationHead,
       publicTopology: topology(freshDatabase, "public"),
@@ -668,44 +907,26 @@ if (!primaryError) {
 }
 
 try {
-  if (backend) {
-    await stopBackend(backend).catch(() => {});
-    await unlink(backend.logPath).catch(() => {});
-    backend = null;
+  await cleanup();
+} catch (error) {
+  recordCleanupError("final cleanup", error);
+} finally {
+  if (result.cleanup.errors.length > 0) {
+    result.cleanup.failure = result.cleanup.errors.join("; ");
+    primaryError ??= new Error(result.cleanup.failure);
   }
-  clearRedisKeys();
-  result.cleanup.redisKeys = redisKeys();
-  if (freshCreated) dropDatabase(freshDatabase);
-  if (upgradeCreated) dropDatabase(upgradeDatabase);
-} catch (cleanupError) {
-  result.cleanup.failure = cleanupError?.stack ?? String(cleanupError);
-  if (!primaryError) primaryError = cleanupError;
+  result.finishedAt = new Date().toISOString();
+  result.ok = result.ok && !primaryError;
+  try {
+    await persistResult();
+  } finally {
+    removeLifecycleHandlers();
+  }
 }
-
-// Database residue is checked from the postgres maintenance database after the
-// isolated databases have been dropped.
-try {
-  const residue = execFileSync(
-    "docker",
-    ["exec", container, "psql", "-X", "-U", user, "-d", "postgres", "-tAq", "-c",
-      `SELECT COALESCE(string_agg(datname, ',' ORDER BY datname), '') FROM pg_database WHERE datname IN (${literal(upgradeDatabase)}, ${literal(freshDatabase)})`],
-    { encoding: "utf8" }
-  ).trim();
-  result.cleanup.databases = { residue };
-  assert.equal(residue, "", "temporary A151 databases must be removed");
-  assert.deepEqual(result.cleanup.redisKeys, [], "temporary A151 Redis keys must be removed");
-} catch (cleanupError) {
-  result.cleanup.failure = cleanupError?.stack ?? String(cleanupError);
-  if (!primaryError) primaryError = cleanupError;
-}
-
-result.finishedAt = new Date().toISOString();
-result.ok = result.ok && !primaryError;
-await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
 
 console.log(JSON.stringify({
   ok: result.ok && !primaryError,
-  resultPath: path.relative(root, resultPath),
+  resultPath: path.relative(root, runResultPath),
   upgrade: result.upgrade,
   historicalBackupRestore: result.historicalBackupRestore,
   fresh: result.fresh,

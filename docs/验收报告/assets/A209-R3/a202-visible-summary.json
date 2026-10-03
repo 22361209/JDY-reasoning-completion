@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "run": "A202-3f43474d639b",
+  "startedAt": "2026-10-03T02:49:39.625Z",
+  "completedAt": "2026-10-03T02:50:31.760Z",
+  "assertions": [
+    "匿名读取位置拒绝",
+    "匿名修改位置拒绝",
+    "仓库角色读取位置拒绝",
+    "仓库角色修改位置拒绝",
+    "无效目录显示错误且不改变设置",
+    "页面保存到持久平台设置",
+    "位置变更记录真实操作员和目录",
+    "刷新页面后回读默认位置",
+    "重新加载恢复已保存值",
+    "备份位置原设置整行或原始无行状态精确还原",
+    "测试设置归还且无测试身份引用"
+  ],
+  "cleanup": true,
+  "clientsClosed": true,
+  "requestsDrained": true,
+  "settingRestored": true,
+  "directoryRemoved": true,
+  "recoveryRequired": false,
+  "sourceSha256": "12f3d731f9ce8e5d3e1d1c21739b0b085174437da310e8369813c929a9aa6b63",
+  "assertionCount": 11
+}
