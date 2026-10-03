@@ -1,0 +1,158 @@
+{
+  "taskId": "A209-R1",
+  "baseline": "f3f79fa23b41554ec9801661bcfba81330b61476",
+  "sources": [
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataCreateServiceIntegrationTest.java",
+      "sha256": "4c8e2a11b0ef9a12e55caf315acc755d22a864366e5d18b5e254e2f098d33b5b",
+      "comparison": "1af90135",
+      "comparisonSha256": "4c8e2a11b0ef9a12e55caf315acc755d22a864366e5d18b5e254e2f098d33b5b",
+      "acceptingPackage": "A209-R1"
+    },
+    {
+      "path": "scripts/a115-metadata-definition-regression.mjs",
+      "sha256": "2a15d6f1882b0f5c14caabac609d7420da28222923322665c31e56a3bb2e877a",
+      "comparison": "1af90135",
+      "comparisonSha256": "2a15d6f1882b0f5c14caabac609d7420da28222923322665c31e56a3bb2e877a",
+      "acceptingPackage": "A209-R1"
+    },
+    {
+      "path": "scripts/a140-employee-financial-account-regression.mjs",
+      "sha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "comparison": "1af90135",
+      "comparisonSha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "acceptingPackage": "A209-R1"
+    },
+    {
+      "path": "scripts/a143-master-data-import-migration-regression.mjs",
+      "sha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "comparison": "68365df7",
+      "comparisonSha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "acceptingPackage": "A209-R2"
+    },
+    {
+      "path": "scripts/a198-database-pagination-regression.mjs",
+      "sha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "comparison": "1af90135",
+      "comparisonSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "acceptingPackage": "A209-R1"
+    }
+  ],
+  "backendTargeted": {
+    "tests": 1,
+    "passed": 1,
+    "evidence": "docs/验收报告/assets/A209-R1/backend-create-test-summary.json",
+    "sha256": "5b3d458f6844fe5acf57ce9d5303a02d0de8e8e98b9b5f1c43f2095edd9e33dd"
+  },
+  "finalScriptMapping": [
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "runId": "42d84ecf64744022a5557d80abdf45c0",
+      "evidence": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "sha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "ok": true,
+      "durationMs": 3450
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "runId": "42d84ecf64744022a5557d80abdf45c0",
+      "evidence": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "sha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "ok": true,
+      "durationMs": 170470
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "runId": "42d84ecf64744022a5557d80abdf45c0",
+      "evidence": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "sha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "ok": true,
+      "durationMs": 254566
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "runId": "c08becdf1b8f4001b837b119bcd3d33e",
+      "evidence": "docs/验收报告/assets/A209-R2/a143-final-targeted-summary.json",
+      "sha256": "4769244d03cf9ff1d450cf72389d7319727d142f379be596d3692e592a3ec0ba",
+      "ok": true,
+      "assertions": 199
+    }
+  ],
+  "originalEvidence": [
+    {
+      "path": "docs/验收报告/assets/A209-R1/a140-summary.json",
+      "sha256": "e7ae29eebb547575655d0ecdda405598d068da5edd41353c637bb698852b6388",
+      "bytes": 1002
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1/a198-result.json",
+      "sha256": "d2fa8d4d01e55cac037f9009447445488654c0d476fb669273a7b5f49c81ddae",
+      "bytes": 1180
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1/a209-result.json",
+      "sha256": "3711fb7a21936fdd64da6b2bc281520b704517a42ae83ef09cdbea87d29030d7",
+      "bytes": 2707
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1/area-attempt-01-summary.json",
+      "sha256": "957ab4b173229bc0cd3fbef0fbf5526f81a6988d9433e87742e8e466797331ee",
+      "bytes": 12765
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1/backend-create-test-summary.json",
+      "sha256": "5b3d458f6844fe5acf57ce9d5303a02d0de8e8e98b9b5f1c43f2095edd9e33dd",
+      "bytes": 689
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1/constraint-roundtrip-diagnostic.json",
+      "sha256": "ff1a3923bf5b8ba08b2cb7426103120345f1579acf860530fa876be95cc8ff3d",
+      "bytes": 890
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1/constraint-roundtrip-diagnostic.sql",
+      "sha256": "aabdcfc295bf0b82556622e64c0a9644d1578ee95e4c11d106bfabc70f2cd312",
+      "bytes": 1949
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R1/pagination.png",
+      "sha256": "6633043954e332f3bae95caacbfc5ce93e5f82ba95291fae05e4378ddbdf9eac",
+      "bytes": 388627
+    }
+  ],
+  "privateContractLogs": [
+    {
+      "path": "verification/logs/a209-r1-auth-contract.log",
+      "sha256": "f90d19e3d47e6a37cf12afdd23a618702a9f84ae8a703595a10f2f2790e806a1",
+      "bytes": 144
+    },
+    {
+      "path": "verification/logs/a209-r1-child-guard-contract.log",
+      "sha256": "3d766d4748ddf192580b8d67618d037d8e52ea53880850c038ceb1d403f134c0",
+      "bytes": 336
+    }
+  ],
+  "subsequentSharedContracts": [
+    {
+      "path": "docs/验收报告/assets/A209-R4/child-contract.json",
+      "sha256": "71ff097af1668870b2a57ff54203cffbf985515297f77217e3cf479351f602ac"
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R7/auth-contract-final.json",
+      "sha256": "9cbe1de0aa25750020a06f80d8ddc55d2e891adf0e75649a38dce9d00dbe4b31"
+    }
+  ],
+  "dependencyClosure": {
+    "taskId": "A209-R2",
+    "commit": "f3f79fa2",
+    "path": "docs/验收报告/assets/A209-R2-final/closure-evidence.json",
+    "sha256": "15c7f6c86a30c514d9018a34dbf4012408bc65ed6508836eb4e4a11780485728"
+  },
+  "originalArea": {
+    "passed": 32,
+    "failed": 1,
+    "total": 33,
+    "unchanged": true
+  },
+  "boundary": "Four unchanged implementation files plus A143 accepted at R2. No old failure is rewritten; no new test execution or full gate."
+}
