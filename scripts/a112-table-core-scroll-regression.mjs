@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { installApiSession, loginAsAdmin } from "./helpers/regression-auth.mjs";
@@ -7,9 +8,11 @@ import { addEntryLineBelow } from "./helpers/entry-table-actions.mjs";
 const rootDir = path.resolve(import.meta.dirname, "..");
 const screenshotDir = path.join(rootDir, "verification/playwright");
 const resultPath = path.join(rootDir, "verification/a112-table-core-scroll-regression.json");
+const runId = randomUUID();
+const runResultPath = path.join(rootDir, `verification/a112-${runId}-result.json`);
 const frontendUrl = "http://127.0.0.1:5173/";
 const apiBase = "http://127.0.0.1:8080";
-const batch = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
+const batch = `${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${runId}`;
 const billDate = "2026-06-26";
 const tableViewport = { width: 1366, height: 710 };
 const overflowSafetyRowHeight = 30;
@@ -17,9 +20,26 @@ const overflowSeedCount = Math.floor(tableViewport.height / overflowSafetyRowHei
 let orderNo = "";
 let noticeNo = "";
 const listKeyword = `A112 table core ${batch}`;
+const quoteMarker = `A112 quote ${runId}`;
 const seededOrderNos = [];
+const quoteFixture = { creationAttempted: false, id: null, billNo: null, marker: quoteMarker };
+const screenshots = [];
+const listResponses = [];
+let browser;
+let page;
+let failure;
+let result = {
+  runId,
+  runnerRunId: process.env.JDY_REGRESSION_RUN_ID ?? null,
+  resultPath: path.relative(rootDir, runResultPath),
+  batch,
+  startedAt: new Date().toISOString(),
+  ok: false,
+  quoteFixture,
+  screenshots,
+  listResponses
+};
 
-await installApiSession(apiBase);
 await mkdir(screenshotDir, { recursive: true });
 await mkdir(path.dirname(resultPath), { recursive: true });
 
@@ -48,6 +68,25 @@ async function api(pathname, options = {}) {
 }
 
 async function seed() {
+  quoteFixture.creationAttempted = true;
+  const savedQuote = await api("/api/sales-quotes/draft", {
+    body: {
+      billNo: null,
+      customerCode: "KH-001",
+      billDate,
+      validUntil: "2026-12-31",
+      department: "销售部",
+      ownerName: "本地管理员",
+      remark: quoteMarker,
+      lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 1, unitPrice: 86, taxRate: 13, lineRemark: quoteMarker }]
+    }
+  });
+  // Register the returned identity before validation, so later failures still
+  // retain the exact cleanup/recovery evidence. Never recover ownership by prefix.
+  quoteFixture.id = savedQuote?.id ?? null;
+  quoteFixture.billNo = savedQuote?.billNo ?? null;
+  assert(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(quoteFixture.id ?? ""), "A112 quote creation must return its UUID");
+  generatedBillNo(savedQuote, "XSBJ", "A112 sales quote");
   for (let index = 0; index < overflowSeedCount; index += 1) {
     const lines = index === 0
       ? [
@@ -87,6 +126,70 @@ async function seed() {
   });
   noticeNo = generatedBillNo(savedNotice, "FHTZD", "A112 delivery notice");
   await api(`/api/delivery-notices/${encodeURIComponent(noticeNo)}/audit`);
+}
+
+async function cleanupQuote() {
+  if (!quoteFixture.creationAttempted) return { ok: true, created: false };
+  const evidence = { ok: false, creationAttempted: true, id: quoteFixture.id, billNo: quoteFixture.billNo };
+  result.quoteCleanup = evidence;
+  assert(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(quoteFixture.id ?? "")
+      && /^XSBJ\d{6}$/.test(quoteFixture.billNo ?? ""),
+    "A112 quote creation outcome has no proven UUID/billNo; refuse to adopt or delete an unknown row"
+  );
+  const pathname = `/api/sales-quotes/${encodeURIComponent(quoteFixture.billNo)}`;
+  const detail = await api(pathname, { method: "GET" });
+  const document = detail.document;
+  assert(
+    document?.id === quoteFixture.id && document?.billNo === quoteFixture.billNo
+      && document?.remark === quoteMarker && document?.customerCode === "KH-001"
+      && document?.status === "DRAFT",
+    `A112 quote cleanup identity or draft state drifted; refuse deletion: ${JSON.stringify(document)}`
+  );
+  evidence.created = true;
+  evidence.identityVerified = true;
+  const deleted = await api(pathname, { method: "DELETE" });
+  evidence.deleted = deleted;
+  assert(deleted.id === quoteFixture.id && deleted.billNo === quoteFixture.billNo,
+    `A112 quote deletion must return the exact owned identity: ${JSON.stringify(deleted)}`);
+  const residue = await fetch(`${apiBase}${pathname}`, { method: "GET" });
+  await residue.text();
+  evidence.absenceStatus = residue.status;
+  assert(residue.status === 404, `A112 quote cleanup must prove absence, got HTTP ${residue.status}`);
+  evidence.ok = true;
+  return evidence;
+}
+
+async function listResponseAfter(listKey, action) {
+  const [response] = await Promise.all([
+    page.waitForResponse((candidate) => candidate.request().method() === "GET"
+      && new URL(candidate.url()).pathname === `/api/lists/${listKey}`),
+    action()
+  ]);
+  const url = new URL(response.url());
+  const data = await response.json();
+  const evidence = {
+    listKey,
+    status: response.status(),
+    query: Object.fromEntries(url.searchParams),
+    total: data.total,
+    rows: Array.isArray(data.rows) ? data.rows.map(({ id, billNo }) => ({ id, billNo })) : []
+  };
+  listResponses.push(evidence);
+  assert(response.status() === 200 && Array.isArray(data.rows),
+    `A112 ${listKey} must return a successful list response: ${JSON.stringify(evidence)}`);
+  return evidence;
+}
+
+async function queryOwnedRow(listKey, billNo, id = null) {
+  await page.getByTestId("list-keyword").fill(billNo);
+  const evidence = await listResponseAfter(listKey, () => page.getByTestId("list-query").click());
+  assert(evidence.query.keyword === billNo && evidence.query.view === "header"
+    && evidence.total === 1 && evidence.rows.length === 1
+    && evidence.rows[0].billNo === billNo && (!id || evidence.rows[0].id === id),
+    `A112 exact filter must return the owned header row: ${JSON.stringify(evidence)}`);
+  await page.getByTestId(`open-document-${billNo}`).waitFor({ state: "visible" });
+  return evidence;
 }
 
 async function screenshot(page, name, screenshots) {
@@ -249,12 +352,11 @@ async function dragBillNoWidth(page, deltaX) {
   await page.waitForTimeout(180);
 }
 
-await seed();
-const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: tableViewport });
-const screenshots = [];
-
 try {
+  await installApiSession(apiBase);
+  await seed();
+  browser = await chromium.launch({ headless: true });
+  page = await browser.newPage({ viewport: tableViewport });
   await page.goto(frontendUrl, { waitUntil: "networkidle" });
   await loginAsAdmin(page);
   await page.evaluate(() => {
@@ -265,26 +367,27 @@ try {
   });
 
   await page.getByTestId("module-销售管理").hover();
-  await page.getByTestId("query-sales-order-form").click();
+  await listResponseAfter("sales-order-form-list", () => page.getByTestId("query-sales-order-form").click());
   await page.getByTestId("column-drag-billNo").waitFor({ state: "visible" });
   await page.getByTestId("column-drag-customer").waitFor({ state: "visible" });
   await page.getByTestId("module-销售管理").hover();
-  await page.getByTestId("query-sales-quote-form").click();
+  const quoteNavigation = await listResponseAfter("sales-quote-form-list", () => page.getByTestId("query-sales-quote-form").click());
+  assert(!quoteNavigation.rows.some((row) => row.billNo === orderNo), "sales quote tab response must exclude the owned sales order");
   await page.getByTestId("column-drag-validUntil").waitFor({ state: "visible" });
   await page.getByTestId("column-drag-validStatus").waitFor({ state: "visible" });
-  await page.locator("[data-testid^='open-document-XSBJ']").first().waitFor({ state: "visible" });
+  const quoteListResponse = await queryOwnedRow("sales-quote-form-list", quoteFixture.billNo, quoteFixture.id);
   const quoteListText = await page.locator(".data-list-page").innerText();
-  assert(quoteListText.includes("XSBJ-"), `sales quote list should render quote rows after sales order tab: ${quoteListText.slice(0, 500)}`);
+  assert(quoteListText.includes(quoteFixture.billNo), `sales quote list should render the owned system-numbered quote after sales order tab: ${quoteListText.slice(0, 500)}`);
   assert(!quoteListText.includes(orderNo), `sales quote list must not retain seeded sales order ${orderNo}: ${quoteListText.slice(0, 500)}`);
+  await screenshot(page, "quote-tab-own-fixture-isolation", screenshots);
   await page.getByTestId("module-销售管理").hover();
-  await page.getByTestId("query-sales-order-form").click();
+  const orderNavigation = await listResponseAfter("sales-order-form-list", () => page.getByTestId("query-sales-order-form").click());
+  assert(!orderNavigation.rows.some((row) => row.billNo === quoteFixture.billNo), "sales order tab response must exclude the owned sales quote");
   await page.getByTestId("column-drag-outStatus").waitFor({ state: "visible" });
-  await page.locator("[data-testid^='open-document-XSDD']").first().waitFor({ state: "visible" });
+  const orderListResponse = await queryOwnedRow("sales-order-form-list", orderNo);
   const orderListText = await page.locator(".data-list-page").innerText();
   assert(orderListText.includes(orderNo), `sales order list should render seeded system-numbered order after quote tab: ${orderListText.slice(0, 500)}`);
-  await page.getByTestId("list-keyword").fill(orderNo);
-  await page.getByTestId("list-query").click();
-  await page.getByTestId(`open-document-${orderNo}`).waitFor({ state: "visible" });
+  assert(!orderListText.includes(quoteFixture.billNo), `sales order list must not retain seeded sales quote ${quoteFixture.billNo}: ${orderListText.slice(0, 500)}`);
   const isolatedHeaderRowCount = await page.locator(".vxe-wrap .vxe-body--row").count();
   assert(isolatedHeaderRowCount === 1, `exact bill filter should isolate one self-owned header row, got ${isolatedHeaderRowCount}`);
   const salesListApiState = await page.evaluate(async (expectedBillNo) => {
@@ -457,13 +560,11 @@ try {
     `entry editable/readonly cell controls should share one 32-33/28px geometry: ${JSON.stringify(entryLeftMetrics.entryCellControls)}`
   );
 
-  const result = {
-    batch,
+  result = {
+    ...result,
     generatedAt: new Date().toISOString(),
-    ok: sparseBodyFillsAvailable,
-    orderNo,
-    noticeNo,
     checks: {
+      tabIsolation: { quoteListResponse, orderListResponse },
       sparseHeader: sparseHeaderMetrics,
       denseHeader: denseHeaderMetrics,
       salesListApiState,
@@ -481,12 +582,42 @@ try {
     },
     screenshots
   };
-  await writeFile(resultPath, JSON.stringify(result, null, 2));
-  console.log(JSON.stringify(result, null, 2));
   assert(
     sparseBodyFillsAvailable,
     `one-row sparse header body should fill the real data-list-main area: ${JSON.stringify({ body: sparseHeaderMetrics.listBodyScroll, sparseFramePaginationGap, sparseMainBottomGap })}`
   );
+} catch (error) {
+  failure = error;
+  result.error = String(error?.stack ?? error);
 } finally {
-  await browser.close();
+  try {
+    result.quoteCleanup = await cleanupQuote();
+  } catch (error) {
+    result.quoteCleanup = { ...result.quoteCleanup, ok: false, error: String(error?.stack ?? error) };
+    failure ??= error;
+  }
+  try {
+    await browser?.close();
+  } catch (error) {
+    result.browserCleanupError = String(error?.stack ?? error);
+    failure ??= error;
+  }
+  result.orderNo = orderNo;
+  result.noticeNo = noticeNo;
+  result.seededOrderNos = seededOrderNos;
+  result.finishedAt = new Date().toISOString();
+  result.ok = !failure && result.quoteCleanup.ok;
+  await writeFile(runResultPath, `${JSON.stringify(result, null, 2)}\n`);
+  if (result.ok) await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
+  console.log(JSON.stringify({
+    ok: result.ok,
+    runId,
+    runnerRunId: result.runnerRunId,
+    resultPath: result.resultPath,
+    quoteFixture,
+    quoteCleanup: result.quoteCleanup,
+    error: result.error ?? result.browserCleanupError ?? null,
+    screenshots
+  }, null, 2));
 }
+if (failure) throw failure;

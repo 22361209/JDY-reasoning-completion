@@ -1,0 +1,92 @@
+{
+  "runId": "0638e79abd324fad2931f20d7cfd3475",
+  "ok": true,
+  "startedAt": "2026-10-03T16:16:07.468Z",
+  "resultPath": "verification/a62-0638e79abd324fad2931f20d7cfd3475/result.json",
+  "runnerIdentity": {
+    "username": "r_full_000000000000000000000000",
+    "userId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+    "mode": "run-scoped"
+  },
+  "username": "a62_0638e79abd324fad2931f20d7cfd3475",
+  "failedLoginAttempts": [
+    {
+      "attempt": 1,
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "username": "a62_0638e79abd324fad2931f20d7cfd3475",
+      "accountSetCode": "BLD-TEST",
+      "expectedStatus": 401,
+      "status": 401
+    },
+    {
+      "attempt": 2,
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "username": "a62_0638e79abd324fad2931f20d7cfd3475",
+      "accountSetCode": "BLD-TEST",
+      "expectedStatus": 401,
+      "status": 401
+    },
+    {
+      "attempt": 3,
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "username": "a62_0638e79abd324fad2931f20d7cfd3475",
+      "accountSetCode": "BLD-TEST",
+      "expectedStatus": 401,
+      "status": 401
+    },
+    {
+      "attempt": 4,
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "username": "a62_0638e79abd324fad2931f20d7cfd3475",
+      "accountSetCode": "BLD-TEST",
+      "expectedStatus": 401,
+      "status": 401
+    },
+    {
+      "attempt": 5,
+      "method": "POST",
+      "pathname": "/api/system/login",
+      "username": "a62_0638e79abd324fad2931f20d7cfd3475",
+      "accountSetCode": "BLD-TEST",
+      "expectedStatus": 423,
+      "status": 423
+    }
+  ],
+  "screenshots": [
+    "verification/a62-0638e79abd324fad2931f20d7cfd3475/user-locked.png",
+    "verification/a62-0638e79abd324fad2931f20d7cfd3475/user-unlocked.png"
+  ],
+  "cleanup": {
+    "administratorBrowserLogout": true,
+    "browserClosed": true,
+    "employeeCookieCount": 1,
+    "managedUser": {
+      "cleaned": true,
+      "principalDeleted": true,
+      "redisSessions": 0,
+      "residue": {
+        "logs": 0,
+        "roles": 0,
+        "users": 0,
+        "grants": 0,
+        "scopes": 0
+      }
+    }
+  },
+  "createStatus": 200,
+  "userId": "c29fbc36-ad15-43fd-9111-213bf1c7fb06",
+  "loginLockedMessageVisible": true,
+  "administratorSawLocked": true,
+  "administratorSawUnlocked": true,
+  "correctPasswordWarehouseLogin": true,
+  "unlockRows": 1,
+  "unlockLogIds": [
+    "efefcada-6685-4b8d-8f1f-8235e47638ca"
+  ],
+  "finishedAt": "2026-10-03T16:16:27.348Z",
+  "elapsedMilliseconds": 19880
+}

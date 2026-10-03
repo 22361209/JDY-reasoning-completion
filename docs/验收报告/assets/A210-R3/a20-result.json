@@ -1,0 +1,138 @@
+{
+  "ok": true,
+  "batch": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de",
+  "startedAt": "2026-10-03T16:14:00.717Z",
+  "resultPath": "verification/a20/A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de/result.json",
+  "fixtures": {
+    "name": {
+      "type": "productName",
+      "listKey": "product-name-list",
+      "payload": {
+        "code": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de-N",
+        "name": "A20蓝色商品A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de",
+        "status": "启用",
+        "remark": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de"
+      },
+      "attempted": true,
+      "responseStatus": 201,
+      "id": "4916d9f0-7559-46af-a238-7e0aa6a8d0ff",
+      "expectedVersion": 3
+    },
+    "product": {
+      "type": "product",
+      "listKey": "product-master-list",
+      "payload": {
+        "code": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de-P",
+        "name": "A20蓝色商品A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de",
+        "spec": "左前 / 蓝色",
+        "category": "成品总成",
+        "unit": "PCS",
+        "isSale": true,
+        "status": "启用",
+        "taxRate": 13,
+        "remark": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de"
+      },
+      "attempted": true,
+      "responseStatus": 201,
+      "id": "a43bee92-ae0e-445c-a5d0-eb0dc8ffb3a1",
+      "expectedVersion": 1
+    },
+    "order": {
+      "attempted": true,
+      "id": "be81f367-e178-465c-8b6f-9d63f168a710",
+      "billNo": "XSDD000322"
+    }
+  },
+  "cleanup": {
+    "ok": true,
+    "records": [
+      {
+        "type": "salesOrder",
+        "id": "be81f367-e178-465c-8b6f-9d63f168a710",
+        "billNo": "XSDD000322",
+        "remaining": 0
+      },
+      {
+        "type": "product",
+        "code": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de-P",
+        "id": "a43bee92-ae0e-445c-a5d0-eb0dc8ffb3a1",
+        "remaining": 0
+      },
+      {
+        "type": "productName",
+        "code": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de-N",
+        "id": "4916d9f0-7559-46af-a238-7e0aa6a8d0ff",
+        "remaining": 0
+      }
+    ],
+    "errors": []
+  },
+  "warehouses": [
+    {
+      "code": "CK-001",
+      "name": "冲压区材料仓"
+    },
+    {
+      "code": "CK-002",
+      "name": "冲压区片件仓"
+    },
+    {
+      "code": "CK-003",
+      "name": "焊接区片件仓"
+    }
+  ],
+  "linesAfterPaste": [
+    {
+      "productCode": "CP-001",
+      "productName": "控制臂总成",
+      "spec": "左前 / 黑色",
+      "warehouseCode": "CK-001",
+      "qty": 2,
+      "unitPrice": 86,
+      "amount": "172.00"
+    },
+    {
+      "productCode": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de-P",
+      "productName": "A20蓝色商品A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de",
+      "spec": "左前 / 蓝色",
+      "warehouseCode": "CK-003",
+      "qty": 3,
+      "unitPrice": 94,
+      "amount": "282.00"
+    },
+    {
+      "productCode": "PJ-014",
+      "productName": "衬套",
+      "spec": "65mm / 加强",
+      "warehouseCode": "CK-002",
+      "qty": 4,
+      "unitPrice": 12,
+      "amount": "48.00"
+    }
+  ],
+  "totalAfterPaste": "567.26",
+  "savedLines": [
+    {
+      "productCode": "CP-001",
+      "warehouseCode": "CK-001",
+      "qty": 2,
+      "unitPrice": 86
+    },
+    {
+      "productCode": "A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de-P",
+      "warehouseCode": "CK-003",
+      "qty": 3,
+      "unitPrice": 94
+    },
+    {
+      "productCode": "PJ-014",
+      "warehouseCode": "CK-002",
+      "qty": 4,
+      "unitPrice": 12
+    }
+  ],
+  "generatedAt": "2026-10-03T16:14:10.440Z",
+  "billNo": "XSDD000322",
+  "screenshot": "verification/a20/A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de/a20-entry-name-spec-paste-A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de.png",
+  "finishedAt": "2026-10-03T16:14:11.482Z"
+}

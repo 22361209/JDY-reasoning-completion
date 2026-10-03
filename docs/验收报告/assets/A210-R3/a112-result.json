@@ -1,0 +1,2840 @@
+{
+  "runId": "c650b08c-75e0-48b6-a70e-c058e1e057a4",
+  "runnerRunId": null,
+  "resultPath": "verification/a112-c650b08c-75e0-48b6-a70e-c058e1e057a4-result.json",
+  "batch": "20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4",
+  "startedAt": "2026-10-03T16:19:05.336Z",
+  "ok": true,
+  "quoteFixture": {
+    "creationAttempted": true,
+    "id": "e765f33c-ef0a-4d04-b765-c7e2959d3467",
+    "billNo": "XSBJ000001",
+    "marker": "A112 quote c650b08c-75e0-48b6-a70e-c058e1e057a4"
+  },
+  "screenshots": [
+    "verification/playwright/a112-quote-tab-own-fixture-isolation-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-a112b-header-sparse-fill-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-a112b-header-deterministic-row-scroll-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-a112b-header-independent-column-resize-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-a112b-tab-state-preserved-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-a112b-new-line-blank-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-list-filter-alignment-no-seq-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-entry-stock-columns-horizontal-scroll-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+    "verification/playwright/a112-entry-filter-alignment-seq-kept-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png"
+  ],
+  "listResponses": [
+    {
+      "listKey": "sales-order-form-list",
+      "status": 200,
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "scope": "current"
+      },
+      "total": 296,
+      "rows": [
+        {
+          "id": "950c2fd3-5201-4a90-9514-7276dfa6a4d6",
+          "billNo": "XSDD000348"
+        },
+        {
+          "id": "f3254aea-54dc-44a7-bd94-ce28db99e600",
+          "billNo": "XSDD000347"
+        },
+        {
+          "id": "ca1f93c2-6635-49d0-8d94-3b79aa365fc9",
+          "billNo": "XSDD000346"
+        },
+        {
+          "id": "f04f7b4b-0f76-4738-98fb-7c42a47eedfc",
+          "billNo": "XSDD000345"
+        },
+        {
+          "id": "4ee5e53c-3402-4a8e-98cc-defe21f1e993",
+          "billNo": "XSDD000344"
+        },
+        {
+          "id": "e5f14644-c0ee-4112-bcec-76d00f221d32",
+          "billNo": "XSDD000343"
+        },
+        {
+          "id": "78451ae7-2bdc-4843-949c-abf5a52fcd78",
+          "billNo": "XSDD000342"
+        },
+        {
+          "id": "113c973e-77b6-4469-96f2-c1856576779e",
+          "billNo": "XSDD000341"
+        },
+        {
+          "id": "a78cd616-272c-4ace-9fc0-cf2eaaf21b22",
+          "billNo": "XSDD000340"
+        },
+        {
+          "id": "ff43becd-7579-4fb3-8684-81d4beec1e67",
+          "billNo": "XSDD000339"
+        },
+        {
+          "id": "c727db00-c22c-4bcb-a30a-3630e23c5e80",
+          "billNo": "XSDD000338"
+        },
+        {
+          "id": "47aa8908-984c-4f48-b46f-46d5c52b79f0",
+          "billNo": "XSDD000337"
+        },
+        {
+          "id": "2c74d59c-2fe9-402e-9a71-b5774927e2cf",
+          "billNo": "XSDD000336"
+        },
+        {
+          "id": "370430bd-6ebc-4d88-8184-27fb0e83e30b",
+          "billNo": "XSDD000335"
+        },
+        {
+          "id": "b606b6c4-1055-424a-8ff7-c7d1303cc1ed",
+          "billNo": "XSDD000334"
+        },
+        {
+          "id": "9af438ea-0246-4e0d-a4fa-94fa3a356ff7",
+          "billNo": "XSDD000333"
+        },
+        {
+          "id": "584dbf98-29dd-49dd-9b66-76ca9b5dcebd",
+          "billNo": "XSDD000332"
+        },
+        {
+          "id": "ea939a3d-bda1-4ded-a80e-38d89152d6e7",
+          "billNo": "XSDD000331"
+        },
+        {
+          "id": "9bb841f5-f3ba-4e4f-8bdc-ad030e1ed727",
+          "billNo": "XSDD000330"
+        },
+        {
+          "id": "7d4acc88-65f8-4d51-9c3a-d5b2a4780c41",
+          "billNo": "XSDD000329"
+        },
+        {
+          "id": "31dbe77d-847f-4511-90dc-fba2d09b2a4c",
+          "billNo": "XSDD000328"
+        },
+        {
+          "id": "2ef97fb7-058e-4e25-86e1-fda1298afa1e",
+          "billNo": "XSDD000327"
+        },
+        {
+          "id": "8fef4376-4c97-4312-ba24-0d659a801211",
+          "billNo": "XSDD000326"
+        },
+        {
+          "id": "fd0b88a6-9b5a-491f-852d-fc00a28a69fe",
+          "billNo": "XSDD000325"
+        },
+        {
+          "id": "2ecf9274-15f2-487e-946c-65b0a8e12925",
+          "billNo": "XSDD000324"
+        },
+        {
+          "id": "20ae0a9f-51d2-4a53-80b0-8e12331b9977",
+          "billNo": "XSDD000323"
+        },
+        {
+          "id": "53f1d3bf-0fde-474c-8a9d-7122026b8228",
+          "billNo": "XSDD000320"
+        },
+        {
+          "id": "dda454af-e771-4874-a876-c745a16fd76d",
+          "billNo": "XSDD000319"
+        },
+        {
+          "id": "60c44bc2-fbec-4ce3-9232-175b48355567",
+          "billNo": "XSDD000318"
+        },
+        {
+          "id": "005c033a-d758-4687-8237-a3548d611ea9",
+          "billNo": "XSDD000317"
+        },
+        {
+          "id": "52619e85-0ff3-4899-8010-f4257be6f385",
+          "billNo": "XSDD000316"
+        },
+        {
+          "id": "9a7d72c6-6658-46a2-8268-c9c5f6ad7fc4",
+          "billNo": "XSDD000315"
+        },
+        {
+          "id": "8aa4db62-ec37-407f-b936-0e2f491036f6",
+          "billNo": "XSDD000314"
+        },
+        {
+          "id": "cee7ed3d-ceaf-42f2-9ff6-ad4636f53647",
+          "billNo": "XSDD000313"
+        },
+        {
+          "id": "ee502d06-e5bc-4a13-8d04-0340221371c3",
+          "billNo": "XSDD000312"
+        },
+        {
+          "id": "cd905fe6-6650-4f63-95c7-65d6cd502ce7",
+          "billNo": "XSDD000311"
+        },
+        {
+          "id": "fc0c740b-f457-4a2a-8ee7-3374c520a94d",
+          "billNo": "XSDD000310"
+        },
+        {
+          "id": "88029f40-0b82-4048-8cd5-ed5ef9078365",
+          "billNo": "XSDD000309"
+        },
+        {
+          "id": "0edc2f74-227d-4544-b63a-71f2a022e2f0",
+          "billNo": "XSDD000308"
+        },
+        {
+          "id": "5203bce2-ce62-4452-8711-5f395ddc506e",
+          "billNo": "XSDD000307"
+        },
+        {
+          "id": "d0eca6c5-86df-4377-9a7b-bfc00c80cc88",
+          "billNo": "XSDD000306"
+        },
+        {
+          "id": "d9d0b2e1-7623-496b-b4fe-ee75b662e1cf",
+          "billNo": "XSDD000305"
+        },
+        {
+          "id": "237ca401-d7bb-4b88-80bb-ffa1d4ba9a7b",
+          "billNo": "XSDD000304"
+        },
+        {
+          "id": "04270207-476e-4afd-8e17-8d476a3199d5",
+          "billNo": "XSDD000303"
+        },
+        {
+          "id": "f8db47b9-02da-4bbe-a9a1-140b5b4178d3",
+          "billNo": "XSDD000302"
+        },
+        {
+          "id": "93328c15-bb60-49ac-8234-610cb29e46b1",
+          "billNo": "XSDD000301"
+        },
+        {
+          "id": "ed7fbdca-7977-4e49-95a3-ec13481382b6",
+          "billNo": "XSDD000300"
+        },
+        {
+          "id": "200105c7-2824-48f3-9137-7adb68796fe0",
+          "billNo": "XSDD000299"
+        },
+        {
+          "id": "661581fc-5ec1-4580-b79a-7d292a72c5a0",
+          "billNo": "XSDD000298"
+        },
+        {
+          "id": "66c01424-be15-4f4a-8b0f-2d3832c8d458",
+          "billNo": "XSDD000297"
+        },
+        {
+          "id": "6ec78578-4c45-4b93-877a-f4bd8976b657",
+          "billNo": "XSDD000296"
+        },
+        {
+          "id": "a1615f85-bd12-42ba-9e04-26c2ef167e15",
+          "billNo": "XSDD000295"
+        },
+        {
+          "id": "db9a2cf8-8fd2-4b41-a017-47240226fce7",
+          "billNo": "XSDD000294"
+        },
+        {
+          "id": "3206a41e-ce2b-43a6-96e1-0dc989dacd21",
+          "billNo": "XSDD000293"
+        },
+        {
+          "id": "23048187-e840-449d-9d82-191b6cd13390",
+          "billNo": "XSDD000292"
+        },
+        {
+          "id": "3cb604d9-7232-41fb-ad30-48cdc20fb47a",
+          "billNo": "XSDD000291"
+        },
+        {
+          "id": "20bcff68-1927-4348-8441-028079457c2d",
+          "billNo": "XSDD000290"
+        },
+        {
+          "id": "344a7b86-c4e9-41b8-9094-6ca27cf570f2",
+          "billNo": "XSDD000288"
+        },
+        {
+          "id": "445d9b3a-6a33-4375-a461-f7fa7f397a5e",
+          "billNo": "XSDD000287"
+        },
+        {
+          "id": "cef99ff4-35b0-418c-8208-d06d2ee0f36a",
+          "billNo": "XSDD000286"
+        },
+        {
+          "id": "47ad5d4b-1947-4d0f-aeaa-8af598c9f8b6",
+          "billNo": "XSDD000285"
+        },
+        {
+          "id": "be2f7fe5-27e5-4add-beaa-85932868442a",
+          "billNo": "XSDD000284"
+        },
+        {
+          "id": "f18f9597-0b90-4231-8a84-21d769b71163",
+          "billNo": "XSDD000283"
+        },
+        {
+          "id": "07dd5302-3737-4701-8b34-b1263fe001f5",
+          "billNo": "XSDD000282"
+        },
+        {
+          "id": "c6d6c26d-b8c2-4c34-b50a-9ab5e7d699cc",
+          "billNo": "XSDD000281"
+        },
+        {
+          "id": "cc25f303-176c-4362-bb96-c1f3de40a2eb",
+          "billNo": "XSDD000280"
+        },
+        {
+          "id": "91ef4b44-4132-4dd1-bda7-1e6c416ebf0a",
+          "billNo": "XSDD000279"
+        },
+        {
+          "id": "7b47c1e5-d095-4d40-90d4-71baa75abfee",
+          "billNo": "XSDD000278"
+        },
+        {
+          "id": "83d22520-d5e0-41e0-8994-30a7fe8c8b77",
+          "billNo": "XSDD000277"
+        },
+        {
+          "id": "505cb649-d0f4-4e87-9b1b-f02fad37c3b5",
+          "billNo": "XSDD000276"
+        },
+        {
+          "id": "882a1a8b-b889-41ad-a35c-271dc627bffd",
+          "billNo": "XSDD000275"
+        },
+        {
+          "id": "e77ef389-da42-433c-83fb-bca58c6bd958",
+          "billNo": "XSDD000274"
+        },
+        {
+          "id": "a0c558ce-c8cc-4451-9a76-1e4b51b3fb08",
+          "billNo": "XSDD000273"
+        },
+        {
+          "id": "a4b4e100-c0c5-4fa1-8bd2-921f750e1c08",
+          "billNo": "XSDD000272"
+        },
+        {
+          "id": "ac485fb0-f3a1-4cf7-a317-bf9a20f98b7b",
+          "billNo": "XSDD000270"
+        },
+        {
+          "id": "c330c9f9-71d2-4619-8a13-2819c0bb869a",
+          "billNo": "XSDD000269"
+        },
+        {
+          "id": "9ed31e56-adf0-438b-a019-b86df619578c",
+          "billNo": "XSDD000268"
+        },
+        {
+          "id": "acb259f1-9bc7-4800-bfd4-0c4552266a96",
+          "billNo": "XSDD000267"
+        },
+        {
+          "id": "b9bd28a0-dd73-4578-ac20-4ce14e360377",
+          "billNo": "XSDD000266"
+        },
+        {
+          "id": "a74d008e-cfc3-48a5-bc06-fd18852d3f98",
+          "billNo": "XSDD000265"
+        },
+        {
+          "id": "469f2663-138d-4fd4-babd-3969e4b206a0",
+          "billNo": "XSDD000264"
+        },
+        {
+          "id": "2da9e301-6b93-4f7e-b242-83c90efba38f",
+          "billNo": "XSDD000261"
+        },
+        {
+          "id": "ebc7b32a-2849-4838-ab71-e610522e094c",
+          "billNo": "XSDD000262"
+        },
+        {
+          "id": "eb6395df-ecd1-41ce-a2c1-fd393c2bc8c7",
+          "billNo": "XSDD000260"
+        },
+        {
+          "id": "e5ef5b74-2efe-4315-9ab0-4d6d543958df",
+          "billNo": "XSDD000259"
+        },
+        {
+          "id": "61ba2b82-2669-42c3-86b9-a51f202a727d",
+          "billNo": "XSDD000258"
+        },
+        {
+          "id": "af7fe1e2-79c4-4d44-b0d1-16cf4cdd64e1",
+          "billNo": "XSDD000257"
+        },
+        {
+          "id": "e134917f-be89-4b60-b8dc-33aaca3710da",
+          "billNo": "XSDD000256"
+        },
+        {
+          "id": "ebc49312-e643-48bd-8b1d-f7d767ae0b05",
+          "billNo": "XSDD000254"
+        },
+        {
+          "id": "93bbd595-060d-46e1-a27b-e84e013135b7",
+          "billNo": "XSDD000252"
+        },
+        {
+          "id": "dd9eccba-71b5-4ada-8d47-4a381a7e70ef",
+          "billNo": "XSDD000251"
+        },
+        {
+          "id": "0a9b2b1e-9040-4f81-8acc-ffe879f598ca",
+          "billNo": "XSDD000250"
+        },
+        {
+          "id": "84944339-dd33-4e5b-872c-09fa24a9f6a8",
+          "billNo": "XSDD000249"
+        },
+        {
+          "id": "fa5e2459-bced-4aff-b7a0-473abd35eccc",
+          "billNo": "XSDD000248"
+        },
+        {
+          "id": "f53101ea-084f-41cc-ac7d-66bb4d682f52",
+          "billNo": "XSDD000247"
+        },
+        {
+          "id": "d4497a79-e8ee-452a-93a9-c2dd6e390149",
+          "billNo": "XSDD000245"
+        },
+        {
+          "id": "0056cd9a-8aa8-46ff-abac-83f0d5feda2f",
+          "billNo": "XSDD000244"
+        },
+        {
+          "id": "f93ae41d-4b33-429f-8e85-ac36f915c5e0",
+          "billNo": "XSDD000243"
+        },
+        {
+          "id": "0583b26a-1656-4e0b-91e3-1599753bae3c",
+          "billNo": "XSDD000241"
+        },
+        {
+          "id": "b7fac674-3b99-4a58-be56-6524dba0c46c",
+          "billNo": "XSDD000240"
+        },
+        {
+          "id": "b4487726-df22-415e-998a-266532aa15c3",
+          "billNo": "XSDD000239"
+        },
+        {
+          "id": "3123f047-0a2d-4d25-bd7d-8eb3a45de45e",
+          "billNo": "XSDD000238"
+        },
+        {
+          "id": "8ac32116-0d1f-4eee-9dda-078468765b25",
+          "billNo": "XSDD000237"
+        },
+        {
+          "id": "f72d1cc3-f5cd-4f27-85e8-83a05493df69",
+          "billNo": "XSDD000235"
+        },
+        {
+          "id": "7a6ab92d-601d-4eaa-931e-e64bfe2d4916",
+          "billNo": "XSDD000234"
+        },
+        {
+          "id": "4011264a-713d-46ee-86e3-e7eebf667f21",
+          "billNo": "XSDD000233"
+        },
+        {
+          "id": "b9d42295-7268-4111-8dd4-86aac9986bca",
+          "billNo": "XSDD000232"
+        },
+        {
+          "id": "c04763c1-b088-4b47-b82c-bb073af455fb",
+          "billNo": "XSDD000231"
+        },
+        {
+          "id": "c42303cb-2f2b-4bda-a1d1-4f1befc52e8c",
+          "billNo": "XSDD000230"
+        },
+        {
+          "id": "2c9894df-1695-41da-b027-24fd309a8552",
+          "billNo": "XSDD000227"
+        },
+        {
+          "id": "27b7a4f9-b9c3-42bd-aca2-9c5c23357697",
+          "billNo": "XSDD000226"
+        },
+        {
+          "id": "52cd7af9-358c-42d7-9267-68a05355cafa",
+          "billNo": "XSDD000225"
+        },
+        {
+          "id": "039545c2-b7b0-4a76-8efb-ade1db078a2b",
+          "billNo": "XSDD000224"
+        },
+        {
+          "id": "6fda57de-5609-4728-a85e-da3c008360ac",
+          "billNo": "XSDD000223"
+        },
+        {
+          "id": "261c2bea-7b79-4b79-9b3a-2a104fefb177",
+          "billNo": "XSDD000222"
+        },
+        {
+          "id": "a2627984-c9d9-45e5-8756-6da8611696e3",
+          "billNo": "XSDD000221"
+        },
+        {
+          "id": "e12083f4-6187-496e-80fc-37ce84334132",
+          "billNo": "XSDD000220"
+        },
+        {
+          "id": "d4e5689d-bf64-413d-aea7-bcc0079f3ae5",
+          "billNo": "XSDD000219"
+        },
+        {
+          "id": "4af3a69e-14f6-4e81-8fbe-40b4fed473bb",
+          "billNo": "XSDD000216"
+        },
+        {
+          "id": "b7bba82a-371a-45c4-935d-7e01bc0ea1ea",
+          "billNo": "XSDD000215"
+        },
+        {
+          "id": "0e33f842-f256-40e7-90f0-fe2c19058070",
+          "billNo": "XSDD000214"
+        },
+        {
+          "id": "01069659-851f-41bc-a1ef-2c30c670a3d0",
+          "billNo": "XSDD000212"
+        },
+        {
+          "id": "57088f23-e099-400b-b2a0-44959221e0fa",
+          "billNo": "XSDD000211"
+        },
+        {
+          "id": "6f6d24e7-3895-4792-81a5-530c3066dabb",
+          "billNo": "XSDD000210"
+        },
+        {
+          "id": "ece5b9e3-bd8d-46e3-9d11-b2c4bf36a72e",
+          "billNo": "XSDD000208"
+        },
+        {
+          "id": "2d38bee9-692b-4648-bb25-35c1134697ae",
+          "billNo": "XSDD000207"
+        },
+        {
+          "id": "b65ea1ab-deac-4575-99ce-0960b6fd9a3e",
+          "billNo": "XSDD000206"
+        },
+        {
+          "id": "730ba0cf-50ec-41c6-a8b9-e502b28a8f68",
+          "billNo": "XSDD000205"
+        },
+        {
+          "id": "fa8cbccf-ce95-47fc-9426-13a9e7a5ac8d",
+          "billNo": "XSDD000204"
+        },
+        {
+          "id": "6454a07b-cc5e-42a7-a7f9-75495828a326",
+          "billNo": "XSDD000203"
+        },
+        {
+          "id": "39d9bb95-66ab-4f95-9fae-3f4b06b268d7",
+          "billNo": "XSDD000202"
+        },
+        {
+          "id": "ebd06c0a-fc6c-4921-8357-ca3d7d4ad2b9",
+          "billNo": "XSDD000201"
+        },
+        {
+          "id": "22da26e2-67d4-4229-9a26-ced56b8e0a61",
+          "billNo": "XSDD000200"
+        },
+        {
+          "id": "fa450e20-e7f1-46aa-8453-0de5219857b2",
+          "billNo": "XSDD000199"
+        },
+        {
+          "id": "a9419c50-08b6-4d46-819d-f0ed7ee1f117",
+          "billNo": "XSDD000198"
+        },
+        {
+          "id": "1cefc642-d70b-4c45-ad12-66475a4db6d6",
+          "billNo": "XSDD000197"
+        },
+        {
+          "id": "0d16f6e7-e5a6-46a7-8d4b-9d3a2daf6872",
+          "billNo": "XSDD000196"
+        },
+        {
+          "id": "b4a08612-67e2-4cc1-b008-6a406d92396a",
+          "billNo": "XSDD000195"
+        },
+        {
+          "id": "be135222-08aa-4ab6-8d46-dc6a28147f73",
+          "billNo": "XSDD000194"
+        },
+        {
+          "id": "f1f65e8c-8004-4f0e-a06c-74fcb9f91c6c",
+          "billNo": "XSDD000191"
+        },
+        {
+          "id": "40525eee-4f4c-4446-a647-f9935d60b8f0",
+          "billNo": "XSDD000192"
+        },
+        {
+          "id": "a61cd1be-b482-48f9-98e8-061dddb730d8",
+          "billNo": "XSDD000190"
+        },
+        {
+          "id": "6a3542b8-7a81-4994-a8f3-1fbad972a9a3",
+          "billNo": "XSDD000189"
+        },
+        {
+          "id": "4926e172-b6b4-485b-9b01-d196d428cb5b",
+          "billNo": "XSDD000188"
+        },
+        {
+          "id": "93228d26-a699-4a34-8000-653be010a123",
+          "billNo": "XSDD000187"
+        },
+        {
+          "id": "9eb0c1c3-8704-4454-ab5e-9caa26eab361",
+          "billNo": "XSDD000184"
+        },
+        {
+          "id": "c8ddbfd5-9fb1-4142-ae85-96c8a8f2a4cf",
+          "billNo": "XSDD000185"
+        },
+        {
+          "id": "ac8f4a46-9781-407d-a05e-62a67cd652a6",
+          "billNo": "XSDD000175"
+        },
+        {
+          "id": "1c376847-3de6-40c9-9d2b-3fa580e3fee5",
+          "billNo": "XSDD000174"
+        },
+        {
+          "id": "b9065fed-edc8-442a-b253-b8525f2eefe8",
+          "billNo": "XSDD000172"
+        },
+        {
+          "id": "68daac21-995e-4b81-ab97-710848497d50",
+          "billNo": "XSDD000171"
+        },
+        {
+          "id": "795f706e-52e4-40bc-a82e-da972d9845ea",
+          "billNo": "XSDD000170"
+        },
+        {
+          "id": "3d4b4365-cb76-4c7b-96e8-90f4b168c593",
+          "billNo": "XSDD000169"
+        },
+        {
+          "id": "8158a440-1f3d-433d-8320-2f1a081e1613",
+          "billNo": "XSDD000168"
+        },
+        {
+          "id": "cc17e013-886f-4475-8534-61d25c7a256b",
+          "billNo": "XSDD000167"
+        },
+        {
+          "id": "10899130-255e-448a-9913-6fecf4855633",
+          "billNo": "XSDD000166"
+        },
+        {
+          "id": "086bd110-32d9-46b4-9a29-6dd2b849eb75",
+          "billNo": "XSDD000165"
+        },
+        {
+          "id": "e7867fdb-75a5-4a11-b3ff-78b6afb160ca",
+          "billNo": "XSDD000164"
+        },
+        {
+          "id": "04f7097b-6c94-4ed4-be43-321fb62d0b57",
+          "billNo": "XSDD000163"
+        },
+        {
+          "id": "0fdf7c44-aeee-4ba0-a298-611d975e68ed",
+          "billNo": "XSDD000162"
+        },
+        {
+          "id": "40d22c97-835a-4731-bff8-6fe93b9f4e16",
+          "billNo": "XSDD000161"
+        },
+        {
+          "id": "67165da9-0d1c-40ab-97bc-bc451e5f852a",
+          "billNo": "XSDD000160"
+        },
+        {
+          "id": "52dbf2d0-1515-42e5-afe7-4c1952a1b27f",
+          "billNo": "XSDD000159"
+        },
+        {
+          "id": "c82f1af1-ef43-4445-8a2c-f90e65825b0f",
+          "billNo": "XSDD000158"
+        },
+        {
+          "id": "5bfd2602-b2fd-4e91-9987-aa97cffd21e5",
+          "billNo": "XSDD000155"
+        },
+        {
+          "id": "873b7de3-160e-4038-b0f0-a13a8371eb43",
+          "billNo": "XSDD000156"
+        },
+        {
+          "id": "8958ea24-a386-4c44-a8f0-5c8b84bf720c",
+          "billNo": "XSDD000154"
+        },
+        {
+          "id": "9b3d1c44-01a8-41b5-b958-e4a1ae733611",
+          "billNo": "XSDD000153"
+        },
+        {
+          "id": "106526c7-99f0-475f-b0c4-7c8e43637b24",
+          "billNo": "XSDD000151"
+        },
+        {
+          "id": "3df428d7-1576-4fdd-822f-7fd1ff78b609",
+          "billNo": "XSDD000150"
+        },
+        {
+          "id": "c55fb3e4-1875-4d6b-8ddf-641e36c5f341",
+          "billNo": "XSDD000149"
+        },
+        {
+          "id": "361f7b84-de7f-4d75-a000-2189468ffd2a",
+          "billNo": "XSDD000148"
+        },
+        {
+          "id": "e6a3ea3d-ed8a-4452-87f4-8088fa02d2ac",
+          "billNo": "XSDD000147"
+        },
+        {
+          "id": "3a266719-ed9c-4e3a-9595-e1bee2203799",
+          "billNo": "XSDD000146"
+        },
+        {
+          "id": "a3818096-9056-49a2-81f3-f5a8df4d7c91",
+          "billNo": "XSDD000145"
+        },
+        {
+          "id": "666ac86f-ab93-41fc-8d02-fbc8db8f5aa6",
+          "billNo": "XSDD000144"
+        },
+        {
+          "id": "f7aea0e6-358b-4b62-a93b-5c8723f02c3a",
+          "billNo": "XSDD000143"
+        },
+        {
+          "id": "f637dff4-25eb-4312-9d4a-01ec7ec31a25",
+          "billNo": "XSDD000142"
+        },
+        {
+          "id": "c97e6027-99c3-4c25-b2b5-4468ed1e6a70",
+          "billNo": "XSDD000141"
+        },
+        {
+          "id": "a3f71deb-1dcc-4e94-a2c6-1f81ccc28204",
+          "billNo": "XSDD000140"
+        },
+        {
+          "id": "dd0b6569-1702-44bd-a1a1-b096afd85a3b",
+          "billNo": "XSDD000139"
+        },
+        {
+          "id": "0a1e9629-bf0e-4545-a21b-6d82e1726187",
+          "billNo": "XSDD000138"
+        },
+        {
+          "id": "7a499204-a51b-4c3d-afca-0834ab6a4998",
+          "billNo": "XSDD000137"
+        },
+        {
+          "id": "db45a475-f4bd-4640-b658-18a7696b4e19",
+          "billNo": "XSDD000134"
+        },
+        {
+          "id": "35db9c0a-c2c8-49dc-8d93-0e85a084b577",
+          "billNo": "XSDD000135"
+        },
+        {
+          "id": "9c980cdc-97a3-43f7-ab4d-c0af48d84787",
+          "billNo": "XSDD000133"
+        },
+        {
+          "id": "a7e17349-9326-4d00-bd24-493359764300",
+          "billNo": "XSDD000132"
+        },
+        {
+          "id": "6ff423e1-a1b3-4b06-b0b9-3a6d685d7254",
+          "billNo": "XSDD000131"
+        },
+        {
+          "id": "62a621fa-6743-408a-a574-f93663201b8a",
+          "billNo": "XSDD000129"
+        },
+        {
+          "id": "7514f929-9d2b-48a7-8ab0-807af92c3935",
+          "billNo": "XSDD000126"
+        },
+        {
+          "id": "713fd511-54cb-443d-82fb-f5b21de13f66",
+          "billNo": "XSDD000125"
+        },
+        {
+          "id": "9fc357e7-11ef-44c5-8c85-48ca779d7580",
+          "billNo": "XSDD000123"
+        },
+        {
+          "id": "3d648471-6bcb-43d5-961d-f1f9fc016647",
+          "billNo": "XSDD000122"
+        },
+        {
+          "id": "b8158bd6-1450-49ef-8ecc-8f44d0f85e3d",
+          "billNo": "XSDD000121"
+        },
+        {
+          "id": "3e52e56f-6cb7-4422-be51-fde536cd9a98",
+          "billNo": "XSDD000120"
+        },
+        {
+          "id": "09290064-79ff-443a-80fa-dd57c340fc4b",
+          "billNo": "XSDD000119"
+        },
+        {
+          "id": "ebee754b-ef3a-4263-8873-4198e78434b3",
+          "billNo": "XSDD000118"
+        },
+        {
+          "id": "b2604ed3-2ab0-4be2-99a1-e94782a5584b",
+          "billNo": "XSDD000117"
+        },
+        {
+          "id": "dd37bf76-d970-469f-b955-a50915848250",
+          "billNo": "XSDD000116"
+        },
+        {
+          "id": "8c1d4670-47f4-4906-9ace-8a481e3da3ec",
+          "billNo": "XSDD000115"
+        }
+      ]
+    },
+    {
+      "listKey": "sales-quote-form-list",
+      "status": 200,
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "scope": "current"
+      },
+      "total": 1,
+      "rows": [
+        {
+          "id": "e765f33c-ef0a-4d04-b765-c7e2959d3467",
+          "billNo": "XSBJ000001"
+        }
+      ]
+    },
+    {
+      "listKey": "sales-quote-form-list",
+      "status": 200,
+      "query": {
+        "keyword": "XSBJ000001",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "scope": "current"
+      },
+      "total": 1,
+      "rows": [
+        {
+          "id": "e765f33c-ef0a-4d04-b765-c7e2959d3467",
+          "billNo": "XSBJ000001"
+        }
+      ]
+    },
+    {
+      "listKey": "sales-order-form-list",
+      "status": 200,
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "scope": "current"
+      },
+      "total": 296,
+      "rows": [
+        {
+          "id": "950c2fd3-5201-4a90-9514-7276dfa6a4d6",
+          "billNo": "XSDD000348"
+        },
+        {
+          "id": "f3254aea-54dc-44a7-bd94-ce28db99e600",
+          "billNo": "XSDD000347"
+        },
+        {
+          "id": "ca1f93c2-6635-49d0-8d94-3b79aa365fc9",
+          "billNo": "XSDD000346"
+        },
+        {
+          "id": "f04f7b4b-0f76-4738-98fb-7c42a47eedfc",
+          "billNo": "XSDD000345"
+        },
+        {
+          "id": "4ee5e53c-3402-4a8e-98cc-defe21f1e993",
+          "billNo": "XSDD000344"
+        },
+        {
+          "id": "e5f14644-c0ee-4112-bcec-76d00f221d32",
+          "billNo": "XSDD000343"
+        },
+        {
+          "id": "78451ae7-2bdc-4843-949c-abf5a52fcd78",
+          "billNo": "XSDD000342"
+        },
+        {
+          "id": "113c973e-77b6-4469-96f2-c1856576779e",
+          "billNo": "XSDD000341"
+        },
+        {
+          "id": "a78cd616-272c-4ace-9fc0-cf2eaaf21b22",
+          "billNo": "XSDD000340"
+        },
+        {
+          "id": "ff43becd-7579-4fb3-8684-81d4beec1e67",
+          "billNo": "XSDD000339"
+        },
+        {
+          "id": "c727db00-c22c-4bcb-a30a-3630e23c5e80",
+          "billNo": "XSDD000338"
+        },
+        {
+          "id": "47aa8908-984c-4f48-b46f-46d5c52b79f0",
+          "billNo": "XSDD000337"
+        },
+        {
+          "id": "2c74d59c-2fe9-402e-9a71-b5774927e2cf",
+          "billNo": "XSDD000336"
+        },
+        {
+          "id": "370430bd-6ebc-4d88-8184-27fb0e83e30b",
+          "billNo": "XSDD000335"
+        },
+        {
+          "id": "b606b6c4-1055-424a-8ff7-c7d1303cc1ed",
+          "billNo": "XSDD000334"
+        },
+        {
+          "id": "9af438ea-0246-4e0d-a4fa-94fa3a356ff7",
+          "billNo": "XSDD000333"
+        },
+        {
+          "id": "584dbf98-29dd-49dd-9b66-76ca9b5dcebd",
+          "billNo": "XSDD000332"
+        },
+        {
+          "id": "ea939a3d-bda1-4ded-a80e-38d89152d6e7",
+          "billNo": "XSDD000331"
+        },
+        {
+          "id": "9bb841f5-f3ba-4e4f-8bdc-ad030e1ed727",
+          "billNo": "XSDD000330"
+        },
+        {
+          "id": "7d4acc88-65f8-4d51-9c3a-d5b2a4780c41",
+          "billNo": "XSDD000329"
+        },
+        {
+          "id": "31dbe77d-847f-4511-90dc-fba2d09b2a4c",
+          "billNo": "XSDD000328"
+        },
+        {
+          "id": "2ef97fb7-058e-4e25-86e1-fda1298afa1e",
+          "billNo": "XSDD000327"
+        },
+        {
+          "id": "8fef4376-4c97-4312-ba24-0d659a801211",
+          "billNo": "XSDD000326"
+        },
+        {
+          "id": "fd0b88a6-9b5a-491f-852d-fc00a28a69fe",
+          "billNo": "XSDD000325"
+        },
+        {
+          "id": "2ecf9274-15f2-487e-946c-65b0a8e12925",
+          "billNo": "XSDD000324"
+        },
+        {
+          "id": "20ae0a9f-51d2-4a53-80b0-8e12331b9977",
+          "billNo": "XSDD000323"
+        },
+        {
+          "id": "53f1d3bf-0fde-474c-8a9d-7122026b8228",
+          "billNo": "XSDD000320"
+        },
+        {
+          "id": "dda454af-e771-4874-a876-c745a16fd76d",
+          "billNo": "XSDD000319"
+        },
+        {
+          "id": "60c44bc2-fbec-4ce3-9232-175b48355567",
+          "billNo": "XSDD000318"
+        },
+        {
+          "id": "005c033a-d758-4687-8237-a3548d611ea9",
+          "billNo": "XSDD000317"
+        },
+        {
+          "id": "52619e85-0ff3-4899-8010-f4257be6f385",
+          "billNo": "XSDD000316"
+        },
+        {
+          "id": "9a7d72c6-6658-46a2-8268-c9c5f6ad7fc4",
+          "billNo": "XSDD000315"
+        },
+        {
+          "id": "8aa4db62-ec37-407f-b936-0e2f491036f6",
+          "billNo": "XSDD000314"
+        },
+        {
+          "id": "cee7ed3d-ceaf-42f2-9ff6-ad4636f53647",
+          "billNo": "XSDD000313"
+        },
+        {
+          "id": "ee502d06-e5bc-4a13-8d04-0340221371c3",
+          "billNo": "XSDD000312"
+        },
+        {
+          "id": "cd905fe6-6650-4f63-95c7-65d6cd502ce7",
+          "billNo": "XSDD000311"
+        },
+        {
+          "id": "fc0c740b-f457-4a2a-8ee7-3374c520a94d",
+          "billNo": "XSDD000310"
+        },
+        {
+          "id": "88029f40-0b82-4048-8cd5-ed5ef9078365",
+          "billNo": "XSDD000309"
+        },
+        {
+          "id": "0edc2f74-227d-4544-b63a-71f2a022e2f0",
+          "billNo": "XSDD000308"
+        },
+        {
+          "id": "5203bce2-ce62-4452-8711-5f395ddc506e",
+          "billNo": "XSDD000307"
+        },
+        {
+          "id": "d0eca6c5-86df-4377-9a7b-bfc00c80cc88",
+          "billNo": "XSDD000306"
+        },
+        {
+          "id": "d9d0b2e1-7623-496b-b4fe-ee75b662e1cf",
+          "billNo": "XSDD000305"
+        },
+        {
+          "id": "237ca401-d7bb-4b88-80bb-ffa1d4ba9a7b",
+          "billNo": "XSDD000304"
+        },
+        {
+          "id": "04270207-476e-4afd-8e17-8d476a3199d5",
+          "billNo": "XSDD000303"
+        },
+        {
+          "id": "f8db47b9-02da-4bbe-a9a1-140b5b4178d3",
+          "billNo": "XSDD000302"
+        },
+        {
+          "id": "93328c15-bb60-49ac-8234-610cb29e46b1",
+          "billNo": "XSDD000301"
+        },
+        {
+          "id": "ed7fbdca-7977-4e49-95a3-ec13481382b6",
+          "billNo": "XSDD000300"
+        },
+        {
+          "id": "200105c7-2824-48f3-9137-7adb68796fe0",
+          "billNo": "XSDD000299"
+        },
+        {
+          "id": "661581fc-5ec1-4580-b79a-7d292a72c5a0",
+          "billNo": "XSDD000298"
+        },
+        {
+          "id": "66c01424-be15-4f4a-8b0f-2d3832c8d458",
+          "billNo": "XSDD000297"
+        },
+        {
+          "id": "6ec78578-4c45-4b93-877a-f4bd8976b657",
+          "billNo": "XSDD000296"
+        },
+        {
+          "id": "a1615f85-bd12-42ba-9e04-26c2ef167e15",
+          "billNo": "XSDD000295"
+        },
+        {
+          "id": "db9a2cf8-8fd2-4b41-a017-47240226fce7",
+          "billNo": "XSDD000294"
+        },
+        {
+          "id": "3206a41e-ce2b-43a6-96e1-0dc989dacd21",
+          "billNo": "XSDD000293"
+        },
+        {
+          "id": "23048187-e840-449d-9d82-191b6cd13390",
+          "billNo": "XSDD000292"
+        },
+        {
+          "id": "3cb604d9-7232-41fb-ad30-48cdc20fb47a",
+          "billNo": "XSDD000291"
+        },
+        {
+          "id": "20bcff68-1927-4348-8441-028079457c2d",
+          "billNo": "XSDD000290"
+        },
+        {
+          "id": "344a7b86-c4e9-41b8-9094-6ca27cf570f2",
+          "billNo": "XSDD000288"
+        },
+        {
+          "id": "445d9b3a-6a33-4375-a461-f7fa7f397a5e",
+          "billNo": "XSDD000287"
+        },
+        {
+          "id": "cef99ff4-35b0-418c-8208-d06d2ee0f36a",
+          "billNo": "XSDD000286"
+        },
+        {
+          "id": "47ad5d4b-1947-4d0f-aeaa-8af598c9f8b6",
+          "billNo": "XSDD000285"
+        },
+        {
+          "id": "be2f7fe5-27e5-4add-beaa-85932868442a",
+          "billNo": "XSDD000284"
+        },
+        {
+          "id": "f18f9597-0b90-4231-8a84-21d769b71163",
+          "billNo": "XSDD000283"
+        },
+        {
+          "id": "07dd5302-3737-4701-8b34-b1263fe001f5",
+          "billNo": "XSDD000282"
+        },
+        {
+          "id": "c6d6c26d-b8c2-4c34-b50a-9ab5e7d699cc",
+          "billNo": "XSDD000281"
+        },
+        {
+          "id": "cc25f303-176c-4362-bb96-c1f3de40a2eb",
+          "billNo": "XSDD000280"
+        },
+        {
+          "id": "91ef4b44-4132-4dd1-bda7-1e6c416ebf0a",
+          "billNo": "XSDD000279"
+        },
+        {
+          "id": "7b47c1e5-d095-4d40-90d4-71baa75abfee",
+          "billNo": "XSDD000278"
+        },
+        {
+          "id": "83d22520-d5e0-41e0-8994-30a7fe8c8b77",
+          "billNo": "XSDD000277"
+        },
+        {
+          "id": "505cb649-d0f4-4e87-9b1b-f02fad37c3b5",
+          "billNo": "XSDD000276"
+        },
+        {
+          "id": "882a1a8b-b889-41ad-a35c-271dc627bffd",
+          "billNo": "XSDD000275"
+        },
+        {
+          "id": "e77ef389-da42-433c-83fb-bca58c6bd958",
+          "billNo": "XSDD000274"
+        },
+        {
+          "id": "a0c558ce-c8cc-4451-9a76-1e4b51b3fb08",
+          "billNo": "XSDD000273"
+        },
+        {
+          "id": "a4b4e100-c0c5-4fa1-8bd2-921f750e1c08",
+          "billNo": "XSDD000272"
+        },
+        {
+          "id": "ac485fb0-f3a1-4cf7-a317-bf9a20f98b7b",
+          "billNo": "XSDD000270"
+        },
+        {
+          "id": "c330c9f9-71d2-4619-8a13-2819c0bb869a",
+          "billNo": "XSDD000269"
+        },
+        {
+          "id": "9ed31e56-adf0-438b-a019-b86df619578c",
+          "billNo": "XSDD000268"
+        },
+        {
+          "id": "acb259f1-9bc7-4800-bfd4-0c4552266a96",
+          "billNo": "XSDD000267"
+        },
+        {
+          "id": "b9bd28a0-dd73-4578-ac20-4ce14e360377",
+          "billNo": "XSDD000266"
+        },
+        {
+          "id": "a74d008e-cfc3-48a5-bc06-fd18852d3f98",
+          "billNo": "XSDD000265"
+        },
+        {
+          "id": "469f2663-138d-4fd4-babd-3969e4b206a0",
+          "billNo": "XSDD000264"
+        },
+        {
+          "id": "2da9e301-6b93-4f7e-b242-83c90efba38f",
+          "billNo": "XSDD000261"
+        },
+        {
+          "id": "ebc7b32a-2849-4838-ab71-e610522e094c",
+          "billNo": "XSDD000262"
+        },
+        {
+          "id": "eb6395df-ecd1-41ce-a2c1-fd393c2bc8c7",
+          "billNo": "XSDD000260"
+        },
+        {
+          "id": "e5ef5b74-2efe-4315-9ab0-4d6d543958df",
+          "billNo": "XSDD000259"
+        },
+        {
+          "id": "61ba2b82-2669-42c3-86b9-a51f202a727d",
+          "billNo": "XSDD000258"
+        },
+        {
+          "id": "af7fe1e2-79c4-4d44-b0d1-16cf4cdd64e1",
+          "billNo": "XSDD000257"
+        },
+        {
+          "id": "e134917f-be89-4b60-b8dc-33aaca3710da",
+          "billNo": "XSDD000256"
+        },
+        {
+          "id": "ebc49312-e643-48bd-8b1d-f7d767ae0b05",
+          "billNo": "XSDD000254"
+        },
+        {
+          "id": "93bbd595-060d-46e1-a27b-e84e013135b7",
+          "billNo": "XSDD000252"
+        },
+        {
+          "id": "dd9eccba-71b5-4ada-8d47-4a381a7e70ef",
+          "billNo": "XSDD000251"
+        },
+        {
+          "id": "0a9b2b1e-9040-4f81-8acc-ffe879f598ca",
+          "billNo": "XSDD000250"
+        },
+        {
+          "id": "84944339-dd33-4e5b-872c-09fa24a9f6a8",
+          "billNo": "XSDD000249"
+        },
+        {
+          "id": "fa5e2459-bced-4aff-b7a0-473abd35eccc",
+          "billNo": "XSDD000248"
+        },
+        {
+          "id": "f53101ea-084f-41cc-ac7d-66bb4d682f52",
+          "billNo": "XSDD000247"
+        },
+        {
+          "id": "d4497a79-e8ee-452a-93a9-c2dd6e390149",
+          "billNo": "XSDD000245"
+        },
+        {
+          "id": "0056cd9a-8aa8-46ff-abac-83f0d5feda2f",
+          "billNo": "XSDD000244"
+        },
+        {
+          "id": "f93ae41d-4b33-429f-8e85-ac36f915c5e0",
+          "billNo": "XSDD000243"
+        },
+        {
+          "id": "0583b26a-1656-4e0b-91e3-1599753bae3c",
+          "billNo": "XSDD000241"
+        },
+        {
+          "id": "b7fac674-3b99-4a58-be56-6524dba0c46c",
+          "billNo": "XSDD000240"
+        },
+        {
+          "id": "b4487726-df22-415e-998a-266532aa15c3",
+          "billNo": "XSDD000239"
+        },
+        {
+          "id": "3123f047-0a2d-4d25-bd7d-8eb3a45de45e",
+          "billNo": "XSDD000238"
+        },
+        {
+          "id": "8ac32116-0d1f-4eee-9dda-078468765b25",
+          "billNo": "XSDD000237"
+        },
+        {
+          "id": "f72d1cc3-f5cd-4f27-85e8-83a05493df69",
+          "billNo": "XSDD000235"
+        },
+        {
+          "id": "7a6ab92d-601d-4eaa-931e-e64bfe2d4916",
+          "billNo": "XSDD000234"
+        },
+        {
+          "id": "4011264a-713d-46ee-86e3-e7eebf667f21",
+          "billNo": "XSDD000233"
+        },
+        {
+          "id": "b9d42295-7268-4111-8dd4-86aac9986bca",
+          "billNo": "XSDD000232"
+        },
+        {
+          "id": "c04763c1-b088-4b47-b82c-bb073af455fb",
+          "billNo": "XSDD000231"
+        },
+        {
+          "id": "c42303cb-2f2b-4bda-a1d1-4f1befc52e8c",
+          "billNo": "XSDD000230"
+        },
+        {
+          "id": "2c9894df-1695-41da-b027-24fd309a8552",
+          "billNo": "XSDD000227"
+        },
+        {
+          "id": "27b7a4f9-b9c3-42bd-aca2-9c5c23357697",
+          "billNo": "XSDD000226"
+        },
+        {
+          "id": "52cd7af9-358c-42d7-9267-68a05355cafa",
+          "billNo": "XSDD000225"
+        },
+        {
+          "id": "039545c2-b7b0-4a76-8efb-ade1db078a2b",
+          "billNo": "XSDD000224"
+        },
+        {
+          "id": "6fda57de-5609-4728-a85e-da3c008360ac",
+          "billNo": "XSDD000223"
+        },
+        {
+          "id": "261c2bea-7b79-4b79-9b3a-2a104fefb177",
+          "billNo": "XSDD000222"
+        },
+        {
+          "id": "a2627984-c9d9-45e5-8756-6da8611696e3",
+          "billNo": "XSDD000221"
+        },
+        {
+          "id": "e12083f4-6187-496e-80fc-37ce84334132",
+          "billNo": "XSDD000220"
+        },
+        {
+          "id": "d4e5689d-bf64-413d-aea7-bcc0079f3ae5",
+          "billNo": "XSDD000219"
+        },
+        {
+          "id": "4af3a69e-14f6-4e81-8fbe-40b4fed473bb",
+          "billNo": "XSDD000216"
+        },
+        {
+          "id": "b7bba82a-371a-45c4-935d-7e01bc0ea1ea",
+          "billNo": "XSDD000215"
+        },
+        {
+          "id": "0e33f842-f256-40e7-90f0-fe2c19058070",
+          "billNo": "XSDD000214"
+        },
+        {
+          "id": "01069659-851f-41bc-a1ef-2c30c670a3d0",
+          "billNo": "XSDD000212"
+        },
+        {
+          "id": "57088f23-e099-400b-b2a0-44959221e0fa",
+          "billNo": "XSDD000211"
+        },
+        {
+          "id": "6f6d24e7-3895-4792-81a5-530c3066dabb",
+          "billNo": "XSDD000210"
+        },
+        {
+          "id": "ece5b9e3-bd8d-46e3-9d11-b2c4bf36a72e",
+          "billNo": "XSDD000208"
+        },
+        {
+          "id": "2d38bee9-692b-4648-bb25-35c1134697ae",
+          "billNo": "XSDD000207"
+        },
+        {
+          "id": "b65ea1ab-deac-4575-99ce-0960b6fd9a3e",
+          "billNo": "XSDD000206"
+        },
+        {
+          "id": "730ba0cf-50ec-41c6-a8b9-e502b28a8f68",
+          "billNo": "XSDD000205"
+        },
+        {
+          "id": "fa8cbccf-ce95-47fc-9426-13a9e7a5ac8d",
+          "billNo": "XSDD000204"
+        },
+        {
+          "id": "6454a07b-cc5e-42a7-a7f9-75495828a326",
+          "billNo": "XSDD000203"
+        },
+        {
+          "id": "39d9bb95-66ab-4f95-9fae-3f4b06b268d7",
+          "billNo": "XSDD000202"
+        },
+        {
+          "id": "ebd06c0a-fc6c-4921-8357-ca3d7d4ad2b9",
+          "billNo": "XSDD000201"
+        },
+        {
+          "id": "22da26e2-67d4-4229-9a26-ced56b8e0a61",
+          "billNo": "XSDD000200"
+        },
+        {
+          "id": "fa450e20-e7f1-46aa-8453-0de5219857b2",
+          "billNo": "XSDD000199"
+        },
+        {
+          "id": "a9419c50-08b6-4d46-819d-f0ed7ee1f117",
+          "billNo": "XSDD000198"
+        },
+        {
+          "id": "1cefc642-d70b-4c45-ad12-66475a4db6d6",
+          "billNo": "XSDD000197"
+        },
+        {
+          "id": "0d16f6e7-e5a6-46a7-8d4b-9d3a2daf6872",
+          "billNo": "XSDD000196"
+        },
+        {
+          "id": "b4a08612-67e2-4cc1-b008-6a406d92396a",
+          "billNo": "XSDD000195"
+        },
+        {
+          "id": "be135222-08aa-4ab6-8d46-dc6a28147f73",
+          "billNo": "XSDD000194"
+        },
+        {
+          "id": "f1f65e8c-8004-4f0e-a06c-74fcb9f91c6c",
+          "billNo": "XSDD000191"
+        },
+        {
+          "id": "40525eee-4f4c-4446-a647-f9935d60b8f0",
+          "billNo": "XSDD000192"
+        },
+        {
+          "id": "a61cd1be-b482-48f9-98e8-061dddb730d8",
+          "billNo": "XSDD000190"
+        },
+        {
+          "id": "6a3542b8-7a81-4994-a8f3-1fbad972a9a3",
+          "billNo": "XSDD000189"
+        },
+        {
+          "id": "4926e172-b6b4-485b-9b01-d196d428cb5b",
+          "billNo": "XSDD000188"
+        },
+        {
+          "id": "93228d26-a699-4a34-8000-653be010a123",
+          "billNo": "XSDD000187"
+        },
+        {
+          "id": "9eb0c1c3-8704-4454-ab5e-9caa26eab361",
+          "billNo": "XSDD000184"
+        },
+        {
+          "id": "c8ddbfd5-9fb1-4142-ae85-96c8a8f2a4cf",
+          "billNo": "XSDD000185"
+        },
+        {
+          "id": "ac8f4a46-9781-407d-a05e-62a67cd652a6",
+          "billNo": "XSDD000175"
+        },
+        {
+          "id": "1c376847-3de6-40c9-9d2b-3fa580e3fee5",
+          "billNo": "XSDD000174"
+        },
+        {
+          "id": "b9065fed-edc8-442a-b253-b8525f2eefe8",
+          "billNo": "XSDD000172"
+        },
+        {
+          "id": "68daac21-995e-4b81-ab97-710848497d50",
+          "billNo": "XSDD000171"
+        },
+        {
+          "id": "795f706e-52e4-40bc-a82e-da972d9845ea",
+          "billNo": "XSDD000170"
+        },
+        {
+          "id": "3d4b4365-cb76-4c7b-96e8-90f4b168c593",
+          "billNo": "XSDD000169"
+        },
+        {
+          "id": "8158a440-1f3d-433d-8320-2f1a081e1613",
+          "billNo": "XSDD000168"
+        },
+        {
+          "id": "cc17e013-886f-4475-8534-61d25c7a256b",
+          "billNo": "XSDD000167"
+        },
+        {
+          "id": "10899130-255e-448a-9913-6fecf4855633",
+          "billNo": "XSDD000166"
+        },
+        {
+          "id": "086bd110-32d9-46b4-9a29-6dd2b849eb75",
+          "billNo": "XSDD000165"
+        },
+        {
+          "id": "e7867fdb-75a5-4a11-b3ff-78b6afb160ca",
+          "billNo": "XSDD000164"
+        },
+        {
+          "id": "04f7097b-6c94-4ed4-be43-321fb62d0b57",
+          "billNo": "XSDD000163"
+        },
+        {
+          "id": "0fdf7c44-aeee-4ba0-a298-611d975e68ed",
+          "billNo": "XSDD000162"
+        },
+        {
+          "id": "40d22c97-835a-4731-bff8-6fe93b9f4e16",
+          "billNo": "XSDD000161"
+        },
+        {
+          "id": "67165da9-0d1c-40ab-97bc-bc451e5f852a",
+          "billNo": "XSDD000160"
+        },
+        {
+          "id": "52dbf2d0-1515-42e5-afe7-4c1952a1b27f",
+          "billNo": "XSDD000159"
+        },
+        {
+          "id": "c82f1af1-ef43-4445-8a2c-f90e65825b0f",
+          "billNo": "XSDD000158"
+        },
+        {
+          "id": "5bfd2602-b2fd-4e91-9987-aa97cffd21e5",
+          "billNo": "XSDD000155"
+        },
+        {
+          "id": "873b7de3-160e-4038-b0f0-a13a8371eb43",
+          "billNo": "XSDD000156"
+        },
+        {
+          "id": "8958ea24-a386-4c44-a8f0-5c8b84bf720c",
+          "billNo": "XSDD000154"
+        },
+        {
+          "id": "9b3d1c44-01a8-41b5-b958-e4a1ae733611",
+          "billNo": "XSDD000153"
+        },
+        {
+          "id": "106526c7-99f0-475f-b0c4-7c8e43637b24",
+          "billNo": "XSDD000151"
+        },
+        {
+          "id": "3df428d7-1576-4fdd-822f-7fd1ff78b609",
+          "billNo": "XSDD000150"
+        },
+        {
+          "id": "c55fb3e4-1875-4d6b-8ddf-641e36c5f341",
+          "billNo": "XSDD000149"
+        },
+        {
+          "id": "361f7b84-de7f-4d75-a000-2189468ffd2a",
+          "billNo": "XSDD000148"
+        },
+        {
+          "id": "e6a3ea3d-ed8a-4452-87f4-8088fa02d2ac",
+          "billNo": "XSDD000147"
+        },
+        {
+          "id": "3a266719-ed9c-4e3a-9595-e1bee2203799",
+          "billNo": "XSDD000146"
+        },
+        {
+          "id": "a3818096-9056-49a2-81f3-f5a8df4d7c91",
+          "billNo": "XSDD000145"
+        },
+        {
+          "id": "666ac86f-ab93-41fc-8d02-fbc8db8f5aa6",
+          "billNo": "XSDD000144"
+        },
+        {
+          "id": "f7aea0e6-358b-4b62-a93b-5c8723f02c3a",
+          "billNo": "XSDD000143"
+        },
+        {
+          "id": "f637dff4-25eb-4312-9d4a-01ec7ec31a25",
+          "billNo": "XSDD000142"
+        },
+        {
+          "id": "c97e6027-99c3-4c25-b2b5-4468ed1e6a70",
+          "billNo": "XSDD000141"
+        },
+        {
+          "id": "a3f71deb-1dcc-4e94-a2c6-1f81ccc28204",
+          "billNo": "XSDD000140"
+        },
+        {
+          "id": "dd0b6569-1702-44bd-a1a1-b096afd85a3b",
+          "billNo": "XSDD000139"
+        },
+        {
+          "id": "0a1e9629-bf0e-4545-a21b-6d82e1726187",
+          "billNo": "XSDD000138"
+        },
+        {
+          "id": "7a499204-a51b-4c3d-afca-0834ab6a4998",
+          "billNo": "XSDD000137"
+        },
+        {
+          "id": "db45a475-f4bd-4640-b658-18a7696b4e19",
+          "billNo": "XSDD000134"
+        },
+        {
+          "id": "35db9c0a-c2c8-49dc-8d93-0e85a084b577",
+          "billNo": "XSDD000135"
+        },
+        {
+          "id": "9c980cdc-97a3-43f7-ab4d-c0af48d84787",
+          "billNo": "XSDD000133"
+        },
+        {
+          "id": "a7e17349-9326-4d00-bd24-493359764300",
+          "billNo": "XSDD000132"
+        },
+        {
+          "id": "6ff423e1-a1b3-4b06-b0b9-3a6d685d7254",
+          "billNo": "XSDD000131"
+        },
+        {
+          "id": "62a621fa-6743-408a-a574-f93663201b8a",
+          "billNo": "XSDD000129"
+        },
+        {
+          "id": "7514f929-9d2b-48a7-8ab0-807af92c3935",
+          "billNo": "XSDD000126"
+        },
+        {
+          "id": "713fd511-54cb-443d-82fb-f5b21de13f66",
+          "billNo": "XSDD000125"
+        },
+        {
+          "id": "9fc357e7-11ef-44c5-8c85-48ca779d7580",
+          "billNo": "XSDD000123"
+        },
+        {
+          "id": "3d648471-6bcb-43d5-961d-f1f9fc016647",
+          "billNo": "XSDD000122"
+        },
+        {
+          "id": "b8158bd6-1450-49ef-8ecc-8f44d0f85e3d",
+          "billNo": "XSDD000121"
+        },
+        {
+          "id": "3e52e56f-6cb7-4422-be51-fde536cd9a98",
+          "billNo": "XSDD000120"
+        },
+        {
+          "id": "09290064-79ff-443a-80fa-dd57c340fc4b",
+          "billNo": "XSDD000119"
+        },
+        {
+          "id": "ebee754b-ef3a-4263-8873-4198e78434b3",
+          "billNo": "XSDD000118"
+        },
+        {
+          "id": "b2604ed3-2ab0-4be2-99a1-e94782a5584b",
+          "billNo": "XSDD000117"
+        },
+        {
+          "id": "dd37bf76-d970-469f-b955-a50915848250",
+          "billNo": "XSDD000116"
+        },
+        {
+          "id": "8c1d4670-47f4-4906-9ace-8a481e3da3ec",
+          "billNo": "XSDD000115"
+        }
+      ]
+    },
+    {
+      "listKey": "sales-order-form-list",
+      "status": 200,
+      "query": {
+        "keyword": "XSDD000324",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "scope": "current"
+      },
+      "total": 1,
+      "rows": [
+        {
+          "id": "2ecf9274-15f2-487e-946c-65b0a8e12925",
+          "billNo": "XSDD000324"
+        }
+      ]
+    }
+  ],
+  "generatedAt": "2026-10-03T16:19:12.006Z",
+  "checks": {
+    "tabIsolation": {
+      "quoteListResponse": {
+        "listKey": "sales-quote-form-list",
+        "status": 200,
+        "query": {
+          "keyword": "XSBJ000001",
+          "page": "1",
+          "pageSize": "200",
+          "view": "header",
+          "scope": "current"
+        },
+        "total": 1,
+        "rows": [
+          {
+            "id": "e765f33c-ef0a-4d04-b765-c7e2959d3467",
+            "billNo": "XSBJ000001"
+          }
+        ]
+      },
+      "orderListResponse": {
+        "listKey": "sales-order-form-list",
+        "status": 200,
+        "query": {
+          "keyword": "XSDD000324",
+          "page": "1",
+          "pageSize": "200",
+          "view": "header",
+          "scope": "current"
+        },
+        "total": 1,
+        "rows": [
+          {
+            "id": "2ecf9274-15f2-487e-946c-65b0a8e12925",
+            "billNo": "XSDD000324"
+          }
+        ]
+      }
+    },
+    "sparseHeader": {
+      "listScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 1257,
+        "scrollWidth": 2063,
+        "clientHeight": 441,
+        "scrollHeight": 441,
+        "overflowX": "scroll",
+        "overflowY": "hidden",
+        "backgroundImage": "none",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "listBodyScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 2063,
+        "scrollWidth": 2063,
+        "clientHeight": 388,
+        "scrollHeight": 388,
+        "overflowX": "hidden",
+        "overflowY": "auto",
+        "backgroundImage": "repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 31px, rgb(229, 235, 242) 31px, rgb(229, 235, 242) 32px)",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "listFrameRect": {
+        "x": 84,
+        "y": 230,
+        "width": 1274,
+        "height": 442,
+        "right": 1358,
+        "bottom": 672
+      },
+      "listBodyRect": {
+        "x": 85,
+        "y": 258.5,
+        "width": 2062.5,
+        "height": 387.5,
+        "right": 2147.5,
+        "bottom": 646
+      },
+      "listMainRect": {
+        "x": 84,
+        "y": 230,
+        "width": 1274,
+        "height": 472,
+        "right": 1358,
+        "bottom": 702
+      },
+      "listPaginationRect": {
+        "x": 84,
+        "y": 672,
+        "width": 1274,
+        "height": 30,
+        "right": 1358,
+        "bottom": 702
+      },
+      "entryScroll": null,
+      "entryBodyScroll": null,
+      "entryBodyRect": null,
+      "entryFooterRect": null,
+      "listHeaders": [
+        "",
+        "单据编号单据编号过滤",
+        "客户编码客户编码过滤",
+        "客户名称客户名称过滤",
+        "单据日期单据日期过滤",
+        "状态状态过滤",
+        "作废状态作废状态过滤",
+        "出库状态出库状态过滤"
+      ],
+      "listRowHeights": [
+        32
+      ],
+      "entryHeaders": [],
+      "listCoreHeaderCount": 16,
+      "entryCoreHeaderCount": 0,
+      "entryProductCodeHeaderTitle": {
+        "missing": true
+      },
+      "entryQtyHeaderTitle": {
+        "missing": true
+      },
+      "listBillNoHeaderTitle": {
+        "missing": false,
+        "text": "单据编号",
+        "clientWidth": 111,
+        "scrollWidth": 111
+      },
+      "listQtyFilterRightGap": 2,
+      "entryQtyFilterRightGap": null,
+      "stockOnHandVisible": false,
+      "stockAvailableVisible": false,
+      "stockReservedVisible": false,
+      "entryCellControls": [
+        {
+          "name": "productCode",
+          "missing": true
+        },
+        {
+          "name": "productName",
+          "missing": true
+        },
+        {
+          "name": "spec",
+          "missing": true
+        },
+        {
+          "name": "warehouse",
+          "missing": true
+        },
+        {
+          "name": "sourceOrderNo",
+          "missing": true
+        },
+        {
+          "name": "qty",
+          "missing": true
+        },
+        {
+          "name": "stockOnHand",
+          "missing": true
+        },
+        {
+          "name": "stockReserved",
+          "missing": true
+        },
+        {
+          "name": "stockAvailable",
+          "missing": true
+        }
+      ]
+    },
+    "denseHeader": {
+      "listScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 1257,
+        "scrollWidth": 2063,
+        "clientHeight": 441,
+        "scrollHeight": 441,
+        "overflowX": "scroll",
+        "overflowY": "hidden",
+        "backgroundImage": "none",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "listBodyScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 2063,
+        "scrollWidth": 2063,
+        "clientHeight": 388,
+        "scrollHeight": 801,
+        "overflowX": "hidden",
+        "overflowY": "auto",
+        "backgroundImage": "repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 31px, rgb(229, 235, 242) 31px, rgb(229, 235, 242) 32px)",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "listFrameRect": {
+        "x": 84,
+        "y": 230,
+        "width": 1274,
+        "height": 442,
+        "right": 1358,
+        "bottom": 672
+      },
+      "listBodyRect": {
+        "x": 85,
+        "y": 258.5,
+        "width": 2062.5,
+        "height": 387.5,
+        "right": 2147.5,
+        "bottom": 646
+      },
+      "listMainRect": {
+        "x": 84,
+        "y": 230,
+        "width": 1274,
+        "height": 472,
+        "right": 1358,
+        "bottom": 702
+      },
+      "listPaginationRect": {
+        "x": 84,
+        "y": 672,
+        "width": 1274,
+        "height": 30,
+        "right": 1358,
+        "bottom": 702
+      },
+      "entryScroll": null,
+      "entryBodyScroll": null,
+      "entryBodyRect": null,
+      "entryFooterRect": null,
+      "listHeaders": [
+        "",
+        "单据编号单据编号过滤",
+        "客户编码客户编码过滤",
+        "客户名称客户名称过滤",
+        "单据日期单据日期过滤",
+        "状态状态过滤",
+        "作废状态作废状态过滤",
+        "出库状态出库状态过滤"
+      ],
+      "listRowHeights": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "entryHeaders": [],
+      "listCoreHeaderCount": 16,
+      "entryCoreHeaderCount": 0,
+      "entryProductCodeHeaderTitle": {
+        "missing": true
+      },
+      "entryQtyHeaderTitle": {
+        "missing": true
+      },
+      "listBillNoHeaderTitle": {
+        "missing": false,
+        "text": "单据编号",
+        "clientWidth": 111,
+        "scrollWidth": 111
+      },
+      "listQtyFilterRightGap": 2,
+      "entryQtyFilterRightGap": null,
+      "stockOnHandVisible": false,
+      "stockAvailableVisible": false,
+      "stockReservedVisible": false,
+      "entryCellControls": [
+        {
+          "name": "productCode",
+          "missing": true
+        },
+        {
+          "name": "productName",
+          "missing": true
+        },
+        {
+          "name": "spec",
+          "missing": true
+        },
+        {
+          "name": "warehouse",
+          "missing": true
+        },
+        {
+          "name": "sourceOrderNo",
+          "missing": true
+        },
+        {
+          "name": "qty",
+          "missing": true
+        },
+        {
+          "name": "stockOnHand",
+          "missing": true
+        },
+        {
+          "name": "stockReserved",
+          "missing": true
+        },
+        {
+          "name": "stockAvailable",
+          "missing": true
+        }
+      ]
+    },
+    "salesListApiState": {
+      "header": {
+        "view": "header",
+        "status": 200,
+        "total": 1,
+        "rows": 1,
+        "first": {
+          "id": "2ecf9274-15f2-487e-946c-65b0a8e12925",
+          "billNo": "XSDD000324",
+          "customerCode": "KH-001",
+          "customer": "广州测试客户",
+          "billDate": "2026-06-26",
+          "planDeliveryDate": "2026-07-06",
+          "statusCode": "AUDITED",
+          "status": "已审核",
+          "auditStatus": "已审核",
+          "voidStatus": "未作废",
+          "outStatus": "未出库",
+          "closeStatus": "OPEN",
+          "closeMode": null,
+          "closeStatusLabel": "未关闭",
+          "frozenStatus": "NORMAL",
+          "frozenStatusLabel": "未冻结",
+          "qty": "11",
+          "shippedQty": "0",
+          "remainingQty": "11",
+          "amount": "724.00",
+          "priceTaxTotal": "818.12",
+          "remark": "A112 table core 20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4",
+          "owner": "本地管理员"
+        }
+      },
+      "detail": {
+        "view": "detail",
+        "status": 200,
+        "total": 2,
+        "rows": 2,
+        "first": {
+          "id": "2ecf9274-15f2-487e-946c-65b0a8e12925-1",
+          "billNo": "XSDD000324",
+          "customerCode": "KH-001",
+          "customerMaterialCode": "",
+          "customerOrderNo": "",
+          "billDate": "2026-06-26",
+          "planDeliveryDate": "2026-07-06",
+          "partner": "广州测试客户",
+          "statusCode": "AUDITED",
+          "status": "已审核",
+          "auditStatus": "已审核",
+          "voidStatus": "未作废",
+          "closeStatus": "OPEN",
+          "closeMode": null,
+          "closeStatusLabel": "未关闭",
+          "frozenStatus": "NORMAL",
+          "frozenStatusLabel": "未冻结",
+          "lineNo": 1,
+          "productCode": "CP-001",
+          "productName": "控制臂总成",
+          "spec": "左前 / 黑色",
+          "unit": "只",
+          "netWeight": null,
+          "grossWeight": null,
+          "warehouse": "冲压区材料仓",
+          "qty": "8",
+          "shippedQty": "0",
+          "remainingQty": "8",
+          "unitPrice": "86.00",
+          "taxInclusiveUnitPrice": "97.18",
+          "amount": "688.00",
+          "priceTaxTotal": "777.44",
+          "lineRemark": "A112 line 1",
+          "sourceBillNo": "",
+          "sourceLineNo": ""
+        }
+      }
+    },
+    "isolatedHeaderRowCount": 1,
+    "batchHeaderRowCount": 25,
+    "seededOrderCount": 25,
+    "overflowFixture": {
+      "viewport": {
+        "width": 1366,
+        "height": 710
+      },
+      "overflowSafetyRowHeight": 30,
+      "overflowSeedCount": 25,
+      "denseRowHeight": 32,
+      "requiredOverflowRows": 13
+    },
+    "headerResize": {
+      "beforeResize": {
+        "billNo": 150,
+        "customer": 200,
+        "billDate": 130
+      },
+      "afterResize": {
+        "billNo": 194,
+        "customer": 200,
+        "billDate": 130
+      }
+    },
+    "tabState": {
+      "openedBillNo": "XSDD000324",
+      "restoredBillNo": "XSDD000324",
+      "restoredProduct": "CP-001"
+    },
+    "newLine": {
+      "product": "",
+      "warehouse": "",
+      "qty": "0",
+      "unitPrice": "0"
+    },
+    "list": {
+      "listScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 1257,
+        "scrollWidth": 3593,
+        "clientHeight": 441,
+        "scrollHeight": 441,
+        "overflowX": "scroll",
+        "overflowY": "hidden",
+        "backgroundImage": "none",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "listBodyScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 3593,
+        "scrollWidth": 3593,
+        "clientHeight": 388,
+        "scrollHeight": 6401,
+        "overflowX": "hidden",
+        "overflowY": "auto",
+        "backgroundImage": "repeating-linear-gradient(rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 31px, rgb(229, 235, 242) 31px, rgb(229, 235, 242) 32px)",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "listFrameRect": {
+        "x": 84,
+        "y": 230,
+        "width": 1274,
+        "height": 442,
+        "right": 1358,
+        "bottom": 672
+      },
+      "listBodyRect": {
+        "x": 85,
+        "y": 258.5,
+        "width": 3592.5,
+        "height": 387.5,
+        "right": 3677.5,
+        "bottom": 646
+      },
+      "listMainRect": {
+        "x": 84,
+        "y": 230,
+        "width": 1274,
+        "height": 472,
+        "right": 1358,
+        "bottom": 702
+      },
+      "listPaginationRect": {
+        "x": 84,
+        "y": 672,
+        "width": 1274,
+        "height": 30,
+        "right": 1358,
+        "bottom": 702
+      },
+      "entryScroll": null,
+      "entryBodyScroll": null,
+      "entryBodyRect": null,
+      "entryFooterRect": null,
+      "listHeaders": [
+        "",
+        "单据编号单据编号过滤",
+        "客户编码客户编码过滤",
+        "客户名称客户名称过滤",
+        "客户物料编码客户物料编码过滤",
+        "客户订单号客户订单号过滤",
+        "单据日期单据日期过滤",
+        "预计交期预计交期过滤"
+      ],
+      "listRowHeights": [
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "entryHeaders": [],
+      "listCoreHeaderCount": 28,
+      "entryCoreHeaderCount": 0,
+      "entryProductCodeHeaderTitle": {
+        "missing": true
+      },
+      "entryQtyHeaderTitle": {
+        "missing": true
+      },
+      "listBillNoHeaderTitle": {
+        "missing": false,
+        "text": "单据编号",
+        "clientWidth": 131,
+        "scrollWidth": 131
+      },
+      "listQtyFilterRightGap": 2,
+      "entryQtyFilterRightGap": null,
+      "stockOnHandVisible": false,
+      "stockAvailableVisible": false,
+      "stockReservedVisible": false,
+      "entryCellControls": [
+        {
+          "name": "productCode",
+          "missing": true
+        },
+        {
+          "name": "productName",
+          "missing": true
+        },
+        {
+          "name": "spec",
+          "missing": true
+        },
+        {
+          "name": "warehouse",
+          "missing": true
+        },
+        {
+          "name": "sourceOrderNo",
+          "missing": true
+        },
+        {
+          "name": "qty",
+          "missing": true
+        },
+        {
+          "name": "stockOnHand",
+          "missing": true
+        },
+        {
+          "name": "stockReserved",
+          "missing": true
+        },
+        {
+          "name": "stockAvailable",
+          "missing": true
+        }
+      ]
+    },
+    "entryScrolled": {
+      "listScroll": null,
+      "listBodyScroll": null,
+      "listFrameRect": null,
+      "listBodyRect": null,
+      "listMainRect": null,
+      "listPaginationRect": null,
+      "entryScroll": {
+        "scrollLeft": 1506,
+        "clientWidth": 1257,
+        "scrollWidth": 3050,
+        "clientHeight": 275,
+        "scrollHeight": 275,
+        "overflowX": "scroll",
+        "overflowY": "hidden",
+        "backgroundImage": "none",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "entryBodyScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 3050,
+        "scrollWidth": 3050,
+        "clientHeight": 224,
+        "scrollHeight": 224,
+        "overflowX": "hidden",
+        "overflowY": "auto",
+        "backgroundImage": "none",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "entryBodyRect": {
+        "x": -1421,
+        "y": 455,
+        "width": 3050,
+        "height": 223.5,
+        "right": 1629,
+        "bottom": 678.5
+      },
+      "entryFooterRect": {
+        "x": -1421,
+        "y": 678.5,
+        "width": 3050,
+        "height": 22.5,
+        "right": 1629,
+        "bottom": 701
+      },
+      "listHeaders": [],
+      "listRowHeights": [],
+      "entryHeaders": [
+        "序号",
+        "客户物料编码客户物料编码过滤",
+        "客户订单号客户订单号过滤",
+        "物料编码物料编码过滤",
+        "物料名称物料名称过滤",
+        "规格型号规格型号过滤",
+        "单位单位过滤",
+        "净重净重过滤"
+      ],
+      "listCoreHeaderCount": 0,
+      "entryCoreHeaderCount": 26,
+      "entryProductCodeHeaderTitle": {
+        "missing": false,
+        "text": "物料编码",
+        "clientWidth": 109,
+        "scrollWidth": 109
+      },
+      "entryQtyHeaderTitle": {
+        "missing": false,
+        "text": "数量",
+        "clientWidth": 73,
+        "scrollWidth": 73
+      },
+      "listBillNoHeaderTitle": {
+        "missing": true
+      },
+      "listQtyFilterRightGap": null,
+      "entryQtyFilterRightGap": 2,
+      "stockOnHandVisible": true,
+      "stockAvailableVisible": true,
+      "stockReservedVisible": true,
+      "entryCellControls": [
+        {
+          "name": "productCode",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": ""
+        },
+        {
+          "name": "productName",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value"
+        },
+        {
+          "name": "spec",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value"
+        },
+        {
+          "name": "warehouse",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": ""
+        },
+        {
+          "name": "sourceOrderNo",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value source-line-link"
+        },
+        {
+          "name": "qty",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-number-input"
+        },
+        {
+          "name": "stockOnHand",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value entry-cell-value--number"
+        },
+        {
+          "name": "stockReserved",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value entry-cell-value--number"
+        },
+        {
+          "name": "stockAvailable",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value entry-cell-value--number"
+        }
+      ]
+    },
+    "entryLeft": {
+      "listScroll": null,
+      "listBodyScroll": null,
+      "listFrameRect": null,
+      "listBodyRect": null,
+      "listMainRect": null,
+      "listPaginationRect": null,
+      "entryScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 1257,
+        "scrollWidth": 3050,
+        "clientHeight": 275,
+        "scrollHeight": 275,
+        "overflowX": "scroll",
+        "overflowY": "hidden",
+        "backgroundImage": "none",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "entryBodyScroll": {
+        "scrollLeft": 0,
+        "clientWidth": 3050,
+        "scrollWidth": 3050,
+        "clientHeight": 224,
+        "scrollHeight": 224,
+        "overflowX": "hidden",
+        "overflowY": "auto",
+        "backgroundImage": "none",
+        "flexGrow": "1",
+        "minHeight": "0px"
+      },
+      "entryBodyRect": {
+        "x": 85,
+        "y": 455,
+        "width": 3050,
+        "height": 223.5,
+        "right": 3135,
+        "bottom": 678.5
+      },
+      "entryFooterRect": {
+        "x": 85,
+        "y": 678.5,
+        "width": 3050,
+        "height": 22.5,
+        "right": 3135,
+        "bottom": 701
+      },
+      "listHeaders": [],
+      "listRowHeights": [],
+      "entryHeaders": [
+        "序号",
+        "客户物料编码客户物料编码过滤",
+        "客户订单号客户订单号过滤",
+        "物料编码物料编码过滤",
+        "物料名称物料名称过滤",
+        "规格型号规格型号过滤",
+        "单位单位过滤",
+        "净重净重过滤"
+      ],
+      "listCoreHeaderCount": 0,
+      "entryCoreHeaderCount": 26,
+      "entryProductCodeHeaderTitle": {
+        "missing": false,
+        "text": "物料编码",
+        "clientWidth": 109,
+        "scrollWidth": 109
+      },
+      "entryQtyHeaderTitle": {
+        "missing": false,
+        "text": "数量",
+        "clientWidth": 73,
+        "scrollWidth": 73
+      },
+      "listBillNoHeaderTitle": {
+        "missing": true
+      },
+      "listQtyFilterRightGap": null,
+      "entryQtyFilterRightGap": 2,
+      "stockOnHandVisible": false,
+      "stockAvailableVisible": false,
+      "stockReservedVisible": false,
+      "entryCellControls": [
+        {
+          "name": "productCode",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": ""
+        },
+        {
+          "name": "productName",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value"
+        },
+        {
+          "name": "spec",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value"
+        },
+        {
+          "name": "warehouse",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": ""
+        },
+        {
+          "name": "sourceOrderNo",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value source-line-link"
+        },
+        {
+          "name": "qty",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-number-input"
+        },
+        {
+          "name": "stockOnHand",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value entry-cell-value--number"
+        },
+        {
+          "name": "stockReserved",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value entry-cell-value--number"
+        },
+        {
+          "name": "stockAvailable",
+          "cellHeight": 33,
+          "controlHeight": 28,
+          "topGap": 2,
+          "bottomGap": 3,
+          "className": "entry-cell-value entry-cell-value--number"
+        }
+      ]
+    },
+    "filterRightGapDelta": 0
+  },
+  "quoteCleanup": {
+    "ok": true,
+    "creationAttempted": true,
+    "id": "e765f33c-ef0a-4d04-b765-c7e2959d3467",
+    "billNo": "XSBJ000001",
+    "created": true,
+    "identityVerified": true,
+    "deleted": {
+      "id": "e765f33c-ef0a-4d04-b765-c7e2959d3467",
+      "billNo": "XSBJ000001"
+    },
+    "absenceStatus": 404
+  },
+  "orderNo": "XSDD000324",
+  "noticeNo": "FHTZD000145",
+  "seededOrderNos": [
+    "XSDD000324",
+    "XSDD000325",
+    "XSDD000326",
+    "XSDD000327",
+    "XSDD000328",
+    "XSDD000329",
+    "XSDD000330",
+    "XSDD000331",
+    "XSDD000332",
+    "XSDD000333",
+    "XSDD000334",
+    "XSDD000335",
+    "XSDD000336",
+    "XSDD000337",
+    "XSDD000338",
+    "XSDD000339",
+    "XSDD000340",
+    "XSDD000341",
+    "XSDD000342",
+    "XSDD000343",
+    "XSDD000344",
+    "XSDD000345",
+    "XSDD000346",
+    "XSDD000347",
+    "XSDD000348"
+  ],
+  "finishedAt": "2026-10-03T16:19:17.127Z"
+}

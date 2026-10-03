@@ -1,0 +1,61 @@
+import importlib.util, sys, json, hashlib, uuid, fcntl, os, stat
+from pathlib import Path
+sys.dont_write_bytecode=True
+root=Path.cwd(); p=root/'scripts/prepare-isolated-capability-fixtures.py'
+spec=importlib.util.spec_from_file_location('safety',p); s=importlib.util.module_from_spec(spec);spec.loader.exec_module(s)
+incident=root/'verification/a20/A20-7dbac2c9-93c3-4521-a39b-78ab87ba9b04/result.json'
+raw=incident.read_bytes(); assert hashlib.sha256(raw).hexdigest()=='e37a3f42f941f241ca503357b3400309733429cdaa833b7806343960cd91143b'; evidence=json.loads(raw)
+ident='d07a9a65-03e9-4132-a69c-e5d946c0bfd6'; batch='A20-7dbac2c9-93c3-4521-a39b-78ab87ba9b04'
+assert evidence['batch']==batch and evidence['fixtures']['name']['id']==ident and evidence['fixtures']['name']['responseStatus']==201 and evidence['ok'] is False
+assert evidence['cleanup']['errors']==[{'stage':'productName','message':f'productName {batch}-N fixture cleanup left 1 exact rows'}]
+expected={'id':ident,'code':batch+'-N','name':'A20蓝色商品'+batch,'remark':batch,'enabled':False,'version':3,'created_at':'2026-10-03T16:02:47.356212+00:00','updated_at':'2026-10-03T16:02:56.785947+00:00','audit_status':'DRAFT'}
+lit=lambda v: "'"+str(v).replace("'","''")+"'"
+query=f"""SELECT jsonb_build_object('row',(SELECT to_jsonb(n) FROM public.md_product_name n WHERE id='{ident}'::uuid),
+'products',(SELECT count(*) FROM public.md_product WHERE name={lit(expected['name'])}),
+'fks',(SELECT count(*) FROM pg_constraint WHERE contype='f' AND confrelid='public.md_product_name'::regclass),
+'protectedProducts',(SELECT md5(COALESCE(string_agg(to_jsonb(p)::text,'' ORDER BY id),'')) FROM public.md_product p),
+'protectedNames',(SELECT md5(COALESCE(string_agg(to_jsonb(n)::text,'' ORDER BY id),'')) FROM public.md_product_name n WHERE id<>'{ident}'::uuid))"""
+operation=uuid.uuid4().hex
+claim=s.SuiteClaim(operation);claim.owner['kind']='A210-R3-A20-name-recovery';claim.acquire()
+try:
+ m=s.load_runtime_module();r=m.Runtime(root,m.Docker())
+ lockpath=r.directory/'isolated-runtime.lock'; s.check_parents(lockpath)
+ fd=os.open(lockpath,os.O_RDWR|os.O_NOFOLLOW)
+ with os.fdopen(fd,'rb+') as lock:
+  info=os.fstat(lock.fileno())
+  assert stat.S_ISREG(info.st_mode) and info.st_uid==os.getuid() and info.st_nlink==1 and stat.S_IMODE(info.st_mode)==0o600
+  fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  assert (info.st_dev,info.st_ino)==(lockpath.lstat().st_dev,lockpath.lstat().st_ino)
+  r.verify()
+  b=s.runtime_binding(r);s.validate_binding(b,'7463523f02fc4b7dbffcb2f2c59a71a4')
+  before=json.loads(s.sql_execute(b,query));assert before['row']==expected and before['products']==0 and before['fks']==0
+  report={'kind':'A210-R3-A20-name-recovery','operationId':operation,'incidentSha256':hashlib.sha256(raw).hexdigest(),'binding':b,'before':before}
+  out=root/'verification/a210-r3/a20-name-recovery.json';assert not out.exists()
+  plan=root/'verification/a210-r3/a20-name-recovery-plan.json'
+  plan.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+  body=f"""BEGIN; SET LOCAL lock_timeout='5s'; LOCK TABLE public.md_product_name IN SHARE ROW EXCLUSIVE MODE;
+DO $recover$ DECLARE affected integer; BEGIN
+PERFORM id FROM public.md_product_name WHERE id='{ident}'::uuid FOR UPDATE;
+LOCK TABLE public.md_product IN SHARE MODE;
+IF (SELECT to_jsonb(n) FROM public.md_product_name n WHERE id='{ident}'::uuid) IS DISTINCT FROM {lit(json.dumps(expected))}::jsonb
+OR EXISTS(SELECT 1 FROM public.md_product WHERE name={lit(expected['name'])})
+OR EXISTS(SELECT 1 FROM pg_constraint WHERE contype='f' AND confrelid='public.md_product_name'::regclass)
+THEN RAISE EXCEPTION 'Owned name changed'; END IF;
+DELETE FROM public.md_product_name WHERE id='{ident}'::uuid;
+GET DIAGNOSTICS affected = ROW_COUNT;
+IF affected<>1 THEN RAISE EXCEPTION 'Unexpected count'; END IF;
+END $recover$;"""
+  claim.keep=True
+  s.sql_execute(b,body+'ROLLBACK;');assert json.loads(s.sql_execute(b,query))==before
+  r.verify();assert s.runtime_binding(r)==b
+  report['rollbackVerified']=True
+  claim.keep=True
+  s.sql_execute(b,body+'COMMIT;')
+  after=json.loads(s.sql_execute(b,query));assert after=={**before,'row':None}
+  r.verify();assert s.runtime_binding(r)==b
+  report.update(ok=True,after=after,commitVerified=True)
+  out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+  claim.keep=False
+  print(json.dumps({'ok':True,'deletedId':ident,'rollbackVerified':True,'protectedNamesUnchanged':True,'protectedProductsUnchanged':True,'evidence':str(out)}))
+finally:
+ if not claim.keep:claim.release()

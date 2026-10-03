@@ -148,6 +148,9 @@ const regressionAuthAllowedManifestExports = new Set([
   "postPublicPasswordResetRequest",
   "verifyRedisSessionReleased"
 ]);
+const regressionAuthRestrictedManifestExports = new Map([
+  ["captureUserSessionInvariant", new Set(["scripts/a62-user-unlock-regression.mjs"])]
+]);
 const regressionAuthPasswordArgumentIndex = new Map([
   ["loginAs", 2],
   ["loginAsAdmin", 1],
@@ -780,7 +783,8 @@ function analyzeAdminCredentialSource(script, source) {
           for (const element of bindings.elements) {
             const exportedName = element.propertyName?.text || element.name.text;
             importedAuthLocals.set(element.name.text, exportedName);
-            if (!regressionAuthAllowedManifestExports.has(exportedName)
+            if ((!regressionAuthAllowedManifestExports.has(exportedName)
+                && !regressionAuthRestrictedManifestExports.get(exportedName)?.has(script))
               || (exportedName === "captureA208CurrentExecutionIdentity" && script !== "scripts/a153-6e-closure-regression.mjs")) {
               unapprovedAuthExportCount += 1;
             }

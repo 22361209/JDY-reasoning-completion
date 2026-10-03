@@ -867,6 +867,13 @@ assertA208Blocked("Manifest cannot access the private isolated-runtime proof", a
   `${a208IsolatedSource}\nimport { regressionIsolatedBackendOnly } from "./helpers/regression-auth.mjs";`, "export");
 
 const a208Helpers = ["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"];
+const a62SessionImport = 'import { captureUserSessionInvariant } from "./helpers/regression-auth.mjs";';
+assert.deepEqual(classify("scripts/a62-user-unlock-regression.mjs", a62SessionImport).violations, [],
+  "A62 may verify its exact managed user has no sessions before cleanup");
+for (const importer of ["scripts/a62-other-regression.mjs", "scripts/a196-password-security-regression.mjs", a208EntryScript]) {
+  assertA208Blocked("A62 session inspection has one exact importer", importer, a62SessionImport, "export");
+  adversarialCases += 1;
+}
 const a119SnapshotEntry = "scripts/a119-account-set-switch-ui-regression.mjs";
 assert.deepEqual(classify(a119SnapshotEntry, await readFile(path.join(rootDir, a119SnapshotEntry), "utf8")).violations, [],
   "A119 snapshot aggregation must preserve the full entry credential boundary");

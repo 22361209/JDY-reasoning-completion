@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "manifest": "config/regression-manifest.json",
+  "discoveredCount": 183,
+  "fullCount": 162,
+  "smokeCount": 13,
+  "areaCounts": {
+    "sales": 19,
+    "purchase": 17,
+    "inventory": 23,
+    "finance": 11,
+    "lifecycle": 12,
+    "table": 23,
+    "security": 30,
+    "system": 26,
+    "print": 11,
+    "production": 24,
+    "master-data": 22,
+    "reports": 6
+  },
+  "exemptionCount": 21
+}

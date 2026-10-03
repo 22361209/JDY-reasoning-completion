@@ -17,6 +17,7 @@
   ],
   "areas": {
     "sales": [
+      "scripts/a20-entry-name-spec-paste-regression.mjs",
       "scripts/a89-sales-order-detail-pushdown-regression.mjs",
       "scripts/a92-sales-document-fields-regression.mjs",
       "scripts/a93-sales-out-source-selection-regression.mjs",
@@ -108,6 +109,7 @@
       "scripts/a176-purchase-plan-order-closure-regression.mjs"
     ],
     "table": [
+      "scripts/a112-table-core-scroll-regression.mjs",
       "scripts/a91-frontend-ux-regression.mjs",
       "scripts/a96-master-selector-dialog-regression.mjs",
       "scripts/a97-entry-table-ux-regression.mjs",
@@ -132,6 +134,7 @@
       "scripts/a186-permission-masterdata-regression.mjs"
     ],
     "security": [
+      "scripts/a62-user-unlock-regression.mjs",
       "scripts/a54-role-permission-matrix-regression.mjs",
       "scripts/a55-permission-driven-ui-regression.mjs",
       "scripts/a56-backend-permission-guard-regression.mjs",
@@ -163,6 +166,7 @@
       "scripts/a202-backup-location-regression.mjs"
     ],
     "system": [
+      "scripts/a42-operation-log-operator-target-filter-regression.mjs",
       "scripts/a119-account-set-switch-ui-regression.mjs",
       "scripts/a119-full-isolation-regression.mjs",
       "scripts/a135-public-security-boundary-regression.mjs",

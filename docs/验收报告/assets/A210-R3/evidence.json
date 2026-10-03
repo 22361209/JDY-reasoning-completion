@@ -1,0 +1,377 @@
+{
+  "taskId": "A210-R3",
+  "status": "accepted",
+  "frozenAt": "2026-10-04T00:23:00+08:00",
+  "sourceRootDigest": "c9a25a9e70b89daa2b3f1e597c1b7746dd47a11df8ad59ceac7c00e65c44c580",
+  "sourceEntries": 1631,
+  "targeted": [
+    {
+      "label": "a20-targeted01",
+      "runId": "956d1c873e8f4fc787c8154be48a8f61",
+      "ok": false,
+      "startedAt": "2026-10-03T16:02:19.824Z",
+      "finishedAt": "2026-10-03T16:03:10.085Z",
+      "total": 1,
+      "badCount": 1,
+      "scriptBadCount": 1,
+      "skipped": 0,
+      "rootDigest": "570f0d39d42880bb9f62b589415cbe8e0b8aa892e4000e1acef7b1e8ffb98fe7"
+    },
+    {
+      "label": "a20-targeted02",
+      "runId": "f60625930d9941eaab21ef306ae68d00",
+      "ok": true,
+      "startedAt": "2026-10-03T16:13:35.164Z",
+      "finishedAt": "2026-10-03T16:14:23.970Z",
+      "total": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "rootDigest": "c9a25a9e70b89daa2b3f1e597c1b7746dd47a11df8ad59ceac7c00e65c44c580"
+    },
+    {
+      "label": "a42-targeted01",
+      "runId": "91ae53af1b7a4b33bef4c87191a4ee85",
+      "ok": true,
+      "startedAt": "2026-10-03T16:14:40.195Z",
+      "finishedAt": "2026-10-03T16:15:20.681Z",
+      "total": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "rootDigest": "c9a25a9e70b89daa2b3f1e597c1b7746dd47a11df8ad59ceac7c00e65c44c580"
+    },
+    {
+      "label": "a62-targeted01",
+      "runId": "af0b7b696636470c9442e0002e587052",
+      "ok": true,
+      "startedAt": "2026-10-03T16:15:43.398Z",
+      "finishedAt": "2026-10-03T16:16:38.923Z",
+      "total": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "rootDigest": "c9a25a9e70b89daa2b3f1e597c1b7746dd47a11df8ad59ceac7c00e65c44c580"
+    },
+    {
+      "label": "a112-targeted01",
+      "runId": "a2576f19587c4ca4a0299d3f826f36ce",
+      "ok": true,
+      "startedAt": "2026-10-03T16:18:40.880Z",
+      "finishedAt": "2026-10-03T16:19:29.189Z",
+      "total": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "rootDigest": "c9a25a9e70b89daa2b3f1e597c1b7746dd47a11df8ad59ceac7c00e65c44c580"
+    }
+  ],
+  "contracts": {
+    "ownershipMockCases": 33,
+    "credentialScripts": 162,
+    "credentialAdversarialCases": 185,
+    "a136AdversarialCases": 48,
+    "auditedDependencies": 20,
+    "fullMembers": 162,
+    "smokeMembers": 13
+  },
+  "images": [
+    {
+      "original": "verification/a20/A20-7dbac2c9-93c3-4521-a39b-78ab87ba9b04/a20-entry-name-spec-paste-A20-7dbac2c9-93c3-4521-a39b-78ab87ba9b04.png",
+      "archive": "a20-failed-01.png"
+    },
+    {
+      "original": "verification/a20/A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de/a20-entry-name-spec-paste-A20-66eaf0bf-0d6d-4c00-aaec-4d809c1530de.png",
+      "archive": "a20-01.png"
+    },
+    {
+      "original": "verification/playwright/a42-operation-log-operator-target-filter-df51cc017267bba8.png",
+      "archive": "a42-01.png"
+    },
+    {
+      "original": "verification/a62-0638e79abd324fad2931f20d7cfd3475/user-locked.png",
+      "archive": "a62-01.png"
+    },
+    {
+      "original": "verification/a62-0638e79abd324fad2931f20d7cfd3475/user-unlocked.png",
+      "archive": "a62-02.png"
+    },
+    {
+      "original": "verification/playwright/a112-quote-tab-own-fixture-isolation-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-01.png"
+    },
+    {
+      "original": "verification/playwright/a112-a112b-header-sparse-fill-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-02.png"
+    },
+    {
+      "original": "verification/playwright/a112-a112b-header-deterministic-row-scroll-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-03.png"
+    },
+    {
+      "original": "verification/playwright/a112-a112b-header-independent-column-resize-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-04.png"
+    },
+    {
+      "original": "verification/playwright/a112-a112b-tab-state-preserved-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-05.png"
+    },
+    {
+      "original": "verification/playwright/a112-a112b-new-line-blank-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-06.png"
+    },
+    {
+      "original": "verification/playwright/a112-list-filter-alignment-no-seq-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-07.png"
+    },
+    {
+      "original": "verification/playwright/a112-entry-stock-columns-horizontal-scroll-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-08.png"
+    },
+    {
+      "original": "verification/playwright/a112-entry-filter-alignment-seq-kept-20261003161905-c650b08c-75e0-48b6-a70e-c058e1e057a4.png",
+      "archive": "a112-09.png"
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "bytes": 19418,
+      "sha256": "d0995b01d2ed2fc307ea1b4167d989ac89cffdb590998f5350efb062677077ec"
+    },
+    {
+      "path": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "bytes": 16492,
+      "sha256": "23543030ca721c9dd9096ea73c6cbff25c7a6bd0ec59a65591b7a47c8dba7f8e"
+    },
+    {
+      "path": "scripts/a62-user-unlock-regression.mjs",
+      "bytes": 20058,
+      "sha256": "048522d129ae03c94130694932161d849a9f5fc23aeb9772b06deafbe9ebe1f7"
+    },
+    {
+      "path": "scripts/a112-table-core-scroll-regression.mjs",
+      "bytes": 33398,
+      "sha256": "6ab46f49043474190597eadbc0da889da848209fdb0c7373e7ddb13301827a04"
+    },
+    {
+      "path": "scripts/a210-r3-validation-contract.mjs",
+      "bytes": 11176,
+      "sha256": "ac2a453eb60ece122b2969b22f0407f752545fd955e7bbd556c512381a806c04"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "bytes": 107352,
+      "sha256": "44f3e0c3590355d15d8607d327e103a25c12175c7e99bcd252bbc5d6bb0bf3e5"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "bytes": 53038,
+      "sha256": "7e7f79f2cceb424111e10d33aeaf003c01766f04102cdd92bf8363647632cb3a"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "bytes": 27055,
+      "sha256": "87f6ddf35c195f417f8cbd11ddca0a32fdf10e6ee758b7441e009d3e6ecfab32"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "a112-01.png",
+      "bytes": 95651,
+      "sha256": "d8090264a5e9e9a938de44cc4d632e33f01823f68559d91014603cd5fdb7a500"
+    },
+    {
+      "path": "a112-02.png",
+      "bytes": 97600,
+      "sha256": "6af3b905b48962e8f10f6ece0b163448bbe4cc7f4c93fadf067250398bdde4f0"
+    },
+    {
+      "path": "a112-03.png",
+      "bytes": 213836,
+      "sha256": "50c9353c814edccf012a787f2377b1087e935fd7ae771733f6aa13534da25192"
+    },
+    {
+      "path": "a112-04.png",
+      "bytes": 210178,
+      "sha256": "57f6a9a52947f9eec3aadce7f4e4d38de0eb7019e010c3329bc6c76381d0376b"
+    },
+    {
+      "path": "a112-05.png",
+      "bytes": 107044,
+      "sha256": "b3e77110ed3ff42b1b196183ee334125df238bff655f313ff40ceb08b81a0cb1"
+    },
+    {
+      "path": "a112-06.png",
+      "bytes": 92330,
+      "sha256": "7009c0eca642b76bc9d8f13c473729132073d2a758af5180312e0f939154ac60"
+    },
+    {
+      "path": "a112-07.png",
+      "bytes": 190125,
+      "sha256": "0d2ad6139bfb24323ad2a11c82a447fc8925536645960b75477b285944051615"
+    },
+    {
+      "path": "a112-08.png",
+      "bytes": 113824,
+      "sha256": "6411fb3b3408122789098eea134cbbbb8de3103d1736473a84f43b711dfcd583"
+    },
+    {
+      "path": "a112-09.png",
+      "bytes": 109681,
+      "sha256": "3e820854a9255763479e133ec1656a82cfcdbd9786878ceb760e557b66db3eed"
+    },
+    {
+      "path": "a112-result.json",
+      "bytes": 73154,
+      "sha256": "cec64600bcef256dec1cdaacc72178a7e56e1e3c3625a17ddf7977b566a05aef"
+    },
+    {
+      "path": "a112-targeted01-runner.json",
+      "bytes": 16380,
+      "sha256": "033007cde2af20cdec0d1f853c5729a9ae54887c576d63f743293e5d3279842e"
+    },
+    {
+      "path": "a20-01.png",
+      "bytes": 105738,
+      "sha256": "35c0bddfcc4ef6346afa6975e6d4d098e85333648c24f249320793e1e04ae471"
+    },
+    {
+      "path": "a20-failed-01.png",
+      "bytes": 105082,
+      "sha256": "ec87b62d88a3be90eaa12989ae56a8dbfac0519fb2c788cb2d59727ce569eaf2"
+    },
+    {
+      "path": "a20-failed-result.json",
+      "bytes": 3635,
+      "sha256": "e37a3f42f941f241ca503357b3400309733429cdaa833b7806343960cd91143b"
+    },
+    {
+      "path": "a20-name-recovery-plan.json",
+      "bytes": 1744,
+      "sha256": "bad8cdd41e7ef4e8328e438cb18c007aadb6288f283aa93ab64f5dbb5a1a3ca8"
+    },
+    {
+      "path": "a20-name-recovery-source.txt",
+      "bytes": 4551,
+      "sha256": "84682fb03952ab7cc14509e9790d97fbd5c42511fb68d4c34471738b1b8a3bd2"
+    },
+    {
+      "path": "a20-name-recovery.json",
+      "bytes": 1998,
+      "sha256": "70fb6eb12b457534d1aeca383e663c50bb51098b34044d7f08bb622e0902d8ee"
+    },
+    {
+      "path": "a20-result.json",
+      "bytes": 3713,
+      "sha256": "383411c226a21c6e18a4cf89686bef9f1b806da7b5c68e5690f411652076e60d"
+    },
+    {
+      "path": "a20-targeted01-runner.json",
+      "bytes": 18511,
+      "sha256": "ae9462440a539097ffa16e961bce5e2ad8e3df26f077fb98a0b13fd02856d497"
+    },
+    {
+      "path": "a20-targeted02-runner.json",
+      "bytes": 18600,
+      "sha256": "d7e1a8c42d4cc9192714d89e0a95c63dc2c636ec6079ffc78288af7f8f6313a1"
+    },
+    {
+      "path": "a42-01.png",
+      "bytes": 111373,
+      "sha256": "d2bc180b1bfe132e36e2e1a9f2f89af9c0275da0ee95f4bda9b9bef450fcdb9f"
+    },
+    {
+      "path": "a42-result.json",
+      "bytes": 3560,
+      "sha256": "bbdf214d1376d9c7a03ede21e52e6c46e207295cc33fb5810de996b171aa5b55"
+    },
+    {
+      "path": "a42-targeted01-runner.json",
+      "bytes": 18624,
+      "sha256": "dffaaf384a767de1605545e7bd097a4b05e5f682c0412cb138390d9000a5f8a1"
+    },
+    {
+      "path": "a62-01.png",
+      "bytes": 153801,
+      "sha256": "3150ea2b2b6f6f11fedfb59e94303c066aec9b49a7eb32f9451afc5c7aa689f5"
+    },
+    {
+      "path": "a62-02.png",
+      "bytes": 151808,
+      "sha256": "412c77d0ef571f658939ced9e4c0bf0eb7d034fd7e85b758dd465b6d4e782c3c"
+    },
+    {
+      "path": "a62-result.json",
+      "bytes": 2534,
+      "sha256": "72674386c91750d771467d83a8976916a38521734f32ae2d46253bf12406b0bf"
+    },
+    {
+      "path": "a62-targeted01-runner.json",
+      "bytes": 17222,
+      "sha256": "34488381ade3c9fbf9ad5e91ef82d66bb05aa42c9bb334656378542af30b410f"
+    },
+    {
+      "path": "credential-contract.txt",
+      "bytes": 170,
+      "sha256": "ad2ed5ce3e4a28f2cabef8f9ff9d7f6159e8dc00cbc65b95b959cb817fc20c1a"
+    },
+    {
+      "path": "final-source-verification.json",
+      "bytes": 147,
+      "sha256": "f5a6634327758ec8a2509dbf9186741c6a65992799d88b0f53c08d85d80c0411"
+    },
+    {
+      "path": "manifest-contract.txt",
+      "bytes": 411,
+      "sha256": "aac30949db1cecfc7929ad0f008a24d5f936844447d67c3cfd865db044a4d5bd"
+    },
+    {
+      "path": "ownership-contract.txt",
+      "bytes": 1375,
+      "sha256": "d962df59100397ed7dc841d06ce9797f260fcc528ee572907a065b789f0bb4c7"
+    },
+    {
+      "path": "source-baseline.json",
+      "bytes": 628312,
+      "sha256": "408ccda996dbccbc22534890cf46946e1c29345f4f11589d29b6f31dc95c6903"
+    }
+  ],
+  "limitations": [
+    "Original A210 full remains 105/162, 100 PASS, 5 FAIL, 57 unexecuted with postflight failure.",
+    "A42 legacy business fixtures and A112 existing 25 audited orders/delivery notice retain prior cleanup policy.",
+    "A42 late preset product race and A62 backend concurrent login count remain separate product tasks.",
+    "A112 parent run ID field is null; actual parent stdout and exact result path bind the child.",
+    "Mock cases do not establish SQL/Redis integration.",
+    "No full, push, deployment or original business volume writes."
+  ],
+  "budget": {
+    "startTokens": 14542075,
+    "verificationTokens": 15667815,
+    "startGoalSeconds": 37303,
+    "verificationGoalSeconds": 40051,
+    "startAt": "2026-10-03T22:44:54+08:00",
+    "wallSecondsToVerification": 5886,
+    "fullRuns": 0,
+    "maxFullRuns": 0,
+    "commitsPlanned": 1,
+    "maxCommits": 10,
+    "finalTokens": 15744699,
+    "finalGoalSeconds": 40413,
+    "finalWallSeconds": 6246,
+    "finalMeteringAt": "2026-10-04T00:29:00+08:00"
+  },
+  "review": {
+    "sourceAndCleanup": "PASS /root/a208_identity_review",
+    "a42AndA112": "PASS /root/a208_browser_review",
+    "finalArtifacts": "PASS /root/a208_identity_review; 32 artifacts, 8 sources, 1631 baseline entries",
+    "images": "13 final PNGs reviewed; A112 #6 retains a loading candidate popup and proves only the blank new row"
+  },
+  "docsGovernance": {
+    "ok": true,
+    "path": "docs-governance.txt",
+    "sha256": "9c7b78f52a55df67a548a240e5354ab5a0bddb5ec533b7b4616410d64462096a",
+    "bytes": 181,
+    "note": "Current-task schema accepts idle or in_progress; archived package uses completed. Initial unsupported completed current-state declaration corrected before commit."
+  }
+}

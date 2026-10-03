@@ -1,0 +1,117 @@
+{
+  "runId": "df51cc017267bba8",
+  "batch": "df51cc017267bba8",
+  "ok": true,
+  "startedAt": "2026-10-03T16:15:05.145Z",
+  "cleanup": {
+    "browserClosed": true,
+    "businessFixturePolicy": "Existing stock adjustments and sales chain fixtures retain the prior script policy; no shared or historical row is deleted"
+  },
+  "uiQueryPhases": [
+    {
+      "phase": "date",
+      "parameters": {
+        "keyword": "XSCKD000129",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "operator": "r_full_000000000000000000000000",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-04",
+        "dateTo": "2026-10-04",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "status": 200
+    },
+    {
+      "phase": "column",
+      "parameters": {
+        "keyword": "XSCKD000129",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "operator": "r_full_000000000000000000000000",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-04",
+        "dateTo": "2026-10-04",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "status": 200
+    },
+    {
+      "phase": "final",
+      "parameters": {
+        "keyword": "XSCKD000129",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "operator": "r_full_000000000000000000000000",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-04",
+        "dateTo": "2026-10-04",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "status": 200,
+      "ownedLogMatched": true,
+      "rows": 1
+    }
+  ],
+  "presetReadiness": {
+    "presetResponseStatus": 200,
+    "presetCount": 1,
+    "defaultPresetId": "f9c6e4d9-d594-42d4-9c0a-0dd08e8eb68e",
+    "initialRequestsCompleted": 2
+  },
+  "generatedAt": "2026-10-03T16:15:08.550Z",
+  "salesOutNo": "XSCKD000128",
+  "salesRedReverseBillNo": "XSCKD000129",
+  "apiChecks": {
+    "positiveTotal": 1,
+    "positiveRows": 1,
+    "mismatchOperatorTotal": 0,
+    "mismatchOperatorRows": 0,
+    "mismatchTargetTypeTotal": 0,
+    "mismatchTargetTypeRows": 0,
+    "redLog": {
+      "id": "ae74b9a9-49e1-4a17-84c1-26bbd96c17fa",
+      "operatedAt": "2026-10-04 00:15:05",
+      "module": "SALES",
+      "action": "RED_REVERSE",
+      "actorType": "USER",
+      "actorUsername": "r_full_000000000000000000000000",
+      "actorDisplayName": "本地管理员",
+      "operator": "本地管理员（r_full_000000000000000000000000）",
+      "accountSetId": "00000000-0000-0000-0000-000000000001",
+      "accountSetCode": "BLD-TEST",
+      "accountSetName": "博莱德机械测试账套",
+      "targetType": "sales_out",
+      "targetId": "2ed0fec8-7860-4d4d-ac0b-3168e31326d2",
+      "targetNo": "XSCKD000129",
+      "success": true,
+      "status": "成功",
+      "reason": "",
+      "beforeState": {
+        "status": "DRAFT"
+      },
+      "afterState": {
+        "status": "AUDITED"
+      }
+    }
+  },
+  "screenshots": [
+    "verification/playwright/a42-operation-log-operator-target-filter-df51cc017267bba8.png"
+  ],
+  "finishedAt": "2026-10-03T16:15:08.566Z"
+}
