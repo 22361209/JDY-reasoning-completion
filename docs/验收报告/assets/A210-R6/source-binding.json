@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "runnerRunId": "46b4368061144f1c85a38db7de4c5da0",
+  "rootDigest": "0faedfc53e99602daf555130741ffbaeaeb64bef0e6a134ee3bd49995a3a6448",
+  "head": "8ea44e2593dc29093b9ccd5e8c5c46b7eaba3272",
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+      "matchesTargetedBaseline": true
+    },
+    {
+      "path": "scripts/a142-sales-return-regression.mjs",
+      "sha256": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+      "matchesTargetedBaseline": true
+    },
+    {
+      "path": "scripts/a210-r5-cleanup-contract.mjs",
+      "sha256": "09eb96d0191c84e824a70dd91e78ac4d3905740c6798065578b64fdb6f5946e6",
+      "matchesTargetedBaseline": true
+    },
+    {
+      "path": "scripts/a210-r6-logout-transport-contract.mjs",
+      "sha256": "8b905194f098758aa8097163c9d95d7974d2635233bd4cc5b43c84cdc674cf86",
+      "matchesTargetedBaseline": true
+    },
+    {
+      "path": "scripts/a210-r6-logout-guard-contract.mjs",
+      "sha256": "b817624ffe65e51bcc0cb51ed3b7d5c67f952751c12249fda156a0209b22e692",
+      "matchesTargetedBaseline": true
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "b3dcf72526d4d32f793c9feff5cc7af7e20542ff1d9bbe31d6375657cfcacc2b",
+      "matchesTargetedBaseline": true
+    }
+  ],
+  "guardRootDigest": "a4a81c54bde5edfeccd13b1a679edaaf812faf6bbc178159736b2510691bc337",
+  "guardAndTargetedGlobalBaselinesIdentical": false,
+  "limitation": "The guard contract preceded task-document updates; only the exact auth source digest is shared. Do not claim equal global baselines."
+}

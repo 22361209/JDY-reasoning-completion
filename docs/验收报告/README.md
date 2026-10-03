@@ -1,6 +1,6 @@
 ---
-reportCount: 228
-reportFileListSha256: e2331a634f5409caa8d129d717f43cd893f500addbccdd5560c6e6cd614035b4
+reportCount: 229
+reportFileListSha256: 1a2bf453a1e1f648952edbd51a6173d16331f491f255c121de2435e7dbb72c85
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: e2331a634f5409caa8d129d717f43cd893f500addbccdd5560c6e6cd61
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R6 回归退出单次连接与顺序清理](验收报告-A210-R6-回归退出单次连接与顺序清理-20261004.md)：25真实socket合同、guard、32清理合同及A142标准targeted1/1和全部收尾通过。
 
 - [A210-R5 精确恢复与退出分类检查点](验收报告-A210-R5-精确恢复与退出分类检查点-20261004.md)：原事故已恢复；399业务断言与清理全过但退出连接重置，整体未验收，继续独立R6。
 

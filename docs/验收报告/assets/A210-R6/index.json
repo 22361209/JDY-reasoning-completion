@@ -1,0 +1,95 @@
+{
+  "files": 18,
+  "entries": [
+    {
+      "path": "contracts/admin-credential-contract-01.json",
+      "bytes": 170,
+      "sha256": "ad2ed5ce3e4a28f2cabef8f9ff9d7f6159e8dc00cbc65b95b959cb817fc20c1a"
+    },
+    {
+      "path": "contracts/auth-origin-contract-01.json",
+      "bytes": 233,
+      "sha256": "d35de16308c0ce8123937b5844482cfe3c9e139a1635880a2b53cbf6556dd90c"
+    },
+    {
+      "path": "contracts/cleanup-contract-01.json",
+      "bytes": 2669,
+      "sha256": "607c2c49aaa588d8748c4357a735730c6e3a4b81b6a9595dd0d8363d0bac48a6"
+    },
+    {
+      "path": "contracts/credential-capability-contract-01.json",
+      "bytes": 184,
+      "sha256": "27c64cce26b05abc0bb5c98628bfe3fe407658058dda2a78cc05a71a4cf84166"
+    },
+    {
+      "path": "contracts/guard-contract-01.json",
+      "bytes": 480,
+      "sha256": "ff94b6e73382a254291be3913d6eb7c1b057f4a455d121f1ccc1e63ebc4703c9"
+    },
+    {
+      "path": "contracts/runtime-credential-contract-01.json",
+      "bytes": 118,
+      "sha256": "07eb5628055d27691e5f59c3520fdc886898b5c5866df8aba220468b552a850a"
+    },
+    {
+      "path": "contracts/transport-contract-01.json",
+      "bytes": 3448,
+      "sha256": "b428ef44b69ec1f1a1d6cc5e3f0392de32d2b61c476f184c0db25dce215f1f08"
+    },
+    {
+      "path": "docs-governance.json",
+      "bytes": 181,
+      "sha256": "d3a17b9172c26bfe06d9d297ad31a3d3b64c5be7d3e29ff83bf7377bda5961bf"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 1198,
+      "sha256": "8b73a4ea7ba491a63452c3d0865ed48f1f854f19f53a8b6c2052f5cdfcd0cb1c"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 5805,
+      "sha256": "96a2bece98546ce5c2f432fd33e4ddba4d31f83a3a34e2bfb826b3a8646990be"
+    },
+    {
+      "path": "screenshots/a142-sales-return-1366x768-20261003183247-48f6aacb.png",
+      "bytes": 104106,
+      "sha256": "9cc70f575475e3a551022c12f2229526ab665ea30cba01eb954f3ef4130cf40b"
+    },
+    {
+      "path": "screenshots/a142-sales-return-list-1920x1080-20261003183247-48f6aacb.png",
+      "bytes": 105311,
+      "sha256": "8bcfa990e7ea9dd9b3c7fd8f136f1cf8f71cd6b3ec7ea00fab37b3c7fcdb9164"
+    },
+    {
+      "path": "source-binding.json",
+      "bytes": 1692,
+      "sha256": "c0ae2fe8e3879d2fb74eb08f99bad199ab6432384573ee4ad61d8b3a51dcd5f8"
+    },
+    {
+      "path": "targeted/child.json",
+      "bytes": 451037,
+      "sha256": "002f5aed87144f005088c9bb45d7ac1e518beb253e114d67307c57cd5a15071c"
+    },
+    {
+      "path": "targeted/execution-baseline.json",
+      "bytes": 521249,
+      "sha256": "29deaa49eb00d0467a0436e1fd9b018490fb20291552dd0af99c0b60207fb9b0"
+    },
+    {
+      "path": "targeted/intent.json",
+      "bytes": 258,
+      "sha256": "28de81168f6bc9d1230bf925f8486daf56a83743f47cae326f7727018b7b9611"
+    },
+    {
+      "path": "targeted/runner.json",
+      "bytes": 18989,
+      "sha256": "0c519889955bc13099a9e4a2004f94c522032af6d9c3191b3edcf22f0df2df14"
+    },
+    {
+      "path": "targeted/runner.log",
+      "bytes": 8113,
+      "sha256": "93922a2fa02c61341689a67352d4a35dfb7dbfdc480b6390a30ec58767efea71"
+    }
+  ]
+}

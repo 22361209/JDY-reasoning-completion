@@ -2260,11 +2260,14 @@ function inValues(values) {
 }
 
 async function logoutSessions() {
-  const results = await Promise.allSettled(Object.entries(cookies).filter(([, cookie]) => Boolean(cookie)).map(([key, cookie]) => (
-    trackLogoutRequest(actorFixtures[key].logout(cookie))
-  )));
-  const failures = results.filter((result) => result.status === "rejected");
-  if (failures.length > 0) throw new AggregateError(failures.map((result) => result.reason), "A142 fixture logout failed");
+  const failures = [];
+  // Each actor's Redis snapshot is synchronous. Complete the network operation
+  // before starting the next snapshot so it cannot block another logout.
+  for (const [key, cookie] of Object.entries(cookies).filter(([, value]) => Boolean(value))) {
+    try { await trackLogoutRequest(actorFixtures[key].logout(cookie)); }
+    catch (error) { failures.push(error); }
+  }
+  if (failures.length > 0) throw new AggregateError(failures, "A142 fixture logout failed");
 }
 
 function cleanupSchema(schema) {

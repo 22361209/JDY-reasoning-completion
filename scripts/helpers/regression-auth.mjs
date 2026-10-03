@@ -1,5 +1,6 @@
 import { encodePassword, disabledPasswordHash } from "./password-hash.mjs";
 import { execFileSync } from "node:child_process";
+import { request as httpRequest } from "node:http";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   constants as fsConstants,
@@ -1217,9 +1218,49 @@ export async function postPublicPasswordResetRequest(
   });
 }
 
+// These two authentication requests use an individual connection. Synchronous
+// fixture inspection elsewhere must not leave them reusing an idle fetch socket.
+function logoutHttpRequest(url, options) {
+  return new Promise((resolve, reject) => {
+    let request = null, response = null, bodyEnded = false, requestClosed = false, body = "", failure = null;
+    let resolveBody, rejectBody;
+    const bodyPromise = new Promise((yes, no) => { resolveBody = yes; rejectBody = no; });
+    // A connection can fail before headers and therefore before text() is called.
+    bodyPromise.catch(() => {});
+    const rejectClosed = () => { reject(failure); rejectBody(failure); };
+    const fail = (error) => {
+      failure ??= error;
+      if (!request || requestClosed) rejectClosed();
+      else request.destroy();
+    };
+    const prematureClose = () => Object.assign(new Error("logout response did not complete"), { code: "ERR_STREAM_PREMATURE_CLOSE" });
+    try {
+      request = httpRequest(url, { ...options, agent: false }, (incoming) => {
+        response = incoming;
+        incoming.setEncoding("utf8");
+        incoming.on("data", (chunk) => { body += chunk; });
+        incoming.once("error", fail);
+        incoming.once("aborted", () => fail(prematureClose()));
+        incoming.once("close", () => { if (!bodyEnded || !incoming.complete) fail(prematureClose()); });
+        incoming.once("end", () => { bodyEnded = true; request.destroy(); });
+        resolve({ status: incoming.statusCode, ok: incoming.statusCode >= 200 && incoming.statusCode < 300,
+          text: () => bodyPromise });
+      });
+      request.once("error", fail);
+      request.once("close", () => {
+        requestClosed = true;
+        if (failure) rejectClosed();
+        else if (bodyEnded && response?.complete) resolveBody(body);
+        else fail(prematureClose());
+      });
+      request.end();
+    } catch (error) { fail(error); }
+  });
+}
+
 function logoutFailure(stage, startedAt, error, status = null) {
   const names = new Set(["Error", "TypeError", "SyntaxError", "AbortError", "TimeoutError", "AggregateError"]);
-  const codes = new Set(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN",
+  const codes = new Set(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN", "ABORT_ERR", "ERR_STREAM_PREMATURE_CLOSE",
     "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET",
     "UND_ERR_ABORTED", "REGRESSION_REDIS_SESSION_NOT_FOUND"]);
   const causes = [], seen = new Set();
@@ -1245,7 +1286,7 @@ export async function logoutApiSession(apiBase, sessionCookie) {
   let stage = "logout-fetch", status = null;
   const startedAt = Date.now();
   try {
-    const logoutResponse = await nativeFetch(`${origin}/api/system/logout`, {
+    const logoutResponse = await logoutHttpRequest(`${origin}/api/system/logout`, {
       method: "POST",
       headers: { Cookie: sessionCookie },
       signal: AbortSignal.timeout(10000)
@@ -1257,7 +1298,7 @@ export async function logoutApiSession(apiBase, sessionCookie) {
     if (!logoutResponse.ok) throw new Error(`api logout failed ${logoutResponse.status}`);
     stage = "session-probe-fetch";
     status = null;
-    const probe = await nativeFetch(`${origin}/api/system/session`, {
+    const probe = await logoutHttpRequest(`${origin}/api/system/session`, {
       headers: { Cookie: sessionCookie },
       signal: AbortSignal.timeout(10000)
     });

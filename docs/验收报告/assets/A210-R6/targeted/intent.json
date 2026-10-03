@@ -1,0 +1,11 @@
+{
+  "startedAt": "2026-10-04T02:32:21.184383+08:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:sales",
+    "--only",
+    "scripts/a142-sales-return-regression.mjs"
+  ],
+  "previousRunId": "87427131a119435f9a66dcde5a682390"
+}

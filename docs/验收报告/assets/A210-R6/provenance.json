@@ -1,0 +1,127 @@
+{
+  "createdAt": "2026-10-04T02:39:32.952376+08:00",
+  "sources": [
+    {
+      "path": "targeted/runner.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/targeted/runner.json",
+      "sha256": "0c519889955bc13099a9e4a2004f94c522032af6d9c3191b3edcf22f0df2df14",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/runner.log",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/targeted/runner.log",
+      "sha256": "93922a2fa02c61341689a67352d4a35dfb7dbfdc480b6390a30ec58767efea71",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/execution-baseline.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/targeted/execution-baseline.json",
+      "sha256": "29deaa49eb00d0467a0436e1fd9b018490fb20291552dd0af99c0b60207fb9b0",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/targeted/intent.json",
+      "sha256": "28de81168f6bc9d1230bf925f8486daf56a83743f47cae326f7727018b7b9611",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "targeted/child.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return-regression-20261003183247-48f6aacb.json",
+      "sha256": "002f5aed87144f005088c9bb45d7ac1e518beb253e114d67307c57cd5a15071c",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/admin-credential-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/admin-credential-contract-01.json",
+      "sha256": "ad2ed5ce3e4a28f2cabef8f9ff9d7f6159e8dc00cbc65b95b959cb817fc20c1a",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/auth-origin-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/auth-origin-contract-01.json",
+      "sha256": "d35de16308c0ce8123937b5844482cfe3c9e139a1635880a2b53cbf6556dd90c",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/cleanup-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/cleanup-contract-01.json",
+      "sha256": "607c2c49aaa588d8748c4357a735730c6e3a4b81b6a9595dd0d8363d0bac48a6",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/credential-capability-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/credential-capability-contract-01.json",
+      "sha256": "27c64cce26b05abc0bb5c98628bfe3fe407658058dda2a78cc05a71a4cf84166",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/guard-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/guard-contract-01.json",
+      "sha256": "ff94b6e73382a254291be3913d6eb7c1b057f4a455d121f1ccc1e63ebc4703c9",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/runtime-credential-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/runtime-credential-contract-01.json",
+      "sha256": "07eb5628055d27691e5f59c3520fdc886898b5c5866df8aba220468b552a850a",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "contracts/transport-contract-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r6/transport-contract-01.json",
+      "sha256": "b428ef44b69ec1f1a1d6cc5e3f0392de32d2b61c476f184c0db25dce215f1f08",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "screenshots/a142-sales-return-1366x768-20261003183247-48f6aacb.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return/20261003183247-48f6aacb/screenshots/a142-sales-return-1366x768-20261003183247-48f6aacb.png",
+      "sha256": "9cc70f575475e3a551022c12f2229526ab665ea30cba01eb954f3ef4130cf40b",
+      "mode": "byte-for-byte"
+    },
+    {
+      "path": "screenshots/a142-sales-return-list-1920x1080-20261003183247-48f6aacb.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return/20261003183247-48f6aacb/screenshots/a142-sales-return-list-1920x1080-20261003183247-48f6aacb.png",
+      "sha256": "8bcfa990e7ea9dd9b3c7fd8f136f1cf8f71cd6b3ec7ea00fab37b3c7fcdb9164",
+      "mode": "byte-for-byte"
+    }
+  ],
+  "parentChildBinding": {
+    "runnerRunId": "46b4368061144f1c85a38db7de4c5da0",
+    "childRunId": "20261003183247-48f6aacb",
+    "stdoutRecoveryPath": "verification/a142-sales-return/20261003183247-48f6aacb/business-recovery/0146-final.json",
+    "accountId": "9261d689-f354-48e5-a0a9-647678d09f53",
+    "schemaOid": "782284",
+    "timestampsWithinParentEntry": true,
+    "limitation": "The 4000-character stdout tail truncates resultPath. Binding uses its unique recovery path, owned account UUID/OID, environment and execution interval, not mtime."
+  },
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "screenshots": [
+    {
+      "path": "screenshots/a142-sales-return-1366x768-20261003183247-48f6aacb.png",
+      "size": [
+        1366,
+        768
+      ],
+      "sha256": "9cc70f575475e3a551022c12f2229526ab665ea30cba01eb954f3ef4130cf40b"
+    },
+    {
+      "path": "screenshots/a142-sales-return-list-1920x1080-20261003183247-48f6aacb.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "sha256": "8bcfa990e7ea9dd9b3c7fd8f136f1cf8f71cd6b3ec7ea00fab37b3c7fcdb9164"
+    }
+  ],
+  "visualReview": "Root inspected both PNGs: saved warehouse draft quantity 1; approved filtered list has one row and offset amount 11.30. The wide screenshot does not display its quantity column."
+}

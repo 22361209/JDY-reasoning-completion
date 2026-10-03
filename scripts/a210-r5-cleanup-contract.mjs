@@ -146,7 +146,7 @@ function auth(options = {}) {
   const context = vm.createContext({ Error, Date, Number, Set, JSON,
     canonicalOrigin: base => new URL(base).origin, readRuntimeCredentials: () => true, mainApiBase: "http://127.0.0.1:8080",
     AbortSignal: {timeout: ms => { timeouts.push(ms); return "modeled-signal"; }},
-    nativeFetch: async (url, init) => {
+    logoutHttpRequest: async (url, init) => {
       const kind = url.endsWith("/logout") ? "logout" : "session-probe";
       calls.push({kind, method: init.method ?? "GET"});
       if (options.fail === `${kind}-fetch`) throw injected;

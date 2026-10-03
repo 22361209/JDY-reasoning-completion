@@ -1,0 +1,112 @@
+{
+  "ok": true,
+  "count": 25,
+  "cases": [
+    {
+      "name": "two logouts each use separate POST/probe sockets and close before completion",
+      "elapsedMs": 13
+    },
+    {
+      "name": "logout-reset: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 3
+    },
+    {
+      "name": "session-probe-reset: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 1
+    },
+    {
+      "name": "logout-truncated: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 23
+    },
+    {
+      "name": "session-probe-truncated: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 21
+    },
+    {
+      "name": "logout-status: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 1
+    },
+    {
+      "name": "session-probe-status: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 1
+    },
+    {
+      "name": "logout-redirect: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 1
+    },
+    {
+      "name": "session-probe-redirect: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 1
+    },
+    {
+      "name": "invalid-json: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 2
+    },
+    {
+      "name": "authenticated: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 1
+    },
+    {
+      "name": "logout-timeout: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 10000
+    },
+    {
+      "name": "session-probe-timeout: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 10003
+    },
+    {
+      "name": "session-probe-body-timeout: one attempt, safe error, actual sockets closed",
+      "elapsedMs": 10004
+    },
+    {
+      "name": "noncanonical origin refuses before creating a request",
+      "elapsedMs": 0
+    },
+    {
+      "name": "noncanonical origin refuses before creating a request",
+      "elapsedMs": 0
+    },
+    {
+      "name": "noncanonical origin refuses before creating a request",
+      "elapsedMs": 0
+    },
+    {
+      "name": "noncanonical origin refuses before creating a request",
+      "elapsedMs": 1
+    },
+    {
+      "name": "noncanonical origin refuses before creating a request",
+      "elapsedMs": 0
+    },
+    {
+      "name": "noncanonical origin refuses before creating a request",
+      "elapsedMs": 0
+    },
+    {
+      "name": "suite credentials still refuse a non-main origin before request",
+      "elapsedMs": 0
+    },
+    {
+      "name": "invalid headers fail construction without sending or leaking the cookie",
+      "elapsedMs": 1
+    },
+    {
+      "name": "already aborted signal closes the attempted request without sending",
+      "elapsedMs": 0
+    },
+    {
+      "name": "serial actors continue after failure; prior business uncertainty false unchanged",
+      "elapsedMs": 33
+    },
+    {
+      "name": "serial actors continue after failure; prior business uncertainty true unchanged",
+      "elapsedMs": 33
+    }
+  ],
+  "unhandledRejections": 0,
+  "sourceDigests": {
+    "scripts/helpers/regression-auth.mjs": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+    "scripts/a142-sales-return-regression.mjs": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973"
+  },
+  "scope": "Actual source with real loopback HTTP sockets and only credential-cache substitution. No ERP API/database/session was used; guarded exported-helper integration is a separate contract."
+}

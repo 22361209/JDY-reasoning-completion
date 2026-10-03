@@ -1,0 +1,28 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "reviewedAt": "2026-10-04T02:41:35.009344+08:00",
+  "ok": true,
+  "blockingFindings": [],
+  "scope": "Independent read-only source, contract, terminal runner, child, archive and visual review",
+  "runnerRunId": "46b4368061144f1c85a38db7de4c5da0",
+  "childRunId": "20261003183247-48f6aacb",
+  "archiveFilesReviewed": 17,
+  "indexedEntriesReviewed": 16,
+  "byteCopiesReviewed": 14,
+  "sourceBindingsReviewed": 6,
+  "checks": [
+    "399 assertions / 20 coverage / 2 PNG",
+    "8 parent closures",
+    "recoveryPath / owned account UUID+OID / environment / parent-child interval",
+    "22 owned transactions / complete balance restored / deletion recheck",
+    "pending zero / identities and account removed / both schemas residue zero",
+    "all archive hashes, sizes and file set verified",
+    "both PNG visually inspected"
+  ],
+  "limitations": [
+    "Parent stdout tail omits resultPath; binding uses the actual remaining identifiers.",
+    "Guard and targeted global baselines differ; exact auth SHA agrees.",
+    "1920 screenshot does not show the quantity column.",
+    "Historical R4/R5 failures and A210 full failure remain unchanged."
+  ]
+}

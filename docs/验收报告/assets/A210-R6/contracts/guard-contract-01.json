@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "guardedLogout": true,
+  "authImportedBeforeGuard": true,
+  "requests": 2,
+  "distinctSockets": 2,
+  "socketsRemaining": 0,
+  "ledgerSealed": true,
+  "pendingIntents": 0,
+  "dockerIntents": 0,
+  "watchdogAckVerified": true,
+  "watchdogExited": true,
+  "childStdioClosed": true,
+  "executionRootDigest": "a4a81c54bde5edfeccd13b1a679edaaf812faf6bbc178159736b2510691bc337",
+  "authSourceSha256": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7"
+}
