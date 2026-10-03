@@ -1,0 +1,6 @@
+{
+  "started": false,
+  "childScriptsExecuted": 0,
+  "reason": "execution source not tracked in baseline: scripts/a210-r2-admin-invariant.mjs",
+  "resolution": "Added five new reviewed source files to the Git index; no source or guard was relaxed."
+}

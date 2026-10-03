@@ -867,6 +867,14 @@ assertA208Blocked("Manifest cannot access the private isolated-runtime proof", a
   `${a208IsolatedSource}\nimport { regressionIsolatedBackendOnly } from "./helpers/regression-auth.mjs";`, "export");
 
 const a208Helpers = ["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"];
+const a119SnapshotEntry = "scripts/a119-account-set-switch-ui-regression.mjs";
+assert.deepEqual(classify(a119SnapshotEntry, await readFile(path.join(rootDir, a119SnapshotEntry), "utf8")).violations, [],
+  "A119 snapshot aggregation must preserve the full entry credential boundary");
+assertA208Blocked("A119 snapshot helper has one exact importer", a208EntryScript,
+  'import { captureA119OwnedAccountState } from "./helpers/a119-owned-account-snapshot.mjs";', "audited static regression module set");
+assertA208Blocked("A119 snapshot helper cannot be re-exported", "scripts/helpers/contract-a119-proxy.mjs",
+  'export * from "./a119-owned-account-snapshot.mjs";', "audited static regression module set");
+adversarialCases += 2;
 const ownedAccountImport = 'import { createOwnedAccountSetFixture } from "./helpers/regression-owned-account-set-fixture.mjs";';
 for (const script of ["scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs"]) {
   const actualSource = await readFile(path.join(rootDir, script), "utf8");

@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createIsolatedAdminSessionFixture } from "./helpers/regression-auth.mjs";
+import { captureA119OwnedAccountState, assertA119OwnedAccountStateUnchanged } from "./helpers/a119-owned-account-snapshot.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
@@ -17,13 +18,7 @@ const container = process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres";
 const database = process.env.JDY_DATABASE || "jdy_erp";
 const databaseUser = process.env.JDY_DATABASE_USER || "jdy";
 const secrets = new Set();
-const result = { runId, ok: false, startedAt: new Date().toISOString(), cases: [] };
-const defaults = {
-  md_product_category: ["FINISHED", "PACK", "RAW", "SEMI"],
-  md_unit: ["KGS", "PCS", "个", "条", "箱"],
-  md_warehouse: ["CK-001", "CK-002", "CK-003", "CK-004", "CK-005", "CK-006", "CK-007", "CK-008"],
-  md_production_department: ["AZ", "BZ", "CY", "HJ", "JG"]
-};
+const result = { runId, ok: false, startedAt: new Date().toISOString(), snapshotPsqlCalls: 0, cases: [] };
 function assert(value, message) { if (!value) throw new Error(message); }
 function literal(value) { return "'" + String(value).replaceAll("'", "''") + "'"; }
 function identifier(value) {
@@ -102,25 +97,10 @@ function resolveOwnership(plan, owner, responseId) {
   return a;
 }
 function captureOwnedState(account, owner) {
-  const schema = account.schema_name;
-  const tables = json(`SELECT jsonb_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname=${literal(schema)}`);
-  assert(tables?.length === 92, "A119 unexpected owned schema table set");
-  const data = {};
-  for (const table of tables) {
-    if (table === "sys_operation_log") {
-      assert(sql(`SELECT count(*) FROM ${identifier(schema)}.sys_operation_log
-        WHERE actor_username IS DISTINCT FROM ${literal(owner.username)} OR operated_by IS DISTINCT FROM ${literal(owner.userId)}::uuid`) === "0",
-      "A119 foreign operation log in owned schema");
-      continue;
-    }
-    data[table] = json(summarySql(schema, table));
-    assert(data[table].count === (defaults[table]?.length || 0), `A119 unexpected business rows in ${table}`);
-    if (defaults[table]) {
-      const codes = json(`SELECT jsonb_agg(code) FROM ${identifier(schema)}.${identifier(table)}`);
-      assert(same([...codes].sort(), [...defaults[table]].sort()), `A119 unknown default rows in ${table}`);
-    }
-  }
-  return { namespaceOid: sql(`SELECT oid FROM pg_namespace WHERE nspname=${literal(schema)}`), tables, data, grants: json(grantsSql(account.id)) };
+  return captureA119OwnedAccountState({ account, owner, queryJson(statement) {
+    result.snapshotPsqlCalls += 1;
+    return json(statement);
+  } });
 }
 function removeOwnedAccount(account, state, ownerId) {
   const schema = account.schema_name;
@@ -223,7 +203,7 @@ async function runCase(label, injectFault) {
               assert(!account || same(account, resolved), "A119 account changed during UI");
               account = resolved;
               const observed = captureOwnedState(account, fixture);
-              assert(!state || same(state, observed), "A119 schema/data/grants changed during UI");
+              if (state) assertA119OwnedAccountStateUnchanged(state, observed);
               state ||= observed;
               const recovery = path.join(verificationDir, `a119-${caseId}-before-cleanup.json`);
               await writeFile(recovery, JSON.stringify({ runId, plan, account, state, actorId: fixture.userId,
@@ -310,6 +290,7 @@ await mkdir(screenshotDir, { recursive: true });
 try {
   await runCase("normal", false);
   await runCase("fault", true);
+  assert(result.snapshotPsqlCalls === 8, "A119 four independent snapshots must use exactly eight psql calls");
   result.ok = result.cases.length === 2 && result.cases.every(entry => entry.ok);
 } catch (error) {
   result.error = safeError(error);
@@ -318,5 +299,5 @@ try {
   result.finishedAt = new Date().toISOString();
   await writeFile(runResultPath, JSON.stringify(result, null, 2) + "\n");
   await writeFile(resultPath, JSON.stringify(result, null, 2) + "\n");
-  console.log(JSON.stringify({ ok: result.ok, resultPath: path.relative(rootDir, runResultPath), cases: result.cases }, null, 2));
+  console.log(JSON.stringify({ ok: result.ok, resultPath: path.relative(rootDir, runResultPath), snapshotPsqlCalls: result.snapshotPsqlCalls, cases: result.cases }, null, 2));
 }

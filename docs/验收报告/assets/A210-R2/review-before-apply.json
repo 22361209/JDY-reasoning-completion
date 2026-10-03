@@ -1,0 +1,37 @@
+{
+  "reviewedAt": "2026-10-03T14:35:43.253803+00:00",
+  "snapshotReview": {
+    "reviewer": "/root/a208_browser_review",
+    "result": "PASS",
+    "contracts": {
+      "snapshot": 44,
+      "credentialAdversarial": 179,
+      "scannedScripts": 162,
+      "cleanupScenarios": 20
+    },
+    "checks": [
+      "two queries preserve all 92 tables/91 digests/4 defaults/log ownership/OID/grants",
+      "removeOwnedAccount SQL unchanged",
+      "exact helper allowlist/importer and prior cleanup harness wired"
+    ]
+  },
+  "recoveryReview": {
+    "reviewer": "/root/a209r1_migration",
+    "result": "PASS",
+    "plan": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/plan.json",
+    "planSha256": "6c059fae607ba6e203b8b18526f501e1d0f2ed056106d28c14814e0c9602ffa3",
+    "resolvedFindings": [
+      "reject unknown registry FK side effects",
+      "bind all observer queries to canonical Docker socket and exact owned containers"
+    ],
+    "verified": [
+      "immutable incident ownership",
+      "full data and grant CAS",
+      "local actor absent and suite disabled tombstone",
+      "administrator normalized database equals original full preflight",
+      "actor Redis primary sessions zero",
+      "RESTRICT and unknown-result retained claim"
+    ]
+  },
+  "boundary": "Independent read-only source/plan review only. Real rollback, apply and formal targeted pending."
+}

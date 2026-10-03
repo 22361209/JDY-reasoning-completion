@@ -1,0 +1,268 @@
+{
+  "taskId": "A210-R2",
+  "status": "accepted",
+  "verificationFrozenAt": "2026-10-03T22:40:54+08:00",
+  "scope": "A119 snapshot batching and exact recovery of fault account from run 1fcde682395db2d2",
+  "contracts": {
+    "snapshot": 44,
+    "credentialAdversarial": 179,
+    "credentialScannedScripts": 162,
+    "credentialDependencies": 20,
+    "cleanupScenarios": 20,
+    "recoveryTests": 20
+  },
+  "recovery": {
+    "planSha256": "6c059fae607ba6e203b8b18526f501e1d0f2ed056106d28c14814e0c9602ffa3",
+    "rollbackVerified": true,
+    "committedVerified": true,
+    "remainingAccount": 0,
+    "remainingSchema": 0,
+    "remainingGrants": 0,
+    "protectedDigestsUnchanged": 4,
+    "sharedAdminOriginalBaselineRestored": true,
+    "localActorDeleted": true,
+    "suiteActorDisabledTombstoneRetained": true,
+    "unknownAttempts": 0,
+    "reviewer": "/root/a209r1_migration",
+    "review": "PASS"
+  },
+  "targeted": {
+    "runId": "a75a3a44c7ab43659ab9ef7c09e51f87",
+    "childRunId": "b25b334f38163bc5",
+    "executed": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "normalAndFaultPassed": true,
+    "snapshotPsqlCalls": 8,
+    "originalGuardLimit": 1024,
+    "guardUnchanged": true,
+    "uiAssertions": 4,
+    "pngs": 2,
+    "rootDigest": "4a36111c81dce7de6196cbc4941467d556d0f18fdbb9e4875d8642e7d83b8c68",
+    "baselineEntries": 1610,
+    "runnerSeconds": 108.106,
+    "childSeconds": 74.063,
+    "allClosuresPassed": true
+  },
+  "budget": {
+    "time": "unbounded",
+    "goalTokens": "unbounded",
+    "cumulativeAgents": "unbounded",
+    "compactions": "unbounded",
+    "concurrentSubagents": 3,
+    "fullUsed": 0,
+    "maxFull": 0,
+    "commitsUsedBeforeFinal": 0,
+    "maxCommits": 10,
+    "startTokens": 13748070,
+    "verificationTokens": 14430219,
+    "tokenDeltaAtVerification": 682149,
+    "startGoalSeconds": 35796,
+    "verificationGoalSeconds": 37063,
+    "wallSecondsToVerification": 1267,
+    "finalReviewAt": "2026-10-03T22:43:47+08:00",
+    "finalReviewTokens": 14534479,
+    "tokenDeltaAtFinalReview": 786409,
+    "finalReviewGoalSeconds": 37233,
+    "goalSecondsDeltaAtFinalReview": 1437,
+    "wallSecondsToFinalReview": 1440,
+    "commitsUsedAtDelivery": 1
+  },
+  "review": {
+    "snapshotSourceAndContracts": "PASS /root/a208_browser_review",
+    "recoverySourceAndPlan": "PASS /root/a209r1_migration",
+    "realRecoveryEvidence": "PASS /root/a209r1_migration",
+    "finalTargetedEvidence": "PASS /root/a208_browser_review",
+    "finalEvidenceChecks": {
+      "archivedFiles": 16,
+      "sourceDigests": 10,
+      "baselineEntries": 1610,
+      "privateReferences": 15,
+      "pngsVisuallyReviewed": 2
+    }
+  },
+  "scopeBoundaries": [
+    "A210 remains unaccepted; its only full used 1/1",
+    "Original 18 packages remain 3/18",
+    "No second full, push, deployment, original business container or volume mutation",
+    "A20/A42/A62/A112 and 57 unexecuted full scripts remain separately tracked"
+  ],
+  "sources": {
+    "scripts/a119-account-set-switch-ui-regression.mjs": "ae6fd9cbdc260f1f9bcf55111cea960840d0bea0d263804ccf32d8ff56c13166",
+    "scripts/helpers/a119-owned-account-snapshot.mjs": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+    "scripts/a210-r2-owned-account-snapshot-contract.mjs": "6796b753d1a86c43b8d8d54433bfde97d16976fada363d77000a989ee95db3f3",
+    "scripts/recover-a119-1fcde682395db2d2.py": "24a47522d078d24a787c0dd8b4f7ee26dbc456b47857c235399e4d1d9bfe380b",
+    "scripts/a210-r2-admin-invariant.mjs": "339abf2595c8684fea537eb0420733a3781403f51c3a46461d4e519a2ab3109f",
+    "scripts/a210-r2-recovery-contract.py": "a79cebd6bb9f3f12063e99a407144f74a022c9670e409a495967c985025dccc7",
+    "scripts/helpers/regression-preflight.mjs": "16268cec5c3aa5f0cf54f2e0e6a9681632e7895aa9a47509f29f3d30ca507933",
+    "scripts/regression-admin-credential-contract.mjs": "0264cd1c1adf91890e4f329893b1d87457b15da166807917082066802694bb8f",
+    "scripts/a209-r3-validation-cleanup-contract.mjs": "30492e6abd9b94740ee0f75a74fde09f7fac13bc49f932035f6a7f69c7a12442",
+    "scripts/helpers/regression-child-process-guard.mjs": "f2a6599573d0c9f155d9fdb61c2417bda9f49b2e797b4b6092c02d69a9974e76"
+  },
+  "artifacts": {
+    "targeted-01-runner.json": {
+      "source": "verification/regression-tier-area-system-only-a119-account-set-switch-ui-regression-latest.json",
+      "bytes": 17515,
+      "sha256": "eb2689575cf6786a522ce25925e90d5c7a8e42ddd79b20d3a8ffe1bca717eef2"
+    },
+    "a119-result.json": {
+      "source": "verification/a119-b25b334f38163bc5-result.json",
+      "bytes": 2911,
+      "sha256": "77d10c6a966346b770aff411629b2c1331d072268d6a6c7e8dbe7bffc310a304"
+    },
+    "review-before-apply.json": {
+      "source": "verification/a210-r2/review-before-apply.json",
+      "bytes": 1378,
+      "sha256": "f5b77deef3b40258919cffea50d16b5188f3ebbea1da965701d9e3f4cb04afa5"
+    },
+    "targeted-bootstrap-01.json": {
+      "source": "verification/a210-r2/targeted-bootstrap-01.json",
+      "bytes": 251,
+      "sha256": "0d2249eaf5a58c6d810ab96bdc669f644d6c85002e345518a944369582484529"
+    },
+    "targeted-execution-baseline.json": {
+      "source": "verification/a210-r2/targeted-execution-baseline.json",
+      "bytes": 588160,
+      "sha256": "8e379e2e51f618d3e2d31fafc068e7de72507b784567ee5590d3e72c75ae3373"
+    },
+    "plan-01-result.json": {
+      "source": "verification/a210-r2/plan-01-result.json",
+      "bytes": 312,
+      "sha256": "a4bcddfadf041d0e4a52b7346259dffa8cf1f22ac7566772ddd4881b972df14a"
+    },
+    "plan-02-result.json": {
+      "source": "verification/a210-r2/plan-02-result.json",
+      "bytes": 312,
+      "sha256": "2eac721a80c53af1a3eaf247d884e1db480bfb918a53bf19872c1a911c9e4cea"
+    },
+    "rollback-01-result.json": {
+      "source": "verification/a210-r2/rollback-01-result.json",
+      "bytes": 249,
+      "sha256": "262f915b6383e8b14d2efb3cf7e89df35c3e672e34bafff070c4864886690d75"
+    },
+    "apply-01-result.json": {
+      "source": "verification/a210-r2/apply-01-result.json",
+      "bytes": 247,
+      "sha256": "f097d8b12068cde20bae48c6f8f0cb422d4ba04280ea09fc1be049f8bc07cd22"
+    },
+    "verify-01-result.json": {
+      "source": "verification/a210-r2/verify-01-result.json",
+      "bytes": 121,
+      "sha256": "cacc6700743ba699b5d4e2e9a300088770cdd61a2d1c8b922044ffe2e2a29aac"
+    },
+    "normal-dirty.png": {
+      "source": "verification/playwright/a119-account-set-switch-dirty-b25b334f38163bc5_normal.png",
+      "bytes": 86238,
+      "sha256": "4db64d29aac66b5cbd89f7d12a3b611fb6ffb9f346940fead2a2957896b77778"
+    },
+    "normal-target.png": {
+      "source": "verification/playwright/a119-account-set-switch-target-b25b334f38163bc5_normal.png",
+      "bytes": 129601,
+      "sha256": "5ab6e73efbb850d73dcb3fc9cf920399def028c1d302ea84a8f44dec604c15a8"
+    },
+    "snapshot-contract-01.txt": {
+      "source": "verification/a210-r2/snapshot-contract-01.log",
+      "bytes": 4271,
+      "sha256": "1ce764eec98488bf7902f944170fcfe4165c31ed554d3ab41f0a69bd54989680"
+    },
+    "credential-contract-01.txt": {
+      "source": "verification/a210-r2/credential-contract-01.log",
+      "bytes": 170,
+      "sha256": "7a4ed21b30336f45ded7dc5372cea6767f26e57b47d071dc3f0a2ec09803cb0a"
+    },
+    "cleanup-contract-01.txt": {
+      "source": "verification/a210-r2/cleanup-contract-01.log",
+      "bytes": 2395,
+      "sha256": "94dc56d9075680d3fea77347bbac1b508bb8cf8803e171e7c8855b83e2a677c0"
+    },
+    "recovery-contract-01.txt": {
+      "source": "verification/a210-r2/recovery-contract-01.log",
+      "bytes": 3549,
+      "sha256": "af5766ee5a46988a55ee1879c34497b35b664ecfb31da233074eede74f451254"
+    },
+    "governance-01.txt": {
+      "source": "node scripts/docs-governance-check.mjs",
+      "bytes": 181,
+      "sha256": "1de1a46e80fc42747a542e709f798e6c6c9f785a85a5083bb80b3a2ddb19813b"
+    }
+  },
+  "privateEvidenceOnlyReferenced": [
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/admin-plan.json",
+      "bytes": 2307,
+      "sha256": "2902d8076ff5cbfb9e6371909ad473f2bb6bf9f22911e3374d9c659b152c9a85"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/attempt-49622372d00042cc9ed34657bf740127.json",
+      "bytes": 98,
+      "sha256": "2fe3915877a100521248a624310cf5e492bd6c37c121a2fe5d43f31e345b36ab"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/attempt-7162fd0a3d464691a001f78741e9d38e.json",
+      "bytes": 99,
+      "sha256": "c2215a8b5b58bb5a8cfec9820cd7fefc4fb2eed17f6e6af20f5543cdb952af5a"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/completed-49622372d00042cc9ed34657bf740127.json",
+      "bytes": 2484,
+      "sha256": "669a474e30e9646fc84b897cd9f1cf41d3fb213166c486716e0ea7b154737711"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/completed-7162fd0a3d464691a001f78741e9d38e.json",
+      "bytes": 2484,
+      "sha256": "71e9affe302d01d6576cedc05fee172f0cc97d137156180f5ca92b7dbf162bf4"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/plan.json",
+      "bytes": 15545,
+      "sha256": "a574d12ee66f8d534713b160782806a1bc83f2821fe3ebf303d20a584c44fe81"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/receipt-49622372d00042cc9ed34657bf740127.json",
+      "bytes": 13779,
+      "sha256": "29f5f4b2d7c49a61a403e0f9a7d793af9318c97f0346059bed6fefab3866170d"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/receipt-7162fd0a3d464691a001f78741e9d38e.json",
+      "bytes": 795,
+      "sha256": "8690d214392a11a6897ee1c512a5e451185d162536de5e14f9fc21cccf057e83"
+    },
+    {
+      "path": "verification/a210-r2/1f43cefe23434e8ca47f783213453e06/verify-20d06de470f04cdab4a0894d1cea4edc.json",
+      "bytes": 2935,
+      "sha256": "a3bdd4958d2d3a09802df5b4674d3d42221594a655922074bb9d927a69b3d317"
+    },
+    {
+      "path": "verification/a119-1fcde682395db2d2_fault-before-cleanup.json",
+      "bytes": 18365,
+      "sha256": "9f0eed8db837692d01f4321f6ef92c6a1a60b8a686f5259d9f9f22e2cc2822d7"
+    },
+    {
+      "path": "verification/a119-1fcde682395db2d2_fault-ownership.json",
+      "bytes": 383,
+      "sha256": "2a5f790b966d1c5d4041cca900ee9567c54d5c3fab0ca0ab7f31d56f4ed4ef8a"
+    },
+    {
+      "path": "verification/a119-b25b334f38163bc5_normal-ownership.json",
+      "bytes": 388,
+      "sha256": "3c38378623463b4771234f83b4f0a5d01e9f1664aded0836b2622b31f9bfdcec"
+    },
+    {
+      "path": "verification/a119-b25b334f38163bc5_normal-before-cleanup.json",
+      "bytes": 18375,
+      "sha256": "aaf77bcdf6548662bb54d9763023a21481a06fa49ff7778a1f2d8b9ecf6df381"
+    },
+    {
+      "path": "verification/a119-b25b334f38163bc5_fault-ownership.json",
+      "bytes": 383,
+      "sha256": "862daac58f951166215b7c66011e96c882604fdbec545bb81046fd9a2eecee77"
+    },
+    {
+      "path": "verification/a119-b25b334f38163bc5_fault-before-cleanup.json",
+      "bytes": 18365,
+      "sha256": "90b4279ecdc20437c3e19ee59090e12982199ebaf97e0dea3aeeacc120686248"
+    }
+  ],
+  "docsGovernance": "PASS reportCount225"
+}

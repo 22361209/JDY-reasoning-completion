@@ -1,0 +1,1 @@
+{"action": "plan", "journal": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r2/1f43cefe23434e8ca47f783213453e06/plan.json", "planSha256": "6c059fae607ba6e203b8b18526f501e1d0f2ed056106d28c14814e0c9602ffa3", "wouldRemove": {"account": 1, "grant": 1, "schema": 1, "tables": 92, "defaultRows": 22}}

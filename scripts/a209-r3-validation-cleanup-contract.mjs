@@ -110,6 +110,7 @@ async function a119(config={}){
   browserFetch:async()=>{h.emit('account-create');exists=true;return {status:200,text:JSON.stringify({accountSet:{id:account.id}})};},
   resolveOwnership:()=>{proofCount++;if(config.ownershipReject&&proofCount>1)throw new Error('mock ownership drift');return account;},
   captureOwnedState:()=>state,
+  assertA119OwnedAccountStateUnchanged:(before,after)=>assert.deepEqual(after,before),
   removeOwnedAccount:()=>{h.emit('account-remove');exists=false;}
  });
  h.context.chromium={launch:async()=>({newContext:async()=>({newPage:async()=>({goto:async()=>{}})}),close:async()=>{

@@ -1,0 +1,74 @@
+{
+  "runId": "b25b334f38163bc5",
+  "ok": true,
+  "startedAt": "2026-10-03T14:38:25.564Z",
+  "snapshotPsqlCalls": 8,
+  "cases": [
+    {
+      "label": "normal",
+      "plan": {
+        "code": "A119-B25B334F38163BC5-NORMAL",
+        "schemaName": "tenant_a119_b25b334f38163bc5_normal",
+        "name": "A119 隔离切换 b25b334f38163bc5_normal",
+        "environment": "A119 owned b25b334f38163bc5_normal"
+      },
+      "ok": true,
+      "cleanup": {
+        "clientsClosed": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "requestsDrained": true,
+        "recoveryPath": "verification/a119-b25b334f38163bc5_normal-before-cleanup.json",
+        "ownershipVerified": true,
+        "identityClosed": true,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true
+      },
+      "ownershipPath": "verification/a119-b25b334f38163bc5_normal-ownership.json",
+      "createdAccountId": "57738c51-ea99-4615-94e2-b1fecccf5037",
+      "cancelDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 隔离切换 b25b334f38163bc5_normal」吗？",
+      "acceptDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 隔离切换 b25b334f38163bc5_normal」吗？",
+      "assertions": {
+        "cancelKeepsDirtySalesOrderTab": true,
+        "cancelKeepsOriginalAccountSet": true,
+        "acceptRefreshesBusinessTabsToHome": true,
+        "homeShowsTargetAccountSet": true
+      },
+      "screenshots": [
+        "verification/playwright/a119-account-set-switch-dirty-b25b334f38163bc5_normal.png",
+        "verification/playwright/a119-account-set-switch-target-b25b334f38163bc5_normal.png"
+      ]
+    },
+    {
+      "label": "fault",
+      "plan": {
+        "code": "A119-B25B334F38163BC5-FAULT",
+        "schemaName": "tenant_a119_b25b334f38163bc5_fault",
+        "name": "A119 隔离切换 b25b334f38163bc5_fault",
+        "environment": "A119 owned b25b334f38163bc5_fault"
+      },
+      "ok": true,
+      "cleanup": {
+        "clientsClosed": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "requestsDrained": true,
+        "recoveryPath": "verification/a119-b25b334f38163bc5_fault-before-cleanup.json",
+        "ownershipVerified": true,
+        "identityClosed": true,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true
+      },
+      "ownershipPath": "verification/a119-b25b334f38163bc5_fault-ownership.json",
+      "createdAccountId": "926c431b-d766-462e-a723-0d4670cf9f01",
+      "controlledAfterCreateFaultObserved": true
+    }
+  ],
+  "finishedAt": "2026-10-03T14:39:34.802Z"
+}

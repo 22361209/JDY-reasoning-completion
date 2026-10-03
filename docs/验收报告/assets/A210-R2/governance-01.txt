@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "currentDocCount": 36,
+  "taskState": "idle",
+  "reportCount": 225,
+  "reportFileListSha256": "ab26be5f28edf4e3e0655894df29725f59e6b00bdbbd7b2f779d34522c9f3d6f"
+}

@@ -1,0 +1,182 @@
+{
+  "ok": true,
+  "count": 44,
+  "cases": [
+    {
+      "name": "the existing 92-table, 91-summary and 22-default-row contract is complete",
+      "ok": true
+    },
+    {
+      "name": "both SQL calls are reads and aggregation preserves every original table digest expression",
+      "ok": true
+    },
+    {
+      "name": "actual A119 wrapper makes eight queries for four independent captures and records the count",
+      "ok": true
+    },
+    {
+      "name": "discovery refuses missing table before aggregation",
+      "ok": true
+    },
+    {
+      "name": "discovery refuses extra table before aggregation",
+      "ok": true
+    },
+    {
+      "name": "discovery refuses same-count unknown replacement before aggregation",
+      "ok": true
+    },
+    {
+      "name": "discovery refuses duplicate table before aggregation",
+      "ok": true
+    },
+    {
+      "name": "discovery refuses reordered table set before aggregation",
+      "ok": true
+    },
+    {
+      "name": "null discovery metadata is refused",
+      "ok": true
+    },
+    {
+      "name": "numeric OID is refused",
+      "ok": true
+    },
+    {
+      "name": "schema replacement between the two queries is refused",
+      "ok": true
+    },
+    {
+      "name": "table replacement between the two queries is refused",
+      "ok": true
+    },
+    {
+      "name": "null aggregate is refused",
+      "ok": true
+    },
+    {
+      "name": "unexpected aggregate field is refused",
+      "ok": true
+    },
+    {
+      "name": "missing aggregate field is refused",
+      "ok": true
+    },
+    {
+      "name": "missing table digest is refused",
+      "ok": true
+    },
+    {
+      "name": "extra table digest is refused",
+      "ok": true
+    },
+    {
+      "name": "malformed digest is refused",
+      "ok": true
+    },
+    {
+      "name": "additional summary field is refused",
+      "ok": true
+    },
+    {
+      "name": "string row count is refused",
+      "ok": true
+    },
+    {
+      "name": "negative row count is refused",
+      "ok": true
+    },
+    {
+      "name": "unexpected business row is refused",
+      "ok": true
+    },
+    {
+      "name": "foreign operation log is refused",
+      "ok": true
+    },
+    {
+      "name": "string zero cannot hide a malformed log count",
+      "ok": true
+    },
+    {
+      "name": "missing default code group is refused",
+      "ok": true
+    },
+    {
+      "name": "changed default code in md_product_category is refused",
+      "ok": true
+    },
+    {
+      "name": "changed default code in md_unit is refused",
+      "ok": true
+    },
+    {
+      "name": "changed default code in md_warehouse is refused",
+      "ok": true
+    },
+    {
+      "name": "changed default code in md_production_department is refused",
+      "ok": true
+    },
+    {
+      "name": "duplicate default code is refused",
+      "ok": true
+    },
+    {
+      "name": "wrong default row count is refused",
+      "ok": true
+    },
+    {
+      "name": "non-array grants are refused",
+      "ok": true
+    },
+    {
+      "name": "duplicate grants are refused",
+      "ok": true
+    },
+    {
+      "name": "other-account grant is refused",
+      "ok": true
+    },
+    {
+      "name": "incomplete grant row is refused",
+      "ok": true
+    },
+    {
+      "name": "unsafe account or actor identity is rejected without any query",
+      "ok": true
+    },
+    {
+      "name": "query failure is propagated without retry or a substitute snapshot",
+      "ok": true
+    },
+    {
+      "name": "matching independent captures remain equal and the returned snapshot is detached",
+      "ok": true
+    },
+    {
+      "name": "creation/pre-cleanup comparison refuses changed namespace OID",
+      "ok": true
+    },
+    {
+      "name": "creation/pre-cleanup comparison refuses changed one table digest",
+      "ok": true
+    },
+    {
+      "name": "creation/pre-cleanup comparison refuses changed grant version",
+      "ok": true
+    },
+    {
+      "name": "creation/pre-cleanup comparison refuses changed grant full row",
+      "ok": true
+    },
+    {
+      "name": "creation/pre-cleanup comparison refuses changed missing actor grant",
+      "ok": true
+    },
+    {
+      "name": "pre-cleanup comparison stays before identity cleanup; removal retains every CAS and RESTRICT",
+      "ok": true
+    }
+  ]
+}

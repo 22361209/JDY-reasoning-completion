@@ -1,6 +1,6 @@
 ---
-reportCount: 224
-reportFileListSha256: 5230117c9e298492fbbef7a53d5a3d6ac64c9b6c0676c11a34c3a782f0b0e00d
+reportCount: 225
+reportFileListSha256: ab26be5f28edf4e3e0655894df29725f59e6b00bdbbd7b2f779d34522c9f3d6f
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5230117c9e298492fbbef7a53d5a3d6ac64c9b6c0676c11a34c3a782f0
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R2 A119快照与故障恢复](验收报告-A210-R2-A119快照与故障恢复-20261003.md)：精确事故恢复、44快照/20恢复安全合同及normal/fault标准targeted1/1通过；A210仍未验收，full不重跑。
 
 - [A210 唯一全量中断检查点](验收报告-A210-唯一全量中断检查点-20261003.md)：105/162执行、100通过/5脚本失败/57未执行；A119保护上限及共享管理员会话不变量失败，full1/1，未验收。
 - [A210-R1 隔离验收种子用途准备](验收报告-A210-R1-隔离验收种子用途准备-20261003.md)：五位显式准备、真实事务/恢复、26安全合同跨运行覆盖与三个targeted通过。
