@@ -1053,7 +1053,8 @@ const listBackendSources = [
   listStubController,
   "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
   "backend/src/main/java/com/jdy/erp/system/application/list/SalesOrderListQueryAdapter.java",
-  "backend/src/main/java/com/jdy/erp/system/application/list/MaterialScrapListQueryAdapter.java"
+  "backend/src/main/java/com/jdy/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+  "backend/src/main/java/com/jdy/erp/system/application/list/MaterialReturnListQueryAdapter.java"
 ].map((source) => source.includes("\n") ? source : readFileSync(source, "utf8")).join("\n");
 const sourceSelectorListQueryAdapter = readFileSync("backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java", "utf8");
 const backendTaxAmountCalculator = readFileSync("backend/src/main/java/com/jdy/erp/shared/application/TaxAmountCalculator.java", "utf8");

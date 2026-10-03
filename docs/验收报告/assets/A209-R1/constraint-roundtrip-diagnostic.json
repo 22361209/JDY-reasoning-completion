@@ -1,0 +1,23 @@
+{
+  "exitCode": 0,
+  "rows": [
+    {
+      "equal": false,
+      "phase": "deparse_then_reparse",
+      "source": "CHECK (status::text = ANY (ARRAY['DRAFT'::character varying, 'AUDITED'::character varying, 'VOID'::character varying]::text[]))",
+      "target": "CHECK (status::text = ANY (ARRAY['DRAFT'::character varying::text, 'AUDITED'::character varying::text, 'VOID'::character varying::text]))"
+    },
+    {
+      "equal": true,
+      "phase": "original_sql_rebuilt",
+      "source": "CHECK (status::text = ANY (ARRAY['DRAFT'::character varying, 'AUDITED'::character varying, 'VOID'::character varying]::text[]))",
+      "target": "CHECK (status::text = ANY (ARRAY['DRAFT'::character varying, 'AUDITED'::character varying, 'VOID'::character varying]::text[]))"
+    },
+    {
+      "phase": "rollback",
+      "sourceAbsent": true,
+      "targetAbsent": true
+    }
+  ],
+  "stderr": ""
+}

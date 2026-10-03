@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
@@ -18,16 +18,20 @@ const fixtures = Array.from({ length: 605 }, (_, i) => ({ id: randomUUID(), code
   name: i % 100 === 0 ? '百分号%_字面查询' : 'A198 分页测试物料' }));
 const result = { ok: false, generatedAt: new Date().toISOString(), assertions: [], cleanup: false };
 const directory = path.join(root, 'verification/a198');
+const ownershipPath = path.join(directory, `${prefix}fixture-ownership.json`);
 const nativeFetch = globalThis.fetch.bind(globalThis);
 const secrets = new Set();
 let admin, limited, browser, attempted = false;
 function check(value, message) { assert(value, message); result.assertions.push(message); }
 function literal(value) { return `'${String(value).replaceAll("'", "''")}'`; }
 function sql(statement) {
-  return execFileSync('docker', ['exec', '-i', container, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-qAt', '-U', databaseUser, '-d', database],
-    { input: statement, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
+  return execFileSync('docker', ['exec', '-i', container, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-qAt', '-U', databaseUser, '-d', database, '-c', statement],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 function sanitized(error) {
+  for (const fixture of [admin, limited]) {
+    for (const value of fixture?.sensitiveArtifactValues() ?? []) secrets.add(value);
+  }
   let message = String(error?.message || error);
   for (const secret of secrets) message = message.replaceAll(secret, '[redacted]');
   return message;
@@ -46,12 +50,13 @@ function seed() {
 }
 function cleanupProducts() {
   if (!attempted) return;
+  // Keep one copy of the 605-row payload within the controlled SQL argv.
   sql(`BEGIN;
-    DO $ownership$ BEGIN
-      PERFORM product.id FROM public.md_product product JOIN jsonb_to_recordset(${fixtureJson()}) expected(id uuid,code text,name text) ON expected.id=product.id FOR UPDATE OF product;
-      IF EXISTS(SELECT 1 FROM public.md_product product JOIN jsonb_to_recordset(${fixtureJson()}) expected(id uuid,code text,name text) ON expected.id=product.id WHERE product.code<>expected.code OR product.name<>expected.name)
+    DO $ownership$ DECLARE expected_rows jsonb := ${fixtureJson()}; BEGIN
+      PERFORM product.id FROM public.md_product product JOIN jsonb_to_recordset(expected_rows) expected(id uuid,code text,name text) ON expected.id=product.id FOR UPDATE OF product;
+      IF EXISTS(SELECT 1 FROM public.md_product product JOIN jsonb_to_recordset(expected_rows) expected(id uuid,code text,name text) ON expected.id=product.id WHERE product.code<>expected.code OR product.name<>expected.name)
       THEN RAISE EXCEPTION 'A198 fixture ownership drift'; END IF;
-      DELETE FROM public.md_product product USING jsonb_to_recordset(${fixtureJson()}) expected(id uuid,code text,name text)
+      DELETE FROM public.md_product product USING jsonb_to_recordset(expected_rows) expected(id uuid,code text,name text)
         WHERE product.id=expected.id AND product.code=expected.code AND product.name=expected.name;
     END $ownership$;
     COMMIT;`);
@@ -62,6 +67,11 @@ async function request(endpoint, cookie = '') {
 }
 try {
   await mkdir(directory, { recursive: true });
+  // Persist exact, non-secret ownership before any fixture can reach the DB.
+  // A failed drain must retain these identities for reviewed recovery, never a prefix-only delete.
+  const ownership = JSON.stringify({ prefix, products: fixtures }, null, 2) + '\n';
+  await writeFile(ownershipPath, ownership, { flag: 'wx', mode: 0o600 });
+  result.fixtureOwnership = { path: path.relative(root, ownershipPath), sha256: createHash('sha256').update(ownership).digest('hex'), count: fixtures.length };
   admin = createIsolatedAdminSessionFixture(apiBase, { label: 'a198_paging', allowForcedRedisRelease: true });
   admin.sensitiveArtifactValues().forEach(value => secrets.add(value));
   const cookie = await admin.login(); secrets.add(cookie);
@@ -124,12 +134,26 @@ try {
   result.failure = sanitized(error); process.exitCode = 1;
 } finally {
   const failures = [];
-  for (const action of [async () => { if (browser) await browser.close(); }, cleanupProducts,
+  let requestsDrained = false;
+  for (const action of [
+    async () => { if (browser) await browser.close(); },
+    async () => {
+      const drains = await Promise.allSettled([admin, limited].filter(Boolean).map(fixture => fixture.closeAndDrainRequestFence()));
+      const failed = drains.filter(item => item.status === 'rejected');
+      if (failed.length) throw new Error(failed.map(item => sanitized(item.reason)).join('; '));
+      requestsDrained = true;
+    },
+    () => {
+      if (attempted && !requestsDrained) throw new Error('Business cleanup requires drained fixture requests');
+      cleanupProducts();
+    },
     async () => { if (limited) assert((await limited.cleanup({ allowForcedRedisRelease: true })).closed); },
     async () => { if (admin) assert((await admin.cleanup({ allowForcedRedisRelease: true })).closed); }]) {
     try { await action(); } catch (error) { failures.push(sanitized(error)); }
   }
   result.cleanup = failures.length === 0;
+  result.seedAttempted = attempted;
+  result.requestsDrained = requestsDrained;
   if (!result.cleanup) { result.ok = false; result.cleanupFailures = failures; process.exitCode = 1; }
   await mkdir(path.join(root, 'verification'), { recursive: true });
   await writeFile(path.join(root, 'verification/a198-database-pagination-regression.json'), JSON.stringify(result, null, 2));

@@ -73,7 +73,7 @@ class MasterDataCreateServiceIntegrationTest {
             "name", "A143 生产部门"
         )))
             .containsEntry("code", departmentCode)
-            .containsEntry("auditStatus", "草稿");
+            .containsEntry("auditStatus", "未审核");
 
         var reference = auditedCategoryAndUnit();
         maintainAuditedProductName("A143 手工物料");

@@ -49,6 +49,16 @@ const unsubmittedStatuses = ["VALIDATED", "INVALID", "STALE", "FAILED"];
 const batchIds = Object.fromEntries(
   [...unsubmittedStatuses, "COMMITTED", "EXPIRED", "OTHER_VALIDATED"].map((status) => [status, randomUUID()])
 );
+// V125 freezes 92 PK / 90 UNIQUE / 203 tenant FK / 130 CHECK constraints.
+// It preserves the previous public deltas of 13 platform tables and four FKs.
+const latestTopology = Object.freeze({
+  managedTables: 92,
+  uniqueConstraints: 90,
+  tenantForeignKeys: 203,
+  checkConstraints: 130,
+  publicExtraTables: 13,
+  publicExtraForeignKeys: 4
+});
 
 const result = {
   ok: false,
@@ -70,6 +80,7 @@ const result = {
   restoreApi: {},
   tenantIsolation: {},
   fresh: {},
+  migrationExecutions: [],
   processes: [],
   cleanup: {
     databases: {},
@@ -151,21 +162,40 @@ function dropDatabase(database) {
   execFileSync("docker", ["exec", container, "dropdb", "-U", databaseUser, "--if-exists", "--force", database], { encoding: "utf8" });
 }
 
-function flyway(database, target = null) {
+async function flyway(database, target = null) {
+  assert(database === upgradeDatabase || database === freshDatabase, "migration must use this run's isolated databases");
+  if (target == null) {
+    // The approved filesystem CLI covers historical SQL migrations. The current
+    // head also includes Java V124, so use the already-approved application
+    // startup path to execute Flyway over the complete compiled classpath.
+    const backend = await startBackend(database, "flyway");
+    await stopBackend(backend);
+    result.migrationExecutions.push({
+      database,
+      target: migrationHead.version,
+      driver: "spring-boot:run / classpath:db/migration",
+      log: path.relative(rootDir, backend.logPath),
+      processStopped: backend.stopped
+    });
+    return (await readFile(backend.logPath, "utf8")).split(/\r?\n/)
+      .filter((line) => /flyway|migrat/i.test(line)).slice(-20);
+  }
+  assert(target === 103 || target === 104, "historical Flyway target must be V103 or V104");
   const args = [
-    "compile",
     "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
     `-Dflyway.url=jdbc:postgresql://localhost:5432/${database}`,
     `-Dflyway.user=${databaseUser}`,
     `-Dflyway.password=${databasePassword}`,
-    "-Dflyway.locations=classpath:db/migration"
+    `-Dflyway.locations=filesystem:${migrationDir}`
   ];
-  if (target != null) args.push(`-Dflyway.target=${target}`);
-  return execFileSync("./scripts/backend-test.sh", args, {
+  args.push(`-Dflyway.target=${target}`);
+  const output = execFileSync("./scripts/backend-test.sh", args, {
     cwd: rootDir,
     encoding: "utf8",
     maxBuffer: 40 * 1024 * 1024
   }).trim().split(/\r?\n/).slice(-20);
+  result.migrationExecutions.push({ database, target: String(target), driver: "flyway-maven-plugin / filesystem SQL" });
+  return output;
 }
 
 function history(database) {
@@ -416,6 +446,18 @@ function assertTopology(
   }
 }
 
+function assertLatestTopology(label, topology, isPublic = false) {
+  assertTopology(
+    label,
+    topology,
+    latestTopology.tenantForeignKeys + (isPublic ? latestTopology.publicExtraForeignKeys : 0),
+    latestTopology.managedTables + (isPublic ? latestTopology.publicExtraTables : 0),
+    latestTopology.checkConstraints,
+    latestTopology.managedTables,
+    latestTopology.uniqueConstraints
+  );
+}
+
 function numberingLatestMetrics(database) {
   return sqlJson(database, `
     SELECT jsonb_build_object(
@@ -581,24 +623,27 @@ async function stopBackend(processInfo) {
   return processInfo.stopPromise;
 }
 
-async function startBackend() {
+async function startBackend(database = upgradeDatabase, purpose = "restore") {
+  assert(database === upgradeDatabase || database === freshDatabase, "backend must use this run's isolated databases");
   const port = await reserveHttpPort();
-  const name = `a143-migration-${token}`;
+  const name = `a143-migration-${token}-${purpose}-${processes.length + 1}`;
   const logPath = path.join(isolationDir, `${name}.log`);
   const logFile = await open(logPath, "w");
   const env = {
     ...process.env,
     JAVA_HOME: process.env.JAVA_HOME || "/opt/homebrew/opt/openjdk@21",
     JDY_SERVER_PORT: String(port),
-    JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${upgradeDatabase}`,
+    JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${database}`,
     JDY_DB_USERNAME: databaseUser,
     JDY_DB_PASSWORD: databasePassword,
     JDY_REDIS_HOST: "127.0.0.1",
     JDY_REDIS_PORT: "6379",
+    SPRING_FLYWAY_LOCATIONS: "classpath:db/migration",
     SPRING_SESSION_REDIS_NAMESPACE: redisNamespace,
     JDY_PASSWORD_RESET_REDIS_KEY_PREFIX: passwordResetRedisPrefix,
     JDY_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS: "3600000",
-    JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS: "3600000"
+    JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS: "3600000",
+    JDY_MASTER_DATA_IMPORT_CLEANUP_INITIAL_DELAY_MS: "3600000"
   };
   delete env.SPRING_PROFILES_DEFAULT;
   delete env.SPRING_PROFILES_INCLUDE;
@@ -636,7 +681,7 @@ async function startBackend() {
     try {
       const response = await fetch(`${processInfo.baseUrl}/api/system/health`, { signal: AbortSignal.timeout(1_000) });
       if (response.ok) {
-        result.processes.push({ name, port, log: path.relative(rootDir, logPath) });
+        result.processes.push({ name, database, purpose, port, log: path.relative(rootDir, logPath) });
         return processInfo;
       }
     } catch {
@@ -777,7 +822,7 @@ process.on("exit", exitLastResort);
 
 try {
   createDatabase(upgradeDatabase);
-  result.upgrade.target103 = flyway(upgradeDatabase, 103);
+  result.upgrade.target103 = await flyway(upgradeDatabase, 103);
   const targetHistory = history(upgradeDatabase);
   assert(targetHistory.at(-1)?.version === "103", "upgrade database must stop at V103", targetHistory.at(-1));
   createUpgradeTenantsAndHistoricalBackup();
@@ -786,7 +831,7 @@ try {
     assert(!tableExists(upgradeDatabase, schema, "md_import_batch"), `V103 must not already contain ${schema}.md_import_batch`);
   }
 
-  result.upgrade.target104 = flyway(upgradeDatabase, 104);
+  result.upgrade.target104 = await flyway(upgradeDatabase, 104);
   const migratedHistory = history(upgradeDatabase);
   const v104Rows = migratedHistory.filter((row) => row.version === "104");
   assert(v104Rows.length === 1 && v104Rows[0].success === true, "V104 history row missing or failed", v104Rows);
@@ -817,8 +862,9 @@ try {
     historicalBackup
   };
 
-  result.upgrade.latestFlywayOutput = flyway(upgradeDatabase);
+  result.upgrade.latestFlywayOutput = await flyway(upgradeDatabase);
   const latestHistory = history(upgradeDatabase);
+  assert(same(latestHistory.map((row) => row.script), migrationHead.sourceScripts), "latest upgrade history must equal the complete SQL and Java source migration set");
   const latestMigrations = assertPublishedMigrationHistory(latestHistory, "A143 upgrade history");
   const currentHeadRows = latestHistory.filter((row) => row.version === migrationHead.version);
   assert(currentHeadRows.length === 1 && currentHeadRows[0].success === true && currentHeadRows[0].script === migrationHead.script, "repository current head row missing or failed", { expected: migrationHead, actual: currentHeadRows });
@@ -828,9 +874,9 @@ try {
     tenant: schemaTopology(upgradeDatabase, tenantSchema),
     otherTenant: schemaTopology(upgradeDatabase, otherTenantSchema)
   };
-  assertTopology("latest public", latestTopologies.public, 203, 103, 119, 90, 87);
-  assertTopology("latest tenant", latestTopologies.tenant, 199, 90, 119, 90, 87);
-  assertTopology("latest other tenant", latestTopologies.otherTenant, 199, 90, 119, 90, 87);
+  assertLatestTopology("latest public", latestTopologies.public, true);
+  assertLatestTopology("latest tenant", latestTopologies.tenant);
+  assertLatestTopology("latest other tenant", latestTopologies.otherTenant);
   const latestNumbering = numberingLatestMetrics(upgradeDatabase);
   assert(
     Number(latestNumbering.versionCopies) === 4 && Number(latestNumbering.legacyRows) === 0,
@@ -839,6 +885,7 @@ try {
   );
   result.upgrade.latest = {
     history: currentHeadRows[0],
+    migrationHistory: latestHistory,
     currentMigrationHead: migrationHead,
     migrations: latestMigrations,
     topologies: latestTopologies,
@@ -851,7 +898,7 @@ try {
     historicalBackup: backupShape(upgradeDatabase, historicalBackupSchema),
     numbering: latestNumbering
   };
-  result.repeat.flywayOutput = flyway(upgradeDatabase);
+  result.repeat.flywayOutput = await flyway(upgradeDatabase);
   const syncCounts = [
     Number(psql(upgradeDatabase, `SELECT public.jdy_sync_tenant_schema(${sqlLiteral(tenantSchema)}, FALSE)`)),
     Number(psql(upgradeDatabase, `SELECT public.jdy_sync_tenant_schema(${sqlLiteral(tenantSchema)}, FALSE)`)),
@@ -867,7 +914,7 @@ try {
     historicalBackup: backupShape(upgradeDatabase, historicalBackupSchema),
     numbering: numberingLatestMetrics(upgradeDatabase)
   };
-  assert(same(syncCounts, [90, 90, 90]), "repeat tenant sync must return 90 every time", syncCounts);
+  assert(same(syncCounts, Array(3).fill(latestTopology.managedTables)), "repeat tenant sync must return the frozen latest managed count every time", syncCounts);
   assert(same(repeatBefore, repeatAfter), "repeat Flyway/sync must be a no-op for exact repository-latest topology and history");
   result.repeat = {
     ...result.repeat,
@@ -900,15 +947,15 @@ try {
     assert(backupResponse.status === 200 && backupResponse.data?.ok === true, `formal backup API failed: ${backupResponse.text}`);
     const formalBackup = backupResponse.data?.backup;
     assert(formalBackup?.backupName && formalBackup?.backupSchemaName, "formal backup response incomplete", formalBackup);
-    assert(Number(formalBackup.tableCount) === 90, "formal backup must copy all 90 managed tables", formalBackup);
+    assert(Number(formalBackup.tableCount) === latestTopology.managedTables, "formal backup must copy all current managed tables", formalBackup);
     quoteIdentifier(String(formalBackup.backupSchemaName));
     const formalBackupShape = backupShape(upgradeDatabase, String(formalBackup.backupSchemaName));
     assert(
-      Number(formalBackupShape.baseTables) === 90
-        && Number(formalBackupShape.managedTables) === 90
+      Number(formalBackupShape.baseTables) === latestTopology.managedTables
+        && Number(formalBackupShape.managedTables) === latestTopology.managedTables
         && Number(formalBackupShape.constraints) === 0
         && Number(formalBackupShape.importRows) === 6,
-      "formal backup must be a complete data-only 90-table snapshot",
+      "formal backup must be a complete data-only snapshot of the frozen latest managed catalog",
       formalBackupShape
     );
     const batchesInBackup = batchSnapshot(String(formalBackup.backupSchemaName));
@@ -1010,7 +1057,7 @@ try {
   }
 
   createDatabase(freshDatabase);
-  result.fresh.flywayOutput = flyway(freshDatabase);
+  result.fresh.flywayOutput = await flyway(freshDatabase);
   const freshHistory = history(freshDatabase);
   const sourceScripts = migrationHead.sourceScripts;
   assertPublishedMigrationHistory(freshHistory, "A143 fresh history");
@@ -1020,7 +1067,7 @@ try {
   assert(freshCurrentHeadRows.length === 1 && freshCurrentHeadRows[0].success === true && freshCurrentHeadRows[0].script === migrationHead.script, "fresh current head row missing or failed", { expected: migrationHead, actual: freshCurrentHeadRows });
   assert(freshHistory.at(-1)?.version === migrationHead.version, `fresh migration max version must be V${migrationHead.version}`, freshHistory.at(-1));
   const freshPublicTopology = schemaTopology(freshDatabase, "public");
-  assertTopology("fresh public", freshPublicTopology, 203, 103, 119, 90, 87);
+  assertLatestTopology("fresh public", freshPublicTopology, true);
   psql(freshDatabase, `
     INSERT INTO public.sys_account_set (
       id, code, name, environment, database_name, schema_name,
@@ -1042,12 +1089,13 @@ try {
     Number(psql(freshDatabase, `SELECT public.jdy_sync_tenant_schema(${sqlLiteral(freshTenantSchema)}, TRUE)`)),
     Number(psql(freshDatabase, `SELECT public.jdy_sync_tenant_schema(${sqlLiteral(freshTenantSchema)}, FALSE)`))
   ];
-  assert(same(freshSyncCounts, [90, 90]), "fresh tenant create/repeat sync must return 90/90", freshSyncCounts);
+  assert(same(freshSyncCounts, Array(2).fill(latestTopology.managedTables)), "fresh tenant create/repeat sync must return the frozen latest managed count twice", freshSyncCounts);
   const freshTenantTopology = schemaTopology(freshDatabase, freshTenantSchema);
-  assertTopology("fresh tenant", freshTenantTopology, 199, 90, 119, 90, 87);
+  assertLatestTopology("fresh tenant", freshTenantTopology);
   result.fresh = {
     ...result.fresh,
     historyCount: freshHistory.length,
+    migrationHistory: freshHistory,
     maxVersion: freshHistory.at(-1)?.version,
     currentMigrationHead: migrationHead,
     publicTopology: freshPublicTopology,

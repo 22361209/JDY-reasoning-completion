@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "generatedAt": "2026-10-03T00:43:30.350Z",
+  "assertions": [
+    "unauthenticated list request stays rejected",
+    "existing supplier permission gate rejects a warehouse-only role",
+    "605 run-owned products created",
+    "page 1 has exact total and bounded size",
+    "page 2 has exact total and bounded size",
+    "page 3 has exact total and bounded size",
+    "page 4 has exact total and bounded size",
+    "all four pages preserve stable order with no duplicate or omitted products",
+    "out-of-range page is empty while total remains 605",
+    "SQL keyword filtering treats percent and underscore literally",
+    "CSV exports all 605 filtered rows even with pageSize 1",
+    "real page renders the first 200 rows and total 605",
+    "real next-page action renders 200 different rows",
+    "paging and CSV reads do not change inventory",
+    "all run-owned products removed"
+  ],
+  "cleanup": true,
+  "fixtureOwnership": {
+    "path": "verification/a198/A198-452643a96968-fixture-ownership.json",
+    "sha256": "ac96f600544de4d02fe62039f595f0abbc3c85edf8725c317437ee592b386d04",
+    "count": 605
+  },
+  "seedAttempted": true,
+  "requestsDrained": true
+}

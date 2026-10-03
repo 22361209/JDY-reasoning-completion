@@ -7,7 +7,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 
-import { loginApi, loginAs } from "./helpers/regression-auth.mjs";
+import { createIsolatedAdminSessionFixture, loginApi, loginAs, logoutApiSession } from "./helpers/regression-auth.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const apiBase = "http://127.0.0.1:8080";
@@ -17,6 +17,12 @@ const compactRunId = runId.replaceAll("-", "");
 const fixturePrefix = `A140-${runId}`;
 const userPrefix = `a140_${compactRunId}`;
 const masterRoleCode = `A140_MASTER_${compactRunId}`;
+const replayTenantPlan = {
+  code: `A140-${compactRunId.toUpperCase()}`,
+  name: `A140 本轮隔离账套 ${runId}`,
+  schemaName: `a140_${compactRunId}`,
+  environment: `A140 regression ${runId}`
+};
 const verificationDir = path.join(rootDir, "verification");
 const screenshotDir = path.join(verificationDir, "playwright");
 const resultPath = path.join(verificationDir, "a140-employee-financial-account-regression.json");
@@ -74,6 +80,9 @@ const evidence = {
 let browser = null;
 let cookies = {};
 let replayTenant = null;
+let replayTenantOwner = null;
+let replayTenantCreateAttempted = false;
+let fixtureRequestOutcomeUncertain = false;
 
 function assert(condition, message, details = undefined) {
   if (!condition) {
@@ -118,12 +127,21 @@ async function request(cookie, pathname, options = {}) {
   if (cookie) {
     headers.set("Cookie", cookie);
   }
-  const response = await fetch(`${apiBase}${pathname}`, {
-    method,
-    headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body)
-  });
-  const text = await response.text();
+  let response;
+  let text;
+  try {
+    response = await fetch(`${apiBase}${pathname}`, {
+      method,
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body)
+    });
+    text = await response.text();
+  } catch (error) {
+    // The legacy A140 business identities do not have request fences. Do not
+    // remove their tenant while a transport failure leaves a request unresolved.
+    if (Object.values(cookies).includes(cookie)) fixtureRequestOutcomeUncertain = true;
+    throw error;
+  }
   let data = null;
   if (text.trim()) {
     try {
@@ -214,7 +232,45 @@ async function setStatus(type, code, status) {
   return response;
 }
 
-function setupFixtures() {
+async function setupReplayTenant() {
+  const collisions = Number(dbScalar(`
+    SELECT (SELECT count(*) FROM public.sys_account_set
+            WHERE code = ${sqlLiteral(replayTenantPlan.code)} OR schema_name = ${sqlLiteral(replayTenantPlan.schemaName)})
+         + (SELECT count(*) FROM pg_namespace WHERE nspname = ${sqlLiteral(replayTenantPlan.schemaName)})
+  `));
+  assert(collisions === 0, "A140 本轮账套编码和 schema 必须均未占用", { replayTenantPlan, collisions });
+  replayTenantOwner = createIsolatedAdminSessionFixture(apiBase, {
+    label: "a140_tenant",
+    autoManageRequestFence: true,
+    allowForcedRedisRelease: true
+  });
+  evidence.environment.replayTenantPlan = { ...replayTenantPlan, ownerUsername: replayTenantOwner.username, ownerUserId: replayTenantOwner.userId };
+  const cookie = await replayTenantOwner.login();
+  const period = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Shanghai" }).slice(0, 7);
+  // Declare ownership before sending the write. A lost response is resolved only
+  // after the owner's request fence drains, using the exact creation audit.
+  replayTenantCreateAttempted = true;
+  const created = await request(cookie, "/api/system/account-sets", {
+    method: "POST",
+    body: { ...replayTenantPlan, accountingPeriod: period, businessPeriod: period }
+  });
+  expectStatus("create run-owned replay account set", created, 200);
+  const account = created.data?.accountSet;
+  assert(account?.code === replayTenantPlan.code && account?.schemaName === replayTenantPlan.schemaName
+    && account?.name === replayTenantPlan.name && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(account?.id ?? ""),
+  "A140 创建结果必须匹配本轮账套身份", account);
+  replayTenant = account;
+  await switchAccount(cookie, replayTenant.code);
+  const initialized = await request(cookie, "/api/system/account-sets/current/initialize", {
+    method: "POST", body: { clearBusinessData: false }
+  });
+  expectStatus("initialize run-owned replay account set", initialized, 200);
+  assert(initialized.data?.accountSet?.id === replayTenant.id && initialized.data.accountSet.initialized === true,
+    "A140 本轮回放账套必须通过正式初始化", initialized.data);
+  await switchAccount(cookie, "BLD-TEST");
+}
+
+async function setupFixtures() {
   const currentSchema = dbScalar("SELECT current_schema()");
   assert(currentSchema === "public", "A140 只允许在 public 测试账套执行直接数据库准备", { currentSchema });
   const primaryAccount = dbJson(`
@@ -227,20 +283,8 @@ function setupFixtures() {
   `);
   assert(primaryAccount?.enabled === true && primaryAccount.schemaName === "public", "BLD-TEST 必须是启用的 public 测试账套", primaryAccount);
 
-  replayTenant = dbJson(`
-    SELECT row_to_json(account_row)::text
-    FROM (
-      SELECT id::text AS id, code, name, schema_name AS "schemaName"
-      FROM public.sys_account_set
-      WHERE enabled = TRUE
-        AND code <> 'BLD-TEST'
-        AND code LIKE 'A119%'
-        AND schema_name <> 'public'
-      ORDER BY CASE WHEN code = 'A119UI' THEN 0 ELSE 1 END, code
-      LIMIT 1
-    ) account_row
-  `);
-  assert(replayTenant?.code && replayTenant?.schemaName, "A140 跨账套 token 验收需要一个已存在的 A119 测试账套", replayTenant);
+  evidence.environment.primaryAccount = primaryAccount;
+  await setupReplayTenant();
   const replaySchema = sqlIdentifier(replayTenant.schemaName);
   const replaySchemaReady = Number(dbScalar(`
     SELECT count(*)
@@ -248,7 +292,7 @@ function setupFixtures() {
     WHERE table_schema = ${sqlLiteral(replayTenant.schemaName)}
       AND table_name IN ('md_employee', 'md_financial_account', 'sys_operation_log')
   `));
-  assert(replaySchemaReady === 3, "A119 回放账套必须已同步员工、账户和操作日志表", { replayTenant, replaySchemaReady });
+  assert(replaySchemaReady === 3, "A140 本轮回放账套必须已同步员工、账户和操作日志表", { replayTenant, replaySchemaReady });
 
   const existing = Number(dbScalar(`
     SELECT (SELECT count(*) FROM public.sys_user WHERE username LIKE ${sqlLiteral(`${userPrefix}%`)})
@@ -341,7 +385,7 @@ function setupFixtures() {
     ) grant_row
   `);
   assert(grantVersions?.length === 2 && grantVersions.every((row) => Number(row.version) === 0 && row.employee_code === null), "A/B 目标授权必须从相同 version=0 且未关联状态开始", grantVersions);
-  evidence.environment = { primaryAccount, replayTenant, grantVersions, masterRoleCode };
+  Object.assign(evidence.environment, { primaryAccount, replayTenant, grantVersions, masterRoleCode });
 }
 
 async function loginFixtures() {
@@ -1065,11 +1109,90 @@ function captureAuditTrail() {
 }
 
 async function logoutApiSessions() {
-  await Promise.all(Object.values(cookies).map((cookie) => fetch(`${apiBase}/api/system/logout`, { method: "POST", headers: { Cookie: cookie } }).catch(() => null)));
+  const results = await Promise.allSettled(Object.values(cookies).map((cookie) => logoutApiSession(apiBase, cookie)));
+  const errors = results.filter((result) => result.status === "rejected").map((result) => String(result.reason?.message ?? result.reason));
+  if (errors.length) {
+    fixtureRequestOutcomeUncertain = true;
+    throw new Error(`A140 API session logout could not be verified: ${errors.join("; ")}`);
+  }
 }
 
-function cleanupFixtures() {
+function resolveOwnedReplayTenant() {
+  if (!replayTenantCreateAttempted) return;
+  const accounts = dbJson(`
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'id', account.id::text, 'code', account.code, 'name', account.name,
+      'schemaName', account.schema_name, 'databaseName', account.database_name,
+      'environment', account.environment, 'attachmentPrefix', account.attachment_prefix,
+      'redisKeyPrefix', account.redis_key_prefix,
+      'creationAuditCount', (SELECT count(*) FROM public.sys_operation_log operation
+        WHERE operation.action_code = 'CREATE_ACCOUNT_SET' AND operation.target_type = 'sys_account_set'
+          AND operation.target_id = account.id AND operation.target_no = account.code AND operation.success = TRUE
+          AND operation.operated_by = ${sqlLiteral(replayTenantOwner.userId)}::uuid
+          AND operation.actor_username = ${sqlLiteral(replayTenantOwner.username)})
+    )), '[]'::jsonb)::text
+    FROM public.sys_account_set account
+    WHERE code = ${sqlLiteral(replayTenantPlan.code)} OR schema_name = ${sqlLiteral(replayTenantPlan.schemaName)}
+  `);
+  const schemaCount = Number(dbScalar(`SELECT count(*) FROM pg_namespace WHERE nspname = ${sqlLiteral(replayTenantPlan.schemaName)}`));
+  if (accounts.length === 0) {
+    assert(replayTenant === null && schemaCount === 0,
+      "A140 账套创建结果不明确且 schema/登记不一致，拒绝清理未知对象", { replayTenantPlan, schemaCount });
+    return;
+  }
+  const account = accounts[0];
+  assert(accounts.length === 1
+    && (!replayTenant || replayTenant.id === account.id)
+    && account.code === replayTenantPlan.code && account.schemaName === replayTenantPlan.schemaName
+    && account.name === replayTenantPlan.name && account.environment === replayTenantPlan.environment
+    && account.databaseName === dbScalar("SELECT current_database()")
+    && account.attachmentPrefix === `account-sets/${replayTenantPlan.code}` && account.redisKeyPrefix === replayTenantPlan.code
+    && Number(account.creationAuditCount) === 1 && schemaCount === 1,
+  "A140 只允许清理完整身份和创建审计均匹配本轮的账套", { accounts, schemaCount });
+  replayTenant = account;
+  evidence.cleanup.replayTenantOwnership = account;
+}
+
+function removeOwnedReplayTenant() {
+  if (!replayTenant) return;
+  const replaySchema = sqlIdentifier(replayTenant.schemaName);
+  dbScalar(`
+    BEGIN;
+    DO $ownership$ BEGIN
+      PERFORM id FROM public.sys_account_set WHERE id = ${sqlLiteral(replayTenant.id)}::uuid FOR UPDATE;
+      IF (SELECT count(*) FROM public.sys_account_set
+          WHERE id = ${sqlLiteral(replayTenant.id)}::uuid AND code = ${sqlLiteral(replayTenantPlan.code)}
+            AND schema_name = ${sqlLiteral(replayTenantPlan.schemaName)} AND name = ${sqlLiteral(replayTenantPlan.name)}
+            AND environment = ${sqlLiteral(replayTenantPlan.environment)} AND database_name = current_database()
+            AND attachment_prefix = ${sqlLiteral(`account-sets/${replayTenantPlan.code}`)}
+            AND redis_key_prefix = ${sqlLiteral(replayTenantPlan.code)}) <> 1
+        OR (SELECT count(*) FROM public.sys_account_set WHERE schema_name = ${sqlLiteral(replayTenantPlan.schemaName)}) <> 1
+      THEN RAISE EXCEPTION 'A140 replay tenant ownership drift'; END IF;
+      IF EXISTS (SELECT 1 FROM public.sys_user WHERE default_account_set_id = ${sqlLiteral(replayTenant.id)}::uuid)
+        OR EXISTS (SELECT 1 FROM public.sys_session_account_scope WHERE account_set_id = ${sqlLiteral(replayTenant.id)}::uuid)
+      THEN RAISE EXCEPTION 'A140 replay tenant still has a default user or live session scope'; END IF;
+    END $ownership$;
+    -- Account creation grants all enabled ADMIN users this new account. Remove
+    -- only links to its verified id; existing account grants are untouched.
+    DELETE FROM public.sys_user_account_set WHERE account_set_id = ${sqlLiteral(replayTenant.id)}::uuid;
+    DROP SCHEMA ${replaySchema} CASCADE;
+    DELETE FROM public.sys_account_set WHERE id = ${sqlLiteral(replayTenant.id)}::uuid
+      AND code = ${sqlLiteral(replayTenantPlan.code)} AND schema_name = ${sqlLiteral(replayTenantPlan.schemaName)};
+    COMMIT;
+  `);
+}
+
+async function cleanupFixtures() {
   evidence.cleanup.attempted = true;
+  evidence.cleanup.fixtureRequestOutcomeUncertain = fixtureRequestOutcomeUncertain;
+  if (replayTenantOwner) {
+    const drained = await replayTenantOwner.closeAndDrainRequestFence();
+    assert((drained.state === "CLOSED" || (!replayTenantCreateAttempted && drained.state === "UNMANAGED")) && drained.activeCount === 0,
+      "A140 新账套身份请求必须先关闭并排空再清理", drained);
+    evidence.cleanup.replayTenantRequestFence = drained;
+    resolveOwnedReplayTenant();
+  }
+  assert(!fixtureRequestOutcomeUncertain, "A140 旧业务身份存在未确认请求，保留业务夹具与账套供精确恢复");
   const replaySchema = replayTenant?.schemaName ? sqlIdentifier(replayTenant.schemaName) : null;
   if (replaySchema) {
     dbScalar(`
@@ -1118,13 +1241,24 @@ function cleanupFixtures() {
   };
   evidence.cleanup.remaining = remaining;
   assert(Object.values(remaining).every((value) => value === 0), "A140 finally 清理后所有测试残留必须为 0", remaining);
+  if (replayTenantOwner) {
+    const ownerCleanup = await replayTenantOwner.cleanup({ allowForcedRedisRelease: true });
+    evidence.cleanup.replayTenantOwner = ownerCleanup;
+    assert(ownerCleanup.closed === true, "A140 新账套身份及跨 schema 操作日志必须由共享会话合同完整回收", ownerCleanup);
+  }
+  removeOwnedReplayTenant();
+  remaining.replayAccountSets = Number(dbScalar(`SELECT count(*) FROM public.sys_account_set
+    WHERE code = ${sqlLiteral(replayTenantPlan.code)} OR schema_name = ${sqlLiteral(replayTenantPlan.schemaName)}`));
+  remaining.replaySchemas = Number(dbScalar(`SELECT count(*) FROM pg_namespace WHERE nspname = ${sqlLiteral(replayTenantPlan.schemaName)}`));
+  assert(remaining.replayAccountSets === 0 && remaining.replaySchemas === 0,
+    "A140 本轮账套登记及 schema 必须零残留", remaining);
 }
 
 async function main() {
   await mkdir(verificationDir, { recursive: true });
   await mkdir(screenshotDir, { recursive: true });
   assert(new URL(apiBase).hostname === "127.0.0.1" && new URL(frontendUrl).hostname === "127.0.0.1", "A140 回归脚本只允许访问本机服务");
-  setupFixtures();
+  await setupFixtures();
   await loginFixtures();
   await verifyMasterApis();
   await verifyPermissions();
@@ -1147,14 +1281,37 @@ try {
   if (browser) {
     await browser.close().catch(() => null);
   }
-  await logoutApiSessions().catch(() => null);
   try {
-    cleanupFixtures();
+    await logoutApiSessions();
+  } catch (logoutError) {
+    evidence.cleanup.logoutError = logoutError instanceof Error ? logoutError.message : String(logoutError);
+    if (!failure) {
+      failure = logoutError;
+      evidence.failure = { message: evidence.cleanup.logoutError, stack: logoutError instanceof Error ? logoutError.stack : "" };
+    }
+  }
+  try {
+    await cleanupFixtures();
   } catch (cleanupError) {
     evidence.cleanup.error = cleanupError instanceof Error ? cleanupError.message : String(cleanupError);
     if (!failure) {
       failure = cleanupError;
       evidence.failure = { message: evidence.cleanup.error, stack: cleanupError instanceof Error ? cleanupError.stack : "" };
+    }
+  }
+  if (replayTenantOwner && evidence.cleanup.replayTenantOwner?.closed !== true) {
+    try {
+      // Even fail-closed tenant cleanup must release or quarantine the new
+      // principal through the shared cross-schema/Redis/request-fence contract.
+      evidence.cleanup.replayTenantOwner = await replayTenantOwner.cleanup({ allowForcedRedisRelease: true });
+      assert(evidence.cleanup.replayTenantOwner.closed === true, "A140 新账套身份异常分支也必须完成共享清理", evidence.cleanup.replayTenantOwner);
+    } catch (ownerError) {
+      evidence.cleanup.replayTenantOwnerError = ownerError instanceof Error ? ownerError.message : String(ownerError);
+      evidence.cleanup.replayTenantOwner = ownerError?.cleanup ?? { closed: false };
+      if (!failure) {
+        failure = ownerError;
+        evidence.failure = { message: evidence.cleanup.replayTenantOwnerError, stack: ownerError instanceof Error ? ownerError.stack : "" };
+      }
     }
   }
   evidence.ok = failure === null;

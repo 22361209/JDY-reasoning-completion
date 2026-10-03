@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "resultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a140-employee-financial-account-regression.json",
+  "screenshots": [
+    "verification/playwright/a140-employee-1366x768-20261003003839-f9843f9b.jpg",
+    "verification/playwright/a140-financialAccount-1920x1080-20261003003839-f9843f9b.jpg",
+    "verification/playwright/a140-employee-link-1920x1080-20261003003839-f9843f9b.jpg",
+    "verification/playwright/a140-permission-master-1366x768-20261003003839-f9843f9b.jpg",
+    "verification/playwright/a140-permission-finance-1366x768-20261003003839-f9843f9b.jpg",
+    "verification/playwright/a140-permission-warehouse-1366x768-20261003003839-f9843f9b.jpg"
+  ],
+  "cleanup": {
+    "users": 0,
+    "roles": 0,
+    "grants": 0,
+    "employees": 0,
+    "accounts": 0,
+    "logs": 0,
+    "replayEmployees": 0,
+    "replayAccounts": 0,
+    "replayLogs": 0,
+    "customRoles": 0,
+    "customRolePermissions": 0,
+    "replayAccountSets": 0,
+    "replaySchemas": 0
+  }
+}

@@ -1,0 +1,385 @@
+{
+  "runId": "ef6b15109b474a229f6bee1717d60848",
+  "tier": "area:master-data",
+  "ok": false,
+  "total": 33,
+  "expectedTotal": 33,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-03T00:31:27.371Z",
+  "finishedAt": "2026-10-03T00:52:12.443Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "f5dafd2b1d2c4e2b96b569b6dfc7a3734bd17801785f573c8719bccb96a6e9b5",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 39,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 69,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T00:52:03.631Z"
+  },
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7018,
+      "startedAt": "2026-10-03T00:31:45.649Z",
+      "finishedAt": "2026-10-03T00:31:52.667Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8880,
+      "startedAt": "2026-10-03T00:31:52.792Z",
+      "finishedAt": "2026-10-03T00:32:01.672Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35546,
+      "startedAt": "2026-10-03T00:32:01.798Z",
+      "finishedAt": "2026-10-03T00:32:37.344Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22099,
+      "startedAt": "2026-10-03T00:32:37.467Z",
+      "finishedAt": "2026-10-03T00:32:59.566Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 26857,
+      "startedAt": "2026-10-03T00:32:59.690Z",
+      "finishedAt": "2026-10-03T00:33:26.547Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8500,
+      "startedAt": "2026-10-03T00:33:26.670Z",
+      "finishedAt": "2026-10-03T00:33:35.170Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6719,
+      "startedAt": "2026-10-03T00:33:35.293Z",
+      "finishedAt": "2026-10-03T00:33:42.012Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 27909,
+      "startedAt": "2026-10-03T00:33:42.137Z",
+      "finishedAt": "2026-10-03T00:34:10.046Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8792,
+      "startedAt": "2026-10-03T00:34:10.169Z",
+      "finishedAt": "2026-10-03T00:34:18.961Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6849,
+      "startedAt": "2026-10-03T00:34:19.084Z",
+      "finishedAt": "2026-10-03T00:34:25.933Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3008,
+      "startedAt": "2026-10-03T00:34:26.058Z",
+      "finishedAt": "2026-10-03T00:34:29.066Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2926,
+      "startedAt": "2026-10-03T00:34:29.191Z",
+      "finishedAt": "2026-10-03T00:34:32.117Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2891,
+      "startedAt": "2026-10-03T00:34:32.240Z",
+      "finishedAt": "2026-10-03T00:34:35.131Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13029,
+      "startedAt": "2026-10-03T00:34:35.254Z",
+      "finishedAt": "2026-10-03T00:34:48.283Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13037,
+      "startedAt": "2026-10-03T00:34:48.409Z",
+      "finishedAt": "2026-10-03T00:35:01.446Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10629,
+      "startedAt": "2026-10-03T00:35:01.570Z",
+      "finishedAt": "2026-10-03T00:35:12.199Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 83736,
+      "startedAt": "2026-10-03T00:35:12.324Z",
+      "finishedAt": "2026-10-03T00:36:36.060Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7387,
+      "startedAt": "2026-10-03T00:36:36.184Z",
+      "finishedAt": "2026-10-03T00:36:43.571Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 20918,
+      "startedAt": "2026-10-03T00:36:43.694Z",
+      "finishedAt": "2026-10-03T00:37:04.612Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7512,
+      "startedAt": "2026-10-03T00:37:04.735Z",
+      "finishedAt": "2026-10-03T00:37:12.247Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3437,
+      "startedAt": "2026-10-03T00:37:12.372Z",
+      "finishedAt": "2026-10-03T00:37:15.809Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4263,
+      "startedAt": "2026-10-03T00:37:15.929Z",
+      "finishedAt": "2026-10-03T00:37:20.192Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4802,
+      "startedAt": "2026-10-03T00:37:20.314Z",
+      "finishedAt": "2026-10-03T00:37:25.116Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 33553,
+      "startedAt": "2026-10-03T00:37:25.240Z",
+      "finishedAt": "2026-10-03T00:37:58.793Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 39647,
+      "startedAt": "2026-10-03T00:37:58.917Z",
+      "finishedAt": "2026-10-03T00:38:38.564Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 169881,
+      "startedAt": "2026-10-03T00:38:38.690Z",
+      "finishedAt": "2026-10-03T00:41:28.571Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 49572,
+      "startedAt": "2026-10-03T00:41:28.699Z",
+      "finishedAt": "2026-10-03T00:42:18.271Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 35537,
+      "startedAt": "2026-10-03T00:42:18.396Z",
+      "finishedAt": "2026-10-03T00:42:53.933Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9101,
+      "startedAt": "2026-10-03T00:42:54.056Z",
+      "finishedAt": "2026-10-03T00:43:03.157Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11547,
+      "startedAt": "2026-10-03T00:43:03.280Z",
+      "finishedAt": "2026-10-03T00:43:14.827Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14334,
+      "startedAt": "2026-10-03T00:43:14.948Z",
+      "finishedAt": "2026-10-03T00:43:29.282Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 249216,
+      "startedAt": "2026-10-03T00:43:29.407Z",
+      "finishedAt": "2026-10-03T00:47:38.623Z",
+      "sharedStateInvariantError": null
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 248647,
+      "startedAt": "2026-10-03T00:47:38.749Z",
+      "finishedAt": "2026-10-03T00:51:47.396Z",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "failure": {
+    "script": "scripts/a143-master-data-import-migration-regression.mjs",
+    "ok": false,
+    "status": 1,
+    "durationMs": 35537,
+    "startedAt": "2026-10-03T00:42:18.396Z",
+    "finishedAt": "2026-10-03T00:42:53.933Z",
+    "stdoutTail": "",
+    "stderrTail": "NOTICE:  database \"jdy_a143_fresh_7516a939733e\" does not exist, skipping\nError: latest tenant referenceConstraintMismatchCount expected 0 {\"schema\":\"tenant_a143_mig_7516a939733e\",\"baseTables\":92,\"foreignKeys\":203,\"primaryKeys\":92,\"importColumns\":23,\"importIndexes\":3,\"managedTables\":92,\"checkConstraints\":130,\"importConstraints\":13,\"importForeignKeys\":0,\"uniqueConstraints\":90,\"columnMismatchCount\":0,\"unvalidatedConstraints\":0,\"referenceConstraintMismatchCount\":1}\n    at assert (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a143-master-data-import-migration-regression.mjs:103:11)\n    at assertTopology (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a143-master-data-import-migration-regression.mjs:445:5)\n    at assertLatestTopology (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a143-master-data-import-migration-regression.mjs:450:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a143-master-data-import-migration-regression.mjs:878:3\n",
+    "sharedStateInvariantError": null
+  },
+  "preflight": {
+    "ok": true,
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "apiBase": "http://127.0.0.1:8080",
+    "frontendBase": "http://127.0.0.1:5173",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "expectedBuildFingerprint": "f32e18ccdc1fc9e42904a09ee06489ae4ad0af1be0775d5da7d63b7e23074fcd",
+    "directBuildFingerprint": "f32e18ccdc1fc9e42904a09ee06489ae4ad0af1be0775d5da7d63b7e23074fcd",
+    "frontendBuildFingerprint": "f32e18ccdc1fc9e42904a09ee06489ae4ad0af1be0775d5da7d63b7e23074fcd"
+  }
+}
