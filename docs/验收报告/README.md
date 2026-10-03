@@ -1,6 +1,6 @@
 ---
-reportCount: 218
-reportFileListSha256: ef8c51a010db82cab6150403153baac69d16043669fbb79a5e7b4a805eee2e87
+reportCount: 219
+reportFileListSha256: e0b56b2141f3a236555b02125e84d3db0f950a032a80b76ed85f208a2c0bc73d
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: ef8c51a010db82cab6150403153baac69d16043669fbb79a5e7b4a805e
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A209-R2 退料状态约束最终收口](验收报告-A209-R2-退料状态约束最终收口-20261003.md)：迁移1+2、主数据33/33、A143199断言和R3系统38项跨运行覆盖。
 
 - [A209-R3 系统验收跨运行覆盖收口](验收报告-A209-R3-系统验收跨运行覆盖收口-20261003.md)：38项跨运行映射，旧失败保留，不代表一次完整system/full。
 

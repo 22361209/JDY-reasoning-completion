@@ -1,0 +1,145 @@
+{
+  "taskId": "A209-R2",
+  "baseline": "b85442f98d5e101decf571a7a36a657ab8941bca",
+  "comparison": "68365df7",
+  "sources": [
+    {
+      "path": "backend/src/main/resources/db/migration/V126__normalize_material_return_status_constraint.sql",
+      "sha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+      "comparisonSha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+      "unchangedSince": "68365df7"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/tenant/MaterialReturnStatusConstraintMigrationIntegrationTest.java",
+      "sha256": "1c2de6e044cff7460eb9dca13c93d0bbf14b6cf7cdc00597e138dc2ac0e4d9f8",
+      "comparisonSha256": "1c2de6e044cff7460eb9dca13c93d0bbf14b6cf7cdc00597e138dc2ac0e4d9f8",
+      "unchangedSince": "68365df7"
+    },
+    {
+      "path": "scripts/a143-master-data-import-migration-regression.mjs",
+      "sha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "comparisonSha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "unchangedSince": "68365df7"
+    }
+  ],
+  "historicalMigrationsUnchanged": 123,
+  "businessTrees": {
+    "backend": {
+      "comparison": "e21db4c669fe7333803b64afdfb19c32409135ee",
+      "current": "e21db4c669fe7333803b64afdfb19c32409135ee"
+    },
+    "frontend": {
+      "comparison": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f",
+      "current": "ac9b7fac5f129cc9bec820fbcba684ab2461b97f"
+    },
+    "config": {
+      "comparison": "d6de759a06927057acf63ed3a3848fe0353f733d",
+      "current": "d6de759a06927057acf63ed3a3848fe0353f733d"
+    }
+  },
+  "evidence": [
+    {
+      "path": "docs/验收报告/assets/A209-R2/a119-exact-restoration.json",
+      "sha256": "83f2cf2c6fc341393342f2e59b73a05c87bd18fe9a283b7b4d2932ae13070d4d",
+      "bytes": 19280
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/a119-exact-restoration.sql",
+      "sha256": "c538bd04f07afe1bb99e621fb1ce658fc3017641de2764a52a09da2a18371765",
+      "bytes": 49256
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/a143-final-targeted-summary.json",
+      "sha256": "4769244d03cf9ff1d450cf72389d7319727d142f379be596d3692e592a3ec0ba",
+      "bytes": 21189
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/a143-master-data-import-migration-summary.json",
+      "sha256": "4d7540eb6ca6b86c128d650987d40f4e5691ba4c77f2108e8cdc9b49697085c4",
+      "bytes": 1187
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/a143-master-data-run-evidence.json",
+      "sha256": "fc1cc94dbdcf25406cc2b10f088ec49e63c71bd062968ba536781c5fbd5a4085",
+      "bytes": 31150
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/a198-database-pagination-summary.json",
+      "sha256": "7451350330eaaf2e36c17076e5e9d0bc656ef050d765cdc59e462a9b0e84b62a",
+      "bytes": 1180
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/a209-master-maintenance-summary.json",
+      "sha256": "bb277ba1cb0de3a2dc7cb6c3eeb032254e52db16e13fbbfef1d7ea099b55d41b",
+      "bytes": 2707
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/area-master-data-summary.json",
+      "sha256": "032e300d631cb76b31a9fc2528a2ca235a7d307e72f80049ec153dfde0d7c509",
+      "bytes": 12293
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/area-system-attempt-01-summary.json",
+      "sha256": "eab3be53acdba162980563baacf9fd62356ede6103924a27c91a0eb7ed3800f4",
+      "bytes": 6589
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/audited-product-list.png",
+      "sha256": "03379d06c2c881ecebfbe2cb5d499812c3247f4fbc69d5e223f2738e36e3ddaa",
+      "bytes": 127932
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/audited-product-maintenance.png",
+      "sha256": "5f8c22231c7d77190065401376bfd1f1474fde3fe87ae898730eb06bf9ee2886",
+      "bytes": 155835
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/historical-migration-source-hashes.json",
+      "sha256": "f4dd0d6d678f7efc4d5709155a63304d3e07df19547003d3f121e285e715f12d",
+      "bytes": 18644
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/stale-page-status-conflict.png",
+      "sha256": "7d91b5b91587fcb065b03c400d89dfd7a61fa9a9d628cc577c3c36676d396f99",
+      "bytes": 155281
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/v125-exact-diagnostic.json",
+      "sha256": "66311191e4e9d1085342f606671f6f71f1dd5da163f5717fbd23cfa59c0c574b",
+      "bytes": 1997
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R2/v126-migration-tests.json",
+      "sha256": "dce85f966851359c70e875b036ba86fe0992c5baadd2e8d595dc0c5c336301cc",
+      "bytes": 3180
+    }
+  ],
+  "v125DiagnosticPassed": 1,
+  "v126PositiveNegativePassed": 2,
+  "masterData": {
+    "runId": "42d84ecf64744022a5557d80abdf45c0",
+    "passed": 33,
+    "total": 33
+  },
+  "a143Final": {
+    "runId": "c08becdf1b8f4001b837b119bcd3d33e",
+    "assertions": 199,
+    "initializationPreservedData": true,
+    "rawResultPath": "verification/a143-master-data-import-migration-isolation/a143-migration-2667c8a23163-result.json",
+    "rawResultSha256": "9df22907a4ecd23e8d66c7653a3ef49d7cb3d3e94e427c8ca91f20cc7d62bafe"
+  },
+  "systemCoverage": {
+    "path": "docs/验收报告/assets/A209-R3-final/coverage-map.json",
+    "sha256": "37ddb8bb278491de0937db80031f65fff5fecae6a36bd265decec0bcfd946e1f",
+    "acceptingCommit": "b85442f9",
+    "passed": 38,
+    "total": 38,
+    "singleAreaPass": false
+  },
+  "a119Recovery": {
+    "restored": true,
+    "otherAccountsUnchanged": true,
+    "ownedAccountSchemaGrantsRemaining": 0
+  },
+  "boundary": "No test re-execution, runtime mutation, historical-failure edits or full gate in this closure stage."
+}
