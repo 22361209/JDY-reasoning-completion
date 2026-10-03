@@ -1,0 +1,74 @@
+{
+  "runId": "1fcde682395db2d2",
+  "ok": false,
+  "startedAt": "2026-10-03T14:01:47.930Z",
+  "cases": [
+    {
+      "label": "normal",
+      "plan": {
+        "code": "A119-1FCDE682395DB2D2-NORMAL",
+        "schemaName": "tenant_a119_1fcde682395db2d2_normal",
+        "name": "A119 隔离切换 1fcde682395db2d2_normal",
+        "environment": "A119 owned 1fcde682395db2d2_normal"
+      },
+      "ok": true,
+      "cleanup": {
+        "clientsClosed": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "requestsDrained": true,
+        "recoveryPath": "verification/a119-1fcde682395db2d2_normal-before-cleanup.json",
+        "ownershipVerified": true,
+        "identityClosed": true,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true
+      },
+      "ownershipPath": "verification/a119-1fcde682395db2d2_normal-ownership.json",
+      "createdAccountId": "36ee2e85-fa54-48ed-9474-3049298f985e",
+      "cancelDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 隔离切换 1fcde682395db2d2_normal」吗？",
+      "acceptDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 隔离切换 1fcde682395db2d2_normal」吗？",
+      "assertions": {
+        "cancelKeepsDirtySalesOrderTab": true,
+        "cancelKeepsOriginalAccountSet": true,
+        "acceptRefreshesBusinessTabsToHome": true,
+        "homeShowsTargetAccountSet": true
+      },
+      "screenshots": [
+        "verification/playwright/a119-account-set-switch-dirty-1fcde682395db2d2_normal.png",
+        "verification/playwright/a119-account-set-switch-target-1fcde682395db2d2_normal.png"
+      ]
+    },
+    {
+      "label": "fault",
+      "plan": {
+        "code": "A119-1FCDE682395DB2D2-FAULT",
+        "schemaName": "tenant_a119_1fcde682395db2d2_fault",
+        "name": "A119 隔离切换 1fcde682395db2d2_fault",
+        "environment": "A119 owned 1fcde682395db2d2_fault"
+      },
+      "ok": false,
+      "cleanup": {
+        "clientsClosed": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "requestsDrained": true,
+        "recoveryPath": "verification/a119-1fcde682395db2d2_fault-before-cleanup.json",
+        "ownershipVerified": true,
+        "errors": [
+          "Error: isolated regression identity ownership lookup failed; isolated regression operation-log schema discovery failed; regression Redis command failed: HGET\n    at cleanupFixtureClosure (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-auth.mjs:1813:19)\n    at Object.cleanup (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-auth.mjs:2424:20)\n    at runCase (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a119-account-set-switch-ui-regression.mjs:238:38)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a119-account-set-switch-ui-regression.mjs:312:3",
+          "Error: regression child process guard rejected execution: Docker lease intent limit was reached before launch\n    at fail (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:371:9)\n    at prepareRegressionDockerInvocation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:1821:5)\n    at guardedExecFileSync (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:2163:9)\n    at sql (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a119-account-set-switch-ui-regression.mjs:34:10)\n    at runCase (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a119-account-set-switch-ui-regression.mjs:248:32)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a119-account-set-switch-ui-regression.mjs:312:3"
+        ]
+      },
+      "ownershipPath": "verification/a119-1fcde682395db2d2_fault-ownership.json",
+      "createdAccountId": "80b88213-5830-4ca5-9cd9-65fbc6d369dc",
+      "controlledAfterCreateFaultObserved": true
+    }
+  ],
+  "error": "Error: isolated regression identity ownership lookup failed; isolated regression operation-log schema discovery failed; regression Redis command failed: HGET\n    at cleanupFixtureClosure (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-auth.mjs:1813:19)\n    at Object.cleanup (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-auth.mjs:2424:20)\n    at runCase (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a119-account-set-switch-ui-regression.mjs:238:38)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a119-account-set-switch-ui-regression.mjs:312:3",
+  "finishedAt": "2026-10-03T14:11:41.293Z"
+}

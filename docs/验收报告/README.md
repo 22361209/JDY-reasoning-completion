@@ -1,6 +1,6 @@
 ---
-reportCount: 223
-reportFileListSha256: 3c8b6c1ab3bc4b2b6ab31a400f46ba1a52ce0ec0fc8daf84b32433a8758de286
+reportCount: 224
+reportFileListSha256: 5230117c9e298492fbbef7a53d5a3d6ac64c9b6c0676c11a34c3a782f0b0e00d
 ---
 
 # 验收报告索引
@@ -11,6 +11,7 @@ reportFileListSha256: 3c8b6c1ab3bc4b2b6ab31a400f46ba1a52ce0ec0fc8daf84b32433a875
 
 ## 优先阅读
 
+- [A210 唯一全量中断检查点](验收报告-A210-唯一全量中断检查点-20261003.md)：105/162执行、100通过/5脚本失败/57未执行；A119保护上限及共享管理员会话不变量失败，full1/1，未验收。
 - [A210-R1 隔离验收种子用途准备](验收报告-A210-R1-隔离验收种子用途准备-20261003.md)：五位显式准备、真实事务/恢复、26安全合同跨运行覆盖与三个targeted通过。
 
 - [A210 物料能力与真实候选阶段检查点](验收报告-A210-物料能力与真实候选阶段检查点-20261003.md)：targeted通过，master-data18/34，full未执行；种子依赖另包，A210未关闭。

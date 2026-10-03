@@ -1,0 +1,129 @@
+{
+  "task": "A210",
+  "status": "checkpoint-not-accepted",
+  "capturedAt": "2026-10-03T14:15:23.864111+00:00",
+  "fullRunId": "bbe71e3f28c54eb0869dcddf0d788f63",
+  "executed": 105,
+  "expected": 162,
+  "passed": 100,
+  "scriptFailures": 5,
+  "aggregateBadCount": 6,
+  "notExecuted": 57,
+  "durationSeconds": 3499.752,
+  "closure": {
+    "setup": {
+      "ok": true,
+      "error": null
+    },
+    "auxiliaryFixtures": {
+      "closed": true
+    },
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "9e64f34455479c717144d6cda7517868157ee0e7e2e914e39559394bf2ee956d",
+      "strictClean": true
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 171,
+      "exposedFiles": [],
+      "remediatedFiles": [],
+      "classificationErrors": [],
+      "cleanupErrors": [],
+      "residueFiles": []
+    },
+    "postflight": {
+      "ok": false,
+      "error": "suite postflight changed the shared BLD-TEST regression baseline: {\"sharedAdminSession\":\"suite postflight detected shared admin database-session drift or concurrent interference\"}"
+    }
+  },
+  "a210ExecutedInThisFull": false,
+  "a210PriorEvidence": "../A210-final/evidence.json",
+  "privateRecoveryEvidence": [
+    {
+      "path": "verification/a119-1fcde682395db2d2_fault-before-cleanup.json",
+      "bytes": 18365,
+      "sha256": "9f0eed8db837692d01f4321f6ef92c6a1a60b8a686f5259d9f9f22e2cc2822d7",
+      "contentsCommitted": false
+    },
+    {
+      "path": "verification/a119-1fcde682395db2d2_fault-ownership.json",
+      "bytes": 383,
+      "sha256": "2a5f790b966d1c5d4041cca900ee9567c54d5c3fab0ca0ab7f31d56f4ed4ef8a",
+      "contentsCommitted": false
+    },
+    {
+      "path": "verification/a119-1fcde682395db2d2_normal-before-cleanup.json",
+      "bytes": 18375,
+      "sha256": "06161fc1b53c3ecfbe5fa3f17aa4d9393a687bc4a3da6f9deaa1aa21672f32b2",
+      "contentsCommitted": false
+    },
+    {
+      "path": "verification/a119-1fcde682395db2d2_normal-ownership.json",
+      "bytes": 388,
+      "sha256": "47ab4d6df7a6f0dc01289be5b62172190e5649986126b6458356013ea888e223",
+      "contentsCommitted": false
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "screenshots/a119-account-set-switch-dirty-1fcde682395db2d2_normal.png",
+      "sha256": "4db64d29aac66b5cbd89f7d12a3b611fb6ffb9f346940fead2a2957896b77778",
+      "case": "normal"
+    },
+    {
+      "path": "screenshots/a119-account-set-switch-target-1fcde682395db2d2_normal.png",
+      "sha256": "736a035f9dcb666f51ef789778aaef928948209f9ddeaaccf4706b5055c91548",
+      "case": "normal"
+    }
+  ],
+  "fullAllowance": {
+    "used": 1,
+    "max": 1
+  },
+  "originalTasksCompleted": 3,
+  "originalTasksTotal": 18,
+  "goal": {
+    "status": "active",
+    "tokenBudget": "unbounded",
+    "tokensUsedAtRead": 13532973,
+    "secondsUsedAtRead": 35489
+  },
+  "notes": [
+    "full output log restored to empty pre-run baseline; authoritative published runner JSON preserved",
+    "A119 normal case passed with cleanup; fault case cleanup failed; parent fixture closure does not prove fault account removed",
+    "Shared admin drift is detector result; concrete changed fields require diagnosis",
+    "No second full authorized or executed"
+  ],
+  "independentReview": {
+    "reviewer": "a208_browser_review",
+    "result": "PASS",
+    "unresolvedP0toP2": 0,
+    "checks": [
+      "runner byte identity",
+      "105/162 and aggregate badCount distinction",
+      "74 affected scripts coverage recomputed",
+      "1593-entry source root digest recomputed",
+      "A119 normal/fault closure distinction",
+      "two screenshot hashes",
+      "private recovery manifests not committed",
+      "budget and dependency boundaries"
+    ]
+  },
+  "documentationGovernance": {
+    "first": "FAIL report index count/hash stale",
+    "afterIndexUpdate": "PASS",
+    "reportCount": 224
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "task": "A210",
+  "fullRunOrdinal": 1,
+  "maxFullRuns": 1,
+  "head": "b0b7161e4bed172f17d1a886b263d7102b36e7b0",
+  "rootDigest": "9e64f34455479c717144d6cda7517868157ee0e7e2e914e39559394bf2ee956d",
+  "startedAt": "2026-10-03T13:14:55.168Z",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "full",
+    "--continue-on-failure"
+  ]
+}
