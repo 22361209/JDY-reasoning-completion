@@ -1,0 +1,104 @@
+{
+  "ok": false,
+  "runId": "946f4a061b98",
+  "startedAt": "2026-10-03T03:49:20.335Z",
+  "completedAt": "2026-10-03T03:49:36.419Z",
+  "sourceScript": "scripts/legacy-backup-material-return-pg-contract.mjs",
+  "sourceProof": {
+    "filePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a209-r5/contract-946f4a061b98/v123-source-proof.json",
+    "sha256": "20ed3c6bdcc36a9eb9ba01d5beb680abd24b41aa1f9ecd285f93611b24c39c0d",
+    "actualVersion": "123",
+    "catalogCount": 90
+  },
+  "fixtureShapes": [
+    {
+      "label": "normal92",
+      "backupId": "79da6e68-efac-4641-ab0a-c022df385404",
+      "registeredTableCount": 92,
+      "actualTableCount": 92,
+      "returnRows": [
+        {
+          "name": "production_material_return",
+          "rowCount": "1"
+        },
+        {
+          "name": "production_material_return_line",
+          "rowCount": "1"
+        }
+      ]
+    },
+    {
+      "label": "damaged92",
+      "backupId": "a0c6124e-57aa-459c-ae2b-adde284266d5",
+      "registeredTableCount": 92,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "false_old90",
+      "backupId": "3d61dc16-23e7-4ec4-9830-23774cf623ac",
+      "registeredTableCount": 90,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "sparse6",
+      "backupId": "2ccd5e26-f352-4799-97c3-f4ce42dad850",
+      "registeredTableCount": 6,
+      "actualTableCount": 6,
+      "returnRows": []
+    },
+    {
+      "label": "sparse3",
+      "backupId": "d632f0c6-f0ae-46ca-95bd-be3ef80fe4da",
+      "registeredTableCount": 3,
+      "actualTableCount": 3,
+      "returnRows": []
+    },
+    {
+      "label": "sparse4",
+      "backupId": "11414a44-25f8-445f-9781-13e44a237dfb",
+      "registeredTableCount": 4,
+      "actualTableCount": 4,
+      "returnRows": []
+    }
+  ],
+  "originalResultSha256": "21f694bae72ddecb5d229ec4d716490347bc01995319e1f72c324d86df499290",
+  "migrations": [
+    {
+      "target": "123",
+      "driver": "historical filesystem SQL",
+      "historyCount": 121,
+      "historySha256": "d86495167a3b8a95673601c6230e0e674075bb60444f806e556307956c9b7a09"
+    },
+    {
+      "target": "126",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "historyCount": 124,
+      "historySha256": "ba0bc3bb62b8626436b28d865e334f2b7bc1f3eaf1589b8bd2b0b2e1400daba2"
+    }
+  ],
+  "caseCount": 1,
+  "cases": [
+    {
+      "label": "cli-inspect-is-review-only",
+      "ok": true
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "errors": 0,
+    "databaseResidue": [],
+    "redisKeysRemaining": 0,
+    "processes": [
+      {
+        "name": "a209r5-946f4a061b98",
+        "pid": 88407,
+        "port": 63556,
+        "status": "closed"
+      }
+    ]
+  },
+  "failureClassification": "current diff confused physical attnum gaps with visible column order; fixed ordered name/type comparison",
+  "scope": "real isolated PostgreSQL V123 to V126 constructed fixtures and actual CLI; not full or arbitrary existing backup provenance"
+}

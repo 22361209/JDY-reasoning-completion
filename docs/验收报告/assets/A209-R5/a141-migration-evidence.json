@@ -1,0 +1,144 @@
+{
+  "ok": true,
+  "token": "c6b6983743dc",
+  "originalResultSha256": "ce13a13b07b3ae83ee0a44009cc461bb14b486b9be2aaa972b350733c7ddc294",
+  "historicalSourceVersion": "101",
+  "sourceCatalogCount": 74,
+  "v104": {
+    "managedTableCount": 82,
+    "backupConstraints": 0
+  },
+  "v102": {
+    "preservedSchemas": [
+      "public",
+      "tenant_a141_mig_c6b6983743dc",
+      "bk_a141_mig_c6b6983743dc"
+    ],
+    "arApTotalsUnchanged": true,
+    "legacyHeadersPreserved": true,
+    "allocationHistoryReconstructed": true,
+    "syntheticFundLines": 0
+  },
+  "latestVersion": "126",
+  "repeat": {
+    "historyCountBefore": 124,
+    "historyCountAfter": 124,
+    "historyDigestBefore": "ec06d1ea1e57c88472011d133ed88788860dbc3f6f6ca87ba6a393438aa7adbf",
+    "historyDigestAfter": "ec06d1ea1e57c88472011d133ed88788860dbc3f6f6ca87ba6a393438aa7adbf",
+    "historyUnchanged": true,
+    "settlementSemanticsUnchanged": true
+  },
+  "repeatTenantSync": {
+    "managedCounts": [
+      92,
+      92
+    ],
+    "beforeDigest": "23fc8f6d00de1d05c22cf52bd23536e67012d58f21b05b1be3a4da591169a582",
+    "afterDigest": "23fc8f6d00de1d05c22cf52bd23536e67012d58f21b05b1be3a4da591169a582",
+    "idempotent": true
+  },
+  "restore": {
+    "status": 200,
+    "exactSemanticRestore": true,
+    "importBatch": {
+      "status": "EXPIRED",
+      "payload": [],
+      "version": 1,
+      "payloadCleared": true
+    },
+    "metadata": {
+      "backupName": "BK-A141-MIG-C6B6983743DC-C6B6983743DC",
+      "backupSchema": "bk_a141_mig_c6b6983743dc",
+      "restoredAtSet": true,
+      "restoredBySet": true
+    },
+    "logoutStatus": 200
+  },
+  "fresh": {
+    "historyCount": 124,
+    "sourceMigrationCount": 124,
+    "minVersion": "1",
+    "maxVersion": "126",
+    "exactSourceHistory": true,
+    "metrics": {
+      "formalTables": 4,
+      "managedChecks": 130,
+      "managedTables": 92,
+      "legacyPayments": 0,
+      "legacyReceipts": 0,
+      "importBatchTables": 1,
+      "salesReturnTables": 3,
+      "numberingVersionType": "bigint",
+      "receivableOffsetColumns": 1,
+      "nonPublicRegisteredTenants": 0
+    }
+  },
+  "backupCompatibility": {
+    "sourceProof": {
+      "filePath": "verification/a141-settlement-migration-isolation/a141-migration-c6b6983743dc-legacy-backup-proof.json",
+      "sha256": "0113f105ae049ab628b2d1c86d5d6e5548f747b17ae2d7e7c25b58701003c78e"
+    },
+    "manifestSha256": "0d13acd1ff706ae33bf3ef2c6c1f612bbdb08ac9ef82063eba81eeeb9a444f8a",
+    "receipt": {
+      "ok": true,
+      "changed": true,
+      "before": [
+        {
+          "backupId": "f2be1ef8-6964-4a33-b01a-339ce7ff00a8",
+          "schemaDigest": "859d53ab216506d8789b34a02e140dadb039a146c6c00a4327ca70646f51106a"
+        }
+      ],
+      "after": [
+        {
+          "backupId": "f2be1ef8-6964-4a33-b01a-339ce7ff00a8",
+          "schemaDigest": "2d71163a3bc46712b85c82a1a50298bfce2d31cb519957a3e1bf4a8daade391f"
+        }
+      ],
+      "receiptPath": "verification/a141-settlement-migration-isolation/a141-migration-c6b6983743dc-material-return-receipt.json"
+    },
+    "repeatUnchanged": true
+  },
+  "cleanup": {
+    "errors": [],
+    "forcedProcessKills": [],
+    "databases": {
+      "jdy_a141_mig_c6b6983743dc": false,
+      "jdy_a141_fresh_c6b6983743dc": false,
+      "residue": []
+    },
+    "redisKeysDeleted": 0,
+    "processResidue": [],
+    "createdDatabases": [
+      "jdy_a141_mig_c6b6983743dc",
+      "jdy_a141_fresh_c6b6983743dc"
+    ],
+    "processStates": [
+      {
+        "name": "a141-migration-c6b6983743dc-flyway-1",
+        "pid": 10545,
+        "log": "verification/a141-settlement-migration-isolation/a141-migration-c6b6983743dc-flyway-1.log",
+        "status": "closed"
+      },
+      {
+        "name": "a141-migration-c6b6983743dc-flyway-2",
+        "pid": 15821,
+        "log": "verification/a141-settlement-migration-isolation/a141-migration-c6b6983743dc-flyway-2.log",
+        "status": "closed"
+      },
+      {
+        "name": "a141-migration-c6b6983743dc-restore-3",
+        "pid": 22317,
+        "log": "verification/a141-settlement-migration-isolation/a141-migration-c6b6983743dc-restore-3.log",
+        "status": "closed"
+      },
+      {
+        "name": "a141-migration-c6b6983743dc-flyway-4",
+        "pid": 26827,
+        "log": "verification/a141-settlement-migration-isolation/a141-migration-c6b6983743dc-flyway-4.log",
+        "status": "closed"
+      }
+    ],
+    "unprovenProcesses": [],
+    "processesClosed": true
+  }
+}

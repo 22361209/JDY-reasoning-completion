@@ -14,6 +14,12 @@ import {
   regressionProcessTreeIsAlive,
   signalRegressionProcessTree
 } from "./helpers/regression-process-tree.mjs";
+import {
+  captureLegacyBackupProof,
+  inspectLegacyBackups,
+  prepareLegacyBackupAllowlist,
+  applyLegacyBackupCompatibility
+} from "./helpers/legacy-backup-material-return-compatibility.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
@@ -27,6 +33,9 @@ const databaseUser = process.env.JDY_DATABASE_USER || "jdy";
 const databasePassword = process.env.JDY_DATABASE_PASSWORD || "jdy_dev";
 const token = randomBytes(6).toString("hex");
 const runResultPath = path.join(isolationDir, `a141-migration-${token}-result.json`);
+const backupProofPath = path.join(isolationDir, `a141-migration-${token}-legacy-backup-proof.json`);
+const backupCompatibilityPendingPath = path.join(isolationDir, `a141-migration-${token}-material-return-pending.json`);
+const backupCompatibilityReceiptPath = path.join(isolationDir, `a141-migration-${token}-material-return-receipt.json`);
 const upperToken = token.toUpperCase();
 const upgradeDatabase = `jdy_a141_mig_${token}`;
 const freshDatabase = `jdy_a141_fresh_${token}`;
@@ -1023,6 +1032,22 @@ try {
     backup: legacySnapshot(backupSchema, fixtures.tenant, false)
   };
   assert(same(beforeSnapshots.tenant, beforeSnapshots.backup), "V101 backup does not exactly match the tenant fixture");
+  const compatibilitySql = (statement) => psql(upgradeDatabase, statement);
+  const sourceProof = captureLegacyBackupProof({
+    sql: compatibilitySql,
+    database: upgradeDatabase,
+    ownedDatabases: createdDatabases,
+    backupIds: [backupId],
+    expectedVersion: "101",
+    runId: token,
+    sourceScript: "scripts/a141-settlement-migration-regression.mjs",
+    filePath: backupProofPath
+  });
+  const compatibilityProofs = [sourceProof];
+  result.backupCompatibility = {
+    sourceProof: { filePath: path.relative(rootDir, sourceProof.filePath), sha256: sourceProof.sha256 }
+  };
+  await persistResult();
   result.upgrade.fixtures = {
     schemas: ["public", tenantSchema, backupSchema],
     receiptsPerSchema: 2,
@@ -1183,6 +1208,47 @@ try {
     afterDigest: digest(tenantAfterSync),
     idempotent: true
   };
+
+  requireClosedOwnedProcesses("inspect and compensate the proven historical backup");
+  const compatibilityState = inspectLegacyBackups({ sql: compatibilitySql, backupIds: [backupId] });
+  const compatibilityManifest = prepareLegacyBackupAllowlist({
+    state: compatibilityState,
+    proofs: compatibilityProofs,
+    backupIds: [backupId],
+    authorization: { kind: "run-owned-fixture", runId: token, backupIds: [backupId] }
+  });
+  result.backupCompatibility.manifestSha256 = compatibilityManifest.sha256;
+  const compatibilityOptions = {
+    sql: compatibilitySql,
+    manifest: compatibilityManifest,
+    proofs: compatibilityProofs,
+    pendingPath: backupCompatibilityPendingPath,
+    receiptPath: backupCompatibilityReceiptPath,
+    maintenanceWindow: true
+  };
+  const compatibilityReceipt = applyLegacyBackupCompatibility(compatibilityOptions);
+  assert(compatibilityReceipt.ok === true && compatibilityReceipt.changed === true,
+    "proven historical backup must receive its first material-return compatibility repair");
+  assert(compatibilityReceipt.manifestSha256 === compatibilityManifest.sha256,
+    "compatibility receipt must bind the explicitly authorized manifest");
+  const compatibilityRepeat = applyLegacyBackupCompatibility({ ...compatibilityOptions, receipt: compatibilityReceipt });
+  assert(compatibilityRepeat.ok === true && compatibilityRepeat.changed === false,
+    "repeating the recorded historical backup repair must be unchanged");
+  assert(compatibilityRepeat.manifestSha256 === compatibilityReceipt.manifestSha256
+    && same(compatibilityRepeat.after, compatibilityReceipt.after),
+    "repeat compatibility must preserve the exact recorded post-repair state");
+  result.backupCompatibility = {
+    ...result.backupCompatibility,
+    manifestSha256: compatibilityManifest.sha256,
+    receipt: {
+      ok: compatibilityReceipt.ok, changed: compatibilityReceipt.changed,
+      before: compatibilityReceipt.before.map(({ backupId, schemaDigest }) => ({ backupId, schemaDigest })),
+      after: compatibilityReceipt.after.map(({ backupId, schemaDigest }) => ({ backupId, schemaDigest })),
+      receiptPath: path.relative(rootDir, compatibilityReceipt.receiptPath)
+    },
+    repeatUnchanged: true
+  };
+  await persistResult();
 
   psql(upgradeDatabase, `
     INSERT INTO ${quoteIdentifier(backupSchema)}.md_import_batch (

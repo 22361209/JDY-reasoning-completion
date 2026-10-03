@@ -1,0 +1,58 @@
+{
+  "ok": true,
+  "kind": "offline-public-helper-contract",
+  "sourceDigests": {
+    "helper": "b1d1560d872d8658be4914fea0ae4fac4dbd72900c4ff9a42d51d97e3dbe77bd",
+    "fixtureScript": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a"
+  },
+  "cases": [
+    {
+      "name": "public capture/inspect/prepare/apply and exact receipt repeat",
+      "ok": true
+    },
+    {
+      "name": "SQL output parsing and explicit unique backup IDs",
+      "ok": true
+    },
+    {
+      "name": "capture requires successful creation, registered phase and matching run/database",
+      "ok": true
+    },
+    {
+      "name": "proofs bind actual sealed bytes, payload, source script and source database",
+      "ok": true
+    },
+    {
+      "name": "unknown old shapes, damaged current backups and provenance drift are rejected",
+      "ok": true
+    },
+    {
+      "name": "CTAS visible column order tolerates dropped attribute gaps but rejects reordering",
+      "ok": true
+    },
+    {
+      "name": "apply rejects altered authorization/source binding even after public digest recomputation",
+      "ok": true
+    },
+    {
+      "name": "apply requires maintenance exclusivity and the approved data/template snapshot",
+      "ok": true
+    },
+    {
+      "name": "repeat requires the saved receipt and exact repaired state, never just 92 tables",
+      "ok": true
+    },
+    {
+      "name": "exclusive file writes and transaction failure never fabricate durable success",
+      "ok": true
+    }
+  ],
+  "limitations": [
+    "No database, network, browser, child process or migration is executed.",
+    "The complete mock state uses synthetic tables, OIDs, rows, checksums and digests; migration filenames supply only realistic Flyway row shape.",
+    "SQL is observed and answered by a mock. SQL ordering assertions do not prove PostgreSQL syntax, locks, CTAS shape, rollback or data preservation.",
+    "Proof, pending and receipt files use the real helper filesystem path; an injected committed response followed by receipt write failure does not prove database commit behavior.",
+    "Historical provenance, real restore behavior and transaction semantics require the separately authorized PostgreSQL contract and A141/A151 runs."
+  ],
+  "temporaryFilesRemoved": true
+}

@@ -1,0 +1,302 @@
+{
+  "ok": true,
+  "runId": "c4d7d7f9652f",
+  "startedAt": "2026-10-03T03:53:16.240Z",
+  "completedAt": "2026-10-03T03:55:01.491Z",
+  "sourceScript": "scripts/legacy-backup-material-return-pg-contract.mjs",
+  "sourceProof": {
+    "filePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a209-r5/contract-c4d7d7f9652f/v123-source-proof.json",
+    "sha256": "231e2e9026a5596d72e0619ab4d21ca03d84b379ea362fffbd5af9f65dcd4303",
+    "actualVersion": "123",
+    "catalogCount": 90
+  },
+  "fixtureShapes": [
+    {
+      "label": "normal92",
+      "backupId": "9095e3a6-1b2e-4254-9fda-85a666cf0586",
+      "registeredTableCount": 92,
+      "actualTableCount": 92,
+      "returnRows": [
+        {
+          "name": "production_material_return",
+          "rowCount": "1"
+        },
+        {
+          "name": "production_material_return_line",
+          "rowCount": "1"
+        }
+      ]
+    },
+    {
+      "label": "damaged92",
+      "backupId": "0dad75c4-92b1-4439-904e-0ed70479adc2",
+      "registeredTableCount": 92,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "false_old90",
+      "backupId": "bb8e2d2c-6000-44de-a542-28cf6a397438",
+      "registeredTableCount": 90,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "sparse6",
+      "backupId": "c71e2440-36ec-4f91-b57f-73ca54767ed4",
+      "registeredTableCount": 6,
+      "actualTableCount": 6,
+      "returnRows": []
+    },
+    {
+      "label": "sparse3",
+      "backupId": "1072e1ef-273c-46d0-b8c6-4724b03026aa",
+      "registeredTableCount": 3,
+      "actualTableCount": 3,
+      "returnRows": []
+    },
+    {
+      "label": "sparse4",
+      "backupId": "d31fa42d-686b-4345-b9fb-089f07a1debb",
+      "registeredTableCount": 4,
+      "actualTableCount": 4,
+      "returnRows": []
+    }
+  ],
+  "accepted": {
+    "manifestSha256": "5d113bccc93a5b2434d25ebda6a856f892d90744d14ebb7992e4d229d5f9c860",
+    "receiptPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a209-r5/contract-c4d7d7f9652f/accepted-receipt.json",
+    "before": [
+      {
+        "backupId": "25831fda-ac0f-42ce-86c1-3022100c4e71",
+        "schemaDigest": "fe0fc6bd7c4d6e19fedb6768c47a14de76b6ec23085a3307400b0cd474c0e250"
+      },
+      {
+        "backupId": "b74e8fa9-a6a2-4a4e-873b-a09010f4b17f",
+        "schemaDigest": "517fd06a785ac3c7ab70fa676cea0f482c14035d789a9bcd934e1723cccb5b6d"
+      }
+    ],
+    "after": [
+      {
+        "backupId": "25831fda-ac0f-42ce-86c1-3022100c4e71",
+        "schemaDigest": "dc8d587399a03caddbe9a127ee8d49924abb49a12c9ecb2a8f0653726076ddd1"
+      },
+      {
+        "backupId": "b74e8fa9-a6a2-4a4e-873b-a09010f4b17f",
+        "schemaDigest": "6e09f424ddaacf2841d5dc8c2dafef92bcb8a8c87685f786589d54e3a020f75a"
+      }
+    ],
+    "protectedBeforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+    "protectedAfterSha256": "2d8b677a7861a2ece6cd7a46ee3a8241ff38b4584c2d00b68c2f68e2940dc38c"
+  },
+  "originalResultSha256": "1db1199fc084727744c1fca1f4b75456fe06ca642ee0f7cc1b70ec167d4d6e43",
+  "migrations": [
+    {
+      "target": "123",
+      "driver": "historical filesystem SQL",
+      "historyCount": 121,
+      "historySha256": "d86495167a3b8a95673601c6230e0e674075bb60444f806e556307956c9b7a09"
+    },
+    {
+      "target": "126",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "historyCount": 124,
+      "historySha256": "ba0bc3bb62b8626436b28d865e334f2b7bc1f3eaf1589b8bd2b0b2e1400daba2"
+    }
+  ],
+  "caseCount": 25,
+  "cases": [
+    {
+      "label": "cli-inspect-is-review-only",
+      "ok": true
+    },
+    {
+      "label": "no-source-proof",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "no-maintenance-window",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "normal92-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "damaged92-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "false-old90-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "sparse6-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "sparse3-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "sparse4-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "single-missing-table",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "047a421487dfeae444e35e5f03d474f060adce8664f11890993ba8ca3c4e628a",
+      "afterSha256": "047a421487dfeae444e35e5f03d474f060adce8664f11890993ba8ca3c4e628a"
+    },
+    {
+      "label": "extra-missing-table",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "166471ce7634e73f18791069ed14495360eb2f4c06e435459b8f59c3c525173c",
+      "afterSha256": "166471ce7634e73f18791069ed14495360eb2f4c06e435459b8f59c3c525173c"
+    },
+    {
+      "label": "return-name-is-view",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "edeb9669ccca009d09f23374e967adb336dcc8f82dc76bac454f30469303f285",
+      "afterSha256": "edeb9669ccca009d09f23374e967adb336dcc8f82dc76bac454f30469303f285"
+    },
+    {
+      "label": "backup-registration-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "97e6f3ab272d43db2c625be4186d1b1e62e19f3e17661e47d4dd989f1045dd35",
+      "afterSha256": "97e6f3ab272d43db2c625be4186d1b1e62e19f3e17661e47d4dd989f1045dd35"
+    },
+    {
+      "label": "public-schema-overlap",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "d00714889bdce4754c22f204fcbc8a843cc2c98f54588950e7d9e8e1888d66d5",
+      "afterSha256": "d00714889bdce4754c22f204fcbc8a843cc2c98f54588950e7d9e8e1888d66d5"
+    },
+    {
+      "label": "disabled-live-tenant-overlap",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "935db8e00c6bb85b773d0ea0fa9303298b7b7d51d30a33729448c27c83a22757",
+      "afterSha256": "935db8e00c6bb85b773d0ea0fa9303298b7b7d51d30a33729448c27c83a22757"
+    },
+    {
+      "label": "schema-oid-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2b10f13adc090716431fead02d96afa8c946ea2c7825998a75881092a9284914",
+      "afterSha256": "2b10f13adc090716431fead02d96afa8c946ea2c7825998a75881092a9284914"
+    },
+    {
+      "label": "old-table-structure-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "4eca608028091e3ba20877e9ca8b0172c839e0a7f9266091bd081afad9468ae2",
+      "afterSha256": "4eca608028091e3ba20877e9ca8b0172c839e0a7f9266091bd081afad9468ae2"
+    },
+    {
+      "label": "old-table-data-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "e0288a732c122db15f7c18225f1335b1e49e8e8c3a20f109b5eab9c34c6ca503",
+      "afterSha256": "e0288a732c122db15f7c18225f1335b1e49e8e8c3a20f109b5eab9c34c6ca503"
+    },
+    {
+      "label": "public-template-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "df24ec4df5b036cd1b8efdf65e52c84a897b0038f7e96172a9a4e6e2281919f2",
+      "afterSha256": "df24ec4df5b036cd1b8efdf65e52c84a897b0038f7e96172a9a4e6e2281919f2"
+    },
+    {
+      "label": "second-target-preflight-rejection",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "0c234fc77b0b9eed8aa0952fa680c4ab06c9417a90ddcb5f39ac376d8020d19e",
+      "afterSha256": "0c234fc77b0b9eed8aa0952fa680c4ab06c9417a90ddcb5f39ac376d8020d19e"
+    },
+    {
+      "label": "second-target-ddl-transaction-rollback",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e",
+      "afterSha256": "3f104b0a37c360881d27e03e3ed53a1d18b6da677bb54c3acca54c9dbb75bc6e"
+    },
+    {
+      "label": "two-proven-old-backups-repaired",
+      "ok": true,
+      "driver": "actual CLI apply",
+      "manifestSha256": "5d113bccc93a5b2434d25ebda6a856f892d90744d14ebb7992e4d229d5f9c860",
+      "manifestFileSha256": "942b7cc814ad9140d575bbe5846b6dd779a279051a6755080dbcaddc946286b5",
+      "receiptFileSha256": "d7eb90432a54fae344a693331aa19b588db69d032156594017a7f5625df18080",
+      "publicUnchanged": true,
+      "liveTenantUnchanged": true,
+      "unselectedBackupCount": 6,
+      "oldTableCountPerTarget": 90,
+      "newEmptyTableCountPerTarget": 2
+    },
+    {
+      "label": "receipt-bound-repeat",
+      "ok": true,
+      "changed": false,
+      "driver": "actual CLI apply --repeat"
+    },
+    {
+      "label": "repaired-shape-without-receipt",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2d8b677a7861a2ece6cd7a46ee3a8241ff38b4584c2d00b68c2f68e2940dc38c",
+      "afterSha256": "2d8b677a7861a2ece6cd7a46ee3a8241ff38b4584c2d00b68c2f68e2940dc38c"
+    },
+    {
+      "label": "forged-receipt",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2d8b677a7861a2ece6cd7a46ee3a8241ff38b4584c2d00b68c2f68e2940dc38c",
+      "afterSha256": "2d8b677a7861a2ece6cd7a46ee3a8241ff38b4584c2d00b68c2f68e2940dc38c"
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "errors": 0,
+    "databaseResidue": [],
+    "redisKeysRemaining": 0,
+    "processes": [
+      {
+        "name": "a209r5-c4d7d7f9652f",
+        "pid": 97602,
+        "port": 63958,
+        "status": "closed"
+      }
+    ]
+  },
+  "scope": "real isolated PostgreSQL V123 to V126 constructed fixtures and actual CLI; not full or arbitrary existing backup provenance"
+}

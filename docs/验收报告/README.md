@@ -1,6 +1,6 @@
 ---
-reportCount: 213
-reportFileListSha256: 77aa4184dd177f0f0ef2d3ca978aeb1b5bb82444af062a096058cc6bfabbc80e
+reportCount: 214
+reportFileListSha256: 776a64b745b3004961b4d3701ced1e9b3997751563e769d60ff392e606086e3a
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 77aa4184dd177f0f0ef2d3ca978aeb1b5bb82444af062a096058cc6bfa
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A209-R5 历史备份恢复兼容与来源证明](验收报告-A209-R5-历史备份恢复兼容与来源证明-20261003.md)：真实PG25/25、A141/A151定向全过；未知来源与损坏备份不补壳。
 
 - [A208 当前验收证据可重建合同](验收报告-A208-当前验收证据可重建合同-20261003.md)：当前A153定向1/1、22图/28报表、完整证据发布消费和清理通过；历史缺图事实保留。
 

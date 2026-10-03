@@ -1,0 +1,28 @@
+{
+  "acceptedPgRunId": "c4d7d7f9652f",
+  "a141RunId": "52464d79db7e4d35b7db3bcd9f0e3bcc",
+  "a151RunId": "4175c9b4e06443a98d95b87392a002e9",
+  "baseline": "b1e702ad972268f6f9328b12d47a73e8c638415c",
+  "sourceSha256": {
+    "scripts/helpers/legacy-backup-material-return-compatibility.mjs": "248bd59d31cdc792c3d05d731b9c3a38bff84851ab1c01e47edfc37f86a791bb",
+    "scripts/legacy-backup-material-return-compatibility.mjs": "900c67000bd4f86defc0396756260c93c732e373c0b889c8d1ecb449954fccfe",
+    "scripts/legacy-backup-material-return-contract.mjs": "9eb64ef55353b868b8d3065477d51539bca49f6e63e1a7f3df7538d5c5bf9128",
+    "scripts/legacy-backup-material-return-pg-contract.mjs": "b9c216f3934ee51ba74621a682fe77fd3a45eeff12a1369232c1d2cdf4a1e367",
+    "scripts/a141-settlement-migration-regression.mjs": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+    "scripts/a151-material-scrap-migration-regression.mjs": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+    "scripts/helpers/regression-preflight.mjs": "37c25e6dabce821f1c293c44f63085dae521965ef6e48b33376a638f95b3d49b",
+    "scripts/regression-admin-credential-contract.mjs": "9ade34543d437963d4c9ef28d4e13047b46d64c2859424647eb75565f3a626a3"
+  },
+  "assets": {
+    "a141-migration-evidence.json": "c128a5a928f0f00b3bf089610946fad82aab638256ff4ed2716672ef7bb4959d",
+    "a141-suite-summary.json": "6865d639a58ed70cc3c7bf47ce6a1217e6a5fee0de5d1fa8c141ac500fef90ac",
+    "a151-migration-evidence.json": "7e25e2d8c195dedb56505dced57217b2ac561b586de6838bf4087788e5665789",
+    "a151-suite-summary.json": "ce6d5fd894de852e3e762f71493d8684e7f768171142acb5f0bb3e93a775c417",
+    "accepted-pg-contract.json": "113238e93a95e4a99a3b933e0a4d487b0f8bc9cb5d965698f1852267e0c915ed",
+    "auth-contract.json": "3401524386d2dfa3348290519bb9eba820be6a7b9f84cccf771cc764bf41693c",
+    "offline-contract.json": "ee1e79f85c61343b17bc44bb6ef839e616eff7f5d6f4a3f9887deed59e99284c",
+    "pg-attempt-4f21662b03b6.json": "2ddcd997e68097fa34d8a371695c4c98e35d5bec0c784e33ecbbb271cebfc0ed",
+    "pg-attempt-946f4a061b98.json": "7bc40a6ac75410c089a741676d1a3aef58ae06111925a420156e95b65144af43",
+    "review-and-checks.json": "1ebbb54e26edcc6451e6de49d35deb9488ea0a9270092ed08df16340a857dcef"
+  }
+}

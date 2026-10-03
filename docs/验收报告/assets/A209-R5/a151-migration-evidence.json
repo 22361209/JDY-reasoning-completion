@@ -1,0 +1,134 @@
+{
+  "ok": true,
+  "token": "2abf609e3a51",
+  "originalResultSha256": "78b4eb27d1996825eb224badeab66a4a4fc60fdc83dac4c471a3671be6d03bc9",
+  "historicalSourceVersion": "107",
+  "sourceCatalogCount": 82,
+  "upgrade": {
+    "publicTopology": {
+      "fk": 207,
+      "pk": 92,
+      "uk": 90,
+      "check": 130,
+      "tables": 92
+    },
+    "tenantTopology": {
+      "fk": 203,
+      "pk": 92,
+      "uk": 90,
+      "check": 130,
+      "tables": 92
+    },
+    "syncCounts": [
+      92,
+      92
+    ],
+    "historicalBackupTableCount": 82
+  },
+  "latestVersion": "126",
+  "repeat": {
+    "noOp": true,
+    "v108Rows": 1,
+    "v109Rows": 1,
+    "v110Rows": 1,
+    "v111Rows": 1,
+    "v112Rows": 1,
+    "v113Rows": 1,
+    "currentHeadRows": 1
+  },
+  "restore": {
+    "status": 200,
+    "scrapRows": 0,
+    "backupMetadataTableCount": 82,
+    "targetManagedTables": 92
+  },
+  "fresh": {
+    "publicTopology": {
+      "fk": 207,
+      "pk": 92,
+      "uk": 90,
+      "check": 130,
+      "tables": 92
+    },
+    "tenantTopology": {
+      "fk": 203,
+      "pk": 92,
+      "uk": 90,
+      "check": 130,
+      "tables": 92
+    }
+  },
+  "freshVersion": "126",
+  "backupCompatibility": {
+    "sourceProof": {
+      "filePath": "verification/a151-material-scrap-migration-isolation/a151-migration-2abf609e3a51-legacy-backup-proof.json",
+      "sha256": "04c4c069d0633b5c8fb43d26962f15ebf0b1394c41866eb88b257bdaf8da520c"
+    },
+    "manifestSha256": "004923d0a25d36112038b0f8839ff29d4ce1c057fb37d866130f3e491f230b50",
+    "receipt": {
+      "ok": true,
+      "changed": true,
+      "before": [
+        {
+          "backupId": "3cdce3bb-4fcc-4223-84aa-58e80f47cca5",
+          "schemaDigest": "e86da9cf61ec91e6cb063683205d881ffdd577f95813e044532b13e8b88b1c71"
+        }
+      ],
+      "after": [
+        {
+          "backupId": "3cdce3bb-4fcc-4223-84aa-58e80f47cca5",
+          "schemaDigest": "75532eae7170682ec1bf66af37096050551a1af44655fb4d648f3e29a05039ae"
+        }
+      ],
+      "receiptPath": "verification/a151-material-scrap-migration-isolation/a151-migration-2abf609e3a51-material-return-receipt.json"
+    },
+    "repeatUnchanged": true
+  },
+  "cleanup": {
+    "databases": {
+      "residue": ""
+    },
+    "redisKeys": [],
+    "errors": [],
+    "processResidue": [],
+    "forcedProcessKills": [],
+    "createdDatabases": [
+      "jdy_a151_mig_2abf609e3a51",
+      "jdy_a151_fresh_2abf609e3a51"
+    ],
+    "processStates": [
+      {
+        "name": "a151-migration-2abf609e3a51-flyway-1",
+        "pid": 41260,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-2abf609e3a51-flyway-1.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-2abf609e3a51-flyway-2",
+        "pid": 50339,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-2abf609e3a51-flyway-2.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-2abf609e3a51-restore-3",
+        "pid": 55928,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-2abf609e3a51-restore-3.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-2abf609e3a51-flyway-4",
+        "pid": 61918,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-2abf609e3a51-flyway-4.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-2abf609e3a51-flyway-5",
+        "pid": 68613,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-2abf609e3a51-flyway-5.log",
+        "status": "closed"
+      }
+    ],
+    "unprovenProcesses": [],
+    "processesClosed": true
+  }
+}

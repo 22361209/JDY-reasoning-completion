@@ -867,6 +867,19 @@ assertA208Blocked("Manifest cannot access the private isolated-runtime proof", a
   `${a208IsolatedSource}\nimport { regressionIsolatedBackendOnly } from "./helpers/regression-auth.mjs";`, "export");
 
 const a208Helpers = ["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"];
+const backupCompatibilityImport = 'import { inspectLegacyBackups } from "./helpers/legacy-backup-material-return-compatibility.mjs";';
+for (const script of ["scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"]) {
+  const actualSource = await readFile(path.join(rootDir, script), "utf8");
+  assert(actualSource.includes('from "./helpers/legacy-backup-material-return-compatibility.mjs"'), "reviewed entries must actually import backup compatibility");
+  assert.deepEqual(classify(script, actualSource).violations, [], "reviewed legacy imports must retain their complete isolated-origin proof");
+}
+for (const script of [a208EntryScript, a136EntryScript, "scripts/a141-other-migration-regression.mjs", "scripts/unknown-backup-regression.mjs"]) {
+  assertA208Blocked("backup compatibility cannot be imported by other entries", script, backupCompatibilityImport, "audited static regression module set");
+  adversarialCases += 1;
+}
+assertA208Blocked("backup compatibility cannot be re-exported through another helper", "scripts/helpers/contract-backup-proxy.mjs",
+  'export * from "./legacy-backup-material-return-compatibility.mjs";', "audited static regression module set");
+adversarialCases += 1;
 for (const helper of a208Helpers) {
   const dependency = `import "./helpers/${helper}.mjs";`;
   assert.deepEqual(classify(a208EntryScript, `${a208IsolatedSource}\n${dependency}`).violations, [],

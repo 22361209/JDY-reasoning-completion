@@ -1,0 +1,244 @@
+{
+  "ok": false,
+  "runId": "4f21662b03b6",
+  "startedAt": "2026-10-03T03:50:37.655Z",
+  "completedAt": "2026-10-03T03:52:15.443Z",
+  "sourceScript": "scripts/legacy-backup-material-return-pg-contract.mjs",
+  "sourceProof": {
+    "filePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a209-r5/contract-4f21662b03b6/v123-source-proof.json",
+    "sha256": "fd007833c30df6acc19db824bbdaec5b9fcff308406ea959f3602e9426aa8663",
+    "actualVersion": "123",
+    "catalogCount": 90
+  },
+  "fixtureShapes": [
+    {
+      "label": "normal92",
+      "backupId": "ee9cbdd7-0f2a-40d0-b474-c7105e1d5db0",
+      "registeredTableCount": 92,
+      "actualTableCount": 92,
+      "returnRows": [
+        {
+          "name": "production_material_return",
+          "rowCount": "1"
+        },
+        {
+          "name": "production_material_return_line",
+          "rowCount": "1"
+        }
+      ]
+    },
+    {
+      "label": "damaged92",
+      "backupId": "063b755a-ce72-4495-aa37-ae7d74a91bce",
+      "registeredTableCount": 92,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "false_old90",
+      "backupId": "9248abbd-debf-4f34-b3a3-038969cfe51f",
+      "registeredTableCount": 90,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "sparse6",
+      "backupId": "3f9b1cf3-a926-4cc9-8978-50f24f389b0c",
+      "registeredTableCount": 6,
+      "actualTableCount": 6,
+      "returnRows": []
+    },
+    {
+      "label": "sparse3",
+      "backupId": "58e5e975-5579-4f6c-ac7d-489f7b6a610f",
+      "registeredTableCount": 3,
+      "actualTableCount": 3,
+      "returnRows": []
+    },
+    {
+      "label": "sparse4",
+      "backupId": "46544929-ffa9-4bbf-b79e-fc4fd53d4c26",
+      "registeredTableCount": 4,
+      "actualTableCount": 4,
+      "returnRows": []
+    }
+  ],
+  "originalResultSha256": "a85a298a6e9203737664f003316aaac862dd8ace248d13f5951a1a271bad9d7c",
+  "migrations": [
+    {
+      "target": "123",
+      "driver": "historical filesystem SQL",
+      "historyCount": 121,
+      "historySha256": "d86495167a3b8a95673601c6230e0e674075bb60444f806e556307956c9b7a09"
+    },
+    {
+      "target": "126",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "historyCount": 124,
+      "historySha256": "ba0bc3bb62b8626436b28d865e334f2b7bc1f3eaf1589b8bd2b0b2e1400daba2"
+    }
+  ],
+  "caseCount": 21,
+  "cases": [
+    {
+      "label": "cli-inspect-is-review-only",
+      "ok": true
+    },
+    {
+      "label": "no-source-proof",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "no-maintenance-window",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "normal92-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "damaged92-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "false-old90-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "sparse6-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "sparse3-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "sparse4-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    },
+    {
+      "label": "single-missing-table",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "6b5248c22c33e237257315eaba1bf3c978f7dc33f3bb5794225835fc8911edb0",
+      "afterSha256": "6b5248c22c33e237257315eaba1bf3c978f7dc33f3bb5794225835fc8911edb0"
+    },
+    {
+      "label": "extra-missing-table",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "bd1fb6179ae471c9f51ab7787f4035ac04c30ad35cf2d2aee22e5edcd4560a68",
+      "afterSha256": "bd1fb6179ae471c9f51ab7787f4035ac04c30ad35cf2d2aee22e5edcd4560a68"
+    },
+    {
+      "label": "return-name-is-view",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "20b5bfd5aaf6ff6f623be1a4279928edf4143869ee235467f7368e25013b59dd",
+      "afterSha256": "20b5bfd5aaf6ff6f623be1a4279928edf4143869ee235467f7368e25013b59dd"
+    },
+    {
+      "label": "backup-registration-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "969792979d8ae8c415c2c808bb9fe153393e58fa7b54868ba8b9496dc576017a",
+      "afterSha256": "969792979d8ae8c415c2c808bb9fe153393e58fa7b54868ba8b9496dc576017a"
+    },
+    {
+      "label": "public-schema-overlap",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "bc319dd4e690c72fa790939aee4053966603aa57339fbb3cdffaf518191deaec",
+      "afterSha256": "bc319dd4e690c72fa790939aee4053966603aa57339fbb3cdffaf518191deaec"
+    },
+    {
+      "label": "disabled-live-tenant-overlap",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "fabfcfecb594e14bb2d06c99c003090a6e69fdc01431ac5db5b1a918f3583d52",
+      "afterSha256": "fabfcfecb594e14bb2d06c99c003090a6e69fdc01431ac5db5b1a918f3583d52"
+    },
+    {
+      "label": "schema-oid-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "0fd3fbac5bf68fc135d65d82dd74dc78025fbab9c71efb3ee6eca45a1b3d16ff",
+      "afterSha256": "0fd3fbac5bf68fc135d65d82dd74dc78025fbab9c71efb3ee6eca45a1b3d16ff"
+    },
+    {
+      "label": "old-table-structure-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "f185110f6d26b5394d3659b4a3e1158ea79ebd3872e0ab72cf4fd77837158cc1",
+      "afterSha256": "f185110f6d26b5394d3659b4a3e1158ea79ebd3872e0ab72cf4fd77837158cc1"
+    },
+    {
+      "label": "old-table-data-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "c76bd616b0cdeb4d70fb918472c752d215bfb7bc180b7dada598980455243bab",
+      "afterSha256": "c76bd616b0cdeb4d70fb918472c752d215bfb7bc180b7dada598980455243bab"
+    },
+    {
+      "label": "public-template-drift",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "6e43491a8d9dc668c59966826aa329f5707881fb74f123a7096eddefb3da4df3",
+      "afterSha256": "6e43491a8d9dc668c59966826aa329f5707881fb74f123a7096eddefb3da4df3"
+    },
+    {
+      "label": "second-target-preflight-rejection",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "1e6ba9482f6e40583195ec895d09386de90c688df1e5e166fcd1b4e7c6a6f6e4",
+      "afterSha256": "1e6ba9482f6e40583195ec895d09386de90c688df1e5e166fcd1b4e7c6a6f6e4"
+    },
+    {
+      "label": "second-target-ddl-transaction-rollback",
+      "ok": true,
+      "rejected": true,
+      "beforeSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873",
+      "afterSha256": "2f1e74ff86f5eb6203e35ed14e1161cd9bb5f8deb5ec8bd7a571b59e78b17873"
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "errors": 0,
+    "databaseResidue": [],
+    "redisKeysRemaining": 0,
+    "processes": [
+      {
+        "name": "a209r5-4f21662b03b6",
+        "pid": 91446,
+        "port": 63701,
+        "status": "closed"
+      }
+    ]
+  },
+  "failureClassification": "current diff SQL JSON extraction/subtraction precedence; fixed explicit parentheses",
+  "scope": "real isolated PostgreSQL V123 to V126 constructed fixtures and actual CLI; not full or arbitrary existing backup provenance"
+}

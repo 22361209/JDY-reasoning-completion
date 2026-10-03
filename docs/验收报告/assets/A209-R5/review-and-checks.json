@@ -1,0 +1,40 @@
+{
+  "syntax": {
+    "files": 8,
+    "passed": true,
+    "changedFilesRechecked": true
+  },
+  "diffCheck": true,
+  "independentReviews": [
+    "core provenance and live schema fixes closed",
+    "maintenance activity snapshot refresh closed",
+    "real PostgreSQL and CLI contract reviewed",
+    "CTAS physical attnum gap comparison fix reviewed",
+    "SQL jsonb precedence fix reviewed",
+    "A141 semantic restore and suite evidence verified",
+    "A151 historical source, customer restore, fresh/repeat and suite evidence verified"
+  ],
+  "staticAttempts": [
+    {
+      "attempt": 1,
+      "ok": false,
+      "cause": "new test positive lacked full isolated-origin source"
+    },
+    {
+      "attempt": 2,
+      "ok": false,
+      "cause": "new direct PostgreSQL contract filename mistakenly matched manifest regression discovery"
+    },
+    {
+      "attempt": 3,
+      "ok": true,
+      "sourceBoundaryUnchanged": true
+    }
+  ],
+  "limits": [
+    "offline contract does not execute SQL and its embedded helper hash precedes the final SQL-parentheses fix; that fix is covered by constant SQL repro and final real PG/A141/A151",
+    "no actual competing-new-client race injection; refresh uses pg_stat_clear_snapshot before each activity check",
+    "hashes are content binding, not signatures or proof of unknown external historical provenance",
+    "no full/system area rerun or push"
+  ]
+}
