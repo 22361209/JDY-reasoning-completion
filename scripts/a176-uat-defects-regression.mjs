@@ -11,10 +11,11 @@ function assert(condition, message) {
   }
 }
 
-const [systemApi, appVue, masterRecordPage] = await Promise.all([
+const [systemApi, appVue, masterRecordPage, candidateApi] = await Promise.all([
   readFile(path.join(rootDir, "frontend/src/services/systemApi.ts"), "utf8"),
   readFile(path.join(rootDir, "frontend/src/app/App.vue"), "utf8"),
-  readFile(path.join(rootDir, "frontend/src/modules/master-data/MasterDataRecordPage.vue"), "utf8")
+  readFile(path.join(rootDir, "frontend/src/modules/master-data/MasterDataRecordPage.vue"), "utf8"),
+  readFile(path.join(rootDir, "frontend/src/services/masterCandidateApi.ts"), "utf8")
 ]);
 
 assert(
@@ -46,12 +47,15 @@ assert(
   "UAT-DEF-002: a successfully audited product name must return to the source material form"
 );
 assert(
-  /filter\(\(row\) => String\(row\.auditStatus \?\? "已审核"\) === "已审核"\)/.test(masterRecordPage),
-  "UAT-DEF-002: lookup options must never fall back to unaudited rows"
+  masterRecordPage.includes("await fetchMasterCandidates(lookup.listKey,")
+    && candidateApi.includes('status: { operator: "等于", value: "启用" }')
+    && candidateApi.includes('auditStatus: { operator: "等于", value: "已审核" }'),
+  "UAT-DEF-002: strict lookup eligibility must be applied by the server before paging"
 );
 assert(
-  /fetchListRows\(lookup\.listKey, \{\s*keyword,\s*status: "启用"/.test(masterRecordPage),
-  "A181-006: lookup input must send its keyword to the server and request enabled rows"
+  masterRecordPage.includes('keyword: options.exactField ? "" : keyword')
+    && masterRecordPage.includes('columnFilters: options.exactField ? { [options.exactField]: { operator: "等于", value: keyword } }'),
+  "A181-006: normal lookup sends its keyword and exact validation sends an exact field predicate"
 );
 assert(
   masterRecordPage.includes("lookupRequestSeq")
@@ -64,8 +68,19 @@ assert(
   "A181-006: strict lookup save must verify the exact value with the server before rejecting it"
 );
 assert(
-  /const cachedOption = resolveLookupOption\(field, rawValue\);\s*if \(cachedOption\) \{\s*return \{ option: cachedOption, error: "", stale: false \};\s*\}\s*const result = await queryLookupOptions/.test(masterRecordPage),
-  "A181-006: audited enabled cache matches must remain case-insensitive before the server fallback"
+  !masterRecordPage.includes("option: cachedOption")
+    && /for \(const exactField of exactFields\)[\s\S]*await queryLookupOptions[\s\S]*await fetchCasefoldCandidateRows/.test(masterRecordPage)
+    && /await fetchCasefoldCandidateRows[\s\S]*requestSeq !== lookupRequestSeq\[field.name\]/.test(masterRecordPage),
+  "A181-006: case-insensitive compatibility follows server exact misses and must reject stale results"
+);
+assert(
+  candidateApi.includes("await collectCandidateRows(listKey, {}, selection)")
+    && candidateApi.includes("await collectCandidateRows(listKey, exactLookupFilters(listKey, canonical), selection)")
+    && candidateApi.includes("matches.length > 1")
+    && candidateApi.includes("data.total > 500")
+    && candidateApi.includes("expectedTotal !== data.total")
+    && candidateApi.includes("seen.has(id)"),
+  "A181-006: casefold uniqueness requires complete bounded real candidates and canonical server revalidation"
 );
 assert(
   masterRecordPage.includes('{{ saveLabel || "保存" }}')

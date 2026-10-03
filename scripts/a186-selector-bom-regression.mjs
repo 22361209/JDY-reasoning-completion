@@ -105,6 +105,38 @@ function listPayload(rows, url) {
   };
 }
 
+function candidateListPayload(rows, url) {
+  const keywordTokens = (url.searchParams.get("keyword") || "").trim().split(/\s+/).filter(Boolean);
+  const columnFilters = JSON.parse(url.searchParams.get("columnFilters") || "{}");
+  const status = url.searchParams.get("status") || "";
+  const filtered = rows.filter(row => (!status || status === "全部" || row.status === status)
+    && keywordTokens.every(token => [row.code, row.name, row.spec].some(value => String(value ?? "").includes(token)))
+    && Object.entries(columnFilters).every(([field, filter]) => {
+      const actual = String(row[field] ?? ""), expected = String(filter.value ?? "");
+      switch (filter.operator || "包含") {
+        case "等于": return actual === expected;
+        case "不等于": return actual !== expected;
+        case "包含": return actual.includes(expected);
+        case "不包含": return !actual.includes(expected);
+        case "以……开始": return actual.startsWith(expected);
+        case "以……结束": return actual.endsWith(expected);
+        case "为空": return actual.trim() === "";
+        case "不为空": return actual.trim() !== "";
+        default: throw new Error(`A186 unsupported candidate filter: ${filter.operator}`);
+      }
+    }));
+  const sortField = url.searchParams.get("sortField");
+  if (sortField) {
+    const direction = url.searchParams.get("sortOrder") === "desc" ? -1 : 1;
+    filtered.sort((left, right) => {
+      const a = String(left[sortField] ?? ""), b = String(right[sortField] ?? "");
+      return (a < b ? -1 : a > b ? 1 : 0) * direction;
+    });
+  }
+  const page = Number(url.searchParams.get("page") || 1), pageSize = Number(url.searchParams.get("pageSize") || 100);
+  return { page, pageSize, total: filtered.length, rows: filtered.slice((page - 1) * pageSize, page * pageSize) };
+}
+
 async function fulfillJson(route, data, status = 200) {
   await route.fulfill({
     status,
@@ -478,14 +510,8 @@ try {
         gated.started.resolve();
         await gated.release.promise;
       }
-      const rows = bomMode === "emptyFull"
-        ? [raceProductB]
-        : keyword.includes(raceProductA.code)
-          ? [raceProductA]
-          : keyword.includes(raceProductB.code)
-            ? [raceProductB]
-            : [product];
-      await fulfillJson(route, listPayload(rows, url));
+      const rows = bomMode === "emptyFull" ? [raceProductB] : [product, raceProductA, raceProductB];
+      await fulfillJson(route, candidateListPayload(rows, url));
       gated?.completed.resolve();
       return;
     }
@@ -495,7 +521,7 @@ try {
     }
     if (url.pathname === "/api/lists/warehouse-master-selector") {
       evidence.requests.warehouseLists += 1;
-      await fulfillJson(route, listPayload(warehouses, url));
+      await fulfillJson(route, candidateListPayload(warehouses, url));
       return;
     }
     if (url.pathname === "/api/lists/bom-list") {
@@ -558,14 +584,14 @@ try {
   const delayedSelectorRelease = deferred();
   const delayedSelectorCompleted = deferred();
   productListGate = {
-    keyword: "A186-DELAYED-SELECTOR",
+    keyword: product.code,
     started: delayedSelectorStarted,
     release: delayedSelectorRelease,
     completed: delayedSelectorCompleted
   };
   const delayedInput = page.getByTestId("sales-line-product");
   await delayedInput.focus();
-  await delayedInput.fill("A186-DELAYED-SELECTOR");
+  await delayedInput.fill(product.code);
   await delayedSelectorStarted.promise;
   await page.getByTestId("sales-line-insert").click();
   await page.getByTestId("sales-line-delete").click();
@@ -852,12 +878,12 @@ try {
   const salesOutSelectorRelease = deferred();
   const salesOutSelectorCompleted = deferred();
   productListGate = {
-    keyword: "A186-SALES-OUT-DELAYED",
+    keyword: product.code,
     started: salesOutSelectorStarted,
     release: salesOutSelectorRelease,
     completed: salesOutSelectorCompleted
   };
-  await page.getByTestId("sales-out-line-product").fill("A186-SALES-OUT-DELAYED");
+  await page.getByTestId("sales-out-line-product").fill(product.code);
   await salesOutSelectorStarted.promise;
   await page.getByTestId("sales-out-line-insert").click();
   await page.getByTestId("sales-out-line-delete").click();
@@ -942,6 +968,9 @@ try {
   bomMode = "emptyFull";
   await page.getByTestId("production-plan-select-product-1").click();
   await page.getByTestId("master-selector-source-selector-dialog").waitFor({ state: "visible", timeout: 10000 });
+  await page.getByTestId("master-selector-source-selector-search").fill(raceProductB.code);
+  await page.getByTestId("master-selector-source-selector-query").click();
+  await page.getByTestId(`master-selector-source-line-${raceProductB.code}`).waitFor({ state: "visible", timeout: 10000 });
   await page.getByTestId(`master-selector-source-line-${raceProductB.code}`).click();
   await page.getByText(new RegExp(`物料 ${raceProductB.code} 没有已审核、启用的当前 BOM`)).waitFor({ state: "visible", timeout: 10000 });
   assert(await page.getByTestId("production-plan-product-code-1").inputValue() === raceProductB.code, "full selector empty BOM must leave the attempted B code, not stale A code");

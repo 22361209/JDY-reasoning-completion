@@ -1010,6 +1010,7 @@ const standardDocument = readFileSync("frontend/src/components/StandardDocument.
 const documentActionRules = readFileSync("frontend/src/components/actions/documentActionRules.ts", "utf8");
 const masterDataTypes = readFileSync("frontend/src/modules/master-data/types.ts", "utf8");
 const masterDataRecordPage = readFileSync("frontend/src/modules/master-data/MasterDataRecordPage.vue", "utf8");
+const appMasterDataSource = readFileSync("frontend/src/app/App.vue", "utf8");
 const masterDataFormDialog = readFileSync("frontend/src/modules/master-data/MasterDataFormDialog.vue", "utf8");
 const productMasterFields = readFileSync("frontend/src/modules/master-data/product/fields.ts", "utf8");
 const productCategoryFields = readFileSync("frontend/src/modules/master-data/product-category/fields.ts", "utf8");
@@ -1430,8 +1431,23 @@ assertContains(
 );
 assertContains(
   productMasterFields,
-  /冲压车间[\s\S]*?焊接车间[\s\S]*?金工车间[\s\S]*?安装车间[\s\S]*?包装车间/,
-  "物料默认生产车间建议词必须包含冲压、焊接、金工、安装、包装"
+  /name:\s*"defaultWorkshop"[^\n]*lookup:\s*\{\s*listKey:\s*"production-department-list",\s*valueField:\s*"code",\s*displayFields:\s*\["code",\s*"name"\]/,
+  "物料默认生产车间必须查询真实部门并以唯一编码回填，名称只用于显示"
+);
+assertNotContains(
+  productMasterFields,
+  /name:\s*"defaultWorkshop"[^\n]*suggestions:/,
+  "物料默认生产车间不得用固定五车间建议代替当前账套部门候选"
+);
+assertContains(
+  masterDataPatchService,
+  /SELECT department\.code FROM md_production_department department\s+WHERE department\.id = md_product\.default_workshop_id[\s\S]*?AS "defaultWorkshopCode"/,
+  "物料读取必须按实际部门 UUID 返回编码，不能从同名部门中猜测唯一引用"
+);
+assertContains(
+  appMasterDataSource,
+  /function newMasterForm[\s\S]*?field\.name === "defaultWorkshop"[\s\S]*?row\.defaultWorkshopCode \|\| row\[field\.name\][\s\S]*?function mergeMasterDataResponse[\s\S]*?key === "defaultWorkshop"[\s\S]*?row\.defaultWorkshopCode \|\| row\[key\]/,
+  "物料重新打开与保存回填必须优先保留已选部门唯一编码"
 );
 assertContains(
   genericProductionDepartmentRetirementMigration,
@@ -1641,18 +1657,18 @@ assertContains(
 );
 assertContains(
   productSnapshotService,
-  /private ProductSnapshot resolve\(String productId,\s*String productCode,\s*String label,\s*boolean lockForReference\)[\s\S]{0,520}?return byId\(productId\.trim\(\), label, lockForReference\)[\s\S]{0,320}?return byCode\(productCode\.trim\(\), label, lockForReference\)/,
-  "ProductSnapshotService 必须保持 UUID 优先、旧编码回退并将引用锁标志贯通到两个解析分支"
+  /private ProductSnapshot resolve\(String productId,\s*String productCode,\s*String label,\s*boolean lockForReference,\s*Capability\.\.\. required\)\s*\{\s*String field;\s*String value;\s*if \(productId != null && !productId\.isBlank\(\)\) \{\s*value = productId\.trim\(\);\s*try \{\s*UUID\.fromString\(value\);\s*\} catch \(IllegalArgumentException ex\) \{\s*throw new ResponseStatusException\(HttpStatus\.BAD_REQUEST,[^;]+;\s*\}\s*field = "id = \?::uuid";\s*\} else \{\s*if \(productCode == null \|\| productCode\.isBlank\(\)\) \{\s*throw new ResponseStatusException\(HttpStatus\.BAD_REQUEST,[^;]+;\s*\}\s*value = productCode\.trim\(\);\s*field = "code = \?";/,
+  "ProductSnapshotService 必须在共用解析中保持 UUID 优先及格式校验，仅 UUID 缺省时回退旧编码"
 );
 assertContains(
   productSnapshotService,
-  /private ProductSnapshot byId\(String productId,\s*String label,\s*boolean lockForReference\)[\s\S]{0,900}?WHERE id = \?::uuid AND enabled = TRUE AND audit_status = 'AUDITED'[\s\S]{0,120}?lockForReference \? " FOR KEY SHARE" : ""/,
-  "ProductSnapshotService UUID 引用解析必须保留审核启用过滤与可选 KEY SHARE"
+  /var lock = !lockForReference \? "" : required\.length == 0 \? " FOR KEY SHARE" : " FOR SHARE";\s*var rows = jdbcTemplate\.queryForList\("""[\s\S]*?FROM md_product\s+WHERE %s AND enabled = TRUE AND audit_status = 'AUDITED'\s+"""\.formatted\(field\) \+ lock, value\);\s*if \(rows\.isEmpty\(\)\) \{\s*throw new ResponseStatusException\(HttpStatus\.BAD_REQUEST,/,
+  "ProductSnapshotService 两种引用必须共用审核启用过滤；普通读取无锁、legacy 引用 KEY SHARE、能力引用 SHARE"
 );
 assertContains(
   productSnapshotService,
-  /private ProductSnapshot byCode\(String productCode,\s*String label,\s*boolean lockForReference\)[\s\S]{0,760}?WHERE code = \? AND enabled = TRUE AND audit_status = 'AUDITED'[\s\S]{0,120}?lockForReference \? " FOR KEY SHARE" : ""/,
-  "ProductSnapshotService 编码兼容解析必须保留审核启用过滤与可选 KEY SHARE"
+  /@Transactional\(propagation = Propagation\.MANDATORY\)\s*public ProductSnapshot resolveForReference\(String productId,\s*String productCode,\s*String label,\s*Capability\.\.\. required\)\s*\{\s*return resolve\(productId, productCode, label, true, required\);\s*\}[\s\S]*?var row = rows\.get\(0\);\s*for \(var capability : required\) \{\s*if \(!Boolean\.TRUE\.equals\(row\.get\(capability\.column\)\)\) \{\s*throw new ResponseStatusException\(HttpStatus\.BAD_REQUEST,/,
+  "ProductSnapshotService 能力引用必须在既有事务内传递全部能力，并在持锁查询后拒绝任一未启用能力"
 );
 assertContains(
   productSnapshotService,

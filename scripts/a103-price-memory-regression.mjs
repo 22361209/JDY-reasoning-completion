@@ -118,6 +118,7 @@ await upsertProduct({
   spec: "历史成交价",
   category: "成品总成",
   unit: "只",
+  isSale: true,
   defaultSalePrice: "88",
   status: "启用"
 });
@@ -127,6 +128,7 @@ await upsertProduct({
   spec: "默认销售价",
   category: "成品总成",
   unit: "只",
+  isSale: true,
   defaultSalePrice: String(expectedDefaultPrice),
   status: "启用"
 });
@@ -136,6 +138,7 @@ await upsertProduct({
   spec: "无默认价",
   category: "成品总成",
   unit: "只",
+  isSale: true,
   status: "启用"
 });
 await post("/api/inventory/adjustments", {

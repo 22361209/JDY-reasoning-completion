@@ -1,0 +1,141 @@
+{
+  "runId": "828fbe298aeb471196fd0385e56f9dba",
+  "ok": true,
+  "total": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T13:06:52.016Z",
+  "finishedAt": "2026-10-03T13:07:45.791Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "1a917ce1d55b51cf9b15aa5dfa63bc736105b027eae57318bbf64db026c151c9",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 2,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 2,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T13:07:39.158Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12906,
+      "startedAt": "2026-10-03T13:07:16.495Z",
+      "finishedAt": "2026-10-03T13:07:29.401Z",
+      "stdoutTail": "{\n  \"batch\": \"20261003130718\",\n  \"generatedAt\": \"2026-10-03T13:07:27.582Z\",\n  \"billNo\": \"XSDD000217\",\n  \"products\": [\n    {\n      \"code\": \"000-A23-A-20261003130718\",\n      \"name\": \"A23候选商品20261003130718\",\n      \"spec\": \"粗牙 / 左\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    },\n    {\n      \"code\": \"000-A23-B-20261003130718\",\n      \"name\": \"A23候选商品20261003130718\",\n      \"spec\": \"细牙 / 右\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    }\n  ],\n  \"linesAfterPaste\": [\n    {\n      \"productCode\": \"000-A23-A-20261003130718\",\n      \"productName\": \"A23候选商品20261003130718\",\n      \"spec\": \"粗牙 / 左\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 2,\n      \"unitPrice\": 31,\n      \"amount\": \"62.00\"\n    },\n    {\n      \"productCode\": \"000-A23-B-20261003130718\",\n      \"productName\": \"A23候选商品20261003130718\",\n      \"spec\": \"细牙 / 右\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 3,\n      \"unitPrice\": 37,\n      \"amount\": \"111.00\"\n    }\n  ],\n  \"totalAfterPaste\": \"195.49\",\n  \"savedLines\": [\n    {\n      \"productCode\": \"000-A23-A-20261003130718\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 2,\n      \"unitPrice\": 31\n    },\n    {\n      \"productCode\": \"000-A23-B-20261003130718\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 3,\n      \"unitPrice\": 37\n    }\n  ],\n  \"screenshots\": [\n    \"verification/playwright/a23-entry-paste-conflict-dialog-20261003130718.png\",\n    \"verification/playwright/a23-entry-paste-conflict-form-20261003130718.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    }
+  ]
+}

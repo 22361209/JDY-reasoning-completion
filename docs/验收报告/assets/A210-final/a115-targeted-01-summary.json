@@ -1,0 +1,141 @@
+{
+  "runId": "7e605fed62a5497cb827d2d4e6f7c1d1",
+  "ok": true,
+  "total": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T13:09:11.327Z",
+  "finishedAt": "2026-10-03T13:09:48.093Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "1a917ce1d55b51cf9b15aa5dfa63bc736105b027eae57318bbf64db026c151c9",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 0,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T13:09:42.831Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2637,
+      "startedAt": "2026-10-03T13:09:33.300Z",
+      "finishedAt": "2026-10-03T13:09:35.937Z",
+      "stdoutTail": "A115 metadata definition regression passed\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    }
+  ]
+}

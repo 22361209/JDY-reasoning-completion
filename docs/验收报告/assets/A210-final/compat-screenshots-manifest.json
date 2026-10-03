@@ -1,0 +1,37 @@
+[
+  {
+    "file": "screenshots/a23-entry-paste-conflict-dialog-20261003130718.png",
+    "source": "verification/playwright/a23-entry-paste-conflict-dialog-20261003130718.png",
+    "sha256": "22864f339b1ed4879a621f413aedb29ca310ed2e3a433f94c26569cf7dd0ec20",
+    "width": 1366,
+    "height": 768
+  },
+  {
+    "file": "screenshots/a23-entry-paste-conflict-form-20261003130718.png",
+    "source": "verification/playwright/a23-entry-paste-conflict-form-20261003130718.png",
+    "sha256": "d945b9a4ef1f25169107d969496174bf1110ea9e75cbfad34a7701752445d1d6",
+    "width": 1366,
+    "height": 768
+  },
+  {
+    "file": "screenshots/a25-entry-paste-conflict-keyboard-dialog-20261003130834.png",
+    "source": "verification/playwright/a25-entry-paste-conflict-keyboard-dialog-20261003130834.png",
+    "sha256": "61aa0ce082b84a672b6a3c351884c13f1c7f20385bf6bea52f1f415dbb62b73f",
+    "width": 1366,
+    "height": 768
+  },
+  {
+    "file": "screenshots/a25-entry-paste-conflict-keyboard-form-20261003130834.png",
+    "source": "verification/playwright/a25-entry-paste-conflict-keyboard-form-20261003130834.png",
+    "sha256": "2b32e6b023555e81359687847fe62af9b755c4ff86807905d7a72c2136778cba",
+    "width": 1366,
+    "height": 768
+  },
+  {
+    "file": "screenshots/a186-selector-bom-a9ab57fcf185.png",
+    "source": "verification/playwright/a186-selector-bom-a9ab57fcf185.png",
+    "sha256": "9902f1cfe0dcfc3c59d13e765220d9557f1fa9af02a37dd6000fe6c6ec8400c7",
+    "width": 1803,
+    "height": 960
+  }
+]

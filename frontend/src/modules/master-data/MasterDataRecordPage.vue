@@ -75,7 +75,7 @@ import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
-import { fetchMasterCandidates } from "../../services/masterCandidateApi";
+import { fetchCasefoldCandidateRows, fetchMasterCandidates } from "../../services/masterCandidateApi";
 import { canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited, isMasterDataFieldEditable } from "./auditedMaintenance";
 import type { MasterDataField } from "./types";
 
@@ -643,7 +643,25 @@ async function resolveLookupOptionExactly(field: MasterDataField, rawValue: stri
     const option = result.options.find((candidate) => lookupOptionMatchesExactly(candidate, value)) ?? null;
     if (option) return { option, error: "", stale: false };
   }
-  return { option: null, error: "", stale: false };
+  const requestSeq = (lookupRequestSeq[field.name] ?? 0) + 1;
+  lookupRequestSeq[field.name] = requestSeq;
+  lookupLoadingRequestSeq[field.name] = requestSeq;
+  lookupLoading[field.name] = true;
+  try {
+    const rows = await fetchCasefoldCandidateRows(field.lookup.listKey,
+      exactFields.map(exactField => ({ field: exactField, value: rawValue.trim() })));
+    if (requestSeq !== lookupRequestSeq[field.name]) return { option: null, error: "", stale: true };
+    const option = rows[0] ? rowToLookupOption(field, rows[0]) : null;
+    return { option, error: "", stale: false };
+  } catch (error) {
+    if (requestSeq !== lookupRequestSeq[field.name]) return { option: null, error: "", stale: true };
+    return { option: null, error: error instanceof Error ? error.message : `${field.label}资料查询失败。`, stale: false };
+  } finally {
+    if (lookupLoadingRequestSeq[field.name] === requestSeq && lookupRequestSeq[field.name] === requestSeq) {
+      lookupLoadingRequestSeq[field.name] = undefined;
+      lookupLoading[field.name] = false;
+    }
+  }
 }
 
 function lookupOptionMatchesExactly(option: LookupOption, normalizedValue: string) {
@@ -685,7 +703,7 @@ async function requestSave() {
     if (!value) {
       return false;
     }
-    if (normalizeLookupText(props.originalForm[field.name] ?? "") === normalizeLookupText(value)) {
+    if (String(props.originalForm[field.name] ?? "") === String(props.form[field.name] ?? "")) {
       return false;
     }
     return true;
@@ -714,6 +732,7 @@ async function requestSave() {
     updateField(field.name, result.option.value);
   }
   if (canSave.value) {
+    activeLookupField.value = "";
     emit("save");
   }
 }

@@ -286,9 +286,10 @@ async function verifyDocumentForm([moduleName, entryId, prefix, selection]) {
   const menu = input.locator("..").locator(".master-selector__menu");
   await menu.getByRole("button").filter({ hasText: lateSecond.code }).waitFor();
   await input.press("Enter"); await waitInput(testId, lateSecond.code);
-  await paste(testId, `${late.code}\t${owned.warehouse.code}\t2\t10\n${lateSecond.code}\t${owned.warehouse.code}\t3\t11`);
+  await paste(testId, `${late.code.toLowerCase()}\t${owned.warehouse.code.toLowerCase()}\t2\t10\n${lateSecond.code.toLowerCase()}\t${owned.warehouse.code.toLowerCase()}\t3\t11`);
   await waitInput(testId, late.code); await waitInput(`${testId}-2`, lateSecond.code);
   assert.equal(await page.getByTestId(`${prefix}-line-warehouse`).inputValue(), owned.warehouse.code);
+  assert.equal(await page.getByTestId(`${prefix}-line-warehouse-2`).inputValue(), owned.warehouse.code);
   assert.equal(await page.getByTestId(`${prefix}-line-qty`).inputValue(), "2");
   const ineligible = products.find(p => p.enabled && p.audited && required[selection].some(field => !p[field]));
   const negative = [];
@@ -307,7 +308,7 @@ async function verifyDocumentForm([moduleName, entryId, prefix, selection]) {
   await screenshot(`${entryId}-missing-keyword`);
   result.browser.push({ caseId: `ui-${entryId}`, entryId, selection, inline: { total: broad.total, shown: broad.rows.length }, full,
     typedExact: { code: lateSecond.code, fixtureIndex: lateSecond.index, total: exact.total },
-    pasted: [late.code, lateSecond.code], negatives: negative, missingKeyword: { keyword: missingCode, total: missing.total, candidates: 0 } });
+    pasted: [late.code, lateSecond.code], pasteInputCase: "lowercase", pastedWarehouse: owned.warehouse.code, negatives: negative, missingKeyword: { keyword: missingCode, total: missing.total, candidates: 0 } });
 }
 async function verifyProductionSelector({ entryId, testId, openButton, selection, caseId, menuSelector, inlinePageSize = 20 }) {
   await openEntry("生产管理", entryId, { list: true });
@@ -420,6 +421,46 @@ async function verifySameNameDepartment() {
   await waitInput(fieldId, owned.departmentSecond.code);
   await screenshot("same-name-department-reopened-code");
   await page.getByTestId("master-record-edit").click();
+  // Change an independent field so canonicalizing back to the original code still
+  // sends a real PATCH. Do not blur or wait between typing the code and saving.
+  await page.getByTestId("master-record-purchasePrice").fill("12.34");
+  const directCanonicalRead = observeResponse(page.waitForResponse(response => {
+    const url = new URL(response.url());
+    const applied = JSON.parse(url.searchParams.get("columnFilters") || "{}");
+    return url.pathname === "/api/lists/production-department-list" && Number(url.searchParams.get("pageSize")) === 100
+      && applied.code?.operator === "等于" && applied.code?.value === owned.departmentSecond.code;
+  }));
+  const directSaved = observeResponse(page.waitForResponse(response => new URL(response.url()).pathname === endpoint && response.request().method() === "PATCH"));
+  await input.fill(owned.departmentSecond.code.toLowerCase());
+  await page.getByTestId("master-record-save").click();
+  const directCanonicalResponse = await directCanonicalRead;
+  assert.equal(directCanonicalResponse.status(), 200, await directCanonicalResponse.text());
+  const directCanonicalRows = await directCanonicalResponse.json();
+  assert.equal(directCanonicalRows.total, 1); assert.equal(directCanonicalRows.rows[0].id, owned.departmentSecond.id);
+  const directSaveResponse = await directSaved;
+  assert.equal(directSaveResponse.status(), 200, await directSaveResponse.text());
+  assert.deepEqual(directSaveResponse.request().postDataJSON().changes, { purchasePrice: 12.34 });
+  await page.getByTestId("master-record-dirty-hint").waitFor({ state: "hidden" });
+  await waitInput(fieldId, owned.departmentSecond.code);
+  assert.deepEqual(storedDepartment(), { id: owned.departmentSecond.id, name: departmentName });
+  assert.equal(Number(sql(`SELECT purchase_price FROM public.md_product WHERE id='${product.id}' AND code='${product.code}'`)), 12.34);
+  await input.locator("..").getByText("没有匹配资料", { exact: true }).waitFor({ state: "hidden" });
+  await screenshot("same-name-department-lowercase-direct-save");
+  const canonicalRead = observeResponse(page.waitForResponse(response => {
+    const url = new URL(response.url());
+    const applied = JSON.parse(url.searchParams.get("columnFilters") || "{}");
+    return url.pathname === "/api/lists/production-department-list" && Number(url.searchParams.get("pageSize")) === 100
+      && applied.code?.operator === "等于" && applied.code?.value === owned.departmentSecond.code;
+  }));
+  await input.fill(owned.departmentSecond.code.toLowerCase());
+  await input.press("Tab");
+  const canonicalResponse = await canonicalRead;
+  assert.equal(canonicalResponse.status(), 200, await canonicalResponse.text());
+  const canonicalRows = await canonicalResponse.json();
+  assert.equal(canonicalRows.total, 1); assert.equal(canonicalRows.rows[0].id, owned.departmentSecond.id);
+  await waitInput(fieldId, owned.departmentSecond.code);
+  assert.deepEqual(storedDepartment(), { id: owned.departmentSecond.id, name: departmentName }, "lowercase blur revalidates canonical identity without saving");
+  await screenshot("same-name-department-lowercase-revalidated");
   await input.fill(departmentName);
   const ambiguous = observeResponse(page.waitForResponse(response => {
     const url = new URL(response.url());
@@ -435,7 +476,11 @@ async function verifySameNameDepartment() {
   assert.deepEqual(storedDepartment(), { id: owned.departmentSecond.id, name: departmentName }, "ambiguous name must not replace the selected department");
   result.browser.push({ caseId: "ui-same-name-department-code", productCode: product.code, sameName: departmentName,
     initialCode: owned.departmentFirst.code, selectedCode: owned.departmentSecond.code, patchStatus: 200,
-    patchFields: ["defaultWorkshop"], reopenedCode: owned.departmentSecond.code, ambiguousNameTotal: 2, persistedId: owned.departmentSecond.id });
+    patchFields: ["defaultWorkshop"], reopenedCode: owned.departmentSecond.code,
+    lowercaseInput: owned.departmentSecond.code.toLowerCase(), canonicalRevalidatedCode: owned.departmentSecond.code,
+    directSave: { priorBlur: false, canonicalTotal: directCanonicalRows.total, patchStatus: directSaveResponse.status(), changes: { purchasePrice: 12.34 } },
+    canonicalRevalidationStatus: canonicalResponse.status(), canonicalRevalidationTotal: canonicalRows.total,
+    ambiguousNameTotal: 2, persistedId: owned.departmentSecond.id });
 }
 async function verifyDocumentGuards() {
   for (const [key, endpoint, capability, column, invalid, partyField, party] of [

@@ -1,0 +1,68 @@
+{
+  "status": "cross-run-34-covered-not-a-single-passing-area-run",
+  "areaRunId": "d8d97440d8f849b1ae7707022b3ab26c",
+  "areaResults": {
+    "passed": 30,
+    "failed": 4,
+    "skipped": 0
+  },
+  "targetedRepairs": [
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "runId": "828fbe298aeb471196fd0385e56f9dba",
+      "ok": true
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "runId": "1cb08648028b445fb053e31eabc04345",
+      "ok": true
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "runId": "7e605fed62a5497cb827d2d4e6f7c1d1",
+      "ok": true
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "runId": "82f3e389d13e46ca85d56d77f45bdd33",
+      "ok": true
+    }
+  ],
+  "coveredCount": 34,
+  "coveredScripts": [
+    "scripts/a103-price-memory-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+    "scripts/a115-metadata-definition-regression.mjs",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a138-master-data-sparse-patch-regression.mjs",
+    "scripts/a140-employee-financial-account-regression.mjs",
+    "scripts/a143-master-data-import-migration-regression.mjs",
+    "scripts/a143-master-data-import-regression.mjs",
+    "scripts/a160-master-data-publication-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a184-a166-usability-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs",
+    "scripts/a209-master-maintenance-regression.mjs",
+    "scripts/a210-material-capability-regression.mjs",
+    "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+    "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+    "scripts/a26-selector-next-field-regression.mjs",
+    "scripts/a56-backend-permission-guard-regression.mjs",
+    "scripts/a59-formal-login-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a96-master-selector-dialog-regression.mjs"
+  ]
+}

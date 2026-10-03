@@ -1,0 +1,131 @@
+86-P-a9ab57fcf185",
+        "productName": "A186 选择器物料 a9ab57fcf185",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... 正在查询可选资料… ... 0.00"
+      },
+      "afterTyping": {
+        "productCode": "A186-P-a9ab57fcf185",
+        "productName": "A186 选择器物料 a9ab57fcf185",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... 正在查询可选资料… ... 0.00"
+      },
+      "afterInline": {
+        "productCode": "A186-P-a9ab57fcf185",
+        "productName": "A186 选择器物料 a9ab57fcf185",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-001",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... ... 0.00"
+      },
+      "afterFull": {
+        "productCode": "A186-P-a9ab57fcf185",
+        "productName": "A186 选择器物料 a9ab57fcf185",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... ... 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-a9ab57fcf185",
+        "productName": "A186 选择器物料 a9ab57fcf185",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... 正在查询可选资料… ... 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-002"
+      }
+    },
+    "transferTargetWarehouse": {
+      "before": {
+        "productCode": "A186-P-a9ab57fcf185",
+        "productName": "A186 选择器物料 a9ab57fcf185",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... CK-002 A186 二仓 ... 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-a9ab57fcf185",
+        "productName": "A186 选择器物料 a9ab57fcf185",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "CK-003",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... ... CK-003 A186 三仓 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-003"
+      }
+    },
+    "delayedGenericTargets": {
+      "selectorInsertDelete": true,
+      "pasteNewDocument": true,
+      "pasteLastEditWins": true,
+      "autoPriceManualAndReplacement": true,
+      "bulkPriceStableTargets": true,
+      "newerPasteWinsOverOlderBulk": true,
+      "newerBulkCancelsOlderPaste": true,
+      "savedCleanBulkMarksDirty": true
+    },
+    "salesOutAsyncPrice": {
+      "manualPrice": "77",
+      "removedTarget": true,
+      "selectorAndPasteTargets": true,
+      "pasteLastEditWins": true
+    },
+    "outsourcingCancelInvalidation": true,
+    "bomStates": {
+      "error": true,
+      "empty": true,
+      "success": true,
+      "savedDraftDirtyAfterFullSelectorEmpty": true,
+      "fullSelectorEmpty": true,
+      "inverseResponse": true,
+      "parallelRows": true,
+      "code": "BOM-A186-a9ab57fcf185"
+    }
+  },
+  "requests": {
+    "productLists": 52,
+    "warehouseLists": 49,
+    "bomLists": 9,
+    "mockedBusinessWrites": [
+      "POST /api/sales-orders/draft",
+      "POST /api/production/plans"
+    ],
+    "blockedUnexpectedWrites": []
+  },
+  "screenshots": [
+    "verification/playwright/a186-selector-bom-a9ab57fcf185.png"
+  ],
+  "error": "",
+  "completedAt": "2026-10-03T13:10:39.818Z"
+}

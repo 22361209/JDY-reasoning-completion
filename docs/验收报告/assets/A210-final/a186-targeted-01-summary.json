@@ -1,0 +1,141 @@
+{
+  "runId": "82f3e389d13e46ca85d56d77f45bdd33",
+  "ok": true,
+  "total": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T13:10:08.409Z",
+  "finishedAt": "2026-10-03T13:10:53.590Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "1a917ce1d55b51cf9b15aa5dfa63bc736105b027eae57318bbf64db026c151c9",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 1,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 1,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T13:10:48.484Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10352,
+      "startedAt": "2026-10-03T13:10:30.643Z",
+      "finishedAt": "2026-10-03T13:10:40.995Z",
+      "stdoutTail": "86-P-a9ab57fcf185\",\n        \"productName\": \"A186 选择器物料 a9ab57fcf185\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... 正在查询可选资料… ... 0.00\"\n      },\n      \"afterTyping\": {\n        \"productCode\": \"A186-P-a9ab57fcf185\",\n        \"productName\": \"A186 选择器物料 a9ab57fcf185\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-003\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... 正在查询可选资料… ... 0.00\"\n      },\n      \"afterInline\": {\n        \"productCode\": \"A186-P-a9ab57fcf185\",\n        \"productName\": \"A186 选择器物料 a9ab57fcf185\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-001\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... ... 0.00\"\n      },\n      \"afterFull\": {\n        \"productCode\": \"A186-P-a9ab57fcf185\",\n        \"productName\": \"A186 选择器物料 a9ab57fcf185\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-003\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... ... 0.00\"\n      },\n      \"after\": {\n        \"productCode\": \"A186-P-a9ab57fcf185\",\n        \"productName\": \"A186 选择器物料 a9ab57fcf185\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-002\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... 正在查询可选资料… ... 0.00\"\n      },\n      \"paste\": {\n        \"defaultPrevented\": false,\n        \"value\": \"CK-002\"\n      }\n    },\n    \"transferTargetWarehouse\": {\n      \"before\": {\n        \"productCode\": \"A186-P-a9ab57fcf185\",\n        \"productName\": \"A186 选择器物料 a9ab57fcf185\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-002\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... CK-002 A186 二仓 ... 0.00\"\n      },\n      \"after\": {\n        \"productCode\": \"A186-P-a9ab57fcf185\",\n        \"productName\": \"A186 选择器物料 a9ab57fcf185\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-002\",\n        \"targetWarehouseCode\": \"CK-003\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 a9ab57fcf185 A186-SPEC 件 ... ... CK-003 A186 三仓 0.00\"\n      },\n      \"paste\": {\n        \"defaultPrevented\": false,\n        \"value\": \"CK-003\"\n      }\n    },\n    \"delayedGenericTargets\": {\n      \"selectorInsertDelete\": true,\n      \"pasteNewDocument\": true,\n      \"pasteLastEditWins\": true,\n      \"autoPriceManualAndReplacement\": true,\n      \"bulkPriceStableTargets\": true,\n      \"newerPasteWinsOverOlderBulk\": true,\n      \"newerBulkCancelsOlderPaste\": true,\n      \"savedCleanBulkMarksDirty\": true\n    },\n    \"salesOutAsyncPrice\": {\n      \"manualPrice\": \"77\",\n      \"removedTarget\": true,\n      \"selectorAndPasteTargets\": true,\n      \"pasteLastEditWins\": true\n    },\n    \"outsourcingCancelInvalidation\": true,\n    \"bomStates\": {\n      \"error\": true,\n      \"empty\": true,\n      \"success\": true,\n      \"savedDraftDirtyAfterFullSelectorEmpty\": true,\n      \"fullSelectorEmpty\": true,\n      \"inverseResponse\": true,\n      \"parallelRows\": true,\n      \"code\": \"BOM-A186-a9ab57fcf185\"\n    }\n  },\n  \"requests\": {\n    \"productLists\": 52,\n    \"warehouseLists\": 49,\n    \"bomLists\": 9,\n    \"mockedBusinessWrites\": [\n      \"POST /api/sales-orders/draft\",\n      \"POST /api/production/plans\"\n    ],\n    \"blockedUnexpectedWrites\": []\n  },\n  \"screenshots\": [\n    \"verification/playwright/a186-selector-bom-a9ab57fcf185.png\"\n  ],\n  \"error\": \"\",\n  \"completedAt\": \"2026-10-03T13:10:39.818Z\"\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "batch": "20261003130834",
+  "generatedAt": "2026-10-03T13:08:42.872Z",
+  "billNo": "XSDD000218",
+  "products": [
+    {
+      "code": "000-A25-A-20261003130834",
+      "name": "A25键盘候选20261003130834",
+      "spec": "左旋 / 加长",
+      "category": "成品总成",
+      "unit": "只",
+      "isSale": true,
+      "status": "启用"
+    },
+    {
+      "code": "000-A25-B-20261003130834",
+      "name": "A25键盘候选20261003130834",
+      "spec": "右旋 / 短款",
+      "category": "成品总成",
+      "unit": "只",
+      "isSale": true,
+      "status": "启用"
+    }
+  ],
+  "firstDialogCodes": [
+    "000-A25-A-20261003130834",
+    "000-A25-B-20261003130834"
+  ],
+  "firstActiveCode": "000-A25-A-20261003130834",
+  "dialogCodes": [
+    "000-A25-A-20261003130834",
+    "000-A25-B-20261003130834"
+  ],
+  "selectedByKeyboard": "000-A25-B-20261003130834",
+  "activeAfterDown": "000-A25-B-20261003130834",
+  "lineAfterPaste": {
+    "productCode": "000-A25-B-20261003130834",
+    "productName": "A25键盘候选20261003130834",
+    "spec": "右旋 / 短款",
+    "warehouseCode": "CK-001",
+    "qty": 4,
+    "unitPrice": 28,
+    "amount": "112.00"
+  },
+  "totalAfterPaste": "126.56",
+  "savedLines": [
+    {
+      "productCode": "000-A25-B-20261003130834",
+      "warehouseCode": "CK-001",
+      "qty": 4,
+      "unitPrice": 28
+    }
+  ],
+  "screenshots": [
+    "verification/playwright/a25-entry-paste-conflict-keyboard-dialog-20261003130834.png",
+    "verification/playwright/a25-entry-paste-conflict-keyboard-form-20261003130834.png"
+  ]
+}

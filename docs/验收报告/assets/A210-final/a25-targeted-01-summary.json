@@ -1,0 +1,141 @@
+{
+  "runId": "1cb08648028b445fb053e31eabc04345",
+  "ok": true,
+  "total": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T13:08:07.969Z",
+  "finishedAt": "2026-10-03T13:08:59.027Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "1a917ce1d55b51cf9b15aa5dfa63bc736105b027eae57318bbf64db026c151c9",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 2,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 2,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T13:08:52.986Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12785,
+      "startedAt": "2026-10-03T13:08:31.793Z",
+      "finishedAt": "2026-10-03T13:08:44.578Z",
+      "stdoutTail": "{\n  \"batch\": \"20261003130834\",\n  \"generatedAt\": \"2026-10-03T13:08:42.872Z\",\n  \"billNo\": \"XSDD000218\",\n  \"products\": [\n    {\n      \"code\": \"000-A25-A-20261003130834\",\n      \"name\": \"A25键盘候选20261003130834\",\n      \"spec\": \"左旋 / 加长\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    },\n    {\n      \"code\": \"000-A25-B-20261003130834\",\n      \"name\": \"A25键盘候选20261003130834\",\n      \"spec\": \"右旋 / 短款\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    }\n  ],\n  \"firstDialogCodes\": [\n    \"000-A25-A-20261003130834\",\n    \"000-A25-B-20261003130834\"\n  ],\n  \"firstActiveCode\": \"000-A25-A-20261003130834\",\n  \"dialogCodes\": [\n    \"000-A25-A-20261003130834\",\n    \"000-A25-B-20261003130834\"\n  ],\n  \"selectedByKeyboard\": \"000-A25-B-20261003130834\",\n  \"activeAfterDown\": \"000-A25-B-20261003130834\",\n  \"lineAfterPaste\": {\n    \"productCode\": \"000-A25-B-20261003130834\",\n    \"productName\": \"A25键盘候选20261003130834\",\n    \"spec\": \"右旋 / 短款\",\n    \"warehouseCode\": \"CK-001\",\n    \"qty\": 4,\n    \"unitPrice\": 28,\n    \"amount\": \"112.00\"\n  },\n  \"totalAfterPaste\": \"126.56\",\n  \"savedLines\": [\n    {\n      \"productCode\": \"000-A25-B-20261003130834\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 4,\n      \"unitPrice\": 28\n    }\n  ],\n  \"screenshots\": [\n    \"verification/playwright/a25-entry-paste-conflict-keyboard-dialog-20261003130834.png\",\n    \"verification/playwright/a25-entry-paste-conflict-keyboard-form-20261003130834.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null
+    }
+  ]
+}

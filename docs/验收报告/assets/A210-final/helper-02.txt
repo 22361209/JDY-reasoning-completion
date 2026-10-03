@@ -1,0 +1,31 @@
+✔ required all predicates override conflicting user filters before fetch (1.282833ms)
+✔ required sale predicates override conflicting user filters before fetch (0.556959ms)
+✔ required purchase predicates override conflicting user filters before fetch (0.367458ms)
+✔ required inventory predicates override conflicting user filters before fetch (0.309459ms)
+✔ required produce predicates override conflicting user filters before fetch (0.259125ms)
+✔ required sale-inventory predicates override conflicting user filters before fetch (0.286125ms)
+✔ required purchase-inventory predicates override conflicting user filters before fetch (0.2435ms)
+✔ required produce-inventory predicates override conflicting user filters before fetch (0.317458ms)
+✔ ineligible response is rejected instead of filtered after paging with a misleading total (0.305625ms)
+✔ dictionary required state also overrides user filters (0.325417ms)
+✔ casefold completes all eligible pages before choosing and revalidates the canonical server value (1.22625ms)
+✔ casefold checks the optional spec over the complete domain before canonical revalidation (0.297167ms)
+✔ casefold ambiguity split across pages is rejected without selecting the first match (1.015166ms)
+✔ over 500 candidates explicitly refuses casefold but the exact code beyond 301 still works (1.925458ms)
+✔ casefold fails closed for total page drift (0.464042ms)
+✔ casefold fails closed for page page drift (0.374416ms)
+✔ casefold fails closed for pageSize page drift (0.345625ms)
+✔ casefold fails closed for duplicate page drift (0.394875ms)
+✔ casefold fails closed for short page drift (0.339ms)
+✔ a candidate changed before canonical exact revalidation cannot be returned (0.303625ms)
+✔ uncased missing values do not trigger an unnecessary domain scan (0.2245ms)
+✔ structured lowercase paste resolves canonical products and warehouses without aliases or arithmetic changes (0.778958ms)
+✔ parser preserves original-case name precedence and exposes casefold product conflicts (0.080417ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.736166

@@ -1,0 +1,188 @@
+[
+  {
+    "file": "screenshots/sales-quote-form-full-exact.png",
+    "sha256": "1fbd92cb5b761ec655000a6660e39f8c245aeb9b8fc9eb19403ea9e3744d419b",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/sales-quote-form-missing-keyword.png",
+    "sha256": "db165e013a9c1351381127f783d4304a4e11d07a806f844eb120efde4df4fb0b",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/sales-order-form-full-exact.png",
+    "sha256": "3bc49b65bb08c102425aa40a280e32fba6b3528159fb0eb572dabcba5880d84c",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/sales-order-form-missing-keyword.png",
+    "sha256": "56755220ecb3b13d52cacf4a11081dcf58312b681e360e8da4a15bd3932895d0",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/sales-out-form-full-exact.png",
+    "sha256": "7f95ba779c6f342cf1944fe873bbb709509b655787eec0a7291554442383fc0d",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/sales-out-form-missing-keyword.png",
+    "sha256": "f8b5b0628b9ab52d55dabb8b3ea6b226105c45270b9b811626af0327ff20d151",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/delivery-notice-form-full-exact.png",
+    "sha256": "6ecbadef3991c70ac153681cab270449218da9062394d0b70c5f9c0748f6da12",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/delivery-notice-form-missing-keyword.png",
+    "sha256": "a4046f814286354e3e12a13a190c16587f156eec38c8d54c286a417fa5942fda",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/purchase-order-form-full-exact.png",
+    "sha256": "c2ae661a1b3c68818deab8ef8dc16d5529686bd6dd86870695a9f1eedd4ee2f6",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/purchase-order-form-missing-keyword.png",
+    "sha256": "a8ca96bc0b56eeefe9607cc7570e6788f9cd020d8ca01b09f87b8554e88b2ff1",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/purchase-in-form-full-exact.png",
+    "sha256": "09e385909e1a03398cabd70b7a63205cff7489bae7a28e69716ae4a2bcd2e25e",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/purchase-in-form-missing-keyword.png",
+    "sha256": "3bb9d3f6695514f430abbab3ec1077d7de679f093f46a6810b19a48e5a3caa57",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/other-in-form-full-exact.png",
+    "sha256": "a2e94d0cdce4dd9fe52844ff41de5a6a41f1c4e97550e0a59f5f45873d0a41eb",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/other-in-form-missing-keyword.png",
+    "sha256": "d32877f4606c53012090350e7f6a65d0e2e157813391d42c7f473d25a09f181b",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/other-out-form-full-exact.png",
+    "sha256": "1c092a33cdf98661672bf25bd36f658d6836df6f9d3d4e68ab030479e2e3a8a4",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/other-out-form-missing-keyword.png",
+    "sha256": "374596bfb726dc7dff02af0b15d95d1cb34b981813773c01c8ec05f6a15585aa",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/stock-transfer-form-full-exact.png",
+    "sha256": "eaba12e4b563e5eac50956a63ff517b984fb3331418782f7b3dc6bf0917a46b6",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/stock-transfer-form-missing-keyword.png",
+    "sha256": "93c9a4fd968c2781b7d6bb8735cb610c5d9877e0dad7b7a1188bec554bb6309c",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/stock-count-form-full-exact.png",
+    "sha256": "d78479c9818ebbcd4ac6713e7ab6e63dbc860e3296bf5a55efe66af2a3063c90",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/stock-count-form-missing-keyword.png",
+    "sha256": "9099a39fa9034c434eb097950d5aac1d2508b222af13994be16676abc9b7c132",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/material-issue-form-full-exact.png",
+    "sha256": "8878942f7b72c4c31feb9007dfc755b542751b4a3c98050fa090d94c4a71a4e9",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/material-issue-form-missing-keyword.png",
+    "sha256": "fe2483168a8fcbc71af88b3483c148809c15d908dc7b2c386f7679b441a45471",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/product-in-form-full-exact.png",
+    "sha256": "7ebbc550eb54fdb0292ff43a71a92990b4d8c03ac2ae2556da75504318fef5b9",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/product-in-form-missing-keyword.png",
+    "sha256": "2a578b9a7ac3aca2e10cd0025db9c919c91e7d42303ff550ec2c83adcab97ed7",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/ui-bom-parent-full-exact.png",
+    "sha256": "d3cb29223a9830cf994944831fa3f1a207b86ef2d8fb60e7ec156915ea8fa914",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/ui-bom-child-full-exact.png",
+    "sha256": "828ac93c86723f4395ed8ada3f5aa1adb1c2553080164b0eea8ca2f6b2b2bbdc",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/ui-production-plan-full-exact.png",
+    "sha256": "8e83625fb588738adca83410df71b1e9f6c5286867153ececbea45b23f962f77",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/strict-name-dictionary-broad.png",
+    "sha256": "1c1cbd135dbc8fc6a1c6d766768a101d76a783fec9c9d17cb192200d0adc1aa9",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/same-name-department-reopened-code.png",
+    "sha256": "757c9bc9c5f33deda5dc32e95c2c34cba3789860feb4a0a0dd4196e346af71a5",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/same-name-department-lowercase-direct-save.png",
+    "sha256": "c95cac2138cd043daed60a16f3cbebd95daaacdd651a1383d4886f08c7600cba",
+    "width": 1600,
+    "height": 1000
+  },
+  {
+    "file": "screenshots/same-name-department-lowercase-revalidated.png",
+    "sha256": "371aca4e9f4a70c47cf9f5df9dc2f1ab310d4dd15137fae1a3cb72794b99051c",
+    "width": 1600,
+    "height": 1000
+  }
+]

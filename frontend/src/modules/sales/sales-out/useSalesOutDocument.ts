@@ -1712,43 +1712,35 @@ function cellByHeader(cells: string[], header: Record<string, number> | null, fi
 }
 
 function matchProduct(productToken: string, productName: string, productSpec: string, products: MasterOption[]): { product?: MasterOption; candidates: MasterOption[] } {
-  const exactByCode = matchMasterOptionCode(productToken, products);
-  if (exactByCode) {
-    return { product: exactByCode, candidates: [] };
-  }
-  const normalizedName = (productName || productToken).trim();
-  const normalizedSpec = productSpec.trim();
-  if (!normalizedName) {
-    return { candidates: [] };
-  }
-  const sameName = products.filter((option) => option.name.trim() === normalizedName);
-  const exactNameAndSpec = sameName.filter((option) => (option.spec ?? "").trim() === normalizedSpec);
-  if (normalizedSpec && exactNameAndSpec.length === 1) {
-    return { product: exactNameAndSpec[0], candidates: [] };
-  }
-  if (sameName.length === 1 && (!normalizedSpec || exactNameAndSpec.length === 1)) {
-    return { product: sameName[0], candidates: [] };
-  }
-  if (sameName.length > 1) {
-    return { candidates: exactNameAndSpec.length > 1 ? exactNameAndSpec : sameName };
+  const code = productToken.trim();
+  const name = (productName || productToken).trim();
+  const spec = productSpec.trim();
+  const exactCodes = code ? products.filter(option => option.code.trim() === code) : [];
+  const exactNames = name ? products.filter(option => option.name.trim() === name
+    && (!spec || (option.spec ?? "").trim() === spec)) : [];
+  const foldedCodes = code ? products.filter(option => option.code.trim().toLowerCase() === code.toLowerCase()) : [];
+  const foldedNames = name ? products.filter(option => option.name.trim().toLowerCase() === name.toLowerCase()
+    && (!spec || (option.spec ?? "").trim().toLowerCase() === spec.toLowerCase())) : [];
+  for (const matches of [exactCodes, exactNames, foldedCodes, foldedNames]) {
+    if (matches.length === 1) return { product: matches[0], candidates: [] };
+    if (matches.length > 1) return { candidates: matches };
   }
   return { candidates: [] };
 }
 
 function matchMasterOption(token: string, options: MasterOption[]) {
-  const normalized = token.trim();
-  if (!normalized) {
-    return undefined;
+  const value = token.trim();
+  if (!value) return undefined;
+  for (const matches of [
+    options.filter(option => option.code.trim() === value),
+    options.filter(option => option.name.trim() === value),
+    options.filter(option => option.code.trim().toLowerCase() === value.toLowerCase()),
+    options.filter(option => option.name.trim().toLowerCase() === value.toLowerCase())
+  ]) {
+    if (matches.length === 1) return matches[0];
+    if (matches.length > 1) throw new Error(`仓库“${token}”不唯一，请使用准确大小写的唯一编码。`);
   }
-  return matchMasterOptionCode(token, options) ?? options.find((option) => option.name.trim() === normalized);
-}
-
-function matchMasterOptionCode(token: string, options: MasterOption[]) {
-  const normalized = token.trim();
-  if (!normalized) {
-    return undefined;
-  }
-  return options.find((option) => option.code.trim() === normalized);
+  return undefined;
 }
 
 function normalizePasteText(value: string | undefined) {

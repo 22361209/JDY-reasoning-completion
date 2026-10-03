@@ -1,0 +1,131 @@
+{
+  "phase": "targeted-06",
+  "runId": "ce91c47524cd40b39310c0aa07c3b9a4",
+  "ok": true,
+  "total": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T12:35:23.352Z",
+  "finishedAt": "2026-10-03T12:37:01.541Z",
+  "closures": {
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "01a708ec6bfc14514163fc84051d305d9e53e08ed16f655ebb1bcb1157dbe897",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "suiteIdentity": {
+      "mode": "suite-tombstone-admin",
+      "created": true,
+      "cleanup": {
+        "ok": true,
+        "mode": "suite-tombstone-admin",
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 0,
+        "operationLogSchemaCount": 1
+      }
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 34,
+      "exposedFiles": [],
+      "remediatedFiles": [],
+      "classificationErrors": [],
+      "cleanupErrors": [],
+      "residueFiles": []
+    },
+    "postflight": {
+      "ok": true,
+      "checkedAt": "2026-10-03T12:36:57.080Z",
+      "rolePermissionMatrix": {
+        "ADMIN": {
+          "enabled": true,
+          "permissionCodes": [
+            "document.lock.override",
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "finance.settle",
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_out.audit",
+            "inventory.stock.view",
+            "inventory.stock_alert.manage",
+            "inventory.stock_count.audit",
+            "inventory.stock_count_gain.audit",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_transfer.audit",
+            "master.data.manage",
+            "production.document.audit",
+            "production.task.audit",
+            "purchase.in.audit",
+            "purchase.order.audit",
+            "purchase.return.audit",
+            "sales.order.audit",
+            "sales.out.audit",
+            "system.account_set.manage",
+            "system.audit_log.view",
+            "system.notification_provider.manage",
+            "system.numbering_rule.manage",
+            "system.print_template.manage",
+            "system.role_permission.manage",
+            "system.security.manage"
+          ]
+        },
+        "FINANCE": {
+          "enabled": true,
+          "permissionCodes": [
+            "finance.cash_transfer.audit",
+            "finance.report.view",
+            "finance.settle",
+            "system.audit_log.view"
+          ]
+        },
+        "WAREHOUSE": {
+          "enabled": true,
+          "permissionCodes": [
+            "inventory.opening_stock.manage",
+            "inventory.other_stock_in.audit",
+            "inventory.other_stock_out.audit",
+            "inventory.stock.view",
+            "inventory.stock_alert.manage",
+            "inventory.stock_count.audit",
+            "inventory.stock_count_gain.audit",
+            "inventory.stock_count_loss.audit",
+            "inventory.stock_transfer.audit",
+            "production.document.audit",
+            "purchase.in.audit",
+            "sales.out.audit"
+          ]
+        }
+      },
+      "securitySettings": {
+        "repeatedLoginPolicy": "SINGLE_ACTIVE",
+        "sessionTimeoutMinutes": 30,
+        "sessionTimeoutSeconds": 1800,
+        "passwordPolicy": {
+          "minLength": 8,
+          "requireUppercase": true,
+          "requireLowercase": true,
+          "requireDigit": true,
+          "requireSymbol": true
+        }
+      },
+      "cleanWorktree": null
+    }
+  }
+}

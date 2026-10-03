@@ -97,6 +97,7 @@ await upsertProduct({
   spec: "历史最高价来源",
   category: "成品总成",
   unit: "只",
+  isSale: true,
   defaultSalePrice: "101",
   status: "启用"
 });
@@ -106,6 +107,7 @@ await upsertProduct({
   spec: "历史最高价来源",
   category: "成品总成",
   unit: "只",
+  isSale: true,
   defaultSalePrice: "202",
   status: "启用"
 });

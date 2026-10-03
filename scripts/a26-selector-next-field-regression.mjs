@@ -19,6 +19,7 @@ const product = {
   spec: "自动跳格",
   category: "成品总成",
   unit: "只",
+  isSale: true,
   status: "启用"
 };
 

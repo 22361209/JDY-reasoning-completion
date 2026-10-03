@@ -21,6 +21,7 @@ const products = [
     spec: "左旋 / 加长",
     category: "成品总成",
     unit: "只",
+    isSale: true,
     status: "启用"
   },
   {
@@ -29,14 +30,10 @@ const products = [
     spec: "右旋 / 短款",
     category: "成品总成",
     unit: "只",
+    isSale: true,
     status: "启用"
   }
 ];
-const pasteText = [
-  "物料名称\t规格型号\t仓库\t数量\t单价",
-  `${conflictName}\t\t成品仓\t4\t28`
-].join("\n");
-
 await mkdir(screenshotDir, { recursive: true });
 await mkdir(path.dirname(resultPath), { recursive: true });
 
@@ -167,6 +164,22 @@ try {
   for (const product of products) {
     await upsertProduct(product);
   }
+  const warehouseList = await requireApi(`/api/lists/warehouse-master-selector?${new URLSearchParams({
+    keyword: "", page: "1", pageSize: "2",
+    columnFilters: JSON.stringify({ code: { operator: "等于", value: "CK-001" } })
+  })}`);
+  if (warehouseList.total !== 1 || !Array.isArray(warehouseList.rows) || warehouseList.rows.length !== 1) {
+    throw new Error("A25 requires exactly one current CK-001 warehouse candidate");
+  }
+  const warehouse = warehouseList.rows[0];
+  if (warehouse.code !== "CK-001" || typeof warehouse.name !== "string" || !warehouse.name.trim()
+    || warehouse.status !== "启用" || warehouse.auditStatus !== "已审核") {
+    throw new Error("A25 requires a named, audited and enabled CK-001 warehouse");
+  }
+  const pasteText = [
+    "物料名称\t规格型号\t仓库\t数量\t单价",
+    `${conflictName}\t\t${warehouse.name}\t4\t28`
+  ].join("\n");
   await openSalesOrderForm(page);
 
   await dispatchPaste(page, "sales-line-product", pasteText);

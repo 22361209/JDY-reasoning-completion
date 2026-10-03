@@ -1,0 +1,67 @@
+{
+  "task": "A210",
+  "status": "candidate-before-unique-full",
+  "preparedAt": "2026-10-03T13:12:46.037592+00:00",
+  "baseHead": "03ed9a44",
+  "implementationCheckpoint": "07a495a8",
+  "dependencyCommits": [
+    "420628c7",
+    "03ed9a44"
+  ],
+  "goalStatus": "active-unbounded",
+  "goalSnapshot": {
+    "tokensUsed": 12530181,
+    "timeUsedSeconds": 31696
+  },
+  "packageStart": {
+    "time": "2026-10-03T19:01:19+08:00",
+    "goalTokens": 8649414,
+    "goalSeconds": 23879
+  },
+  "candidateCommitOrdinal": 2,
+  "maxCommits": 10,
+  "fullRunsUsed": 0,
+  "maxFullRuns": 1,
+  "helperTests": {
+    "passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "file": "helper-02.txt"
+  },
+  "frontendBuild": "frontend-build-07.json",
+  "targeted": {
+    "runner": "ce91c47524cd40b39310c0aa07c3b9a4",
+    "browser": "A210-efa4658ed1707d88",
+    "api": 8,
+    "uiScenarios": 17,
+    "uiEntryIds": 15,
+    "http": 2,
+    "screenshots": 31
+  },
+  "area02": {
+    "runner": "d8d97440d8f849b1ae7707022b3ab26c",
+    "browser": "A210-ba8a21ba08e98714",
+    "passed": 30,
+    "failed": 4,
+    "skipped": 0,
+    "crossRunCovered": 34
+  },
+  "earlierEvidence": "../A210-checkpoint/validation-evidence.json",
+  "knownOutOfScope": [
+    "A210-OUT-01 existing DeliveryNotice nullable sourceLineNo unboxing NPE"
+  ],
+  "review": [
+    "backend diff ca3bf2b0..HEAD no new P0-P2",
+    "casefold/direct-save source and browser scenario reviewed",
+    "four compatibility changes preserve original assertions",
+    "31 primary PNG hashes/dimensions and frontend build source independently verified",
+    "final area/targeted evidence and 1531-entry source baseline with per-file binding independently verified"
+  ],
+  "limits": [
+    "Full has not executed; A210 is not closed.",
+    "Original area01 18/34 and area02 30/34 failures remain unchanged.",
+    "Casefold is bounded at 500 eligible rows and is not a DB snapshot.",
+    "A186 is a mock regression; A210 uses actual browser and HTTP with no routes.",
+    "A186 stdout retained by runner is a 4000-character tail, not complete original JSON."
+  ]
+}

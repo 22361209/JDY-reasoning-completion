@@ -1,0 +1,64 @@
+{
+  "batch": "20261003130718",
+  "generatedAt": "2026-10-03T13:07:27.582Z",
+  "billNo": "XSDD000217",
+  "products": [
+    {
+      "code": "000-A23-A-20261003130718",
+      "name": "A23候选商品20261003130718",
+      "spec": "粗牙 / 左",
+      "category": "成品总成",
+      "unit": "只",
+      "isSale": true,
+      "status": "启用"
+    },
+    {
+      "code": "000-A23-B-20261003130718",
+      "name": "A23候选商品20261003130718",
+      "spec": "细牙 / 右",
+      "category": "成品总成",
+      "unit": "只",
+      "isSale": true,
+      "status": "启用"
+    }
+  ],
+  "linesAfterPaste": [
+    {
+      "productCode": "000-A23-A-20261003130718",
+      "productName": "A23候选商品20261003130718",
+      "spec": "粗牙 / 左",
+      "warehouseCode": "CK-001",
+      "qty": 2,
+      "unitPrice": 31,
+      "amount": "62.00"
+    },
+    {
+      "productCode": "000-A23-B-20261003130718",
+      "productName": "A23候选商品20261003130718",
+      "spec": "细牙 / 右",
+      "warehouseCode": "CK-001",
+      "qty": 3,
+      "unitPrice": 37,
+      "amount": "111.00"
+    }
+  ],
+  "totalAfterPaste": "195.49",
+  "savedLines": [
+    {
+      "productCode": "000-A23-A-20261003130718",
+      "warehouseCode": "CK-001",
+      "qty": 2,
+      "unitPrice": 31
+    },
+    {
+      "productCode": "000-A23-B-20261003130718",
+      "warehouseCode": "CK-001",
+      "qty": 3,
+      "unitPrice": 37
+    }
+  ],
+  "screenshots": [
+    "verification/playwright/a23-entry-paste-conflict-dialog-20261003130718.png",
+    "verification/playwright/a23-entry-paste-conflict-form-20261003130718.png"
+  ]
+}

@@ -1,0 +1,436 @@
+{
+  "runId": "d8d97440d8f849b1ae7707022b3ab26c",
+  "ok": false,
+  "total": 34,
+  "badCount": 4,
+  "skipped": 0,
+  "startedAt": "2026-10-03T12:37:12.900Z",
+  "finishedAt": "2026-10-03T13:04:56.987Z",
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "3e486795d367fa82378bb9174751c108adbeebe7ea4ccec3a54a659c24876472",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 39,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 144,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T13:04:45.323Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6205,
+      "startedAt": "2026-10-03T12:37:34.150Z",
+      "finishedAt": "2026-10-03T12:37:40.355Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8722,
+      "startedAt": "2026-10-03T12:37:40.497Z",
+      "finishedAt": "2026-10-03T12:37:49.219Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35761,
+      "startedAt": "2026-10-03T12:37:49.356Z",
+      "finishedAt": "2026-10-03T12:38:25.117Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 23743,
+      "startedAt": "2026-10-03T12:38:25.255Z",
+      "finishedAt": "2026-10-03T12:38:48.998Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 29047,
+      "startedAt": "2026-10-03T12:38:49.139Z",
+      "finishedAt": "2026-10-03T12:39:18.186Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8633,
+      "startedAt": "2026-10-03T12:39:18.326Z",
+      "finishedAt": "2026-10-03T12:39:26.959Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6755,
+      "startedAt": "2026-10-03T12:39:27.095Z",
+      "finishedAt": "2026-10-03T12:39:33.850Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 21501,
+      "startedAt": "2026-10-03T12:39:33.988Z",
+      "finishedAt": "2026-10-03T12:39:55.489Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9257,
+      "startedAt": "2026-10-03T12:39:55.629Z",
+      "finishedAt": "2026-10-03T12:40:04.886Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6997,
+      "startedAt": "2026-10-03T12:40:05.027Z",
+      "finishedAt": "2026-10-03T12:40:12.024Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2798,
+      "startedAt": "2026-10-03T12:40:12.164Z",
+      "finishedAt": "2026-10-03T12:40:14.962Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2847,
+      "startedAt": "2026-10-03T12:40:15.102Z",
+      "finishedAt": "2026-10-03T12:40:17.949Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2761,
+      "startedAt": "2026-10-03T12:40:18.086Z",
+      "finishedAt": "2026-10-03T12:40:20.847Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 38635,
+      "startedAt": "2026-10-03T12:40:20.982Z",
+      "finishedAt": "2026-10-03T12:40:59.617Z",
+      "stderrTail": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('entry-paste-conflict-dialog') to be visible\u001b[22m\n\n    at /Users/linzhenyue/Projects/JDY 推理补完/scripts/a23-entry-paste-conflict-candidates-regression.mjs:155:57\n"
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 38707,
+      "startedAt": "2026-10-03T12:40:59.758Z",
+      "finishedAt": "2026-10-03T12:41:38.465Z",
+      "stderrTail": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('entry-paste-conflict-dialog') to be visible\u001b[22m\n\n    at /Users/linzhenyue/Projects/JDY 推理补完/scripts/a25-entry-paste-conflict-keyboard-regression.mjs:175:57\n"
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10642,
+      "startedAt": "2026-10-03T12:41:38.602Z",
+      "finishedAt": "2026-10-03T12:41:49.244Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 87051,
+      "startedAt": "2026-10-03T12:41:49.384Z",
+      "finishedAt": "2026-10-03T12:43:16.435Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7536,
+      "startedAt": "2026-10-03T12:43:16.580Z",
+      "finishedAt": "2026-10-03T12:43:24.116Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 21066,
+      "startedAt": "2026-10-03T12:43:24.255Z",
+      "finishedAt": "2026-10-03T12:43:45.321Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7435,
+      "startedAt": "2026-10-03T12:43:45.459Z",
+      "finishedAt": "2026-10-03T12:43:52.894Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 3513,
+      "startedAt": "2026-10-03T12:43:53.028Z",
+      "finishedAt": "2026-10-03T12:43:56.541Z",
+      "stderrTail": "Error: ProductSnapshotService 必须保持 UUID 优先、旧编码回退并将引用锁标志贯通到两个解析分支\n    at assertContains (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1091:11)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1658:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async node:internal/modules/esm/loader:650:26\n    at async Socket.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-bootstrap.mjs:73:5)\n"
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4509,
+      "startedAt": "2026-10-03T12:43:56.679Z",
+      "finishedAt": "2026-10-03T12:44:01.188Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4845,
+      "startedAt": "2026-10-03T12:44:01.327Z",
+      "finishedAt": "2026-10-03T12:44:06.172Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 33788,
+      "startedAt": "2026-10-03T12:44:06.308Z",
+      "finishedAt": "2026-10-03T12:44:40.096Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 39989,
+      "startedAt": "2026-10-03T12:44:40.234Z",
+      "finishedAt": "2026-10-03T12:45:20.223Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 183853,
+      "startedAt": "2026-10-03T12:45:20.360Z",
+      "finishedAt": "2026-10-03T12:48:24.213Z",
+      "stderrTail": "ascades to table a140_202610031245212ea49791.sales_quote_line\ndrop cascades to table a140_202610031245212ea49791.sales_order\ndrop cascades to table a140_202610031245212ea49791.sales_order_line\ndrop cascades to table a140_202610031245212ea49791.delivery_notice\ndrop cascades to table a140_202610031245212ea49791.delivery_notice_line\ndrop cascades to table a140_202610031245212ea49791.sales_out\ndrop cascades to table a140_202610031245212ea49791.sales_out_line\ndrop cascades to table a140_202610031245212ea49791.sales_return\ndrop cascades to table a140_202610031245212ea49791.sales_return_line\ndrop cascades to table a140_202610031245212ea49791.purchase_order\ndrop cascades to table a140_202610031245212ea49791.purchase_order_line\ndrop cascades to table a140_202610031245212ea49791.purchase_in\ndrop cascades to table a140_202610031245212ea49791.purchase_in_line\ndrop cascades to table a140_202610031245212ea49791.purchase_return\ndrop cascades to table a140_202610031245212ea49791.purchase_return_line\ndrop cascades to table a140_202610031245212ea49791.prod_bom\ndrop cascades to table a140_202610031245212ea49791.prod_bom_line\ndrop cascades to table a140_202610031245212ea49791.production_plan\ndrop cascades to table a140_202610031245212ea49791.production_plan_line\ndrop cascades to table a140_202610031245212ea49791.production_task\ndrop cascades to table a140_202610031245212ea49791.production_task_material_snapshot\ndrop cascades to table a140_202610031245212ea49791.production_material_issue\ndrop cascades to table a140_202610031245212ea49791.production_material_issue_line\ndrop cascades to table a140_202610031245212ea49791.production_material_scrap\ndrop cascades to table a140_202610031245212ea49791.production_material_scrap_line\ndrop cascades to table a140_202610031245212ea49791.production_material_return\ndrop cascades to table a140_202610031245212ea49791.production_material_return_line\ndrop cascades to table a140_202610031245212ea49791.production_completion\ndrop cascades to table a140_202610031245212ea49791.production_completion_line\ndrop cascades to table a140_202610031245212ea49791.purchase_requisition\ndrop cascades to table a140_202610031245212ea49791.purchase_requisition_line\ndrop cascades to table a140_202610031245212ea49791.purchase_plan\ndrop cascades to table a140_202610031245212ea49791.purchase_plan_line\ndrop cascades to table a140_202610031245212ea49791.outsourcing_work_order\ndrop cascades to table a140_202610031245212ea49791.outsourcing_work_order_line\ndrop cascades to table a140_202610031245212ea49791.outsourcing_work_order_component\ndrop cascades to table a140_202610031245212ea49791.outsourcing_material_issue\ndrop cascades to table a140_202610031245212ea49791.outsourcing_material_issue_line\ndrop cascades to table a140_202610031245212ea49791.outsourcing_receipt\ndrop cascades to table a140_202610031245212ea49791.outsourcing_receipt_line\ndrop cascades to table a140_202610031245212ea49791.outsourcing_return\ndrop cascades to table a140_202610031245212ea49791.outsourcing_return_line\ndrop cascades to table a140_202610031245212ea49791.outsourcing_scrap\ndrop cascades to table a140_202610031245212ea49791.outsourcing_scrap_line\ndrop cascades to table a140_202610031245212ea49791.outsourcing_surface_process\ndrop cascades to table a140_202610031245212ea49791.ar_receivable\ndrop cascades to table a140_202610031245212ea49791.sales_return_finance_allocation\ndrop cascades to table a140_202610031245212ea49791.ar_receipt\ndrop cascades to table a140_202610031245212ea49791.ar_receipt_fund_line\ndrop cascades to table a140_202610031245212ea49791.ar_receipt_allocation\ndrop cascades to table a140_202610031245212ea49791.ap_payable\ndrop cascades to table a140_202610031245212ea49791.ap_payment\ndrop cascades to table a140_202610031245212ea49791.ap_payment_fund_line\ndrop cascades to table a140_202610031245212ea49791.ap_payment_allocation\ndrop cascades to table a140_202610031245212ea49791.cash_transfer\ndrop cascades to table a140_202610031245212ea49791.cash_transfer_fact\n"
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 55590,
+      "startedAt": "2026-10-03T12:48:24.357Z",
+      "finishedAt": "2026-10-03T12:49:19.947Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 99403,
+      "startedAt": "2026-10-03T12:49:20.086Z",
+      "finishedAt": "2026-10-03T12:50:59.489Z",
+      "stderrTail": "eady exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_source_status\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_status_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_workshop_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_stock_in\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_status_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\n"
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9095,
+      "startedAt": "2026-10-03T12:50:59.632Z",
+      "finishedAt": "2026-10-03T12:51:08.727Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 41640,
+      "startedAt": "2026-10-03T12:51:08.867Z",
+      "finishedAt": "2026-10-03T12:51:50.507Z",
+      "stderrTail": "AggregateError: A186 selector/BOM regression failed\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a186-selector-bom-regression.mjs:1089:9\n"
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14690,
+      "startedAt": "2026-10-03T12:51:50.645Z",
+      "finishedAt": "2026-10-03T12:52:05.335Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 289014,
+      "startedAt": "2026-10-03T12:52:05.472Z",
+      "finishedAt": "2026-10-03T12:56:54.486Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 273298,
+      "startedAt": "2026-10-03T12:56:54.626Z",
+      "finishedAt": "2026-10-03T13:01:27.924Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a210-material-capability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 178583,
+      "startedAt": "2026-10-03T13:01:28.066Z",
+      "finishedAt": "2026-10-03T13:04:26.649Z",
+      "stderrTail": ""
+    }
+  ]
+}
