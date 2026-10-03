@@ -144,7 +144,15 @@ async function checkTaskAndSnapshot() {
   expect(task.maxTotalSubagents === "unbounded"
     || Number(task.maxTotalSubagents) >= Number(task.maxConcurrentSubagents),
   "maxTotalSubagents must be unbounded or not smaller than maxConcurrentSubagents");
-  expect(task.outOfScopePolicy === "record-and-stop", "active task must use outOfScopePolicy: record-and-stop");
+  if (task.outOfScopePolicy === "record-and-package") {
+    expect(/^A(?:20[7-9]|21[0-9]|22[0-4])(?:-R[0-9]+)?$/.test(task.taskId || ""),
+      "record-and-package is limited to the authorized ERP remediation tasks");
+    expect(task.outOfScopeAuthorization === "user_authorized_20261003_out_of_scope_continuation"
+      && taskBody.includes(task.outOfScopeAuthorization),
+      "record-and-package requires the recorded ERP continuation authorization");
+  } else {
+    expect(task.outOfScopePolicy === "record-and-stop", "active task must declare an authorized out-of-scope policy");
+  }
   const releaseBatchKeys = Object.keys(task).filter((key) => key.startsWith("releaseBatch"));
   if (releaseBatchKeys.length > 0) {
     expect(Boolean(task.releaseBatchId), "any releaseBatch field requires releaseBatchId");

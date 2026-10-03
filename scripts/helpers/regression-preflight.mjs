@@ -60,6 +60,7 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/helpers/a208-current-browser.mjs",
   "scripts/helpers/current-migration-head.mjs",
   "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+  "scripts/helpers/regression-owned-account-set-fixture.mjs",
   "scripts/helpers/document-actions.mjs",
   "scripts/helpers/entry-table-actions.mjs",
   "scripts/helpers/master-data-actions.mjs",
@@ -75,6 +76,9 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/validate-regression-manifest.mjs"
 ]);
 const restrictedRegressionLocalModuleImporters = new Map([
+  ["scripts/helpers/regression-owned-account-set-fixture.mjs", new Set([
+    "scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs"
+  ])],
   ["scripts/helpers/legacy-backup-material-return-compatibility.mjs", new Set([
     "scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"
   ])],

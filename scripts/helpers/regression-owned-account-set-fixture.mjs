@@ -1,0 +1,317 @@
+import assert from "node:assert/strict";
+import { createHash, randomBytes } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+
+const defaults = Object.freeze({
+  md_product_category: ["FINISHED", "PACK", "RAW", "SEMI"],
+  md_unit: ["KGS", "PCS", "个", "条", "箱"],
+  md_warehouse: ["CK-001", "CK-002", "CK-003", "CK-004", "CK-005", "CK-006", "CK-007", "CK-008"],
+  md_production_department: ["AZ", "BZ", "CY", "HJ", "JG"]
+});
+const literal = value => `'${String(value).replaceAll("'", "''")}'`;
+function identifier(value) {
+  assert.match(value, /^[a-z][a-z0-9_]{0,62}$/);
+  return `"${value}"`;
+}
+const equal = (left, right) => assert.deepEqual(left, right);
+const uuid = value => assert.match(value, /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i);
+function numberingScope(database, schema) {
+  const bytes = createHash("md5").update(`numbering:${database}:${schema}`, "utf8").digest();
+  bytes[6] = (bytes[6] & 0x0f) | 0x30;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+function assertActor(actor) {
+  uuid(actor.userId);
+  assert.match(actor.username, /^r_[a-z0-9_]+_[0-9a-f]{12,32}$/);
+  for (const key of ["login", "openRequestFence", "closeAndDrainRequestFence", "cleanup"]) assert.equal(typeof actor[key], "function");
+}
+
+/** The caller owns the business rollback. This controller owns only its newly
+ * created tenant and the actual closure results of its registered identities. */
+export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, sql, owner }) {
+  assert.equal(apiBase, "http://127.0.0.1:8080");
+  assert.match(label, /^(?:a141|a142)_(?:main|fault)$/);
+  assert.match(runId, /^[a-zA-Z0-9_-]{8,80}$/);
+  assert.equal(typeof sql, "function");
+  assertActor(owner);
+  const suffix = randomBytes(8).toString("hex");
+  const plan = {
+    code: `A209R6-${label.toUpperCase()}-${suffix.toUpperCase()}`,
+    schemaName: `tenant_r6_${label}_${suffix}`,
+    name: `R6 ${label} ${suffix}`,
+    environment: `R6 owned ${runId}`,
+    accountingPeriod: "2026-10", businessPeriod: "2026-10"
+  };
+  const directory = path.join(rootDir, "verification", "a209-r6");
+  mkdirSync(directory, { recursive: true });
+  const prefix = path.join(directory, `${label}-${suffix}`);
+  const actors = new Map([[owner.userId, owner]]);
+  const drained = new Map(), closed = new Map(), numbers = new Map();
+  const facts = { label, plan, attempted: false, ownershipVerified: false,
+    clientsClosed: false, requestsDrained: false, identitiesClosed: false, removed: false };
+  let account = null, initial = null, initialGrants = null, baseline = null;
+  let creationStarted = false, cleanupStarted = false, recordCounter = 0;
+  const read = statement => JSON.parse(sql(statement));
+  const query = (tag, statement) => read(`/* R6:${tag} */ ${statement}`);
+  const scalar = (tag, statement) => sql(`/* R6:${tag} */ ${statement}`);
+  function journal(stage, data) {
+    const filename = `${prefix}-${String(recordCounter++).padStart(3, "0")}-${stage}.json`;
+    writeFileSync(filename, `${JSON.stringify({ runId, plan, owner: { userId: owner.userId, username: owner.username }, ...data }, null, 2)}\n`, { flag: "wx", mode: 0o600 });
+    facts.lastRecoveryPath = path.relative(rootDir, filename);
+  }
+  const inventory = () => query("inventory", "SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY id),'[]'::jsonb) FROM public.sys_account_set a");
+  const databaseIdentity = () => query("database", `SELECT jsonb_build_object('database',current_database(),
+    'startedAt',pg_postmaster_start_time(),'databaseOid',(SELECT oid FROM pg_database WHERE datname=current_database()))`);
+  const adminDigest = () => scalar("admin", `SELECT encode(public.digest(jsonb_build_object(
+    'user',to_jsonb(u),'roles',(SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY role_id),'[]'::jsonb) FROM public.sys_user_role r WHERE user_id=u.id),
+    'grants',(SELECT COALESCE(jsonb_agg(to_jsonb(g) ORDER BY id),'[]'::jsonb) FROM public.sys_user_account_set g WHERE user_id=u.id),
+    'scopes',(SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY session_token),'[]'::jsonb) FROM public.sys_session_account_scope s WHERE user_id=u.id)
+    )::text,'sha256'),'hex') FROM public.sys_user u WHERE username='admin'`);
+  const tableNames = schema => query("tables", `SELECT COALESCE(jsonb_agg(tablename ORDER BY tablename),'[]'::jsonb) FROM pg_tables WHERE schemaname=${literal(schema)}`);
+  const summarySql = (schema, table) => `SELECT jsonb_build_object('count',count(*),'sha256',encode(public.digest(
+    COALESCE(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),''),'sha256'),'hex')) FROM ${identifier(schema)}.${identifier(table)} r`;
+  function dataSnapshot(schema, tables) {
+    assert(tables.length > 0);
+    return query("data", `SELECT jsonb_object_agg(name,state) FROM (VALUES ${tables.map(table =>
+      `(${literal(table)},(${summarySql(schema, table)}))`).join(",")}) AS snapshots(name,state)`);
+  }
+  function metadataSql(schema) {
+    return `SELECT jsonb_build_object('oid',snapshot->>'oid','sha256',
+      encode(public.digest(snapshot::text,'sha256'),'hex')) FROM (
+      SELECT jsonb_build_object('oid',n.oid::text,'namespace',jsonb_build_object('owner',n.nspowner,'acl',n.nspacl),
+      'objects',(SELECT COALESCE(jsonb_agg(jsonb_build_object('oid',c.oid::text,'name',c.relname,'kind',c.relkind,
+        'owner',c.relowner,'acl',c.relacl,'persistence',c.relpersistence,'tablespace',c.reltablespace,'accessMethod',c.relam,
+        'options',c.reloptions,'rowSecurity',c.relrowsecurity,'forceRowSecurity',c.relforcerowsecurity,
+        'definition',CASE WHEN c.relkind='i' THEN pg_get_indexdef(c.oid) ELSE NULL END) ORDER BY c.oid),'[]'::jsonb) FROM pg_class c WHERE c.relnamespace=n.oid),
+      'columns',(SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY a.attrelid,a.attnum),'[]'::jsonb) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid WHERE c.relnamespace=n.oid AND a.attnum>0),
+      'defaults',(SELECT COALESCE(jsonb_agg(jsonb_build_object('oid',ad.oid,'definition',pg_get_expr(ad.adbin,ad.adrelid)) ORDER BY ad.oid),'[]'::jsonb) FROM pg_attrdef ad JOIN pg_class c ON c.oid=ad.adrelid WHERE c.relnamespace=n.oid),
+      'triggers',(SELECT COALESCE(jsonb_agg(to_jsonb(tr)||jsonb_build_object('definition',pg_get_triggerdef(tr.oid)) ORDER BY tr.oid),'[]'::jsonb) FROM pg_trigger tr JOIN pg_class c ON c.oid=tr.tgrelid WHERE c.relnamespace=n.oid),
+      'rules',(SELECT COALESCE(jsonb_agg(to_jsonb(rw) ORDER BY rw.oid),'[]'::jsonb) FROM pg_rewrite rw JOIN pg_class c ON c.oid=rw.ev_class WHERE c.relnamespace=n.oid),
+      'policies',(SELECT COALESCE(jsonb_agg(to_jsonb(po) ORDER BY po.oid),'[]'::jsonb) FROM pg_policy po JOIN pg_class c ON c.oid=po.polrelid WHERE c.relnamespace=n.oid),
+      'constraints',(SELECT COALESCE(jsonb_agg(to_jsonb(co)||jsonb_build_object('definition',pg_get_constraintdef(co.oid)) ORDER BY co.oid),'[]'::jsonb) FROM pg_constraint co WHERE co.connamespace=n.oid))
+      AS snapshot FROM pg_namespace n WHERE n.nspname=${literal(schema)}) metadata_snapshot`;
+  }
+  const metadata = schema => query("metadata", metadataSql(schema));
+  function otherTenantSnapshots(accounts) {
+    return Object.fromEntries(accounts.filter(a => a.schema_name !== "public").map(a => {
+      const tables = tableNames(a.schema_name);
+      return [a.schema_name, { tables, metadata: metadata(a.schema_name), data: dataSnapshot(a.schema_name, tables) }];
+    }));
+  }
+  const grantsSql = id => `SELECT COALESCE(jsonb_agg(to_jsonb(g) ORDER BY id),'[]'::jsonb) FROM public.sys_user_account_set g WHERE account_set_id=${literal(id)}::uuid`;
+  function candidates() {
+    return query("candidates", `SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY id),'[]'::jsonb) FROM public.sys_account_set a
+      WHERE code=${literal(plan.code)} OR schema_name=${literal(plan.schemaName)}`);
+  }
+  function proveCreation(responseId) {
+    equal(databaseIdentity(), baseline.database);
+    const rows = candidates();
+    const namespaceCount = Number(scalar("namespace-count", `SELECT count(*) FROM pg_namespace WHERE nspname=${literal(plan.schemaName)}`));
+    if (!rows.length) {
+      assert(!responseId && namespaceCount === 0, "R6 ambiguous creation: retain recovery records");
+      return null;
+    }
+    assert.equal(rows.length, 1, "R6 ambiguous account identity");
+    const a = rows[0]; uuid(a.id);
+    assert(!responseId || a.id === responseId, "R6 response UUID mismatch");
+    for (const [key, value] of Object.entries({ code: plan.code, name: plan.name, environment: plan.environment,
+      schema_name: plan.schemaName, database_name: baseline.database.database, attachment_prefix: `account-sets/${plan.code}`,
+      redis_key_prefix: plan.code, version: 0, enabled: true, initialized: false })) equal(a[key], value);
+    assert.equal(namespaceCount, 1);
+    const audit = query("creation-audit", `SELECT COALESCE(jsonb_agg(to_jsonb(l) ORDER BY id),'[]'::jsonb) FROM public.sys_operation_log l
+      WHERE action_code='CREATE_ACCOUNT_SET' AND target_type='sys_account_set' AND target_id=${literal(a.id)}::uuid
+      AND target_no=${literal(plan.code)} AND success=TRUE AND operated_by=${literal(owner.userId)}::uuid AND actor_username=${literal(owner.username)}`);
+    assert.equal(audit.length, 1, "R6 creation audit does not prove ownership");
+    if (account) { equal(a, account); equal(metadata(plan.schemaName), initial.metadata); return account; }
+    const tables = tableNames(plan.schemaName);
+    assert.equal(tables.length, 92, "R6 unexpected current tenant table set");
+    const data = dataSnapshot(plan.schemaName, tables);
+    for (const table of tables) {
+      assert.equal(data[table].count, defaults[table]?.length || 0, `R6 non-default initial data in ${table}`);
+      if (defaults[table]) {
+        const codes = query("default-codes", `SELECT jsonb_agg(code ORDER BY code) FROM ${identifier(plan.schemaName)}.${identifier(table)}`);
+        equal([...codes].sort(), [...defaults[table]].sort());
+      }
+    }
+    const meta = metadata(plan.schemaName);
+    assert(meta && /^[0-9]+$/.test(meta.oid));
+    const grants = query("initial-grants", grantsSql(a.id));
+    assert(grants.length > 0 && grants.some(g => g.user_id === owner.userId));
+    journal("owned", { account: a, audit, initial: { tables, metadata: meta, data }, grants, baseline });
+    account = a; initial = { tables, metadata: meta, data }; initialGrants = grants;
+    facts.ownershipVerified = true; facts.accountId = a.id; facts.schemaOid = meta.oid;
+    return account;
+  }
+  async function create() {
+    assert(!creationStarted, "R6 create may only be attempted once"); creationStarted = true;
+    baseline = { accounts: inventory(), database: databaseIdentity(), adminDigest: adminDigest() };
+    assert.match(baseline.adminDigest, /^[a-f0-9]{64}$/);
+    baseline.otherTenants = otherTenantSnapshots(baseline.accounts);
+    journal("intent", { baseline });
+    assert.equal(candidates().length, 0, "R6 account collision: no deletion authority");
+    assert.equal(Number(scalar("namespace-count", `SELECT count(*) FROM pg_namespace WHERE nspname=${literal(plan.schemaName)}`)), 0, "R6 namespace collision: no deletion authority");
+    const opened = await owner.openRequestFence();
+    assert.equal(opened.state, "OPEN");
+    const cookie = await owner.login("BLD-TEST");
+    facts.attempted = true;
+    const response = await fetch("http://127.0.0.1:8080/api/system/account-sets", {
+      method: "POST", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify(plan),
+      signal: AbortSignal.timeout(30000)
+    });
+    const text = await response.text();
+    assert.equal(response.status, 200, `R6 account creation failed status=${response.status}`);
+    let result; try { result = JSON.parse(text); } catch { throw new Error("R6 account creation returned invalid JSON"); }
+    const id = result?.accountSet?.id; uuid(id);
+    const a = proveCreation(id);
+    return { id: a.id, code: a.code, name: a.name, schemaName: a.schema_name, enabled: a.enabled };
+  }
+  async function registerActor(actor) {
+    assert(!cleanupStarted, "R6 cannot register actors during cleanup"); assertActor(actor);
+    assert(!actors.has(actor.userId), "R6 duplicate actor registration");
+    actors.set(actor.userId, actor);
+    journal("actor", { actor: { userId: actor.userId, username: actor.username } });
+    const opened = await actor.openRequestFence();
+    assert.equal(opened.state, "OPEN");
+  }
+  function recordNumberedDocument(documentType, billNo) {
+    assert(account && !cleanupStarted);
+    assert.equal(documentType, "arReceipt"); assert.match(billNo, /^SKD[0-9]{6}$/);
+    assert.equal(numbers.size, 0, "R6 only the known single replay receipt may allocate a number");
+    assert.equal(billNo, "SKD000001", "R6 replay numbering must begin at one");
+    const row = query("numbering", `SELECT to_jsonb(s) FROM ${identifier(plan.schemaName)}.document_number_sequence s WHERE document_type='arReceipt'`);
+    assert(row && row.account_set_id === numberingScope(baseline.database.database, plan.schemaName)
+      && row.document_type === documentType && row.prefix === "SKD" && row.description === "收款单"
+      && row.last_number === 1 && row.version === 1 && row.width === 6 && row.enabled === true,
+    "R6 unexpected replay numbering row");
+    uuid(row.id);
+    numbers.set(documentType, row); journal("numbering", { documentType, billNo, row });
+  }
+  async function drain({ clientsClosed }) {
+    cleanupStarted = true; facts.clientsClosed = clientsClosed === true;
+    const errors = [];
+    for (const actor of actors.values()) {
+      try {
+        const result = await actor.closeAndDrainRequestFence();
+        assert.equal(result.activeCount, 0);
+        assert.equal(result.state, "CLOSED", "R6 requires an observed CLOSED server fence for every actor");
+        drained.set(actor.userId, result);
+      } catch { errors.push(`R6 actor request drain failed: ${actor.username}`); }
+    }
+    facts.requestsDrained = drained.size === actors.size;
+    if (facts.attempted && facts.clientsClosed && facts.requestsDrained) {
+      try { proveCreation(); facts.ownershipRecheckPassed = true; } catch { errors.push("R6 creation ownership recheck failed; retain recovery records"); }
+    }
+    journal("drained", { facts, actors: [...actors.values()].map(a => ({ userId: a.userId, username: a.username,
+      drain: drained.get(a.userId) ?? null })), errors });
+    if (!facts.clientsClosed) errors.push("R6 clients did not close");
+    if (errors.length) throw new Error(errors.join("; "));
+    return { ok: true, requestsDrained: facts.requestsDrained };
+  }
+  async function cleanupIdentities() {
+    const errors = [];
+    for (const actor of [...actors.values()].reverse()) {
+      try {
+        const result = await actor.cleanup({ allowForcedRedisRelease: true });
+        assert.equal(result.closed, true); closed.set(actor.userId, result);
+      } catch { errors.push(`R6 identity cleanup failed: ${actor.username}`); }
+    }
+    facts.identitiesClosed = closed.size === actors.size;
+    journal("identities", { facts, closed: [...closed.keys()], errors });
+    if (errors.length) throw new Error(errors.join("; "));
+    return { ok: true, count: closed.size };
+  }
+  function assertFinalState() {
+    equal(databaseIdentity(), baseline.database);
+    equal(candidates(), [account]); equal(metadata(plan.schemaName), initial.metadata);
+    equal(tableNames(plan.schemaName), initial.tables);
+    const current = dataSnapshot(plan.schemaName, initial.tables);
+    for (const table of initial.tables) {
+      if (table === "document_number_sequence" && numbers.size) {
+        const rows = query("numbering-final", `SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY document_type),'[]'::jsonb) FROM ${identifier(plan.schemaName)}.document_number_sequence s`);
+        equal(rows, [...numbers.values()]);
+      } else equal(current[table], initial.data[table]);
+    }
+    const expectedGrants = initialGrants.filter(g => !actors.has(g.user_id));
+    equal(query("final-grants", grantsSql(account.id)), expectedGrants);
+    return { current, expectedGrants };
+  }
+  async function cleanup({ businessRestored }) {
+    assert(facts.clientsClosed && facts.requestsDrained && facts.identitiesClosed,
+      "R6 client/fence/identity closure is incomplete; preserve tenant");
+    assert(businessRestored === true, "R6 business rollback incomplete; preserve tenant");
+    if (facts.attempted && !account) {
+      assert.equal(candidates().length, 0, "R6 unproven created account must be retained");
+      assert.equal(Number(scalar("namespace-count", `SELECT count(*) FROM pg_namespace WHERE nspname=${literal(plan.schemaName)}`)), 0);
+    }
+    if (account) {
+      assert(facts.ownershipVerified && facts.ownershipRecheckPassed, "R6 creation ownership recheck is incomplete");
+      const final = assertFinalState();
+      journal("before-drop", { account, initial, final, facts, numbers: [...numbers.values()] });
+      const dependencyQueries = [
+        `SELECT count(*) FROM public.sys_user WHERE default_account_set_id=${literal(account.id)}::uuid`,
+        `SELECT count(*) FROM public.sys_session_account_scope WHERE account_set_id=${literal(account.id)}::uuid`,
+        `SELECT count(*) FROM public.sys_account_set_backup WHERE account_set_id=${literal(account.id)}::uuid`,
+        `SELECT count(*) FROM public.sys_operation_log WHERE target_id=${literal(account.id)}::uuid OR account_set_code=${literal(account.code)}`,
+        ...["document_number_sequence", "inv_stock_balance", "inv_stock_opening", "inv_stock_txn"].map(t =>
+          `SELECT count(*) FROM public.${t} WHERE account_set_id=${literal(account.id)}::uuid`),
+        `SELECT count(*) FROM pg_trigger WHERE tgrelid IN ('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass) AND NOT tgisinternal`,
+        `SELECT count(*) FROM pg_rewrite WHERE ev_class IN ('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass)`,
+        `SELECT count(*) FROM pg_class WHERE oid IN ('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass) AND (relrowsecurity OR relforcerowsecurity)`
+      ];
+      // RESTRICT protects the tenant DROP, not ON DELETE actions on platform
+      // registry rows. Freeze the known incoming FK topology and reject user
+      // triggers/rules before either registry/grant DELETE can have side effects.
+      const registryForeignKeysSql = `SELECT COALESCE(jsonb_agg(jsonb_build_object(
+        'schema',n.nspname,'table',t.relname,'target',p.relname,
+        'columns',(SELECT jsonb_agg(a.attname ORDER BY k.ordinality) FROM unnest(c.conkey) WITH ORDINALITY k(num,ordinality) JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.num),
+        'targetColumns',(SELECT jsonb_agg(a.attname ORDER BY k.ordinality) FROM unnest(c.confkey) WITH ORDINALITY k(num,ordinality) JOIN pg_attribute a ON a.attrelid=c.confrelid AND a.attnum=k.num),
+        'delete',c.confdeltype,'update',c.confupdtype) ORDER BY n.nspname,t.relname,c.conname),'[]'::jsonb)
+        FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace JOIN pg_class p ON p.oid=c.confrelid
+        WHERE c.contype='f' AND c.confrelid IN ('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass)`;
+      const expectedForeignKeys = ["document_number_sequence", "inv_stock_balance", "inv_stock_opening", "inv_stock_txn",
+        "sys_account_set_backup", "sys_session_account_scope", "sys_user", "sys_user_account_set"].map(table => ({
+        schema: "public", table, target: "sys_account_set", columns: [table === "sys_user" ? "default_account_set_id" : "account_set_id"],
+        targetColumns: ["id"], delete: ["sys_account_set_backup", "sys_session_account_scope", "sys_user_account_set"].includes(table) ? "c" : "a", update: "a"
+      }));
+      const checks = [
+        `IF (${registryForeignKeysSql}) IS DISTINCT FROM ${literal(JSON.stringify(expectedForeignKeys))}::jsonb THEN RAISE EXCEPTION 'R6 unknown registry foreign-key topology'; END IF;`,
+        `IF (SELECT to_jsonb(a) FROM public.sys_account_set a WHERE id=${literal(account.id)}::uuid) IS DISTINCT FROM ${literal(JSON.stringify(account))}::jsonb THEN RAISE EXCEPTION 'R6 account drift'; END IF;`,
+        `IF (SELECT oid::text FROM pg_namespace WHERE nspname=${literal(plan.schemaName)}) IS DISTINCT FROM ${literal(initial.metadata.oid)} THEN RAISE EXCEPTION 'R6 namespace replaced'; END IF;`,
+        `IF (${metadataSql(plan.schemaName)}) IS DISTINCT FROM ${literal(JSON.stringify(initial.metadata))}::jsonb THEN RAISE EXCEPTION 'R6 schema metadata drift'; END IF;`,
+        `IF (${grantsSql(account.id)}) IS DISTINCT FROM ${literal(JSON.stringify(final.expectedGrants))}::jsonb THEN RAISE EXCEPTION 'R6 grant drift'; END IF;`,
+        `IF (SELECT jsonb_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname=${literal(plan.schemaName)}) IS DISTINCT FROM ${literal(JSON.stringify(initial.tables))}::jsonb THEN RAISE EXCEPTION 'R6 tables changed'; END IF;`,
+        ...dependencyQueries.map(q => `IF (${q})<>0 THEN RAISE EXCEPTION 'R6 live or unknown dependency'; END IF;`),
+        ...Object.entries(final.current).map(([table, state]) => `IF (${summarySql(plan.schemaName, table)}) IS DISTINCT FROM ${literal(JSON.stringify(state))}::jsonb THEN RAISE EXCEPTION 'R6 data changed: ${table}'; END IF;`)
+      ];
+      scalar("drop", `BEGIN; SET LOCAL lock_timeout='5s';
+        LOCK TABLE public.sys_account_set, public.sys_user_account_set IN SHARE ROW EXCLUSIVE MODE;
+        SELECT id FROM public.sys_account_set WHERE id=${literal(account.id)}::uuid FOR UPDATE;
+        SELECT id FROM public.sys_user_account_set WHERE account_set_id=${literal(account.id)}::uuid ORDER BY id FOR UPDATE;
+        ${initial.tables.map(t => `LOCK TABLE ${identifier(plan.schemaName)}.${identifier(t)} IN ACCESS EXCLUSIVE MODE;`).join("\n")}
+        DO $owned$ BEGIN ${checks.join("\n")} END $owned$;
+        DELETE FROM public.sys_user_account_set WHERE account_set_id=${literal(account.id)}::uuid;
+        DROP TABLE ${initial.tables.map(t => `${identifier(plan.schemaName)}.${identifier(t)}`).join(",")} RESTRICT;
+        DROP SCHEMA ${identifier(plan.schemaName)} RESTRICT;
+        DELETE FROM public.sys_account_set WHERE id=${literal(account.id)}::uuid; COMMIT;`);
+      assert.equal(candidates().length, 0);
+      assert.equal(Number(scalar("namespace-count", `SELECT count(*) FROM pg_namespace WHERE nspname=${literal(plan.schemaName)}`)), 0);
+      facts.removed = true;
+    }
+    if (baseline) {
+      equal(inventory(), baseline.accounts); equal(adminDigest(), baseline.adminDigest);
+      equal(otherTenantSnapshots(baseline.accounts), baseline.otherTenants);
+      facts.otherAccountsUnchanged = true; facts.sharedAdminUnchanged = true;
+    }
+    facts.ok = true; journal("closed", { facts });
+    return evidence();
+  }
+  function evidence() {
+    return JSON.parse(JSON.stringify({ ...facts, registeredActors: actors.size, drainedActors: drained.size,
+      closedActors: closed.size, numberedDocuments: numbers.size }));
+  }
+  return { create, registerActor, hasActor: actor => actors.get(actor.userId) === actor,
+    recordNumberedDocument, drain, cleanupIdentities, cleanup, evidence };
+}

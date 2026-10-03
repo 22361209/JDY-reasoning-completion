@@ -7,7 +7,7 @@ owner: project-governance
 
 启动日期：2026-10-03。基线：`d0d30d3b`。用户已授权将 A204 全项目审计和 A205 产品基础资料审计发现拆包，连续执行到完成，要求进度显式可见。本文件是本轮工作总表；唯一活动任务仍为 `docs/12-当前批次验收清单.md`。
 
-**当前：R4/R5已完成；R3第二检查点35/38，等待R6/R7候选确认，原18包2/18。** R4提交b1e702ad、R5提交87d553f9。7项补验4通过/3失败；旧测试账套依赖2项与A153代理上游错误1项触发范围外停止，全部清理通过。见[可确认的两包方案](a209-r6-r7-fixture-and-browser-compatibility.md)及[当前任务](../12-当前批次验收清单.md)。不宣称system整体通过，Goal计量冻结；未push。
+**当前：R6已验收，提交后进入已授权R7，原18包2/18。** A141 425断言/17覆盖、A142 399断言/20覆盖与正常/故障清理均通过，四张实际PNG已保全；R3跨运行待收口37/38，历史失败保留，R3/R2/R1/A209未关闭。见[报告](../验收报告/验收报告-A209-R6-独立测试账套与失败恢复-20261003.md)及[当前任务](../12-当前批次验收清单.md)。Goal active且tokens无上限，无full/push。
 
 ## 业务规则与边界
 
@@ -46,7 +46,9 @@ owner: project-governance
 
 ## 共同执行合同
 
-每个包激活时完整写入docs/12：`taskKind: governance`、`roadmapItemIds: []`、`roadmapGateId: null`、时间`unbounded`、`goalTokenBudget: unbounded`、`goalTokenAuthorization: user_authorized_20261003_unbounded_tokens_agents`、最多10提交、并发子代理3（工具硬上限）/累计`unbounded`、`outOfScopePolicy: record-and-stop`。每包预计1—3个本地提交；full预算见各卡片，最多一次且仅在对应最终验收执行。达到项目硬停止条件时记录真实状态，不伪造完工；全局Goal用量持续累计，不因换包清零；仅各包提交/full额度独立。本轮正文精确记录用户取消token和累计代理上限的授权token；另以`user_authorized_20261003_unbounded_compactions`记录取消上下文压缩次数限制。当前策略为必要共享核心包各一次full，加A224一次最终full，不是整个队列仅一次；未改为发布批次模式。
+用户已明确取消本任务“遇到3个范围外失败停止并等待决定”，授权user_authorized_20261003_out_of_scope_continuation。必要依赖问题保留证据后拆独立包连续完成，不再按失败数量停等；新的业务取舍、原数据破坏与发布不在该授权中。
+
+每个包激活时完整写入docs/12：`taskKind: governance`、`roadmapItemIds: []`、`roadmapGateId: null`、时间`unbounded`、`goalTokenBudget: unbounded`、`goalTokenAuthorization: user_authorized_20261003_unbounded_tokens_agents`、最多10提交、并发子代理3（工具硬上限）/累计`unbounded`、`outOfScopePolicy: record-and-package`、`outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation`。每包预计1—3个本地提交；full预算见各卡片，最多一次且仅在对应最终验收执行。达到项目硬停止条件时记录真实状态，不伪造完工；全局Goal用量持续累计，不因换包清零；仅各包提交/full额度独立。本轮正文精确记录用户取消token和累计代理上限的授权token；另以`user_authorized_20261003_unbounded_compactions`记录取消上下文压缩次数限制。当前策略为必要共享核心包各一次full，加A224一次最终full，不是整个队列仅一次；未改为发布批次模式。
 
 只激活一个正式包。主代理独占迁移编号、共享registry/catalog/权限、docs/config写入；可明确委派互不重叠的业务实现，默认子代理只读。每包顺序：冻结验收→实现→独立review→定向/规定门禁→真实页面/API验收→报告/归档/本地commit。`area`已包含smoke，不重复执行；共享核心按规则需要full及后端快测。每阶段门禁一次，只有修复后有实质变化才按规则补验证，不原样重复跑。
 

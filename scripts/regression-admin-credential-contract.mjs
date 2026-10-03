@@ -867,6 +867,19 @@ assertA208Blocked("Manifest cannot access the private isolated-runtime proof", a
   `${a208IsolatedSource}\nimport { regressionIsolatedBackendOnly } from "./helpers/regression-auth.mjs";`, "export");
 
 const a208Helpers = ["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"];
+const ownedAccountImport = 'import { createOwnedAccountSetFixture } from "./helpers/regression-owned-account-set-fixture.mjs";';
+for (const script of ["scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs"]) {
+  const actualSource = await readFile(path.join(rootDir, script), "utf8");
+  assert(actualSource.includes('from "./helpers/regression-owned-account-set-fixture.mjs"'), "R6 entries must use the reviewed owned-account helper");
+  assert.deepEqual(classify(script, actualSource).violations, [], "R6 full entry source must preserve its credential boundary");
+}
+for (const importer of ["scripts/a119-account-set-switch-ui-regression.mjs", a208EntryScript, "scripts/unknown-owned-account-regression.mjs"]) {
+  assertA208Blocked("owned-account helper is restricted to the two R6 entries", importer, ownedAccountImport, "audited static regression module set");
+  adversarialCases += 1;
+}
+assertA208Blocked("owned-account helper cannot be re-exported by another helper", "scripts/helpers/contract-owned-account-proxy.mjs",
+  'export * from "./regression-owned-account-set-fixture.mjs";', "audited static regression module set");
+adversarialCases += 1;
 const backupCompatibilityImport = 'import { inspectLegacyBackups } from "./helpers/legacy-backup-material-return-compatibility.mjs";';
 for (const script of ["scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"]) {
   const actualSource = await readFile(path.join(rootDir, script), "utf8");

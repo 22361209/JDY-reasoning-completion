@@ -1,0 +1,80 @@
+{
+  "runId": "b36d1af5682646db9042de9a444a7270",
+  "generatedAt": "2026-10-03T09:53:56.404Z",
+  "tier": "area:system",
+  "resultTier": "area:system-only-a141-formal-settlement-regression",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T09:46:40.797Z",
+  "finishedAt": "2026-10-03T09:53:56.404Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "528dd65428dc59713215e2cd03e921b4e01fa804a35b5fef7ee51019e7762161",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 26,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true
+  },
+  "preflight": {
+    "ok": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 405698,
+      "startedAt": "2026-10-03T09:46:59.935Z",
+      "finishedAt": "2026-10-03T09:53:45.633Z",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "privateSource": {
+    "path": "verification/a209-r6/a141-final-suite.json",
+    "sha256": "8668608831875be61692ebc88c6a025dbeb19a9160d2cec8961c6190fd6cc139",
+    "bytes": 16526
+  }
+}

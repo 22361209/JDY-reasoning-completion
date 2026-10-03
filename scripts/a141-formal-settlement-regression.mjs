@@ -1,36 +1,37 @@
 #!/usr/bin/env node
-import { encodePassword } from "./helpers/password-hash.mjs";
-
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 
-import { loginApi, loginAs } from "./helpers/regression-auth.mjs";
+import { createIsolatedAdminSessionFixture, createIsolatedRoleSessionFixture, loginAs } from "./helpers/regression-auth.mjs";
+import { createOwnedAccountSetFixture } from "./helpers/regression-owned-account-set-fixture.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const apiBase = "http://127.0.0.1:8080";
 const frontendUrl = "http://127.0.0.1:5173/";
 const verificationDir = path.join(rootDir, "verification");
-const screenshotDir = path.join(verificationDir, "playwright");
 const faultInjection = (process.env.A141_FAULT_INJECTION ?? "").trim();
 const resultSuffix = faultInjection ? `-${faultInjection.replaceAll(/[^a-z0-9-]+/gi, "-")}` : "";
 const resultPath = path.join(verificationDir, `a141-formal-settlement-regression${resultSuffix}.json`);
 const runId = `${new Date().toISOString().replace(/\D/g, "").slice(0, 14)}-${randomUUID().slice(0, 8)}`;
+const runDirectory = path.join(verificationDir, "a141-formal-settlement", runId);
+const screenshotDir = path.join(runDirectory, "screenshots");
+const runResultPath = path.join(runDirectory, "result.json");
+const recoveryPath = path.join(runDirectory, "business-recovery.json");
 const compactRunId = runId.replaceAll("-", "");
 const fixturePrefix = `A141-${runId}`;
-const userPrefix = `a141_${compactRunId}`;
-const reportRoleCode = `A141_REPORT_${compactRunId}`;
+const reportRoleCode = `A141_REPORT_${compactRunId}`.toUpperCase();
 const billDate = "2026-07-14";
 
 const users = {
-  admin: { username: `${userPrefix}_admin`, password: `A141-${compactRunId}-admin`, role: "ADMIN" },
-  finance: { username: `${userPrefix}_finance`, password: `A141-${compactRunId}-finance`, role: "FINANCE" },
-  replayAdmin: { username: `${userPrefix}_replay_admin`, password: `A141-${compactRunId}-replay-admin`, role: "ADMIN" },
-  replayFinance: { username: `${userPrefix}_replay_finance`, password: `A141-${compactRunId}-replay-finance`, role: "FINANCE" },
-  warehouse: { username: `${userPrefix}_warehouse`, password: `A141-${compactRunId}-warehouse`, role: "WAREHOUSE" },
-  report: { username: `${userPrefix}_report`, password: `A141-${compactRunId}-report`, role: reportRoleCode }
+  admin: { role: "ADMIN", expectedRole: "系统管理员" },
+  finance: { role: "FINANCE", expectedRole: "财务员" },
+  replayAdmin: { role: "ADMIN", expectedRole: "系统管理员" },
+  replayFinance: { role: "FINANCE", expectedRole: "财务员" },
+  warehouse: { role: "WAREHOUSE", expectedRole: "仓库员" },
+  report: { role: reportRoleCode, expectedRole: "A141 只读财务报表" }
 };
 
 const codes = {
@@ -55,6 +56,7 @@ const chainArtifacts = {
 
 const evidence = {
   runId,
+  runResultPath: path.relative(rootDir, runResultPath),
   generatedAt: new Date().toISOString(),
   ok: false,
   decisions: {
@@ -92,6 +94,94 @@ let cookies = {};
 let chainStockBaseline = null;
 let directCleanupAuthorized = true;
 let controlledInventoryCapability = false;
+let accountFixture = null;
+let creatorFixture = null;
+let businessSeedAttempted = false;
+let reportRoleSnapshot = null;
+let finalizing = false;
+let interrupted = null;
+let requestStateUnknown = false;
+let resultWritePromise = Promise.resolve();
+let recoveryWritePromise = Promise.resolve();
+let recoveryWritten = false;
+let runResultWritten = false;
+const pendingRequests = new Set();
+const roleFixtures = new Map();
+const registeredRoleFixtures = new Set();
+const allIdentityFixtures = [];
+const secrets = new Set();
+
+function rememberFixture(fixture) {
+  allIdentityFixtures.push(fixture);
+  return fixture;
+}
+
+function safeText(value) {
+  for (const fixture of allIdentityFixtures) {
+    for (const secret of fixture.sensitiveArtifactValues()) if (secret) secrets.add(secret);
+  }
+  let text = String(value);
+  for (const secret of [...secrets].sort((left, right) => right.length - left.length)) text = text.replaceAll(secret, "[redacted]");
+  return text;
+}
+
+function safeError(error) {
+  return { message: safeText(error instanceof Error ? error.message : error), stack: safeText(error instanceof Error ? error.stack ?? "" : "") };
+}
+
+function persistResult() {
+  resultWritePromise = resultWritePromise.catch(() => {}).then(async () => {
+    if (accountFixture) evidence.ownedAccount = accountFixture.evidence();
+    const text = safeText(`${JSON.stringify(evidence, null, 2)}\n`);
+    await mkdir(runDirectory, { recursive: true, mode: 0o700 });
+    await writeFile(runResultPath, text, { mode: 0o600, flag: runResultWritten ? "w" : "wx" });
+    runResultWritten = true;
+    await writeFile(resultPath, text, { mode: 0o600 });
+  });
+  return resultWritePromise;
+}
+
+function persistRecovery() {
+  recoveryWritePromise = recoveryWritePromise.catch(() => {}).then(async () => {
+    await mkdir(runDirectory, { recursive: true, mode: 0o700 });
+    const recovery = {
+      runId, fixturePrefix, codes, reportRoleCode, reportRoleSnapshot,
+      replayTenant, ids, chainStockBaseline, chainArtifacts,
+      identities: allIdentityFixtures.map(({ userId, username, roleCode }) => ({ userId, username, roleCode })),
+      ownedAccount: accountFixture?.evidence() ?? null
+    };
+    await writeFile(recoveryPath, safeText(`${JSON.stringify(recovery, null, 2)}\n`), { mode: 0o600, flag: recoveryWritten ? "w" : "wx" });
+    recoveryWritten = true;
+    evidence.cleanup.recoveryPath = path.relative(rootDir, recoveryPath);
+  });
+  return recoveryWritePromise;
+}
+
+function ensureRunning() {
+  if (interrupted && !finalizing) throw interrupted;
+}
+
+function actorNamesSql() {
+  const names = [...roleFixtures.values()].map((fixture) => fixture.username);
+  return names.length ? names.map(sqlLiteral).join(",") : "NULL";
+}
+
+async function settlePendingRequests() {
+  while (pendingRequests.size) await Promise.allSettled([...pendingRequests]);
+}
+
+async function loginBrowser(page, key, roleLabel) {
+  const fixture = roleFixtures.get(key);
+  ensureRunning();
+  await fixture.openRequestFence();
+  try {
+    await loginAs(page, fixture.username, fixture.password, roleLabel, "BLD-TEST");
+  } finally {
+    for (const cookie of await page.context().cookies()) {
+      if (cookie.name === "SESSION") fixture.trackCookie(`SESSION=${cookie.value}`);
+    }
+  }
+}
 
 function assert(condition, message, details = undefined) {
   if (!condition) {
@@ -136,20 +226,39 @@ function dbJson(sql) {
 }
 
 async function request(cookie, pathname, options = {}) {
-  const method = options.method ?? "GET";
-  const headers = new Headers(options.body === undefined ? undefined : { "Content-Type": "application/json" });
-  if (cookie) headers.set("Cookie", cookie);
-  const response = await fetch(`${apiBase}${pathname}`, {
-    method,
-    headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body)
-  });
-  const text = await response.text();
-  let data = null;
-  if (text.trim()) {
-    try { data = JSON.parse(text); } catch { data = null; }
+  ensureRunning();
+  const pending = (async () => {
+    const method = options.method ?? "GET";
+    if (businessSeedAttempted && !["GET", "HEAD"].includes(method)) await persistRecovery();
+    const headers = new Headers(options.body === undefined ? undefined : { "Content-Type": "application/json" });
+    if (cookie) headers.set("Cookie", cookie);
+    try {
+      const response = await fetch(`${apiBase}${pathname}`, {
+        method,
+        headers,
+        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        signal: AbortSignal.timeout(30000)
+      });
+      const text = await response.text();
+      let data = null;
+      if (text.trim()) {
+        try { data = JSON.parse(text); } catch { data = null; }
+      }
+      return { status: response.status, ok: response.ok, text, data };
+    } catch (error) {
+      // A transport failure does not prove that a business mutation rolled back.
+      requestStateUnknown = true;
+      throw error;
+    }
+  })();
+  pendingRequests.add(pending);
+  try {
+    const response = await pending;
+    ensureRunning();
+    return response;
+  } finally {
+    pendingRequests.delete(pending);
   }
-  return { status: response.status, ok: response.ok, text, data };
 }
 
 function expectStatus(label, response, expected) {
@@ -385,7 +494,7 @@ function insertTenantFixtures(schema) {
   `);
 }
 
-function setupFixtures() {
+async function setupFixtures() {
   assert(controlledInventoryCapability, "A141 写入夹具前必须通过受控库存能力门禁");
   assert(new URL(apiBase).hostname === "127.0.0.1" && new URL(frontendUrl).hostname === "127.0.0.1", "A141 只允许访问本机服务");
   const currentSchema = dbScalar("SELECT current_schema()");
@@ -397,15 +506,12 @@ function setupFixtures() {
     ) row_value
   `);
   assert(primaryAccount?.enabled === true && primaryAccount.schemaName === "public", "BLD-TEST 必须是启用的 public 测试账套", primaryAccount);
-  replayTenant = dbJson(`
-    SELECT row_to_json(row_value)::text FROM (
-      SELECT id::text AS id, code, name, schema_name AS "schemaName"
-      FROM public.sys_account_set
-      WHERE enabled=TRUE AND code <> 'BLD-TEST' AND code LIKE 'A119%' AND schema_name <> 'public'
-      ORDER BY CASE WHEN code='A119UI' THEN 0 ELSE 1 END, code LIMIT 1
-    ) row_value
-  `);
-  assert(replayTenant?.code && replayTenant?.schemaName, "A141 租户隔离需要一个 A119 测试账套", replayTenant);
+  ensureRunning();
+  creatorFixture = rememberFixture(createIsolatedAdminSessionFixture(apiBase, { label: "a141_creator", allowForcedRedisRelease: true }));
+  accountFixture = createOwnedAccountSetFixture({ rootDir, apiBase, runId, label: "a141_main", sql: dbScalar, owner: creatorFixture });
+  replayTenant = await accountFixture.create();
+  ensureRunning();
+  assert(replayTenant?.enabled === true && replayTenant.schemaName !== "public", "A141 租户隔离必须使用本轮独立创建的启用账套", replayTenant);
   const requiredTables = [
     "md_customer", "md_supplier", "md_financial_account", "ar_receivable", "ap_payable",
     "ar_receipt", "ar_receipt_fund_line", "ar_receipt_allocation",
@@ -416,43 +522,43 @@ function setupFixtures() {
     WHERE table_schema=${sqlLiteral(replayTenant.schemaName)}
       AND table_name IN (${requiredTables.map(sqlLiteral).join(",")})
   `));
-  assert(ready === requiredTables.length, "A119 测试账套必须已同步 V102 表", { ready, expected: requiredTables.length });
+  assert(ready === requiredTables.length, "本轮测试账套必须已同步全部 V102 正式收付款表", { ready, expected: requiredTables.length });
   const existing = Number(dbScalar(`
-    SELECT (SELECT count(*) FROM public.sys_user WHERE username LIKE ${sqlLiteral(`${userPrefix}%`)})
+    SELECT (SELECT count(*) FROM public.sys_role WHERE code=${sqlLiteral(reportRoleCode)})
          + (SELECT count(*) FROM public.md_customer WHERE code LIKE ${sqlLiteral(`${fixturePrefix}%`)})
          + (SELECT count(*) FROM public.md_supplier WHERE code LIKE ${sqlLiteral(`${fixturePrefix}%`)})
          + (SELECT count(*) FROM public.ar_receivable WHERE bill_no LIKE ${sqlLiteral(`${fixturePrefix}%`)})
   `));
   assert(existing === 0, "A141 唯一夹具前缀不得已有残留", { existing });
 
-  const userValues = Object.values(users)
-    .map((user) => `(${sqlLiteral(user.username)}, ${sqlLiteral(encodePassword(user.password))}, ${sqlLiteral(user.role)})`)
-    .join(",");
-  dbScalar(`
-    BEGIN;
-    INSERT INTO public.sys_role (code, name, enabled) VALUES (${sqlLiteral(reportRoleCode)}, 'A141 只读财务报表', TRUE);
-    INSERT INTO public.sys_permission (role_id, permission_code, enabled)
-      SELECT id, 'finance.report.view', TRUE FROM public.sys_role WHERE code=${sqlLiteral(reportRoleCode)};
-    CREATE TEMP TABLE a141_users (username text, password_hash text, role_code text) ON COMMIT DROP;
-    INSERT INTO a141_users VALUES ${userValues};
-    INSERT INTO public.sys_user (username, display_name, password_hash, enabled, default_account_set_id)
-      SELECT u.username, 'A141 '||u.role_code, u.password_hash, TRUE, a.id
-      FROM a141_users u JOIN public.sys_account_set a ON a.code='BLD-TEST' AND a.enabled=TRUE;
-    INSERT INTO public.sys_user_role (user_id, role_id)
-      SELECT u.id, r.id FROM a141_users f
-      JOIN public.sys_user u ON u.username=f.username
-      JOIN public.sys_role r ON r.code=f.role_code AND r.enabled=TRUE;
-    INSERT INTO public.sys_user_account_set (user_id, account_set_id, role_code, is_default, enabled)
-      SELECT u.id, a.id, f.role_code, TRUE, TRUE FROM a141_users f
-      JOIN public.sys_user u ON u.username=f.username
-      JOIN public.sys_account_set a ON a.code='BLD-TEST' AND a.enabled=TRUE;
-    INSERT INTO public.sys_user_account_set (user_id, account_set_id, role_code, is_default, enabled)
-      SELECT u.id, a.id, f.role_code, FALSE, TRUE FROM a141_users f
-      JOIN public.sys_user u ON u.username=f.username
-      JOIN public.sys_account_set a ON a.code=${sqlLiteral(replayTenant.code)} AND a.enabled=TRUE
-      WHERE f.role_code IN ('ADMIN','FINANCE');
-    COMMIT;
+  await persistRecovery();
+  reportRoleSnapshot = dbJson(`
+    WITH created_role AS (
+      INSERT INTO public.sys_role (code, name, enabled)
+      VALUES (${sqlLiteral(reportRoleCode)}, 'A141 只读财务报表', TRUE) RETURNING *
+    ), created_permission AS (
+      INSERT INTO public.sys_permission (role_id, permission_code, enabled)
+      SELECT id, 'finance.report.view', TRUE FROM created_role RETURNING *
+    )
+    SELECT jsonb_build_object('role', (SELECT to_jsonb(r) FROM created_role r),
+      'permissions', (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.id) FROM created_permission p))::text
   `);
+  await persistRecovery();
+  for (const [key, user] of Object.entries(users)) {
+    ensureRunning();
+    const accountSetCodes = ["ADMIN", "FINANCE"].includes(user.role) ? ["BLD-TEST", replayTenant.code] : ["BLD-TEST"];
+    const fixture = rememberFixture(createIsolatedRoleSessionFixture(apiBase, {
+      label: `a141_${key}`, roleCode: user.role, expectedRole: user.expectedRole,
+      accountSetCodes, defaultAccountSetCode: "BLD-TEST", allowForcedRedisRelease: true
+    }));
+    roleFixtures.set(key, fixture);
+    await accountFixture.registerActor(fixture);
+    registeredRoleFixtures.add(fixture);
+    user.username = fixture.username;
+    user.password = fixture.password;
+  }
+  await persistRecovery();
+  businessSeedAttempted = true;
   insertTenantFixtures("public");
   insertTenantFixtures(replayTenant.schemaName);
   ids = { public: fixtureIds("public"), replay: fixtureIds(replayTenant.schemaName) };
@@ -461,12 +567,10 @@ function setupFixtures() {
 }
 
 async function loginFixtures() {
-  cookies.admin = await loginApi(apiBase, users.admin.username, users.admin.password, "BLD-TEST");
-  cookies.finance = await loginApi(apiBase, users.finance.username, users.finance.password, "BLD-TEST");
-  cookies.warehouse = await loginApi(apiBase, users.warehouse.username, users.warehouse.password, "BLD-TEST");
-  cookies.report = await loginApi(apiBase, users.report.username, users.report.password, "BLD-TEST");
-  cookies.replayAdmin = await loginApi(apiBase, users.replayAdmin.username, users.replayAdmin.password, replayTenant.code);
-  cookies.replayFinance = await loginApi(apiBase, users.replayFinance.username, users.replayFinance.password, replayTenant.code);
+  for (const key of ["admin", "finance", "warehouse", "report", "replayAdmin", "replayFinance"]) {
+    ensureRunning();
+    cookies[key] = await roleFixtures.get(key).login(key.startsWith("replay") ? replayTenant.code : "BLD-TEST");
+  }
 }
 
 async function verifyPermissionsAndRetiredRoutes() {
@@ -1029,6 +1133,7 @@ async function verifyTenantIsolation() {
       remark: `${fixturePrefix}-tenant-isolation`
     });
     const created = await createDraft("receipt", payload, 201, cookie, `${scope} tenant isolation draft`);
+    if (scope === "replay") accountFixture.recordNumberedDocument("arReceipt", created.data.billNo);
     await documentAction("receipt", created.data.billNo, "audit", 200, cookie, undefined, `${scope} tenant isolation audit`);
     return created.data.billNo;
   };
@@ -1317,7 +1422,7 @@ function expectedChainStockState(productCode = "CP-001", warehouseCode = "CK-001
   `);
 }
 
-function captureChainStockBaseline() {
+async function captureChainStockBaseline() {
   const snapshot = stockCleanupSnapshot();
   const state = snapshot?.state ?? null;
   const version = snapshot?.version ?? "";
@@ -1331,6 +1436,7 @@ function captureChainStockBaseline() {
     final: null,
     exactRestore: null
   };
+  await persistRecovery();
 }
 
 async function verifySalesCurrencyChains() {
@@ -1443,7 +1549,7 @@ async function captureFormalDocuments(mainBills) {
   const financeContext = await browser.newContext({ viewport: { width: 1366, height: 768 } });
   const page = await financeContext.newPage();
   await page.goto(frontendUrl, { waitUntil: "networkidle" });
-  await loginAs(page, users.finance.username, users.finance.password, "财务员", "BLD-TEST");
+  await loginBrowser(page, "finance", "财务员");
 
   const capture = async (kind, billNo, viewport) => {
     const entryId = kind === "receipt" ? "ar-receipt-form" : "ap-payment-form";
@@ -1486,8 +1592,9 @@ async function captureFormalDocuments(mainBills) {
     assert(outerOverflow.scrollWidth <= outerOverflow.clientWidth + 1 && outerOverflow.bodyWidth <= outerOverflow.clientWidth + 1, `${kind} ${viewport.width}x${viewport.height} 不得页面级横向溢出`, outerOverflow);
     const fileName = `a141-${kind}-${viewport.width}x${viewport.height}-${runId}.png`;
     await page.screenshot({ path: path.join(screenshotDir, fileName), fullPage: true });
-    evidence.screenshots.push(`verification/playwright/${fileName}`);
-    return { kind, billNo, viewport, titledFields, outerOverflow, screenshot: `verification/playwright/${fileName}` };
+    const screenshot = path.relative(rootDir, path.join(screenshotDir, fileName));
+    evidence.screenshots.push(screenshot);
+    return { kind, billNo, viewport, titledFields, outerOverflow, screenshot };
   };
   const receipt = await capture("receipt", mainBills.receiptBill, { width: 1366, height: 768 });
   const payment = await capture("payment", mainBills.paymentBill, { width: 1920, height: 1080 });
@@ -1501,7 +1608,7 @@ async function captureFormalDocuments(mainBills) {
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const rolePage = await context.newPage();
     await rolePage.goto(frontendUrl, { waitUntil: "networkidle" });
-    await loginAs(rolePage, fixture.user.username, fixture.user.password, fixture.roleLabel, "BLD-TEST");
+    await loginBrowser(rolePage, fixture.role, fixture.roleLabel);
     const module = rolePage.getByTestId("module-应收应付");
     assert(await module.isVisible(), `${fixture.role} 必须看见统一模块导航壳层`);
     await module.hover();
@@ -1532,13 +1639,14 @@ async function captureFormalDocuments(mainBills) {
   await financeContext.close();
   await browser.close();
   browser = null;
-  cookies.finance = await loginApi(apiBase, users.finance.username, users.finance.password, "BLD-TEST");
+  cookies.finance = await roleFixtures.get("finance").login("BLD-TEST");
   await documentAction("receipt", mainBills.receiptBill, "reverse", 200, cookies.finance, undefined, "browser receipt reverse");
   await documentAction("payment", mainBills.paymentBill, "reverse", 200, cookies.finance, undefined, "browser payment reverse");
   evidence.coverage.browser = true;
 }
 
 function verifyOperationLogs() {
+  ensureRunning();
   const rows = dbJson(`
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
       'action', action_code,
@@ -1552,7 +1660,7 @@ function verifyOperationLogs() {
       'failureReason', failure_reason
     ) ORDER BY operated_at, id), '[]'::jsonb)::text
     FROM public.sys_operation_log
-    WHERE actor_username LIKE ${sqlLiteral(`${userPrefix}%`)}
+    WHERE actor_username IN (${actorNamesSql()})
   `) ?? [];
   const successfulActions = new Set(rows.filter((row) => row.success).map((row) => row.action));
   for (const required of [
@@ -1914,13 +2022,13 @@ async function recoverFailureSafeState() {
   evidence.cleanup.recovery.attempted = true;
   try {
     if (cookies.admin) {
-      cookies.admin = await loginApi(apiBase, users.admin.username, users.admin.password, "BLD-TEST");
+      cookies.admin = await roleFixtures.get("admin").login("BLD-TEST");
     }
     if (cookies.finance) {
-      cookies.finance = await loginApi(apiBase, users.finance.username, users.finance.password, "BLD-TEST");
+      cookies.finance = await roleFixtures.get("finance").login("BLD-TEST");
     }
     if (cookies.replayFinance && replayTenant?.code) {
-      cookies.replayFinance = await loginApi(apiBase, users.replayFinance.username, users.replayFinance.password, replayTenant.code);
+      cookies.replayFinance = await roleFixtures.get("replayFinance").login(replayTenant.code);
     }
     if (cookies.finance) await recoverSettlements("public", cookies.finance);
     if (replayTenant?.schemaName && cookies.replayFinance) await recoverSettlements(replayTenant.schemaName, cookies.replayFinance);
@@ -1936,15 +2044,13 @@ async function recoverFailureSafeState() {
       error: error instanceof Error ? error.message : String(error)
     });
   } finally {
+    await settlePendingRequests();
+    if (requestStateUnknown) throw new Error("A141 API recovery has an unknown request outcome; refuse direct stock restoration");
     restoreChainStockBaseline();
   }
   if (evidence.cleanup.recovery.errors.length > 0) {
     throw new Error(`A141 API 恢复存在未闭环动作 ${JSON.stringify(evidence.cleanup.recovery.errors)}`);
   }
-}
-
-async function logoutSessions() {
-  await Promise.all(Object.values(cookies).map((cookie) => fetch(`${apiBase}/api/system/logout`, { method: "POST", headers: { Cookie: cookie } }).catch(() => null)));
 }
 
 function cleanupSchema(schema) {
@@ -1969,7 +2075,7 @@ function cleanupSchema(schema) {
   dbScalar(`
     BEGIN;
     DELETE FROM ${t("sys_operation_log")}
-      WHERE actor_username LIKE ${sqlLiteral(`${userPrefix}%`)}
+      WHERE actor_username IN (${actorNamesSql()})
          OR target_no LIKE ${sqlLiteral(`${fixturePrefix}%`)}
          OR COALESCE(failure_reason,'') LIKE ${sqlLiteral(`%${fixturePrefix}%`)};
     DELETE FROM ${t("ar_receipt")} WHERE remark LIKE ${sqlLiteral(`${fixturePrefix}%`)} OR bill_no LIKE ${sqlLiteral(`${fixturePrefix}%`)};
@@ -1986,19 +2092,17 @@ function cleanupSchema(schema) {
 
 function cleanupFixtures() {
   evidence.cleanup.attempted = true;
-  if (directCleanupAuthorized) {
+  assert(directCleanupAuthorized, "A141 业务清理必须先精确恢复库存基线");
+  if (businessSeedAttempted) {
     if (replayTenant?.schemaName) cleanupSchema(replayTenant.schemaName);
     cleanupSchema("public");
-    dbScalar(`
-      BEGIN;
-      DELETE FROM public.sys_user_account_set WHERE user_id IN (SELECT id FROM public.sys_user WHERE username LIKE ${sqlLiteral(`${userPrefix}%`)});
-      DELETE FROM public.sys_user_role WHERE user_id IN (SELECT id FROM public.sys_user WHERE username LIKE ${sqlLiteral(`${userPrefix}%`)});
-      DELETE FROM public.sys_user WHERE username LIKE ${sqlLiteral(`${userPrefix}%`)};
-      DELETE FROM public.sys_permission WHERE role_id IN (SELECT id FROM public.sys_role WHERE code=${sqlLiteral(reportRoleCode)});
-      DELETE FROM public.sys_role WHERE code=${sqlLiteral(reportRoleCode)};
-      COMMIT;
-    `);
   }
+  const remaining = businessResidue();
+  assert([...Object.values(remaining.public), ...Object.values(remaining.replay)].every((value) => value === 0), "A141 身份回收前全部业务夹具及库存残留必须为 0", remaining);
+  evidence.cleanup.businessRestored = true;
+}
+
+function businessResidue() {
   const schemaResidue = (schema) => {
     const t = (name) => schemaTable(schema, name);
     const inValues = (values) => values.length ? values.map(sqlLiteral).join(",") : "NULL";
@@ -2010,7 +2114,7 @@ function cleanupFixtures() {
       payables: Number(dbScalar(`SELECT count(*) FROM ${t("ap_payable")} WHERE bill_no LIKE ${sqlLiteral(`${fixturePrefix}%`)} OR source_bill_no LIKE ${sqlLiteral(`${fixturePrefix}%`)}`)),
       receipts: Number(dbScalar(`SELECT count(*) FROM ${t("ar_receipt")} WHERE remark LIKE ${sqlLiteral(`${fixturePrefix}%`)} OR bill_no LIKE ${sqlLiteral(`${fixturePrefix}%`)}`)),
       payments: Number(dbScalar(`SELECT count(*) FROM ${t("ap_payment")} WHERE remark LIKE ${sqlLiteral(`${fixturePrefix}%`)} OR bill_no LIKE ${sqlLiteral(`${fixturePrefix}%`)}`)),
-      logs: Number(dbScalar(`SELECT count(*) FROM ${t("sys_operation_log")} WHERE actor_username LIKE ${sqlLiteral(`${userPrefix}%`)} OR target_no LIKE ${sqlLiteral(`${fixturePrefix}%`)}`)),
+      logs: Number(dbScalar(`SELECT count(*) FROM ${t("sys_operation_log")} WHERE actor_username IN (${actorNamesSql()}) OR target_no LIKE ${sqlLiteral(`${fixturePrefix}%`)}`)),
       chainBusiness: schema === "public" ? Number(dbScalar(`
         SELECT (SELECT count(*) FROM ${t("sales_order")} WHERE bill_no IN (${inValues(chainArtifacts.salesOrders)}))
              + (SELECT count(*) FROM ${t("delivery_notice")} WHERE bill_no IN (${inValues(chainArtifacts.deliveryNotices)}))
@@ -2032,16 +2136,101 @@ function cleanupFixtures() {
         : 0
     };
   };
-  const remaining = {
+  return {
     public: schemaResidue("public"),
-    replay: replayTenant?.schemaName ? schemaResidue(replayTenant.schemaName) : {},
-    users: Number(dbScalar(`SELECT count(*) FROM public.sys_user WHERE username LIKE ${sqlLiteral(`${userPrefix}%`)}`)),
+    replay: replayTenant?.schemaName ? schemaResidue(replayTenant.schemaName) : {}
+  };
+}
+
+function cleanupReportRole() {
+  if (!reportRoleSnapshot) return;
+  const roleId = reportRoleSnapshot.role.id;
+  dbScalar(`
+    BEGIN;
+    LOCK TABLE public.sys_user_account_set IN SHARE ROW EXCLUSIVE MODE;
+    SELECT id FROM public.sys_role WHERE id=${sqlLiteral(roleId)}::uuid FOR UPDATE;
+    SELECT id FROM public.sys_permission WHERE role_id=${sqlLiteral(roleId)}::uuid FOR UPDATE;
+    DO $a141_role_cleanup$
+    BEGIN
+      IF (SELECT to_jsonb(r) FROM public.sys_role r WHERE id=${sqlLiteral(roleId)}::uuid)
+          IS DISTINCT FROM ${jsonbSql(reportRoleSnapshot.role)}
+        OR (SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY p.id), '[]'::jsonb)
+            FROM public.sys_permission p WHERE role_id=${sqlLiteral(roleId)}::uuid)
+          IS DISTINCT FROM ${jsonbSql(reportRoleSnapshot.permissions)}
+        OR EXISTS (SELECT 1 FROM public.sys_user_role WHERE role_id=${sqlLiteral(roleId)}::uuid)
+        OR EXISTS (SELECT 1 FROM public.sys_user_account_set WHERE role_code=${sqlLiteral(reportRoleCode)}) THEN
+        RAISE EXCEPTION 'A141 owned report role changed or remains granted; refuse cleanup';
+      END IF;
+    END $a141_role_cleanup$;
+    DELETE FROM public.sys_permission WHERE role_id=${sqlLiteral(roleId)}::uuid;
+    DELETE FROM public.sys_role WHERE id=${sqlLiteral(roleId)}::uuid AND code=${sqlLiteral(reportRoleCode)};
+    COMMIT;
+  `);
+}
+
+function verifyFixtureCleanup() {
+  const userIds = [...roleFixtures.values()].map((fixture) => `${sqlLiteral(fixture.userId)}::uuid`).join(",") || "NULL::uuid";
+  const remaining = {
+    ...businessResidue(),
+    users: Number(dbScalar(`SELECT count(*) FROM public.sys_user WHERE id IN (${userIds}) OR username IN (${actorNamesSql()})`)),
     roles: Number(dbScalar(`SELECT count(*) FROM public.sys_role WHERE code=${sqlLiteral(reportRoleCode)}`)),
-    grants: Number(dbScalar(`SELECT count(*) FROM public.sys_user_account_set g JOIN public.sys_user u ON u.id=g.user_id WHERE u.username LIKE ${sqlLiteral(`${userPrefix}%`)}`))
+    grants: Number(dbScalar(`SELECT count(*) FROM public.sys_user_account_set WHERE user_id IN (${userIds})`))
   };
   evidence.cleanup.remaining = remaining;
   const values = [remaining.users, remaining.roles, remaining.grants, ...Object.values(remaining.public), ...Object.values(remaining.replay)];
   assert(values.every((value) => value === 0), "A141 finally 清理后全部测试残留必须为 0", remaining);
+}
+
+async function verifyAfterCreateFaultRecovery() {
+  const phase = { label: "after-create", expectedFailureObserved: false, ok: false, cleanup: {} };
+  evidence.accountCreationFault = phase;
+  const injected = new Error("A141 controlled fault immediately after owned account creation");
+  let owner = null;
+  let controller = null;
+  let phaseFailure = null;
+  const cleanupErrors = [];
+  try {
+    ensureRunning();
+    owner = rememberFixture(createIsolatedAdminSessionFixture(apiBase, { label: "a141_fault_owner", allowForcedRedisRelease: true }));
+    controller = createOwnedAccountSetFixture({ rootDir, apiBase, runId, label: "a141_fault", sql: dbScalar, owner });
+    await controller.create();
+    ensureRunning();
+    throw injected;
+  } catch (error) {
+    if (error === injected) phase.expectedFailureObserved = true;
+    else phaseFailure = error;
+  } finally {
+    // This phase never creates a browser or any business document.
+    if (controller) {
+      try {
+        const drained = await controller.drain({ clientsClosed: true });
+        assert(drained?.ok === true, "A141 创建后故障必须排空创建者请求", drained);
+        phase.cleanup.drained = true;
+      } catch (error) { cleanupErrors.push(error); }
+      try {
+        await controller.cleanupIdentities();
+        phase.cleanup.identitiesClosed = true;
+      } catch (error) { cleanupErrors.push(error); }
+      try {
+        await controller.cleanup({ businessRestored: true });
+        assert(controller.evidence().removed === true && controller.evidence().ok === true, "A141 创建后故障必须实际移除本轮账套及 schema");
+        phase.cleanup.accountRemoved = true;
+      } catch (error) { cleanupErrors.push(error); }
+      phase.ownedAccount = controller.evidence();
+    } else if (owner) {
+      try {
+        const closed = await owner.cleanup({ allowForcedRedisRelease: true });
+        assert(closed?.closed === true, "A141 故障 controller 建立失败仍必须回收创建者身份", closed);
+      } catch (error) { cleanupErrors.push(error); }
+    }
+    if (cleanupErrors.length) phase.cleanup.errors = cleanupErrors.map(safeError);
+    phase.ok = phase.expectedFailureObserved && cleanupErrors.length === 0 && phase.cleanup.accountRemoved === true;
+    if (phaseFailure) phase.failure = safeError(phaseFailure);
+    await persistResult();
+  }
+  if (phaseFailure) throw phaseFailure;
+  if (cleanupErrors.length) throw cleanupErrors[0];
+  assert(phase.ok, "A141 独立创建后故障 case 必须验证预期故障及本轮零残留", phase);
 }
 
 async function main() {
@@ -2053,7 +2242,8 @@ async function main() {
     faultInjection
   );
   await requireControlledInventoryFixture();
-  setupFixtures();
+  await verifyAfterCreateFaultRecovery();
+  await setupFixtures();
   await loginFixtures();
   await verifyPermissionsAndRetiredRoutes();
   await verifyZeroDraftAndCas();
@@ -2065,7 +2255,7 @@ async function main() {
   await verifyLegacy();
   await verifyListsAndSelectors(mainBills);
   await verifyTenantIsolation();
-  captureChainStockBaseline();
+  await captureChainStockBaseline();
   await verifySalesCurrencyChains();
   await verifyPurchaseCurrencyAndReturnGuards();
   await captureFormalDocuments(mainBills);
@@ -2073,45 +2263,139 @@ async function main() {
 }
 
 let failure = null;
+const signalHandlers = new Map(["SIGINT", "SIGTERM"].map((signal) => [signal, () => {
+  interrupted ??= new Error(`A141 interrupted by ${signal}`);
+  evidence.interruption = signal;
+  process.exitCode = signal === "SIGINT" ? 130 : 143;
+  // Let the current operation settle before the common finally path drains actors.
+}]));
+for (const [signal, handler] of signalHandlers) process.on(signal, handler);
 try {
+  await persistResult();
   await main();
+  ensureRunning();
 } catch (error) {
   failure = error;
-  evidence.failure = { message: error instanceof Error ? error.message : String(error), stack: error instanceof Error ? error.stack : "" };
+  evidence.failure = safeError(error);
 } finally {
-  if (browser) await browser.close().catch(() => null);
+  finalizing = true;
   const cleanupFailures = [];
-  if (controlledInventoryCapability) {
+  let restored = !businessSeedAttempted;
+  let clientsClosed = false;
+  let drained = false;
+  let identitiesClosed = false;
+  let businessCleaned = false;
+  let recoverySaved = false;
+  await settlePendingRequests();
+  if (controlledInventoryCapability && businessSeedAttempted && !requestStateUnknown) {
     try {
       await recoverFailureSafeState();
+      restored = !requestStateUnknown && directCleanupAuthorized;
     } catch (recoveryError) {
       cleanupFailures.push(recoveryError);
     }
   }
-  await logoutSessions().catch(() => null);
-  if (controlledInventoryCapability) {
+  await settlePendingRequests();
+  if (requestStateUnknown) {
+    restored = false;
+    cleanupFailures.push(new Error("A141 request outcome is unknown; retain business fixtures and owned account recovery evidence"));
+  }
+  evidence.cleanup.requestStateUnknown = requestStateUnknown;
+  try {
+    if (browser) {
+      await browser.close();
+      browser = null;
+    }
+    clientsClosed = true;
+    evidence.cleanup.clientsClosed = true;
+  } catch (error) { cleanupFailures.push(error); }
+  try {
+    await persistRecovery();
+    recoverySaved = true;
+  } catch (error) { cleanupFailures.push(error); }
+  try {
+    if (accountFixture) {
+      const outcome = await accountFixture.drain({ clientsClosed });
+      assert(outcome?.ok === true, "A141 原业务清理前全部创建/业务/replay身份请求必须排空", outcome);
+      drained = true;
+    } else {
+      drained = !creatorFixture;
+    }
+    evidence.cleanup.requestsDrained = drained;
+  } catch (error) { cleanupFailures.push(error); }
+  if (restored && clientsClosed && drained && recoverySaved && controlledInventoryCapability) {
     try {
       cleanupFixtures();
+      businessCleaned = true;
     } catch (cleanupError) {
       cleanupFailures.push(cleanupError);
     }
   }
+  // Identity closure is always attempted, including when business restoration failed.
+  try {
+    if (accountFixture) await accountFixture.cleanupIdentities();
+    else if (creatorFixture) {
+      const closed = await creatorFixture.cleanup({ allowForcedRedisRelease: true });
+      assert(closed?.closed === true, "A141 controller 建立失败仍必须回收创建者身份", closed);
+    }
+    identitiesClosed = true;
+  } catch (error) { cleanupFailures.push(error); }
+  for (const fixture of roleFixtures.values()) {
+    if (registeredRoleFixtures.has(fixture) || accountFixture?.hasActor(fixture)) continue;
+    try {
+      const closed = await fixture.cleanup({ allowForcedRedisRelease: true });
+      assert(closed?.closed === true, "A141 注册失败的业务身份仍必须回收", closed);
+    } catch (error) { identitiesClosed = false; cleanupFailures.push(error); }
+  }
+  evidence.cleanup.identitiesClosed = identitiesClosed;
+  if (identitiesClosed && clientsClosed && drained) {
+    try { cleanupReportRole(); } catch (error) { cleanupFailures.push(error); }
+  }
+  if (businessCleaned && identitiesClosed) {
+    try { verifyFixtureCleanup(); } catch (error) { businessCleaned = false; cleanupFailures.push(error); }
+  }
+  if (accountFixture) {
+    try {
+      await accountFixture.cleanup({ businessRestored: restored && businessCleaned });
+      const accountClosure = accountFixture.evidence();
+      assert(accountClosure.ok === true && (!replayTenant || accountClosure.removed === true), "A141 本轮账套必须已完成实际清理证明", accountClosure);
+      evidence.cleanup.accountRemoved = accountClosure.removed === true;
+    } catch (error) { cleanupFailures.push(error); }
+  }
   if (cleanupFailures.length > 0) {
-    evidence.cleanup.error = cleanupFailures.map((error) => error instanceof Error ? error.message : String(error)).join(" | ");
+    evidence.cleanup.error = cleanupFailures.map((error) => safeError(error).message).join(" | ");
     if (!failure) {
       failure = cleanupFailures[0];
       evidence.failure = {
         message: evidence.cleanup.error,
-        stack: cleanupFailures[0] instanceof Error ? cleanupFailures[0].stack : ""
+        stack: safeError(cleanupFailures[0]).stack
       };
     }
   }
-  evidence.ok = failure === null;
+  if (interrupted && !failure) { failure = interrupted; evidence.failure = safeError(interrupted); }
+  evidence.ok = failure === null && evidence.accountCreationFault?.ok === true && evidence.cleanup.accountRemoved === true;
   evidence.completedAt = new Date().toISOString();
-  await mkdir(verificationDir, { recursive: true });
-  await writeFile(resultPath, `${JSON.stringify(evidence, null, 2)}\n`, "utf8");
+  try {
+    try {
+      await persistRecovery();
+    } catch (error) {
+      failure ??= error;
+      evidence.ok = false;
+      evidence.cleanup.persistenceError = safeError(error);
+      evidence.failure ??= safeError(error);
+    }
+    try {
+      await persistResult();
+    } catch (error) {
+      failure ??= error;
+      evidence.ok = false;
+      evidence.failure ??= safeError(error);
+    }
+  } finally {
+    for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler);
+  }
 }
 
-if (failure) throw failure;
+if (failure) throw new Error(safeError(failure).message);
 
-console.log(JSON.stringify({ ok: true, resultPath, coverage: evidence.coverage, screenshots: evidence.screenshots, cleanup: evidence.cleanup.remaining }, null, 2));
+console.log(safeText(JSON.stringify({ ok: evidence.ok, resultPath, runResultPath, coverage: evidence.coverage, screenshots: evidence.screenshots, cleanup: evidence.cleanup.remaining }, null, 2)));

@@ -1,0 +1,103 @@
+{
+  "baseline": "a5ebc479",
+  "initialA141Suite": {
+    "path": "verification/a209-r6/a141-initial-suite.json",
+    "sha256": "46474b84389cdb123f9f426dfaef2188911eabd9ea295ce6327db94759bb3a6d",
+    "bytes": 16430
+  },
+  "sources": [
+    {
+      "path": "scripts/a141-formal-settlement-regression.mjs",
+      "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "bytes": 135734
+    },
+    {
+      "path": "scripts/a142-sales-return-regression.mjs",
+      "sha256": "013845312b039ac59154725250ee998b2477ed2e107d8a78c2ad82a518a3f799",
+      "bytes": 139752
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "6b642cf11ca43b22ae23c54a33b248d4dd109edc4ea4779e5a4045083ead53c6",
+      "bytes": 23485
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "bad480f209781a656ab1c9d6eaef2a5f877f4c1d3ef7543a2f72d6c46b9715cc",
+      "bytes": 12789
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "39587728552fee7c65957f8899fc3bdf02b5d3e05073cc5a62638185196b1b3b",
+      "bytes": 106930
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "d85e1e96a7dff1ca74473cfd8e07aa1e2eaa6eaa8834be8e7938a3b639685a27",
+      "bytes": 51763
+    },
+    {
+      "path": "scripts/docs-governance-check.mjs",
+      "sha256": "7a6b7a3f3412b529f4cd2d0fadaf195d38a87d7721ca899272b0380e26189deb",
+      "bytes": 17078
+    }
+  ],
+  "assets": [
+    {
+      "path": "docs/验收报告/assets/A209-R6/a141-evidence.json",
+      "sha256": "58c684cf22c5e076ad9363e214f0864b1334110f1cf53ac7f9436d00d65ca67a",
+      "bytes": 396443
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/a141-final-suite.json",
+      "sha256": "e9d88bdf4d7d24e9d4276c2ebd77a6f9b06ce04109a31ad82352ec172dbd7ca7",
+      "bytes": 1956
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/a141-payment-1920x1080-20261003094701-aa99a70b.png",
+      "sha256": "5ae6c7c4b30698153fe4fd3832e51d9a13afa56cc05d81b38a1b85603e556d08",
+      "bytes": 154401
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/a141-receipt-1366x768-20261003094701-aa99a70b.png",
+      "sha256": "9a8e741c46e61314ae1291208ddb70081f4e88db76fa0686145fb478f960aa18",
+      "bytes": 146068
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/a142-evidence.json",
+      "sha256": "afa825e12fdd1b15cac79c77d08bebbb80a44a6ee1ee8a45f943dc710c01d5d3",
+      "bytes": 378105
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/a142-sales-return-1366x768-20261003094149-785304b8.png",
+      "sha256": "f626cc81132845401637dff79228712f3f7ae87563b91ecfd97a7f1fac245657",
+      "bytes": 104505
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/a142-sales-return-list-1920x1080-20261003094149-785304b8.png",
+      "sha256": "b28fc677109d87bd361f4bfd444a2745ed6b7da2860b549d4eee004ec08715c4",
+      "bytes": 105152
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/a142-suite.json",
+      "sha256": "95eaf01db18e43ec273cbfe6f6d33e8c971f27e286136fa63e1bbdc6fdcfb56a",
+      "bytes": 1941
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/auth-contract-final.json",
+      "sha256": "45ae96085ea4d78e723ebd1065f278b23065f286b8f9154b20877f3a58fcb0b8",
+      "bytes": 199
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/fixture-contract-final.json",
+      "sha256": "61eb7f40c68c9e370c8928c7051357f3165888eec50d8559cc0ad2cd285378b6",
+      "bytes": 1551
+    },
+    {
+      "path": "docs/验收报告/assets/A209-R6/owned-account-proofs.json",
+      "sha256": "eb84f3e40ba3cde4e3bc8e77c10127c3e8506cf9f1552edb80df2c34b67f28c1",
+      "bytes": 7819
+    }
+  ],
+  "boundary": "Current diff targeted validation; no full or single whole system area pass. Original A141 inventory fault switches preserved but not run."
+}

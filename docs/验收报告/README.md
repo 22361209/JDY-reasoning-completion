@@ -1,6 +1,6 @@
 ---
-reportCount: 215
-reportFileListSha256: 5670ef44b97f0c01381dab9396e6fab4f9fcf8d93b3b6359644edc1743172b22
+reportCount: 216
+reportFileListSha256: 3e95782fc3130a21066563396887eef22b54c72c9c0d5bc03e510a3c2db8211b
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5670ef44b97f0c01381dab9396e6fab4f9fcf8d93b3b6359644edc1743
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A209-R6 独立测试账套与失败恢复](验收报告-A209-R6-独立测试账套与失败恢复-20261003.md)：A141/A142独立账套、原完整业务覆盖、故障清理与4张真实PNG通过。
 
 - [A209-R3 覆盖收口第二检查点](验收报告-A209-R3-覆盖收口第二检查点-20261003.md)：跨运行35/38，3项范围外失败已清理；R3未关闭，候选R6/R7待确认。
 

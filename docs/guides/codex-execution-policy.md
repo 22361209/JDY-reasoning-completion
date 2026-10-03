@@ -31,6 +31,8 @@ owner: project-governance
 
 2026-10-03用户进一步明确“取消上下文压缩次数限制”，记为`user_authorized_20261003_unbounded_compactions`；上下文压缩仅记录进度和恢复信息，不再构成停止条件。该授权适用于本轮A208—A224及后续执行，不取消其他范围、验收、提交和发布边界。
 
+2026-10-03用户进一步要求“取消要求遇到 3 个范围外失败停止并等待决定以保证更顺畅地执行本任务”，记为`user_authorized_20261003_out_of_scope_continuation`。仅本轮ERP整改A207—A224及其依赖修复使用`outOfScopePolicy: record-and-package`、`outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation`：必要范围外失败先登记根因和影响、冻结当前检查点，再拆成独立包按依赖连续实施，不再因失败数量停等用户。仍只激活一包、逐包review/验收/本地commit，不能静默改验收期望或混入无关功能。新的业务取舍、破坏原数据、push/上线仍需相应明确授权；其他任务及提交/full等有限预算沿用默认规则。下文“停止/用户确认范围扩张”对这轮必要依赖修复按此授权处理，不能据此扩大最终业务目标。
+
 ## 并行与上下文
 
 1. 只为互不写入同一文件/数据库/迁移拓扑的工作并行。

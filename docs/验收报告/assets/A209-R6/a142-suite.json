@@ -1,0 +1,80 @@
+{
+  "runId": "e65bb8dd8c854485acf8512c15b81c59",
+  "generatedAt": "2026-10-03T09:46:31.654Z",
+  "tier": "area:system",
+  "resultTier": "area:system-only-a142-sales-return-regression",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T09:41:29.876Z",
+  "finishedAt": "2026-10-03T09:46:31.654Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "528dd65428dc59713215e2cd03e921b4e01fa804a35b5fef7ee51019e7762161",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 165,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true
+  },
+  "preflight": {
+    "ok": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 272846,
+      "startedAt": "2026-10-03T09:41:48.125Z",
+      "finishedAt": "2026-10-03T09:46:20.971Z",
+      "sharedStateInvariantError": null
+    }
+  ],
+  "privateSource": {
+    "path": "verification/a209-r6/a142-suite.json",
+    "sha256": "0c82b002663c68b6269ab9fd013300d43ed1acd9ddbb03ec4ea1279221b004c2",
+    "bytes": 18997
+  }
+}
