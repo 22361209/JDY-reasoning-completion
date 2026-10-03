@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "files": [
+    {
+      "path": "acceptance.json",
+      "bytes": 6788,
+      "sha256": "a0c1bd3bcf51e5ad5dbb8904b00d91f2310378d3227360ce5e6ebb8a4e8bd55e"
+    },
+    {
+      "path": "docs-governance-initial-failure.json",
+      "bytes": 247,
+      "sha256": "d2064c6264b7ef6fd0ddc2fe02e2df1ac9ea3086b74fec5a59ade378fecf9000"
+    },
+    {
+      "path": "docs-governance.json",
+      "bytes": 183,
+      "sha256": "903fffed2e926dfb51f37183b00f79ad72863bcced2aa5ae35a603650654dde6"
+    },
+    {
+      "path": "independent-applicability-review.json",
+      "bytes": 1027,
+      "sha256": "729069349ca4863aae2ed9eefaa480a25361cdb7ac62404f33f773a6fba45ac7"
+    }
+  ]
+}

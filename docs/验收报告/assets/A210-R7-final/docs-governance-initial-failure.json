@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "exitCode": 1,
+  "error": "active task must use taskState: in_progress",
+  "cause": "Final acceptance status mistakenly used for active task state; governance requires in_progress until replacement.",
+  "businessRerun": false
+}

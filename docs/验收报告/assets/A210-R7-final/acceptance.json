@@ -1,0 +1,181 @@
+{
+  "ok": true,
+  "task": "A210-R7 final evidence acceptance",
+  "testedCommit": "11b37965c476d456960565c6fb4afab72f85912d",
+  "runId": "83a7b1ecc66a4fc980b9a8f8e5571f9f",
+  "historicalRunsRemainFailed": [
+    "732505373bd64256ba3dc10f3af2ac80",
+    "760d843fdf504b908f930f8d1d86eefc"
+  ],
+  "oldSourceSha256": "99b910ced7736fb5e6c0f51e5eb694a8a42e0ac4e05791cee9a8cb7e0fe8ed32",
+  "currentSourceSha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+  "unchangedTransportFunctions": [
+    {
+      "name": "errorText",
+      "sha256": "507452a5b189a12816bb373eb9624b2931d58737c41f6303bba0b9197e84f773",
+      "byteIdentical": true
+    },
+    {
+      "name": "safeTransportDiagnostic",
+      "sha256": "d5b3962113bad2928888a959dfc94fcbb0eb0bcf541b73d39b6e9a31d36c8fc5",
+      "byteIdentical": true
+    },
+    {
+      "name": "transportFailure",
+      "sha256": "be0ad4ed8e62e0971f30074005fdbeaf2449ed1b91567d50bdc95239fe09e165",
+      "byteIdentical": true
+    },
+    {
+      "name": "sorted",
+      "sha256": "04dd4d6523a717f5dd1204ea88c22416c37943c142d9413ef5c306398062162d",
+      "byteIdentical": true
+    },
+    {
+      "name": "sha256",
+      "sha256": "868cdc3d28c1cf0f449709bcfdfc2a8cd702f54f8879130e12f2d4d5f1fabe25",
+      "byteIdentical": true
+    },
+    {
+      "name": "redisRateKeys",
+      "sha256": "a0b94223dd836f6f310fea60869cde24e0c18f2f19c74b9d158dafc485eecc94",
+      "byteIdentical": true
+    },
+    {
+      "name": "redisCommand",
+      "sha256": "6f815f0517341353cd1946fb57fc5f4f158a89753cfc72747266feb823569b4d",
+      "byteIdentical": true
+    },
+    {
+      "name": "registerRedisPrefixContracts",
+      "sha256": "24ee4c864fc4e1df0cb8f7cc58b3ad29d9b2a5c325f80ddccb18cf5b15c83788",
+      "byteIdentical": true
+    },
+    {
+      "name": "validateRedisKeys",
+      "sha256": "d92709c376e4252f1abfa07cff89426868e6d11335cf082ea9b33b94c9a5a02a",
+      "byteIdentical": true
+    },
+    {
+      "name": "redisKeys",
+      "sha256": "be369cf68e70d11debcfde3489355a5c239d037b2ee34c3f4f5edfb61e2af39e",
+      "byteIdentical": true
+    },
+    {
+      "name": "redisReadCommand",
+      "sha256": "50a8443dcf7415f204d97ee586002dd53e05610660e59ec21a445c3c6a23431b",
+      "byteIdentical": true
+    },
+    {
+      "name": "redisInteger",
+      "sha256": "f604d15a5f2ca951f164e5783d9fbf341f5e34d524bdad1c5d66b00db0618450",
+      "byteIdentical": true
+    },
+    {
+      "name": "redisSnapshot",
+      "sha256": "348bcb01e7001b0dba168bbf2bd703e0f0240c29e59b1aca7be4357a885d8d35",
+      "byteIdentical": true
+    },
+    {
+      "name": "clearRedisPrefix",
+      "sha256": "75f81243db4df60ec50c375686cd5189b1a0cc416b2c1577de481659c8707e3a",
+      "byteIdentical": true
+    },
+    {
+      "name": "postPasswordReset",
+      "sha256": "9d71cb748fc8e0c6248499779c34f0c6a879cd61222b3ae9360d86a524f723d5",
+      "byteIdentical": true
+    },
+    {
+      "name": "proveCappedRequest",
+      "sha256": "a1e8417a2b948487f22d113e6a2943824f80da9d9947d5de42e9fd27fa6e34e6",
+      "byteIdentical": true
+    },
+    {
+      "name": "postAlreadyRateLimitedPasswordReset",
+      "sha256": "b22f240e8cbc954fdb8379bfacbd21bf678f83e443960e9e606d8cf7fbfa264f",
+      "byteIdentical": true
+    }
+  ],
+  "references": [
+    {
+      "path": "docs/验收报告/assets/A210-R12/runner-summary.json",
+      "sha256": "c37b976fc7997737b7cfb1b589af50bc1cf33237e94f5aeb6cc0822b21d3b8f0"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/current-child-result.json",
+      "sha256": "a5ce85dd9136a3a4d26e4467981bafb3a1886c82eeff5c2ddb2e2a6aa9e83fd3"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/review-binding.json",
+      "sha256": "e2b750d2407122540730231c89111af8ecc9398c90da3d29a2fa1f73e6c68d9f"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/source-binding.json",
+      "sha256": "dbd4265ff110f08a384f556ef8295978a74de75736508917433181bbf5191e23"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/block-preservation.json",
+      "sha256": "c848ab83b134251feff63ee982dadbd04b5b65877ab9bf9c2fb158eb75821f6a"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/transport-contract.json",
+      "sha256": "a6c936946fa40395094017a1d744ebaae500f8c114933d3925569262ea727365"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/isolation-order-contract.json",
+      "sha256": "d21bdbf2fcc49fef27802c9a1bd87cadcaed79cb1f28a80c9e61a6512488b302"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/independent-source-review.json",
+      "sha256": "17c125016a6bce13461970b3b19150c71c7c34cb90790d73ea192aad4bbfe5b8"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/independent-contract-review.json",
+      "sha256": "ac05f223371ce71bf0e04735afabc675f013ef5499abf0915710513490428ed6"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/independent-evidence-review.json",
+      "sha256": "1eef9885175d263054697f0cf3942872375bda3b652b96bdf4e8abfdcfe4ea53"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/independent-archive-review.json",
+      "sha256": "86d2fc259aa2ae54e56e6d774dffbbd85485643405b824e93a3a79cdafbdb5ee"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/visual-review.json",
+      "sha256": "57d4546ca5cd8906f4993916383ba823eb22d7995a546204d34c233558d8e5b6"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/docs-governance.json",
+      "sha256": "01703ad0f536ec0eae1d3f3dc61f9fbe0ea09773b6cb6a4d1bd26fd5392ed2ce"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/index.json",
+      "sha256": "2a73da131c53dcb2cb50c858f913741900aed14f402c30f092c7aa466d59296b"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/screenshots/a135-public-login-20261003214303.png",
+      "sha256": "9a2821fa2c1424114b1087764a0ef833f08717ffb61bfe56ebb7b43b085b6fa7"
+    },
+    {
+      "path": "docs/验收报告/assets/A210-R12/screenshots/a135-warehouse-authorized-account-sets-20261003214303.png",
+      "sha256": "00be1577c1663e360ebecc0f01b81ec6a2d60da1bae1f9868c940cd8125b5f76"
+    }
+  ],
+  "acceptance": {
+    "currentTransportContract45": true,
+    "isolationOrderContract53": true,
+    "uniformResponses167": true,
+    "profilesSourceGlobalBadKnownPreserved": true,
+    "publicApiAndTwoCurrentImages": true,
+    "allEightClosuresAndZeroBusinessFixture": true,
+    "signed633CompletedNoAborted": true,
+    "historicalFailuresPreserved": true,
+    "noBusinessOrFullGateRerunInClosure": true
+  },
+  "limits": [
+    "References current R12 committed original evidence; no claim of a single passing full/whole security area.",
+    "895ms source TTL was valid in this run only; no stability or historical cause guarantee.",
+    "Disabled reusable suite identity and ordinary login audit/session versions retained as contracted."
+  ]
+}

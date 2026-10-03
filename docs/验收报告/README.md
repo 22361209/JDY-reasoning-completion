@@ -1,6 +1,6 @@
 ---
-reportCount: 233
-reportFileListSha256: d9933d6870c271a4e4695cf20b0e0807bcc19fa8c4f05349008528fc72a1141d
+reportCount: 234
+reportFileListSha256: 838e68d0c06e5bae6c23c53b85312dbfff38f8079b87fc3199b0580871ffbad9
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: d9933d6870c271a4e4695cf20b0e0807bcc19fa8c4f05349008528fc72
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R7 异步读取与密码找回验证最终收口](验收报告-A210-R7-异步读取与密码找回验证最终收口-20261004.md)：当前R12完整PASS与17个原函数保持的适用性核对；旧两次失败不改写。
 
 - [A210-R12 密码找回隔离服务串行验证](验收报告-A210-R12-密码找回隔离服务串行验证-20261004.md)：原badRedis场景串行运行，53+45合同和标准targeted1/1通过，167响应、API/UI两图及八闭包齐备；提交后恢复R7收口。
 

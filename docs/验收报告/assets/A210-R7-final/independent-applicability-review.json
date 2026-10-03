@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "reviewType": "read-only independent applicability review",
+  "acceptanceSha256": "a0c1bd3bcf51e5ad5dbb8904b00d91f2310378d3227360ce5e6ebb8a4e8bd55e",
+  "unchangedFunctions": 17,
+  "verifiedReferenceFiles": 16,
+  "movedBlockBytes": 2582,
+  "movedBlockSha256": "6024e937d6b02172a9a2b81d678bb07e1b1b837644a22b4b99a9e405dce2c380",
+  "sourceOutsideBlockByteIdentical": true,
+  "currentRun": "83a7b1ecc66a4fc980b9a8f8e5571f9f",
+  "contractCases": [
+    45,
+    53
+  ],
+  "blockingFindings": [],
+  "limitations": [
+    "Two old R7 runs remain FAIL.",
+    "895ms is one valid TTL observation, not stable margin or proof of old failure cause.",
+    "Live transportDiagnostics empty; transport failure/retry negative paths are actual-function offline contracts, not live network fault replay.",
+    "Normal login audits/session versions and disabled reusable suite tombstone retained.",
+    "No rerun; R4/A210 not accepted; original packages 3/18."
+  ]
+}
