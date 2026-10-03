@@ -1,0 +1,198 @@
+{
+  "runId": "073aedd618444e5a93c6d8350d22d2cf",
+  "ok": false,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-03T03:18:05.057Z",
+  "finishedAt": "2026-10-03T03:19:51.455Z",
+  "scope": "A136 targeted only; not complete area or full",
+  "sourceHead": "374717c6 plus frozen R4 working tree",
+  "sourceSha256": "e82d4b6e50cb0ead0c544a14b8c5400751dbb5b67845358ae42ec858b1c87144",
+  "failure": "Expected login helper 401 rejection included a colon; the new assertion accepted only whitespace/end. Business did return 401.",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "secretScan": true
+  },
+  "scriptDurationMs": 78657,
+  "actorResult": {
+    "ok": false,
+    "historicalContract": {
+      "status": "not_replayed",
+      "reason": "Original historical dataset not replayed; run-owned fixtures prove migration and business semantics only",
+      "baselinePath": "verification/a136-operation-log-actor-baseline.json",
+      "frozenBaseline": {
+        "generatedAt": "2026-07-12T23:35:41Z",
+        "public": {
+          "total": 130109,
+          "operatedByNull": 54203,
+          "operatedByNonNull": 75906,
+          "beforeStateNull": 130109,
+          "afterStateNull": 130109,
+          "accountSetBlank": 114031,
+          "idSha256": "13f8beeb22e50f4540c542b3a811fb87d5acd1978001ff68f55a43ac779e47c2"
+        }
+      }
+    },
+    "v96TenantProvision": {
+      "source": "49d6e109^:backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java",
+      "tables": [
+        "document_number_sequence",
+        "doc_edit_lock",
+        "sys_list_filter_preset",
+        "sys_operation_log",
+        "sys_outbox_event",
+        "sys_notification_outbox",
+        "sys_print_template",
+        "md_product",
+        "md_customer",
+        "md_supplier",
+        "md_warehouse",
+        "md_product_category",
+        "md_unit",
+        "md_product_partner_code",
+        "md_production_department",
+        "inv_stock_balance",
+        "inv_stock_txn",
+        "inv_stock_opening",
+        "inv_safety_stock_setting",
+        "other_stock_in",
+        "other_stock_in_line",
+        "other_stock_out",
+        "other_stock_out_line",
+        "stock_count",
+        "stock_count_line",
+        "stock_count_gain",
+        "stock_count_gain_line",
+        "stock_count_loss",
+        "stock_count_loss_line",
+        "stock_transfer",
+        "stock_transfer_line",
+        "sales_quote",
+        "sales_quote_line",
+        "sales_order",
+        "sales_order_line",
+        "delivery_notice",
+        "delivery_notice_line",
+        "sales_out",
+        "sales_out_line",
+        "purchase_requisition",
+        "purchase_requisition_line",
+        "purchase_order",
+        "purchase_order_line",
+        "purchase_in",
+        "purchase_in_line",
+        "purchase_return",
+        "purchase_return_line",
+        "prod_bom",
+        "prod_bom_line",
+        "production_plan",
+        "production_task",
+        "production_task_material_snapshot",
+        "production_material_issue",
+        "production_material_issue_line",
+        "production_completion",
+        "production_completion_line",
+        "outsourcing_work_order",
+        "outsourcing_work_order_line",
+        "outsourcing_work_order_component",
+        "outsourcing_material_issue",
+        "outsourcing_material_issue_line",
+        "outsourcing_receipt",
+        "outsourcing_receipt_line",
+        "outsourcing_return",
+        "outsourcing_return_line",
+        "outsourcing_scrap",
+        "outsourcing_scrap_line",
+        "outsourcing_surface_process",
+        "ar_receivable",
+        "ar_receipt",
+        "ap_payable",
+        "ap_payment"
+      ],
+      "tableCount": 72,
+      "foreignKeys": 0,
+      "defaults": {
+        "productCategories": 4,
+        "units": 5,
+        "warehouses": 8,
+        "productionDepartments": 5
+      },
+      "method": "historical LIKE public INCLUDING ALL; V98 catalog and synchronizer absent"
+    },
+    "migrationSemantics": {
+      "ok": true,
+      "actorShapes": {
+        "public": {
+          "total": 1005,
+          "users": 502,
+          "invalid": 0,
+          "orphans": 0,
+          "unknown": 503
+        },
+        "tenant_a136_02951c3c4e23": {
+          "total": 6,
+          "users": 3,
+          "invalid": 0,
+          "orphans": 0,
+          "unknown": 3
+        }
+      },
+      "coreSha256": "85577564f358a8f699c301ff7510fed38a0a03d22b46d4fbbc44240b3dcff772",
+      "originalFieldsAndIdsUnchanged": true,
+      "historicalDisplayNamesNotInferred": true
+    },
+    "migrationRepeat": {
+      "unchanged": true,
+      "historySha256": "dcca6f2c4181adce616ddfeee3e10e97b7a27a9481f794870362c4818ecb8f36"
+    },
+    "cleanup": {
+      "ok": true,
+      "errors": [],
+      "processResidue": [],
+      "unprovenProcesses": [],
+      "databases": {
+        "jdy_a136_mig_02951c3c4e23": false,
+        "residue": [],
+        "owned": true
+      },
+      "redisKeysRemaining": 0,
+      "processStates": [
+        {
+          "name": "a136-actor-02951c3c4e23-1",
+          "pid": 94747,
+          "log": "verification/a136-operation-log-actor-isolation/a136-actor-02951c3c4e23-1.log",
+          "status": "closed"
+        },
+        {
+          "name": "a136-actor-02951c3c4e23-2",
+          "pid": 424,
+          "log": "verification/a136-operation-log-actor-isolation/a136-actor-02951c3c4e23-2.log",
+          "status": "closed"
+        }
+      ],
+      "forcedProcessKills": [],
+      "processesClosed": true,
+      "business": {
+        "ok": true,
+        "users": 0,
+        "backups": 0,
+        "restoreLogs": 0,
+        "lifecycleLogs": 0,
+        "notifications": 0,
+        "lifecycleObjects": 0,
+        "publicFixtureLogs": 0,
+        "systemNotificationLogs": 0,
+        "droppedBackupSchemas": []
+      },
+      "redisKeysDeleted": 3
+    }
+  }
+}

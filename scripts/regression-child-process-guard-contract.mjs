@@ -155,6 +155,93 @@ for (const argv of [
   a208DockerPolicyCases += 1;
 }
 
+// A136 gets exactly one migration database family, using the real classifiers.
+// These cases never execute Docker or Flyway.
+let a136DockerPolicyCases = 0;
+for (const database of ["jdy_a136_mig_012345abcdef", "jdy_a136_mig_000000000000", "jdy_a136_mig_ffffffffffff"]) {
+  for (const tool of ["createdb", "psql", "dropdb"]) {
+    const invocation = classifyDockerArguments(a208DockerArguments(tool, database));
+    assert(invocation, `${tool} must accept the exact A136 migration database`);
+    assert.equal(invocation.container, regressionDockerPostgresContainer);
+    assert.equal(invocation.toolPath, regressionDockerToolPaths[tool]);
+    const expectedArguments = a208DockerArguments(tool, database).slice(3);
+    if (tool === "psql") expectedArguments.unshift("-X", "-v", "ON_ERROR_STOP=1");
+    assert.deepEqual(Array.from(invocation.toolArguments), expectedArguments);
+    a136DockerPolicyCases += 1;
+  }
+}
+for (const database of [
+  "jdy_a136_fresh_012345abcdef", "jdy_a136_invalid_012345abcdef",
+  "jdy_a136_mig_012345abcde", "jdy_a136_mig_012345abcdef0",
+  "jdy_a136_mig_012345ABCDEf", "jdy_a136_mig_012345abcdeg",
+  "jdy_a136_mig_", "jdy_a0136_mig_012345abcdef", "jdy_a135_mig_012345abcdef",
+  "prefix_jdy_a136_mig_012345abcdef", "jdy_a136_mig_012345abcdef_suffix",
+  "jdy_a136_mig_012345abcdef\n", "jdy_a136_mig_012345abcdef ",
+  "jdy_a136_mig_012345abcdef/other", "--maintenance-db=jdy_a136_mig_012345abcdef",
+  null, undefined, 136, ["jdy_a136_mig_012345abcdef"],
+  { toString() { throw new Error("database objects must not be coerced"); } }
+]) {
+  for (const tool of ["createdb", "psql", "dropdb"]) {
+    assert.equal(classifyDockerArguments(a208DockerArguments(tool, database)), null,
+      `${tool} must reject unapproved or non-string A136 database arguments`);
+    a136DockerPolicyCases += 1;
+  }
+}
+const a136Database = "jdy_a136_mig_012345abcdef";
+for (const tool of ["createdb", "psql", "dropdb"]) {
+  const wrongContainer = a208DockerArguments(tool, a136Database);
+  wrongContainer[1] = "other-postgres";
+  const wrongUser = a208DockerArguments(tool, a136Database);
+  wrongUser[4] = "other-user";
+  for (const argv of [wrongContainer, wrongUser,
+    [...a208DockerArguments(tool, a136Database), "-U", "jdy"],
+    [...a208DockerArguments(tool, a136Database), "--maintenance-db=jdy_erp"]]) {
+    assert.equal(classifyDockerArguments(argv), null, "A136 cannot broaden container, identity or argv");
+    a136DockerPolicyCases += 1;
+  }
+}
+for (const argv of [
+  [...a208DockerArguments("psql", a136Database), "-d", "jdy_erp"],
+  [...a208DockerArguments("psql", a136Database), "-c", "SELECT 2"],
+  ["exec", regressionDockerPostgresContainer, "createdb", "-U", "jdy", "-O", "other-owner", a136Database],
+  ["exec", regressionDockerPostgresContainer, "dropdb", "-U", "jdy", "--if-exists", a136Database],
+  ["exec", regressionDockerPostgresContainer, "pg_dump", "-U", "jdy", "-d", a136Database,
+    "--schema=public", "--schema-only", "--no-owner", "--no-privileges"]
+]) {
+  assert.equal(classifyDockerArguments(argv), null, "A136 keeps exact ownership, tool and parameter boundaries");
+  a136DockerPolicyCases += 1;
+}
+const flywayClassifierSource = guardSource.match(/^function flywayInvocationIsAllowed\([^\n]*\) \{[\s\S]*?^\}/m)?.[0];
+assert(flywayClassifierSource, "the real historical Flyway classifier must be available");
+const classifyHistoricalFlyway = runInNewContext(`${flywayClassifierSource}\nflywayInvocationIsAllowed`, {
+  trustedRegExpTest: Function.call.bind(RegExp.prototype.test),
+  trustedStringStartsWith: Function.call.bind(String.prototype.startsWith),
+  trustedPathJoin: path.join,
+  workspaceRoot: rootDir
+}, { timeout: 1_000 });
+const a136FlywayArguments = [
+  "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
+  `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${a136Database}`,
+  "-Dflyway.user=jdy", "-Dflyway.password=contract-only",
+  `-Dflyway.locations=filesystem:${path.join(rootDir, "backend/src/main/resources/db/migration")}`
+];
+let a136FlywayPolicyCases = 0;
+for (const target of [96, 97]) {
+  assert.equal(classifyHistoricalFlyway([...a136FlywayArguments, `-Dflyway.target=${target}`]), true);
+  a136FlywayPolicyCases += 1;
+}
+for (const argv of [
+  ["compile", ...a136FlywayArguments],
+  ["org.flywaydb:flyway-maven-plugin:11.7.2:migrate", ...a136FlywayArguments.slice(1, 4), "-Dflyway.locations=classpath:db/migration"],
+  [...a136FlywayArguments, "-Dflyway.target=$(touch /tmp/forbidden)"],
+  [...a136FlywayArguments, "-Dflyway.target=96", "-Dflyway.target=97"],
+  [...a136FlywayArguments.slice(0, 4), "-Dflyway.locations=filesystem:/tmp/other-migrations"],
+  ["exec:java", ...a136FlywayArguments.slice(1)]
+]) {
+  assert.equal(classifyHistoricalFlyway(argv), false, "A136 uses the existing fixed historical CLI shape");
+  a136FlywayPolicyCases += 1;
+}
+
 // Exercise the exact private A208 identity implementation without installing a
 // guard or starting a process. The only supplied exec primitive is a fixed Git
 // response oracle; the runner below separately covers the real guard boundary.
@@ -840,6 +927,8 @@ try {
   console.log(JSON.stringify({
     ok: true,
     a208DockerPolicyCases,
+    a136DockerPolicyCases,
+    a136FlywayPolicyCases,
     a208IdentityPolicyCases,
     a208ForgedEntryBlocked: report.a208ForgedEntryBlocked,
     a208OtherExecutableBlocked: report.a208OtherExecutableBlocked,

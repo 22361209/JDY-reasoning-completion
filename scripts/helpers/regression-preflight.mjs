@@ -261,7 +261,20 @@ export function classifyRunScopedAdminUsage(sources) {
       violations.push({ script, reason: "local module dependencies must use the audited static regression module set" });
     }
     let isolated = false;
-    if (spawnedBackendAdminLiteralScripts.has(script)) {
+    if (script === "scripts/a136-operation-log-actor-regression.mjs") {
+      isolated = analysis.isolatedBackendPortBindingProven
+        && analysis.a136BackendBindingProven
+        && analysis.a136AuthCallsProven
+        && !/(?:127\.0\.0\.1|localhost):(?:8080|5173|28080|25173)/.test(source);
+      if (!analysis.a136AuthCallsProven) {
+        violations.push({ script, reason: "A136 isolated login must use its proven fixture identity and backend origin" });
+      }
+      if (!isolated) {
+        violations.push({ script, reason: "A136 exclusion no longer proves a random isolated origin and backend binding" });
+      } else {
+        provenSpawnedBackendExclusions.push(script);
+      }
+    } else if (spawnedBackendAdminLiteralScripts.has(script)) {
       const isolatedAdminTargets = [...source.matchAll(/\bloginApi\(\s*([^,\n]+)\s*,\s*["']admin["']\s*,\s*["']admin123["']/g)]
         .map((match) => match[1].trim());
       isolated = analysis.isolatedBackendPortBindingProven
@@ -595,7 +608,8 @@ function analyzeAdminCredentialSource(script, source) {
     const executable = evaluateString(executableNode);
     if (executable === "docker") return dockerInvocationIsProven(call.arguments[1]);
     if (executable === "./scripts/backend-test.sh") {
-      return /-migration-regression\.mjs$/.test(script)
+      return (/-migration-regression\.mjs$/.test(script)
+          || script === "scripts/a136-operation-log-actor-regression.mjs")
         && ["execFileSync", "spawnSync"].includes(exportedName)
         && call.arguments.length >= 2;
     }
@@ -1018,6 +1032,9 @@ function analyzeAdminCredentialSource(script, source) {
     && isolatedPortProof.loopbackBaseUrlCount === 1
     && isolatedPortProof.returnPortCount === 1
     && isolatedPortProof.invalidPortBindingCount === 0;
+  const a136Proof = script === "scripts/a136-operation-log-actor-regression.mjs"
+    ? analyzeA136IsolatedAuth(sourceFile, importedAuthLocals)
+    : { backendBindingProven: false, authCallsProven: false };
   return {
     parseDiagnostics,
     importedAuthLocals,
@@ -1040,8 +1057,279 @@ function analyzeAdminCredentialSource(script, source) {
     rawSensitiveConfirmationTransportCount,
     unapprovedSharedAdminPasswordMaterialCount,
     unapprovedLocalModuleReferenceCount,
-    isolatedBackendPortBindingProven
+    isolatedBackendPortBindingProven,
+    a136BackendBindingProven: a136Proof.backendBindingProven,
+    a136AuthCallsProven: a136Proof.authCallsProven
   };
+}
+
+// The actor regression needs several identities on one isolated backend. Keep
+// this proof private to that exact entry; the other migration entries remain
+// ADMIN-only. This checks the actual producer/consumer bindings, not a decoy
+// port reservation elsewhere in the source.
+function analyzeA136IsolatedAuth(sourceFile, importedAuthLocals) {
+  const nodes = [];
+  const bindings = new Map();
+  const addBinding = (name, declaration) => {
+    if (!name) return;
+    if (ts.isIdentifier(name)) {
+      const entries = bindings.get(name.text) || [];
+      entries.push(declaration);
+      bindings.set(name.text, entries);
+    } else if (ts.isObjectBindingPattern(name) || ts.isArrayBindingPattern(name)) {
+      for (const element of name.elements) if (ts.isBindingElement(element)) addBinding(element.name, declaration);
+    }
+  };
+  const visit = (node) => {
+    nodes.push(node);
+    if (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isFunctionDeclaration(node)
+      || ts.isFunctionExpression(node) || ts.isClassDeclaration(node) || ts.isImportSpecifier(node)
+      || ts.isImportClause(node) || ts.isNamespaceImport(node)) addBinding(node.name, node);
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  const isFunction = (node) => ts.isFunctionDeclaration(node) || ts.isFunctionExpression(node)
+    || ts.isArrowFunction(node) || ts.isMethodDeclaration(node)
+    || ts.isGetAccessorDeclaration(node) || ts.isSetAccessorDeclaration(node);
+  const owner = (node) => {
+    for (let parent = node.parent; parent; parent = parent.parent) if (isFunction(parent)) return parent;
+    return null;
+  };
+  const compact = (node) => node?.getText(sourceFile).replace(/\s+/g, "") || "";
+  const identifier = (node, name) => Boolean(node && ts.isIdentifier(node) && node.text === name);
+  const literal = (node, value) => Boolean(node && ts.isStringLiteral(node) && node.text === value);
+  const unique = (name) => bindings.get(name)?.length === 1 ? bindings.get(name)[0] : null;
+  const constant = (name, scope = null) => {
+    const candidates = scope ? (bindings.get(name) || []).filter((entry) => owner(entry) === scope)
+      : bindings.get(name) || [];
+    const declaration = candidates.length === 1 ? candidates[0] : null;
+    return declaration && ts.isVariableDeclaration(declaration)
+      && (declaration.parent.flags & ts.NodeFlags.Const) !== 0 && owner(declaration) === scope
+      ? declaration : null;
+  };
+  const isAwaitCall = (node, name) => Boolean(node && ts.isAwaitExpression(node)
+    && ts.isCallExpression(node.expression) && identifier(node.expression.expression, name)
+    && !node.expression.arguments.some(ts.isSpreadElement));
+  const template = (node, prefix, expression, suffix) => Boolean(node && ts.isTemplateExpression(node)
+    && node.head.text === prefix && node.templateSpans.length === 1
+    && compact(node.templateSpans[0].expression) === expression && node.templateSpans[0].literal.text === suffix);
+  const field = (object, name) => {
+    if (!object || !ts.isObjectLiteralExpression(object)) return null;
+    if (object.properties.some((entry) => entry.name && ts.isComputedPropertyName(entry.name))) return null;
+    const matches = object.properties.filter((entry) => !ts.isSpreadAssignment(entry)
+      && !ts.isComputedPropertyName(entry.name) && propertyName(entry.name) === name);
+    if (matches.length !== 1) return null;
+    const entry = matches[0];
+    if (object.properties.slice(object.properties.indexOf(entry) + 1).some(ts.isSpreadAssignment)) return null;
+    return ts.isPropertyAssignment(entry) ? entry.initializer
+      : ts.isShorthandPropertyAssignment(entry) ? entry.name : null;
+  };
+  const rootName = (node) => {
+    let current = unwrapExpression(node);
+    while (current && (ts.isPropertyAccessExpression(current) || ts.isElementAccessExpression(current))) current = unwrapExpression(current.expression);
+    return current && ts.isIdentifier(current) ? current.text : null;
+  };
+  const reserved = new Set(["backend", "startBackend", "reserveHttpPort", "port", "server", "address",
+    "env", "child", "processInfo", "token", "username", "secondUsername", "oldPassword", "newPassword",
+    "secondPassword", "restoreAccountSetCode", "http", "spawn", "randomBytes"]);
+  const backendWrites = [];
+  let unsafeWrite = false;
+  const originProperty = (node) => node && ((ts.isPropertyAccessExpression(node) && node.name.text === "baseUrl")
+    || (ts.isElementAccessExpression(node) && literal(node.argumentExpression, "baseUrl")));
+  const bindingOrOriginWrite = (node) => {
+    if (!node) return false;
+    if (ts.isIdentifier(node)) return reserved.has(node.text);
+    if (ts.isObjectLiteralExpression(node)) return node.properties.some((entry) => (
+      ts.isPropertyAssignment(entry) ? bindingOrOriginWrite(entry.initializer)
+        : ts.isShorthandPropertyAssignment(entry) ? bindingOrOriginWrite(entry.name)
+          : ts.isSpreadAssignment(entry) ? bindingOrOriginWrite(entry.expression) : true
+    ));
+    if (ts.isArrayLiteralExpression(node)) return node.elements.some((entry) => (
+      ts.isOmittedExpression(entry) ? false
+        : bindingOrOriginWrite(ts.isSpreadElement(entry) ? entry.expression : entry)
+    ));
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) return bindingOrOriginWrite(node.left);
+    const root = rootName(node);
+    if (["backend", "processInfo"].includes(root)) {
+      return ts.isElementAccessExpression(node)
+        || (ts.isPropertyAccessExpression(node) && ["baseUrl", "port", "env", "child"].includes(node.name.text));
+    }
+    return reserved.has(root) || originProperty(node);
+  };
+  for (const node of nodes) {
+    if (identifier(node, "backend")) {
+      const parent = node.parent;
+      const declaration = ts.isVariableDeclaration(parent) && parent.name === node;
+      const initialAssignment = ts.isBinaryExpression(parent) && parent.left === node
+        && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken;
+      const propertyRead = ts.isPropertyAccessExpression(parent) && parent.expression === node;
+      const propertyKey = (ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent)) && parent.name === node;
+      const booleanCheck = ts.isBinaryExpression(parent) && parent.left === node
+        && parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken;
+      if (!declaration && !initialAssignment && !propertyRead && !propertyKey && !booleanCheck) unsafeWrite = true;
+    }
+    if (identifier(node, "http")) {
+      const parent = node.parent;
+      const importBinding = ts.isImportClause(parent) && parent.name === node;
+      const directFactory = ts.isPropertyAccessExpression(parent) && parent.expression === node
+        && parent.name.text === "createServer" && ts.isCallExpression(parent.parent) && parent.parent.expression === parent;
+      if (!importBinding && !directFactory) unsafeWrite = true;
+    }
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment
+      && node.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
+      const left = unwrapExpression(node.left);
+      if (identifier(left, "backend") && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) backendWrites.push(node);
+      else if (bindingOrOriginWrite(left)) unsafeWrite = true;
+    }
+    if ((ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node))
+      && [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(node.operator)
+      && reserved.has(rootName(node.operand))) unsafeWrite = true;
+    if (ts.isDeleteExpression(node) && (reserved.has(rootName(node.expression)) || originProperty(node.expression))) {
+      const safeEnvironmentSanitizer = ts.isPropertyAccessExpression(node.expression)
+        && identifier(node.expression.expression, "env")
+        && ["SPRING_PROFILES_DEFAULT", "SPRING_PROFILES_INCLUDE", "SPRING_APPLICATION_JSON"].includes(node.expression.name.text)
+        && owner(node)?.name?.text === "startBackend";
+      if (!safeEnvironmentSanitizer) unsafeWrite = true;
+    }
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)
+      && ["Object", "Reflect"].includes(rootName(node.expression))
+      && ["assign", "defineProperty", "defineProperties", "set", "deleteProperty"].includes(node.expression.name.text)
+      && (reserved.has(rootName(node.arguments[0])) || node.arguments.slice(1).some((arg) => compact(arg).includes("baseUrl")))) unsafeWrite = true;
+  }
+  const start = unique("startBackend");
+  const reserve = unique("reserveHttpPort");
+  const moduleBackend = unique("backend");
+  const httpImport = unique("http");
+  const spawnImport = unique("spawn");
+  let backendBindingProven = Boolean(start && ts.isFunctionDeclaration(start) && owner(start) === null
+    && reserve && ts.isFunctionDeclaration(reserve) && owner(reserve) === null
+    && httpImport && ts.isImportClause(httpImport) && literal(httpImport.parent.moduleSpecifier, "node:http")
+    && spawnImport && ts.isImportSpecifier(spawnImport)
+    && (spawnImport.propertyName?.text || spawnImport.name.text) === "spawn"
+    && literal(spawnImport.parent.parent.parent.moduleSpecifier, "node:child_process")
+    && moduleBackend && ts.isVariableDeclaration(moduleBackend) && owner(moduleBackend) === null
+    && moduleBackend.parent.parent.parent === sourceFile && !unsafeWrite);
+  if (backendBindingProven) {
+    const isConst = (moduleBackend.parent.flags & ts.NodeFlags.Const) !== 0;
+    backendBindingProven = isConst
+      ? backendWrites.length === 0 && isAwaitCall(moduleBackend.initializer, "startBackend")
+      : (moduleBackend.parent.flags & ts.NodeFlags.Let) !== 0
+        && moduleBackend.initializer?.kind === ts.SyntaxKind.NullKeyword && backendWrites.length === 1
+        && owner(backendWrites[0]) === null && isAwaitCall(backendWrites[0].right, "startBackend");
+    const portDeclarations = bindings.get("port") || [];
+    const portIn = (scope) => portDeclarations.find((entry) => ts.isVariableDeclaration(entry)
+      && owner(entry) === scope && (entry.parent.flags & ts.NodeFlags.Const) !== 0);
+    const reservePort = portIn(reserve);
+    const backendPort = portIn(start);
+    const server = constant("server", reserve);
+    const address = constant("address", reserve);
+    const env = constant("env", start);
+    const child = constant("child", start);
+    const processInfo = constant("processInfo", start);
+    const reserveReturns = nodes.filter((node) => ts.isReturnStatement(node) && owner(node) === reserve);
+    const backendReturns = nodes.filter((node) => ts.isReturnStatement(node) && owner(node) === start);
+    const spawnCall = child?.initializer;
+    const options = spawnCall && ts.isCallExpression(spawnCall) ? spawnCall.arguments[2] : null;
+    const backendObject = processInfo?.initializer;
+    const within = (node, scope) => {
+      for (let current = node; current; current = current.parent) if (current === scope) return true;
+      return false;
+    };
+    // These four objects form the port/origin producer chain. Do not let an
+    // alias or callback argument escape this small proof and mutate it later.
+    const producerReferencesProven = [
+      ["server", server, reserve], ["address", address, reserve],
+      ["env", env, start], ["processInfo", processInfo, start]
+    ].every(([name, declaration, scope]) => declaration
+      && (bindings.get(name) || []).filter((entry) => within(entry, scope)).length === 1
+      && nodes.filter((node) => identifier(node, name) && within(node, scope)).every((node) => {
+        const parent = node.parent;
+        if (parent === declaration && declaration.name === node) return true;
+        if ((ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent)) && parent.name === node) return true;
+        const directProperty = ts.isPropertyAccessExpression(parent) && parent.expression === node;
+        if (name === "server") return directProperty
+          && ["once", "listen", "address", "close"].includes(parent.name.text)
+          && ts.isCallExpression(parent.parent) && parent.parent.expression === parent;
+        if (name === "address") return (directProperty && parent.name.text === "port")
+          || ts.isTypeOfExpression(parent)
+          || (ts.isBinaryExpression(parent) && parent.right === node && parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken);
+        if (name === "env") return (ts.isShorthandPropertyAssignment(parent) && parent.parent === options)
+          || (ts.isPropertyAssignment(parent) && parent.initializer === node && parent.parent === options && propertyName(parent.name) === "env")
+          || (directProperty && ts.isDeleteExpression(parent.parent)
+            && ["SPRING_PROFILES_DEFAULT", "SPRING_PROFILES_INCLUDE", "SPRING_APPLICATION_JSON"].includes(parent.name.text));
+        return directProperty
+          || (ts.isReturnStatement(parent) && owner(parent) === start)
+          || (ts.isCallExpression(parent) && parent.arguments.length === 1 && parent.arguments[0] === node
+            && ["processes.push", "registerRegressionProcessTree"].includes(compact(parent.expression)));
+      }));
+    const listenCalls = nodes.filter((node) => {
+      if (!ts.isCallExpression(node) || compact(node.expression) !== "server.listen") return false;
+      const executor = owner(node);
+      if (!executor || (!ts.isArrowFunction(executor) && !ts.isFunctionExpression(executor))) return false;
+      const promise = executor.parent;
+      return ts.isNewExpression(promise) && identifier(promise.expression, "Promise")
+        && promise.arguments?.[0] === executor && ts.isAwaitExpression(promise.parent)
+        && owner(promise) === reserve;
+    });
+    backendBindingProven = backendBindingProven && producerReferencesProven && portDeclarations.length === 2
+      && server?.initializer && ts.isCallExpression(server.initializer)
+      && compact(server.initializer.expression) === "http.createServer"
+      && !server.initializer.arguments.some(ts.isSpreadElement)
+      && compact(address?.initializer) === "server.address()"
+      && /^typeofaddress===["']object["']&&address\?address\.port:0$/.test(compact(reservePort?.initializer))
+      && reserveReturns.length === 1 && identifier(reserveReturns[0].expression, "port")
+      && listenCalls.length === 1 && compact(listenCalls[0].arguments[0]) === "0"
+      && literal(listenCalls[0].arguments[1], "127.0.0.1")
+      && isAwaitCall(backendPort?.initializer, "reserveHttpPort")
+      && compact(field(env?.initializer, "JDY_SERVER_PORT")) === "String(port)"
+      && spawnCall && ts.isCallExpression(spawnCall) && identifier(spawnCall.expression, "spawn")
+      && spawnCall.arguments.length === 3
+      && literal(spawnCall.arguments[0], "./mvnw")
+      && ts.isArrayLiteralExpression(spawnCall.arguments[1]) && spawnCall.arguments[1].elements.length === 1
+      && literal(spawnCall.arguments[1].elements[0], "spring-boot:run")
+      && identifier(field(options, "env"), "env")
+      && field(options, "detached")?.kind === ts.SyntaxKind.FalseKeyword
+      && backendObject && ts.isObjectLiteralExpression(backendObject)
+      && !backendObject.properties.some((entry) => !ts.isPropertyAssignment(entry) && !ts.isShorthandPropertyAssignment(entry))
+      && identifier(field(backendObject, "child"), "child") && identifier(field(backendObject, "port"), "port")
+      && template(field(backendObject, "baseUrl"), "http://127.0.0.1:", "port", "")
+      && backendReturns.length > 0 && backendReturns.every((entry) => identifier(entry.expression, "processInfo"));
+  }
+  const token = constant("token");
+  const randomImport = unique("randomBytes");
+  const tokenProven = Boolean(randomImport && ts.isImportSpecifier(randomImport)
+    && (randomImport.propertyName?.text || randomImport.name.text) === "randomBytes"
+    && literal(randomImport.parent.parent.parent.moduleSpecifier, "node:crypto")
+    && /^randomBytes\(6\)\.toString\(["']hex["']\)$/.test(compact(token?.initializer)));
+  const fixtureBindings = [
+    ["username", "a136actor", "token", ""], ["secondUsername", "a136tenant", "token", ""],
+    ["oldPassword", "A136-Old-", "token", "!"], ["newPassword", "A136-New-", "token", "!"],
+    ["secondPassword", "A136-Tenant-", "token", "!"],
+    ["restoreAccountSetCode", "A136-TENANT-", "token.toUpperCase()", ""]
+  ];
+  const fixtureBindingsProven = tokenProven && !unsafeWrite
+    && fixtureBindings.every(([name, prefix, expression, suffix]) => template(constant(name)?.initializer, prefix, expression, suffix));
+  let adminAnchors = 0;
+  const authCalls = nodes.filter((node) => ts.isCallExpression(node) && ts.isIdentifier(node.expression)
+    && importedAuthLocals.has(node.expression.text));
+  const authCallsProven = fixtureBindingsProven && authCalls.length > 0 && authCalls.every((call) => {
+    if (!identifier(call.expression, "loginApi") || importedAuthLocals.get("loginApi") !== "loginApi"
+      || call.arguments.length !== 4 || call.arguments.some(ts.isSpreadElement)) return false;
+    const [origin, username, password, accountSet] = call.arguments;
+    if (!ts.isPropertyAccessExpression(origin) || !identifier(origin.expression, "backend") || origin.name.text !== "baseUrl") return false;
+    const primaryAccount = literal(accountSet, "BLD-TEST");
+    const secondAccount = identifier(accountSet, "restoreAccountSetCode");
+    if (literal(username, "admin") && literal(password, "admin123") && (primaryAccount || secondAccount)) {
+      adminAnchors += 1;
+      return true;
+    }
+    if (primaryAccount && ((literal(username, "warehouse") && literal(password, "warehouse123"))
+      || (literal(username, "finance") && literal(password, "finance123")))) return true;
+    if (primaryAccount && identifier(username, "username")) return identifier(password, "oldPassword")
+      || identifier(password, "newPassword") || template(password, "", "oldPassword", "-wrong");
+    return secondAccount && identifier(username, "secondUsername") && identifier(password, "secondPassword");
+  }) && adminAnchors > 0;
+  return { backendBindingProven: Boolean(backendBindingProven), authCallsProven: Boolean(authCallsProven) };
 }
 
 function isUnresolvedPostTransport(node, evaluateString, resolveConstExpression) {

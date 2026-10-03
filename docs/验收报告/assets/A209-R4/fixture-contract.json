@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "groups": 8,
+  "cases": 18,
+  "source": {
+    "script": "a136-operation-log-actor-regression.mjs",
+    "sha256": "e82d4b6e50cb0ead0c544a14b8c5400751dbb5b67845358ae42ec858b1c87144"
+  },
+  "coverage": "actual fixture declarations, historical V96 provision and seed SQL generation, pagination, create/drop/stop/cleanup/finalize/persist functions",
+  "limitations": [
+    "PostgreSQL, Redis, HTTP, filesystem writes, process identity, signals and polling time are mocked.",
+    "Provision and seed SQL payloads are inspected as text but never executed; PostgreSQL semantics and historical data replay are not proven.",
+    "The cleanup-rejected case injects rejection at cleanup; business cleanup is mocked and full actor/UI/restore flows are not executed.",
+    "Signal state is supplied to the real finalizer; OS signal delivery, callback concurrency and filesystem durability are not proven."
+  ],
+  "results": [
+    {
+      "group": "historical-boundary",
+      "scenario": "original cutoff/counts/digest preserved",
+      "ok": true
+    },
+    {
+      "group": "historical-boundary",
+      "scenario": "separate run-owned UUIDs, digest, two-page fixture and not_replayed evidence",
+      "ok": true
+    },
+    {
+      "group": "fixture-pagination",
+      "scenario": "actual V96 helper retains the historical 72 tables and 22 default rows",
+      "ok": true
+    },
+    {
+      "group": "fixture-pagination",
+      "scenario": "actual seed SQL generation at V96",
+      "ok": true
+    },
+    {
+      "group": "fixture-pagination",
+      "scenario": "actual seed SQL generation at V97",
+      "ok": true
+    },
+    {
+      "group": "fixture-pagination",
+      "scenario": "complete",
+      "ok": true
+    },
+    {
+      "group": "fixture-pagination",
+      "scenario": "page-missing",
+      "ok": true
+    },
+    {
+      "group": "fixture-pagination",
+      "scenario": "page-reordered",
+      "ok": true
+    },
+    {
+      "group": "fixture-pagination",
+      "scenario": "csv-missing",
+      "ok": true
+    },
+    {
+      "group": "persistence-redaction",
+      "scenario": "serialized run-unique/latest writes retain final failure and redact dynamic secrets",
+      "ok": true
+    },
+    {
+      "group": "creation-ownership",
+      "scenario": "success",
+      "ok": true
+    },
+    {
+      "group": "creation-collision",
+      "scenario": "create-collision",
+      "ok": true
+    },
+    {
+      "group": "creation-collision",
+      "scenario": "create-uncertain",
+      "ok": true
+    },
+    {
+      "group": "unknown-process",
+      "scenario": "identity-error",
+      "ok": true
+    },
+    {
+      "group": "live-process",
+      "scenario": "running",
+      "ok": true
+    },
+    {
+      "group": "cleanup-finalization",
+      "scenario": "business-rejected",
+      "ok": true
+    },
+    {
+      "group": "cleanup-finalization",
+      "scenario": "cleanup-rejected",
+      "ok": true
+    },
+    {
+      "group": "cleanup-finalization",
+      "scenario": "signal-finalization",
+      "ok": true
+    }
+  ]
+}

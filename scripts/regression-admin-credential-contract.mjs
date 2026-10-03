@@ -715,6 +715,125 @@ assert.deepEqual(unregisteredA208.spawnedBackendExclusions, [], "a similar filen
 assert.deepEqual(unregisteredA208.mainCredentialScripts, [unregisteredA208Script],
   "other scripts must retain the existing main-target credential capability contract");
 
+// A136 proves both the actual backend binding and its finite actor identities.
+const a136EntryScript = "scripts/a136-operation-log-actor-regression.mjs";
+const a136IsolatedSource = `
+  import http from "node:http";
+  import path from "node:path";
+  import { randomBytes } from "node:crypto";
+  import { spawn, execFileSync } from "node:child_process";
+  import { loginApi } from "./helpers/regression-auth.mjs";
+  const token = randomBytes(6).toString("hex");
+  const username = \`a136actor\${token}\`;
+  const secondUsername = \`a136tenant\${token}\`;
+  const oldPassword = \`A136-Old-\${token}!\`;
+  const newPassword = \`A136-New-\${token}!\`;
+  const secondPassword = \`A136-Tenant-\${token}!\`;
+  const restoreAccountSetCode = \`A136-TENANT-\${token.toUpperCase()}\`;
+  let backend = null;
+  async function reserveHttpPort() {
+    const server = http.createServer();
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    const port = typeof address === "object" && address ? address.port : 0;
+    await new Promise((resolve) => server.close(resolve));
+    return port;
+  }
+  async function startBackend() {
+    const port = await reserveHttpPort();
+    const env = { JDY_SERVER_PORT: String(port) };
+    const child = spawn("./mvnw", ["spring-boot:run"], {
+      cwd: path.join(root, "backend"), env, detached: false
+    });
+    const processInfo = { child, port, baseUrl: \`http://127.0.0.1:\${port}\` };
+    return processInfo;
+  }
+  backend = await startBackend();
+  await loginApi(backend.baseUrl, "admin", "admin123", "BLD-TEST");
+  await loginApi(backend.baseUrl, "warehouse", "warehouse123", "BLD-TEST");
+  await loginApi(backend.baseUrl, "finance", "finance123", "BLD-TEST");
+  await loginApi(backend.baseUrl, username, oldPassword, "BLD-TEST");
+  await loginApi(backend.baseUrl, secondUsername, secondPassword, restoreAccountSetCode);
+  await loginApi(backend.baseUrl, username, oldPassword, "BLD-TEST");
+  await loginApi(backend.baseUrl, username, newPassword, "BLD-TEST");
+  await loginApi(backend.baseUrl, "admin", "admin123", restoreAccountSetCode);
+  try { await loginApi(backend.baseUrl, username, \`\${oldPassword}-wrong\`, "BLD-TEST"); } catch {}
+`;
+const a136Isolated = classify(a136EntryScript, a136IsolatedSource);
+assert.deepEqual(a136Isolated.violations, [], "A136 must accept its proven backend and actor identities");
+assert.deepEqual(a136Isolated.spawnedBackendExclusions, [a136EntryScript]);
+assert.deepEqual(a136Isolated.mainCredentialScripts, [], "A136 must never receive the main-instance credential capability");
+let a136AdversarialCases = 0;
+for (const [label, source] of [
+  ["fixed port", a136IsolatedSource.replace('server.listen(0,', 'server.listen(8080,')],
+  ["missing reservation", a136IsolatedSource.replace('await reserveHttpPort();', 'readPort();')],
+  ["other backend factory", a136IsolatedSource.replace('backend = await startBackend();', 'backend = await otherFactory();')],
+  ["wrong spawn environment", a136IsolatedSource.replace('env, detached:', 'env: otherEnvironment, detached:')],
+  ["later options spread", a136IsolatedSource.replace('env, detached:', 'env, ...otherOptions, detached:')],
+  ["later environment spread", a136IsolatedSource.replace('JDY_SERVER_PORT: String(port) }', 'JDY_SERVER_PORT: String(port), ...overrides }')],
+  ["duplicate port property", a136IsolatedSource.replace('JDY_SERVER_PORT: String(port) }', 'JDY_SERVER_PORT: String(port), JDY_SERVER_PORT: 8000 + 80 }')],
+  ["computed environment override", a136IsolatedSource.replace('JDY_SERVER_PORT: String(port) }', 'JDY_SERVER_PORT: String(port), [overrideName]: otherPort }')],
+  ["wrong returned origin", a136IsolatedSource.replace('return processInfo;', 'return otherBackend;')],
+  ["wrong server producer", a136IsolatedSource.replace('http.createServer()', 'otherHttp.createServer()')],
+  ["forged HTTP import", a136IsolatedSource.replace('import http from "node:http";', 'const http = otherHttp;')],
+  ["backend rebind", `${a136IsolatedSource}\nbackend = await otherFactory();`],
+  ["backend shadow", `${a136IsolatedSource}\nfunction shadow(backend) { return backend; }`],
+  ["backend alias escape", `${a136IsolatedSource}\nconst escaped = backend; const key = 'base' + 'Url'; escaped[key] = otherOrigin;`],
+  ["backend destructuring write", `${a136IsolatedSource}\n({ backend } = { backend: otherBackend });`],
+  ["backend nested destructuring write", `${a136IsolatedSource}\n({ nested: [backend] } = otherBackend);`],
+  ["HTTP factory rewrite", `${a136IsolatedSource}\nhttp.createServer = fakeFactory;`],
+  ["HTTP factory alias escape", `${a136IsolatedSource}\nconst otherHttp = http; otherHttp.createServer = fakeFactory;`],
+  ["returned producer alias escape", a136IsolatedSource.replace('return processInfo;', "const escaped = processInfo; const originKey = 'base' + 'Url'; escaped[originKey] = 'http://127.0.0.1:' + (28000 + 80); return processInfo;")],
+  ["server producer alias escape", a136IsolatedSource.replace('const address = server.address();', 'const escapedServer = server; escapedServer.address = () => ({ port: 28000 + 80 }); const address = server.address();')],
+  ["address producer alias escape", a136IsolatedSource.replace('const port = typeof address', 'const escapedAddress = address; escapedAddress.port = 28000 + 80; const port = typeof address')],
+  ["environment producer alias escape", a136IsolatedSource.replace('const child = spawn', 'const escapedEnvironment = env; escapedEnvironment.JDY_SERVER_PORT = String(28000 + 80); const child = spawn')],
+  ["computed origin assignment", `${a136IsolatedSource}\nbackend["baseUrl"] = otherBase;`],
+  ["dynamic origin assignment", `${a136IsolatedSource}\nbackend[key] = otherBase;`],
+  ["origin reflection", `${a136IsolatedSource}\nReflect.set(backend, key, otherBase);`],
+  ["origin object assign", `${a136IsolatedSource}\nObject.assign(backend, otherProperties);`],
+  ["origin delete", `${a136IsolatedSource}\ndelete backend.baseUrl;`],
+  ["mixed origin", `${a136IsolatedSource}\nawait loginApi(otherBase, username, oldPassword, "BLD-TEST");`],
+  ["main instance port", a136IsolatedSource.replace('loginApi(backend.baseUrl, "warehouse"', 'loginApi("http://127.0.0.1:8080", "warehouse"')],
+  ["old main instance port", a136IsolatedSource.replace('loginApi(backend.baseUrl, "warehouse"', 'loginApi("http://127.0.0.1:28080", "warehouse"')],
+  ["origin alias", a136IsolatedSource.replace('loginApi(backend.baseUrl, "warehouse"', 'loginApi(originAlias, "warehouse"')],
+  ["computed origin read", a136IsolatedSource.replace('loginApi(backend.baseUrl, "warehouse"', 'loginApi(backend["baseUrl"], "warehouse"')],
+  ["arbitrary username", a136IsolatedSource.replace('const username = `a136actor${token}`;', 'const username = getUsername();')],
+  ["wrong password pair", a136IsolatedSource.replace('username, newPassword,', 'username, secondPassword,')],
+  ["wrong actor tenant", a136IsolatedSource.replace('secondPassword, restoreAccountSetCode', 'secondPassword, "BLD-TEST"')],
+  ["wrong rejection password", a136IsolatedSource.replace('`${oldPassword}-wrong`', '`${secondPassword}-wrong`')],
+  ["wrong token generator", a136IsolatedSource.replace('randomBytes(6)', 'randomBytes(5)')],
+  ["mutable actor name", a136IsolatedSource.replace('const username =', 'let username =')],
+  ["actor shadow", `${a136IsolatedSource}\nfunction hidden(username) { return username; }`],
+  ["default credential arguments", a136IsolatedSource.replace('"admin", "admin123", "BLD-TEST"', 'undefined, undefined, "BLD-TEST"')],
+  ["only comment admin anchor", a136IsolatedSource.replaceAll('await loginApi(backend.baseUrl, "admin", "admin123",', '// await loginApi(backend.baseUrl, "admin", "admin123",')],
+  ["main identity helper", a136IsolatedSource.replace('import { loginApi }', 'import { loginApi, regressionAdminIdentity }') + '\nregressionAdminIdentity();'],
+  ["raw login transport", `${a136IsolatedSource}\nawait fetch(backend.baseUrl + "/api/system/login", { method: "POST", body: JSON.stringify({ username: "warehouse", password: "warehouse123" }) });`],
+  ["call bypass", `${a136IsolatedSource}\nawait loginApi.call(null, backend.baseUrl, username, oldPassword, "BLD-TEST");`]
+]) {
+  assert.notEqual(source, a136IsolatedSource, `${label} must actually alter the positive fixture`);
+  const rejected = classify(a136EntryScript, source);
+  assert(rejected.violations.length > 0, `${label} must fail closed`);
+  assert(rejected.spawnedBackendExclusions.length === 0 || rejected.violations.some((entry) => /raw login|auth helper/.test(entry.reason)),
+    `${label} cannot silently retain the isolated capability`);
+  a136AdversarialCases += 1;
+}
+for (const script of ["scripts/a136-operation-log-actor-copy-regression.mjs", "scripts/a136-other-regression.mjs"]) {
+  const unregistered = classify(script, a136IsolatedSource);
+  assert.deepEqual(unregistered.spawnedBackendExclusions, [], "only the exact A136 entry receives this exclusion");
+  a136AdversarialCases += 1;
+}
+const a136ShapeOnOldMigration = classify("scripts/a141-settlement-migration-regression.mjs", a136IsolatedSource);
+assert(a136ShapeOnOldMigration.violations.some((entry) => entry.reason.includes("main-target or unresolved auth capability")),
+  "the A136 role allowance must not widen older ADMIN-only migration entries");
+a136AdversarialCases += 1;
+const a136HistoricalCall = '\nexecFileSync("./scripts/backend-test.sh", ["historical-fixture-argv"], { cwd: root });';
+assert.deepEqual(classify(a136EntryScript, a136IsolatedSource + a136HistoricalCall).violations, [],
+  "only the exact A136 entry additionally supports the existing guarded historical CLI");
+assert(classify("scripts/a136-other-regression.mjs", a136IsolatedSource + a136HistoricalCall).violations.some((entry) => entry.reason.includes("unsafe child_process")),
+  "similar filenames cannot inherit A136 historical CLI access");
+a136AdversarialCases += 1;
+adversarialCases += a136AdversarialCases;
+
 const a208IdentityImport = 'import { captureA208CurrentExecutionIdentity } from "./helpers/regression-auth.mjs";';
 const privateIdentityBridge = `export async function captureA208CurrentExecutionIdentity() {
   assert(arguments.length === 0 && isolatedBackendOnly, "isolated runtime required");
@@ -829,13 +948,15 @@ const manifestResult = classifyRunScopedAdminUsage(manifestSources);
 assert.deepEqual(manifestResult.violations, [], "the current full manifest must satisfy the ADMIN credential contract");
 assert.equal(
   manifestResult.spawnedBackendExclusions.length,
-  6,
-  "the five isolated migration backends and exact A153 current-evidence entry must remain proven exclusions"
+  7,
+  "the five isolated migration backends, exact A153 and A136 entries must remain proven exclusions"
 );
 assert(manifestResult.spawnedBackendExclusions.includes(a208EntryScript),
   "the current manifest must prove A153's isolated origin from its actual source");
 assert(!manifestResult.mainCredentialScripts.includes(a208EntryScript),
   "the current A153 entry must not receive shared main-instance ADMIN credentials");
+assert(manifestResult.spawnedBackendExclusions.includes(a136EntryScript), "the actual A136 source must prove its isolated origin");
+assert(!manifestResult.mainCredentialScripts.includes(a136EntryScript), "the actual A136 source must not receive main-instance credentials");
 const auditedDependencySources = await loadAuditedRegressionLocalDependencySources(rootDir);
 const auditedA208Sources = auditedDependencySources.filter(({ script }) =>
   a208Helpers.some((helper) => script === `scripts/helpers/${helper}.mjs`));
@@ -855,5 +976,6 @@ console.log(JSON.stringify({
   mainCredentialScripts: manifestResult.mainCredentialScripts.length,
   isolatedBackendExclusions: manifestResult.spawnedBackendExclusions.length,
   adversarialCases,
+  a136AdversarialCases,
   auditedLocalDependencies: auditedDependencySources.length
 }));

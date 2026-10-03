@@ -1,18 +1,20 @@
-import { execFileSync } from "node:child_process";
-import { createHash, randomBytes } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { execFileSync, spawn } from "node:child_process";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { mkdir, open, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import http from "node:http";
+import { setTimeout as sleep } from "node:timers/promises";
 
-import { loginApi, regressionAdminIdentity } from "./helpers/regression-auth.mjs";
+import { loginApi } from "./helpers/regression-auth.mjs";
+import { currentMigrationHead, assertPublishedMigrationHistory } from "./helpers/current-migration-head.mjs";
+import { registerRegressionProcessTree, regressionProcessTreeIsAlive, signalRegressionProcessTree } from "./helpers/regression-process-tree.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
 const resultPath = path.join(verificationDir, "a136-operation-log-actor-regression.json");
 const baselinePath = path.join(verificationDir, "a136-operation-log-actor-baseline.json");
-const apiBase = "http://127.0.0.1:8080";
-const adminIdentity = regressionAdminIdentity();
 const batch = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
-const token = randomBytes(5).toString("hex");
+const token = randomBytes(6).toString("hex");
 const fixtureKey = `A136_ACTOR_${batch}_${token}`;
 const username = `a136actor${token}`;
 const secondUsername = `a136tenant${token}`;
@@ -22,7 +24,57 @@ const secondDisplayName = `A136 租户操作人 ${token}`;
 const oldPassword = `A136-Old-${token}!`;
 const newPassword = `A136-New-${token}!`;
 const secondPassword = `A136-Tenant-${token}!`;
-const restoreAccountSetCode = "A119OPS-49F5546B";
+const restoreAccountSetCode = `A136-TENANT-${token.toUpperCase()}`;
+const tenantId = randomUUID();
+const tenantSchema = `tenant_a136_${token}`;
+const database = `jdy_a136_mig_${token}`;
+const container = process.env.JDY_POSTGRES_CONTAINER || "jdy-erp-postgres";
+const redisContainer = process.env.JDY_REDIS_CONTAINER || "jdy-erp-redis";
+const databaseUser = process.env.JDY_DATABASE_USER || "jdy";
+const databasePassword = process.env.JDY_DATABASE_PASSWORD || "jdy_dev";
+const redisNamespace = `jdy:a136:migration:${token}`;
+const passwordResetRedisPrefix = `jdy:a136:{migration-${token}}:password-reset`;
+const isolationDir = path.join(verificationDir, "a136-operation-log-actor-isolation");
+const runResultPath = path.join(isolationDir, `a136-${token}-result.json`);
+const migrationDir = path.join(rootDir, "backend/src/main/resources/db/migration");
+const migrationHead = await currentMigrationHead(migrationDir);
+const createdDatabases = new Set();
+const processes = [];
+const runtimeSecrets = new Set([databasePassword, oldPassword, newPassword, secondPassword, `${oldPassword}-wrong`]);
+let backend = null;
+let signalBeingHandled = null;
+let cleanupPromise = null;
+let resultWritePromise = Promise.resolve();
+let redisNamespaceClaimed = false;
+let cleaningBusinessFixtures = false;
+let startedAt = null;
+const legacyFixture = {
+  cutoff: "2026-01-16T00:00:00Z", operatedAt: "2026-01-15T01:02:03Z",
+  userId: randomUUID(), username: `a136legacy${token}`,
+  publicIds: Array.from({ length: 1005 }, () => randomUUID()),
+  tenantIds: Array.from({ length: 6 }, () => randomUUID())
+};
+// Frozen pre-V98 TenantSchemaProvisioner.TENANT_TABLES (49d6e109^).
+// V98 must create its catalog/function and add tenant FKs during the real upgrade.
+const v96TenantTables = [
+  "document_number_sequence", "doc_edit_lock", "sys_list_filter_preset", "sys_operation_log",
+  "sys_outbox_event", "sys_notification_outbox", "sys_print_template", "md_product",
+  "md_customer", "md_supplier", "md_warehouse", "md_product_category", "md_unit",
+  "md_product_partner_code", "md_production_department", "inv_stock_balance", "inv_stock_txn",
+  "inv_stock_opening", "inv_safety_stock_setting", "other_stock_in", "other_stock_in_line",
+  "other_stock_out", "other_stock_out_line", "stock_count", "stock_count_line", "stock_count_gain",
+  "stock_count_gain_line", "stock_count_loss", "stock_count_loss_line", "stock_transfer",
+  "stock_transfer_line", "sales_quote", "sales_quote_line", "sales_order", "sales_order_line",
+  "delivery_notice", "delivery_notice_line", "sales_out", "sales_out_line", "purchase_requisition",
+  "purchase_requisition_line", "purchase_order", "purchase_order_line", "purchase_in",
+  "purchase_in_line", "purchase_return", "purchase_return_line", "prod_bom", "prod_bom_line",
+  "production_plan", "production_task", "production_task_material_snapshot", "production_material_issue",
+  "production_material_issue_line", "production_completion", "production_completion_line",
+  "outsourcing_work_order", "outsourcing_work_order_line", "outsourcing_work_order_component",
+  "outsourcing_material_issue", "outsourcing_material_issue_line", "outsourcing_receipt",
+  "outsourcing_receipt_line", "outsourcing_return", "outsourcing_return_line", "outsourcing_scrap",
+  "outsourcing_scrap_line", "outsourcing_surface_process", "ar_receivable", "ar_receipt", "ap_payable", "ap_payment"
+];
 const fakeBackupName = `${fixtureKey}_MISSING_BACKUP`;
 const lifecycleAccountSetCodes = ["BLD-TEST", restoreAccountSetCode];
 const permissionDenialTargets = {
@@ -62,15 +114,16 @@ const frozenLegacyBaseline = {
   }
 };
 
-await mkdir(verificationDir, { recursive: true });
-let baselineSource = "embedded A136 contract baseline";
-const baseline = await readFile(baselinePath, "utf8")
-  .then((content) => {
-    baselineSource = "verification/a136-operation-log-actor-baseline.json";
-    return JSON.parse(content);
-  })
-  .catch(() => frozenLegacyBaseline);
-const startedAt = sqlScalar("SELECT clock_timestamp()::text");
+await mkdir(isolationDir, { recursive: true });
+const baselineSource = "run-owned V96 fixture; original historical dataset not replayed";
+const baseline = {
+  generatedAt: legacyFixture.cutoff,
+  public: {
+    total: 1005, operatedByNull: 503, operatedByNonNull: 502,
+    beforeStateNull: 1005, afterStateNull: 1005, accountSetBlank: 1005,
+    idSha256: sha256([...legacyFixture.publicIds].sort().join("\n"))
+  }
+};
 const result = {
   batch,
   fixtureKey,
@@ -83,11 +136,11 @@ const result = {
   parityChecks: [],
   sessionCleanup: [],
   restoreChecks: {},
-  cleanup: {},
-  intentionalArtifacts: {
-    retainedLoginAudits: [adminIdentity.username, "warehouse", "finance"],
-    reason: "Formal login audits remain until the owning suite removes its run-scoped ADMIN actor; all script-owned temporary-user and temporary-object logs are removed."
-  }
+  runtime: { database, tenantId, tenantSchema, redisNamespace, passwordResetRedisPrefix },
+  migrationExecutions: [], processes: [],
+  historicalContract: { status: "not_replayed", reason: "Original historical dataset not replayed; run-owned fixtures prove migration and business semantics only", baselinePath: path.relative(rootDir, baselinePath), frozenBaseline: frozenLegacyBaseline },
+  fixtureManifest: legacyFixture,
+  cleanup: { ok: false, errors: [], processResidue: [], unprovenProcesses: [], databases: {}, redisKeysRemaining: null }
 };
 
 let primaryError = null;
@@ -101,6 +154,606 @@ const lifecycleFixtures = [];
 const explicitFixtureLogIds = [];
 const restoreFixtureLogIds = [];
 
+
+function ensureRunning() {
+  assert(!signalBeingHandled, `A136 interrupted by ${signalBeingHandled}`);
+}
+
+function safeDatabase(value) {
+  assert(/^jdy_a136_mig_[0-9a-f]{12}$/.test(value) && value === database, "database must be this run's exact A136 database");
+  return value;
+}
+
+function createDatabase(databaseName) {
+  ensureRunning();
+  execFileSync("docker", ["exec", container, "createdb", "-U", databaseUser, "-O", databaseUser, safeDatabase(databaseName)], { encoding: "utf8" });
+  createdDatabases.add(databaseName);
+}
+
+function dropDatabase(databaseName) {
+  assert(createdDatabases.has(safeDatabase(databaseName)), "drop requires successful creation by this run");
+  requireClosedOwnedProcesses("drop isolated database");
+  execFileSync("docker", ["exec", container, "dropdb", "-U", databaseUser, "--if-exists", "--force", databaseName], { encoding: "utf8" });
+}
+
+function persistResult() {
+  resultWritePromise = resultWritePromise.catch((error) => {
+    recordCleanupError("previous result write", error);
+    result.ok = false;
+  }).then(async () => {
+    result.runtime.createdDatabases = [...createdDatabases];
+    const content = `${redact(JSON.stringify(result, null, 2))}\n`;
+    await writeFile(runResultPath, content);
+    await writeFile(resultPath, content);
+  });
+  return resultWritePromise;
+}
+
+function migrationHistory() {
+  return sqlJson(`
+    SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'version',version,'script',script,'type',type,'checksum',checksum,'success',success
+    ) ORDER BY installed_rank), '[]'::jsonb)::text
+    FROM public.flyway_schema_history WHERE version IS NOT NULL
+  `);
+}
+
+function migrateHistorical(target) {
+  ensureRunning();
+  assert(createdDatabases.has(database) && [96, 97].includes(target), "historical migration requires the owned database and exact V96/V97 target");
+  try {
+    execFileSync("./scripts/backend-test.sh", [
+      "org.flywaydb:flyway-maven-plugin:11.7.2:migrate",
+      `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${safeDatabase(database)}`,
+      `-Dflyway.user=${databaseUser}`,
+      `-Dflyway.password=${databasePassword}`,
+      `-Dflyway.locations=filesystem:${migrationDir}`,
+      `-Dflyway.target=${target}`
+    ], { cwd: rootDir, encoding: "utf8", maxBuffer: 40 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (error) {
+    throw new Error(`A136 historical Flyway V${target} failed: ${errorText(error)}`);
+  }
+  const rows = migrationHistory();
+  const expected = migrationHead.sqlSourceScripts.filter((script) => Number(script.match(/^V(\d+)__/)[1]) <= target);
+  assert(rows.every((row) => row.success && row.type === "SQL") && same(rows.map((row) => row.script), expected), `V${target} history must exactly match its historical SQL sources`);
+  assert(rows.at(-1)?.version === String(target), `historical migration must stop exactly at V${target}`);
+  result.migrationExecutions.push({ target: String(target), driver: "filesystem SQL", history: rows });
+}
+
+function assertCompleteHistory() {
+  const rows = migrationHistory();
+  assert(rows.every((row) => row.success === true && row.type === (row.script.startsWith("db.migration.") ? "JDBC" : "SQL")), "latest history must contain successful SQL and Java migrations");
+  assert(same(rows.map((row) => row.script), migrationHead.sourceScripts), "latest history must match every repository SQL and Java source");
+  assert(rows.at(-1)?.version === migrationHead.version, "latest history must end at the repository head");
+  assertPublishedMigrationHistory(rows, "A136 latest history");
+  result.migrationExecutions.push({ target: migrationHead.version, driver: "spring-boot:run / classpath:db/migration", history: rows });
+  return rows;
+}
+
+function legacyFixtureInsertSql(schema, ids) {
+  const tenant = schema !== "public";
+  return `INSERT INTO ${quoteIdentifier(schema)}.sys_operation_log (
+    id,module_code,action_code,target_type,target_id,before_state,after_state,
+    success,failure_reason,operated_by,operated_at,account_set_id,account_set_code,account_set_name
+  ) SELECT fixture.id, 'A136_REPLAY', 'LEGACY_FIXTURE', 'a136_migration_fixture', fixture.id,
+    NULL,NULL,fixture.ordinal % 3 <> 0,
+    CASE WHEN fixture.ordinal % 3 = 0 THEN 'A136 known legacy failure' ELSE NULL END,
+    CASE WHEN fixture.ordinal % 2 = 0 THEN ${sqlLiteral(legacyFixture.userId)}::uuid ELSE NULL END,
+    ${sqlLiteral(legacyFixture.operatedAt)}::timestamptz + fixture.ordinal * interval '1 millisecond',
+    ${tenant ? sqlLiteral(tenantId) + "::uuid" : "NULL"},
+    ${sqlLiteral(tenant ? restoreAccountSetCode : "")}, ${sqlLiteral(tenant ? "A136 isolated tenant" : "")}
+  FROM unnest(ARRAY[${ids.map((id) => sqlLiteral(id) + "::uuid").join(",")}]) WITH ORDINALITY AS fixture(id, ordinal);`;
+}
+
+function legacyTenantProvisionSql() {
+  assert(v96TenantTables.length === 72 && new Set(v96TenantTables).size === 72, "V96 tenant fixture must keep its frozen 72-table set");
+  const schema = quoteIdentifier(tenantSchema);
+  const createTables = v96TenantTables.map((table) =>
+    `CREATE TABLE ${schema}.${quoteIdentifier(table)} (LIKE public.${quoteIdentifier(table)} INCLUDING ALL);`
+  ).join("\n");
+  return `
+    DO $v96_preflight$
+    BEGIN
+      IF to_regprocedure('public.jdy_sync_tenant_schema(text,boolean)') IS NOT NULL
+         OR to_regclass('public.sys_tenant_managed_table') IS NOT NULL THEN
+        RAISE EXCEPTION 'A136 V96 fixture must precede the V98 catalog and synchronizer';
+      END IF;
+      IF EXISTS (SELECT 1 FROM information_schema.columns
+                 WHERE table_schema='public' AND table_name='sys_operation_log' AND column_name='actor_type') THEN
+        RAISE EXCEPTION 'A136 V96 fixture must precede the V97 actor columns';
+      END IF;
+      IF EXISTS (SELECT 1 FROM pg_namespace WHERE nspname=${sqlLiteral(tenantSchema)}) THEN
+        RAISE EXCEPTION 'A136 V96 tenant schema must be newly created by this run';
+      END IF;
+    END $v96_preflight$;
+    CREATE SCHEMA ${schema};
+    ${createTables}
+    -- Match the historical provisioner's 22 default rows; LIKE copies no FKs.
+    INSERT INTO ${schema}.md_product_category (code,name,sort_no,enabled,audit_status) VALUES
+      ('RAW','原材料',10,TRUE,'AUDITED'), ('SEMI','半成品',20,TRUE,'AUDITED'),
+      ('FINISHED','成品',30,TRUE,'AUDITED'), ('PACK','包装辅料',40,TRUE,'AUDITED');
+    INSERT INTO ${schema}.md_unit (code,name,decimal_places,sort_no,enabled,audit_status) VALUES
+      ('PCS','PCS',0,10,TRUE,'AUDITED'), ('KGS','KGS',3,20,TRUE,'AUDITED'),
+      ('个','个',0,30,TRUE,'AUDITED'), ('条','条',2,40,TRUE,'AUDITED'), ('箱','箱',0,50,TRUE,'AUDITED');
+    INSERT INTO ${schema}.md_warehouse (code,name,warehouse_type,manager,allow_negative_stock,remark,enabled,audit_status) VALUES
+      ('CK-001','冲压区材料仓','原料仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED'),
+      ('CK-002','冲压区片件仓','半成品仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED'),
+      ('CK-003','焊接区片件仓','半成品仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED'),
+      ('CK-004','焊接区配件仓','半成品仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED'),
+      ('CK-005','安装区成品仓','成品仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED'),
+      ('CK-006','安装区配件仓','半成品仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED'),
+      ('CK-007','安装区辅材仓','普通仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED'),
+      ('CK-008','安装区毛坯仓','原料仓','本地管理员',FALSE,'默认仓库',TRUE,'AUDITED');
+    INSERT INTO ${schema}.md_production_department (code,name,manager,remark,enabled,audit_status) VALUES
+      ('CY','冲压车间','','账套初始化默认车间',TRUE,'AUDITED'),
+      ('HJ','焊接车间','','账套初始化默认车间',TRUE,'AUDITED'),
+      ('JG','金工车间','','账套初始化默认车间',TRUE,'AUDITED'),
+      ('AZ','安装车间','','账套初始化默认车间',TRUE,'AUDITED'),
+      ('BZ','包装车间','','账套初始化默认车间',TRUE,'AUDITED');
+    DO $v96_shape$
+    BEGIN
+      IF (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE n.nspname=${sqlLiteral(tenantSchema)} AND c.relkind='r') <> 72
+         OR (SELECT count(*) FROM pg_constraint c JOIN pg_namespace n ON n.oid=c.connamespace
+             WHERE n.nspname=${sqlLiteral(tenantSchema)} AND c.contype='f') <> 0
+         OR (SELECT count(*) FROM ${schema}.md_product_category) <> 4
+         OR (SELECT count(*) FROM ${schema}.md_unit) <> 5
+         OR (SELECT count(*) FROM ${schema}.md_warehouse) <> 8
+         OR (SELECT count(*) FROM ${schema}.md_production_department) <> 5 THEN
+        RAISE EXCEPTION 'A136 V96 historical provision shape must be 72 tables, zero FKs and 4/5/8/5 default rows';
+      END IF;
+    END $v96_shape$;
+  `;
+}
+
+function seedLegacyFixture() {
+  assert(migrationHistory().at(-1)?.version === "96", "legacy fixture must be inserted before V97");
+  sqlScalar(`
+    BEGIN;
+    INSERT INTO public.sys_account_set (
+      id,code,name,environment,database_name,schema_name,attachment_prefix,
+      redis_key_prefix,accounting_period,business_period,initialized,enabled
+    ) VALUES (
+      ${sqlLiteral(tenantId)}::uuid,${sqlLiteral(restoreAccountSetCode)},'A136 isolated tenant',
+      'A136 fixture',${sqlLiteral(database)},${sqlLiteral(tenantSchema)},
+      ${sqlLiteral('account-sets/' + restoreAccountSetCode)},${sqlLiteral(restoreAccountSetCode)},'2026-01','2026-01',TRUE,TRUE
+    );
+    ${legacyTenantProvisionSql()}
+    INSERT INTO public.sys_user_account_set (user_id,account_set_id,role_code,is_default,enabled)
+      SELECT id,${sqlLiteral(tenantId)}::uuid,'ADMIN',FALSE,TRUE FROM public.sys_user WHERE username='admin';
+    INSERT INTO public.sys_user (id,username,display_name,enabled)
+      VALUES (${sqlLiteral(legacyFixture.userId)}::uuid,${sqlLiteral(legacyFixture.username)},'A136 legacy name must not be inferred',FALSE);
+    COMMIT;
+  `);
+  for (const schema of ["public", tenantSchema]) {
+    assert(Number(sqlScalar(`SELECT count(*) FROM ${quoteIdentifier(schema)}.sys_operation_log`)) === 0, "isolated pre-V97 schema must start without logs");
+  }
+  sqlScalar(`BEGIN; ${legacyFixtureInsertSql("public", legacyFixture.publicIds)} ${legacyFixtureInsertSql(tenantSchema, legacyFixture.tenantIds)} COMMIT;`);
+  result.v96TenantProvision = {
+    source: "49d6e109^:backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java",
+    tables: [...v96TenantTables], tableCount: 72, foreignKeys: 0,
+    defaults: { productCategories: 4, units: 5, warehouses: 8, productionDepartments: 5 },
+    method: "historical LIKE public INCLUDING ALL; V98 catalog and synchronizer absent"
+  };
+  result.fixtureSeeded = true;
+}
+
+function legacyCoreSnapshots(afterV97) {
+  return Object.fromEntries([["public", legacyFixture.publicIds], [tenantSchema, legacyFixture.tenantIds]].map(([schema, ids]) => {
+    const rows = sqlJson(`SELECT COALESCE(jsonb_agg(${afterV97 ? "to_jsonb(log_row) - ARRAY['actor_type','actor_username','actor_display_name','target_no']" : "to_jsonb(log_row)"} ORDER BY id),'[]'::jsonb)::text
+      FROM ${quoteIdentifier(schema)}.sys_operation_log log_row
+      WHERE id IN (${ids.map((id) => sqlLiteral(id) + "::uuid").join(",")})`);
+    assert(same(rows.map((row) => row.id), [...ids].sort()), `${schema} must contain every predeclared legacy ID exactly once`);
+    return [schema, rows];
+  }));
+}
+
+function assertLegacyMigration(before) {
+  const after = legacyCoreSnapshots(true);
+  assert(same(before, after), "V97 and later operations must preserve every original legacy field and ID");
+  const actorShapes = {};
+  for (const [schema, ids] of [["public", legacyFixture.publicIds], [tenantSchema, legacyFixture.tenantIds]]) {
+    const shape = sqlJson(`SELECT jsonb_build_object(
+      'total',count(*), 'unknown',count(*) FILTER(WHERE actor_type='HISTORICAL_UNKNOWN'),
+      'users',count(*) FILTER(WHERE actor_type='USER'),
+      'invalid',count(*) FILTER(WHERE
+        (operated_by IS NULL AND (actor_type<>'HISTORICAL_UNKNOWN' OR actor_username IS NOT NULL OR actor_display_name IS NOT NULL))
+        OR (operated_by IS NOT NULL AND (actor_type<>'USER' OR actor_username IS DISTINCT FROM ${sqlLiteral(legacyFixture.username)} OR actor_display_name IS NOT NULL))
+        OR target_no<>''),
+      'orphans',count(*) FILTER(WHERE operated_by IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.sys_user u WHERE u.id=log_row.operated_by))
+    )::text FROM ${quoteIdentifier(schema)}.sys_operation_log log_row WHERE id IN (${ids.map((id) => sqlLiteral(id) + "::uuid").join(",")})`);
+    assert(Number(shape.total) === ids.length && Number(shape.unknown) === Math.ceil(ids.length / 2) && Number(shape.users) === Math.floor(ids.length / 2), `${schema} V97 actor mapping counts differ from the predeclared fixture`);
+    assert(Number(shape.invalid) === 0 && Number(shape.orphans) === 0, `${schema} V97 must map users without inventing names or orphan actors`);
+    actorShapes[schema] = shape;
+  }
+  result.migrationSemantics = { ok: true, actorShapes, coreSha256: sha256(JSON.stringify(after)), originalFieldsAndIdsUnchanged: true, historicalDisplayNamesNotInferred: true };
+}
+
+function seedLifecycleMasterData() {
+  for (const schema of ["public", tenantSchema]) {
+    sqlScalar(`
+      INSERT INTO ${quoteIdentifier(schema)}.md_product_category (code,name,enabled,audit_status)
+        VALUES (${sqlLiteral('A136-C-' + token)},'A136 lifecycle category',TRUE,'AUDITED');
+      INSERT INTO ${quoteIdentifier(schema)}.md_unit (code,name,enabled,audit_status)
+        VALUES (${sqlLiteral('A136-U-' + token)},'A136 lifecycle unit',TRUE,'AUDITED');
+      INSERT INTO ${quoteIdentifier(schema)}.md_warehouse (code,name,enabled,audit_status)
+        VALUES (${sqlLiteral('A136-W-' + token)},'A136 lifecycle warehouse',TRUE,'AUDITED');
+    `);
+  }
+}
+
+async function reserveHttpPort() {
+  const server = http.createServer((_request, response) => response.end());
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", resolve);
+  });
+  const address = server.address();
+  const port = typeof address === "object" && address ? address.port : 0;
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  assert(port > 0 && port !== 8080 && port !== 5173, "failed to reserve an isolated non-main backend port");
+  return port;
+}
+
+async function tailFile(filePath, maximumLength = 12_000) {
+  try {
+    const content = await readFile(filePath, "utf8");
+    return content.slice(-maximumLength);
+  } catch {
+    return "";
+  }
+}
+
+function processGroupIsAlive(processInfo) {
+  return regressionProcessTreeIsAlive(processInfo);
+}
+
+async function waitForProcessGroupExit(processInfo, timeoutMs) {
+  const deadline = Date.now() + timeoutMs;
+  while (processGroupIsAlive(processInfo) && Date.now() < deadline) {
+    await sleep(100);
+  }
+  return !processGroupIsAlive(processInfo);
+}
+
+async function stopBackend(processInfo) {
+  if (!processInfo || processInfo.stopped) {
+    return;
+  }
+  if (processInfo.stopPromise) {
+    return processInfo.stopPromise;
+  }
+  processInfo.stopPromise = (async () => {
+    if (!processGroupIsAlive(processInfo)) {
+      processInfo.stopped = true;
+      return;
+    }
+    try {
+      signalRegressionProcessTree(processInfo, "SIGTERM");
+    } catch (error) {
+      if (error?.code !== "ESRCH") {
+        throw error;
+      }
+    }
+    if (!await waitForProcessGroupExit(processInfo, 8_000)) {
+      processInfo.forcedKill = true;
+      try {
+        signalRegressionProcessTree(processInfo, "SIGKILL");
+      } catch (error) {
+        if (error?.code !== "ESRCH") {
+          throw error;
+        }
+      }
+      await waitForProcessGroupExit(processInfo, 3_000);
+    }
+    assert(!processGroupIsAlive(processInfo), `${processInfo.name} process group did not terminate`);
+    processInfo.stopped = true;
+  })();
+  return processInfo.stopPromise;
+}
+
+async function startBackend() {
+  assert(!signalBeingHandled, "cannot start a backend after interruption");
+  assert(createdDatabases.has(safeDatabase(database)), "backend requires this run's successfully created database");
+  assert(redisNamespaceClaimed, "backend requires this run's initially empty Redis namespaces");
+  const port = await reserveHttpPort();
+  assert(!signalBeingHandled, "backend startup interrupted before spawn");
+  const name = `a136-actor-${token}-${processes.length + 1}`;
+  const logPath = path.join(isolationDir, `${name}.log`);
+  const logFile = await open(logPath, "w");
+  if (signalBeingHandled) {
+    await logFile.close();
+    throw new Error("backend startup interrupted before spawn");
+  }
+  const env = {
+    ...process.env,
+    JAVA_HOME: process.env.JAVA_HOME || "/opt/homebrew/opt/openjdk@21",
+    JDY_SERVER_PORT: String(port),
+    JDY_DB_URL: `jdbc:postgresql://127.0.0.1:5432/${database}`,
+    JDY_DB_USERNAME: databaseUser,
+    JDY_DB_PASSWORD: databasePassword,
+    JDY_REDIS_HOST: "127.0.0.1",
+    JDY_REDIS_PORT: "6379",
+    SPRING_FLYWAY_LOCATIONS: "classpath:db/migration",
+    SPRING_SESSION_REDIS_NAMESPACE: redisNamespace,
+    JDY_PASSWORD_RESET_REDIS_KEY_PREFIX: passwordResetRedisPrefix,
+    JDY_PASSWORD_RESET_CLEANUP_FIXED_DELAY_MS: "3600000",
+    JDY_PASSWORD_RESET_CLEANUP_INITIAL_DELAY_MS: "3600000",
+    JDY_MASTER_DATA_IMPORT_CLEANUP_INITIAL_DELAY_MS: "3600000"
+  };
+  delete env.SPRING_PROFILES_DEFAULT;
+  delete env.SPRING_PROFILES_INCLUDE;
+  delete env.SPRING_APPLICATION_JSON;
+  const child = spawn("./mvnw", ["spring-boot:run"], {
+    cwd: path.join(rootDir, "backend"),
+    env,
+    detached: false,
+    stdio: ["ignore", logFile.fd, logFile.fd]
+  });
+  const processInfo = {
+    name,
+    port,
+    baseUrl: `http://127.0.0.1:${port}`,
+    logPath,
+    child,
+    spawnError: null,
+    stopped: false,
+    forcedKill: false
+  };
+  processes.push(processInfo);
+  result.processes.push({ name, pid: child.pid ?? null, port, database, log: path.relative(rootDir, logPath) });
+  child.once("error", (error) => {
+    processInfo.spawnError = error;
+  });
+  try {
+    registerRegressionProcessTree(processInfo);
+  } finally {
+    await logFile.close();
+  }
+  for (let attempt = 1; attempt <= 240; attempt += 1) {
+    assert(!signalBeingHandled, "backend startup interrupted");
+    if (processInfo.spawnError) {
+      throw processInfo.spawnError;
+    }
+    if (processInfo.child.exitCode != null) {
+      throw new Error(`${name} exited before health check:\n${await tailFile(logPath)}`);
+    }
+    let healthy = false;
+    try {
+      const response = await fetch(`${processInfo.baseUrl}/api/system/health`, {
+        signal: AbortSignal.timeout(1_000)
+      });
+      healthy = response.ok;
+    } catch {
+      // Compilation and startup are still in progress.
+    }
+    if (healthy) {
+      ensureRunning();
+      processInfo.healthy = true;
+      await persistResult();
+      return processInfo;
+    }
+    await sleep(500);
+  }
+  throw new Error(`${name} did not become healthy:\n${await tailFile(logPath)}`);
+}
+
+
+function recordCleanupError(action, error) {
+  const message = `${action}: ${errorText(error)}`;
+  if (!result.cleanup.errors.includes(message)) result.cleanup.errors.push(message);
+}
+
+function observeOwnedProcesses() {
+  const states = processes.map((processInfo) => {
+    let alive = null;
+    try {
+      alive = processGroupIsAlive(processInfo);
+    } catch (error) {
+      processInfo.cleanupIdentityUnproven = true;
+      recordCleanupError(`inspect ${processInfo.name}`, error);
+    }
+    return {
+      name: processInfo.name, pid: processInfo.child?.pid ?? null,
+      log: path.relative(rootDir, processInfo.logPath),
+      status: processInfo.cleanupIdentityUnproven ? "unproven" : alive ? "running" : "closed"
+    };
+  });
+  result.cleanup.processStates = states;
+  result.cleanup.processResidue = states.filter((entry) => entry.status === "running").map((entry) => entry.name);
+  result.cleanup.unprovenProcesses = states.filter((entry) => entry.status === "unproven").map((entry) => entry.name);
+  result.cleanup.forcedProcessKills = processes.filter((entry) => entry.forcedKill).map((entry) => entry.name);
+  result.cleanup.processesClosed = states.every((entry) => entry.status === "closed");
+  return result.cleanup.processesClosed;
+}
+
+function requireClosedOwnedProcesses(action) {
+  if (observeOwnedProcesses()) return;
+  result.cleanup.retainedResources = {
+    databases: [...createdDatabases], redisNamespace,
+    passwordResetRedisPrefix, reason: "owned process closure could not be proven"
+  };
+  const error = new Error(`refusing ${action}; retain resources until all owned processes are proven closed`);
+  recordCleanupError("resource cleanup blocked", error);
+  throw error;
+}
+
+function exitLastResort() {
+  for (const processInfo of [...processes].reverse()) {
+    try {
+      if (!processGroupIsAlive(processInfo)) continue;
+    } catch (error) {
+      processInfo.cleanupIdentityUnproven = true;
+      recordCleanupError(`inspect before force ${processInfo.name}`, error);
+      continue;
+    }
+    try {
+      signalRegressionProcessTree(processInfo, "SIGKILL");
+      processInfo.forcedKill = true;
+    } catch (error) {
+      recordCleanupError(`force ${processInfo.name}`, error);
+    }
+  }
+}
+
+function redisNamespaceKeys() {
+  const keys = new Set();
+  for (const pattern of [`${redisNamespace}:*`, `${passwordResetRedisPrefix}:*`]) {
+    const output = execFileSync("docker", ["exec", redisContainer, "redis-cli", "--raw", "--scan", "--pattern", pattern], { encoding: "utf8" }).trim();
+    for (const key of output ? output.split(/\r?\n/).filter(Boolean) : []) {
+      assert(key.startsWith(`${redisNamespace}:`) || key.startsWith(`${passwordResetRedisPrefix}:`), "Redis scan returned a key outside this run's namespaces");
+      keys.add(key);
+    }
+  }
+  return [...keys].sort();
+}
+
+function clearRedisNamespace() {
+  assert(redisNamespaceClaimed, "Redis deletion requires an initially empty namespace claimed by this run");
+  requireClosedOwnedProcesses("clear Redis namespaces");
+  const keys = redisNamespaceKeys();
+  for (const key of keys) {
+    requireClosedOwnedProcesses("delete Redis key");
+    execFileSync("docker", ["exec", redisContainer, "redis-cli", "DEL", key], { encoding: "utf8" });
+  }
+  return keys.length;
+}
+
+function retainResources(reason) {
+  result.cleanup.retainedResources = {
+    databases: [...createdDatabases], redisNamespace, passwordResetRedisPrefix,
+    redisNamespaceClaimed, reason
+  };
+}
+
+function inspectDatabaseResidue() {
+  const output = execFileSync("docker", ["exec", container, "psql", "-X", "-U", databaseUser, "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-tAq", "-c", `
+    SELECT COALESCE(jsonb_agg(datname ORDER BY datname), '[]'::jsonb)::text
+    FROM pg_database WHERE datname = ${sqlLiteral(safeDatabase(database))}
+  `], { encoding: "utf8" }).trim();
+  const residue = JSON.parse(output);
+  result.cleanup.databases = { [database]: residue.includes(database), residue, owned: createdDatabases.has(database) };
+  return residue;
+}
+
+function cleanup() {
+  if (cleanupPromise) return cleanupPromise;
+  cleanupPromise = (async () => {
+    try {
+      for (const entry of [...processes].reverse()) {
+        try {
+          await stopBackend(entry);
+        } catch (error) {
+          entry.cleanupIdentityUnproven = true;
+          recordCleanupError(`stop ${entry.name}`, error);
+        }
+      }
+      exitLastResort();
+      const deadline = Date.now() + 3_000;
+      while (!observeOwnedProcesses() && result.cleanup.unprovenProcesses.length === 0 && Date.now() < deadline) await sleep(100);
+      try {
+        requireClosedOwnedProcesses("cleanup fixtures, Redis and database");
+      } catch {
+        return;
+      }
+      if (result.cleanup.errors.length > 0) {
+        retainResources("process cleanup reported errors; retain recovery evidence");
+        return;
+      }
+      if (createdDatabases.has(database) && startedAt) {
+        try {
+          requireClosedOwnedProcesses("cleanup business fixtures");
+          cleaningBusinessFixtures = true;
+          cleanupBusinessFixtures();
+        } catch (error) {
+          recordCleanupError("business fixture cleanup", error);
+          retainResources("business cleanup failed");
+          return;
+        } finally {
+          cleaningBusinessFixtures = false;
+        }
+      } else {
+        result.cleanup.business = { skipped: true, reason: "business scenarios had not started" };
+      }
+      if (redisNamespaceClaimed) {
+        try {
+          result.cleanup.redisKeysDeleted = clearRedisNamespace();
+          result.cleanup.redisKeysRemaining = redisNamespaceKeys().length;
+          assert(result.cleanup.redisKeysRemaining === 0, `isolated Redis residue remains: ${result.cleanup.redisKeysRemaining}`);
+        } catch (error) {
+          recordCleanupError("Redis cleanup", error);
+          retainResources("Redis cleanup failed");
+          return;
+        }
+      } else {
+        result.cleanup.redisCleanupSkipped = "namespace was not claimed by this run";
+      }
+      for (const ownedDatabase of createdDatabases) {
+        try {
+          dropDatabase(ownedDatabase);
+        } catch (error) {
+          recordCleanupError(`drop database ${ownedDatabase}`, error);
+          retainResources("owned database removal could not be confirmed");
+        }
+      }
+    } finally {
+      try {
+        const residue = inspectDatabaseResidue();
+        assert(residue.length === 0, `isolated database residue remains; owned=${createdDatabases.has(database)}: ${JSON.stringify(residue)}`);
+      } catch (error) {
+        recordCleanupError("database residue check", error);
+      }
+      observeOwnedProcesses();
+      result.cleanup.ok = result.cleanup.errors.length === 0
+        && result.cleanup.processesClosed === true
+        && result.cleanup.databases.residue?.length === 0
+        && (!redisNamespaceClaimed || result.cleanup.redisKeysRemaining === 0);
+    }
+  })();
+  return cleanupPromise;
+}
+
+async function finalizeResult() {
+  try {
+    await cleanup();
+  } catch (error) {
+    recordCleanupError("unexpected cleanup failure", error);
+    retainResources("cleanup did not finish");
+  } finally {
+    result.completedAt = new Date().toISOString();
+    result.ok = result.ok && !primaryError && !signalBeingHandled && result.cleanup.ok === true && result.cleanup.errors.length === 0;
+    if (primaryError) result.error = errorText(primaryError);
+    try {
+      await persistResult();
+    } finally {
+      removeLifecycleHandlers();
+    }
+  }
+}
+
+const signalExitCodes = new Map([["SIGHUP", 129], ["SIGINT", 130], ["SIGTERM", 143]]);
+const signalHandlers = new Map();
+function removeLifecycleHandlers() {
+  for (const [signal, handler] of signalHandlers) process.removeListener(signal, handler);
+  process.removeListener("exit", exitLastResort);
+}
+for (const [signal, exitCode] of signalExitCodes) {
+  const handler = () => {
+    if (signalBeingHandled) return;
+    signalBeingHandled = signal;
+    primaryError ??= new Error(`received ${signal}`);
+    process.exitCode = exitCode;
+    void finalizeResult().catch((error) => {
+      console.error(errorText(error));
+      process.exitCode = exitCode;
+    });
+  };
+  signalHandlers.set(signal, handler);
+  process.on(signal, handler);
+}
+process.on("exit", exitLastResort);
+
+
 function assert(condition, message) {
   if (!condition) {
     throw new Error(message);
@@ -111,8 +764,16 @@ function same(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
+function redact(value) {
+  let text = String(value).replace(/admin123|warehouse123|finance123/g, "[REDACTED]");
+  for (const secret of [...runtimeSecrets].filter(Boolean).sort((left, right) => right.length - left.length)) {
+    text = text.replaceAll(secret, "[REDACTED]");
+  }
+  return text;
+}
+
 function errorText(error) {
-  return error instanceof Error ? error.stack ?? error.message : String(error);
+  return redact(error instanceof Error ? error.stack ?? error.message : String(error));
 }
 
 function sqlLiteral(value) {
@@ -126,9 +787,11 @@ function quoteIdentifier(value) {
 }
 
 function sqlScalar(statement) {
+  if (!cleaningBusinessFixtures) ensureRunning();
+  assert(createdDatabases.has(database), "SQL requires this run's successfully created database");
   return execFileSync(
     "docker",
-    ["exec", "jdy-erp-postgres", "psql", "-X", "-U", "jdy", "-d", "jdy_erp", "-v", "ON_ERROR_STOP=1", "-tAq", "-c", statement],
+    ["exec", container, "psql", "-X", "-U", databaseUser, "-d", safeDatabase(database), "-v", "ON_ERROR_STOP=1", "-tAq", "-c", statement],
     { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
   ).trim();
 }
@@ -172,6 +835,14 @@ function auditRows(schema, whereSql) {
 }
 
 async function request(cookie, pathname, options = {}) {
+  ensureRunning();
+  assert(backend && !backend.stopped, "HTTP requires the proven isolated backend");
+  if (cookie) {
+    runtimeSecrets.add(cookie);
+    const value = cookie.slice(cookie.indexOf("=") + 1);
+    runtimeSecrets.add(value);
+    try { runtimeSecrets.add(decodeURIComponent(value)); } catch { /* Keep the exact raw value. */ }
+  }
   const headers = new Headers(options.headers ?? {});
   if (cookie) {
     headers.set("Cookie", cookie);
@@ -179,13 +850,14 @@ async function request(cookie, pathname, options = {}) {
   if (options.body !== undefined) {
     headers.set("Content-Type", "application/json");
   }
-  const response = await fetch(`${apiBase}${pathname}`, {
+  const response = await fetch(`${backend.baseUrl}${pathname}`, {
     method: options.method ?? "GET",
     headers,
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
     signal: AbortSignal.timeout(options.timeoutMs ?? 15_000)
   });
   const text = await response.text();
+  ensureRunning();
   let data = null;
   if (text) {
     try {
@@ -515,7 +1187,7 @@ async function verifyCompleteHistoricalScope(cookie) {
   `);
   const expectedIds = expectedIdText ? expectedIdText.split("\n") : [];
   const completeIdSet = new Set(expectedIds);
-  assert(baselineIds.every((id) => completeIdSet.has(id)), `historical scope is missing one or more of the ${baselineIds.length} frozen baseline IDs`);
+  assert(baselineIds.every((id) => completeIdSet.has(id)), `historical scope is missing one or more of the ${baselineIds.length} run-owned legacy fixture IDs`);
 
   const pageSize = 1000;
   const listIds = [];
@@ -617,7 +1289,7 @@ function fixtureLogSafetyRows() {
   `));
 }
 
-async function cleanup() {
+function cleanupBusinessFixtures() {
   const fixtureUsernames = [username, secondUsername];
   const discoveredUsers = sqlJson(`
     SELECT COALESCE(jsonb_agg(jsonb_build_object('id', id::text, 'username', username) ORDER BY username), '[]'::jsonb)::text
@@ -748,10 +1420,32 @@ async function cleanup() {
     )::text
   `);
   assert(Object.values(cleanupState).every((value) => Number(value) === 0), `A136 cleanup incomplete: ${JSON.stringify(cleanupState)}`);
-  result.cleanup = { ok: true, ...cleanupState, droppedBackupSchemas: backupRows.map((row) => row.backupSchemaName) };
+  result.cleanup.business = { ok: true, ...cleanupState, droppedBackupSchemas: backupRows.map((row) => row.backupSchemaName) };
 }
 
 try {
+  await persistResult();
+  createDatabase(database);
+  assert(redisNamespaceKeys().length === 0, "isolated Redis namespaces must start empty");
+  redisNamespaceClaimed = true;
+  result.runtime.redisNamespaceClaimed = true;
+  migrateHistorical(96);
+  seedLegacyFixture();
+  const beforeV97 = legacyCoreSnapshots(false);
+  migrateHistorical(97);
+  assertLegacyMigration(beforeV97);
+  const migrationProcess = await startBackend();
+  const latestHistory = assertCompleteHistory();
+  assertLegacyMigration(beforeV97);
+  await stopBackend(migrationProcess);
+  backend = await startBackend();
+  const repeatedHistory = assertCompleteHistory();
+  assert(same(latestHistory, repeatedHistory), "repeat application Flyway must preserve complete SQL and Java history");
+  result.migrationRepeat = { unchanged: true, historySha256: sha256(JSON.stringify(repeatedHistory)) };
+  assertLegacyMigration(beforeV97);
+  seedLifecycleMasterData();
+  startedAt = sqlScalar("SELECT clock_timestamp()::text");
+  result.startedAt = startedAt;
   const health = await request("", "/api/system/health");
   assert(health.status === 200, `health should return 200, got ${health.status}: ${health.text}`);
   const migrationState = sqlJson(`
@@ -784,15 +1478,19 @@ try {
   assertLegacySnapshot(legacyBefore);
   result.baseline = { source: baselineSource, migrationState, legacyBefore };
 
-  const adminCookie = await loginApi(apiBase);
-  const warehouseCookie = await loginApi(apiBase, "warehouse", "warehouse123", "BLD-TEST");
-  const financeCookie = await loginApi(apiBase, "finance", "finance123", "BLD-TEST");
+  ensureRunning();
+  const adminCookie = await loginApi(backend.baseUrl, "admin", "admin123", "BLD-TEST");
+  ensureRunning();
+  const warehouseCookie = await loginApi(backend.baseUrl, "warehouse", "warehouse123", "BLD-TEST");
+  ensureRunning();
+  const financeCookie = await loginApi(backend.baseUrl, "finance", "finance123", "BLD-TEST");
   const adminSession = await request(adminCookie, "/api/system/session");
   const warehouseSession = await request(warehouseCookie, "/api/system/session");
   const financeSession = await request(financeCookie, "/api/system/session");
   assert(adminSession.status === 200 && adminSession.data?.user?.roleCode === "ADMIN", "ADMIN session precondition failed");
   assert(warehouseSession.status === 200 && warehouseSession.data?.user?.roleCode === "WAREHOUSE", "WAREHOUSE session precondition failed");
   assert(financeSession.status === 200 && financeSession.data?.user?.roleCode === "FINANCE", "FINANCE session precondition failed");
+  const adminIdentity = { username: String(adminSession.data.user.username) };
   const adminUserId = sqlScalar(`SELECT id::text FROM public.sys_user WHERE username = ${sqlLiteral(adminIdentity.username)}`);
   const adminDisplayName = String(adminSession.data.user.name);
   assert(adminUserId && adminDisplayName, "ADMIN immutable actor fixture is incomplete");
@@ -844,11 +1542,15 @@ try {
   const publicLifecycleFixture = createLifecycleFixture(accountSets["BLD-TEST"], username, displayNameBefore, "PUBLIC");
   const tenantLifecycleFixture = createLifecycleFixture(accountSets[restoreAccountSetCode], secondUsername, secondDisplayName, "TENANT");
 
-  const wrongLogin = await request("", "/api/system/login", {
-    method: "POST",
-    body: { username, password: `${oldPassword}-wrong`, accountSetCode: "BLD-TEST" }
-  });
-  assert(wrongLogin.status === 401, `wrong login should return 401, got ${wrongLogin.status}: ${wrongLogin.text}`);
+  let wrongLoginRejected = false;
+  try {
+    ensureRunning();
+    await loginApi(backend.baseUrl, username, `${oldPassword}-wrong`, "BLD-TEST");
+  } catch (error) {
+    assert(/^api login failed 401(?::|\s|$)/.test(String(error?.message)), `wrong login should return 401: ${errorText(error)}`);
+    wrongLoginRejected = true;
+  }
+  assert(wrongLoginRejected, "wrong login must be rejected with 401");
   const anonymousLogs = auditRows("public", `
     action_code = 'LOGIN'
     AND success = FALSE
@@ -860,9 +1562,11 @@ try {
   assert(anonymousLogs[0].operatedBy == null && anonymousLogs[0].actorUsername == null && anonymousLogs[0].actorDisplayName == null, `ANONYMOUS must have no user snapshot: ${JSON.stringify(anonymousLogs[0])}`);
   assert(anonymousLogs[0].accountSetCode === "platform" && !anonymousLogs[0].reason.includes(oldPassword), `ANONYMOUS log leaked or has wrong scope: ${JSON.stringify(anonymousLogs[0])}`);
 
-  const firstUserCookie = await loginApi(apiBase, username, oldPassword, "BLD-TEST");
+  ensureRunning();
+  const firstUserCookie = await loginApi(backend.baseUrl, username, oldPassword, "BLD-TEST");
   const firstLifecycleLogs = await runLifecycleActions(firstUserCookie, publicLifecycleFixture, fixtureUserId);
-  const tenantFixtureCookie = await loginApi(apiBase, secondUsername, secondPassword, restoreAccountSetCode);
+  ensureRunning();
+  const tenantFixtureCookie = await loginApi(backend.baseUrl, secondUsername, secondPassword, restoreAccountSetCode);
   const secondLifecycleLogs = await runLifecycleActions(tenantFixtureCookie, tenantLifecycleFixture, secondFixtureUserId);
   await logoutCookie("temporary tenant lifecycle user", tenantFixtureCookie);
   const passwordStateBeforeFailure = sqlJson(`
@@ -911,7 +1615,8 @@ try {
   `);
   assert(same(firstLifecycleLogsAfterRename.map((row) => row.id), firstLifecycleLogs.map((row) => row.id)), "renaming an actor must not replace or reorder prior lifecycle audit rows");
   firstLifecycleLogsAfterRename.forEach((row) => assertUserActor(row, fixtureUserId, username, displayNameBefore, `immutable lifecycle snapshot after ${username} rename`));
-  const renamedUserCookie = await loginApi(apiBase, username, oldPassword, "BLD-TEST");
+  ensureRunning();
+  const renamedUserCookie = await loginApi(backend.baseUrl, username, oldPassword, "BLD-TEST");
   const loginLogs = auditRows("public", `
     action_code = 'LOGIN'
     AND success = TRUE
@@ -938,7 +1643,8 @@ try {
   assertUserActor(ownPasswordLogs[0], fixtureUserId, username, displayNameAfter, "CHANGE_OWN_PASSWORD");
   assert(!JSON.stringify(ownPasswordLogs[0]).includes(oldPassword) && !JSON.stringify(ownPasswordLogs[0]).includes(newPassword), "password audit must not contain either password");
 
-  const denialActorCookie = await loginApi(apiBase, username, newPassword, "BLD-TEST");
+  ensureRunning();
+  const denialActorCookie = await loginApi(backend.baseUrl, username, newPassword, "BLD-TEST");
   const deniedPasswordReset = await request(denialActorCookie, `/api/system/managed-users/${encodeURIComponent(username)}/password`, {
     method: "PUT",
     body: { password: newPassword }
@@ -1077,7 +1783,8 @@ try {
   await logoutCookie("built-in WAREHOUSE BLD-TEST", warehouseCookie);
   await logoutCookie("built-in FINANCE BLD-TEST", financeCookie);
 
-  const tenantAdminCookie = await loginApi(apiBase, undefined, undefined, restoreAccountSetCode);
+  ensureRunning();
+  const tenantAdminCookie = await loginApi(backend.baseUrl, "admin", "admin123", restoreAccountSetCode);
   const tenantSession = await request(tenantAdminCookie, "/api/system/session");
   assert(tenantSession.status === 200 && tenantSession.data?.tenant?.code === restoreAccountSetCode, `tenant restore session failed: ${tenantSession.text}`);
   restoreAccountSet = {
@@ -1169,6 +1876,7 @@ try {
   const legacyAfter = legacySnapshot();
   assertLegacySnapshot(legacyAfter);
   assert(same(legacyAfter, legacyBefore), `legacy migration snapshot changed during regression: before=${JSON.stringify(legacyBefore)}, after=${JSON.stringify(legacyAfter)}`);
+  assertLegacyMigration(beforeV97);
 
   result.actorChecks = {
     fixtureUserId,
@@ -1217,23 +1925,12 @@ try {
   primaryError = error;
   result.error = errorText(error);
 } finally {
-  try {
-    await cleanup();
-  } catch (cleanupError) {
-    result.cleanup = { ok: false, error: errorText(cleanupError) };
-    if (primaryError == null) {
-      primaryError = cleanupError;
-    } else {
-      primaryError = new Error(`${errorText(primaryError)}\nCleanup failed:\n${errorText(cleanupError)}`);
-    }
-  }
-  result.completedAt = new Date().toISOString();
-  result.ok = result.ok && result.cleanup.ok === true && primaryError == null;
-  await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
+  await finalizeResult();
 }
 
-if (primaryError != null) {
-  throw primaryError;
+if (!result.ok) {
+  console.error(redact(JSON.stringify(result, null, 2)));
+  process.exitCode = signalBeingHandled ? signalExitCodes.get(signalBeingHandled) : 1;
+} else {
+  console.log(JSON.stringify({ ok: true, result: path.relative(rootDir, runResultPath), cleanup: result.cleanup }, null, 2));
 }
-
-console.log(JSON.stringify(result, null, 2));

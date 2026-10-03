@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "source": "actual A136 rejection regex extracted from source",
+  "positive": 3,
+  "negative": 4,
+  "cases": [
+    "401 colon accepted",
+    "401 end accepted",
+    "401 whitespace accepted",
+    "4010 rejected",
+    "403 rejected",
+    "500 rejected",
+    "other prefix rejected"
+  ]
+}

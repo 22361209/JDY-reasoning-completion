@@ -1,0 +1,38 @@
+{
+  "runId": "4da25c68b0f34fd7b9136e154d96f90f",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T03:20:48.799Z",
+  "finishedAt": "2026-10-03T03:23:33.460Z",
+  "scope": "A136 targeted only; not complete area or full",
+  "sourceHead": "374717c6 plus frozen R4 working tree",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "scriptDurationMs": 137946,
+  "executionRootDigest": "1087767f5fe2b06af4c27ef31c5114c6e4d8d46cd0544d821115e0a0bf086c4a",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "suiteIdentityCleanup": {
+    "ok": true,
+    "mode": "suite-tombstone-admin",
+    "cleaned": false,
+    "runtimeAccessCleaned": true,
+    "closed": true,
+    "principalDeleted": false,
+    "retainedDisabled": true,
+    "reusableTombstone": true,
+    "forcedRedisSessionCount": 0,
+    "operationLogSchemaCount": 1
+  }
+}

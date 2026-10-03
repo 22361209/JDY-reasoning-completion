@@ -1,0 +1,20 @@
+{
+  "acceptedRunId": "4da25c68b0f34fd7b9136e154d96f90f",
+  "sourceSha256": {
+    "scripts/a136-operation-log-actor-regression.mjs": "02cbcd45f51c5b3e5ddbdb5225b9781696809c228c9c2454587b82e2c1892fed",
+    "scripts/a136-operation-log-actor-fixture-contract.mjs": "99cadac408bb39cb1a53104d7ee7e1bff6f38cbe573bdb6733480b3621fdc239",
+    "scripts/helpers/regression-preflight.mjs": "79e4e87b33c95b30eb7afce8adcf755000ca3aceb76dc05180166bef26982ed4",
+    "scripts/regression-admin-credential-contract.mjs": "61e0ff81e1d0288bc2f8e326004a7ac92bc7a54f9708018c3619a56f63a6cddb",
+    "scripts/helpers/regression-child-process-guard.mjs": "f2a6599573d0c9f155d9fdb61c2417bda9f49b2e797b4b6092c02d69a9974e76",
+    "scripts/regression-child-process-guard-contract.mjs": "b8699ad7fb0fbb5860fb9d06fbc72e21b2f0277db328525364ce89ac7e1fffec"
+  },
+  "assets": {
+    "accepted-actor-evidence.json": "314dd3594e9e5a58e70d75586177e3ffe9cb32003a124f43935af1708d6ba115",
+    "accepted-suite-summary.json": "05b413cc1e17ec8f404f487775ba8dae0e6a033d1ef6d2f36cdc7213ad95cd20",
+    "attempt-01-summary.json": "c2207ede82ec5a558c6828b5a9d90105fbf0a796633001416f8370133cccce2e",
+    "auth-contract.json": "0efbddfe95c18dd247f63157ee2ee527de013a7553710d8931f646e7e9e2579a",
+    "child-contract.json": "71ff097af1668870b2a57ff54203cffbf985515297f77217e3cf479351f602ac",
+    "fixture-contract.json": "2d5f063cb909946416aa82e9d1c6ca1e9096200f10f9a788453bc3af205552fb",
+    "login-rejection-fix-contract.json": "a9050a2a8d0387b89091159a00fa137ee1d291d12b2d32b30f438e49e967cf41"
+  }
+}

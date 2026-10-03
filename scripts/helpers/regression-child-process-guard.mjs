@@ -721,9 +721,10 @@ function appendNormalizedArgument(target, ...values) {
 }
 
 function safeRegressionDatabaseName(value) {
+  if (typeof value !== "string") return false;
   return value === "jdy_erp"
     || value === "postgres"
-    || trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a208_fresh)_[0-9a-f]{12}$/, value);
+    || trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a136_mig|jdy_a208_fresh)_[0-9a-f]{12}$/, value);
 }
 
 function normalizedPsqlArguments(argv) {
@@ -801,7 +802,8 @@ function normalizedCreateDatabaseArguments(argv) {
     || argv[1] !== "jdy"
     || argv[2] !== "-O"
     || argv[3] !== "jdy"
-    || !trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a208_fresh)_[0-9a-f]{12}$/, argv[4])) {
+    || typeof argv[4] !== "string"
+    || !trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a136_mig|jdy_a208_fresh)_[0-9a-f]{12}$/, argv[4])) {
     return null;
   }
   return argv;
@@ -813,7 +815,8 @@ function normalizedDropDatabaseArguments(argv) {
     || argv[1] !== "jdy"
     || argv[2] !== "--if-exists"
     || argv[3] !== "--force"
-    || !trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a208_fresh)_[0-9a-f]{12}$/, argv[4])) {
+    || typeof argv[4] !== "string"
+    || !trustedRegExpTest(/^(?:jdy_a(?:141|142|143|146|147|151|167)_(?:mig|fresh|invalid)|jdy_a136_mig|jdy_a208_fresh)_[0-9a-f]{12}$/, argv[4])) {
     return null;
   }
   return argv;
