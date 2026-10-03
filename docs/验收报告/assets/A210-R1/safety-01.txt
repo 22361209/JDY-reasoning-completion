@@ -1,0 +1,29 @@
+test_existing_nonempty_and_symlink_targets_are_not_replaced (__main__.AtomicSuiteClaimContracts.test_existing_nonempty_and_symlink_targets_are_not_replaced) ... ok
+test_modified_owner_cannot_release_or_remove_claim (__main__.AtomicSuiteClaimContracts.test_modified_owner_cannot_release_or_remove_claim) ... ok
+test_real_exclusive_rename_rejects_existing_empty_directory (__main__.AtomicSuiteClaimContracts.test_real_exclusive_rename_rejects_existing_empty_directory) ... ok
+test_release_removes_only_owned_nonempty_claim (__main__.AtomicSuiteClaimContracts.test_release_removes_only_owned_nonempty_claim) ... ok
+test_replaced_inode_cannot_release_foreign_claim (__main__.AtomicSuiteClaimContracts.test_replaced_inode_cannot_release_foreign_claim) ... ok
+test_two_simultaneous_claims_have_exactly_one_owner (__main__.AtomicSuiteClaimContracts.test_two_simultaneous_claims_have_exactly_one_owner) ... ok
+test_controlled_before_commit_rolls_back_and_after_commit_can_verify (__main__.CliStateMachineContracts.test_controlled_before_commit_rolls_back_and_after_commit_can_verify) ... ok
+test_missing_receipt_keeps_claim_even_if_database_looks_unchanged (__main__.CliStateMachineContracts.test_missing_receipt_keeps_claim_even_if_database_looks_unchanged) ... ok
+test_plan_only_reads_then_apply_repeats_with_zero_changes (__main__.CliStateMachineContracts.test_plan_only_reads_then_apply_repeats_with_zero_changes) ... ok
+test_postcommit_drift_stays_blocked_even_if_claim_was_manually_moved (__main__.CliStateMachineContracts.test_postcommit_drift_stays_blocked_even_if_claim_was_manually_moved) ... ok
+test_receipt_for_other_operation_retains_claim (__main__.CliStateMachineContracts.test_receipt_for_other_operation_retains_claim) ... ok
+test_unknown_dispatch_retains_claim_and_prevents_any_followup_sql (__main__.CliStateMachineContracts.test_unknown_dispatch_retains_claim_and_prevents_any_followup_sql) ... ok
+test_wrong_expected_run_and_changed_runtime_do_not_dispatch (__main__.CliStateMachineContracts.test_wrong_expected_run_and_changed_runtime_do_not_dispatch) ... ok
+test_exclusive_private_journal_never_overwrites_before (__main__.PrivateJournalContracts.test_exclusive_private_journal_never_overwrites_before) ... ok
+test_symlink_hardlink_and_public_file_rejected (__main__.PrivateJournalContracts.test_symlink_hardlink_and_public_file_rejected) ... ok
+test_unknown_owner_uid_rejected (__main__.PrivateJournalContracts.test_unknown_owner_uid_rejected) ... ok
+test_unsafe_parent_and_symlink_parent_rejected (__main__.PrivateJournalContracts.test_unsafe_parent_and_symlink_parent_rejected) ... ok
+test_classification_requires_whole_before_or_whole_after (__main__.SeedIdentityContracts.test_classification_requires_whole_before_or_whole_after) ... ok
+test_expected_after_cannot_be_rewritten_even_with_recomputed_checksum (__main__.SeedIdentityContracts.test_expected_after_cannot_be_rewritten_even_with_recomputed_checksum) ... ok
+test_missing_duplicate_and_reordered_rows_are_rejected (__main__.SeedIdentityContracts.test_missing_duplicate_and_reordered_rows_are_rejected) ... ok
+test_only_five_authorized_bits_change_and_input_is_not_mutated (__main__.SeedIdentityContracts.test_only_five_authorized_bits_change_and_input_is_not_mutated) ... ok
+test_plan_is_deterministic_and_snapshot_valid (__main__.SeedIdentityContracts.test_plan_is_deterministic_and_snapshot_valid) ... ok
+test_wrong_database_tenant_seed_identity_and_safety_are_rejected (__main__.SeedIdentityContracts.test_wrong_database_tenant_seed_identity_and_safety_are_rejected) ... ok
+test_wrong_run_and_tampered_binding_are_rejected (__main__.SeedIdentityContracts.test_wrong_run_and_tampered_binding_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.110s
+
+OK

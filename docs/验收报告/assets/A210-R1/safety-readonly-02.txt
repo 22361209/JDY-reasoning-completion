@@ -1,0 +1,6 @@
+test_pure_observation_failure_releases_claim_without_dispatching_writes (__main__.CliStateMachineContracts.test_pure_observation_failure_releases_claim_without_dispatching_writes) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+OK

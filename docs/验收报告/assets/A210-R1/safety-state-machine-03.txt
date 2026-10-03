@@ -1,0 +1,14 @@
+test_controlled_before_commit_rolls_back_and_after_commit_can_verify (__main__.CliStateMachineContracts.test_controlled_before_commit_rolls_back_and_after_commit_can_verify) ... ok
+test_missing_receipt_keeps_claim_even_if_database_looks_unchanged (__main__.CliStateMachineContracts.test_missing_receipt_keeps_claim_even_if_database_looks_unchanged) ... ok
+test_normal_sql_error_keeps_private_diagnostic_and_unknown_claim (__main__.CliStateMachineContracts.test_normal_sql_error_keeps_private_diagnostic_and_unknown_claim) ... ok
+test_plan_only_reads_then_apply_repeats_with_zero_changes (__main__.CliStateMachineContracts.test_plan_only_reads_then_apply_repeats_with_zero_changes) ... ok
+test_postcommit_drift_stays_blocked_even_if_claim_was_manually_moved (__main__.CliStateMachineContracts.test_postcommit_drift_stays_blocked_even_if_claim_was_manually_moved) ... ok
+test_pure_observation_failure_releases_claim_without_dispatching_writes (__main__.CliStateMachineContracts.test_pure_observation_failure_releases_claim_without_dispatching_writes) ... ok
+test_receipt_for_other_operation_retains_claim (__main__.CliStateMachineContracts.test_receipt_for_other_operation_retains_claim) ... ok
+test_unknown_dispatch_retains_claim_and_prevents_any_followup_sql (__main__.CliStateMachineContracts.test_unknown_dispatch_retains_claim_and_prevents_any_followup_sql) ... ok
+test_wrong_expected_run_and_changed_runtime_do_not_dispatch (__main__.CliStateMachineContracts.test_wrong_expected_run_and_changed_runtime_do_not_dispatch) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.115s
+
+OK
