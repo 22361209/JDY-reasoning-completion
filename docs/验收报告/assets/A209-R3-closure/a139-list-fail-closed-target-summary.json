@@ -1,0 +1,39 @@
+{
+  "runId": "fa17c30f39a149449e3c1fc88ddf4da4",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T04:05:32.472Z",
+  "finishedAt": "2026-10-03T04:06:17.642Z",
+  "scope": "one targeted script; not a complete area/full run",
+  "privateSuitePath": "verification/a209-r3-closure/a139-list-fail-closed-private-suite.json",
+  "privateSuiteSha256": "6e0cecb3e1cc89682fd798bcc59ad141bbd28a9b599cb359c2559b17f3afadaf",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "setup": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "executionStrictClean": false,
+  "results": [
+    {
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 15863,
+      "startedAt": "2026-10-03T04:05:50.144Z",
+      "finishedAt": "2026-10-03T04:06:06.007Z"
+    }
+  ],
+  "failure": null
+}

@@ -1,0 +1,39 @@
+{
+  "runId": "cdd1681bc0b94adf8272e360986bcdc8",
+  "ok": false,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-03T04:08:13.690Z",
+  "finishedAt": "2026-10-03T04:08:55.132Z",
+  "scope": "one targeted script; not a complete area/full run",
+  "privateSuitePath": "verification/a209-r3-closure/a142-sales-return-private-suite.json",
+  "privateSuiteSha256": "592ac368eed6e1af7c24b6ced960cc761e34fe6795909f5cad6f4d8ae41511a9",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "setup": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "executionStrictClean": false,
+  "results": [
+    {
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 10030,
+      "startedAt": "2026-10-03T04:08:32.519Z",
+      "finishedAt": "2026-10-03T04:08:42.549Z"
+    }
+  ],
+  "failure": "setupFixtures requires an enabled historical A119 account; selected account is null before first fixture write"
+}

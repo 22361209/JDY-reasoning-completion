@@ -1,0 +1,39 @@
+{
+  "runId": "3ec4e7b7e3d844358ffd59fbd35fd19d",
+  "ok": false,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-03T04:06:18.563Z",
+  "finishedAt": "2026-10-03T04:07:06.437Z",
+  "scope": "one targeted script; not a complete area/full run",
+  "privateSuitePath": "verification/a209-r3-closure/a141-formal-settlement-private-suite.json",
+  "privateSuiteSha256": "d86a2406cac0b03e37c4cfb514a197bff3d2f8693d3950e8c29c5062a039d52d",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "setup": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "executionStrictClean": false,
+  "results": [
+    {
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 16022,
+      "startedAt": "2026-10-03T04:06:37.841Z",
+      "finishedAt": "2026-10-03T04:06:53.863Z"
+    }
+  ],
+  "failure": "setupFixtures requires an enabled historical A119 account; selected account is null before first fixture write"
+}

@@ -1,0 +1,39 @@
+{
+  "runId": "e98bff202ea64e8991a883717877fe44",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T04:09:25.516Z",
+  "finishedAt": "2026-10-03T04:09:58.212Z",
+  "scope": "one targeted script; not a complete area/full run",
+  "privateSuitePath": "verification/a209-r3-closure/a146-numbering-rule-closure-private-suite.json",
+  "privateSuiteSha256": "b033ef83ac16dde6375703a98f1057e5bda053f577a71dec11ddb9d7899914ff",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "setup": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "executionStrictClean": false,
+  "results": [
+    {
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2402,
+      "startedAt": "2026-10-03T04:09:44.556Z",
+      "finishedAt": "2026-10-03T04:09:46.958Z"
+    }
+  ],
+  "failure": null
+}

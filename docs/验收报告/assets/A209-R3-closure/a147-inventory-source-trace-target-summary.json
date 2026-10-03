@@ -1,0 +1,39 @@
+{
+  "runId": "ac1e91cdc82f419c8d623cb8f827d868",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T04:09:59.145Z",
+  "finishedAt": "2026-10-03T04:10:32.001Z",
+  "scope": "one targeted script; not a complete area/full run",
+  "privateSuitePath": "verification/a209-r3-closure/a147-inventory-source-trace-private-suite.json",
+  "privateSuiteSha256": "588c2de47581a3e7570b4856cd1025a8fa34c30da1c928c7bfc7b13e13079cec",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "setup": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "executionStrictClean": false,
+  "results": [
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2298,
+      "startedAt": "2026-10-03T04:10:18.547Z",
+      "finishedAt": "2026-10-03T04:10:20.845Z"
+    }
+  ],
+  "failure": null
+}

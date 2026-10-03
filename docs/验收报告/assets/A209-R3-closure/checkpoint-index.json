@@ -1,0 +1,18 @@
+{
+  "taskId": "A209-R3",
+  "baseline": "87d553f9e7fd046789c77ce6f1e088672384d9bf",
+  "phase": "second incomplete checkpoint",
+  "assets": {
+    "docs/验收报告/assets/A209-R3-closure/a139-list-fail-closed-target-summary.json": "1e383fa503836a71950e50a29507944347f76a883aa40fdf953cd4d1d1dd4175",
+    "docs/验收报告/assets/A209-R3-closure/a141-formal-settlement-target-summary.json": "fb8fe2100ac607d9e256b87f723deb8e3d283c7e5d813069918b99d92b59a64d",
+    "docs/验收报告/assets/A209-R3-closure/a142-sales-return-target-summary.json": "7014b499b9ca7ad02f919745980e9a81ec4d8da98f0ee184812524b91af08840",
+    "docs/验收报告/assets/A209-R3-closure/a146-numbering-rule-closure-target-summary.json": "3dc8d137979f6b62154a1ce1ebe5241df171e36d2cbb5699fe8cd2086cc3f119",
+    "docs/验收报告/assets/A209-R3-closure/a147-inventory-source-trace-target-summary.json": "ba1ded885bff0b1f9aaf9bbbd50ffd4e165e3e0db0471c24c2c0862c8d0dbafb",
+    "docs/验收报告/assets/A209-R3-closure/a151-material-scrap-backend-target-summary.json": "7131e37f7475bccfa55e0591c54d8076de275da52ffefc1596cf8383ea16d513",
+    "docs/验收报告/assets/A209-R3-closure/a153-6e-closure-target-summary.json": "9f4e7b5ff1379402c6c19358b94dd99db1dc962077f29778344bf695b485a6a8",
+    "docs/验收报告/assets/A209-R3-closure/a153-failure-diagnostics.json": "44bc01af912bed9c40cbae2c5756345b74423af0bd147218d6166c7f3ebf5cb7",
+    "docs/验收报告/assets/A209-R3-closure/coverage-map.json": "55e852f7e9c23313bbfba7e41398d18e87acdb08b197436121e97911fb0c5e81"
+  },
+  "historicalAssetsModified": false,
+  "noCredentialsPublished": true
+}

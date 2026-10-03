@@ -1,0 +1,39 @@
+{
+  "runId": "bee8e91191cb48edb84b8cc4c9f22a96",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T04:10:32.912Z",
+  "finishedAt": "2026-10-03T04:11:05.794Z",
+  "scope": "one targeted script; not a complete area/full run",
+  "privateSuitePath": "verification/a209-r3-closure/a151-material-scrap-backend-private-suite.json",
+  "privateSuiteSha256": "c7f53bca1bd479c1c7b246697a3f0d82b530d8e5e97cf0b208ee0c72fb7af9f3",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "setup": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "executionStrictClean": false,
+  "results": [
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2194,
+      "startedAt": "2026-10-03T04:10:52.136Z",
+      "finishedAt": "2026-10-03T04:10:54.330Z"
+    }
+  ],
+  "failure": null
+}

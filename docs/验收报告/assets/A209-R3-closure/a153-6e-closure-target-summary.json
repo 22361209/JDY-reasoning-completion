@@ -1,0 +1,39 @@
+{
+  "runId": "a5b71e6dcde4473e9242233952f218e8",
+  "ok": false,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-03T04:11:06.723Z",
+  "finishedAt": "2026-10-03T04:14:34.494Z",
+  "scope": "one targeted script; not a complete area/full run",
+  "privateSuitePath": "verification/a209-r3-closure/a153-6e-closure-private-suite.json",
+  "privateSuiteSha256": "1e0a494918eaf9a94231e172d71ad3a39e3be51bfcddd4b998442eee8142c7e5",
+  "backendFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+  "closure": {
+    "preflight": true,
+    "postflight": true,
+    "setup": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLease": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentityClosed": true,
+    "secretScan": true
+  },
+  "executionStrictClean": false,
+  "results": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 177754,
+      "startedAt": "2026-10-03T04:11:25.356Z",
+      "finishedAt": "2026-10-03T04:14:23.110Z"
+    }
+  ],
+  "failure": "A208 current browser helper line 729: proxy.upstreamErrors observed 2, expected 0; transport kind and cause unavailable in original diagnostics"
+}

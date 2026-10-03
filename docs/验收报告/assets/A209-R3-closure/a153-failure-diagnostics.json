@@ -1,0 +1,168 @@
+{
+  "runId": "a5b71e6dcde4473e9242233952f218e8",
+  "childRunId": "55dfddbea005c9585956a6a784934b1b",
+  "status": "failed",
+  "publishableBundleCreated": false,
+  "screenshotsPersisted": false,
+  "observedBeforeFailure": {
+    "captures": 22,
+    "permissionApiCases": 50,
+    "permissionBrowserCases": 24,
+    "monetaryReportRuns": 28
+  },
+  "causeLimit": "Only aggregate upstreamErrors=2 is recorded. Neither HTTP versus HMR nor failure versus intentional cancellation is proven; do not classify as harmless or migration-caused.",
+  "sourceProof": {
+    "scripts/a153-6e-closure-regression.mjs": {
+      "sha256": "55c524ebed43c9a6fc0b663c3df17f6dcd29667f4a10e0e2a19f0ee62a500301",
+      "unchangedSince": "e4b9cdc2"
+    },
+    "scripts/helpers/a208-current-browser.mjs": {
+      "sha256": "5cbfb5df4802db9b738b9423ba2082eafd5966e845e6e266a31dda81f678358f",
+      "unchangedSince": "e4b9cdc2"
+    },
+    "scripts/helpers/a208-evidence-bundle.mjs": {
+      "sha256": "9a54d897dec2a40f97d2038e6769c446e97571c5e31c7ca93ed01f8f4fe18c88",
+      "unchangedSince": "e4b9cdc2"
+    },
+    "scripts/helpers/a208-current-fixture.mjs": {
+      "sha256": "03b4d63ad9ec67488446e07052f1009634a57b777509d4e508b8e7b0c3f7dc88",
+      "unchangedSince": "e4b9cdc2"
+    }
+  },
+  "phases": {
+    "fault": {
+      "runId": "55dfddbea005c9585956a6a784934b1b",
+      "phase": "fault",
+      "startedAt": "2026-10-03T04:11:31.498Z",
+      "completedAt": "2026-10-03T04:12:31.315Z",
+      "injectionReached": true,
+      "failures": [
+        {
+          "name": "Error",
+          "message": "A208_AFTER_FIXTURE_INJECTED_FAILURE"
+        }
+      ],
+      "cleanup": {
+        "database": 0,
+        "redis": 0,
+        "sessions": 0,
+        "processes": 0,
+        "residue": 0,
+        "deletedOwnedRedisKeys": 0,
+        "databaseOid": "430559",
+        "sessionsBeforeCleanup": 0,
+        "explicitSessionClosureVerified": true,
+        "ok": true
+      },
+      "privateResultSha256": "90c135541a46232ba4de4ebef4040148dec5e83cf9112878f979e33327887087"
+    },
+    "formal": {
+      "runId": "55dfddbea005c9585956a6a784934b1b",
+      "phase": "formal",
+      "startedAt": "2026-10-03T04:12:31.316Z",
+      "completedAt": "2026-10-03T04:14:20.958Z",
+      "injectionReached": false,
+      "failures": [
+        {
+          "name": "AssertionError",
+          "message": "Expected values to be strictly equal:\n\n2 !== 0\n"
+        }
+      ],
+      "cleanup": {
+        "database": 0,
+        "redis": 0,
+        "sessions": 0,
+        "processes": 0,
+        "residue": 0,
+        "deletedOwnedRedisKeys": 0,
+        "databaseOid": "436355",
+        "sessionsBeforeCleanup": 0,
+        "explicitSessionClosureVerified": true,
+        "ok": true
+      },
+      "privateResultSha256": "37a145d9e125ecd8f950e2e14f0c6e52151e12beb98381dd2cff338e14be8fab",
+      "browser": {
+        "diagnostics": {
+          "consoleErrors": [],
+          "pageErrors": [],
+          "requestFailures": []
+        },
+        "proxyCounts": {
+          "apiRequests": 382,
+          "assetRequests": 1830,
+          "rejectedRequests": 0,
+          "adjustmentRequests": 0,
+          "upstreamErrors": 2,
+          "hmrConnections": 10
+        },
+        "catalogCounts": [
+          {
+            "viewport": "1366x768",
+            "entries": 11
+          },
+          {
+            "viewport": "1920x1080",
+            "entries": 11
+          }
+        ],
+        "reportCounts": {
+          "sales-detail": 4,
+          "sales-summary": 4,
+          "sales-order-tracking": 4,
+          "receivable-detail": 4,
+          "receivable-summary": 4,
+          "payable-detail": 4,
+          "payable-summary": 4
+        },
+        "summary": {},
+        "cleanup": {
+          "browserClosed": true,
+          "proxyClosed": true,
+          "contextsOpened": 6,
+          "contextsClosed": 6,
+          "temporaryFilesRemaining": 0
+        },
+        "downloadsDeleted": 28,
+        "profilesRemoved": 1,
+        "logouts": [
+          {
+            "role": "low",
+            "viewport": "1366x768",
+            "authenticated": false,
+            "status": 200,
+            "sessionStatus": 200,
+            "wasAuthenticated": true,
+            "via": "browser"
+          },
+          {
+            "role": "admin",
+            "viewport": "1366x768",
+            "authenticated": false,
+            "status": 200,
+            "sessionStatus": 200,
+            "wasAuthenticated": true,
+            "via": "browser"
+          },
+          {
+            "role": "low",
+            "viewport": "1920x1080",
+            "authenticated": false,
+            "status": 200,
+            "sessionStatus": 200,
+            "wasAuthenticated": true,
+            "via": "browser"
+          },
+          {
+            "role": "admin",
+            "viewport": "1920x1080",
+            "authenticated": false,
+            "status": 200,
+            "sessionStatus": 200,
+            "wasAuthenticated": true,
+            "via": "browser"
+          }
+        ]
+      }
+    }
+  }
+}
