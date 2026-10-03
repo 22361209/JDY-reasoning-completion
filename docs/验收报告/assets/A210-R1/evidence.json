@@ -1,0 +1,293 @@
+{
+  "task": "A210-R1",
+  "baseHead": "07a495a8",
+  "status": "accepted-targeted-only",
+  "sourceFiles": {
+    "scripts/prepare-isolated-capability-fixtures.py": "e4f5bcf58db0e5ea93a594ccef59ebd56ff0e109fce3da79c8924a5d8ff00ae8",
+    "scripts/tests/a210-seed-capabilities-test.py": "4a35350483e85ed3511acadb11afc03c41a931cebd90293622e1672cf584536e"
+  },
+  "runtime": {
+    "workspace": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "runId": "7463523f02fc4b7dbffcb2f2c59a71a4",
+    "postgres": {
+      "id": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+      "imageId": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "startedAt": "2026-10-02T18:02:34.040313792Z",
+      "volumeName": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres",
+      "volumeSha256": "f0e89197add777c8c17c4d8917f4847d2097e54891606e9c8bc5ec962e20fe7f"
+    },
+    "runtimeChecksum": "eedefb233b1decd3ab8095e850340b02e964b2f2bbfecb075067e0fb4a50ee50"
+  },
+  "planOperationId": "8ebb6d2e088b47acaead9bd5285487e7",
+  "planSha256": "c7359698fffd80d74c7496710c78b12d828fbd69a1276faa33abd62c497e4b72",
+  "changes": [
+    {
+      "code": "CP-001",
+      "field": "is_produce",
+      "before": false,
+      "after": true
+    },
+    {
+      "code": "CP-001",
+      "field": "is_purchase",
+      "before": false,
+      "after": true
+    },
+    {
+      "code": "CP-001",
+      "field": "is_sale",
+      "before": false,
+      "after": true
+    },
+    {
+      "code": "PJ-014",
+      "field": "is_purchase",
+      "before": false,
+      "after": true
+    },
+    {
+      "code": "PJ-014",
+      "field": "is_sale",
+      "before": false,
+      "after": true
+    }
+  ],
+  "protectedBefore": {
+    "catalog": {
+      "rowCount": 112,
+      "sha256": "c0e2cdee9c1ef42a055abc075847007023072d5bce481abdd6a53dfffbc3c9ab"
+    },
+    "flyway_schema_history": {
+      "rowCount": 124,
+      "sha256": "adf710847bc4231a5d4b927544c73e02b5d15e0df880e06323cc8983bf902b75"
+    },
+    "inv_stock_balance": {
+      "rowCount": 38,
+      "sha256": "035e14564a806f547bed68839486153e6ee1f21ceafb969aced8a55102be1545"
+    },
+    "inv_stock_txn": {
+      "rowCount": 503,
+      "sha256": "039e401238d1456b66d48c3f62b98b46397d059723b4adf5b4f0e9d85b07f691"
+    },
+    "otherProducts": {
+      "rowCount": 66,
+      "sha256": "e5ce1ea45a231738416327fa864faac91a671dba73e8c8a5cb2341ad086033af"
+    }
+  },
+  "protectedUnchangedDuringPreparation": true,
+  "metadataUnchanged": [
+    {
+      "code": "CP-001",
+      "version": "0",
+      "updated_at": "2026-10-02T18:12:58.148299+00:00"
+    },
+    {
+      "code": "PJ-014",
+      "version": "0",
+      "updated_at": "2026-10-02T18:12:58.148299+00:00"
+    }
+  ],
+  "safety": {
+    "uniqueContracts": 26,
+    "runs": [
+      {
+        "file": "safety-01.log",
+        "passed": 24,
+        "sha256": "e23018cf860ccf0b5ddd71feb0d117a916e4b17e6fdcc079ae38bd1b045a50a4"
+      },
+      {
+        "file": "safety-readonly-02.log",
+        "passed": 1,
+        "sha256": "889e993f6dae194831c31965d355edceb1a840a591e9be0d9ff3d36b115a801b"
+      },
+      {
+        "file": "safety-state-machine-03.log",
+        "passed": 9,
+        "sha256": "522a6c6b6a887dd6a26e876a3cedcd1eda8b658fda00e533fdf85666c4a5a89d"
+      }
+    ],
+    "note": "Cross-run coverage; first run24, new read-only branch1, changed state-machine9 include two newly added contracts."
+  },
+  "receipts": [
+    {
+      "operationId": "8ebb6d2e088b47acaead9bd5285487e7",
+      "planSha256": "c7359698fffd80d74c7496710c78b12d828fbd69a1276faa33abd62c497e4b72",
+      "status": "rolled-back",
+      "rowsWritten": 0,
+      "sha256": "a8d612e54a0ea121aa1679cbfcc2a56407c7b316a47276b7f9ccdd8f7ab47c1e",
+      "completeSnapshotMatches": true
+    },
+    {
+      "operationId": "8ebb6d2e088b47acaead9bd5285487e7",
+      "planSha256": "c7359698fffd80d74c7496710c78b12d828fbd69a1276faa33abd62c497e4b72",
+      "status": "committed",
+      "rowsWritten": 2,
+      "sha256": "edba930a7466f52aa7df8d23c9fceef0d0c8a0f1f2cbd647397e4592cec59a31",
+      "completeSnapshotMatches": true
+    },
+    {
+      "operationId": "8ebb6d2e088b47acaead9bd5285487e7",
+      "planSha256": "c7359698fffd80d74c7496710c78b12d828fbd69a1276faa33abd62c497e4b72",
+      "status": "committed",
+      "rowsWritten": 0,
+      "sha256": "e17c03e072998d5378b5fb9ced1f2f49019c8d1b5c59bf907434386b5db9c29f",
+      "completeSnapshotMatches": true
+    }
+  ],
+  "targets": [
+    {
+      "runId": "0cdc266ff7404906bd3514897bab6e32",
+      "tier": "area:production",
+      "resultTier": "area:production-only-a90-numbering-regression",
+      "ok": true,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "startedAt": "2026-10-03T12:23:07.069Z",
+      "finishedAt": "2026-10-03T12:23:47.632Z",
+      "suiteLock": {
+        "releasePrepared": true,
+        "releaseCommitted": true
+      },
+      "postflightOk": true,
+      "rawSha256": "2789cfa55997018f05d284bd05d83e3e603d4a8ab7a6486b31b8e80cadb1e7d4",
+      "results": [
+        {
+          "script": "scripts/a90-numbering-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 9212
+        }
+      ],
+      "executionIntegrity": {
+        "complete": true,
+        "rootDigest": "f92a51cb1e8610797ed749ee9960041c8f76797420eaf7ff3be94c5c32cb738c",
+        "strictClean": false
+      },
+      "processOwnership": {
+        "complete": true
+      },
+      "dockerLeaseClosure": {
+        "complete": true
+      },
+      "auxiliaryFixtures": {
+        "closed": true
+      },
+      "secretScanOk": true,
+      "secretResidueFree": true
+    },
+    {
+      "runId": "5471569585f94c83bd5cd269b519b230",
+      "tier": "area:production",
+      "resultTier": "area:production-only-a85-finance-posting-regression",
+      "ok": true,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "startedAt": "2026-10-03T12:24:16.179Z",
+      "finishedAt": "2026-10-03T12:25:24.254Z",
+      "suiteLock": {
+        "releasePrepared": true,
+        "releaseCommitted": true
+      },
+      "postflightOk": true,
+      "rawSha256": "6d31c3e5c1dec2c3f66d7f8d1ae8f6485f6b6b1165691af8267869c5096da6d7",
+      "results": [
+        {
+          "script": "scripts/a85-finance-posting-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 36959
+        }
+      ],
+      "executionIntegrity": {
+        "complete": true,
+        "rootDigest": "f92a51cb1e8610797ed749ee9960041c8f76797420eaf7ff3be94c5c32cb738c",
+        "strictClean": false
+      },
+      "processOwnership": {
+        "complete": true
+      },
+      "dockerLeaseClosure": {
+        "complete": true
+      },
+      "auxiliaryFixtures": {
+        "closed": true
+      },
+      "secretScanOk": true,
+      "secretResidueFree": true
+    },
+    {
+      "runId": "6cf5b51546fc46bdba9add65ea15dbb5",
+      "tier": "area:production",
+      "resultTier": "area:production-only-a114-production-plan-snapshot-regression",
+      "ok": true,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "startedAt": "2026-10-03T12:25:47.806Z",
+      "finishedAt": "2026-10-03T12:26:22.228Z",
+      "suiteLock": {
+        "releasePrepared": true,
+        "releaseCommitted": true
+      },
+      "postflightOk": true,
+      "rawSha256": "87c32f7fb588d4e9182d4a3ad6595184d46203f948d0908310cf1a468a75c101",
+      "results": [
+        {
+          "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 3471
+        }
+      ],
+      "executionIntegrity": {
+        "complete": true,
+        "rootDigest": "f92a51cb1e8610797ed749ee9960041c8f76797420eaf7ff3be94c5c32cb738c",
+        "strictClean": false
+      },
+      "processOwnership": {
+        "complete": true
+      },
+      "dockerLeaseClosure": {
+        "complete": true
+      },
+      "auxiliaryFixtures": {
+        "closed": true
+      },
+      "secretScanOk": true,
+      "secretResidueFree": true
+    }
+  ],
+  "fullRuns": 0,
+  "initialFailureAndManualRecovery": {
+    "operationId": "9d628c5bb39b4dd7944a46524aa84b42",
+    "error": "column reference \"p\" is ambiguous",
+    "execution": {
+      "ContainerID": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+      "ExitCode": 3,
+      "ID": "a055aa6b5a6807716cea64443900e7a2a891c76ed56ffd14a652b01ea2674b2f",
+      "Pid": 95806,
+      "Running": false
+    },
+    "activity": {
+      "attemptBackendCount": 0,
+      "attemptWriterCount": 0
+    },
+    "snapshotMatchesCompleteBefore": true,
+    "failedSqlSha256": "8d0a567b2b197d4b20017152e3e3dfd36269933499a3c9a84b842c7e46e1eb2f",
+    "failedSqlHasCommit": false,
+    "observationSha256": "3808d2935e2ec1c280cf1a27adc01c896a5e91a4d725b3208d2cb9b844d8ddaa",
+    "releaseSha256": "b92d3925f22578c4787532a967d86aeac0949cfb88ff1fce0ccf98cc6fc836c9",
+    "unknownRetained": true,
+    "ownerDirectoryPreserved": true,
+    "canonicalClaimReleased": true,
+    "scope": "Exact terminated failed operation only; no automatic recovery and original journal not reusable."
+  }
+}
