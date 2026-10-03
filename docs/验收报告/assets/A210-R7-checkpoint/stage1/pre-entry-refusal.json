@@ -1,0 +1,11 @@
+{
+  "status": "pre-entry-refused",
+  "exitCode": 1,
+  "scriptExecuted": false,
+  "suiteLockCreated": false,
+  "reason": "regression execution source is not tracked in the baseline: scripts/a210-r7-password-reset-transport-contract.mjs",
+  "source": "scripts/run-regression-tier.mjs:61 before lock acquisition",
+  "privateDirectory": "/tmp/a210-r7-preserved-83d47e2464054400967c2efa954844ce",
+  "logSha256": "e26310ed642f86a2019fecc2c578be2bcd3967e44d2a80f66bcfce65b346fc96",
+  "correction": "git add the new contract source; no source assertion or business expectation changed"
+}

@@ -1,0 +1,23 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "verdict": "PASS_FOR_UNACCEPTED_CHECKPOINT",
+  "packageAccepted": false,
+  "runId": "760d843fdf504b908f930f8d1d86eefc",
+  "checks": {
+    "currentChildAndSourceBinding": true,
+    "signedLedger1016Records": true,
+    "intents506Completed494Redis12SQL": true,
+    "allEightClosures": true,
+    "businessFixtureZeroAndFingerprintsRestored": true,
+    "suiteIdentityDisabledReusableTombstone": true,
+    "missingTwoScreenshotsRecorded": true,
+    "stageOutcomeAccurate": true,
+    "causeNotOverclaimed": true,
+    "startedDispatcherTimesCorrected": true
+  },
+  "limits": [
+    "R7 remains FAIL, R4 coverage remains 51/57.",
+    "Archive byte listing requires separate review after asset construction.",
+    "Suite identity closed does not mean physical deletion."
+  ]
+}

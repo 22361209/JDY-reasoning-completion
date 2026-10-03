@@ -84,6 +84,10 @@ const result = {
 };
 
 const apiCookies = new Map();
+const redisPrefixContracts = new Map();
+const transportDiagnostics = [];
+const transportFailureDiagnostics = new WeakMap();
+let passwordResetCheckpoint = "not-started";
 let browser = null;
 let page = null;
 let browserLogoutCompleted = false;
@@ -91,12 +95,58 @@ let primaryError = null;
 
 function assert(condition, message) {
   if (!condition) {
-    throw new Error(message);
+    const failure = new Error(message);
+    failure.code = "A135_ASSERTION_FAILED";
+    throw failure;
   }
 }
 
 function errorText(error) {
-  return error instanceof Error ? error.stack ?? error.message : String(error);
+  try {
+    return JSON.stringify(transportFailureDiagnostics.get(error) ?? safeTransportDiagnostic("isolation", performance.now(), error));
+  } catch {
+    return '{"stage":"isolation","diagnosticUnavailable":true}';
+  }
+}
+
+function safeTransportDiagnostic(stage, startedAt, error, attempt = 0) {
+  const stages = new Set(["redis-read", "capped-check", "capped-request", "isolation"]);
+  const names = new Set(["Error", "TypeError", "SyntaxError", "AbortError", "TimeoutError", "AggregateError"]);
+  const codes = new Set(["ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN",
+    "ABORT_ERR", "ERR_STREAM_PREMATURE_CLOSE", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT",
+    "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_ABORTED", "A135_REDIS_TIMEOUT", "A135_REDIS_OUTPUT_LIMIT",
+    "A135_REDIS_EXIT", "A135_ASSERTION_FAILED", "A135_REDIS_VALUE_INVALID", "A135_REDIS_STOP_FAILED", "A135_TRANSPORT_FAILED", "A135_HTTP_TRANSPORT_FAILED"]);
+  const syscalls = new Set(["connect", "read", "write", "getaddrinfo", "spawn", "recv", "send"]);
+  const seen = new Set(); let count = 0;
+  const visit = (current, depth) => {
+    if (!current || typeof current !== "object" || seen.has(current) || depth > 4 || count >= 12) return null;
+    seen.add(current); count += 1;
+    const node = { name: names.has(current.name) ? current.name : "Error",
+      code: codes.has(current.code) ? current.code : null,
+      errno: Number.isInteger(current.errno) && Math.abs(current.errno) <= 65535 ? current.errno : null,
+      syscall: syscalls.has(current.syscall) ? current.syscall : null,
+      redisValueKind: ["empty", "missing", "no-expiry", "non-integer", "out-of-range"].includes(current.redisValueKind) ? current.redisValueKind : null,
+      redisField: ["counter", "TTL", "capped counter", "capped TTL"].includes(current.redisField) ? current.redisField : null,
+      redisKeyKind: ["global", "source", "account"].includes(current.redisKeyKind) ? current.redisKeyKind : null };
+
+    node.cause = visit(current.cause, depth + 1);
+    node.errors = Array.isArray(current.errors) ? current.errors.slice(0, 8).map(value => visit(value, depth + 1)).filter(Boolean) : [];
+    return node;
+  };
+  const checkpoints = new Set(["not-started", "profile-guards", "source-requests", "source-before-snapshot", "source-rejection", "source-after-snapshot",
+    "source-assertions", "global-requests", "global-before-snapshot", "global-rejection", "global-after-snapshot", "global-assertions", "bad-redis", "known-accounts", "known-final-snapshot", "public-api", "browser"]);
+  return { stage: stages.has(stage) ? stage : "isolation", checkpoint: checkpoints.has(passwordResetCheckpoint) ? passwordResetCheckpoint : "not-started", elapsedMs: Math.max(0, Math.round(performance.now() - startedAt)),
+    attempt: Number.isInteger(attempt) && attempt >= 0 && attempt <= 2 ? attempt : 0, error: visit(error, 0) };
+}
+
+function transportFailure(stage, startedAt, error, attempt = 0) {
+  const diagnostic = safeTransportDiagnostic(stage, startedAt, error, attempt);
+  transportDiagnostics.push(diagnostic);
+  const failure = new Error(`A135 transport failure ${JSON.stringify(diagnostic)}`, { cause: error });
+  failure.code = "A135_TRANSPORT_FAILED";
+  failure.diagnostic = diagnostic;
+  transportFailureDiagnostics.set(failure, diagnostic);
+  return failure;
 }
 
 function sorted(values) {
@@ -417,29 +467,122 @@ function redisCommand(...argumentsList) {
     "docker",
     ["exec", "jdy-erp-redis", "redis-cli", "-n", "0", "--raw", ...argumentsList],
     { encoding: "utf8" }
-  ).trim();
+  ).replace(/\r?\n$/, "");
+}
+
+function registerRedisPrefixContracts(token, definitions) {
+  assert(/^[0-9a-f]{12}$/.test(token), "invalid Redis run token");
+  const suffixes = ["source", "main", "bad", "guard-default", "guard-production", "guard-local-production"];
+  assert(redisPrefixContracts.size === 0 && definitions.length === suffixes.length, "Redis contracts must register once for six run prefixes");
+  const pending = new Map();
+  for (const [suffix, usernames] of definitions) {
+    assert(suffixes.includes(suffix) && !pending.has(suffix) && Array.isArray(usernames), "invalid Redis prefix definition");
+    const prefix = `jdy:a135:{${token}-${suffix}}`;
+    const keys = new Set([`${prefix}:global`, `${prefix}:source:${sha256("127.0.0.1")}`,
+      ...usernames.map(username => `${prefix}:account:${sha256(username)}`)]);
+    pending.set(suffix, { prefix, keys });
+  }
+  assert(pending.size === 6, "incomplete Redis run registration");
+  for (const { prefix, keys } of pending.values()) redisPrefixContracts.set(prefix, keys);
+}
+
+function validateRedisKeys(prefix, raw, maximumKeys) {
+  const allowed = redisPrefixContracts.get(prefix);
+  assert(allowed && Number.isInteger(maximumKeys) && maximumKeys >= 0 && maximumKeys <= 104, "unregistered Redis prefix or invalid key bound");
+  const keys = raw === "" ? [] : raw.split(/\r?\n/);
+  assert(keys.length <= maximumKeys && new Set(keys).size === keys.length, "Redis key bound or uniqueness failed");
+  for (const key of keys) assert(allowed.has(key), "Redis key is outside the registered run contract");
+  return sorted(keys);
 }
 
 function redisKeys(prefix) {
-  const raw = redisCommand("--scan", "--pattern", `${prefix}:*`);
-  return raw ? sorted(raw.split(/\r?\n/).filter(Boolean)) : [];
+  assert(redisPrefixContracts.has(prefix), "unregistered Redis cleanup prefix");
+  return validateRedisKeys(prefix, redisCommand("--scan", "--pattern", `${prefix}:*`), 104);
 }
 
-function redisSnapshot(prefix) {
-  const keys = redisKeys(prefix);
-  return {
-    keys,
-    values: Object.fromEntries(keys.map((key) => [key, Number(redisCommand("GET", key))])),
-    ttlMs: Object.fromEntries(keys.map((key) => [key, Number(redisCommand("PTTL", key))]))
-  };
+async function redisReadCommand(prefix, command, key = null) {
+  const allowed = redisPrefixContracts.get(prefix);
+  assert(allowed && (command === "--scan" && key === null || ["GET", "PTTL"].includes(command) && allowed.has(key)), "Redis read outside registered contract");
+  const argumentsList = command === "--scan" ? [command, "--pattern", `${prefix}:*`] : [command, key];
+  const startedAt = performance.now();
+  try {
+    return await new Promise((resolve, reject) => {
+      let child, failure = null, stdout = "", outputBytes = 0;
+      const fail = (code, cause = null) => {
+        if (!failure) { failure = new Error("bounded Redis read failed", { cause }); failure.code = code; }
+      };
+      try {
+        child = spawn("docker", ["exec", "jdy-erp-redis", "redis-cli", "-n", "0", "--raw", ...argumentsList],
+          { stdio: ["ignore", "pipe", "pipe"], timeout: 10_000, killSignal: "SIGKILL" });
+      } catch (error) { reject(error); return; }
+      let stopRequested = false;
+      const requestStop = () => {
+        if (stopRequested) return;
+        stopRequested = true;
+        try { child.kill("SIGKILL"); } catch (error) {
+          failure = new AggregateError([...(failure ? [failure] : []), error], "bounded Redis stop failed");
+          failure.code = "A135_REDIS_STOP_FAILED";
+        }
+      };
+      const timer = setTimeout(() => { fail("A135_REDIS_TIMEOUT"); requestStop(); }, 10_000);
+      const capture = (chunk, keep) => {
+        outputBytes += Buffer.byteLength(chunk);
+        if (outputBytes > 32_768) { fail("A135_REDIS_OUTPUT_LIMIT"); requestStop(); return; }
+        if (keep && !failure) stdout += chunk.toString("utf8");
+      };
+      child.stdout.on("data", chunk => capture(chunk, true));
+      child.stderr.on("data", chunk => capture(chunk, false));
+      const streamError = error => { if (!failure) failure = error; requestStop(); };
+      child.stdout.on("error", streamError);
+      child.stderr.on("error", streamError);
+      child.on("error", error => { if (!failure) failure = error; });
+      child.once("close", (code, signal) => {
+        clearTimeout(timer);
+        if (code !== 0 || signal) fail(performance.now() - startedAt >= 9_900 ? "A135_REDIS_TIMEOUT" : "A135_REDIS_EXIT");
+        if (failure) reject(failure); else resolve(stdout.replace(/\r?\n$/, ""));
+      });
+    });
+  } catch (error) { throw transportFailure("redis-read", startedAt, error); }
+}
+
+function redisInteger(raw, maximum, label) {
+  const integer = typeof raw === "string" && /^[1-9][0-9]*$/.test(raw);
+  const value = integer ? Number(raw) : NaN;
+  if (!integer || !Number.isSafeInteger(value) || value > maximum) {
+    const failure = new Error("Redis integer value failed validation");
+    failure.code = "A135_REDIS_VALUE_INVALID";
+    failure.redisValueKind = raw === "" ? "empty" : raw === "-2" ? "missing" : raw === "-1" ? "no-expiry" : !integer ? "non-integer" : "out-of-range";
+    failure.redisField = label;
+    throw failure;
+  }
+  return value;
+}
+
+async function redisSnapshot(prefix, maximumKeys) {
+  const startedAt = performance.now();
+  const keys = validateRedisKeys(prefix, await redisReadCommand(prefix, "--scan"), maximumKeys);
+  const values = {}, ttlMs = {};
+  const globalKey = `${prefix}:global`, sourceKey = `${prefix}:source:${sha256("127.0.0.1")}`;
+  // Read the 60-second global key before longer-lived account keys. This
+  // preserves real TTLs; snapshots remain sequential, not atomic Redis reads.
+  const priority = key => key === globalKey ? 0 : key === sourceKey ? 1 : 2;
+  const measurementKeys = [...keys].sort((left, right) => priority(left) - priority(right) || left.localeCompare(right));
+  for (const key of measurementKeys) {
+    try {
+      values[key] = redisInteger(await redisReadCommand(prefix, "GET", key), 1000, "counter");
+      ttlMs[key] = redisInteger(await redisReadCommand(prefix, "PTTL", key), 900_000, "TTL");
+    } catch (error) {
+      if (error?.code === "A135_REDIS_VALUE_INVALID") error.redisKeyKind = key === globalKey ? "global" : key === sourceKey ? "source" : "account";
+      throw transportFailure("redis-read", startedAt, error);
+    }
+  }
+  return { keys, values, ttlMs, elapsedMs: Math.round(performance.now() - startedAt) };
 }
 
 function clearRedisPrefix(prefix) {
   const keys = redisKeys(prefix);
-  for (let index = 0; index < keys.length; index += 100) {
-    redisCommand("DEL", ...keys.slice(index, index + 100));
-  }
-  assert(redisKeys(prefix).length === 0, `Redis prefix ${prefix} was not fully cleared`);
+  for (let index = 0; index < keys.length; index += 100) redisCommand("DEL", ...keys.slice(index, index + 100));
+  assert(redisKeys(prefix).length === 0, "registered Redis run prefix was not fully cleared");
   return keys.length;
 }
 
@@ -482,47 +625,57 @@ function canonicalJson(value) {
 }
 
 async function postPasswordReset(baseUrl, username, contactNote, forwardedFor = "") {
-  let response;
+  let response, text;
   try {
-    response = await postPublicPasswordResetRequest(baseUrl, {
-      username,
-      contactNote,
-      forwardedFor
-    });
+    response = await postPublicPasswordResetRequest(baseUrl, { username, contactNote, forwardedFor });
+    text = await response.text();
   } catch (error) {
-    const reason = error instanceof Error && error.cause instanceof Error
-      ? `${error.name}: ${error.message}; cause=${error.cause.name}: ${error.cause.message}`
-      : error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    throw new Error(`password-reset transport failed for isolated origin ${baseUrl}: ${reason}`, { cause: error });
+    const failure = new Error("password-reset HTTP transport failed", { cause: error });
+    failure.code = "A135_HTTP_TRANSPORT_FAILED";
+    throw failure;
   }
-  const text = await response.text();
   let data = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = { text };
-  }
-  return {
-    status: response.status,
-    data,
-    text,
-    retryAfter: response.headers.get("retry-after")
-  };
+  try { data = text ? JSON.parse(text) : null; } catch { data = { text }; }
+  return { status: response.status, data, text, retryAfter: response.headers.get("retry-after") };
 }
 
-async function postAlreadyRateLimitedPasswordReset(baseUrl, username, contactNote, label) {
-  try {
-    return await postPasswordReset(baseUrl, username, contactNote);
-  } catch (firstError) {
-    // The caller establishes the global limiter at its hard cap before this
-    // request. It is therefore a no-write rejection whether the first socket
-    // reset happened before or after the server observed it; one fresh
-    // connection is safe and distinguishes an idle pooled-connection reset
-    // from a limiter contract failure without retrying accepted submissions.
+async function proveCappedRequest(prefix) {
+  const startedAt = performance.now();
+  const keys = redisRateKeys(prefix, "127.0.0.1", "");
+  const ttls = [];
+  for (const key of [keys.global, keys.source]) {
+    const count = redisInteger(await redisReadCommand(prefix, "GET", key), 1000, "capped counter");
+    assert(count === 100, "capped request requires global and source counters to equal 100");
+    ttls.push(redisInteger(await redisReadCommand(prefix, "PTTL", key), 600_000, "capped TTL"));
+  }
+  const minimumTtl = Math.min(...ttls);
+  assert(minimumTtl - (performance.now() - startedAt) > 10_000, "capped TTL cannot cover HTTP deadline plus safety margin");
+  return { startedAt, minimumTtl };
+}
+
+async function postAlreadyRateLimitedPasswordReset(baseUrl, username, contactNote, prefix) {
+  const errors = [];
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    const checkStartedAt = performance.now();
+    let proof;
     try {
+      proof = await proveCappedRequest(prefix);
+      assert(proof.minimumTtl - (performance.now() - proof.startedAt) > 10_000, "capped TTL exhausted before HTTP send");
+    } catch (error) {
+      throw transportFailure("capped-check", checkStartedAt,
+        new AggregateError([...errors, error], "capped request proof failed"), attempt);
+    }
+    const startedAt = performance.now();
+    try {
+      // The global hard cap is proved again for each attempt. This does not
+      // imply that fetch creates a new connection; accepted writes are never retried.
       return await postPasswordReset(baseUrl, username, contactNote);
-    } catch (retryError) {
-      throw new AggregateError([firstError, retryError], `${label} transport failed before and after the safe capped-request retry`);
+    } catch (error) {
+      if (error?.code !== "A135_HTTP_TRANSPORT_FAILED") throw error;
+      errors.push(error);
+      if (attempt === 2) throw transportFailure("capped-request", startedAt,
+        new AggregateError(errors, "capped request transport failed twice"), attempt);
+      transportDiagnostics.push(safeTransportDiagnostic("capped-request", startedAt, error, attempt));
     }
   }
 }
@@ -866,6 +1019,12 @@ async function runPasswordResetIsolation() {
     { label: "local-production", profile: "local,production", redisPrefix: `jdy:a135:{${token}-guard-local-production}` }
   ];
   const prefixes = [sourcePrefix, mainPrefix, badRedisPrefix, ...profileGuardScenarios.map((scenario) => scenario.redisPrefix)];
+  const sourceUnknowns = Array.from({ length: 11 }, (_value, index) => `${sourceUsernamePrefix}${String(index + 1).padStart(3, "0")}`);
+  const globalUnknowns = Array.from({ length: 101 }, (_value, index) => `${globalUsernamePrefix}${String(index + 1).padStart(3, "0")}`);
+  registerRedisPrefixContracts(token, [
+    ["source", sourceUnknowns], ["main", [...globalUnknowns, ...fixtureUsers]], ["bad", fixtureUsers],
+    ["guard-default", []], ["guard-production", []], ["guard-local-production", []]
+  ]);
   const processes = [];
   let dummyServer = null;
   let failure = null;
@@ -884,6 +1043,7 @@ async function runPasswordResetIsolation() {
     },
     knownAccounts: {},
     responseContract: {},
+    transportDiagnostics,
     processes: [],
     cleanup: {
       redisKeysDeleted: {},
@@ -1016,6 +1176,7 @@ async function runPasswordResetIsolation() {
     }
     assert(fixtureState(userPrefix).users === 0, `fixture prefix ${userPrefix} is not clean`);
 
+    passwordResetCheckpoint = "profile-guards";
     for (const scenario of profileGuardScenarios) {
       const { processInfo, outcome } = await expectProfileGuardStartupFailure({
         name: `profile-guard-${scenario.label}-${token}`,
@@ -1050,7 +1211,7 @@ async function runPasswordResetIsolation() {
       processRegistry: processes
     });
     isolation.processes.push({ name: sourceBackend.name, port: sourceBackend.port, log: path.relative(rootDir, sourceBackend.logPath) });
-    const sourceUnknowns = Array.from({ length: 11 }, (_value, index) => `${sourceUsernamePrefix}${String(index + 1).padStart(3, "0")}`);
+    passwordResetCheckpoint = "source-requests";
     for (let index = 0; index < 10; index += 1) {
       const response = await postPasswordReset(
         sourceBackend.baseUrl,
@@ -1060,7 +1221,9 @@ async function runPasswordResetIsolation() {
       );
       verifyResponse(response, `source request ${index + 1}`);
     }
-    const sourceBeforeLimit = redisSnapshot(sourcePrefix);
+    passwordResetCheckpoint = "source-before-snapshot";
+    const sourceBeforeLimit = await redisSnapshot(sourcePrefix, 12);
+    passwordResetCheckpoint = "source-rejection";
     const sourceLimitResponse = await postPasswordReset(
       sourceBackend.baseUrl,
       sourceUnknowns[10],
@@ -1068,7 +1231,9 @@ async function runPasswordResetIsolation() {
       "203.0.113.11"
     );
     verifyResponse(sourceLimitResponse, "source request 11");
-    const sourceAfterLimit = redisSnapshot(sourcePrefix);
+    passwordResetCheckpoint = "source-after-snapshot";
+    const sourceAfterLimit = await redisSnapshot(sourcePrefix, 12);
+    passwordResetCheckpoint = "source-assertions";
     const sourceKeys = redisRateKeys(sourcePrefix, "127.0.0.1", sourceUnknowns[0]);
     const sourceEleventhKeys = redisRateKeys(sourcePrefix, "127.0.0.1", sourceUnknowns[10]);
     assert(sourceBeforeLimit.values[sourceKeys.global] === 10 && sourceBeforeLimit.values[sourceKeys.source] === 10, `source counters should be 10 before rejection: ${JSON.stringify(sourceBeforeLimit.values)}`);
@@ -1093,6 +1258,7 @@ async function runPasswordResetIsolation() {
     assert(canonicalJson(passwordResetFingerprint()) === canonicalJson(baselineFingerprint), "source limiting must not change password-reset request/log/outbox data");
     isolation.source = {
       requests: 11,
+      snapshotElapsedMs: { before: sourceBeforeLimit.elapsedMs, after: sourceAfterLimit.elapsedMs },
       applicationDefaultLimitsUsed: true,
       forwardedForVaried: true,
       globalCount: sourceAfterLimit.values[sourceKeys.global],
@@ -1117,20 +1283,24 @@ async function runPasswordResetIsolation() {
       processRegistry: processes
     });
     isolation.processes.push({ name: mainBackend.name, port: mainBackend.port, log: path.relative(rootDir, mainBackend.logPath) });
-    const globalUnknowns = Array.from({ length: 101 }, (_value, index) => `${globalUsernamePrefix}${String(index + 1).padStart(3, "0")}`);
+    passwordResetCheckpoint = "global-requests";
     for (let index = 0; index < 100; index += 1) {
       const response = await postPasswordReset(mainBackend.baseUrl, globalUnknowns[index], `A135 global probe ${token} ${index + 1}`);
       verifyResponse(response, `global request ${index + 1}`);
     }
-    const globalBeforeLimit = redisSnapshot(mainPrefix);
+    passwordResetCheckpoint = "global-before-snapshot";
+    const globalBeforeLimit = await redisSnapshot(mainPrefix, 102);
+    passwordResetCheckpoint = "global-rejection";
     const globalLimitResponse = await postAlreadyRateLimitedPasswordReset(
       mainBackend.baseUrl,
       globalUnknowns[100],
       `A135 global probe ${token} 101`,
-      "global request 101"
+      mainPrefix
     );
     verifyResponse(globalLimitResponse, "global request 101");
-    const globalAfterLimit = redisSnapshot(mainPrefix);
+    passwordResetCheckpoint = "global-after-snapshot";
+    const globalAfterLimit = await redisSnapshot(mainPrefix, 102);
+    passwordResetCheckpoint = "global-assertions";
     const globalKeys = redisRateKeys(mainPrefix, "127.0.0.1", globalUnknowns[0]);
     const globalRejectedAccountKey = redisRateKeys(mainPrefix, "127.0.0.1", globalUnknowns[100]).account;
     assert(globalBeforeLimit.values[globalKeys.global] === 100 && globalBeforeLimit.values[globalKeys.source] === 100, `global counters should be 100 before rejection: ${JSON.stringify(globalBeforeLimit.values)}`);
@@ -1141,6 +1311,7 @@ async function runPasswordResetIsolation() {
     assert(canonicalJson(passwordResetFingerprint()) === canonicalJson(baselineFingerprint), "global limiting must not change password-reset request/log/outbox data");
     isolation.global = {
       requests: 101,
+      snapshotElapsedMs: { before: globalBeforeLimit.elapsedMs, after: globalAfterLimit.elapsedMs },
       globalCount: globalAfterLimit.values[globalKeys.global],
       sourceCount: globalAfterLimit.values[globalKeys.source],
       accountKeyCount: globalAfterLimit.keys.filter((key) => key.includes(":account:")).length,
@@ -1149,6 +1320,7 @@ async function runPasswordResetIsolation() {
     };
     isolation.cleanup.redisKeysDeleted.mainUnknown = clearRedisPrefix(mainPrefix);
 
+    passwordResetCheckpoint = "bad-redis";
     isolation.fixtureUsers = createPasswordResetUsers(userPrefix, fixtureUsers.length);
     dummyServer = await startDisconnectingTcpServer();
     let badRedisBackend = null;
@@ -1201,6 +1373,7 @@ async function runPasswordResetIsolation() {
       }
     }
 
+    passwordResetCheckpoint = "known-accounts";
     const user1 = fixtureUsers[0];
     const firstContact = `A135 first contact ${token}`;
     const changedContact = `A135 changed contact ${token}`;
@@ -1241,7 +1414,8 @@ async function runPasswordResetIsolation() {
     assert(finalFixtureState.done === 1 && finalFixtureState.pending === 50, `fixture statuses should be DONE=1/PENDING=50, got ${JSON.stringify(finalFixtureState)}`);
     assert(finalFixtureState.requestLogs === 51 && finalFixtureState.outbox === 0, `fixture should contain 51 request logs and zero outbox rows, got ${JSON.stringify(finalFixtureState)}`);
     assert(fixtureRequestRow(fixtureUsers[51]) == null, "user52 must have zero password-reset request rows at the pending cap");
-    const finalMainRedis = redisSnapshot(mainPrefix);
+    passwordResetCheckpoint = "known-final-snapshot";
+    const finalMainRedis = await redisSnapshot(mainPrefix, 53);
     const finalMainKeys = redisRateKeys(mainPrefix, "127.0.0.1", fixtureUsers[51]);
     assert(finalMainRedis.values[finalMainKeys.global] === 51 && finalMainRedis.values[finalMainKeys.source] === 51, `final limiter counters should be 51 after 50 accepted + one cap-rejected request: ${JSON.stringify(finalMainRedis.values)}`);
     assert(finalMainRedis.values[finalMainKeys.account] === 1, "the pending-cap request must consume one account-rate key without writing the database");
@@ -1285,8 +1459,7 @@ async function runPasswordResetIsolation() {
   result.intentionalSideEffects.passwordResetFixturesRestored = isolation.cleanup.fingerprintRestored === true;
   result.intentionalSideEffects.passwordResetIsolationLogsRetained = isolation.processes.map((processInfo) => processInfo.log);
   if (!isolation.ok) {
-    const messages = [failure ? errorText(failure) : "", ...isolation.cleanup.errors].filter(Boolean);
-    throw new Error(messages.join("\n"));
+    throw new AggregateError([...(failure ? [failure] : []), ...isolation.cleanup.errors.map(message => new Error(message))], "A135 password reset isolation failed", { cause: failure });
   }
   return isolation;
 }
@@ -1294,6 +1467,7 @@ async function runPasswordResetIsolation() {
 try {
   result.passwordReset = await runPasswordResetIsolation();
 
+  passwordResetCheckpoint = "public-api";
   const anonymousSession = await request("", "/api/system/session");
   expectStatus("anonymous session", anonymousSession, 200);
   assertPublicSession(anonymousSession.data, "anonymous session");
@@ -1341,6 +1515,7 @@ try {
   result.management.warehouseStatus = warehouseManage.status;
   result.management.adminAccountSetCodes = accountSetCodes(adminManage.data);
 
+  passwordResetCheckpoint = "browser";
   browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport });
   page = await context.newPage();

@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "currentDocCount": 36,
+  "taskState": "active",
+  "reportCount": 232,
+  "reportFileListSha256": "9c2272c71ae4453ce563c390f7182419f8dc6113732aa53638741ff058593f4a",
+  "command": "node scripts/docs-governance-check.mjs"
+}

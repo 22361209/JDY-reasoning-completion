@@ -1,0 +1,130 @@
+{
+  "files": 25,
+  "entries": [
+    {
+      "path": "docs-governance.json",
+      "bytes": 238,
+      "sha256": "02bb25612c8d91e9ae1514e6dc04a37f2ac06f6cfdd791ad1d63c7f416139234"
+    },
+    {
+      "path": "independent-archive-review.json",
+      "bytes": 756,
+      "sha256": "08ae275dbe26bd2c81b0fc4f0f2a29d9bead13ae198f82f50999fc30917c299f"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 8890,
+      "sha256": "c4d08b6629737d3572f723a7b14a079d8cc5fa7c0ce5b6952d626d583966bdb3"
+    },
+    {
+      "path": "source-binding.json",
+      "bytes": 1417,
+      "sha256": "e4ad4a259e30932a7c9b6636d115afff552bcaad0ffcf2de8e5d5e8d8cb200f5"
+    },
+    {
+      "path": "stage1/current-child-result.json",
+      "bytes": 5768,
+      "sha256": "eb3793fe38aa49f26d3c984c8bd7a54622ac2d09f17009f027fa9fde5ab1e689"
+    },
+    {
+      "path": "stage1/independent-forensic-review.json",
+      "bytes": 812,
+      "sha256": "e76e55e156068304e13e79c8bef54c73e0ba3e92570c365f3e4e5692503bcdc2"
+    },
+    {
+      "path": "stage1/pre-entry-refusal.json",
+      "bytes": 580,
+      "sha256": "924d2e0cd2911133f9f9c26f26691d9d08195226d0a9c25528197912659dc577"
+    },
+    {
+      "path": "stage1/pre-gate-review.json",
+      "bytes": 710,
+      "sha256": "24eec0b1d8bae09e7c6b5784f14fbb939a6c8f50df4dd93fc1861e680233ba07"
+    },
+    {
+      "path": "stage1/review-binding.json",
+      "bytes": 2850,
+      "sha256": "aadea5bc41676776b081c6afdad46e4413c7254810945afe451149669da6a8c2"
+    },
+    {
+      "path": "stage1/runner-summary.json",
+      "bytes": 1239,
+      "sha256": "90af96cf378fe4e0b6e1837d2fff8c619b3dc548d22ac7ee662482abaafb8e45"
+    },
+    {
+      "path": "stage1/source/a135-public-security-boundary-regression.mjs.txt",
+      "bytes": 70474,
+      "sha256": "21b6ad603744be427bd07d35c0a40d83e44ccc238ffbe0481391b2c49524c06f"
+    },
+    {
+      "path": "stage1/source/a210-r7-password-reset-transport-contract.mjs.txt",
+      "bytes": 13600,
+      "sha256": "74c4510f55bd4e6db7f204858fb65271da1fa888e374941a525f0f92f34becbc"
+    },
+    {
+      "path": "stage1/terminal.json",
+      "bytes": 395,
+      "sha256": "c2b74f6d60d55258f102aabafafa357c20f34a461a8d5e235a9eb4d0e87cf711"
+    },
+    {
+      "path": "stage1/transport-contract.json",
+      "bytes": 2940,
+      "sha256": "5ec24c391f7c05b7e1ebd020ad77e0b1033ea6d382453ed827251038041b0ae5"
+    },
+    {
+      "path": "stage2/current-child-result.json",
+      "bytes": 8598,
+      "sha256": "7f57a85e1152d7809c27f18cf8ac273e9bf53209d5456d713ad01f0580565439"
+    },
+    {
+      "path": "stage2/independent-evidence-review.json",
+      "bytes": 835,
+      "sha256": "ed1bf6dee9c0c4c4f509d319cd4db505a2f93bfcf345641f845d7ff603498d66"
+    },
+    {
+      "path": "stage2/independent-source-review.json",
+      "bytes": 1307,
+      "sha256": "fee09846bb1606aa6790cb29c9e47fbc276af1b5962942a0dce5a41ce4974885"
+    },
+    {
+      "path": "stage2/pre-gate-review.json",
+      "bytes": 725,
+      "sha256": "5b16320c06e5e6428196586f630cea80af6fa0dc8f801b1eb79076f78d00a780"
+    },
+    {
+      "path": "stage2/review-binding.json",
+      "bytes": 2899,
+      "sha256": "c673ef8bf367284d31fbcf0e5bca10706d79060565a715d5129d3ccf1ec068e8"
+    },
+    {
+      "path": "stage2/runner-summary.json",
+      "bytes": 1240,
+      "sha256": "9c48b9aea26128a76facff2456e500d89fe66ab7ba56b5dfc57a7d8b8cf3fb20"
+    },
+    {
+      "path": "stage2/source/a135-public-security-boundary-regression.mjs.txt",
+      "bytes": 73582,
+      "sha256": "99b910ced7736fb5e6c0f51e5eb694a8a42e0ac4e05791cee9a8cb7e0fe8ed32"
+    },
+    {
+      "path": "stage2/source/a210-r7-password-reset-transport-contract.mjs.txt",
+      "bytes": 15363,
+      "sha256": "d6e2bc34699056d6b9e7d4cc9ad18fc7f660c06249d24b05c94ba8cada7afdbb"
+    },
+    {
+      "path": "stage2/stage2-observations.json",
+      "bytes": 2060,
+      "sha256": "87159113017c912be3f4a83c421f985c90f1e2c3af7d2d9e2c0ab1bee512db1a"
+    },
+    {
+      "path": "stage2/terminal.json",
+      "bytes": 395,
+      "sha256": "7e3a9610d3d4aed27f2db69b1607ec31552c6a280a8e998dcee9411db655bee4"
+    },
+    {
+      "path": "stage2/transport-contract.json",
+      "bytes": 3111,
+      "sha256": "a4627ce9799ee963368f74670104bee12ad6176d5a6615839a6cd3b5cb3364f3"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "ok": false,
+  "runId": "760d843fdf504b908f930f8d1d86eefc",
+  "script": "scripts/a135-public-security-boundary-regression.mjs",
+  "scriptSha256": "99b910ced7736fb5e6c0f51e5eb694a8a42e0ac4e05791cee9a8cb7e0fe8ed32",
+  "rootDigest": "2d0bf8c2f7de1e6d411ca9d1cafece5c938d4ae5495cef06ff080c012132af81",
+  "childSource": "verification/a135-public-security-boundary-regression.json",
+  "childOriginalSha256": "7f57a85e1152d7809c27f18cf8ac273e9bf53209d5456d713ad01f0580565439",
+  "childBatch": "20261003204108",
+  "childToken": "29b3204a27b9",
+  "binding": "actual full JSON stdout tail plus entry time, batch/token, fixed-path capture source and original SHA; old restored candidates excluded",
+  "childOk": false,
+  "cleanupErrors": [],
+  "passwordResetOk": false,
+  "passwordResetCleanup": {
+    "redisKeysDeleted": {
+      "source": 11,
+      "mainUnknown": 100,
+      "jdy:a135:{29b3204a27b9-source}": 0,
+      "jdy:a135:{29b3204a27b9-main}": 0,
+      "jdy:a135:{29b3204a27b9-bad}": 0,
+      "jdy:a135:{29b3204a27b9-guard-default}": 0,
+      "jdy:a135:{29b3204a27b9-guard-production}": 0,
+      "jdy:a135:{29b3204a27b9-guard-local-production}": 0
+    },
+    "errors": [],
+    "signalHandling": {
+      "graceful": [
+        "SIGHUP",
+        "SIGINT",
+        "SIGTERM"
+      ],
+      "uncatchable": {
+        "SIGKILL": "cleanup cannot run; unique database and Redis prefixes remain discoverable for manual residue removal"
+      }
+    },
+    "exitLastResortKills": [],
+    "fixtureResidue": {
+      "done": 0,
+      "roles": 0,
+      "users": 0,
+      "grants": 0,
+      "outbox": 0,
+      "pending": 0,
+      "requests": 0,
+      "requestLogs": 0
+    },
+    "fixtureRequestResidue": 0,
+    "restoredFingerprint": {
+      "requests": "9c3e458b9f7c2412131aede1d98e0253",
+      "requestLogs": "1c11a8633f77cdb93c5595aa10e9481e",
+      "resetOutbox": "0347bc71f0129e5e7e809bc9e2392b17"
+    },
+    "fingerprintRestored": true,
+    "forcedProcessKills": []
+  },
+  "transportDiagnostics": [],
+  "responseContract": {},
+  "screenshots": [],
+  "missingScreenshots": [
+    "verification/playwright/a135-public-login-20261003204108.png",
+    "verification/playwright/a135-warehouse-authorized-account-sets-20261003204108.png"
+  ],
+  "ledger": {
+    "originalSha256": "7ef8d4f740c7007d6f32107f6714fac4848fc7c8305f3b614b599586a1720b0a",
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 506,
+    "dockerCompletedCount": 506,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 12,
+      "redis-cli": 494
+    }
+  },
+  "limitations": [
+    "Signature/count verification consumes captured original bytes and observed owner reference; parent runner independently proved process and Docker closure. Raw ledger and owner remain private.",
+    "PNG source/dimensions bound here; separate actual pixel review required."
+  ]
+}

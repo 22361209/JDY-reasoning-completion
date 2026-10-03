@@ -1,0 +1,22 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "scope": "Independent source and existing offline evidence review; standard targeted result reviewed separately",
+  "sourceSha256": "99b910ced7736fb5e6c0f51e5eb694a8a42e0ac4e05791cee9a8cb7e0fe8ed32",
+  "offlineContractCount": 45,
+  "findings": [],
+  "checked": [
+    "Successful child construction settles only at close; synchronous construction failure has no child",
+    "stdout/stderr/kill errors do not release the read before close",
+    "Each capped attempt re-reads all four values and subtracts complete proof elapsed time again at dispatch",
+    "At most two requests; retry restricted to HTTP or body transport failure, not response assertions",
+    "global/source/account measurement order retains returned key order and original TTL settings",
+    "167 uniform responses, three profile refusals, bad Redis, known users, API and browser boundaries retained",
+    "Cleanup, full database fingerprints and scope boundaries unchanged",
+    "Safe fixed-enum diagnostic tree bounds depth, nodes and child arrays without raw keys or values"
+  ],
+  "limitations": [
+    "No business gate or offline tests were rerun for this review",
+    "Stage1 localized integer rejection does not prove original value or expiration cause"
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "batch": "20261003204108",
+  "generatedAt": "2026-10-03T20:41:08.976Z",
+  "ok": false,
+  "requests": [],
+  "anonymous": {},
+  "authenticated": {},
+  "management": {},
+  "passwordReset": {
+    "token": "29b3204a27b9",
+    "ok": false,
+    "source": {
+      "requests": 11,
+      "snapshotElapsedMs": {
+        "before": 46533,
+        "after": 47158
+      },
+      "applicationDefaultLimitsUsed": true,
+      "forwardedForVaried": true,
+      "globalCount": 10,
+      "sourceCount": 10,
+      "accountKeyCount": 10,
+      "rejectedAccountKeyCreated": false,
+      "redisKeyCount": 12,
+      "ttlMs": {
+        "jdy:a135:{29b3204a27b9-source}:global": 1954,
+        "jdy:a135:{29b3204a27b9-source}:source:12ca17b49af2289436f303e0166030a21e525d266e209267433801a8fd4071a0": 538190,
+        "jdy:a135:{29b3204a27b9-source}:account:102c4f36018d4fb0e02ecea8071f4f3575682fb8ee71fb0a5d6c64d0e315a4c1": 839805,
+        "jdy:a135:{29b3204a27b9-source}:account:1c298039eb60bc96e8132920270a9b582991314b8d4308402e15eaa2c9524c18": 831118,
+        "jdy:a135:{29b3204a27b9-source}:account:2e996351f36c3ad72396347aa25d4ca158bfdf20bc653b846ea38331da10e8ba": 827865,
+        "jdy:a135:{29b3204a27b9-source}:account:3c09b3966db5c0217994adc7464fc4c0d6c31378be5134d2d41401b1d5404a59": 825903,
+        "jdy:a135:{29b3204a27b9-source}:account:67e65b0951eb7c52b1dcc55f10cb8d205f5d49a96c06a2119966da938cb7a670": 823341,
+        "jdy:a135:{29b3204a27b9-source}:account:76fd36ee4afe340c5aa2ded684d9d84523c0ce90f59cbafc608b19427ca0e37b": 820262,
+        "jdy:a135:{29b3204a27b9-source}:account:9468b347e1bb67069fa34e5705a3492b1cd90123d9cad964dea4c93277cfe72e": 815270,
+        "jdy:a135:{29b3204a27b9-source}:account:a65625c4501f663f72d11595f8bc2e9cac2caa1294903202ae05f74bbc8a4afc": 810284,
+        "jdy:a135:{29b3204a27b9-source}:account:a8e3dedbba8f5600f8f2099e85f8c6acb58f7003c8929365cb56ab130f2c0348": 804087,
+        "jdy:a135:{29b3204a27b9-source}:account:f0bd39ebb2ac04008b679dbd9ba024d597400f02389905a9e0eeb17ba5e163c6": 802220
+      },
+      "databaseUnchanged": true
+    },
+    "global": {
+      "requests": 101,
+      "snapshotElapsedMs": {
+        "before": 385439,
+        "after": 386611
+      },
+      "globalCount": 100,
+      "sourceCount": 100,
+      "accountKeyCount": 100,
+      "rejectedAccountKeyCreated": false,
+      "databaseUnchanged": true
+    },
+    "badRedis": {},
+    "profileGuard": {
+      "expectedMessage": "非 local/test/regression 环境不得放宽密码找回 Redis 门禁",
+      "probes": [
+        {
+          "label": "default",
+          "profiles": "<default>",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 61976,
+          "log": "verification/a135-password-reset-isolation/profile-guard-default-29b3204a27b9-20261003204108.log"
+        },
+        {
+          "label": "production",
+          "profiles": "production",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 61992,
+          "log": "verification/a135-password-reset-isolation/profile-guard-production-29b3204a27b9-20261003204108.log"
+        },
+        {
+          "label": "local-production",
+          "profiles": "local,production",
+          "sourceMaxAttempts": 1000,
+          "exitCode": 1,
+          "healthReached": false,
+          "guardMessageFound": true,
+          "port": 62005,
+          "log": "verification/a135-password-reset-isolation/profile-guard-local-production-29b3204a27b9-20261003204108.log"
+        }
+      ]
+    },
+    "knownAccounts": {},
+    "responseContract": {},
+    "transportDiagnostics": [],
+    "processes": [
+      {
+        "name": "profile-guard-default-29b3204a27b9",
+        "port": 61976,
+        "log": "verification/a135-password-reset-isolation/profile-guard-default-29b3204a27b9-20261003204108.log"
+      },
+      {
+        "name": "profile-guard-production-29b3204a27b9",
+        "port": 61992,
+        "log": "verification/a135-password-reset-isolation/profile-guard-production-29b3204a27b9-20261003204108.log"
+      },
+      {
+        "name": "profile-guard-local-production-29b3204a27b9",
+        "port": 62005,
+        "log": "verification/a135-password-reset-isolation/profile-guard-local-production-29b3204a27b9-20261003204108.log"
+      },
+      {
+        "name": "source-29b3204a27b9",
+        "port": 62023,
+        "log": "verification/a135-password-reset-isolation/source-29b3204a27b9-20261003204108.log"
+      },
+      {
+        "name": "main-29b3204a27b9",
+        "port": 62267,
+        "log": "verification/a135-password-reset-isolation/main-29b3204a27b9-20261003204108.log"
+      }
+    ],
+    "cleanup": {
+      "redisKeysDeleted": {
+        "source": 11,
+        "mainUnknown": 100,
+        "jdy:a135:{29b3204a27b9-source}": 0,
+        "jdy:a135:{29b3204a27b9-main}": 0,
+        "jdy:a135:{29b3204a27b9-bad}": 0,
+        "jdy:a135:{29b3204a27b9-guard-default}": 0,
+        "jdy:a135:{29b3204a27b9-guard-production}": 0,
+        "jdy:a135:{29b3204a27b9-guard-local-production}": 0
+      },
+      "errors": [],
+      "signalHandling": {
+        "graceful": [
+          "SIGHUP",
+          "SIGINT",
+          "SIGTERM"
+        ],
+        "uncatchable": {
+          "SIGKILL": "cleanup cannot run; unique database and Redis prefixes remain discoverable for manual residue removal"
+        }
+      },
+      "exitLastResortKills": [],
+      "fixtureResidue": {
+        "done": 0,
+        "roles": 0,
+        "users": 0,
+        "grants": 0,
+        "outbox": 0,
+        "pending": 0,
+        "requests": 0,
+        "requestLogs": 0
+      },
+      "fixtureRequestResidue": 0,
+      "restoredFingerprint": {
+        "requests": "9c3e458b9f7c2412131aede1d98e0253",
+        "requestLogs": "1c11a8633f77cdb93c5595aa10e9481e",
+        "resetOutbox": "0347bc71f0129e5e7e809bc9e2392b17"
+      },
+      "fingerprintRestored": true,
+      "forcedProcessKills": []
+    },
+    "baselineFingerprint": {
+      "requests": "9c3e458b9f7c2412131aede1d98e0253",
+      "requestLogs": "1c11a8633f77cdb93c5595aa10e9481e",
+      "resetOutbox": "0347bc71f0129e5e7e809bc9e2392b17"
+    },
+    "baselinePendingCount": 0,
+    "fixtureUsers": {
+      "done": 0,
+      "roles": 52,
+      "users": 52,
+      "grants": 52,
+      "outbox": 0,
+      "pending": 0,
+      "requests": 0,
+      "requestLogs": 0
+    },
+    "error": "{\"stage\":\"isolation\",\"checkpoint\":\"bad-redis\",\"elapsedMs\":0,\"attempt\":0,\"error\":{\"name\":\"Error\",\"code\":null,\"errno\":null,\"syscall\":null,\"redisValueKind\":null,\"redisField\":null,\"redisKeyKind\":null,\"cause\":null,\"errors\":[]}}"
+  },
+  "browser": {
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "consoleMessages": [],
+    "failedResponses": [],
+    "screenshots": [
+      "verification/playwright/a135-public-login-20261003204108.png",
+      "verification/playwright/a135-warehouse-authorized-account-sets-20261003204108.png"
+    ]
+  },
+  "cleanup": {
+    "apiSessions": {},
+    "browserSession": null,
+    "errors": []
+  },
+  "intentionalSideEffects": {
+    "loginAuditRetained": true,
+    "sessionLifecycleUpdatesRetained": true,
+    "loginAttempts": [
+      "ADMIN API",
+      "WAREHOUSE API",
+      "FINANCE API",
+      "WAREHOUSE browser"
+    ],
+    "note": "The script creates no business fixture. It logs out every session but retains normal successful-login audit rows and login/logout session version updates as required by the A135 contract.",
+    "passwordResetFixturesRestored": true,
+    "passwordResetIsolationLogsRetained": [
+      "verification/a135-password-reset-isolation/profile-guard-default-29b3204a27b9-20261003204108.log",
+      "verification/a135-password-reset-isolation/profile-guard-production-29b3204a27b9-20261003204108.log",
+      "verification/a135-password-reset-isolation/profile-guard-local-production-29b3204a27b9-20261003204108.log",
+      "verification/a135-password-reset-isolation/source-29b3204a27b9-20261003204108.log",
+      "verification/a135-password-reset-isolation/main-29b3204a27b9-20261003204108.log"
+    ]
+  },
+  "error": "{\"stage\":\"isolation\",\"checkpoint\":\"bad-redis\",\"elapsedMs\":0,\"attempt\":0,\"error\":{\"name\":\"AggregateError\",\"code\":null,\"errno\":null,\"syscall\":null,\"redisValueKind\":null,\"redisField\":null,\"redisKeyKind\":null,\"cause\":{\"name\":\"Error\",\"code\":null,\"errno\":null,\"syscall\":null,\"redisValueKind\":null,\"redisField\":null,\"redisKeyKind\":null,\"cause\":null,\"errors\":[]},\"errors\":[]}}"
+}

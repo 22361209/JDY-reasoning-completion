@@ -1,6 +1,6 @@
 ---
-reportCount: 231
-reportFileListSha256: 12e7cd8f05a8f4b99dc786e89c83e87a8655624b1bdbbcda7b71a165c7015e27
+reportCount: 232
+reportFileListSha256: 9c2272c71ae4453ce563c390f7182419f8dc6113732aa53638741ff058593f4a
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 12e7cd8f05a8f4b99dc786e89c83e87a8655624b1bdbbcda7b71a165c7
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R7 异步读取与隔离等待检查点](验收报告-A210-R7-异步读取与隔离等待检查点-20261004.md)：两阶段失败保留，最新source/global通过但bad启动等待阻断；八闭包及恢复通过，未验收，继续独立R12。
 
 - [A210-R5 精确恢复与退出分类最终收口](验收报告-A210-R5-精确恢复与退出分类最终收口-20261004.md)：原恢复证据与R6当前PASS完成独立适用性核对，R5关闭；旧失败保留。
 

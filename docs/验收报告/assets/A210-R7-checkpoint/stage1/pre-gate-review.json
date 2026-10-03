@@ -1,0 +1,17 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "decision": "PASS",
+  "sourceSha256": "21b6ad603744be427bd07d35c0a40d83e44ccc238ffbe0481391b2c49524c06f",
+  "guardSha256": "f2a6599573d0c9f155d9fdb61c2417bda9f49b2e797b4b6092c02d69a9974e76",
+  "contractCount": 43,
+  "checks": [
+    "internal diagnostic WeakMap or safe projection",
+    "pipe errors and kill exceptions settle only after close",
+    "exact Redis key validation preserves trailing spaces/newlines",
+    "actual source extraction matches saved43PASS"
+  ],
+  "limits": [
+    "Controlled child/HTTP and classifier, real integration remains targeted",
+    "104 bound case checks argument105 refusal;13/12case proves actual key count overflow"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "runId": "760d843fdf504b908f930f8d1d86eefc",
+  "childOriginalSha256": "7f57a85e1152d7809c27f18cf8ac273e9bf53209d5456d713ad01f0580565439",
+  "status": "FAIL; unaccepted checkpoint",
+  "checkpoint": "bad-redis",
+  "source": {
+    "requests": 11,
+    "snapshotElapsedMs": {
+      "before": 46533,
+      "after": 47158
+    },
+    "globalCount": 10,
+    "sourceCount": 10,
+    "accountKeyCount": 10,
+    "rejectedAccountKeyCreated": false,
+    "databaseUnchanged": true
+  },
+  "global": {
+    "requests": 101,
+    "snapshotElapsedMs": {
+      "before": 385439,
+      "after": 386611
+    },
+    "globalCount": 100,
+    "sourceCount": 100,
+    "accountKeyCount": 100,
+    "rejectedAccountKeyCreated": false,
+    "databaseUnchanged": true
+  },
+  "profileRefusals": 3,
+  "missingScreenshots": [
+    "verification/playwright/a135-public-login-20261003204108.png",
+    "verification/playwright/a135-warehouse-authorized-account-sets-20261003204108.png"
+  ],
+  "noExternalTermination": true,
+  "lastPreCleanupDockerCount": 490,
+  "lastPreCleanupTools": {
+    "redis-cli": 482,
+    "psql": 8
+  },
+  "badBackendLogStarted": "2026-10-03T20:57:56.966Z",
+  "badBackendGracefulShutdownObserved": "2026-10-03T21:13:07Z",
+  "mainBackendGracefulShutdownObserved": "2026-10-03T21:13:12Z",
+  "sample": {
+    "kind": "one-second read-only macOS process sample",
+    "sha256": "a25ab854625f70b856b153e356f97964bde13ea94ad98c72ca6f5cb8e6fdcb22",
+    "bytes": 292801,
+    "sameProcessStartBeforeAfter": true,
+    "observedSyncNativeSymbols": [
+      "SyncProcessRunner",
+      "RealPath",
+      "lstat"
+    ],
+    "singleObservedNodeCpuPercent": 83.2,
+    "limits": "Not a benchmark or proof of a particular JS call, HTTP status, or failure cause."
+  },
+  "sourceObservationLimits": "Second source globalTTL1954ms is a single measurement, not a guaranteed performance margin.",
+  "failureBoundary": "Before startIsolatedBackend returned and next SQL checkpoint; failure cause not available as exact status/message.",
+  "badBackendDispatcherInitialized": "2026-10-03T20:57:59.131Z"
+}

@@ -1,0 +1,21 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "verdict": "PASS_FOR_UNACCEPTED_CHECKPOINT",
+  "packageAccepted": false,
+  "reviewedFiles": 24,
+  "indexedEntries": 23,
+  "checks": {
+    "indexPathsSizesHashes": true,
+    "provenance19ExactCopies": true,
+    "twoParentWhitelistProjections": true,
+    "bothSourceVersionsAndFrozenBaseline": true,
+    "unchangedGuardAndCaptureJournal": true,
+    "noPrivateCredentialsRawLogsOwnerLedgerSamplePublished": true,
+    "reportNoOverclaimAndTombstoneExplicit": true
+  },
+  "limits": [
+    "Uses saved parent and child evidence; no new database query.",
+    "R7 remains unaccepted, both runs FAIL, missing two screenshots.",
+    "Additional review/governance receipts indexed separately."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "reviewer": "/root/a209_acceptance_design",
+  "stage": 2,
+  "decision": "PASS",
+  "sourceSha256": "99b910ced7736fb5e6c0f51e5eb694a8a42e0ac4e05791cee9a8cb7e0fe8ed32",
+  "contractCount": 45,
+  "checks": [
+    "Only measurement order and safe checkpoint/diagnostic fields changed",
+    "TTL/request limits/commands/cleanup permissions/original assertions unchanged",
+    "50reads x1.8sec model reads second global GET/PTTL at48.6/50.4seconds before60",
+    "Empty-key diagnosis excludes raw values and full keys"
+  ],
+  "limits": [
+    "Simulated-clock evidence does not establish first failure cause or actual performance bound.",
+    "Actual stage1FAIL is preserved; new implementation receives one stage2targeted."
+  ]
+}

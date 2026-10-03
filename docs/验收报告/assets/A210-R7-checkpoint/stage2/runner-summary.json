@@ -1,0 +1,39 @@
+{
+  "runId": "760d843fdf504b908f930f8d1d86eefc",
+  "ok": false,
+  "tier": "area:security",
+  "resultTier": "area:security-only-a135-public-security-boundary-regression",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-03T20:40:40.963Z",
+  "finishedAt": "2026-10-03T21:13:44.780Z",
+  "entry": {
+    "script": "scripts/a135-public-security-boundary-regression.mjs",
+    "ok": false,
+    "status": 1,
+    "durationMs": 1945264,
+    "startedAt": "2026-10-03T20:41:07.331Z",
+    "finishedAt": "2026-10-03T21:13:32.595Z",
+    "sharedStateInvariantError": null
+  },
+  "rootDigest": "2d0bf8c2f7de1e6d411ca9d1cafece5c938d4ae5495cef06ff080c012132af81",
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "stdoutTailSha256": "f6b6543ebc37e2600a306b11fcab5686a460a13606049693695747325f95f189",
+  "stderrTailSha256": "bd98e40a7a39c62d14ff67f6088357b565c2739584c184ce4523aac0dc2aeee9",
+  "preflightOk": true,
+  "setupOk": true,
+  "secretScanOk": true,
+  "rawOutputPublication": "Raw stdout/stderr, logs, owner and signed ledger remain private."
+}

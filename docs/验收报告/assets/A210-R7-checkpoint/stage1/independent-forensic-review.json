@@ -1,0 +1,18 @@
+{
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "runId": "732505373bd64256ba3dc10f3af2ac80",
+  "decision": "failure-boundary-narrowed",
+  "ledgerSha256": "939b1e5712c1447d10114aaf36d01376765c8f0496b00e9d5274a5c5402ccfea",
+  "signaturesAndChain": 162,
+  "dockerIntents": 79,
+  "completed": 79,
+  "redis": 72,
+  "sql": 7,
+  "sourceSnapshotReadIntents": 47,
+  "conclusion": "Second source snapshot GET integer validation failed; not both complete25+25 followed by assertion.",
+  "limits": [
+    "Ledger lacks argv, values and command timestamps; global empty value or60second expiration not proven.",
+    "Alternative key-count paths remain because source snapshots were not recorded."
+  ],
+  "followup": "Fixed checkpoint/key category/value-kind/monotonic diagnostics; preserve originalTTL."
+}
