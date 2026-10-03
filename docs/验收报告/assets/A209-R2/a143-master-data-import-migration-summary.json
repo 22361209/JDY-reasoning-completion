@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "taskId": "A143",
+  "result": "verification/a143-master-data-import-migration-isolation/a143-migration-f8d019662788-result.json",
+  "assertions": 199,
+  "upgrade": {
+    "historicalVersion": "104",
+    "latestVersion": "126",
+    "managedCount": 82,
+    "topologyDigest": "fa7903c2da59278d08714c38d2ecf8f161fa87590692dc10cd27cf504e60447f"
+  },
+  "repeat": [
+    92,
+    92,
+    92
+  ],
+  "restoreApi": {
+    "backupStatus": 200,
+    "restoreStatus": 200,
+    "unsubmittedExpired": [
+      "VALIDATED",
+      "INVALID",
+      "STALE",
+      "FAILED"
+    ],
+    "committedPreserved": true,
+    "restoredDigest": "65e1fe9b2f0204e99349b14a647374264ed22e111dc4740313b84ea9873345ac"
+  },
+  "tenantIsolation": true,
+  "fresh": {
+    "maxVersion": "126",
+    "syncCounts": [
+      92,
+      92
+    ],
+    "topologyDigest": "38ab009bfd0cc15fc743b7a0708f7c269fac8e678b04e61107e6a3b9fc5d28e2"
+  },
+  "cleanup": {
+    "databases": {
+      "jdy_a143_mig_f8d019662788": false,
+      "jdy_a143_fresh_f8d019662788": false,
+      "residue": []
+    },
+    "redisKeysDeleted": 0,
+    "redisKeysRemaining": 0,
+    "processResidue": [],
+    "forcedProcessKills": [],
+    "errors": []
+  }
+}

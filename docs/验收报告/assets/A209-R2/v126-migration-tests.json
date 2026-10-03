@@ -1,0 +1,48 @@
+{
+  "taskId": "A209-R2",
+  "suite": {
+    "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+    "version": "3.0.2",
+    "name": "com.jdy.erp.system.tenant.MaterialReturnStatusConstraintMigrationIntegrationTest",
+    "time": "18.594",
+    "tests": "2",
+    "errors": "0",
+    "skipped": "0",
+    "failures": "0",
+    "flakes": "0"
+  },
+  "cases": [
+    {
+      "name": "v126NormalizesOnlyKnownTenantFormsAndPreservesEveryBusinessRow",
+      "classname": "com.jdy.erp.system.tenant.MaterialReturnStatusConstraintMigrationIntegrationTest",
+      "time": "5.087"
+    },
+    {
+      "name": "v126RejectsUnknownLaterTargetsAndRollsBackAllEarlierObjects",
+      "classname": "com.jdy.erp.system.tenant.MaterialReturnStatusConstraintMigrationIntegrationTest",
+      "time": "13.497"
+    }
+  ],
+  "observations": [
+    "A209-R2 V126 normalized active/inactive tenants; canonical/public/backup/unregistered unchanged; all rows unchanged; repeat Flyway=0 and tenant sync=92 twice",
+    "A209-R2 isolated database removed: jdy_a209r2_mig_89d76002080a4b128600faca9b0e32f9",
+    "A209-R2 duplicate BTRIM registration blocked by existing V98 unique index; V126 duplicate branch not applicable without weakening that guard",
+    "A209-R2 V126 rejected unknown state set; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected missing CHECK; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected unvalidated CHECK; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected wrong status type; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected nullable status; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected wrong constraint type; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected missing status column; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected missing return table; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected unsafe schema registration; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 V126 rejected missing schema registration target; earlier reparsable tenant DDL OIDs, all definitions and row digests unchanged",
+    "A209-R2 isolated database removed: jdy_a209r2_mig_2a7488a19d944f2ba61eb8ba38c3151a"
+  ],
+  "log": "verification/logs/a209-r2-v126-tests.log",
+  "logSha256": "2acef352ab47bfc4381ba9c04e8038dbc4f74d741f8299f114d9931dc1429df2",
+  "migrationSha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+  "testSourceSha256": "1c2de6e044cff7460eb9dca13c93d0bbf14b6cf7cdc00597e138dc2ac0e4d9f8",
+  "mavenElapsedSeconds": 22.227,
+  "independentReview": "no P0-P2; negative cases cover versioned SQL transaction rollback, not Flyway failure-history writes"
+}

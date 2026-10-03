@@ -1,0 +1,203 @@
+{
+  "runId": "6483f43725624fa7b420812ef0287628",
+  "tier": "area:system",
+  "ok": false,
+  "total": 14,
+  "expectedTotal": 38,
+  "badCount": 2,
+  "scriptBadCount": 1,
+  "skipped": 24,
+  "startedAt": "2026-10-03T01:37:28.182Z",
+  "finishedAt": "2026-10-03T01:41:10.215Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "496d7da3cda5256675c08d001a5645f09ba55a90fd4708427f002aca88ee5d66",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 24,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": false,
+    "error": "suite postflight changed the shared BLD-TEST regression baseline: {\"sharedAdminSession\":\"suite postflight detected shared admin database-session drift or concurrent interference\"}"
+  },
+  "suiteIdentity": {
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 18,
+      "operationLogSchemaCount": 2
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6973,
+      "startedAt": "2026-10-03T01:37:47.993Z",
+      "finishedAt": "2026-10-03T01:37:54.966Z"
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9022,
+      "startedAt": "2026-10-03T01:37:55.094Z",
+      "finishedAt": "2026-10-03T01:38:04.116Z"
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35798,
+      "startedAt": "2026-10-03T01:38:04.243Z",
+      "finishedAt": "2026-10-03T01:38:40.041Z"
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22543,
+      "startedAt": "2026-10-03T01:38:40.167Z",
+      "finishedAt": "2026-10-03T01:39:02.710Z"
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 27319,
+      "startedAt": "2026-10-03T01:39:02.835Z",
+      "finishedAt": "2026-10-03T01:39:30.154Z"
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8859,
+      "startedAt": "2026-10-03T01:39:30.281Z",
+      "finishedAt": "2026-10-03T01:39:39.140Z"
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6906,
+      "startedAt": "2026-10-03T01:39:39.265Z",
+      "finishedAt": "2026-10-03T01:39:46.171Z"
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 28287,
+      "startedAt": "2026-10-03T01:39:46.295Z",
+      "finishedAt": "2026-10-03T01:40:14.582Z"
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9547,
+      "startedAt": "2026-10-03T01:40:14.707Z",
+      "finishedAt": "2026-10-03T01:40:24.254Z"
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7191,
+      "startedAt": "2026-10-03T01:40:24.379Z",
+      "finishedAt": "2026-10-03T01:40:31.570Z"
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3116,
+      "startedAt": "2026-10-03T01:40:31.694Z",
+      "finishedAt": "2026-10-03T01:40:34.810Z"
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2980,
+      "startedAt": "2026-10-03T01:40:34.937Z",
+      "finishedAt": "2026-10-03T01:40:37.917Z"
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3136,
+      "startedAt": "2026-10-03T01:40:38.043Z",
+      "finishedAt": "2026-10-03T01:40:41.179Z"
+    },
+    {
+      "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 7323,
+      "startedAt": "2026-10-03T01:40:41.306Z",
+      "finishedAt": "2026-10-03T01:40:48.629Z",
+      "stderrTail": "scripts/a119-account-set-switch-ui-regression.mjs detected shared admin database-session drift or concurrent interference"
+    }
+  ],
+  "preflight": {
+    "ok": true,
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "expectedBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "directBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "frontendBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f"
+  },
+  "failedChildUiAssertions": {
+    "batch": "20261003014042",
+    "generatedAt": "2026-10-03T01:40:46.154Z",
+    "targetAccountSetCode": "A119UI",
+    "createdTarget": true,
+    "cancelDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 前端切换回归账套」吗？",
+    "acceptDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 前端切换回归账套」吗？",
+    "assertions": {
+      "cancelKeepsDirtySalesOrderTab": true,
+      "cancelKeepsOriginalAccountSet": true,
+      "acceptRefreshesBusinessTabsToHome": true,
+      "homeShowsTargetAccountSet": true
+    },
+    "screenshots": [
+      "verification/playwright/a119-account-set-switch-dirty-20261003014042.png",
+      "verification/playwright/a119-account-set-switch-target-20261003014042.png"
+    ]
+  },
+  "interpretation": "13 passed, A119 UI assertions passed but shared admin grant drift rejected the child; 24 scripts did not execute. Later exact restoration does not rewrite this failed postflight."
+}

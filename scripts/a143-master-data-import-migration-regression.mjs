@@ -28,6 +28,7 @@ const redisContainer = process.env.JDY_REDIS_CONTAINER || "jdy-erp-redis";
 const databaseUser = process.env.JDY_DATABASE_USER || "jdy";
 const databasePassword = process.env.JDY_DATABASE_PASSWORD || "jdy_dev";
 const token = randomBytes(6).toString("hex");
+const runResultPath = path.join(isolationDir, `a143-migration-${token}-result.json`);
 const upperToken = token.toUpperCase();
 const upgradeDatabase = `jdy_a143_mig_${token}`;
 const freshDatabase = `jdy_a143_fresh_${token}`;
@@ -97,6 +98,7 @@ await mkdir(isolationDir, { recursive: true });
 let primaryError = null;
 let cleanupPromise = null;
 let signalBeingHandled = null;
+let resultWritePromise = Promise.resolve();
 
 function assert(condition, message, details = undefined) {
   if (!condition) {
@@ -107,6 +109,19 @@ function assert(condition, message, details = undefined) {
 
 function errorText(error) {
   return error instanceof Error ? error.stack ?? error.message : String(error);
+}
+
+function persistResult() {
+  // Signal cleanup and the main finally may both reach this function. Queue
+  // writes and read the current result when dequeued so interruption wins.
+  resultWritePromise = resultWritePromise.then(async () => {
+    const source = `${JSON.stringify(result, null, 2)}\n`;
+    // The suite restores pre-existing ignored artifacts. Preserve this run's
+    // evidence at a unique path as well as the legacy convenience location.
+    await writeFile(runResultPath, source);
+    await writeFile(resultPath, source);
+  });
+  return resultWritePromise;
 }
 
 function canonical(value) {
@@ -324,6 +339,7 @@ function schemaTopology(database, schema) {
     ), reference_constraints AS (
       SELECT child.relname AS table_name,
              constraint_row.contype,
+             constraint_row.conname,
              pg_get_constraintdef(constraint_row.oid, TRUE) AS definition
       FROM pg_constraint constraint_row
       JOIN pg_class child ON child.oid = constraint_row.conrelid
@@ -334,6 +350,7 @@ function schemaTopology(database, schema) {
     ), target_constraints AS (
       SELECT child.relname AS table_name,
              constraint_row.contype,
+             constraint_row.conname,
              pg_get_constraintdef(constraint_row.oid, TRUE) AS definition,
              constraint_row.convalidated
       FROM pg_constraint constraint_row
@@ -361,6 +378,26 @@ function schemaTopology(database, schema) {
       'columnMismatchCount', (SELECT count(*) FROM column_mismatches),
       'referenceConstraintMismatchCount', (
         SELECT count(*) FROM reference_constraints reference
+        WHERE NOT EXISTS (
+          SELECT 1 FROM target_constraints target
+          WHERE target.table_name = reference.table_name
+            AND target.contype = reference.contype
+            AND target.definition = reference.definition
+        )
+      ),
+      'referenceConstraintMismatches', (
+        SELECT COALESCE(jsonb_agg(jsonb_build_object(
+          'table', reference.table_name,
+          'type', reference.contype,
+          'name', reference.conname,
+          'referenceDefinition', reference.definition,
+          'sameNameTarget', (
+            SELECT jsonb_build_object('definition', target.definition, 'validated', target.convalidated)
+            FROM target_constraints target
+            WHERE target.table_name = reference.table_name AND target.conname = reference.conname
+          )
+        ) ORDER BY reference.table_name, reference.contype, reference.conname), '[]'::jsonb)
+        FROM reference_constraints reference
         WHERE NOT EXISTS (
           SELECT 1 FROM target_constraints target
           WHERE target.table_name = reference.table_name
@@ -810,7 +847,7 @@ for (const [signal, exitCode] of signalExitCodes) {
     void cleanup().finally(async () => {
       result.ok = false;
       result.failure = errorText(primaryError);
-      await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
+      await persistResult();
       removeLifecycleHandlers();
       process.exitCode = exitCode;
     });
@@ -874,6 +911,7 @@ try {
     tenant: schemaTopology(upgradeDatabase, tenantSchema),
     otherTenant: schemaTopology(upgradeDatabase, otherTenantSchema)
   };
+  result.upgrade.latestObservedTopologies = latestTopologies;
   assertLatestTopology("latest public", latestTopologies.public, true);
   assertLatestTopology("latest tenant", latestTopologies.tenant);
   assertLatestTopology("latest other tenant", latestTopologies.otherTenant);
@@ -938,6 +976,19 @@ try {
     cookie = await loginApi(backend.baseUrl, "admin", "admin123", tenantCode);
     const session = await apiRequest(backend.baseUrl, cookie, "/api/system/session");
     assert(session.status === 200 && session.data?.tenant?.code === tenantCode, "isolated backend session must route tenant A", session.data);
+    const initialization = await apiRequest(backend.baseUrl, cookie, "/api/system/account-sets/current/initialize", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clearBusinessData: false }),
+      timeoutMs: 120_000
+    });
+    assert(initialization.status === 200 && initialization.data?.ok === true,
+      "upgraded existing tenant must initialize without clearing business data", initialization.data);
+    assert(same(batchSnapshot(tenantSchema), batchesBeforeBackup)
+      && same(batchSnapshot(otherTenantSchema), otherTenantBefore)
+      && same(batchSnapshot("public"), publicBefore),
+      "existing tenant initialization must preserve import batches in all three schemas");
+    result.restoreApi.initializationPreservedData = true;
     const backupResponse = await apiRequest(
       backend.baseUrl,
       cookie,
@@ -1024,6 +1075,7 @@ try {
     `);
     assert(restoreMetadata?.restoredAtSet === true && restoreMetadata?.restoredBySet === true, "restore metadata must record actor and time", restoreMetadata);
     result.restoreApi = {
+      ...result.restoreApi,
       backupStatus: backupResponse.status,
       restoreStatus: restoreResponse.status,
       backupId: formalBackup.id,
@@ -1110,9 +1162,10 @@ try {
   result.ok = primaryError == null
     && result.cleanup.errors.length === 0
     && result.restoreApi.restoreStatus === 200
+    && result.restoreApi.initializationPreservedData === true
     && result.restoreApi.committedPreserved === true
     && result.tenantIsolation.isolated === true;
-  await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
+  await persistResult();
   removeLifecycleHandlers();
 }
 
@@ -1122,7 +1175,7 @@ if (result.cleanup.errors.length > 0) throw new Error(result.cleanup.errors.join
 process.stdout.write(`${JSON.stringify({
   ok: result.ok,
   taskId: "A143",
-  result: path.relative(rootDir, resultPath),
+  result: path.relative(rootDir, runResultPath),
   assertions: result.assertions.length,
   upgrade: {
     historicalVersion: result.upgrade.history?.version,

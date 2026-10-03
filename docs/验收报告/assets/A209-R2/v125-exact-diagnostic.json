@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "purpose": "real V124 tenants upgraded through V125; exact mismatch and repeated-sync rejection",
+  "suite": {
+    "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation": "https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd",
+    "version": "3.0.2",
+    "name": "com.jdy.erp.system.tenant.MaterialReturnStatusConstraintMigrationIntegrationTest",
+    "time": "2.947",
+    "tests": "1",
+    "errors": "0",
+    "skipped": "0",
+    "failures": "0",
+    "flakes": "0"
+  },
+  "cases": [
+    {
+      "name": "v125UpgradeExposesExactConstraintMismatch",
+      "classname": "com.jdy.erp.system.tenant.MaterialReturnStatusConstraintMigrationIntegrationTest",
+      "time": "2.938"
+    }
+  ],
+  "observations": [
+    "A209-R2 V125 exact mismatch: database=jdy_a209r2_mig_c06722ae3678438ab661b79da687c1c4 schema=tenant_a209r2_a_active ConstraintDifference[tableName=production_material_return, type=c, name=ck_material_return_status, publicDefinition=CHECK (status::text = ANY (ARRAY['DRAFT'::character varying, 'AUDITED'::character varying, 'VOID'::character varying]::text[])), targetDefinition=CHECK (status::text = ANY (ARRAY['DRAFT'::character varying::text, 'AUDITED'::character varying::text, 'VOID'::character varying::text]))]",
+    "A209-R2 V125 exact mismatch: database=jdy_a209r2_mig_c06722ae3678438ab661b79da687c1c4 schema=tenant_a209r2_b_inactive ConstraintDifference[tableName=production_material_return, type=c, name=ck_material_return_status, publicDefinition=CHECK (status::text = ANY (ARRAY['DRAFT'::character varying, 'AUDITED'::character varying, 'VOID'::character varying]::text[])), targetDefinition=CHECK (status::text = ANY (ARRAY['DRAFT'::character varying::text, 'AUDITED'::character varying::text, 'VOID'::character varying::text]))]",
+    "A209-R2 isolated database removed: jdy_a209r2_mig_c06722ae3678438ab661b79da687c1c4"
+  ],
+  "logSha256": "4c528861c9c6c18cf98f7a173a96bd00d26f72bb3bf110db09b66c195ff98635"
+}

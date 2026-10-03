@@ -1,11 +1,11 @@
 ---
-status: proposed
+status: current
 owner: project-governance
 ---
 
-# A209-R2 候选：既有账套退料状态约束修复
+# A209-R2 已确认范围：既有账套退料状态约束修复
 
-本文件是可供确认的追加范围，尚未激活、未修改生产迁移。当前正式包仍为A209-R1；原18包队列保留。
+用户已明确“确认”，记user_authorized_20261003_a209_r2。本文件保留获批准的具体范围；当前正式包已切至A209-R2，见docs/12。原18包队列保留。
 
 ## 已确认的事实
 
@@ -13,7 +13,7 @@ R1的area:master-data运行ef6b15109b474a229f6bee1717d60848完整33项，32通�
 
 V125已有tenant通过LIKE（不含CHECK）建退料表，再调用V98同步器；新账套通过LIKE INCLUDING ALL，路径不同。V102已有说明：VARCHAR IN约束反解析后再执行会改变内部类型转换文本。临时表实测复现同样差异，原始SQL重建后恢复完全一致，ROLLBACK后两表均不存在。[实测](../验收报告/assets/A209-R1/constraint-roundtrip-diagnostic.json)、[SQL](../验收报告/assets/A209-R1/constraint-roundtrip-diagnostic.sql)、[整组结果](../验收报告/assets/A209-R1/area-attempt-01-summary.json)。A143原运行只保存mismatch数量；具体对象仍需独立重建旧账套并输出逐项差异后正式确认，不能把临时表复现写成对旧账套的直接观测。
 
-## 拟批准的最窄改动
+## 已批准的最窄改动
 
 1. 新增下一未占用迁移（当前为V126），保留V125及所有历史迁移checksum。仅修已登记、非public账套production_material_return.ck_material_return_status；包含停用/未初始化账套，不改业务数据、备份schema或其他约束。
 2. 所有目标先校验再写入：schema合法、目标表/列/已验证CHECK存在，状态列为VARCHAR(40) NOT NULL，CHECK只能是本次确认的两种已知形状。未知形状使整笔迁移失败并回滚。正常形状跳过，二次解析形状用V125原始status IN SQL重建；禁止忽略差异、删严格断言或弱化同步器。
@@ -30,4 +30,4 @@ V125已有tenant通过LIKE（不含CHECK）建退料表，再调用V98同步器�
 
 ## 确认原因
 
-用户对R1的确认限于5项旧验证兼容，当前任务明确“不修改业务生产代码”。本修复需要新增生产迁移，依据AGENTS.md及执行政策“只有用户确认的范围扩张，才能修改任务包、允许路径、预算和验收矩阵”，须确认这一具体追加项。原18包连续执行授权无需重新确认。
+用户对R1的确认限于5项旧验证兼容，当前任务明确“不修改业务生产代码”。本修复需要新增生产迁移，依据AGENTS.md及执行政策“只有用户确认的范围扩张，才能修改任务包、允许路径、预算和验收矩阵”，该具体追加项现已获用户确认。原18包连续执行授权无需重新确认。

@@ -1,0 +1,416 @@
+{
+  "runId": "42d84ecf64744022a5557d80abdf45c0",
+  "tier": "area:master-data",
+  "ok": true,
+  "total": 33,
+  "expectedTotal": 33,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-03T01:14:50.066Z",
+  "finishedAt": "2026-10-03T01:36:32.399Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "8adc0ff0089fb631b11841fd3b3617a005720517843bc53b77d4d79a9ae7b785",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 71,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T01:36:23.141Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "suiteIdentity": {
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 39,
+      "operationLogSchemaCount": 1
+    }
+  },
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-03T01:15:06.258Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "expectedBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "directBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "frontendBuildFingerprint": "1fb4cdada2b02a3057f79fdd76aec5ca50eee6c6d873e3eb7efcdc94841ff03f",
+    "tenant": {
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6796,
+      "startedAt": "2026-10-03T01:15:06.956Z",
+      "finishedAt": "2026-10-03T01:15:13.752Z"
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8682,
+      "startedAt": "2026-10-03T01:15:13.882Z",
+      "finishedAt": "2026-10-03T01:15:22.564Z"
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35416,
+      "startedAt": "2026-10-03T01:15:22.692Z",
+      "finishedAt": "2026-10-03T01:15:58.108Z"
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22055,
+      "startedAt": "2026-10-03T01:15:58.238Z",
+      "finishedAt": "2026-10-03T01:16:20.293Z"
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 26852,
+      "startedAt": "2026-10-03T01:16:20.420Z",
+      "finishedAt": "2026-10-03T01:16:47.272Z"
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8506,
+      "startedAt": "2026-10-03T01:16:47.397Z",
+      "finishedAt": "2026-10-03T01:16:55.903Z"
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6709,
+      "startedAt": "2026-10-03T01:16:56.027Z",
+      "finishedAt": "2026-10-03T01:17:02.736Z"
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 25046,
+      "startedAt": "2026-10-03T01:17:02.863Z",
+      "finishedAt": "2026-10-03T01:17:27.909Z"
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8899,
+      "startedAt": "2026-10-03T01:17:28.034Z",
+      "finishedAt": "2026-10-03T01:17:36.933Z"
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6871,
+      "startedAt": "2026-10-03T01:17:37.059Z",
+      "finishedAt": "2026-10-03T01:17:43.930Z"
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2716,
+      "startedAt": "2026-10-03T01:17:44.054Z",
+      "finishedAt": "2026-10-03T01:17:46.770Z"
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2767,
+      "startedAt": "2026-10-03T01:17:46.895Z",
+      "finishedAt": "2026-10-03T01:17:49.662Z"
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2725,
+      "startedAt": "2026-10-03T01:17:49.789Z",
+      "finishedAt": "2026-10-03T01:17:52.514Z"
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12878,
+      "startedAt": "2026-10-03T01:17:52.638Z",
+      "finishedAt": "2026-10-03T01:18:05.516Z"
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13519,
+      "startedAt": "2026-10-03T01:18:05.640Z",
+      "finishedAt": "2026-10-03T01:18:19.159Z"
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10488,
+      "startedAt": "2026-10-03T01:18:19.284Z",
+      "finishedAt": "2026-10-03T01:18:29.772Z"
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 80063,
+      "startedAt": "2026-10-03T01:18:29.897Z",
+      "finishedAt": "2026-10-03T01:19:49.960Z"
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8077,
+      "startedAt": "2026-10-03T01:19:50.085Z",
+      "finishedAt": "2026-10-03T01:19:58.162Z"
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 21046,
+      "startedAt": "2026-10-03T01:19:58.287Z",
+      "finishedAt": "2026-10-03T01:20:19.333Z"
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7330,
+      "startedAt": "2026-10-03T01:20:19.458Z",
+      "finishedAt": "2026-10-03T01:20:26.788Z"
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3450,
+      "startedAt": "2026-10-03T01:20:26.916Z",
+      "finishedAt": "2026-10-03T01:20:30.366Z"
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4419,
+      "startedAt": "2026-10-03T01:20:30.493Z",
+      "finishedAt": "2026-10-03T01:20:34.912Z"
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4692,
+      "startedAt": "2026-10-03T01:20:35.041Z",
+      "finishedAt": "2026-10-03T01:20:39.733Z"
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 33706,
+      "startedAt": "2026-10-03T01:20:39.860Z",
+      "finishedAt": "2026-10-03T01:21:13.566Z"
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 39751,
+      "startedAt": "2026-10-03T01:21:13.691Z",
+      "finishedAt": "2026-10-03T01:21:53.442Z"
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 170470,
+      "startedAt": "2026-10-03T01:21:53.571Z",
+      "finishedAt": "2026-10-03T01:24:44.041Z"
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 49518,
+      "startedAt": "2026-10-03T01:24:44.169Z",
+      "finishedAt": "2026-10-03T01:25:33.687Z"
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 91962,
+      "startedAt": "2026-10-03T01:25:33.813Z",
+      "finishedAt": "2026-10-03T01:27:05.775Z"
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9017,
+      "startedAt": "2026-10-03T01:27:05.898Z",
+      "finishedAt": "2026-10-03T01:27:14.915Z"
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11700,
+      "startedAt": "2026-10-03T01:27:15.038Z",
+      "finishedAt": "2026-10-03T01:27:26.738Z"
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14605,
+      "startedAt": "2026-10-03T01:27:26.863Z",
+      "finishedAt": "2026-10-03T01:27:41.468Z"
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 254566,
+      "startedAt": "2026-10-03T01:27:41.591Z",
+      "finishedAt": "2026-10-03T01:31:56.157Z"
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 250284,
+      "startedAt": "2026-10-03T01:31:56.284Z",
+      "finishedAt": "2026-10-03T01:36:06.568Z"
+    }
+  ]
+}
