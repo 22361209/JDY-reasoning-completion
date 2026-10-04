@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "stage": "before parent process launch",
+  "error": "Legacy area latest does not have runId",
+  "legacyLatestSha256": "69681718e1f0119071712ab69749d74ff8deb690f2e609b569d2f5a4f76266d0",
+  "businessOperations": false,
+  "areaLaunched": false,
+  "repair": "Allow absent historical runId only for previous metadata; record prior byte SHA and require truthy new runId before binding current result."
+}

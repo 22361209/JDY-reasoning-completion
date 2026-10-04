@@ -1,0 +1,173 @@
+{
+  "task": "A210-R15 unaccepted checkpoint exporter and report static review",
+  "verdict": "PASS",
+  "reviewMode": "READ_ONLY_STATIC_NO_EXPORT_EXECUTION",
+  "reviewer": "/root/r13_contract_final_review",
+  "runId": "ea47e536f18543758493592dca89044f",
+  "productAccepted": false,
+  "areaAccepted": false,
+  "R13Accepted": false,
+  "exporter": {
+    "path": "/tmp/a210-r15-checkpoint-export.py",
+    "sha256": "47c73b0e2e5b9f3e0d5a92d4156713e44384235b23d08331833ae3e411970910"
+  },
+  "report": {
+    "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/验收报告-A210-R15-响应体读取与区域中断检查点-20261004.md",
+    "sha256": "411a4e67b5f06784846e768acfa1de79cfe6111368fe1f929de972ca558273dd",
+    "verdict": "PASS_FOR_UNACCEPTED_CHECKPOINT_DESCRIPTION"
+  },
+  "evidenceBindings": {
+    "privateParent": {
+      "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/runner.json",
+      "sha256": "e0f229cf1b5f734ec385e8d59ea31c266fe29ca30b41bfa9fe6520b509fe3bae"
+    },
+    "terminal": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/actual-first/terminal.json",
+      "sha256": "729def3e20f137e4358a2bab0aa5713674405eb00db2062a134839f1ef547343"
+    },
+    "rootDigest": "3d0447336eb5c1f676d3a512372a5f4c3dcc5394bad734908f8708b9663a78ff",
+    "checkpointReview": {
+      "path": "/tmp/a210-r15-checkpoint-evidence-review.json",
+      "sha256": "8dc62db0dffaac03018c065254a214531fdfd0ff253e090de68384dc784b7071",
+      "verdict": "PASS_FOR_UNACCEPTED_CHECKPOINT",
+      "checkCount": 72
+    },
+    "a135EarlyReview": {
+      "path": "/tmp/a210-r15-a135-failure-review.json",
+      "sha256": "00674468a42d3cc14922a821a8f8c34f68f9f4870aedbce919b7d0377aa4ac65",
+      "mode": "earlier in-progress observation; final state from final parent/review"
+    },
+    "a141Review": {
+      "path": "/tmp/a210-r15-a141-failure-review.json",
+      "sha256": "c253a1154b5257e787d367ff510e25a80eb83b2ca19bb7b7ae4206caebba081a",
+      "verdict": "FAIL_CLASSIFIED_CHILD_IDENTITY_CLOSURE_ROOT_CAUSE_UNPROVEN",
+      "excludedHistoricalFixedLatest": true
+    }
+  },
+  "resolvedFinding": {
+    "id": "R15-EXPORT-BYTE-BINDING",
+    "severity": "P2",
+    "initialExporterSha256": "fbb6e85d8f60b582752123a460e49e392dbc0407c127ef54f7666e119c2914e0",
+    "problem": "Initial exporter checked only review verdict/runId, then independently reread data for publication; review did not bind the exact bytes used.",
+    "resolution": "Current exporter hashes one raw checkpoint review before parsing, caches it, checks each evidencePin bytes/SHA and cached parent/terminal/offline JSON equality, binds rootDigest, caches checked sources/receipts and uses frozen runner bytes for provenance hash.",
+    "status": "RESOLVED"
+  },
+  "findings": [],
+  "checks": [
+    {
+      "id": "failed-run-counts",
+      "result": "PASS",
+      "detail": "Pinned parent is false, expected42/executed28/pass26/scriptBad2/skipped14; order is exact expected prefix. parent.badCount3 includes one failed postflight and is preserved separately."
+    },
+    {
+      "id": "exact-failed-entries",
+      "result": "PASS",
+      "detail": "A135180072ms and A141890416ms are exact two failed entries. Remaining14 include normal/migration A196, both explicitly marked not executed."
+    },
+    {
+      "id": "source-and-receipts",
+      "result": "PASS",
+      "detail": "Current sources checked against offline pins; final review evidencePins bind raw runner/terminal/baseline/order/build/contract/runtime receipts. Frozen byte copies are published for these inputs."
+    },
+    {
+      "id": "closures",
+      "result": "PASS",
+      "detail": "postflight=false, other7 closure dimensions true match actual parent and terminal; terminationSignal null. Identity/auxiliary closure not used as proof that independent account/role rows were removed."
+    },
+    {
+      "id": "a141-stage-separation",
+      "result": "PASS",
+      "detail": "Updated report states 423 assertions/17coverage followed by child finally identity failure, then parent standard auxiliary compensation. Five failed child closes are historical stage facts, not claimed current residue."
+    },
+    {
+      "id": "baseline-drift-classification",
+      "result": "PASS",
+      "detail": "Exporter and report now say shared-admin database baseline including account grants, not proven login/session-field mutation. Report calls for readonly exact inspection; no session reset prescribed."
+    },
+    {
+      "id": "a135-limited-causality",
+      "result": "PASS",
+      "detail": "Exact assertion remains unclassified; TTL timing is explicitly a hypothesis. Unchanged input comparison is not treated as proof of full closure. Old in-progress review bytes retained with explicit provenance limitation."
+    },
+    {
+      "id": "no-unrun-evidence",
+      "result": "PASS",
+      "detail": "Fixed restored historical A141 result is excluded by final failure review. Export list excludes all fixed/latest A196 results, child raw JSON and diagnostic PNGs; summary cannot turn unrun A196 into PASS."
+    },
+    {
+      "id": "minimal-public-data",
+      "result": "PASS",
+      "detail": "Parent projection whitelists status/order/timing and only SHA of stdout/stderr tails. Private runner/owner/execution ledger/recovery/controller rows are provenance references, not copied raw."
+    },
+    {
+      "id": "credential-guard",
+      "result": "PASS_STATIC_WITH_ZERO_AVAILABLE_VALUES",
+      "detail": "Terminal owner has empty child token and zero recognized credential values. Current code records availableValueCount0/knownValueScanPerformedfalse and requires original parent secretScan.ok/residueFree (73 changed files); safe explicit projections/file allowlist exclude raw credential/recovery data. Empty needles do not prove absence of unknown secrets, and the source/provenance no longer claim that scan occurred."
+    },
+    {
+      "id": "publication-shape",
+      "result": "PASS_STATIC",
+      "detail": "Fixed local copy names only; refuses existing destination/staging, rejects symlink copy files, stages after all assertions/secret scan, uses exclusive file create/readback and final rename. Static expected25files,24indexed with explicit selfExcluded."
+    },
+    {
+      "id": "no-business-actions",
+      "result": "PASS",
+      "detail": "Exporter only reads evidence and writes the new asset directory; no subprocess, HTTP, SQL, Redis, Docker, service, recovery, source edit or gate invocation."
+    },
+    {
+      "id": "report-claims",
+      "result": "PASS",
+      "detail": "Report leads 未验收, distinguishes model contracts/build from real area, preserves both failures/full quota and dependency order, never claims authenticated password/UI acceptance or A210 completion. Asset links pending publication are expected."
+    }
+  ],
+  "limits": [
+    "Reviewer did not execute exporter, binder, tests, gates or any business/runtime I/O; only source/evidence read and this /tmp review write occurred.",
+    "Actual archive file count/index hashes/publication receipt remain to be confirmed after root executes exporter; this PASS is static export/report review, not actual archive verification.",
+    "A141 detailed source/controller/cleanup/provenance findings rely on its separate final independent failure review; this pass does not repeat its private recovery or signature audit.",
+    "No current live DB residue or 1024-call root cause is established by this review.",
+    "Report count239 and final documentation governance/commit remain root work; this pass does not run governance.",
+    "This repair has only been statically reviewed; root may add a truthful metadata-refusal sentence to the report after publication. The report SHA above remains the previously reviewed unchanged report, not a claim about future edits."
+  ],
+  "priorStaticReview": {
+    "sha256": "9b2e428deda10d38de39fa2838202e4ef0358ececc75bce979ce68209403f9a2",
+    "exporterSha256": "0b43a43e8f6bb8deb271b9d2c1e73b881be0d0b6e60a049aab480d641c649623",
+    "verdict": "PASS_STATIC_BEFORE_FIRST_EXPORT",
+    "credentialGuard": {
+      "id": "credential-guard",
+      "result": "PASS_STATIC",
+      "detail": "Actual private owner sensitive values are collected internally, raw/JSON-escaped forms compared against every final published byte buffer including provenance/index before writing. No secret value is serialized by this code. Safe independent reviews contain summaries/digests; known-secret scan is bounded to collected actual owner values, not proof over unknown credentials."
+    },
+    "limitationIdentifiedByFirstExecution": "Initial static pass did not detect that terminal owner no longer contained values required by assert secrets; the first actual file export refused before writing."
+  },
+  "prewriteRefusalAndRepair": {
+    "verdict": "PASS",
+    "previousExporterSha256": "0b43a43e8f6bb8deb271b9d2c1e73b881be0d0b6e60a049aab480d641c649623",
+    "currentExporterSha256": "47c73b0e2e5b9f3e0d5a92d4156713e44384235b23d08331833ae3e411970910",
+    "exactFourChangeReversalMatchesPriorBytes": true,
+    "receipt": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/checkpoint-export-prewrite-refusal.json",
+      "sha256": "ce4b27dd49106b92d6e543ff1980fc90d9b6fc49a8253b54c12940f63eece810",
+      "outcome": "REFUSED_BEFORE_WRITE"
+    },
+    "firstAttempt": {
+      "executedBy": "root",
+      "destinationCreated": false,
+      "stagingCreated": false,
+      "businessOperations": false,
+      "destinationAndStagingAbsentAtThisReview": true
+    },
+    "observedOwner": {
+      "runId": "ea47e536f18543758493592dca89044f",
+      "childProcessGuardTokenEmpty": true,
+      "availableCredentialValueCount": 0,
+      "credentialValuesPublishedByReviewer": false
+    },
+    "parentSecretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 73
+    },
+    "correction": "Require cleared terminal child token and original parent secret scan PASS; publish availableValueCount=0 and knownValueScanPerformed=false. Preserve safe file allowlist/projection, include refusal receipt, and remove false allPublishedBytesScanned claim.",
+    "scope": "No changed fail/unrun/closures/source pins or parent projection; no exporter execution or business action by reviewer."
+  }
+}

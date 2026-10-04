@@ -1,0 +1,88 @@
+import json,subprocess,os,time,datetime,hashlib,uuid,shutil
+from pathlib import Path
+ROOT=Path('/Users/linzhenyue/Projects/JDY 推理补完');BASE=ROOT/'verification/a210-r15/actual-first';BASE.mkdir(parents=True,exist_ok=True)
+PRIVATE=Path('/tmp')/('a210-r15-preserved-'+uuid.uuid4().hex);PRIVATE.mkdir(mode=0o700);OBJECTS=PRIVATE/'objects';OBJECTS.mkdir(mode=0o700)
+script='scripts/a196-password-security-regression.mjs';sha=lambda b:hashlib.sha256(b).hexdigest()
+contracts=json.loads((ROOT/'verification/a210-r15/offline-contracts.json').read_text());assert contracts['ok']
+for item in contracts['sources']:
+ assert sha((ROOT/item['path']).read_bytes())==item['sha256'],item['path']
+contract={'sourceSha256':sha((ROOT/script).read_bytes())}
+runtime_path=ROOT/'verification/a207/isolated-runtime-state.json';app_path=ROOT/'verification/a207/application-state.json'
+runtime_raw=runtime_path.read_bytes();app_raw=app_path.read_bytes()
+assert sha(runtime_raw)=='38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d'
+assert sha(app_raw)=='66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0'
+lock=Path(os.environ['TMPDIR'])/'jdy-erp-regression-suite.lock';assert not lock.exists(),'existing canonical lock: cannot auto-recover'
+latest=ROOT/'verification/regression-tier-area-security-latest.json';old=json.loads(latest.read_text()).get('runId') if latest.exists() else None
+previous_result_sha=sha(latest.read_bytes()) if latest.exists() else None
+cmd=['node','scripts/run-regression-tier.mjs','area:security','--continue-on-failure']
+env=dict(os.environ);assert not any(key in env for key in ['JDY_A196_INSPECT_CAPTURE_DIR','JDY_A196_INSPECT_RUN_ID','JDY_A196_RECOVER_RUN_ID'])
+intent={'task':'A210-R15-response-body-security-area','script':script,'scriptSha256':contract['sourceSha256'],'head':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'startedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'command':cmd,'previousRunId':old,'previousResultSha256':previous_result_sha,'privateEvidenceDirectory':str(PRIVATE)}
+(BASE/'intent.json').write_text(json.dumps(intent,indent=2)+'\n');(PRIVATE/'intent.json').write_text(json.dumps(intent,indent=2)+'\n');(PRIVATE/'intent.json').chmod(0o600)
+paths=lambda:list((ROOT/'verification').glob('a196*.json'))+[p for folder in ['a196','a196-migration'] for p in (ROOT/('verification/'+folder)).rglob('*') if p.is_file() and p.suffix in {'.json','.png','.txt'}]
+statkey=lambda p:(p.stat().st_dev,p.stat().st_ino,p.stat().st_size,p.stat().st_mtime_ns,p.stat().st_ctime_ns)
+baseline={str(p):statkey(p) for p in paths()};seen=set();journal=[];ledger_seen={};last_artifact=0;owner_key=None
+(BASE/'preservation.json').write_text(json.dumps({'privateDirectory':str(PRIVATE)},indent=2)+'\n')
+def saveprivate(name,raw):
+ p=PRIVATE/name;p.write_bytes(raw);p.chmod(0o600)
+def capture():
+ global last_artifact,owner_key
+ now=time.monotonic()
+ if now-last_artifact>=.10:
+  last_artifact=now
+  for p in paths():
+   try:
+    key=statkey(p)
+    if key==baseline.get(str(p)) or (str(p),key) in seen or key[2]>64*1024*1024:continue
+    raw=p.read_bytes()
+    if statkey(p)!=key:continue
+    if p.suffix=='.json':json.loads(raw)
+    if p.suffix=='.png' and (raw[:8]!=b'\x89PNG\r\n\x1a\n' or raw[-8:]!=b'IEND\xaeB`\x82'):continue
+    digest=sha(raw);o=OBJECTS/digest
+    if not o.exists():o.write_bytes(raw);o.chmod(0o600)
+    journal.append({'source':str(p.relative_to(ROOT)),'sha256':digest,'bytes':len(raw),'observedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'statIdentity':list(key),'privateObject':str(o)});seen.add((str(p),key))
+   except (OSError,ValueError):pass
+  saveprivate('capture-journal.json',(json.dumps(journal,ensure_ascii=False,indent=2)+'\n').encode())
+ try:
+  f=lock/'execution-baseline.json'
+  if f.exists() and not (PRIVATE/'execution-baseline.json').exists():
+   raw=f.read_bytes();d=json.loads(raw)
+   if d['runId']!=old:saveprivate('execution-baseline.json',raw)
+  owner=lock/'owner.json'
+  if owner.exists() and statkey(owner)!=owner_key:
+   key=statkey(owner);raw=owner.read_bytes();d=json.loads(raw)
+   if statkey(owner)!=key:raise ValueError('owner changed')
+   owner_key=key
+   if d.get('runId')!=old:
+    saveprivate('owner-last.json',raw)
+    if d.get('childProcessLedger') and d.get('childScript')==script:saveprivate('owner-with-child.json',raw)
+    if d.get('childProcessLedger') and d.get('childScript')=='scripts/a196-password-migration-regression.mjs':saveprivate('migration-owner-with-child.json',raw)
+  for f in (lock/'private').glob('*.detached-processes.jsonl'):
+   key=statkey(f)
+   if ledger_seen.get(f.name)==key:continue
+   raw=f.read_bytes()
+   if statkey(f)!=key or not raw.endswith(b'\n'):continue
+   records=[json.loads(line) for line in raw.splitlines()]
+   if records[0]['childScript'] not in [script,'scripts/a196-password-migration-regression.mjs']:continue
+   saveprivate(f.name,raw);ledger_seen[f.name]=key
+   saveprivate(('ledger-observation.json' if records[0]['childScript']==script else 'migration-ledger-observation.json'),(json.dumps({'source':str(f),'sha256':sha(raw),'bytes':len(raw),'observedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'statIdentity':[str(x) for x in key],'lastType':records[-1]['type']},indent=2)+'\n').encode())
+ except (OSError,ValueError):pass
+print(json.dumps({'event':'start','privateDirectory':str(PRIVATE),'scriptSha256':contract['sourceSha256']}),flush=True)
+with (PRIVATE/'runner.log').open('x') as log:
+ os.chmod(PRIVATE/'runner.log',0o600);child=subprocess.Popen(cmd,cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,env=env)
+ while child.poll() is None:capture();time.sleep(.02)
+ code=child.returncode
+last_artifact=0;capture()
+if latest.exists():
+ r=json.loads(latest.read_text())
+ if r.get('runId') and r['runId']!=old:
+  expected=[x['script'] for x in json.loads((BASE.parent/'expected-order.json').read_text())]
+  assert r['expectedTotal']==42 and [x['script'] for x in r['results']]==expected[:len(r['results'])] and len(r['results'])<=42
+  saveprivate('runner.json',latest.read_bytes());shutil.copyfile(PRIVATE/'runner.json',BASE/'runner.json')
+  b=json.loads((PRIVATE/'execution-baseline.json').read_text());assert b['runId']==r['runId'] and b['baseline']['rootDigest']==r['executionIntegrity']['rootDigest']
+  terminal={'event':'finish','exitCode':code,'runId':r['runId'],'ok':r['ok'],'privateDirectory':str(PRIVATE),'captureCount':len(journal),'closures':{'postflight':r['postflight']['ok'],'source':r['executionIntegrity']['complete'],'process':r['processOwnership']['complete'],'docker':r['dockerLeaseClosure']['complete'],'auxiliary':r['auxiliaryFixtures']['closed'],'identity':r['suiteIdentity']['cleanup']['closed'],'secret':r['secretScan']['ok'] and r['secretScan']['residueFree'],'lock':r['suiteLock']['releaseCommitted']}}
+ else:terminal={'event':'unpublished','exitCode':code,'privateDirectory':str(PRIVATE)}
+else:terminal={'event':'unpublished','exitCode':code,'privateDirectory':str(PRIVATE)}
+terminal['a207StateBytesUnchanged']={'runtime':runtime_path.read_bytes()==runtime_raw,'application':app_path.read_bytes()==app_raw}
+(BASE/'terminal.json').write_text(json.dumps(terminal,indent=2)+'\n');print(json.dumps(terminal),flush=True)
+assert all(terminal['a207StateBytesUnchanged'].values()),'A207 state changed during security area validation'
+raise SystemExit(code)

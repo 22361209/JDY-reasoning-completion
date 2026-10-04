@@ -1,0 +1,771 @@
+{
+  "task": "A210-R15",
+  "verdict": "PASS_FOR_UNACCEPTED_CHECKPOINT",
+  "reviewedAt": "2026-10-04T02:29:09.745621+00:00",
+  "runId": "ea47e536f18543758493592dca89044f",
+  "productAccepted": false,
+  "areaAccepted": false,
+  "R13Accepted": false,
+  "checkCount": 72,
+  "reviewFailures": [],
+  "outcome": {
+    "areaOk": false,
+    "executed": 28,
+    "expected": 42,
+    "passedScripts": 26,
+    "failedScripts": 2,
+    "unrun": 14,
+    "parentBadCount": 3,
+    "postflightFailureAddsOne": true,
+    "closures": {
+      "postflight": false,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    },
+    "failedEntries": [
+      {
+        "ordinal": 26,
+        "script": "scripts/a135-public-security-boundary-regression.mjs",
+        "status": 1,
+        "sharedStateInvariantFailed": false
+      },
+      {
+        "ordinal": 28,
+        "script": "scripts/a141-formal-settlement-regression.mjs",
+        "status": 1,
+        "sharedStateInvariantFailed": true
+      }
+    ],
+    "A196NormalExecuted": false,
+    "A196MigrationExecuted": false,
+    "currentA196Screenshots": 0
+  },
+  "executedOrder": [
+    {
+      "ordinal": 1,
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 2,
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 3,
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 4,
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 5,
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 6,
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 7,
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 8,
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 9,
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 10,
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 11,
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 12,
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 13,
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 14,
+      "script": "scripts/a62-user-unlock-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 15,
+      "script": "scripts/a54-role-permission-matrix-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 16,
+      "script": "scripts/a55-permission-driven-ui-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 17,
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 18,
+      "script": "scripts/a60-password-session-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 19,
+      "script": "scripts/a61-login-lock-audit-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 20,
+      "script": "scripts/a67-cross-tab-session-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 21,
+      "script": "scripts/a68-single-active-session-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 22,
+      "script": "scripts/a69-security-settings-policy-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 23,
+      "script": "scripts/a70-session-timeout-settings-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 24,
+      "script": "scripts/a71-password-policy-settings-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 25,
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 26,
+      "script": "scripts/a135-public-security-boundary-regression.mjs",
+      "ok": false,
+      "status": 1
+    },
+    {
+      "ordinal": 27,
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "ok": true,
+      "status": 0
+    },
+    {
+      "ordinal": 28,
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "ok": false,
+      "status": 1
+    }
+  ],
+  "unrunOrder": [
+    {
+      "ordinal": 29,
+      "script": "scripts/a142-sales-return-regression.mjs"
+    },
+    {
+      "ordinal": 30,
+      "script": "scripts/a143-master-data-import-regression.mjs"
+    },
+    {
+      "ordinal": 31,
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs"
+    },
+    {
+      "ordinal": 32,
+      "script": "scripts/a147-inventory-source-trace-regression.mjs"
+    },
+    {
+      "ordinal": 33,
+      "script": "scripts/a148-inventory-movement-report-regression.mjs"
+    },
+    {
+      "ordinal": 34,
+      "script": "scripts/a151-material-scrap-backend-regression.mjs"
+    },
+    {
+      "ordinal": 35,
+      "script": "scripts/a152-material-scrap-ui-regression.mjs"
+    },
+    {
+      "ordinal": 36,
+      "script": "scripts/a153-6e-closure-regression.mjs"
+    },
+    {
+      "ordinal": 37,
+      "script": "scripts/a186-permission-masterdata-regression.mjs"
+    },
+    {
+      "ordinal": 38,
+      "script": "scripts/a196-password-security-regression.mjs"
+    },
+    {
+      "ordinal": 39,
+      "script": "scripts/a196-password-migration-regression.mjs"
+    },
+    {
+      "ordinal": 40,
+      "script": "scripts/a199-backup-restore-regression.mjs"
+    },
+    {
+      "ordinal": 41,
+      "script": "scripts/a200-material-return-regression.mjs"
+    },
+    {
+      "ordinal": 42,
+      "script": "scripts/a202-backup-location-regression.mjs"
+    }
+  ],
+  "sourcePins": [
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+    },
+    {
+      "path": "scripts/a196-password-migration-regression.mjs",
+      "sha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d"
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678"
+    },
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "sha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a"
+    },
+    {
+      "path": "scripts/a210-r14-password-migration-contract.mjs",
+      "sha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8"
+    },
+    {
+      "path": "scripts/helpers/password-hash.mjs",
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db"
+    },
+    {
+      "path": "frontend/src/services/systemApi.ts",
+      "sha256": "bc2215a274d4230712bff20c5e904734208a02f0a70c5ce348558448774fee30"
+    },
+    {
+      "path": "scripts/a210-r15-response-body-contract.mjs",
+      "sha256": "40ca2d53d46ce00d949c091feb8ea5c5a08df22d6a32f2112e21707e517a92ad"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "87f6ddf35c195f417f8cbd11ddca0a32fdf10e6ee758b7441e009d3e6ecfab32"
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "f01d4ff85fd3750b641617fc584142b9226bd0d7c6d2faaa033c254f4d2b4f91"
+    }
+  ],
+  "rootDigest": "3d0447336eb5c1f676d3a512372a5f4c3dcc5394bad734908f8708b9663a78ff",
+  "evidencePins": [
+    {
+      "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/runner.json",
+      "sha256": "e0f229cf1b5f734ec385e8d59ea31c266fe29ca30b41bfa9fe6520b509fe3bae",
+      "bytes": 75774
+    },
+    {
+      "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/execution-baseline.json",
+      "sha256": "925b64982ff3a35e45aed46b93007e15523b611b89325ebc7a7f7027c583944d",
+      "bytes": 712986
+    },
+    {
+      "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/capture-journal.json",
+      "sha256": "cde9d3d6b63afd3f97929ab546da236a16bbbcc180809799af041de405ed3133",
+      "bytes": 9221
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/actual-first/terminal.json",
+      "sha256": "729def3e20f137e4358a2bab0aa5713674405eb00db2062a134839f1ef547343",
+      "bytes": 477
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/actual-first/intent.json",
+      "sha256": "9955fd4b1c574313727df86b55e11b28fe502123fffc9ac202d576973c0c2635",
+      "bytes": 634
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/offline-contracts.json",
+      "sha256": "b1ed69159d131676f18caa5e0d94038debb36cb2811866f158f5515f95dbc9fb",
+      "bytes": 3598
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/expected-order.json",
+      "sha256": "6c782e3a4a1c18eee22c2bddb760690f15e1763ba5b0233696ae16de82d0fe4a",
+      "bytes": 3809
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/runtime-proof.json",
+      "sha256": "b6233d97ff5d4be30a241b77d614b2c829b487ebb55a9a60e407797d00686ffa",
+      "bytes": 998
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/response-body-contract.stdout",
+      "sha256": "1e4882770cf13b20cc61215eb166d47566d0a5b445ac1bb005a76214bda5208d",
+      "bytes": 3220
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/response-body-contract-execution.json",
+      "sha256": "d2fd917e31c204944c2ebfd04b7019a08c43665b43db2211ae8280a42ade98a0",
+      "bytes": 383
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/frontend-build.json",
+      "sha256": "5221b62c701030ccb283e9d2af666bae52235af2b19d9901460c5d524943939b",
+      "bytes": 427
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/frontend-build.stdout",
+      "sha256": "f98adc438f5a89e4e624a35d1b97e60bf78bc3b3ff3341e5f8266176b8e618fe",
+      "bytes": 357
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/frontend-build.stderr",
+      "sha256": "de7929cb43c6b4292cac7cbec3a7b8ebe22866207fc963126b51ba86e944b42b",
+      "bytes": 416
+    }
+  ],
+  "checks": [
+    {
+      "id": "run-identity",
+      "ok": true,
+      "evidence": "Private runner, actual terminal and execution baseline bind the exact final run."
+    },
+    {
+      "id": "original-runner-copy",
+      "ok": true,
+      "evidence": "Actual-first runner bytes equal the preserved original."
+    },
+    {
+      "id": "expected42",
+      "ok": true,
+      "evidence": "Frozen expected-order matches manifest smoke + security ordered deduplication."
+    },
+    {
+      "id": "exact28prefix",
+      "ok": true,
+      "evidence": "The completed entries are exactly the first 28 of the 42-item manifest order."
+    },
+    {
+      "id": "counts",
+      "ok": true,
+      "evidence": "26 PASS, 2 script FAIL, 14 unrun."
+    },
+    {
+      "id": "failed-script-identities",
+      "ok": true,
+      "evidence": "Only A135 ordinal26 and A141 ordinal28 are failed script entries."
+    },
+    {
+      "id": "shared-state-hard-stop",
+      "ok": true,
+      "evidence": "A141 carries the recorded shared-state invariant failure; later entries were not executed."
+    },
+    {
+      "id": "failed-parent",
+      "ok": true,
+      "evidence": "Parent FAIL; badCount3 is two script failures plus one failed postflight, not three script failures."
+    },
+    {
+      "id": "exact-closure-facts",
+      "ok": true,
+      "evidence": "Postflight false, other seven closure fields true; no all-green assertion is applied."
+    },
+    {
+      "id": "preflight-and-termination",
+      "ok": true,
+      "evidence": "Preflight/setup pass, no termination signal, release prepared and committed."
+    },
+    {
+      "id": "suite-identity-semantics",
+      "ok": true,
+      "evidence": "Suite identity closure is the existing retained-disabled reusable tombstone contract, not principal deletion; public report must not conflate them."
+    },
+    {
+      "id": "entry-times",
+      "ok": true,
+      "evidence": "All 28 entry intervals are ordered inside the recorded parent interval."
+    },
+    {
+      "id": "intent",
+      "ok": true,
+      "evidence": "Intent matches one security area run and this exact private capture."
+    },
+    {
+      "id": "baseline-root",
+      "ok": true,
+      "evidence": "Complete captured baseline root digest, unique paths and byte total recomputed."
+    },
+    {
+      "id": "baseline-head",
+      "ok": true,
+      "evidence": "Execution started from the accepted R14 commit with the frozen R15 diff."
+    },
+    {
+      "id": "source:backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/a196-password-migration-regression.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/a196-password-security-regression.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/a210-r13-password-cleanup-contract.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/a210-r14-password-migration-contract.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/helpers/password-hash.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/helpers/regression-child-process-guard.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/helpers/regression-preflight.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/regression-admin-credential-contract.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/regression-child-process-guard-contract.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:frontend/src/services/systemApi.ts",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/a210-r15-response-body-contract.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:config/regression-manifest.json",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "source:scripts/run-regression-tier.mjs",
+      "ok": true,
+      "evidence": "Current source equals offline source pin and execution baseline bytes."
+    },
+    {
+      "id": "offline-receipt:verification/a210-r15/response-body-contract.stdout",
+      "ok": true,
+      "evidence": "Original offline receipt SHA matches offline-contracts manifest."
+    },
+    {
+      "id": "offline-receipt:verification/a210-r15/response-body-contract-execution.json",
+      "ok": true,
+      "evidence": "Original offline receipt SHA matches offline-contracts manifest."
+    },
+    {
+      "id": "offline-receipt:verification/a210-r15/frontend-build.json",
+      "ok": true,
+      "evidence": "Original offline receipt SHA matches offline-contracts manifest."
+    },
+    {
+      "id": "offline-receipt:verification/a210-r15/runtime-proof.json",
+      "ok": true,
+      "evidence": "Original offline receipt SHA matches offline-contracts manifest."
+    },
+    {
+      "id": "offline-receipt:verification/a210-r15/reused-contracts.json",
+      "ok": true,
+      "evidence": "Original offline receipt SHA matches offline-contracts manifest."
+    },
+    {
+      "id": "offline-receipt:verification/a210-r15/independent-source-contract-review.json",
+      "ok": true,
+      "evidence": "Original offline receipt SHA matches offline-contracts manifest."
+    },
+    {
+      "id": "offline-receipt:verification/a210-r15/expected-order.json",
+      "ok": true,
+      "evidence": "Original offline receipt SHA matches offline-contracts manifest."
+    },
+    {
+      "id": "contract25",
+      "ok": true,
+      "evidence": "Actual first response-body contract stdout and execution receipt record 25 PASS."
+    },
+    {
+      "id": "contract-observations",
+      "ok": true,
+      "evidence": "Expected deferred and rejection injection counters are present."
+    },
+    {
+      "id": "contract-output-bytes",
+      "ok": true,
+      "evidence": "Complete output digests and actual module/contract source digests match."
+    },
+    {
+      "id": "build",
+      "ok": true,
+      "evidence": "First frontend build records exit0 in 5262ms for the same source."
+    },
+    {
+      "id": "build-output-bytes",
+      "ok": true,
+      "evidence": "Full build stdout and stderr match their original receipt hashes; stderr is not assumed empty."
+    },
+    {
+      "id": "reused-receipt:docs/验收报告/assets/A210-R13-checkpoint/supplemental/recovery-second-offline-contracts.json",
+      "ok": true,
+      "evidence": "Existing frozen contract receipt bytes match; this does not imply those scripts ran in the current area."
+    },
+    {
+      "id": "reused-receipt:docs/验收报告/assets/A210-R14/offline-contracts.json",
+      "ok": true,
+      "evidence": "Existing frozen contract receipt bytes match; this does not imply those scripts ran in the current area."
+    },
+    {
+      "id": "pre-role:backend",
+      "ok": true,
+      "evidence": "Pre-run isolated role readiness receipt and empty stderr preserved."
+    },
+    {
+      "id": "pre-role:frontend",
+      "ok": true,
+      "evidence": "Pre-run isolated role readiness receipt and empty stderr preserved."
+    },
+    {
+      "id": "pre-health:8080",
+      "ok": true,
+      "evidence": "Direct/proxy pre-run health fingerprints agree; no fresh request was made for this review."
+    },
+    {
+      "id": "pre-health:5173",
+      "ok": true,
+      "evidence": "Direct/proxy pre-run health fingerprints agree; no fresh request was made for this review."
+    },
+    {
+      "id": "served-source",
+      "ok": true,
+      "evidence": "Captured served frontend bytes match runtime-proof and the frozen TypeScript source digest."
+    },
+    {
+      "id": "A207:verification/a207/application-state.json",
+      "ok": true,
+      "evidence": "Current marker bytes still equal frozen pre-run runtime proof."
+    },
+    {
+      "id": "A207:verification/a207/isolated-runtime-state.json",
+      "ok": true,
+      "evidence": "Current marker bytes still equal frozen pre-run runtime proof."
+    },
+    {
+      "id": "A207-terminal",
+      "ok": true,
+      "evidence": "Runner final byte-comparison independently records both A207 files unchanged."
+    },
+    {
+      "id": "A196-unrun",
+      "ok": true,
+      "evidence": "A196 normal and migration remain planned positions38/39, absent from actual entries."
+    },
+    {
+      "id": "no-current-child-or-binder",
+      "ok": true,
+      "evidence": "No current A196 child/binder was created; earlier PASS binder/archive path cannot be used."
+    },
+    {
+      "id": "captured-object:0:verification/a196-password-migration-regression.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:1:verification/a196-password-recovery.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:2:verification/a196-password-security-regression.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:3:verification/a196-password-inspection.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:4:verification/a196/922450c2f473d5c2/password-change.png",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:4:verification/a196/922450c2f473d5c2/result.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:5:verification/a196/67b5f90690b30244/password-change.png",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:5:verification/a196/67b5f90690b30244/result.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:6:verification/a196-migration/56c328181c06/result.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:7:verification/a196-password-migration-regression.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:8:verification/a196-password-recovery.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:9:verification/a196-password-security-regression.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:10:verification/a196-password-inspection.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:11:verification/a196/922450c2f473d5c2/password-change.png",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:11:verification/a196/922450c2f473d5c2/result.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:12:verification/a196/67b5f90690b30244/password-change.png",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:12:verification/a196/67b5f90690b30244/result.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "captured-object:13:verification/a196-migration/56c328181c06/result.json",
+      "ok": true,
+      "evidence": "Capture bytes match the original capture journal."
+    },
+    {
+      "id": "historical-capture-exclusion",
+      "ok": true,
+      "evidence": "All 14 captured A196 JSON observations predate this run; the 18 capture observations include restored old PNGs and do not establish current A196 execution."
+    }
+  ],
+  "sourceDiffReview": "Current git diff shows only two added await response.text() statements in logoutSystemUser and changeSystemPassword; request/return/error-parser contracts remain unchanged. Static review PASS is not live acceptance.",
+  "limits": [
+    "A135 and A141 failures and failed postflight are preserved, not reclassified as passes. No causal claim or remediation is made here.",
+    "A19627-assertion/two-PNG/credential lifecycle evidence was not produced in this run. Historical captured A196 files and prior R14 migration PASS cannot satisfy this run.",
+    "A141 screenshots remain private diagnostic artifacts; no pixel review was needed or performed for this checkpoint.",
+    "No tests, DB/API/service operations or exporter ran during this review; only source/evidence bytes were read and this /tmp report written."
+  ]
+}

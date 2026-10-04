@@ -461,6 +461,7 @@ export async function restoreCurrentAccountSetBackup(backupName: string): Promis
 export async function logoutSystemUser(): Promise<boolean> {
   try {
     const response = await fetch("/api/system/logout", { method: "POST" });
+    await response.text();
     return response.ok;
   } catch {
     return false;
@@ -478,6 +479,7 @@ export async function changeSystemPassword(payload: { currentPassword: string; n
       const text = await response.text();
       return { ok: false, status: response.status, message: parseErrorMessage(text) || "密码修改失败。" };
     }
+    await response.text();
     return { ok: true, status: response.status, message: "" };
   } catch {
     return { ok: false, status: 0, message: "密码修改失败。" };

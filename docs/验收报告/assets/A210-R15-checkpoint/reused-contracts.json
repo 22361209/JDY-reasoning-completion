@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "sources": [
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+    },
+    {
+      "path": "scripts/a196-password-migration-regression.mjs",
+      "sha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d"
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678"
+    },
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "sha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a"
+    },
+    {
+      "path": "scripts/a210-r14-password-migration-contract.mjs",
+      "sha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8"
+    },
+    {
+      "path": "scripts/helpers/password-hash.mjs",
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db"
+    }
+  ],
+  "reused": [
+    {
+      "path": "docs/\u9a8c\u6536\u62a5\u544a/assets/A210-R13-checkpoint/supplemental/recovery-second-offline-contracts.json",
+      "sha256": "bddcaa9809605af0037c43d40a04220454454ba5c7e7b2865c6c8122ded9e249",
+      "scope": "Existing unchanged contract results reused by exact source SHA, not rerun."
+    },
+    {
+      "path": "docs/\u9a8c\u6536\u62a5\u544a/assets/A210-R14/offline-contracts.json",
+      "sha256": "a96362a822b99d46541c64667c06201bf114f9a07e898ffffef364c4f9020ee4",
+      "scope": "Existing unchanged contract results reused by exact source SHA, not rerun."
+    }
+  ]
+}

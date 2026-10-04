@@ -1,0 +1,11 @@
+{
+  "command": [
+    "node",
+    "scripts/a210-r15-response-body-contract.mjs"
+  ],
+  "exitCode": 0,
+  "durationMs": 209,
+  "contractSha256": "40ca2d53d46ce00d949c091feb8ea5c5a08df22d6a32f2112e21707e517a92ad",
+  "stdoutSha256": "1e4882770cf13b20cc61215eb166d47566d0a5b445ac1bb005a76214bda5208d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

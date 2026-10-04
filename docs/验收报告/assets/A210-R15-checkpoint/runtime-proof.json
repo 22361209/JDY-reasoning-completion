@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "roles": [
+    {
+      "phase": "ready",
+      "role": "backend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    },
+    {
+      "phase": "ready",
+      "role": "frontend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    }
+  ],
+  "backendFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+  "servedSourceSha256": "5a42ba6a6d99de660cbce880e55d204c8d9bd615a29a00adea65ef891c47f3ed",
+  "systemApiSourceSha256": "bc2215a274d4230712bff20c5e904734208a02f0a70c5ce348558448774fee30",
+  "stateSha256": {
+    "verification/a207/application-state.json": "66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0",
+    "verification/a207/isolated-runtime-state.json": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d"
+  },
+  "restartRequired": false,
+  "probeCorrection": "Initial read-only proof expected buildFingerprint; corrected to existing controller devBuildFingerprint without repeating successful role verifies."
+}

@@ -1,0 +1,150 @@
+{
+  "task": "A210-R15",
+  "verdict": "FAIL_CLASSIFIED_EXACT_ASSERTION_UNDETERMINED",
+  "reviewedAt": "2026-10-04T02:12:51.658Z",
+  "parentRunId": "ea47e536f18543758493592dca89044f",
+  "parentStillRunning": true,
+  "script": "scripts/a135-public-security-boundary-regression.mjs",
+  "scriptSha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+  "batch": "20261004020136",
+  "childResultSha256": "1176351e058950f79a7345eec70386d0344939394da3033e877e1806c3c3f87e",
+  "actualChild": {
+    "ok": false,
+    "status": 1,
+    "durationMs": 180072,
+    "continueOnFailure": true
+  },
+  "sourceBinding": {
+    "sameA135AsAcceptedR12": true,
+    "previousRunId": "83a7b1ecc66a4fc980b9a8f8e5571f9f",
+    "historicalBaselineDigestVerified": true,
+    "currentBaselineSha256": "925b64982ff3a35e45aed46b93007e15523b611b89325ebc7a7f7027c583944d",
+    "backendFileCountCompared": 495,
+    "backendDifferentPaths": [],
+    "backendRemovedPaths": [],
+    "note": "This is an early captured execution-baseline/child completion binding. Final parent executionIntegrity/closures are not yet published and must be reviewed after area termination. No claim that every helper/guard is unchanged."
+  },
+  "classification": {
+    "proven": "A135_ASSERTION_FAILED in source-assertions after both sequential Redis snapshots returned. Not a recorded fetch/Redis transport exception. The safe diagnostic omits assertion label and both before/after snapshots, so the exact assertion and its actual values cannot be determined.",
+    "reached": "All three intended profile guard failures passed; source backend started normally. Exact unchanged source control flow reached source-assertions only after ten initial and one rejection request and their uniform-response checks plus two Redis snapshots returned.",
+    "notReached": [
+      "badRedis scenario",
+      "global request101 boundary",
+      "known-account lifecycle",
+      "main public APIs",
+      "browser UI"
+    ],
+    "possibleAssertionGroups": [
+      "before counters global/source equal10",
+      "11th request preserves counter map",
+      "11th account key absent and exact12-key set",
+      "global/source/account TTL bounds",
+      "key plaintext exclusion",
+      "request/log/outbox baseline unchanged"
+    ],
+    "transportDiagnosticsCount": 0,
+    "profileGuards": [
+      {
+        "label": "default",
+        "exitCode": 1,
+        "healthReached": false,
+        "guardMessageFound": true
+      },
+      {
+        "label": "production",
+        "exitCode": 1,
+        "healthReached": false,
+        "guardMessageFound": true
+      },
+      {
+        "label": "local-production",
+        "exitCode": 1,
+        "healthReached": false,
+        "guardMessageFound": true
+      }
+    ],
+    "relationToR15": "The failing stage does not load the browser or frontend systemApi.ts; it calls its isolated backend directly. A135 source and compared backend inputs match the accepted R12 baseline. There is no evidence that the two response.text lines caused this assertion failure; record an independent R16 candidate, not a R15 implementation fix."
+  },
+  "timingHypothesis": {
+    "sourceApplicationStartedAt": "2026-10-04T10:02:17.296+08:00",
+    "sourceShutdownCompletedAt": "2026-10-04T10:04:13.463+08:00",
+    "sourceLiveWindowMs": 116167,
+    "sourceCleanupKeysDeleted": 11,
+    "provenAlgorithm": "redisSnapshot runs a guarded sequential SCAN then GET+PTTL for each returned key, prioritizing global/source. For12keys each snapshot requires25 separate Docker Redis read calls; two full snapshots require50. The source probe uses unchanged real default global60s/source600s/account900s TTLs; measurements are not atomic and snapshot elapsedMs is only published after all assertions pass.",
+    "assessment": "The116167ms live window and11keys deleted at cleanup are consistent with the short global key expiring, but neither proves the key identity at snapshot time, where the delay occurred or which assertion failed. They cannot establish TTL expiry or per-Docker overhead as the root cause. Cleanup may occur after snapshots, and actual snapshot key counts/timestamps were not retained."
+  },
+  "cleanup": {
+    "errors": [],
+    "topLevelCleanupErrors": [],
+    "fingerprintRestored": true,
+    "fixtureResidue": {
+      "done": 0,
+      "roles": 0,
+      "users": 0,
+      "grants": 0,
+      "outbox": 0,
+      "pending": 0,
+      "requests": 0,
+      "requestLogs": 0
+    },
+    "fixtureRequestResidue": 0,
+    "redisPrefixCounts": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "forcedProcessKills": [],
+    "exitLastResortKills": [],
+    "sourceGracefulShutdown": true,
+    "recoveryActionNeededFromCurrentEvidence": false,
+    "limit": "Source cleanup proves registered prefixes empty and exact fixture restoration; parent eight closures are pending, not presumed."
+  },
+  "nextIndependentPackage": {
+    "name": "A210-R16 candidate; not activated here",
+    "minimum": [
+      "Keep all original assertions, default60s bucket,11 source requests, capped retries and cleanup rights unchanged. First add fixed assertion IDs and persist a safe source snapshot summary before assertions: counts/key-kind presence, exact counter observations, TTL range, per-snapshot monotonic elapsed and total source-stage elapsed; no raw usernames/contacts/sourceIP/passwords/cookies/Rediskeys.",
+      "Add a compact actual-source model using injected Redis read latency and a real logical60s expiry: SCAN can return a set missing global, or global can disappear/change between sequential snapshots; prove the precise fixed assertion failure is retained, diagnostics are safe, cleanup still executes and no extra business request/retry is issued. Model50 guarded reads with controlled delays to reproduce time-window coupling; this proves a possible path, not this incident cause.",
+      "Only after that source diagnostic change is independently reviewed should the future package run its one targeted actual A135 stage. Do not rerun unchanged A135 or weaken snapshot/TTL equality now. Any later optimization must retain approved async sequential Redis grammar and guard; do not preemptively add MGET/EVAL, new privilege or increase production/defaultTTL."
+    ]
+  },
+  "artifacts": [
+    {
+      "source": "verification/a135-public-security-boundary-regression.json",
+      "sha256": "1176351e058950f79a7345eec70386d0344939394da3033e877e1806c3c3f87e",
+      "bytes": 6082,
+      "privateModeAndOwnerVerified": true
+    },
+    {
+      "source": "verification/a135-password-reset-isolation/source-8b0f6e92545d-20261004020136.log",
+      "sha256": "c11b7674720d5a106f0a84dc1a3386d19847d24c50bbd72b8251eedfcc1924a9",
+      "bytes": 9413,
+      "privateModeAndOwnerVerified": true
+    },
+    {
+      "source": "verification/a135-password-reset-isolation/profile-guard-production-8b0f6e92545d-20261004020136.log",
+      "sha256": "072b9dc258365d16f2b324c556d50d5d5d00f95a5f9023e92dc1d0545a666391",
+      "bytes": 10669,
+      "privateModeAndOwnerVerified": true
+    },
+    {
+      "source": "verification/a135-password-reset-isolation/profile-guard-default-8b0f6e92545d-20261004020136.log",
+      "sha256": "bf24500cb5a06952de93ffcac908f3f15b8d0167cc10d0a399c999d40342be31",
+      "bytes": 10669,
+      "privateModeAndOwnerVerified": true
+    },
+    {
+      "source": "verification/a135-password-reset-isolation/profile-guard-local-production-8b0f6e92545d-20261004020136.log",
+      "sha256": "fba9048ec7a01b7aec21bea9a4d169e7352ac76667940652d78a389e770ed733",
+      "bytes": 10694,
+      "privateModeAndOwnerVerified": true
+    }
+  ],
+  "limitations": [
+    "Raw backend logs and result remain private; this report contains whitelisted summaries and digests only.",
+    "Root has not yet supplied the final parent runner; no whole-areaPASS/FAIL closure conclusion is made here.",
+    "No SQL, HTTP, Redis, Docker, browser, validator, binder, test, process or recovery action was executed; only recorded files/source were read."
+  ]
+}

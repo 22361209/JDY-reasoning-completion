@@ -1,0 +1,104 @@
+{
+  "task": "A210-R15",
+  "verdict": "PASS",
+  "reviewedAt": "2026-10-04T01:49:07.610027+00:00",
+  "reviewType": "independent static source and contract review",
+  "sourcePath": "frontend/src/services/systemApi.ts",
+  "sourceSha256": "bc2215a274d4230712bff20c5e904734208a02f0a70c5ce348558448774fee30",
+  "contractPath": "scripts/a210-r15-response-body-contract.mjs",
+  "contractSha256": "40ca2d53d46ce00d949c091feb8ea5c5a08df22d6a32f2112e21707e517a92ad",
+  "sourceChange": {
+    "addedLines": 2,
+    "removedLines": 0,
+    "functions": [
+      "logoutSystemUser",
+      "changeSystemPassword"
+    ]
+  },
+  "contractCases": 25,
+  "checkCount": 15,
+  "checks": [
+    {
+      "id": "scope",
+      "ok": true,
+      "evidence": "Product diff contains exactly two added await response.text() statements; no adjacent method, backend, permission, endpoint, header or payload changes."
+    },
+    {
+      "id": "logout-completion",
+      "ok": true,
+      "evidence": "systemApi.ts:461-469 consumes response text inside the existing try before returning the original response.ok boolean."
+    },
+    {
+      "id": "password-completion",
+      "ok": true,
+      "evidence": "systemApi.ts:471-487 leaves the non-OK branch unchanged and consumes successful response text before returning the original WriteResult."
+    },
+    {
+      "id": "success-body-semantics",
+      "ok": true,
+      "evidence": "Text is consumed without JSON parsing or schema requirements; empty and non-JSON 2xx responses retain the original success/status semantics."
+    },
+    {
+      "id": "failure-semantics",
+      "ok": true,
+      "evidence": "Body and fetch rejection remain inside the original catch: logout false, password ok=false/status=0/original message. No retry is introduced."
+    },
+    {
+      "id": "error-parser",
+      "ok": true,
+      "evidence": "The original parseErrorMessage function remains unchanged; non-OK password responses retain message/detail/reason/error precedence and raw-text/default fallbacks."
+    },
+    {
+      "id": "actual-module",
+      "ok": true,
+      "evidence": "Contract lines 11-16 and 47-59 transpile and evaluate the complete current TypeScript module in VM; exported methods and private error parser are not copied or stubbed."
+    },
+    {
+      "id": "external-model-boundary",
+      "ok": true,
+      "evidence": "Only fetch and Response methods are modeled. The contract invokes no browser, network, SQL, service or regression runner."
+    },
+    {
+      "id": "deferred-ordering",
+      "ok": true,
+      "evidence": "Lines 63-74 race the explicit body-start signal against actual method settlement, then check settlement after one event-loop checkpoint before releasing the body. A missing read or a non-awaited read fails independently."
+    },
+    {
+      "id": "fault-injection",
+      "ok": true,
+      "evidence": "Each scenario checks actual body/fetch failure hits; aggregate expectations preserve four body rejections and two fetch rejections."
+    },
+    {
+      "id": "request-contract",
+      "ok": true,
+      "evidence": "All cases assert exactly one fetch, zero json reads, exactly one text read except fetch failure, and byte-equal serialized request URL/options/payload."
+    },
+    {
+      "id": "roster",
+      "ok": true,
+      "evidence": "The fixed 25 cases cover two delayed bodies, empty 200/204, non-JSON 202, successful/error-header body rejection, fetch rejection, logout error bodies and eight real-parser password error cases."
+    },
+    {
+      "id": "safe-output",
+      "ok": true,
+      "evidence": "Success/failure output contains fixed case names, counts, source digests and observations; it does not print modeled request payloads, response text or assertion actual values."
+    },
+    {
+      "id": "limitations",
+      "ok": true,
+      "evidence": "The contract explicitly distinguishes modeled Promise ordering from real Chromium/CDP/authentication/DB/Redis/UI behavior and transpilation from full project typechecking."
+    },
+    {
+      "id": "no-execution",
+      "ok": true,
+      "evidence": "This review used only file reads, git diff and SHA computation. It did not execute this contract, syntax checks, frontend build or any business/runtime gate."
+    }
+  ],
+  "findings": [],
+  "execution": {
+    "contractRunByReviewer": false,
+    "buildRunByReviewer": false,
+    "businessIoRunByReviewer": false
+  },
+  "acceptanceBoundary": "Static readiness only. Root must perform the authorized first local contract/build and one real security-area run; this review does not close R13 or claim authenticated end-to-end success."
+}

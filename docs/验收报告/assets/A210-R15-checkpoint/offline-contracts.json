@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "sources": [
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+    },
+    {
+      "path": "scripts/a196-password-migration-regression.mjs",
+      "sha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d"
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678"
+    },
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "sha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a"
+    },
+    {
+      "path": "scripts/a210-r14-password-migration-contract.mjs",
+      "sha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8"
+    },
+    {
+      "path": "scripts/helpers/password-hash.mjs",
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db"
+    },
+    {
+      "path": "frontend/src/services/systemApi.ts",
+      "sha256": "bc2215a274d4230712bff20c5e904734208a02f0a70c5ce348558448774fee30"
+    },
+    {
+      "path": "scripts/a210-r15-response-body-contract.mjs",
+      "sha256": "40ca2d53d46ce00d949c091feb8ea5c5a08df22d6a32f2112e21707e517a92ad"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "87f6ddf35c195f417f8cbd11ddca0a32fdf10e6ee758b7441e009d3e6ecfab32"
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "f01d4ff85fd3750b641617fc584142b9226bd0d7c6d2faaa033c254f4d2b4f91"
+    }
+  ],
+  "newContractCases": 25,
+  "frontendBuild": true,
+  "reusedSourceCount": 10,
+  "receipts": [
+    {
+      "path": "verification/a210-r15/response-body-contract.stdout",
+      "sha256": "1e4882770cf13b20cc61215eb166d47566d0a5b445ac1bb005a76214bda5208d"
+    },
+    {
+      "path": "verification/a210-r15/response-body-contract-execution.json",
+      "sha256": "d2fd917e31c204944c2ebfd04b7019a08c43665b43db2211ae8280a42ade98a0"
+    },
+    {
+      "path": "verification/a210-r15/frontend-build.json",
+      "sha256": "5221b62c701030ccb283e9d2af666bae52235af2b19d9901460c5d524943939b"
+    },
+    {
+      "path": "verification/a210-r15/runtime-proof.json",
+      "sha256": "b6233d97ff5d4be30a241b77d614b2c829b487ebb55a9a60e407797d00686ffa"
+    },
+    {
+      "path": "verification/a210-r15/reused-contracts.json",
+      "sha256": "a23d56a781eed431d73ead453e111050282bd0985a4d60e84a0b24e4fd4ebdf6"
+    },
+    {
+      "path": "verification/a210-r15/independent-source-contract-review.json",
+      "sha256": "a71d7a0b92da8b7f25d7053a6da5759e43c4aa6a1caaa7d6300f57bec6f6cd8e"
+    },
+    {
+      "path": "verification/a210-r15/expected-order.json",
+      "sha256": "6c782e3a4a1c18eee22c2bddb760690f15e1763ba5b0233696ae16de82d0fe4a"
+    }
+  ],
+  "limits": "I/O models and build plus existing-source applicability; live area and authenticated A196 remain pending."
+}

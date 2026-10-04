@@ -1,0 +1,482 @@
+{
+  "verdict": "FAIL_CLASSIFIED_CHILD_IDENTITY_CLOSURE_ROOT_CAUSE_UNPROVEN",
+  "reviewedAt": "2026-10-04T02:31:46.654802+00:00",
+  "mode": "file-only independent diagnosis; no API, SQL, Redis, process, browser, test, binder or repository mutation",
+  "runId": "ea47e536f18543758493592dca89044f",
+  "childRunId": "20261004020758-24268763",
+  "summary": [
+    "A141 completed 423 successful assertions and 17 coverage groups, then failed first in finally cleanupIdentities. This is not a business acceptance PASS.",
+    "Child snapshot records five identity cleanup failures, but parent subsequently completed standard signed-ledger identity compensation before publishing the entry. Do not treat those five as proven current residue or repeat cleanup without inspection.",
+    "Owned tenant and report role were intentionally retained by child fail-closed gates. A proven initial grant to shared admin offers a concrete explanation for the aggregate database-session invariant error; no evidence proves login/session fields changed.",
+    "Exact low-level identity cleanup exception and final A141 Docker invocation count are absent. The 1024 launch cap is a source fact, not this incident's established cause.",
+    "A196 was not executed. R15 security area is 26 PASS / 2 script FAIL / 14 unrun, postflight false and seven other closures true."
+  ],
+  "binding": {
+    "runnerPath": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/runner.json",
+    "runnerSha256": "e0f229cf1b5f734ec385e8d59ea31c266fe29ca30b41bfa9fe6520b509fe3bae",
+    "baselinePath": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/execution-baseline.json",
+    "baselineSha256": "925b64982ff3a35e45aed46b93007e15523b611b89325ebc7a7f7027c583944d",
+    "entry": {
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 890416,
+      "startedAt": "2026-10-04T02:07:56.421Z",
+      "finishedAt": "2026-10-04T02:22:46.837Z"
+    },
+    "childGeneratedAt": "2026-10-04T02:07:58.107Z",
+    "childCompletedAt": "2026-10-04T02:21:40.119Z",
+    "childWindowContained": true,
+    "fiveUniqueActorFailureStringsInParentStderr": true,
+    "childAndBusinessRecoveryRunIdMatch": true,
+    "controllerReceiptRunIdsMatch": true,
+    "sourceBindings": [
+      {
+        "path": "scripts/a141-formal-settlement-regression.mjs",
+        "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-auth.mjs",
+        "sha256": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "e44d65d1d04571845573e9b9faf3f66361f96e20091cd9c9d632b72b69e24423",
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-child-process-guard.mjs",
+        "sha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e",
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-preflight.mjs",
+        "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f",
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/run-regression-tier.mjs",
+        "sha256": "f01d4ff85fd3750b641617fc584142b9226bd0d7c6d2faaa033c254f4d2b4f91",
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java",
+        "sha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+        "executionBaselineMatches": true
+      }
+    ]
+  },
+  "excludedHistoricalCandidate": {
+    "path": "verification/a141-formal-settlement-regression.json",
+    "sha256": "f06cf5527ab2afb02ea40ac7cabc5a8f664d9d40809f880b5cecce9241c49f55",
+    "runId": "20260716115110-047e1413",
+    "assertions": 418,
+    "ok": true,
+    "reason": "fixed artifact was restored to history; never use as current A141 result"
+  },
+  "actual": {
+    "assertions": 423,
+    "coverage": 17,
+    "allCoverageTrue": true,
+    "httpEvidenceEntries": 224,
+    "afterCreateFaultPassed": true,
+    "requestStateUnknown": false,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "businessRestored": true,
+    "businessReadbackBeforeIdentities": {
+      "public": {
+        "customers": 0,
+        "suppliers": 0,
+        "accounts": 0,
+        "receivables": 0,
+        "payables": 0,
+        "receipts": 0,
+        "payments": 0,
+        "logs": 0,
+        "chainBusiness": 0,
+        "chainFinance": 0,
+        "chainTransactions": 0,
+        "chainStockBalance": 0
+      },
+      "replay": {
+        "customers": 0,
+        "suppliers": 0,
+        "accounts": 0,
+        "receivables": 0,
+        "payables": 0,
+        "receipts": 0,
+        "payments": 0,
+        "logs": 0,
+        "chainBusiness": 0,
+        "chainFinance": 0,
+        "chainTransactions": 0,
+        "chainStockBalance": 0
+      }
+    },
+    "stockRestore": {
+      "ownedTransactionCount": 12,
+      "balanceRestored": true,
+      "transactionsRestored": true
+    },
+    "recoveryErrors": [],
+    "identitiesClosedInChild": false,
+    "childRegisteredActorCount": 7,
+    "childDrainedActorCount": 7,
+    "childClosedActorCount": 2,
+    "closedRoleCodes": [
+      "A141_REPORT_2026100402075824268763",
+      "WAREHOUSE"
+    ],
+    "failedRoleCodes": [
+      "FINANCE",
+      "ADMIN",
+      "FINANCE",
+      "ADMIN",
+      "ADMIN"
+    ],
+    "firstFailedActorSafeState": {
+      "cleaned": false,
+      "runtimeAccessCleaned": false,
+      "closed": false,
+      "principalDeleted": false,
+      "retainedDisabled": false,
+      "reusableTombstone": false,
+      "forcedRedisSessionCount": 2,
+      "operationLogSchemaCount": 0
+    },
+    "otherFourFailureStateAbsent": true,
+    "remainingFinalResidue": null,
+    "ownedTenantRemovedInChild": false
+  },
+  "failureMechanism": {
+    "firstCall": "a141-formal-settlement-regression.mjs:2336 -> regression-owned-account-set-fixture.mjs:cleanupIdentities",
+    "order": "reverse registered actor order: report and warehouse closed; replayFinance first failure, followed by replayAdmin, finance, admin, creator",
+    "diagnosticLimitation": "helper intentionally retains only boolean/count closure fields and discards cause/message; reportedErrorCount null is not zero. operationLogSchemaCount=0 means no successful returned count, not proof no log work happened. forcedRedisSessionCount=2 is progress, not final Redis zero proof.",
+    "skippedBySafetyGates": [
+      "cleanupReportRole requires identitiesClosed && clientsClosed && drained",
+      "verifyFixtureCleanup requires businessCleaned && identitiesClosed",
+      "owned controller cleanup rejects before any tenant deletion when identitiesClosed false"
+    ],
+    "parentCompensation": {
+      "source": "scripts/run-regression-tier.mjs:627-644 and regression-auth.mjs:closeAndRecoverRegressionFixtureLedger",
+      "result": {
+        "closed": true
+      },
+      "meaning": "parent requires each recoverIsolatedAdminSessionFixture result.closed before sealing/removing ledger, then performs shared-admin invariant; source+parent provide closure proof at that time",
+      "limit": "per-actor signed receipts were not captured; current absence still needs independent read-only confirmation before recovery"
+    }
+  },
+  "sharedAdminDrift": {
+    "postflightRole": "A141_REPORT_2026100402075824268763",
+    "roleId": "d2302b43-cb8f-43ff-883f-4d5b690395f0",
+    "rolePermissions": [
+      "finance.report.view"
+    ],
+    "sharedAdminInitialGrantMatchesPreflightUserDigest": true,
+    "sharedAdminOwnedGrantId": "7e035152-c878-41ec-998f-cf4be7a0d9c2",
+    "initialOwnedGrantCount": 3,
+    "baselineSharedAdminGrantCount": 1,
+    "explanation": "AccountSetManagementService.grantCurrentUserAndAdmins grants the new owned account to enabled ADMIN users. 001-owned records the exact shared-admin grant. Child tenant drop was skipped; parent identity compensation does not delete shared-admin grant or owned account. Database invariant includes grantCount/grantDigest, so this alone can trigger the generic session-drift error.",
+    "notEstablished": [
+      "current grant-only delta",
+      "current ordinary or shared-admin session fields unchanged",
+      "current Redis contents"
+    ],
+    "recoveryRule": "compare all current shared-admin invariant fields against preflight after excluding only the proven exact owned grant; never reset login/session fields based on this aggregate error. Preflight supplies digests, not raw session values for blind restoration."
+  },
+  "guardEvidence": {
+    "maximumDockerIntentsInFrozenSource": 1024,
+    "sourceGuardBeforeLaunch": true,
+    "observedCurrentChildFinalIntentCount": null,
+    "observedCurrentChildFinalCompletedCount": null,
+    "rootReportedIntermediateCompletedCount": 539,
+    "intermediateCountIndependentlyVerified": false,
+    "ledgerMissing": true,
+    "causeCapReachedEstablished": false,
+    "reason": "R15 collector selected only A196 security/migration signed ledgers. Parent removes the A141 detached ledger and durable watchdog ACK after successful closure; owner-last has no child. A generic cleanup error cannot recover the erased count or underlying error.",
+    "parentDockerComplete": true,
+    "doNotDo": [
+      "do not raise or disable the guard cap based on this evidence",
+      "do not claim all 1024 calls completed",
+      "do not call parent closed proof a diagnosis of child failure"
+    ]
+  },
+  "closures": {
+    "postflight": false,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true,
+    "suiteIdentityRetainedDisabled": true,
+    "scriptBadCount": 2,
+    "badCountIncludingPostflight": 3,
+    "total": 28,
+    "expectedTotal": 42,
+    "unrun": 14
+  },
+  "retainedObjectProvenance": {
+    "accountId": "7aed7be2-2a68-4619-b27f-262ab4adf2b1",
+    "schemaName": "tenant_r6_a141_main_025230af1e23ee62",
+    "schemaOid": "874667",
+    "tableCount": 92,
+    "initialDefaultRows": 22,
+    "expectedNumberingRows": 1,
+    "numberingReceipt": "verification/a209-r6/a141_main-025230af1e23ee62-008-numbering.json",
+    "creationAuditCount": 1,
+    "reportedOwnershipRecheckPassed": true,
+    "currentLiveExistenceIndependentlyChecked": false
+  },
+  "requiredPreservationBeforeMutation": {
+    "alreadyPreserved": [
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/runner.json",
+        "sha256": "e0f229cf1b5f734ec385e8d59ea31c266fe29ca30b41bfa9fe6520b509fe3bae"
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/execution-baseline.json",
+        "sha256": "925b64982ff3a35e45aed46b93007e15523b611b89325ebc7a7f7027c583944d"
+      },
+      {
+        "source": "verification/a141-formal-settlement/20261004020758-24268763/result.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/663964edd7e6ad61bd073a1cbd59cd34349d74d2c4a5f38dc5ac1d746884aa7d",
+        "sha256": "663964edd7e6ad61bd073a1cbd59cd34349d74d2c4a5f38dc5ac1d746884aa7d",
+        "bytes": 561728,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a141-formal-settlement/20261004020758-24268763/business-recovery.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/be7d575f95015160db97a5fcc290ba44ecf2b371320964fb600a267e7eca0088",
+        "sha256": "be7d575f95015160db97a5fcc290ba44ecf2b371320964fb600a267e7eca0088",
+        "bytes": 8420,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a141-formal-settlement/20261004020758-24268763/screenshots/a141-receipt-1366x768-20261004020758-24268763.png",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/6d47d421bc7460fba3835a7edd34d9ffd5d8373aa3b6d08f5622d934edb1c0db",
+        "sha256": "6d47d421bc7460fba3835a7edd34d9ffd5d8373aa3b6d08f5622d934edb1c0db",
+        "bytes": 145897,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a141-formal-settlement/20261004020758-24268763/screenshots/a141-payment-1920x1080-20261004020758-24268763.png",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/d2715cb9340f4aac58b770cfadd1e4581a9dcaf32f28937d8a908a5a03deb527",
+        "sha256": "d2715cb9340f4aac58b770cfadd1e4581a9dcaf32f28937d8a908a5a03deb527",
+        "bytes": 154322,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a141-formal-settlement-regression.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/f06cf5527ab2afb02ea40ac7cabc5a8f664d9d40809f880b5cecce9241c49f55",
+        "sha256": "f06cf5527ab2afb02ea40ac7cabc5a8f664d9d40809f880b5cecce9241c49f55",
+        "bytes": 554686,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": false
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-000-intent.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/f15a1f665dc9cef1f195aa7861b958818ef7d13365e71492114a5692f6342538",
+        "sha256": "f15a1f665dc9cef1f195aa7861b958818ef7d13365e71492114a5692f6342538",
+        "bytes": 1456,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-001-owned.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/8da0b720868556f8299a55ed75605ea5aed10adbfd5031e7b0c1bab437d0c93e",
+        "sha256": "8da0b720868556f8299a55ed75605ea5aed10adbfd5031e7b0c1bab437d0c93e",
+        "bytes": 20497,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-002-actor.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/4a751798362dcff6c11bd7e948806f07c14fb6e41761a4e63bcb50912bdb535a",
+        "sha256": "4a751798362dcff6c11bd7e948806f07c14fb6e41761a4e63bcb50912bdb535a",
+        "bytes": 574,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-003-actor.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/a5db0dff8f3d3292ad62872e23630c25b3be155f7ccc5be615ba197ae9311001",
+        "sha256": "a5db0dff8f3d3292ad62872e23630c25b3be155f7ccc5be615ba197ae9311001",
+        "bytes": 576,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-004-actor.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/b0177fd543b4b0f1c4864913fa5efcfcf5a6ed5b19a8f977e3faca4668a9ef67",
+        "sha256": "b0177fd543b4b0f1c4864913fa5efcfcf5a6ed5b19a8f977e3faca4668a9ef67",
+        "bytes": 580,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-005-actor.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/6846791168ba858280620e307e0488afad0b300b261a9e4c1d039df12c1d7f7b",
+        "sha256": "6846791168ba858280620e307e0488afad0b300b261a9e4c1d039df12c1d7f7b",
+        "bytes": 582,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-006-actor.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/9c35b229fd6d1a21f06680b47527876dc6c8b20fecfe18c966c6608e600b2172",
+        "sha256": "9c35b229fd6d1a21f06680b47527876dc6c8b20fecfe18c966c6608e600b2172",
+        "bytes": 578,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-007-actor.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/4ae7ac5052b62b7413fb30b24ceff68b32053149d6f59d1735a3090732ab8633",
+        "sha256": "4ae7ac5052b62b7413fb30b24ceff68b32053149d6f59d1735a3090732ab8633",
+        "bytes": 575,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-008-numbering.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/6dcdd1e92f868b5acdc9ad7baf6e0d567b96029ea127ff792f108d458833eff6",
+        "sha256": "6dcdd1e92f868b5acdc9ad7baf6e0d567b96029ea127ff792f108d458833eff6",
+        "bytes": 855,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-009-drained.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/3852ed20d31cb38c5da1f93cee3c4c172d107091567faa249713d67daac5e2e2",
+        "sha256": "3852ed20d31cb38c5da1f93cee3c4c172d107091567faa249713d67daac5e2e2",
+        "bytes": 2617,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_main-025230af1e23ee62-010-identities.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/a844ec32d8cab0882ccaa3333c8a700accb7eba30946f6385132c356bfee26af",
+        "sha256": "a844ec32d8cab0882ccaa3333c8a700accb7eba30946f6385132c356bfee26af",
+        "bytes": 2825,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_fault-3460df3b2b548eb6-000-intent.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/d4912b132b5756191f50ab22436694dd3e66ff21bb6baae1ff8a4cf8cfce6a40",
+        "sha256": "d4912b132b5756191f50ab22436694dd3e66ff21bb6baae1ff8a4cf8cfce6a40",
+        "bytes": 1463,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_fault-3460df3b2b548eb6-001-owned.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/f3b5a626ea7f98391cd620a6f5dfd63d7e0b37567686d831d243ae690c914b37",
+        "sha256": "f3b5a626ea7f98391cd620a6f5dfd63d7e0b37567686d831d243ae690c914b37",
+        "bytes": 20519,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_fault-3460df3b2b548eb6-002-drained.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/c56f6f3fefd9cfdde7ed3e4e3761b710cf0373b0d8df3fc9a4f155d5815e9e30",
+        "sha256": "c56f6f3fefd9cfdde7ed3e4e3761b710cf0373b0d8df3fc9a4f155d5815e9e30",
+        "bytes": 1426,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_fault-3460df3b2b548eb6-003-identities.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/f63a2b61a41ab9b08ea87f485910d163e1d76ab8025f357deb8f085b1d2e8d2f",
+        "sha256": "f63a2b61a41ab9b08ea87f485910d163e1d76ab8025f357deb8f085b1d2e8d2f",
+        "bytes": 1289,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_fault-3460df3b2b548eb6-004-before-drop.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/67ac4a550b1111769684d365c2f6164008aa945871cb8cca182013fbded59ea0",
+        "sha256": "67ac4a550b1111769684d365c2f6164008aa945871cb8cca182013fbded59ea0",
+        "bytes": 32312,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      },
+      {
+        "source": "verification/a209-r6/a141_fault-3460df3b2b548eb6-005-closed.json",
+        "privateObject": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/5e89f24e3a8fa911109345387b36072adf648d587ab213d4dddc756fb3040e6b",
+        "sha256": "5e89f24e3a8fa911109345387b36072adf648d587ab213d4dddc756fb3040e6b",
+        "bytes": 1279,
+        "inventoryMatches": true,
+        "ownerModeSafe": true,
+        "currentIncident": true
+      }
+    ],
+    "allControllerStages": "11 main (000-intent through 010-identities) + 6 fault (000-intent through 005-closed), all hashes verified; owned initial table hashes, metadata/OID, creator audit, initial grants, all actor IDs, numbering row and CLOSED/active0 drains are present.",
+    "missing": [
+      "A141 child signed Docker/detached ledger and seal",
+      "child fixture signed ledger and detailed parent compensation receipt",
+      "exact underlying actor cleanup exception",
+      "postflight current shared-admin field-by-field snapshot; parent contains only generic error"
+    ],
+    "privateOnly": [
+      "raw original runner/preflight session invariant",
+      "business-recovery full rows and identity details",
+      "controller receipts",
+      "any new full DB/Redis inspection snapshot or catalog before-image"
+    ],
+    "publicSafe": "whitelisted counts/status, source/receipt SHA, precise limitations. Do not publish credentials, raw session state, guard token, owner/ledger, SQL text, raw logs."
+  },
+  "minimalRecoveryContract": [
+    "Next package first stage is read-only inspection, after preserving the exact incident/source/17 controller receipts. No A141 rerun, cleanup replay, service restart, identity login or session reset is authorized by this review.",
+    "Read exact account UUID/code/schema OID, complete registry row, initial 92-table metadata/data hashes and the sole 008 arReceipt numbering row. Expected retained tenant baseline is 22 default rows plus that exact numbering row. Any extra row or changed hash stops planning.",
+    "Read exact report-role UUID and its single finance.report.view permission against reportRoleSnapshot; inspect incoming role/grant references. Read account-linked grants and identify only the exact initial shared-admin grant by UUID/full row.",
+    "Compare all shared-admin invariant fields to parent preflight after separately accounting for that exact grant. The generic database-session drift does not authorize rewriting any login/session fields; preflight has digests, not raw values for restoration.",
+    "Confirm all 8 incident actor identities absent/closed only as a read-only check of parent compensation, not a second cleanup. Preserve any discrepancy for an explicit separately scoped recovery target.",
+    "Read exact public/replay business anchors, shared CP-001/CK-001 complete balance and owned transaction set against business-recovery. The 12-transaction restoration already passed inside the child; do not repeat it.",
+    "Reuse the current regression-owned-account-set-fixture metadata/data/final-state/RESTRICT checks and the prior incident-specific R5 tenant recovery review pattern when a concrete write plan is later authorized. Old /tmp recovery scripts carry old pins and must not be directly executed for this incident. No new recovery framework or broad test platform is needed.",
+    "Only after this inspection can a new task freeze exact deletion/CAS/rollback/unknown-receipt handling. This review authorizes no writes, lock changes, tenant deletion or cleanup replay. Existing parent lock is released and suite identity is a disabled tombstone; preserve those facts and both original script FAILs."
+  ],
+  "minimalRepairCandidate": [
+    "Retain the exact cleanup cause using bounded safe actor/phase/error-category diagnostics, with raw details private. Current helper projection removes the underlying error and reportedErrorCount is null.",
+    "For the next explicitly authorized execution, preserve the A141 child signed launch-count/closure summary before normal ledger disposal. Do not raise 1024 or weaken guard rules based on missing evidence.",
+    "After cause attribution, repair only the responsible script/helper path while preserving current exact stock restoration, all-actor attempts, role/tenant fail-closed gates and original business assertions. Batch repeated reads only if measured evidence identifies them as the cause.",
+    "No new implementation, retry, gate or broad contract work belongs to this diagnosis. R16 remains inactive; future validation must distinguish real acceptance from modeled fault coverage."
+  ],
+  "limits": [
+    "No live state queried or mutation executed; snapshots represent their capture stages, not current DB guarantees.",
+    "Two PNG hashes/source paths verified; no new pixel review was requested or performed.",
+    "The fixed restored historical JSON is excluded, and no rootDigest equality is used as a substitute for individual source binding.",
+    "Missing guard/identity ledgers prevent independently revalidating their historical signature chains or proving a 1024-call cause.",
+    "No evidence links the failure to the two systemApi success-body reads. A141 own cleanup uses auth helpers and raw SQL; underlying cleanup cause remains unclassified."
+  ]
+}

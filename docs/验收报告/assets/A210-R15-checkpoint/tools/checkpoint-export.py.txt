@@ -1,0 +1,94 @@
+"""Export current failed run facts; never execute business or recover resources."""
+import hashlib,json,os,stat
+from pathlib import Path
+ROOT=Path('/Users/linzhenyue/Projects/JDY 推理补完')
+BASE=ROOT/'verification/a210-r15'
+PRIVATE=Path('/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e')
+DEST=ROOT/'docs/验收报告/assets/A210-R15-checkpoint'
+sha=lambda raw:hashlib.sha256(raw).hexdigest()
+enc=lambda value:(json.dumps(value,ensure_ascii=False,indent=2)+'\n').encode()
+read=lambda path:json.loads(Path(path).read_text())
+
+def main():
+ assert not DEST.exists()
+ frozen={}
+ parent=read(PRIVATE/'runner.json');terminal=read(BASE/'actual-first/terminal.json')
+ run='ea47e536f18543758493592dca89044f'
+ assert parent['runId']==terminal['runId']==run and parent['ok'] is False
+ expected=read(BASE/'expected-order.json');entries=parent['results']
+ assert parent['expectedTotal']==len(expected)==42 and parent['total']==len(entries)==28
+ assert [e['script'] for e in entries]==[e['script'] for e in expected[:28]]
+ assert sum(e['ok'] is True for e in entries)==26 and parent['scriptBadCount']==2 and parent['skipped']==14
+ assert [e['script'] for e in entries if not e['ok']]==['scripts/a135-public-security-boundary-regression.mjs','scripts/a141-formal-settlement-regression.mjs']
+ assert terminal['closures']==dict(postflight=False,source=True,process=True,docker=True,auxiliary=True,identity=True,secret=True,lock=True)
+ assert parent['postflight']['ok'] is False and parent['terminationSignal'] is None
+ assert all(terminal['a207StateBytesUnchanged'].values())
+ offline=read(BASE/'offline-contracts.json');assert offline['ok']
+ for item in offline['sources']:assert sha((ROOT/item['path']).read_bytes())==item['sha256']
+ for item in offline['receipts']:
+  p=ROOT/item['path'];raw=p.read_bytes();assert sha(raw)==item['sha256'];frozen[str(p)]=raw
+ for source in ['independent-source-contract-review.json','independent-runner-review.json']:
+  assert read(BASE/source)['verdict']=='PASS'
+ review_path=Path('/tmp/a210-r15-checkpoint-evidence-review.json');review_raw=review_path.read_bytes()
+ assert sha(review_raw)=='8dc62db0dffaac03018c065254a214531fdfd0ff253e090de68384dc784b7071'
+ frozen[str(review_path)]=review_raw;review=json.loads(review_raw)
+ assert review['verdict']=='PASS_FOR_UNACCEPTED_CHECKPOINT' and review['runId']==run
+ for pin in review['evidencePins']:
+  p=Path(pin['path']);raw=p.read_bytes()
+  assert len(raw)==pin['bytes'] and sha(raw)==pin['sha256'],p
+  frozen[str(p)]=raw
+ assert parent==json.loads(frozen[str(PRIVATE/'runner.json')])
+ assert terminal==json.loads(frozen[str(BASE/'actual-first/terminal.json')])
+ assert offline==json.loads(frozen[str(BASE/'offline-contracts.json')])
+ assert parent['executionIntegrity']['rootDigest']==review['rootDigest']
+ for pin in offline['sources']:
+  p=ROOT/pin['path'];raw=p.read_bytes();assert sha(raw)==pin['sha256'];frozen[str(p)]=raw
+ secrets=set()
+ sensitive={'password','passwordhash','cookie','sessioncookie','guardsessioncookie','guardtoken','childprocessguardtoken','activesessiontoken','sessiontoken','scopetoken','signingprivatekey'}
+ def walk(value):
+  if isinstance(value,dict):
+   for k,v in value.items():
+    key=''.join(c for c in k.lower() if c.isalnum())
+    if key in sensitive and isinstance(v,str) and len(v)>=8 and v not in ['{disabled}','[redacted]']:
+     secrets.add(v)
+     if key.endswith('cookie') and '=' in v:secrets.add(v.split('=',1)[1])
+    walk(v)
+  elif isinstance(value,list):
+   for v in value:walk(v)
+ owner=read(PRIVATE/'owner-last.json');walk(owner)
+ # A196 never ran and the captured terminal owner has cleared its child token.
+ # An empty available-secret set is a recorded limit, not proof of a scan.
+ assert owner.get('childProcessGuardToken')==''
+ assert parent['secretScan']['ok'] and parent['secretScan']['residueFree']
+ files={};provenance=[]
+ def copy(name,p):
+  p=Path(p);assert p.is_file() and not p.is_symlink() and name not in files
+  raw=frozen[str(p)] if str(p) in frozen else p.read_bytes();files[name]=raw;provenance.append({'path':name,'source':str(p),'sha256':sha(raw),'bytes':len(raw),'mode':'original-bytes'})
+ for name in ['offline-contracts.json','reused-contracts.json','response-body-contract.stdout','response-body-contract-execution.json','frontend-build.json','frontend-build.stdout','frontend-build.stderr','runtime-proof.json','independent-source-contract-review.json','independent-runner-review.json','capture-prestart-refusal.json','checkpoint-export-prewrite-refusal.json','expected-order.json']:
+  copy(name,BASE/name)
+ for name in ['intent.json','terminal.json']:copy('actual-first/'+name,BASE/'actual-first'/name)
+ for name in ['checkpoint-evidence-review','a135-failure-review','a141-failure-review']:
+  copy(name+'.json','/tmp/a210-r15-'+name+'.json')
+ copy('source/systemApi.ts.txt',ROOT/'frontend/src/services/systemApi.ts')
+ copy('source/response-body-contract.mjs.txt',ROOT/'scripts/a210-r15-response-body-contract.mjs')
+ copy('tools/runner-capture.py.txt','/tmp/a210-r15-run.py')
+ copy('tools/checkpoint-export.py.txt',__file__)
+ projection={k:parent[k] for k in ['runId','ok','tier','resultTier','total','expectedTotal','badCount','scriptBadCount','skipped','startedAt','finishedAt']}
+ projection.update({'closures':terminal['closures'],'rootDigest':parent['executionIntegrity']['rootDigest'],'results':[{k:e[k] for k in ['script','ok','status','durationMs','startedAt','finishedAt']}|{'sharedStateInvariantHeld':e['sharedStateInvariantError'] is None,'stdoutTailSha256':sha(e['stdoutTail'].encode()),'stderrTailSha256':sha(e['stderrTail'].encode())} for e in entries],
+  'unrunScripts':[e['script'] for e in expected[28:]],'postflightFailureKinds':['owned report role permission remains','shared admin database baseline drift including account grants'],
+  'rawOutputsRemainPrivate':True,'accepted':False,'a196NormalExecuted':False,'a196MigrationExecuted':False})
+ files['actual-first/area-summary.json']=enc(projection)
+ provenance.append({'path':'actual-first/area-summary.json','source':str(PRIVATE/'runner.json'),'originalSha256':sha(frozen[str(PRIVATE/'runner.json')]),'mode':'explicit-safe-projection'})
+ files['provenance.json']=enc({'runId':run,'files':provenance,'knownSecretScan':{'actualOwnerInspected':True,'availableValueCount':len(secrets),'knownValueScanPerformed':bool(secrets),'parentSecretScanPassed':True,'publicationPolicy':'Explicit safe projections and reviewed file allowlist; raw credential/recovery material is excluded.'},'limits':'Unaccepted checkpoint: 26 pass, 2 fail, 14 unrun; postflight failed. A196 did not run. A141 owned account and role remain pending precise recovery; parent auxiliary identity compensation completed. Raw owner, child results, recovery data and diagnostic PNGs remain private. Terminal owner has no remaining credential values; do not describe an empty known-value scan as credential scanning. A135 failure review is an earlier in-progress observation; final run status comes from the checkpoint review and area summary.'})
+ files['index.json']=enc({'files':len(files),'selfExcluded':True,'totalFilesIncludingIndex':len(files)+1,'entries':[{'path':name,'sha256':sha(raw),'bytes':len(raw)} for name,raw in sorted(files.items())]})
+ needles={text.encode() for v in secrets for text in [v,json.dumps(v,ensure_ascii=False)[1:-1],json.dumps(v,ensure_ascii=True)[1:-1]]}
+ assert not any(n in raw for raw in files.values() for n in needles),'known secret in publication'
+ stage=DEST.parent/'.A210-R15-checkpoint-staging';assert not stage.exists();stage.mkdir(mode=0o700)
+ for name,raw in files.items():
+  p=stage/name;p.parent.mkdir(parents=True,exist_ok=True)
+  with p.open('xb') as f:f.write(raw)
+  assert p.read_bytes()==raw
+ stage.rename(DEST)
+ print(json.dumps({'ok':True,'runId':run,'accepted':False,'files':len(files)}))
+
+if __name__=='__main__':main()

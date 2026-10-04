@@ -1,0 +1,11 @@
+{
+  "task": "A210-R15",
+  "runId": "ea47e536f18543758493592dca89044f",
+  "stage": "checkpoint file export before publication",
+  "outcome": "REFUSED_BEFORE_WRITE",
+  "cause": "Static exporter incorrectly required terminal owner to retain actual secrets; completed owner had empty childProcessGuardToken and no credential values. A196 had not executed.",
+  "destinationCreated": false,
+  "stagingCreated": false,
+  "businessOperations": false,
+  "correction": "Keep terminal-empty invariant and original parent secret scan PASS; record zero available values and no known-value scan. Retain reviewed explicit file allowlist and safe projections; do not claim a zero-value scan proves credential absence."
+}

@@ -1,0 +1,123 @@
+{
+  "ok": true,
+  "sourcePath": "frontend/src/services/systemApi.ts",
+  "sourceSha256": "bc2215a274d4230712bff20c5e904734208a02f0a70c5ce348558448774fee30",
+  "contractSha256": "40ca2d53d46ce00d949c091feb8ea5c5a08df22d6a32f2112e21707e517a92ad",
+  "compilerVersion": "5.9.3",
+  "count": 25,
+  "cases": [
+    {
+      "name": "logoutSystemUser: success waits for held body",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: 204 empty body",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: empty 200 body",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: non-JSON successful body",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: successful headers then body rejection",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: error headers then body rejection",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: fetch rejection",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: success waits for held body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: 204 empty body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: empty 200 body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: non-JSON successful body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: successful headers then body rejection",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: error headers then body rejection",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: fetch rejection",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: structured error body",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: plain error body",
+      "ok": true
+    },
+    {
+      "name": "logoutSystemUser: empty error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: message precedence error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: detail error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: reason error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: error error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: plain text error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: malformed JSON error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: unknown JSON fields error body",
+      "ok": true
+    },
+    {
+      "name": "changeSystemPassword: empty fallback error body",
+      "ok": true
+    }
+  ],
+  "observations": {
+    "fetchCalls": 25,
+    "textCalls": 23,
+    "jsonCalls": 0,
+    "deferredBodies": 2,
+    "bodyRejections": 4,
+    "fetchRejections": 2
+  },
+  "limits": [
+    "The entire actual TypeScript module is transpiled to CommonJS and evaluated; target functions and parseErrorMessage are not copied or replaced.",
+    "Only fetch and response I/O are modeled. Deferred bodies prove Promise completion ordering, not Chromium/CDP transport, authentication, database, Redis or UI behavior.",
+    "No network, service, SQL, browser or regression runner is invoked; source transpilation is not frontend project typechecking."
+  ]
+}

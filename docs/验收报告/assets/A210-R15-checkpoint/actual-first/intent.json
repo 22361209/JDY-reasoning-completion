@@ -1,0 +1,16 @@
+{
+  "task": "A210-R15-response-body-security-area",
+  "script": "scripts/a196-password-security-regression.mjs",
+  "scriptSha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+  "head": "32699cc949277722596c2a3094653a85fc0cccf9",
+  "startedAt": "2026-10-04T01:51:35.998683+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--continue-on-failure"
+  ],
+  "previousRunId": null,
+  "previousResultSha256": "69681718e1f0119071712ab69749d74ff8deb690f2e609b569d2f5a4f76266d0",
+  "privateEvidenceDirectory": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e"
+}

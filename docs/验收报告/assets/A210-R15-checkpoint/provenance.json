@@ -1,0 +1,173 @@
+{
+  "runId": "ea47e536f18543758493592dca89044f",
+  "files": [
+    {
+      "path": "offline-contracts.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/offline-contracts.json",
+      "sha256": "b1ed69159d131676f18caa5e0d94038debb36cb2811866f158f5515f95dbc9fb",
+      "bytes": 3598,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "reused-contracts.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/reused-contracts.json",
+      "sha256": "a23d56a781eed431d73ead453e111050282bd0985a4d60e84a0b24e4fd4ebdf6",
+      "bytes": 2258,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "response-body-contract.stdout",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/response-body-contract.stdout",
+      "sha256": "1e4882770cf13b20cc61215eb166d47566d0a5b445ac1bb005a76214bda5208d",
+      "bytes": 3220,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "response-body-contract-execution.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/response-body-contract-execution.json",
+      "sha256": "d2fd917e31c204944c2ebfd04b7019a08c43665b43db2211ae8280a42ade98a0",
+      "bytes": 383,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "frontend-build.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/frontend-build.json",
+      "sha256": "5221b62c701030ccb283e9d2af666bae52235af2b19d9901460c5d524943939b",
+      "bytes": 427,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "frontend-build.stdout",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/frontend-build.stdout",
+      "sha256": "f98adc438f5a89e4e624a35d1b97e60bf78bc3b3ff3341e5f8266176b8e618fe",
+      "bytes": 357,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "frontend-build.stderr",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/frontend-build.stderr",
+      "sha256": "de7929cb43c6b4292cac7cbec3a7b8ebe22866207fc963126b51ba86e944b42b",
+      "bytes": 416,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "runtime-proof.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/runtime-proof.json",
+      "sha256": "b6233d97ff5d4be30a241b77d614b2c829b487ebb55a9a60e407797d00686ffa",
+      "bytes": 998,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "independent-source-contract-review.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/independent-source-contract-review.json",
+      "sha256": "a71d7a0b92da8b7f25d7053a6da5759e43c4aa6a1caaa7d6300f57bec6f6cd8e",
+      "bytes": 4601,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "independent-runner-review.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/independent-runner-review.json",
+      "sha256": "d133e465b27f58e81b8e057a9fecadb0cbe20ad359da6671c0e6b42e9ccc4a03",
+      "bytes": 8771,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "capture-prestart-refusal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/capture-prestart-refusal.json",
+      "sha256": "a2b7f181c74b590666e4e14aff7259503dd6f71863d4a74dd0ea34d6e964aa85",
+      "bytes": 417,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "checkpoint-export-prewrite-refusal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/checkpoint-export-prewrite-refusal.json",
+      "sha256": "ce4b27dd49106b92d6e543ff1980fc90d9b6fc49a8253b54c12940f63eece810",
+      "bytes": 705,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "expected-order.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/expected-order.json",
+      "sha256": "6c782e3a4a1c18eee22c2bddb760690f15e1763ba5b0233696ae16de82d0fe4a",
+      "bytes": 3809,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "actual-first/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/actual-first/intent.json",
+      "sha256": "9955fd4b1c574313727df86b55e11b28fe502123fffc9ac202d576973c0c2635",
+      "bytes": 634,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "actual-first/terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r15/actual-first/terminal.json",
+      "sha256": "729def3e20f137e4358a2bab0aa5713674405eb00db2062a134839f1ef547343",
+      "bytes": 477,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "checkpoint-evidence-review.json",
+      "source": "/tmp/a210-r15-checkpoint-evidence-review.json",
+      "sha256": "8dc62db0dffaac03018c065254a214531fdfd0ff253e090de68384dc784b7071",
+      "bytes": 25489,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "a135-failure-review.json",
+      "source": "/tmp/a210-r15-a135-failure-review.json",
+      "sha256": "00674468a42d3cc14922a821a8f8c34f68f9f4870aedbce919b7d0377aa4ac65",
+      "bytes": 8013,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "a141-failure-review.json",
+      "source": "/tmp/a210-r15-a141-failure-review.json",
+      "sha256": "c253a1154b5257e787d367ff510e25a80eb83b2ca19bb7b7ae4206caebba081a",
+      "bytes": 26384,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "source/systemApi.ts.txt",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/src/services/systemApi.ts",
+      "sha256": "bc2215a274d4230712bff20c5e904734208a02f0a70c5ce348558448774fee30",
+      "bytes": 30879,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "source/response-body-contract.mjs.txt",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a210-r15-response-body-contract.mjs",
+      "sha256": "40ca2d53d46ce00d949c091feb8ea5c5a08df22d6a32f2112e21707e517a92ad",
+      "bytes": 8227,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "tools/runner-capture.py.txt",
+      "source": "/tmp/a210-r15-run.py",
+      "sha256": "257153ff30ad2c87d330d17946140d9597f05f6b5e07df1ada09614f612b5413",
+      "bytes": 7400,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "tools/checkpoint-export.py.txt",
+      "source": "/tmp/a210-r15-checkpoint-export.py",
+      "sha256": "47c73b0e2e5b9f3e0d5a92d4156713e44384235b23d08331833ae3e411970910",
+      "bytes": 7864,
+      "mode": "original-bytes"
+    },
+    {
+      "path": "actual-first/area-summary.json",
+      "source": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/runner.json",
+      "originalSha256": "e0f229cf1b5f734ec385e8d59ea31c266fe29ca30b41bfa9fe6520b509fe3bae",
+      "mode": "explicit-safe-projection"
+    }
+  ],
+  "knownSecretScan": {
+    "actualOwnerInspected": true,
+    "availableValueCount": 0,
+    "knownValueScanPerformed": false,
+    "parentSecretScanPassed": true,
+    "publicationPolicy": "Explicit safe projections and reviewed file allowlist; raw credential/recovery material is excluded."
+  },
+  "limits": "Unaccepted checkpoint: 26 pass, 2 fail, 14 unrun; postflight failed. A196 did not run. A141 owned account and role remain pending precise recovery; parent auxiliary identity compensation completed. Raw owner, child results, recovery data and diagnostic PNGs remain private. Terminal owner has no remaining credential values; do not describe an empty known-value scan as credential scanning. A135 failure review is an earlier in-progress observation; final run status comes from the checkpoint review and area summary."
+}

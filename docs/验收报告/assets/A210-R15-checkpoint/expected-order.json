@@ -1,0 +1,170 @@
+[
+  {
+    "ordinal": 1,
+    "script": "scripts/a59-formal-login-regression.mjs"
+  },
+  {
+    "ordinal": 2,
+    "script": "scripts/a90-numbering-regression.mjs"
+  },
+  {
+    "ordinal": 3,
+    "script": "scripts/a85-finance-posting-regression.mjs"
+  },
+  {
+    "ordinal": 4,
+    "script": "scripts/a86-other-stock-in-regression.mjs"
+  },
+  {
+    "ordinal": 5,
+    "script": "scripts/a87-other-stock-out-regression.mjs"
+  },
+  {
+    "ordinal": 6,
+    "script": "scripts/a93-sales-out-source-selection-regression.mjs"
+  },
+  {
+    "ordinal": 7,
+    "script": "scripts/a94-tax-amount-regression.mjs"
+  },
+  {
+    "ordinal": 8,
+    "script": "scripts/a105-bill-lifecycle-regression.mjs"
+  },
+  {
+    "ordinal": 9,
+    "script": "scripts/a108-delivery-notice-reservation-regression.mjs"
+  },
+  {
+    "ordinal": 10,
+    "script": "scripts/a110-table-display-brand-regression.mjs"
+  },
+  {
+    "ordinal": 11,
+    "script": "scripts/a176-uat-defects-regression.mjs"
+  },
+  {
+    "ordinal": 12,
+    "script": "scripts/a179-warehouse-selector-regression.mjs"
+  },
+  {
+    "ordinal": 13,
+    "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs"
+  },
+  {
+    "ordinal": 14,
+    "script": "scripts/a62-user-unlock-regression.mjs"
+  },
+  {
+    "ordinal": 15,
+    "script": "scripts/a54-role-permission-matrix-regression.mjs"
+  },
+  {
+    "ordinal": 16,
+    "script": "scripts/a55-permission-driven-ui-regression.mjs"
+  },
+  {
+    "ordinal": 17,
+    "script": "scripts/a56-backend-permission-guard-regression.mjs"
+  },
+  {
+    "ordinal": 18,
+    "script": "scripts/a60-password-session-regression.mjs"
+  },
+  {
+    "ordinal": 19,
+    "script": "scripts/a61-login-lock-audit-regression.mjs"
+  },
+  {
+    "ordinal": 20,
+    "script": "scripts/a67-cross-tab-session-regression.mjs"
+  },
+  {
+    "ordinal": 21,
+    "script": "scripts/a68-single-active-session-regression.mjs"
+  },
+  {
+    "ordinal": 22,
+    "script": "scripts/a69-security-settings-policy-regression.mjs"
+  },
+  {
+    "ordinal": 23,
+    "script": "scripts/a70-session-timeout-settings-regression.mjs"
+  },
+  {
+    "ordinal": 24,
+    "script": "scripts/a71-password-policy-settings-regression.mjs"
+  },
+  {
+    "ordinal": 25,
+    "script": "scripts/a134-security-boundary-regression.mjs"
+  },
+  {
+    "ordinal": 26,
+    "script": "scripts/a135-public-security-boundary-regression.mjs"
+  },
+  {
+    "ordinal": 27,
+    "script": "scripts/a136-operation-log-actor-regression.mjs"
+  },
+  {
+    "ordinal": 28,
+    "script": "scripts/a141-formal-settlement-regression.mjs"
+  },
+  {
+    "ordinal": 29,
+    "script": "scripts/a142-sales-return-regression.mjs"
+  },
+  {
+    "ordinal": 30,
+    "script": "scripts/a143-master-data-import-regression.mjs"
+  },
+  {
+    "ordinal": 31,
+    "script": "scripts/a146-numbering-rule-closure-regression.mjs"
+  },
+  {
+    "ordinal": 32,
+    "script": "scripts/a147-inventory-source-trace-regression.mjs"
+  },
+  {
+    "ordinal": 33,
+    "script": "scripts/a148-inventory-movement-report-regression.mjs"
+  },
+  {
+    "ordinal": 34,
+    "script": "scripts/a151-material-scrap-backend-regression.mjs"
+  },
+  {
+    "ordinal": 35,
+    "script": "scripts/a152-material-scrap-ui-regression.mjs"
+  },
+  {
+    "ordinal": 36,
+    "script": "scripts/a153-6e-closure-regression.mjs"
+  },
+  {
+    "ordinal": 37,
+    "script": "scripts/a186-permission-masterdata-regression.mjs"
+  },
+  {
+    "ordinal": 38,
+    "script": "scripts/a196-password-security-regression.mjs"
+  },
+  {
+    "ordinal": 39,
+    "script": "scripts/a196-password-migration-regression.mjs"
+  },
+  {
+    "ordinal": 40,
+    "script": "scripts/a199-backup-restore-regression.mjs"
+  },
+  {
+    "ordinal": 41,
+    "script": "scripts/a200-material-return-regression.mjs"
+  },
+  {
+    "ordinal": 42,
+    "script": "scripts/a202-backup-location-regression.mjs"
+  }
+]

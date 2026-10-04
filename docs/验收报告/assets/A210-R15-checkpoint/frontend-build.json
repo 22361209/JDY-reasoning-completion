@@ -1,0 +1,14 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "frontend",
+  "exitCode": 0,
+  "durationMs": 5262,
+  "finishedAt": "2026-10-04T01:46:09.055855+00:00",
+  "sourceSha256": "bc2215a274d4230712bff20c5e904734208a02f0a70c5ce348558448774fee30",
+  "stdoutSha256": "f98adc438f5a89e4e624a35d1b97e60bf78bc3b3ff3341e5f8266176b8e618fe",
+  "stderrSha256": "de7929cb43c6b4292cac7cbec3a7b8ebe22866207fc963126b51ba86e944b42b"
+}

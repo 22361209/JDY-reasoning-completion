@@ -1,0 +1,131 @@
+{
+  "task": "A210-R15",
+  "reviewer": "/root/r13_contract_final_review",
+  "verdict": "PASS",
+  "reviewMode": "Read-only narrow collector/binder adaptation review; no gate or reviewed tool execution.",
+  "collector": {
+    "path": "/tmp/a210-r15-run.py",
+    "sha256": "257153ff30ad2c87d330d17946140d9597f05f6b5e07df1ada09614f612b5413"
+  },
+  "binder": {
+    "path": "/tmp/a210-r15-bind.mjs",
+    "sha256": "aebe9939b1f49795229f18e6cfb5445cf391bd7c760a1515d73a910766d8847a"
+  },
+  "expectedOrder": {
+    "path": "verification/a210-r15/expected-order.json",
+    "sha256": "6c782e3a4a1c18eee22c2bddb760690f15e1763ba5b0233696ae16de82d0fe4a",
+    "count": 42,
+    "normalOrdinal": 38,
+    "migrationOrdinal": 39
+  },
+  "findings": [
+    {
+      "id": "R15_BINDER_SECRET_CHANNEL_STATUS",
+      "priority": "P1",
+      "status": "RESOLVED before execution",
+      "file": "/tmp/a210-r15-bind.mjs",
+      "line": 12,
+      "detail": "Removing the aggregate r.ok precondition to retain a normal PASS when other area scripts fail also removes the implicit secretScan.ok requirement. The retained eight-field map checks only residueFree, which can be true while secretScan.ok=false after an incomplete secret sidecar and residue cleanup. Actual runner supports this combination at its secret scan/final scan branches.",
+      "requestedChange": "Require secretScan.ok===true explicitly while retaining areaOk independently. Keep other aggregate safety implications explicit where appropriate; do not require area business success solely to bind the normal entry.",
+      "resolution": "Binder explicitly requires secretScan.ok, suiteIdentity.cleanup.ok/runtimeAccessCleaned and suiteLock.releasePrepared true plus terminationSignal null. Both collector and binder closure.secret now require secretScan.ok AND residueFree; all eight closures remain required while areaOk is independently preserved."
+    }
+  ],
+  "checks": [
+    {
+      "name": "area-only standard command",
+      "pass": true,
+      "detail": "Fixed node run-regression-tier area:security --continue-on-failure; no target duplication, takeover, service restart or business helper command added."
+    },
+    {
+      "name": "runner hard stops unchanged",
+      "pass": true,
+      "detail": "Existing runner still stops shared-state drift, process ownership failure and Docker closure errors independently of shouldContinue; no repository runner/manifest mutation."
+    },
+    {
+      "name": "source and runtime preconditions",
+      "pass": true,
+      "detail": "Requires passing forthcoming offline receipt and rehashes its source list before launch. Existing A207 runtime/application hashes remain fixed and byte-compared after capture; incompatible ambient normal/inspection/recovery selectors rejected."
+    },
+    {
+      "name": "normal and migration ownership separation",
+      "pass": true,
+      "detail": "owner-with-child.json is updated only for exact normal childScript; migration uses migration-owner-with-child.json. Original ledger filenames remain per child, observations use distinct normal/migration paths selected by signed header childScript. Later area entries cannot replace the normal owner reference."
+    },
+    {
+      "name": "area roster and original parent result",
+      "pass": true,
+      "detail": "42-script expected order currently has unique42 entries with normal38/migration39. Capture accepts only the actual prefix in hard-stop cases and saves full original parent result; unchanged previous latest remains unpublished."
+    },
+    {
+      "name": "actual normal entry selection",
+      "pass": true,
+      "detail": "Binder requires exactly one result matching the intended script, current parent/baseline/runId and no sharedStateInvariantError, not positional results[0]. Canonical full JSON, raw last4000characters, current entry time,token/username and unique token bytes remain unchanged."
+    },
+    {
+      "name": "full normal acceptance retained",
+      "pass": true,
+      "detail": "Requires27assertions/businessComplete/cleanup/no recovery and no cleanupFailures; all exact positive cleanup facts/false unknowns,30encode+30verify performance shape, two artifacts/currentSHA/time/viewport/masked-input metadata and originalPNGbyte checks remain."
+    },
+    {
+      "name": "private original capture and copy order",
+      "pass": true,
+      "detail": "Original recovery files keep0700/0600 owner/no-symlink/singlelink/fd+path identity checks. All validation precedes copies, and screenshot writes reuse already validated buffers. Signed normal owner/header/sequence/hash/seal and observed ledger bytes remain bound."
+    },
+    {
+      "name": "area outcome preserved separately",
+      "pass": true,
+      "detail": "Binding summary exposes areaOk,total,expectedTotal,badCount without relabeling them as the normal result. A child binding PASS cannot serve as overall42-script area acceptance."
+    },
+    {
+      "name": "explicit parent safety after aggregate business split",
+      "pass": true,
+      "detail": "Normal-only binding now retains secret-channel scan success, identity cleanup/runtime access success, prepared/committed lock and absence of termination. Secret closure is correct in both captured terminal and independent parent map, even if another ordinary area entry failed."
+    }
+  ],
+  "prerequisites": [
+    "Root forthcoming offline receipt must bind the changed frontend module and new local contract; reused normal/migration sources remain checked by their frozen SHA and actual parent source baseline. This review does not require rerunning unchanged contracts.",
+    "Separate actual pixel review is still required for both masked screenshots; byte headers/dimensions and metadata alone are not visual acceptance."
+  ],
+  "limits": [
+    "No test/VM/contract/build/runner/binder/service/API/SQL/Redis/Docker/browser operation was executed.",
+    "This is a narrow adaptation review, not a new shared-tool framework or historical audit.",
+    "Polling capture remains best effort; missing original normal owner/ledger/current result must fail evidence binding, never use migration or old results as substitutes."
+  ],
+  "followup": "Tools statically approved at these exact hashes. Root remains responsible for the one authorized area execution and subsequent original evidence/actual pixel review; normal-only binding success does not change areaOk.",
+  "initialRead": {
+    "collectorSha256": "b67008feafe92ec46063f186193bd139368767ef18d041a10a69e537cc4bb604",
+    "binderSha256": "fd8d46ff2343d665258a13b65a88a58453a69a27f18177120e8652041fc0197c",
+    "verdict": "FAIL",
+    "note": "Issue found before any area/binder execution. Initial review-file write overlapped the root repair; these hashes identify the originally read bytes."
+  },
+  "repairReview": {
+    "verdict": "PASS",
+    "onlyMinimalSafetyPreconditionsChanged": true,
+    "exactReversalMatchesInitialFiles": true,
+    "noGateExecuted": true,
+    "details": "Reversing exactly the added explicit safety assertions and secret summary conjunctions reproduces both initial file hashes. No other collector, normal result, screenshot, private recovery or ledger logic changed."
+  },
+  "prelaunchMetadataRepair": {
+    "verdict": "PASS",
+    "priorCollectorSha256": "6e0b708b4a2195036ed4c9eaf199c32327315eb04a478e1c4017e1ff055b9009",
+    "collectorSha256": "257153ff30ad2c87d330d17946140d9597f05f6b5e07df1ada09614f612b5413",
+    "binderUnchanged": true,
+    "exactFourEditReversalMatchesPriorSource": true,
+    "firstAttempt": {
+      "reportedBy": "/root",
+      "outcome": "KeyError reading historical latest metadata before subprocess.Popen",
+      "parentStarted": false,
+      "businessGateStarted": false,
+      "historicalLatestSha256": "69681718e1f0119071712ab69749d74ff8deb690f2e609b569d2f5a4f76266d0",
+      "missingRunIdIndependentlyObserved": true
+    },
+    "checks": [
+      "Only initial historical runId access changes to .get; absence is recorded as null rather than creating or recovering an identity.",
+      "Stores previousResultSha256 so missing legacy runId does not lose original latest provenance.",
+      "Final latest adoption requires a truthy new runId different from the old value; missing/empty/unchanged runId remains unpublished.",
+      "Existing expected42-order prefix validation and exact captured execution-baseline runId/rootDigest binding remain unchanged.",
+      "Canonical lock refusal, fixed command, source/runtime checks, private normal/migration owner/ledger separation and all normal binder safety/acceptance checks remain unchanged."
+    ],
+    "operations": "Only read-only source diff reversal/hash and historical metadata read; no collector, binder, gate, service, API/SQL or browser was executed by reviewer."
+  }
+}
