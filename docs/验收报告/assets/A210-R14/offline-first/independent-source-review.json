@@ -1,0 +1,160 @@
+{
+  "task": "A210-R14",
+  "reviewer": "/root/r13_contract_final_review",
+  "verdict": "PASS",
+  "sourceSha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+  "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a196-password-migration-regression.mjs",
+  "baseCommit": "2d729ead744a73662836737063ef3e6abcafa183",
+  "reviewMode": "Independent read-only static source/control-flow/helper-interface review; no target execution.",
+  "findings": [],
+  "checks": [
+    {
+      "name": "covered initialization and driver",
+      "sourceLines": "13–27,170–193,491–501",
+      "pass": true,
+      "detail": "All credential/head/source reads, directory creation and business I/O execute inside the actual try/catch/finally driver. Top-level declarations do not perform business I/O. Signals are registered before run and suppress further work through ensureRunning."
+    },
+    {
+      "name": "public error projection",
+      "sourceLines": "28–86",
+      "pass": true,
+      "detail": "Public errors use the finite code allowlist plus numeric status and three recognized signals. Raw errors, causes and captured child output remain in private recovery records; SQL argv is not printed."
+    },
+    {
+      "name": "exact SQL invocation",
+      "sourceLines": "75–86",
+      "pass": true,
+      "detail": "Only postgres and the planned database; one -c, UTF-8 byte size strictly below120KiB, stdin ignored, fixed jdy/container. Redis preserves raw output and also uses ignored stdin."
+    },
+    {
+      "name": "inherited environment isolation",
+      "sourceLines": "88–100,225–237",
+      "pass": true,
+      "detail": "Rejects inherited Spring/Flyway/server/direct JDY DB and JVM/Maven injection settings before creation. Explicit reviewed launch variables override datasource, port, Redis and namespaces after guard process.env merge. No Maven grammar or shared helper modification."
+    },
+    {
+      "name": "private initialization and intent",
+      "sourceLines": "101–126,170–196",
+      "pass": true,
+      "detail": "Exclusive random private directory mode0700, exclusive files0600, owner/type/link checks, fsync and private SHA/size inventory. Recovery failure is sticky. Creation intent includes source identity and maintenance identity before createdb."
+    },
+    {
+      "name": "empty baseline",
+      "sourceLines": "188–192",
+      "pass": true,
+      "detail": "Requires exact candidate database absent, zero associated connections and both planned Redis prefix scans empty. Existing objects are not adopted or cleaned."
+    },
+    {
+      "name": "unknown create receipt",
+      "sourceLines": "194–204",
+      "pass": true,
+      "detail": "createdb is single shot; uncertain set before invoking it, cleared only on acknowledged success. Lost/refused receipt does not confer identity or trigger cleanup even if a same-name object exists."
+    },
+    {
+      "name": "durable creation ownership",
+      "sourceLines": "201–214",
+      "pass": true,
+      "detail": "Acknowledged create must yield exactly one expected name/owner/numeric OID/null comment. That identity is persisted before marker, and creationDurable is only set after persistence succeeds."
+    },
+    {
+      "name": "marker reconciliation",
+      "sourceLines": "206–214",
+      "pass": true,
+      "detail": "Before the one COMMENT, requires the original created full identity; afterward exact planned marker with that durable OID is required. A lost marker receipt remains a failed run even if readback grants precise cleanup authority. Cleanup never writes a marker."
+    },
+    {
+      "name": "maintenance and full DB identity",
+      "sourceLines": "141–159",
+      "pass": true,
+      "detail": "Every owned check includes current name and captured OID, owner, marker, maintenance database OID and postmaster start. Rename/replacement/owner/comment drift is refused."
+    },
+    {
+      "name": "controlled launches",
+      "sourceLines": "274–305",
+      "pass": true,
+      "detail": "Two sequential launches use exactly ./mvnw spring-boot:run, backend cwd, detachedfalse and private log fds. Launch source manifests are rechecked; full DB identity is checked before opening/launching the child."
+    },
+    {
+      "name": "process registration and stopping",
+      "sourceLines": "291–327",
+      "pass": true,
+      "detail": "Keeps the child handle before registration, matches the existing process-tree helper interface, never signals raw/unproved PIDs. Unknown registration/stop sets a sticky blocker. Existing helper reobservations support TERM, bounded wait, optional KILL and final absent-tree proof."
+    },
+    {
+      "name": "health body and identity",
+      "sourceLines": "238–272",
+      "pass": true,
+      "detail": "Consumes the full health body under AbortController before accepting status/service/exact run fingerprint/test API flag. Connection refusal alone retries; other transport/body uncertainty remains sticky. Pending requests stay tracked through actual promise settlement."
+    },
+    {
+      "name": "private log capture",
+      "sourceLines": "329–338",
+      "pass": true,
+      "detail": "Only stopped processes have private log bytes captured. Regularfile/owner/mode/link checks precede private SHA/size evidence; capture failure blocks resource deletion."
+    },
+    {
+      "name": "full source history",
+      "sourceLines": "127–139,349–366",
+      "pass": true,
+      "detail": "Source manifest includes actual SQL and Java migrations plus helper/build/config. History query has no version filter; actual published SQL105–113 helper checks remain, all rows must have successful exact SQL/JDBC type, source script order and final head, and unique V124 checksum124196001."
+    },
+    {
+      "name": "warehouse credential behavior retained",
+      "sourceLines": "367–374",
+      "pass": true,
+      "detail": "Requires unique warehouse row, exact v1 lower96hex representation, and verifies warehouse123 using 16byte salt,600000 PBKDF2-SHA256 iterations and32byte output with timingSafeEqual."
+    },
+    {
+      "name": "complete two-pass idempotence",
+      "sourceLines": "375–391",
+      "pass": true,
+      "detail": "Both fresh processes stop before snapshots. Complete ordered history and all user id/username/password_hash/version/session_generation rows are compared by full JSON equality; same-count replacement, additions, deletions and hash/version/generation changes fail."
+    },
+    {
+      "name": "session residue",
+      "sourceLines": "340–357,417–421",
+      "pass": true,
+      "detail": "Existing user/session-scope tables are checked for active token/start or scope residue before deletion. No login or artificial sessions are added for migration acceptance."
+    },
+    {
+      "name": "exact Redis namespace handling",
+      "sourceLines": "161–168,399–415",
+      "pass": true,
+      "detail": "Only the two planned colon-delimited prefixes may be scanned. SCAN output removes only the final LF, not key whitespace; invalid/foreign returned keys are refused. Actual observed keys are privately persisted then individually deleted; both prefixes get a separate zero-residue observation."
+    },
+    {
+      "name": "destructive cleanup prerequisites",
+      "sourceLines": "394–446",
+      "pass": true,
+      "detail": "All recorded processes must be registered/stopped, health requests settled, identity intact and private recovery healthy before Redis or database mutations. DB identity drift blocks namespace deletion too. Safe independent components can still finish after a Redis failure while overall failure remains."
+    },
+    {
+      "name": "one drop and exact residue",
+      "sourceLines": "417–431",
+      "pass": true,
+      "detail": "Checks sessions, connections, ownership and durable drop intent before one dropdb. Afterward searches by original name OR original OID; unknown drop is never retried and observed absence does not turn the lost receipt into PASS."
+    },
+    {
+      "name": "final failure and evidence",
+      "sourceLines": "433–488",
+      "pass": true,
+      "detail": "Cleanup is idempotent; final recovery persistence failures keep cleanupfalse. Any failure, unsafe cleanup or signal leaves okfalse/exit1. Normal completed publication uses identical prettyJSON+newline for unique path, fixed path and stdout; publication failure yields safe failed stdout for later evidence rejection."
+    },
+    {
+      "name": "scope",
+      "sourceLines": "entire diff",
+      "pass": true,
+      "detail": "Changes only the assigned migration script. Existing original business checks are retained or strengthened; no migration/product/config/manifest/shared helper policy changes are introduced."
+    }
+  ],
+  "limits": [
+    "Static source approval is not evidence that Maven, migrations, PostgreSQL, Redis, process signals or health responses have run. Frozen local contract and the one actual standard runner remain required.",
+    "Name-based drop and preceding ownership read are separate operations, explicitly documented in result.limits; no atomic server-side OID CAS is claimed.",
+    "Launch fingerprint echo alone is not proof of arbitrary compiled-class equivalence; source baseline, complete SQL/JDBC history and actual password result must be bound by final evidence.",
+    "Private paths are generated under a new owner-only directory and checked when used. This review does not add a hostile same-user filesystem mutation framework beyond the task boundary.",
+    "Public file persistence failures may leave incomplete or differing file copies while stdout reports FAIL; final binder must require identical current canonical bytes and cannot accept an earlier unique file as PASS.",
+    "A migration failure before all required schema columns exist can make session verification fail and retain the precisely owned database for recovery. The source does not widen deletion to bypass that failure.",
+    "All-current-source integrity and real parent eight closure fields require later runner evidence; they cannot be inferred from this review."
+  ],
+  "next": "Review the final frozen local contract, then root runs the authorized single offline group and standard targeted stage."
+}

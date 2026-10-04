@@ -1,0 +1,114 @@
+{
+  "task": "A210-R14",
+  "reviewer": "/root/r13_contract_final_review",
+  "verdict": "PASS",
+  "report": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/验收报告-A210-R14-密码迁移验证受控进程与临时库清理-20261004.md",
+  "reportSha256": "5b1c7af1fe1a4032f838af204ceff666d5208b88087bab41801ed62de761b432",
+  "runId": "15f61c73f54e4533b165456d0236bb7b",
+  "findings": [],
+  "checks": [
+    {
+      "name": "acceptance scope",
+      "pass": true,
+      "detail": "Explicitly closes only R14 migration dependency; retains R13/R4/A210 and overall delivery as unaccepted, original18 packages3/18, no security-area/full/UI claim."
+    },
+    {
+      "name": "source change scope",
+      "pass": true,
+      "detail": "Accurately identifies migration script/new local VM/three guard-name hooks and exact tests, with no product/migration/shared-helper/permission/manifest changes; matches prior independent static reviews."
+    },
+    {
+      "name": "ownership and cleanup semantics",
+      "pass": true,
+      "detail": "Describes acknowledged create, persistedOID/owner, marker readback and uncertain-result refusal correctly. States failure remains even if an independently authorized component cleaned successfully."
+    },
+    {
+      "name": "real run identity and timing",
+      "pass": true,
+      "detail": "Run15f61c73f54e4533b165456d0236bb7b,parent1/1,start01:23:36.219Z,end01:25:30.119Z and child73348ms match the preserved parent result."
+    },
+    {
+      "name": "offline evidence",
+      "pass": true,
+      "detail": "Four syntax receipts exit0; actual saved migration-contract stdout SHA matches receipt and contains87 cases/73 faultProofs; saved full guard output contains98 A196 Docker policy cases and6 Flyway negatives."
+    },
+    {
+      "name": "business evidence",
+      "pass": true,
+      "detail": "Binding reports16 assertions,2 independent stopped/healthy processes,124 complete histories/head126,3 users, full snapshot equality and independently recalculated warehouse PBKDF2; table states the exact compared user fields."
+    },
+    {
+      "name": "Docker call and closure counts",
+      "pass": true,
+      "detail": "Binding ledger summary reports45 intents45completed0aborted:37psql6redis-cli1createdb1dropdb. Parent/binding/terminal eight closures agree."
+    },
+    {
+      "name": "Redis and database actual outcome",
+      "pass": true,
+      "detail": "Report explicitly says both namespaces empty before/after and noDEL this run; does not present modeled nonempty-key cleanup as real. Source-bound cleanup says databaseRemovedtrue, no unknown/pending/recovery state and sessions/scopes0."
+    },
+    {
+      "name": "private evidence and safe archive claim",
+      "pass": true,
+      "detail": "Binding records19 numberedJSON+2 logs, private original mode/owner/SHA/byte checks and original signature provenance. Report does not expose raw private rows, password hashes, owner tokens or ledger."
+    },
+    {
+      "name": "unchanged isolated environment",
+      "pass": true,
+      "detail": "Saved pre-backend/pre-frontend verification phases are both ready; terminal asserts application/runtime bytes unchanged. Report uses the limited byte-equality wording rather than claiming general live DB equality from state files."
+    },
+    {
+      "name": "source and root digest",
+      "pass": true,
+      "detail": "Report full source/local-contract SHA and rootDigest match the binding; four source rows match the passing offline receipt and baseline binding."
+    },
+    {
+      "name": "limitations",
+      "pass": true,
+      "detail": "Name-based DROP is explicitly not atomicOIDCAS, last concurrent replacement gap remains, launch fingerprint echo alone is not arbitrary compiled-class equivalence, and model I/O is not runtime proof."
+    },
+    {
+      "name": "budget and chronology",
+      "pass": true,
+      "detail": "Activation090322 to092638 is23m16s; reported token delta1045000 and Goal-seconds delta1397 are arithmetically consistent with current docs12 start. These are a stated measurement point, with final commit accounting deferred."
+    },
+    {
+      "name": "follow-up package",
+      "pass": true,
+      "detail": "R15 response-body fix remains a separate package; later prescribed security area/A196 validation may close R13. Earlier R13 failed runs and recovery checkpoint are not reclassified."
+    }
+  ],
+  "evidence": [
+    {
+      "path": "verification/a210-r14/actual-first/review-binding.json",
+      "sha256": "6f1318bce1e6faa67e61e6cf98ee807ac7e48a405ead0081d66e1167102e77f4"
+    },
+    {
+      "path": "verification/a210-r14/actual-first/runner.json",
+      "sha256": "119e05f87599b993acdc2548fdd6afb6a20b5d7b5ef05bf2d467f252bf8b5c02"
+    },
+    {
+      "path": "verification/a210-r14/actual-first/terminal.json",
+      "sha256": "ecf3fa731a50eb599dbbe8718c4a6fdcf58d2fe05beaa938a1dcd8d2618083d5"
+    },
+    {
+      "path": "verification/a210-r14/offline-contracts.json",
+      "sha256": "a96362a822b99d46541c64667c06201bf114f9a07e898ffffef364c4f9020ee4"
+    },
+    {
+      "path": "verification/a210-r14/pre-backend-verify.json",
+      "sha256": "fa43c63ea96f14f3a70a38fee12cfcc84a8757cd3310fac190c81f3b61b996c2"
+    },
+    {
+      "path": "verification/a210-r14/pre-frontend-verify.json",
+      "sha256": "6f79bda5bfabc24390bdd776abd0f4cffed66397ec4de67fd8bef4d479f5f041"
+    }
+  ],
+  "limits": [
+    "This is a claim-to-source/report review. A209 owns independent verification of every actual private row/signature; that work is not duplicated or claimed completed by this review.",
+    "No gate, binder, exporter, target, service, SQL/API/Redis/Docker or browser operation was executed.",
+    "Asset index link is intentionally pending approved exporter execution; missing not-yet-generated assets are not treated as a report defect in this stage.",
+    "Goal absolute counters are root-provided measurement values; this review checks their arithmetic and stated timestamp, not an independent Goal ledger.",
+    "Final archive/commit accounting and independent actual evidence review remain required for package delivery."
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "task": "A210-R14",
+  "reviewer": "/root/r13_contract_final_review",
+  "verdict": "PASS",
+  "sourceSha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+  "contractSha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8",
+  "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a196-password-migration-regression.mjs",
+  "contract": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a210-r14-password-migration-contract.mjs",
+  "reviewMode": "Independent static source/model/control-flow comparison; no reviewed code executed.",
+  "findings": [],
+  "checks": [
+    {
+      "name": "actual source declarations and full driver",
+      "contractLines": "474–487,546–566",
+      "pass": true,
+      "detail": "Captures the unique declaration block from const root to actual-driver marker and all source after marker; only one import.meta.dirname expression is adapted. Complete runBusiness, initialization, real signal callbacks, catch/finally, cleanup and finalization execute; no business/cleanup function replacement."
+    },
+    {
+      "name": "complete source function extraction",
+      "contractLines": "25–47,482–487",
+      "pass": true,
+      "detail": "Each declared function must exist uniquely and parse as a complete function. Required lifecycle/history/password functions are explicit. Extraction is a boundary check; the executed body remains the whole actual declaration block."
+    },
+    {
+      "name": "only boundary adapters",
+      "contractLines": "161–472,489–555",
+      "pass": true,
+      "detail": "Filesystem, process env, random bytes/clock, Docker argv/results, process-tree interface, ephemeral loopback reservation and health response use explicit adapters. The target regression module is never imported, no live subprocess/network service is called by the model."
+    },
+    {
+      "name": "actual migration helper boundaries",
+      "contractLines": "78–107,459–464",
+      "pass": true,
+      "detail": "Actual currentMigrationHead reads the current repository once and actual published-history assertions are reused. Per-run head acquisition models that external read and fault; synthetic history checksums outside published105–113/V124 are documented model data, not server receipts."
+    },
+    {
+      "name": "non-swallowable model assertions",
+      "contractLines": "112–147,493,562–581",
+      "pass": true,
+      "detail": "Model invariants record separate invariantErrors before throwing. Driver completion and failed-case helpers assert that list empty; source catching a mock assertion cannot convert an invalid model path to a passing case."
+    },
+    {
+      "name": "fault hit and actual failure",
+      "contractLines": "112–147,575–586,697–801",
+      "pass": true,
+      "detail": "Each named injection must occur and is reported with hitCount. Every failed driver case verifies actual result.okfalse, exitCode1, recorded cause or signal and safe terminal output. Unknown ownership/completion group additionally requires zero drop and zero Redis delete."
+    },
+    {
+      "name": "normal business coverage",
+      "contractLines": "589–614",
+      "pass": true,
+      "detail": "Runs the real two-pass business path and asserts16 checks, complete current SQL/JDBC history, equal full user snapshot digest, two stopped producers, two consumed health bodies, durable captured OID before marker, one create/drop and identical unique/fixed/stdout bytes."
+    },
+    {
+      "name": "timing injection at actual body",
+      "contractLines": "506–515,534–537,720–724",
+      "pass": true,
+      "detail": "Timeout is activated only inside actual response.text with pendingHealth size1, body entered and exactly one active1000ms timer. It records the named hit before the timer callback, proves abort settlement and requires sticky healthUncertain. It does not fire arbitrary timers based solely on a fixture flag."
+    },
+    {
+      "name": "held body and stop",
+      "contractLines": "629–640",
+      "pass": true,
+      "detail": "While actual driver awaits its first held body, the test stops the registered producer and directly verifies actual cleanupPrerequisites/dropOwnedDatabase refuse pending body state without mutation. Releasing body allows ordinary completion."
+    },
+    {
+      "name": "exact launch and process model",
+      "contractLines": "240–293,616–627",
+      "pass": true,
+      "detail": "Model enforces approved Maven command/argv/backendcwd/non-detached/privatefds, no overlapping live producer, returned-handle registration and registered-only query/signals. TERM/KILL ordering, root exit, identity, signal and remaining-process faults are distinct."
+    },
+    {
+      "name": "creation and durable ownership",
+      "contractLines": "350–428,697–742",
+      "pass": true,
+      "detail": "No preexisting overwrite, single create, durable createdOID before marker, lost-create retained, missing persistence/identity failclosed. Lost marker receipt permits exact independently authorized cleanup yet preserves FAIL and no repeated COMMENT."
+    },
+    {
+      "name": "identity, sessions and drop outcomes",
+      "contractLines": "405–432,755–785",
+      "pass": true,
+      "detail": "Independent OID/name/owner/comment/maintenance mutations, cleanup-time drift, active connections/session residue, one-drop outcome loss/postread/replacement cases exercise real validators. Replacement remains and missing drop receipt cannot become success."
+    },
+    {
+      "name": "exact Redis boundaries",
+      "contractLines": "375–397,642–658,762–770",
+      "pass": true,
+      "detail": "Model validates exact approved raw DB0 SCAN argv and every individual DEL key matches an existing observed key, with no live producer. Two namespaces, final-space key preservation, foreign result, failed delete, residue and invalid reply are covered."
+    },
+    {
+      "name": "SQL and safe projection",
+      "contractLines": "350–404,660–695",
+      "pass": true,
+      "detail": "Checks ignored stdin, one-c, allowed database and strict UTF8 bound; tests ASCII/multibyte immediately below/equal boundary, empty/non-string SQL, unrelated DB and private child output. Arbitrary uppercase error.code is refused by actual allowlist."
+    },
+    {
+      "name": "business failures survive cleanup",
+      "contractLines": "433–450,744–753",
+      "pass": true,
+      "detail": "Missing/repeatable/failed/wrong-type or checksum history, wrong legacy password, same-count user replacement/version/hash change, snapshot read, foreign health fingerprint and source drift all keep finalFAIL despite independently authorized precise cleanup."
+    },
+    {
+      "name": "late persistence and signals",
+      "contractLines": "788–801",
+      "pass": true,
+      "detail": "Final recovery or result-write failure remains FAIL after a completed one-shot drop. Actual registered SIGINT/SIGTERM callbacks interrupt initialize/health/second-start, without launching later work or repeating mutation."
+    },
+    {
+      "name": "explicit limitations",
+      "contractLines": "64–73,803–806",
+      "pass": true,
+      "detail": "Final report identifies modeled I/O, actual source SHA/helper SHA, source boundary and absence of live business I/O, and explicitly denies proof of real PostgreSQL locks/OS ownership/atomicOIDCAS/real transaction outcomes."
+    }
+  ],
+  "staticExpectedCounts": {
+    "cases": 87,
+    "namedFaultProofs": 73,
+    "normalBusinessAssertions": 16,
+    "note": "Counted from source loops, not measured execution; root must report actual output."
+  },
+  "limits": [
+    "No syntax check, VM, full guard contract, standard runner, SQL/API/Redis/Docker, process probe, browser or service action was performed by this reviewer.",
+    "The PostgreSQL adapter dispatches recognized SQL comment tags and synthetic rows; it checks argv and returned state but does not execute or fully parse statements. Actual SQL shape was independently read in the source review.",
+    "The process adapter models the existing helper interface and selected outcomes; it does not prove real descendant discovery/signaling. The unchanged helper and parent real closure remain runtime evidence requirements.",
+    "The filesystem adapter is in-memory and does not simulate every host race or every I/O error. Selected owner/mode/read/open/close/persistence failures are covered; this is not a hostile same-user filesystem framework.",
+    "The held-body case makes explicit direct calls to actual stop/cleanup-precondition/drop functions while the real driver is paused; it is a guard-state test, not a simulation of an automatic signal callback interleaving.",
+    "Pure SQL boundary tests intentionally set a minimal plan and invoke the actual SQL function directly. All lifecycle fault cases otherwise use the complete actual driver.",
+    "No model result can replace the unique actual standard targeted execution with source/runtime/ledger/private-artifact binding and all eight parent closures."
+  ],
+  "relatedReviews": [
+    "/tmp/a210-r14-source-review.json",
+    "/tmp/a210-r14-guard-review.json",
+    "/tmp/a210-r14-runner-review.json"
+  ]
+}

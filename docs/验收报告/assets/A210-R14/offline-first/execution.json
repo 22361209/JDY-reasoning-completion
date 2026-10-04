@@ -1,0 +1,161 @@
+{
+  "ok": true,
+  "startedAt": "2026-10-04T01:22:16.599918+00:00",
+  "sources": [
+    {
+      "path": "scripts/a196-password-migration-regression.mjs",
+      "sha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d"
+    },
+    {
+      "path": "scripts/a210-r14-password-migration-contract.mjs",
+      "sha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db"
+    }
+  ],
+  "checks": [
+    {
+      "name": "syntax-0",
+      "command": [
+        "node",
+        "--check",
+        "scripts/a196-password-migration-regression.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 37,
+      "stdout": {
+        "path": "verification/a210-r14/offline-first/syntax-0.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "verification/a210-r14/offline-first/syntax-0.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "syntax-1",
+      "command": [
+        "node",
+        "--check",
+        "scripts/a210-r14-password-migration-contract.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 32,
+      "stdout": {
+        "path": "verification/a210-r14/offline-first/syntax-1.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "verification/a210-r14/offline-first/syntax-1.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "syntax-2",
+      "command": [
+        "node",
+        "--check",
+        "scripts/helpers/regression-child-process-guard.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 32,
+      "stdout": {
+        "path": "verification/a210-r14/offline-first/syntax-2.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "verification/a210-r14/offline-first/syntax-2.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "syntax-3",
+      "command": [
+        "node",
+        "--check",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 33,
+      "stdout": {
+        "path": "verification/a210-r14/offline-first/syntax-3.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stderr": {
+        "path": "verification/a210-r14/offline-first/syntax-3.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "migration-contract",
+      "command": [
+        "node",
+        "scripts/a210-r14-password-migration-contract.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 3115,
+      "stdout": {
+        "path": "verification/a210-r14/offline-first/migration-contract.stdout",
+        "bytes": 16965,
+        "sha256": "15d24577789bf0785292fe03c3a72728719229747f944e6548067ac8ad476ff7"
+      },
+      "stderr": {
+        "path": "verification/a210-r14/offline-first/migration-contract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "name": "guard-contract",
+      "command": [
+        "node",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 12378,
+      "stdout": {
+        "path": "verification/a210-r14/offline-first/guard-contract.stdout",
+        "bytes": 442,
+        "sha256": "5e1cae5787e0c742fccaba1a1e86c3c2e600e23e8b3465fe51efc3234a7685f2"
+      },
+      "stderr": {
+        "path": "verification/a210-r14/offline-first/guard-contract.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "finishedAt": "2026-10-04T01:22:32.230551+00:00",
+  "migrationContractCount": 87,
+  "guard": {
+    "ok": true,
+    "a208DockerPolicyCases": 90,
+    "a136DockerPolicyCases": 86,
+    "a136FlywayPolicyCases": 8,
+    "a196DockerPolicyCases": 98,
+    "a196FlywayPolicyCases": 6,
+    "a208IdentityPolicyCases": 24,
+    "a208ForgedEntryBlocked": true,
+    "a208OtherExecutableBlocked": true,
+    "detachedSpawnBlocked": true,
+    "trustedPlaywrightLaunchCompatible": true,
+    "explicitEnvironmentPreserved": true,
+    "nestedControlDescriptorInherited": true,
+    "detachedSpawnLedgerClosed": true,
+    "descriptorRetentionMs": 0
+  }
+}

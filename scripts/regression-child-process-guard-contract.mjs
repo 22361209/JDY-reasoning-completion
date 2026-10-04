@@ -242,6 +242,75 @@ for (const argv of [
   a136FlywayPolicyCases += 1;
 }
 
+// A196 receives only its fresh 12-hex family. Existing argv normalization,
+// ownership and Flyway grammar continue to apply through the actual classifiers.
+let a196DockerPolicyCases = 0;
+for (const database of ["jdy_a196_fresh_012345abcdef", "jdy_a196_fresh_000000000000", "jdy_a196_fresh_ffffffffffff"]) {
+  for (const tool of ["createdb", "psql", "dropdb"]) {
+    const invocation = classifyDockerArguments(a208DockerArguments(tool, database));
+    assert(invocation, `${tool} must accept only the reviewed A196 fresh database family`);
+    assert.equal(invocation.container, regressionDockerPostgresContainer);
+    assert.equal(invocation.toolPath, regressionDockerToolPaths[tool]);
+    const expected = a208DockerArguments(tool, database).slice(3);
+    if (tool === "psql") expected.unshift("-X", "-v", "ON_ERROR_STOP=1");
+    assert.deepEqual(Array.from(invocation.toolArguments), expected);
+    a196DockerPolicyCases += 1;
+  }
+}
+for (const database of [
+  "jdy_a196_cli_0123456789abcdef", "jdy_a196_mig_012345abcdef", "jdy_a196_invalid_012345abcdef",
+  "jdy_a196_other_012345abcdef", "jdy_a196_fresh_012345abcde", "jdy_a196_fresh_012345abcdef0",
+  "jdy_a196_fresh_0123456789abcdef", "jdy_a196_fresh_012345ABCDEf", "jdy_a196_fresh_012345abcdeg",
+  "jdy_a196_fresh_", "jdy_a0196_fresh_012345abcdef", "jdy_a197_fresh_012345abcdef",
+  "prefix_jdy_a196_fresh_012345abcdef", "jdy_a196_fresh_012345abcdef_suffix",
+  "jdy_a196_fresh_012345abcdef\n", "jdy_a196_fresh_012345abcdef ", " jdy_a196_fresh_012345abcdef",
+  "jdy_a196_fresh_012345abcdef/other", "--maintenance-db=jdy_a196_fresh_012345abcdef",
+  null, undefined, 196, ["jdy_a196_fresh_012345abcdef"],
+  { toString() { throw new Error("A196 database objects must not be coerced"); } }
+]) {
+  for (const tool of ["createdb", "psql", "dropdb"]) {
+    assert.equal(classifyDockerArguments(a208DockerArguments(tool, database)), null,
+      `${tool} must reject unapproved or non-string A196 database names`);
+    a196DockerPolicyCases += 1;
+  }
+}
+const a196Database = "jdy_a196_fresh_012345abcdef";
+for (const tool of ["createdb", "psql", "dropdb"]) {
+  const wrongContainer = a208DockerArguments(tool, a196Database); wrongContainer[1] = "other-postgres";
+  const wrongUser = a208DockerArguments(tool, a196Database); wrongUser[4] = "other-user";
+  for (const argv of [wrongContainer, wrongUser,
+    [...a208DockerArguments(tool, a196Database), "-U", "jdy"],
+    [...a208DockerArguments(tool, a196Database), "--maintenance-db=jdy_erp"]]) {
+    assert.equal(classifyDockerArguments(argv), null, "A196 keeps container, user and parameter boundaries");
+    a196DockerPolicyCases += 1;
+  }
+}
+for (const argv of [
+  [...a208DockerArguments("psql", a196Database), "-d", "jdy_erp"],
+  [...a208DockerArguments("psql", a196Database), "-c", "SELECT 2"],
+  ["exec", regressionDockerPostgresContainer, "createdb", "-U", "jdy", "-O", "other-owner", a196Database],
+  ["exec", regressionDockerPostgresContainer, "dropdb", "-U", "jdy", "--if-exists", a196Database],
+  ["exec", regressionDockerPostgresContainer, "pg_dump", "-U", "jdy", "-d", a196Database,
+    "--schema=public", "--schema-only", "--no-owner", "--no-privileges"]
+]) {
+  assert.equal(classifyDockerArguments(argv), null, "A196 cannot broaden ownership, SQL or dump capabilities");
+  a196DockerPolicyCases += 1;
+}
+let a196FlywayPolicyCases = 0;
+const a196FlywayArguments = [...a136FlywayArguments];
+a196FlywayArguments[1] = `-Dflyway.url=jdbc:postgresql://127.0.0.1:5432/${a196Database}`;
+for (const argv of [
+  ["-o", "compile", "org.flywaydb:flyway-maven-plugin:11.7.2:migrate", "-Dflyway.locations=classpath:db/migration"],
+  ["compile", ...a196FlywayArguments],
+  ["org.flywaydb:flyway-maven-plugin:11.7.2:migrate", ...a196FlywayArguments.slice(1, 4), "-Dflyway.locations=classpath:db/migration"],
+  ["exec:java", ...a196FlywayArguments.slice(1)],
+  ["dependency:build-classpath"],
+  [...a196FlywayArguments, "-Dflyway.target=96", "-Dflyway.target=97"]
+]) {
+  assert.equal(classifyHistoricalFlyway(argv), false, "A196 name support must not authorize the old or arbitrary classpath CLI");
+  a196FlywayPolicyCases += 1;
+}
+
 // Exercise the exact private A208 identity implementation without installing a
 // guard or starting a process. The only supplied exec primitive is a fixed Git
 // response oracle; the runner below separately covers the real guard boundary.
@@ -929,6 +998,8 @@ try {
     a208DockerPolicyCases,
     a136DockerPolicyCases,
     a136FlywayPolicyCases,
+    a196DockerPolicyCases,
+    a196FlywayPolicyCases,
     a208IdentityPolicyCases,
     a208ForgedEntryBlocked: report.a208ForgedEntryBlocked,
     a208OtherExecutableBlocked: report.a208OtherExecutableBlocked,

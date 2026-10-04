@@ -1,0 +1,16 @@
+{
+  "task": "A210-R14-migration-validation",
+  "script": "scripts/a196-password-migration-regression.mjs",
+  "scriptSha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+  "head": "2d729ead744a73662836737063ef3e6abcafa183",
+  "startedAt": "2026-10-04T01:23:35.345127+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a196-password-migration-regression.mjs"
+  ],
+  "previousRunId": null,
+  "privateEvidenceDirectory": "/tmp/a210-r14-preserved-52ffeb7d6b8c48c19fe3c6b64831cc8d"
+}

@@ -1,0 +1,113 @@
+{
+  "task": "A210-R14",
+  "reviewer": "/root/r13_contract_final_review",
+  "verdict": "PASS",
+  "script": "/tmp/a210-r14-bind.mjs",
+  "scriptSha256": "b4cd94cf2ce0751ee4bb1351a1f06539b51ea19f2f601f5cc92c0ab7085c6abc",
+  "sourceSha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+  "contractSha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8",
+  "reviewMode": "Independent read-only static binder/source/schema comparison; binder not executed.",
+  "findings": [],
+  "checks": [
+    {
+      "name": "fixed run and stage",
+      "binderLines": "91–101",
+      "pass": true,
+      "detail": "Requires exact32hex runId argument, fixed R14 actual-first preservation root, matching private parent/baseline/terminal runId, new run versus intent.previousRunId and exact standard targeted command/script."
+    },
+    {
+      "name": "all parent success closures",
+      "binderLines": "102–113",
+      "pass": true,
+      "detail": "Requires parent and sole child successful with status0, no shared-state error, preflight/setup and eight exact closures, runtime access cleaned, secret scan and lock prepared/committed; terminal agrees and current A207 runtime/application byte pins are fixed."
+    },
+    {
+      "name": "full baseline and offline source binding",
+      "binderLines": "114–122",
+      "pass": true,
+      "detail": "Recomputes baseline rootDigest using the actual helper formula and validates totalBytes/unique paths. Requires passing offline receipt with exactly the four source paths; actual current file SHA/size match offline and parent baseline; intent script SHA and head agree."
+    },
+    {
+      "name": "safe stable reads",
+      "binderLines": "20–35",
+      "pass": true,
+      "detail": "Owner regularfile/no symlink/single-link checks with O_NOFOLLOW, fd/path identity before and after read, parent directory identity after read, exact07777 private600/700 and byte length checks. Fresh private capture and source recovery directories are restricted to expected parent/name patterns."
+    },
+    {
+      "name": "canonical current child selection",
+      "binderLines": "123–141",
+      "pass": true,
+      "detail": "Reads content-addressed captured bytes with exact SHA/size/path. Requires prettyJSON+newline, generatedAt inside child start/finish, exact raw last4000 UTF16 characters equals parent stdoutTail, unique match by digest, fresh child startedAt and exact12hex token/database/path."
+    },
+    {
+      "name": "unique result bytes",
+      "binderLines": "139–141",
+      "pass": true,
+      "detail": "All captured entries for the token-specific result have one digest and byte-equal the chosen fixed result, with exact artifact paths. Old unchanged latest is not used as current authority."
+    },
+    {
+      "name": "actual child outcome",
+      "binderLines": "137–148",
+      "pass": true,
+      "detail": "Requires ok/cleanup true, recoveryRequiredfalse, no failures/signal,16 assertions,2 migration/process records, all required positive ownership/closure facts, all unknown/recovery flagsfalse and two zero-residue namespace results."
+    },
+    {
+      "name": "complete private inventory",
+      "binderLines": "149–171",
+      "pass": true,
+      "detail": "Each original private artifact is owner/mode/no-link verified and byte-bound to the child inventory. Directory entries equal that inventory, numbered JSON stages are contiguous, required stages exist once, private stage metadata/times/failure flags and shared provenance agree."
+    },
+    {
+      "name": "creation provenance",
+      "binderLines": "162–171",
+      "pass": true,
+      "detail": "Empty both-prefix baseline, acknowledged creation with durablefalse record before marker, exactOID/name/jdy/nullcomment, planned48hex marker bound by SHA, marker receipt not lost and stable source/maintenance/created identity across all stages."
+    },
+    {
+      "name": "two actual migration snapshots",
+      "binderLines": "172–185",
+      "pass": true,
+      "detail": "Checks launch records, prior stopped producers, registered current process, exact launchfingerprint/token/source, positive PID and isolatedport, stopped/healthy status, full consumed health proof, complete history and sessions0, user snapshot digest and original log bytes."
+    },
+    {
+      "name": "full history and password proof",
+      "binderLines": "41–47,181–188",
+      "pass": true,
+      "detail": "Preserves source history order/types/success/head, actual published SQL checksums and V124 JDBC checksum. Private snapshots must be equal in entirety, with unique warehouse v1 hash and actual PBKDF2 verification using16byte salt/600000SHA256/32byte output."
+    },
+    {
+      "name": "exact cleanup evidence",
+      "binderLines": "189–195",
+      "pass": true,
+      "detail": "Two private Redis intents match namespaces/observed keys and stopped producers. Drop intent/state shows one committed attempt and original name/OID absence with0 connections/stable maintenance. Final private result matches the chosen public result, excluding only the final stage own inventory row."
+    },
+    {
+      "name": "original signed ledger",
+      "binderLines": "48–89",
+      "pass": true,
+      "detail": "Verifies owner run/ref/public key, every signature, sequence/previousHash chain, allowed event types, single final seal and all counts, one completion per Docker intent and0 aborts. Only reviewed tools/containers, one createdb/dropdb and one exact owned watchdog intent/spawn; capture observation byteSHA/size and original dev/inode match owner reference."
+    },
+    {
+      "name": "Maven versus detached evidence",
+      "binderLines": "79–89",
+      "pass": true,
+      "detail": "Exactly one watchdog detached record agrees with actual guard source: non-detached Maven does not append detached intent/spawn records. The binder explicitly relies on actual process proofs plus parent process closure for those two children."
+    },
+    {
+      "name": "safe output and publication order",
+      "binderLines": "196–216",
+      "pass": true,
+      "detail": "All validation including signature chain occurs before any PASS product/copy writes. Private raw JSON/log buffers are copied from already validated bytes into a new0700 directory as exclusive0600 files. Public summary/child contain safe source/history/counts/provenance, no private user rows/password hash/raw ledger. Assertion diagnostics are written only within the validated private capture; public failure is fixed phase/code."
+    }
+  ],
+  "limits": [
+    "No binder, target, syntax/VM/test, API/SQL/Redis/Docker, browser or service action was executed by the reviewer.",
+    "No actual-first acceptance is asserted here. This is source approval for the success-only binder; a failed/incomplete actual run must preserve its real outcome and may not be coerced into these PASS expectations.",
+    "Docker psql count is deliberately not fixed to a predicted statistic. A schema or receipt-format mismatch should be diagnosed from preserved actual originals and repaired only in a separately preserved binder stage; it never justifies repeating the business gate.",
+    "Signatures establish original guarded invocation ledger provenance and completion records, not SQL statement contents or database rows by themselves. Private source-bound snapshots and actual business assertions supply those outcomes.",
+    "The verifier uses the frozen source, captured parent and private inventory as one provenance chain; no claim is made about hostile same-user rewriting of the entire local evidence set outside that trust boundary.",
+    "Independent final evidence review must inspect the actual binder result and source/runtime/private receipt chain. This static PASS alone is not runtime proof.",
+    "Name-based drop remains non-atomic with respect to its preceding OID readback, and launch fingerprint echo alone is not arbitrary compiled-class proof; the public summary retains both source limits.",
+    "Binding covers one R14 targeted migration run only, not complete security area or normal password/UI acceptance."
+  ]
+}

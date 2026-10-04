@@ -1,0 +1,67 @@
+{
+  "task": "A210-R14",
+  "reviewer": "/root/r13_contract_final_review",
+  "verdict": "PASS",
+  "reviewMode": "Read-only static diff and source inspection; no syntax, contract, VM, process or service execution.",
+  "baseCommit": "2d729ead744a73662836737063ef3e6abcafa183",
+  "guardSha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e",
+  "contractSha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db",
+  "baseGuardSha256": "f2a6599573d0c9f155d9fdb61c2417bda9f49b2e797b4b6092c02d69a9974e76",
+  "baseContractSha256": "b8699ad7fb0fbb5860fb9d06fbc72e21b2f0277db328525364ce89ac7e1fffec",
+  "scopeAuthority": "docs/12-当前批次验收清单.md current R14; historical inactive status in /tmp/a210-r14-implementation-design.json does not override current activation.",
+  "findings": [],
+  "checks": [
+    {
+      "name": "exact three name-hook additions",
+      "pass": true,
+      "detail": "Reversing exactly three outer-alternation additions |jdy_a196_fresh reproduces the checkpoint guard byte for byte."
+    },
+    {
+      "name": "fresh family only",
+      "pass": true,
+      "detail": "Does not insert 196 into the shared mig/fresh/invalid numbered family; lower-case twelve hex suffix and string checks remain."
+    },
+    {
+      "name": "existing guard capabilities unchanged",
+      "pass": true,
+      "detail": "psql single command normalization, approved container/user, createdb owner, force drop, pg_dump target, Redis, environment and Maven/Flyway grammar have no source diff."
+    },
+    {
+      "name": "actual classifiers exercised",
+      "pass": true,
+      "detail": "New cases reuse VM extraction of unique actual private normalizers and Flyway classifier; no replacement acceptance oracle."
+    },
+    {
+      "name": "positive coverage",
+      "pass": true,
+      "detail": "Three lower-hex names across createdb/psql/dropdb, preserving normalized argument arrays, approved container and tool path."
+    },
+    {
+      "name": "negative coverage",
+      "pass": true,
+      "detail": "cli/mig/invalid/other family, malformed length/case/hex, adjacent family, affixes/whitespace/path/option and non-string inputs across all three tools; wrong container/user/owner, extra/duplicate flags, missing force and pg_dump are rejected."
+    },
+    {
+      "name": "legacy CLI refusal coverage",
+      "pass": true,
+      "detail": "Six actual classifier negatives cover old offline compile classpath shape, compile prefix, classpath location, exec:java, dependency:build-classpath and duplicate targets; historical accepted cases remain."
+    },
+    {
+      "name": "existing contract preserved",
+      "pass": true,
+      "detail": "Diff only adds A196 cases and two output counters; existing case bodies and real owned-process probes are unchanged."
+    }
+  ],
+  "staticExpectedCounts": {
+    "a196DockerPolicyCases": 98,
+    "a196FlywayPolicyCases": 6,
+    "note": "Counted from source, not execution results."
+  },
+  "executionPrerequisite": "Freeze all source/contract writers before root runs the existing full guard contract: it captures the complete source baseline even though it does not run A196 business logic.",
+  "limits": [
+    "Static review PASS does not establish contract execution or runtime behavior.",
+    "The existing complete guard contract includes real owned-process probes; only its classifier extraction subsection is a pure VM.",
+    "A196 lifecycle/source and the new local contract are still pending separate frozen-source review.",
+    "No additional guard tests or shared-policy expansion requested."
+  ]
+}

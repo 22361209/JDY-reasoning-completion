@@ -1,0 +1,40 @@
+{
+  "runId": "15f61c73f54e4533b165456d0236bb7b",
+  "ok": true,
+  "tier": "area:security",
+  "resultTier": "area:security-only-a196-password-migration-regression",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-04T01:23:36.219Z",
+  "finishedAt": "2026-10-04T01:25:30.119Z",
+  "entry": {
+    "script": "scripts/a196-password-migration-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "durationMs": 73348,
+    "startedAt": "2026-10-04T01:24:04.598Z",
+    "finishedAt": "2026-10-04T01:25:17.946Z",
+    "sharedStateInvariantError": null
+  },
+  "rootDigest": "217f8fd2bdf66fda9d5819962cf820553ca6a46112c734a78d238b20a91419bb",
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "preflightOk": true,
+  "setupOk": true,
+  "runtimeAccessCleaned": true,
+  "terminationSignal": null,
+  "stdoutTailSha256": "99fadf304957ccd55bf05e4f3aae7542135e39d35c26d13d7cf331a545b3c890",
+  "stderrTailSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rawOutputPublication": "Raw stdout/stderr, owner, signed ledger and private recovery JSON/log bytes remain private."
+}

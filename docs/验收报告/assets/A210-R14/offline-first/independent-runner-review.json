@@ -1,0 +1,71 @@
+{
+  "task": "A210-R14",
+  "reviewer": "/root/r13_contract_final_review",
+  "verdict": "PASS",
+  "scope": "Static review of the one-shot standard-runner capture wrapper, not authorization or acceptance of a run.",
+  "script": "/tmp/a210-r14-run.py",
+  "scriptSha256": "5f97f31f7f5253f42e08c644646f723f663d28979b359d6ca7c85d0c368cf1de",
+  "runtimeSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "applicationStateSha256": "66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0",
+  "reference": "Existing /tmp/a210-r13-recover-second-run.py capture logic; R14 command, result-directory and fixed A207 state additions reviewed directly.",
+  "findings": [],
+  "checks": [
+    {
+      "name": "fixed standard target",
+      "pass": true,
+      "detail": "Only node scripts/run-regression-tier.mjs area:security --only scripts/a196-password-migration-regression.mjs is spawned; no service control, DB, Redis or environment recovery command is added."
+    },
+    {
+      "name": "offline source precondition",
+      "pass": true,
+      "detail": "Before Popen, requires offline-contracts.json ok and rehashes every listed source against receipt; records the migration script SHA. Final offline receipt and frozen-source readiness are still pending."
+    },
+    {
+      "name": "canonical lock refusal",
+      "pass": true,
+      "detail": "An existing TMPDIR canonical suite lock fails before launch; no deletion, takeover or stale-lock recovery path exists."
+    },
+    {
+      "name": "fixed current state",
+      "pass": true,
+      "detail": "Current runtime and application state byte hashes match the two literal pins. The wrapper compares final bytes against the exact initially read bytes and raises if changed."
+    },
+    {
+      "name": "private evidence modes",
+      "pass": true,
+      "detail": "New UUID private and objects directories are mode0700; intent, captured objects, journal, owner/baseline/ledger copies and runner log are set0600 under those directories."
+    },
+    {
+      "name": "current child artifacts",
+      "pass": true,
+      "detail": "Captures changed fixed a196 JSON plus the migration token directory using stat identities and content-addressed objects; ignores baseline-identical files and records source path/SHA/size/time."
+    },
+    {
+      "name": "preserved provenance",
+      "pass": true,
+      "detail": "Saves original execution baseline, owner snapshots and matching child-script signed ledger bytes while the canonical lock exists. It does not rewrite ledger records or manufacture signatures."
+    },
+    {
+      "name": "stale latest refusal",
+      "pass": true,
+      "detail": "Remembers previous runId; unchanged latest is classified unpublished. A new result must contain exactly the fixed child script, and preserved baseline runId/rootDigest must equal the runner result."
+    },
+    {
+      "name": "failure and closure reporting",
+      "pass": true,
+      "detail": "Propagates child exit code, preserves reported parent ok and all eight closure fields independently, and does not infer migration success or cleanup from closure alone."
+    }
+  ],
+  "executionPrerequisites": [
+    "Root must first finish and freeze all four edited/new files and produce the real passing offline receipt. Its sources list must include the migration source, new local contract, guard and guard contract; no passing receipt exists yet in this review.",
+    "Final source interface must retain verification/a196-migration/<token>/result.json and the fixed a196-password-migration-regression.json location, or root must explicitly adjust and re-review the capture path.",
+    "Use this actual-first stage once; a subsequent changed phase needs a distinct evidence stage and preserved originals."
+  ],
+  "limits": [
+    "No reviewed script, syntax check, VM, contract, runner, SQL/API/Redis/Docker, browser or service operation was executed.",
+    "Polling capture is best effort: the later binder/evidence review must reject missing owner, full baseline, signed ledger, current token result or inconsistent hashes, and must verify signatures rather than relying on this wrapper alone.",
+    "This wrapper does not itself validate private migration recovery inventory, private source log identities or business assertions. These remain the frozen-source and post-run binder/evidence responsibilities.",
+    "A207 state byte equality proves those state files stayed equal; by itself it does not prove live service or database equality.",
+    "No gate readiness is inferred until frozen lifecycle source and local contract are independently reviewed."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "task": "A210-R14",
+  "status": "TARGETED_PASS",
+  "runId": "15f61c73f54e4533b165456d0236bb7b",
+  "token": "56c328181c06",
+  "sourceBindings": [
+    {
+      "path": "scripts/a196-password-migration-regression.mjs",
+      "sha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d"
+    },
+    {
+      "path": "scripts/a210-r14-password-migration-contract.mjs",
+      "sha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db"
+    }
+  ],
+  "offlineContractCount": 87,
+  "guardIncludesRealOwnedProcessChecks": true,
+  "targetedScripts": 1,
+  "businessAssertions": 16,
+  "migrationPasses": 2,
+  "completeHistoryRows": 124,
+  "head": {
+    "version": "126",
+    "script": "V126__normalize_material_return_status_constraint.sql",
+    "count": 124
+  },
+  "userCount": 3,
+  "fullUserSnapshotUnchanged": true,
+  "cleanup": true,
+  "recoveryRequired": false,
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "ledgerSummary": {
+    "originalSha256": "5b3b777c7e62ed8ee9e11004351135636baf64c7cd30639458c0d7126a6a647d",
+    "bytes": 46444,
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 45,
+    "dockerCompletedCount": 45,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 37,
+      "redis-cli": 6,
+      "createdb": 1,
+      "dropdb": 1
+    },
+    "detachedWatchdogCount": 1
+  },
+  "scope": "One R14 migration targeted run, not a complete security area or R13 normal password/UI acceptance.",
+  "screenshotsRequired": false,
+  "fullRerun": false,
+  "original18Completed": 3,
+  "limits": [
+    "dropdb addresses a name after a separate OID/owner/marker readback; this is not an atomic server-side OID CAS. Isolation also relies on the parent exclusive regression lease and random database name.",
+    "The launch fingerprint binds the run and source manifest; its health echo alone does not prove arbitrary compiled class equivalence."
+  ]
+}

@@ -1,0 +1,217 @@
+// Draft for root execution after one completed R14 standard run. Never imports/executes the migration entry.
+// Usage: node /tmp/a210-r14-bind.mjs <exact 32-hex parent run ID>
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import assert from 'node:assert/strict';
+import { createHash, createPublicKey, verify, pbkdf2Sync, timingSafeEqual } from 'node:crypto';
+import { assertPublishedMigrationHistory } from '/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/current-migration-head.mjs';
+
+const root='/Users/linzhenyue/Projects/JDY 推理补完';
+const base=path.join(root,'verification/a210-r14/actual-first');
+const script='scripts/a196-password-migration-regression.mjs';
+const sourcePaths=[script,'scripts/a210-r14-password-migration-contract.mjs','scripts/helpers/regression-child-process-guard.mjs','scripts/regression-child-process-guard-contract.mjs'];
+const fixedSource='verification/a196-password-migration-regression.json';
+let phase='input',validatedPrivateDirectory=null;
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const pretty=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
+const canonical=value=>JSON.stringify(Object.fromEntries(Object.entries(value).sort(([a],[b])=>a<b?-1:a>b?1:0)));
+const time=value=>{const n=Date.parse(value);assert(Number.isFinite(n));return n;};
+function identity(s){return [s.dev,s.ino,s.size,s.mtimeMs,s.ctimeMs,s.uid,s.mode,s.nlink];}
+function stableRead(filename,{privateFile=false}={}){
+ const st=fs.lstatSync(filename),parent=path.dirname(filename),ds=fs.lstatSync(parent);
+ assert(st.isFile()&&!st.isSymbolicLink());assert.equal(st.uid,process.getuid());assert.equal(st.nlink,1);
+ assert(ds.isDirectory()&&!ds.isSymbolicLink());assert.equal(ds.uid,process.getuid());
+ if(privateFile){assert.equal(st.mode&0o7777,0o600);assert.equal(ds.mode&0o7777,0o700);}
+ const fd=fs.openSync(filename,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);let raw;
+ try{assert.deepEqual(identity(fs.fstatSync(fd)),identity(st));raw=fs.readFileSync(fd);assert.deepEqual(identity(fs.fstatSync(fd)),identity(st));assert.deepEqual(identity(fs.lstatSync(filename)),identity(st));assert.deepEqual(identity(fs.lstatSync(parent)),identity(ds));}
+ finally{fs.closeSync(fd);}
+ assert.equal(raw.length,st.size);return {raw,sha256:sha(raw),bytes:raw.length};
+}
+function jsonRead(filename,options){const read=stableRead(filename,options);return {...read,value:JSON.parse(read.raw)};}
+function privateDirectory(dir,expectedParent,expectedName){
+ assert.equal(path.basename(dir),expectedName);assert.equal(fs.realpathSync(path.dirname(dir)),fs.realpathSync(expectedParent));
+ const stat=fs.lstatSync(dir);assert(stat.isDirectory()&&!stat.isSymbolicLink());assert.equal(stat.uid,process.getuid());assert.equal(stat.mode&0o7777,0o700);
+}
+function writeExclusive(filename,bytes,mode=0o600){
+ const fd=fs.openSync(filename,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,mode);
+ try{fs.writeFileSync(fd,bytes);fs.fsyncSync(fd);}finally{fs.closeSync(fd);}
+}
+function requireExactKeys(value,keys){assert.deepEqual(Object.keys(value).sort(),[...keys].sort());}
+function checkHistory(history,head){
+ assert.equal(history.length,head.sourceScripts.length);assert.deepEqual(history.map(x=>x.script),head.sourceScripts);
+ assert(history.every(x=>x.success===true&&x.type===(x.script.startsWith('db.migration.')?'JDBC':'SQL')));
+ assert.equal(history.at(-1).version,head.version);assert.equal(history.at(-1).script,head.script);
+ assertPublishedMigrationHistory(history,'R14 bound complete history');
+ assert.equal(history.filter(x=>x.version==='124'&&x.script==='db.migration.V124__secure_user_passwords'&&x.type==='JDBC'&&x.checksum===124196001&&x.success===true).length,1);
+}
+function verifyLedger(privateDir,parent,entry){
+ phase='signed-ledger';
+ const owner=jsonRead(path.join(privateDir,'owner-with-child.json'),{privateFile:true}).value;
+ assert.equal(owner.runId,parent.runId);const ref=owner.childDetachedSpawnLedger;
+ assert(ref&&path.basename(ref.file)===ref.file&&ref.file.endsWith('.detached-processes.jsonl'));
+ const ledger=stableRead(path.join(privateDir,ref.file),{privateFile:true});assert(ledger.raw.at(-1)===10);
+ const records=ledger.raw.toString('utf8').trimEnd().split('\n').map(JSON.parse),header=records[0];
+ for(const k of ['runId','childScript','guardToken','signingPublicKey'])assert.equal(header[k],ref[k]);
+ assert.equal(header.runId,parent.runId);assert.equal(header.childScript,entry.script);assert.equal(header.type,'header');
+ const publicKey=createPublicKey({key:Buffer.from(ref.signingPublicKey,'base64'),format:'der',type:'spki'});
+ const docker=new Map(),completed=new Set(),aborted=new Set(),spawnIntents=new Map(),spawned=new Map();let previous=null;
+ for(let i=0;i<records.length;i++){
+  const record=records[i];assert(['header','intent','spawned','failed','docker-intent','docker-completed','docker-aborted','seal'].includes(record.type));
+  const unsigned=Object.fromEntries(Object.entries(record).filter(([k])=>k!=='signature'));
+  assert(verify(null,Buffer.from(canonical(unsigned)),publicKey,Buffer.from(record.signature,'base64')));
+  if(i){assert.equal(record.sequence,i);assert.equal(record.previousHash,previous);}else assert.equal(record.type,'header');
+  previous=sha(canonical(record));
+  if(record.type==='docker-intent'){assert(!docker.has(record.id));docker.set(record.id,record);}
+  if(record.type==='docker-completed'){assert(docker.has(record.id)&&!completed.has(record.id)&&!aborted.has(record.id));completed.add(record.id);}
+  if(record.type==='docker-aborted'){assert(docker.has(record.id)&&!completed.has(record.id)&&!aborted.has(record.id));aborted.add(record.id);}
+  if(record.type==='intent'){assert(!spawnIntents.has(record.id));spawnIntents.set(record.id,record);}
+  if(record.type==='spawned'){assert(spawnIntents.has(record.id)&&!spawned.has(record.id));spawned.set(record.id,record);}
+  assert.notEqual(record.type,'failed');
+ }
+ const seal=records.at(-1);assert.equal(seal.type,'seal');assert.equal(records.filter(x=>x.type==='seal').length,1);
+ assert.equal(seal.recordCount,records.length-2);assert.equal(seal.dockerIntentCount,docker.size);assert.equal(seal.dockerCompletedCount,completed.size);assert.equal(seal.dockerAbortedCount,aborted.size);
+ assert.equal(aborted.size,0);assert.equal(completed.size,docker.size);assert(docker.size>0&&docker.size<=1024);
+ const tools={};for(const record of docker.values()){
+  assert(['psql','redis-cli','createdb','dropdb'].includes(record.tool));tools[record.tool]=(tools[record.tool]||0)+1;
+  assert.equal(record.container,record.tool==='redis-cli'?'jdy-erp-redis':'jdy-erp-postgres');
+ }
+ assert.equal(tools.createdb,1);assert.equal(tools.dropdb,1);assert(tools.psql>0&&tools['redis-cli']>=6);
+ // Non-detached Maven processes are covered by the actual process proof and parent closure,
+ // not fabricated additional detached-ledger entries. Exactly one owned watchdog is expected.
+ assert.equal(spawnIntents.size,1);assert.equal(spawned.size,1);assert.equal(seal.intentCount,1);assert.equal(seal.spawnedCount,1);assert.equal(seal.failedCount,0);
+ const watcher=[...spawnIntents.values()][0],watcherSpawn=spawned.get(watcher.id);
+ assert.equal(watcher.executable,path.join(root,'scripts/helpers/regression-docker-lease-watchdog.mjs'));assert.equal(watcherSpawn.executable,watcher.executable);
+ const observation=jsonRead(path.join(privateDir,'ledger-observation.json'),{privateFile:true}).value;
+ assert.equal(observation.sha256,ledger.sha256);assert.equal(observation.bytes,ledger.bytes);assert.equal(observation.lastType,'seal');
+ assert.equal(String(ref.device),observation.statIdentity[0]);assert.equal(String(ref.inode),observation.statIdentity[1]);assert.equal(path.basename(observation.source),ref.file);
+ return {originalSha256:ledger.sha256,bytes:ledger.bytes,signatureChainVerified:true,ownerReferenceAndCaptureIdentityMatched:true,
+  sealed:true,dockerIntentCount:docker.size,dockerCompletedCount:completed.size,dockerAbortedCount:0,tools,detachedWatchdogCount:1};
+}
+async function main(){
+ assert.equal(process.cwd(),root);assert.equal(process.argv.length,3);const runId=process.argv[2];assert.match(runId,/^[0-9a-f]{32}$/);
+ const preservation=jsonRead(path.join(base,'preservation.json')).value,privateDir=preservation.privateDirectory;
+ assert.match(path.basename(privateDir),/^a210-r14-preserved-[0-9a-f]{32}$/);privateDirectory(privateDir,'/tmp',path.basename(privateDir));validatedPrivateDirectory=privateDir;
+ const parentFile=jsonRead(path.join(privateDir,'runner.json'),{privateFile:true}),baselineFile=jsonRead(path.join(privateDir,'execution-baseline.json'),{privateFile:true});
+ const intentFile=jsonRead(path.join(privateDir,'intent.json'),{privateFile:true}),terminalFile=jsonRead(path.join(base,'terminal.json'));
+ const r=parentFile.value,b=baselineFile.value,intent=intentFile.value,terminal=terminalFile.value;
+ assert.equal(r.runId,runId);assert.equal(b.runId,runId);assert.equal(terminal.runId,runId);assert.notEqual(intent.previousRunId,runId);
+ assert.equal(intent.task,'A210-R14-migration-validation');assert.equal(intent.script,script);assert.equal(intent.privateEvidenceDirectory,privateDir);
+ assert.deepEqual(intent.command,['node','scripts/run-regression-tier.mjs','area:security','--only',script]);
+ assert(stableRead(path.join(base,'runner.json')).raw.equals(parentFile.raw));assert(stableRead(path.join(base,'intent.json')).raw.equals(intentFile.raw));
+ phase='parent-closures';
+ assert.equal(r.ok,true);assert.equal(r.total,1);assert.equal(r.expectedTotal,1);assert.equal(r.results.length,1);
+ assert.equal(r.badCount,0);assert.equal(r.scriptBadCount,0);assert.equal(r.skipped,0);assert.equal(r.terminationSignal,null);
+ const e=r.results[0];assert.equal(e.script,script);assert.equal(e.ok,true);assert.equal(e.status,0);assert.equal(e.sharedStateInvariantError,null);
+ assert.equal(r.preflight.ok,true);assert.equal(r.setup.ok,true);assert.equal(r.suiteIdentity.cleanup.runtimeAccessCleaned,true);
+ const closures={postflight:r.postflight.ok,source:r.executionIntegrity.complete,process:r.processOwnership.complete,docker:r.dockerLeaseClosure.complete,
+  auxiliary:r.auxiliaryFixtures.closed,identity:r.suiteIdentity.cleanup.closed,secret:r.secretScan.residueFree,lock:r.suiteLock.releaseCommitted};
+ assert.equal(r.secretScan.ok,true);assert.equal(r.suiteLock.releasePrepared,true);assert.equal(Object.keys(closures).length,8);assert(Object.values(closures).every(x=>x===true));
+ assert.deepEqual(terminal.closures,closures);assert.equal(terminal.ok,true);assert.equal(terminal.exitCode,0);assert.equal(terminal.privateDirectory,privateDir);
+ assert.deepEqual(terminal.a207StateBytesUnchanged,{runtime:true,application:true});
+ assert.equal(sha(stableRead(path.join(root,'verification/a207/isolated-runtime-state.json')).raw),'38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d');
+ assert.equal(sha(stableRead(path.join(root,'verification/a207/application-state.json')).raw),'66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0');
+ phase='baseline-offline-source';
+ const baselinePayload=Object.fromEntries(['head','rosterSha256','entries'].map(k=>[k,b.baseline[k]]));
+ assert.equal(sha(JSON.stringify(baselinePayload)),b.baseline.rootDigest);assert.equal(b.baseline.rootDigest,r.executionIntegrity.rootDigest);assert.equal(intent.head,b.baseline.head);
+ const entries=new Map(b.baseline.entries.map(x=>[x.path,x]));assert.equal(entries.size,b.baseline.entries.length);
+ assert.equal([...entries.values()].reduce((n,x)=>n+x.size,0),b.baseline.totalBytes);
+ const offline=jsonRead(path.join(root,'verification/a210-r14/offline-contracts.json'));assert.equal(offline.value.ok,true);
+ assert.equal(offline.value.sources.length,4);assert.deepEqual(offline.value.sources.map(x=>x.path).sort(),[...sourcePaths].sort());
+ for(const row of offline.value.sources){const original=stableRead(path.join(root,row.path));assert.equal(row.sha256,original.sha256);assert.equal(row.sha256,entries.get(row.path).sha256);assert.equal(original.bytes,entries.get(row.path).size);}
+ assert.equal(intent.scriptSha256,entries.get(script).sha256);
+ phase='captured-child-selection';
+ const journalFile=jsonRead(path.join(privateDir,'capture-journal.json'),{privateFile:true}),journal=journalFile.value;
+ function object(item){
+  assert.match(item.sha256,/^[0-9a-f]{64}$/);assert.equal(item.privateObject,path.join(privateDir,'objects',item.sha256));
+  const saved=stableRead(item.privateObject,{privateFile:true});assert.equal(saved.sha256,item.sha256);assert.equal(saved.bytes,item.bytes);return saved;
+ }
+ const matched=[];
+ for(const item of journal.filter(x=>x.source===fixedSource)){
+  const saved=object(item),child=JSON.parse(saved.raw);
+  assert(saved.raw.equals(pretty(child)));
+  if(time(child.generatedAt)>=time(e.startedAt)&&time(child.generatedAt)<=time(e.finishedAt)&&saved.raw.toString('utf8').slice(-4000)===e.stdoutTail)matched.push({item,saved,child});
+ }
+ const matches=[...new Map(matched.map(x=>[x.saved.sha256,x])).values()];assert.equal(matches.length,1);
+ const {item,saved,child:c}=matches[0];assert.match(c.token,/^[0-9a-f]{12}$/);assert.equal(c.database,`jdy_a196_fresh_${c.token}`);
+ assert.equal(c.ok,true);assert.equal(c.cleanup,true);assert.equal(c.recoveryRequired,false);assert.deepEqual(c.failures,[]);assert.equal(c.signal,null);
+ assert(time(c.startedAt)>=time(e.startedAt)&&time(c.startedAt)<=time(c.generatedAt));assert(time(intent.startedAt)<=time(r.startedAt));
+ const uniqueSource=`verification/a196-migration/${c.token}/result.json`,unique=journal.filter(x=>x.source===uniqueSource);
+ assert(unique.length>0);assert.deepEqual([...new Set(unique.map(x=>x.sha256))],[saved.sha256]);for(const row of unique)assert(object(row).raw.equals(saved.raw));
+ assert.deepEqual(c.artifacts,{result:path.join(root,uniqueSource),fixedResult:path.join(root,fixedSource)});
+ assert.equal(c.assertions.length,16);assert(c.assertions.every(x=>typeof x==='string'));assert.equal(c.migrations.length,2);assert.equal(c.processes.length,2);
+ const cleanup=c.cleanupEvidence;
+ for(const key of ['creationConfirmed','creationDurable','markerConfirmed','dropAttempted','databaseRemoved','allProcessesStopped'])assert.equal(cleanup[key],true);
+ for(const key of ['createOutcomeUncertain','dropOutcomeUncertain','processUncertain','healthUncertain','recoveryFailed'])assert.equal(cleanup[key],false);
+ assert.equal(cleanup.pendingHealth,0);assert.match(cleanup.databaseOid,/^\d+$/);
+ const namespaces=[`jdy:a196:migration:${c.token}:session`,`jdy:a196:{migration-${c.token}}:password-reset`];
+ assert.deepEqual(cleanup.redis.map(x=>x.prefix),namespaces);for(const x of cleanup.redis){assert.equal(x.remaining,0);assert.deepEqual(x.failures,[]);assert(Number.isSafeInteger(x.observed)&&x.observed>=0);assert(Number.isSafeInteger(x.deleted)&&x.deleted>=0&&x.deleted<=x.observed);}
+ phase='original-private-records';
+ const evidenceDir=c.recovery.privateDirectory;privateDirectory(evidenceDir,os.tmpdir(),`jdy-a210-r14-${c.token}`);
+ assert.equal(new Set(c.privateArtifacts.map(x=>x.path)).size,c.privateArtifacts.length);
+ const artifacts=[],stages=[];
+ for(const row of c.privateArtifacts){
+  assert.equal(path.dirname(row.path),evidenceDir);const original=stableRead(row.path,{privateFile:true});assert.equal(original.sha256,row.sha256);assert.equal(original.bytes,row.bytes);
+  const name=path.basename(row.path);assert(/^(?:\d{4}-[a-z0-9-]+\.json|migration-[12]\.log)$/.test(name));artifacts.push({row,name,...original});
+  if(name.endsWith('.json')){const value=JSON.parse(original.raw);assert(original.raw.equals(pretty(value)));assert.equal(value.kind,'A210-R14-private-migration-recovery');assert.equal(value.token,c.token);assert.equal(value.database,c.database);assert.deepEqual(value.namespaces,namespaces);assert(time(value.generatedAt)>=time(c.startedAt)&&time(value.generatedAt)<=time(c.generatedAt));assert.equal(value.recoveryFailed,false);assert.equal(value.processUncertain,false);assert.equal(value.healthUncertain,false);assert.equal(value.signalBeingHandled,null);assert.deepEqual(value.failures,[]);stages.push({name,value,row});}
+ }
+ const actualNames=fs.readdirSync(evidenceDir).sort();assert.deepEqual(actualNames,artifacts.map(x=>x.name).sort());
+ stages.sort((a,b)=>a.name.localeCompare(b.name));assert(stages.length>0);for(const [i,s] of stages.entries())assert.equal(s.name,`${String(i).padStart(4,'0')}-${s.value.stage}.json`);
+ const get=stage=>{const found=stages.filter(x=>x.value.stage===stage);assert.equal(found.length,1);return found[0];};
+ for(const name of ['intent-before-source','empty-baseline','creation-intent','created-oid-before-marker','ownership-confirmed','migration-1-launch-intent','migration-1-registered','migration-1-healthy','migration-1-snapshot','migration-2-launch-intent','migration-2-registered','migration-2-healthy','migration-2-snapshot','before-cleanup','database-drop-intent','database-drop-observed','final-state'])get(name);
+ const baseline=get('empty-baseline').value,creation=get('created-oid-before-marker').value,owned=get('ownership-confirmed').value;
+ assert.deepEqual(baseline.redisBaseline,namespaces.map(prefix=>({prefix,keys:[]})));assert.equal(baseline.baselineConfirmed,true);assert.equal(baseline.creationConfirmed,false);
+ assert.equal(creation.creationConfirmed,true);assert.equal(creation.creationDurable,false);assert.equal(creation.markerConfirmed,false);assert.equal(creation.createOutcomeUncertain,false);
+ requireExactKeys(creation.createdIdentity,['oid','name','owner','comment']);assert.equal(creation.createdIdentity.oid,cleanup.databaseOid);assert.equal(creation.createdIdentity.name,c.database);assert.equal(creation.createdIdentity.owner,'jdy');assert.equal(creation.createdIdentity.comment,null);
+ assert.match(owned.ownerMarker,new RegExp(`^A210-R14:${c.token}:[0-9a-f]{48}$`));assert.equal(sha(owned.ownerMarker),cleanup.ownershipMarkerSha256);
+ assert.equal(owned.creationDurable,true);assert.equal(owned.markerConfirmed,true);assert.equal(owned.markerReceiptLost,false);
+ const source=owned.sourceIdentity;assert.equal(source.sha256,sha(JSON.stringify({head:source.head,files:source.files})));assert.equal(source.sha256,c.source.sha256);assert.equal(source.files.length,c.source.files);
+ assert.equal(source.files.find(x=>x.path===script).sha256,c.source.scriptSha256);assert.equal(c.source.scriptSha256,intent.scriptSha256);
+ for(const f of source.files){assert.equal(f.sha256,entries.get(f.path).sha256);assert.equal(f.bytes,entries.get(f.path).size);}
+ for(const s of stages){if(s.value.sourceIdentity)assert.deepEqual(s.value.sourceIdentity,source);if(s.value.maintenanceIdentity)assert.deepEqual(s.value.maintenanceIdentity,baseline.maintenanceIdentity);if(s.value.createdIdentity)assert.deepEqual(s.value.createdIdentity,creation.createdIdentity);assert.equal(s.value.ownerMarker,owned.ownerMarker);}
+ const snapshots=[];
+ for(const pass of [1,2]){
+  const launch=get(`migration-${pass}-launch-intent`).value,registered=get(`migration-${pass}-registered`).value,healthy=get(`migration-${pass}-healthy`).value;
+  const snapshotStage=get(`migration-${pass}-snapshot`).value,snapshot=snapshotStage.snapshot,m=c.migrations[pass-1],p=c.processes[pass-1];snapshots.push(snapshot);
+  assert.equal(launch.processes.length,pass-1);assert(launch.processes.every(x=>x.stopped&&x.registered));assert.equal(registered.processes.length,pass);assert.equal(registered.processes.at(-1).registered,true);
+  assert.equal(launch.fingerprint,sha(`${c.token}:${pass}:${source.sha256}`));assert.equal(p.fingerprint,launch.fingerprint);assert.equal(p.port,launch.port);assert(Number.isInteger(p.port)&&p.port>0&&![8080,5173].includes(p.port));assert(Number.isInteger(p.pid)&&p.pid>1);
+  assert.equal(p.pass,pass);assert.equal(p.registered,true);assert.equal(p.stopped,true);assert.equal(p.healthy,true);assert.equal(m.pass,pass);assert.equal(m.processStopped,true);assert.equal(m.driver,'spring-boot:run / classpath:db/migration');
+  assert.equal(snapshotStage.processes.length,pass);assert(snapshotStage.processes.every(x=>x.stopped&&x.registered));
+  assert.deepEqual(m.health,healthy.health);assert.equal(m.health.status,'UP');assert.equal(m.health.service,'jdy-erp');assert.equal(m.health.fingerprint,launch.fingerprint);assert.equal(m.health.bodyConsumed,true);assert(m.health.bodyBytes>0);
+  checkHistory(snapshot.history,source.head);assert.deepEqual(m.history,snapshot.history);assert.deepEqual(snapshot.sessions,{active:0,scopes:0});assert.deepEqual(m.sessions,snapshot.sessions);
+  assert.equal(snapshot.users.length,m.userCount);assert.equal(new Set(snapshot.users.map(x=>x.id)).size,snapshot.users.length);assert.equal(sha(JSON.stringify(snapshot.users)),m.userSnapshotSha256);
+  const log=artifacts.find(x=>x.name===`migration-${pass}.log`);assert(log);assert.equal(log.row.path,p.logPath);assert.equal(log.row.path,launch.logPath);assert.deepEqual(log.row,m.log);
+ }
+ assert.deepEqual(snapshots[1],snapshots[0]);
+ const warehouse=snapshots[0].users.filter(x=>x.username==='warehouse');assert.equal(warehouse.length,1);assert.match(warehouse[0].password_hash,/^\{pbkdf2-sha256-v1\}[0-9a-f]{96}$/);
+ const stored=Buffer.from(warehouse[0].password_hash.slice('{pbkdf2-sha256-v1}'.length),'hex');assert(timingSafeEqual(pbkdf2Sync('warehouse123',stored.subarray(0,16),600000,32,'sha256'),stored.subarray(16)));
+ assert.deepEqual(c.head,{version:source.head.version,script:source.head.script,count:snapshots[0].history.length});
+ const redisStages=stages.filter(x=>x.value.stage==='redis-delete-intent');assert.equal(redisStages.length,2);assert.deepEqual(redisStages.map(x=>x.value.prefix),namespaces);
+ for(const [i,s] of redisStages.entries()){assert.equal(s.value.keys.length,cleanup.redis[i].observed);assert.equal(new Set(s.value.keys).size,s.value.keys.length);assert(s.value.keys.every(key=>key.startsWith(namespaces[i]+':')));assert(s.value.processes.length===2&&s.value.processes.every(x=>x.stopped&&x.registered));}
+ const dropIntent=get('database-drop-intent').value,dropObserved=get('database-drop-observed').value,last=get('final-state').value;
+ assert.equal(dropIntent.dropAttempted,false);assert.deepEqual(dropIntent.sessions,{active:0,scopes:0});assert.equal(dropObserved.dropAttempted,true);assert.equal(dropObserved.dropOutcomeUncertain,false);assert.equal(dropObserved.databaseRemoved,true);
+ assert.deepEqual(dropObserved.after.databases,[]);assert.equal(dropObserved.after.activeConnections,0);assert.deepEqual(dropObserved.after.maintenance,baseline.maintenanceIdentity);
+ for(const k of ['ok','cleanup','cleanupEvidence','recoveryRequired','assertions','migrations','processes','head','source','failures'])assert.deepEqual(last.result[k],c[k]);
+ assert.deepEqual(last.result.privateArtifacts,c.privateArtifacts.filter(x=>x.path!==get('final-state').row.path));
+ const ledger=verifyLedger(privateDir,r,e);
+ phase='publish-safe-binding';
+ const summary={ok:true,task:'A210-R14',runId,script,scriptSha256:intent.scriptSha256,rootDigest:b.baseline.rootDigest,offlineReceiptSha256:offline.sha256,
+  sources:offline.value.sources.map(x=>({path:x.path,sha256:x.sha256})),childSource:fixedSource,childOriginalSha256:saved.sha256,childToken:c.token,database:c.database,
+  uniqueResultSource:uniqueSource,uniqueResultBytesMatch:true,entryStartedAt:e.startedAt,entryFinishedAt:e.finishedAt,childStartedAt:c.startedAt,generatedAt:c.generatedAt,
+  assertionCount:c.assertions.length,migrationPasses:2,completeSqlAndJavaHistoryEqual:true,publishedHistoryVerified:true,warehousePbkdf2Verified:true,allUserIdentityHashVersionSnapshotsEqual:true,
+  userCount:c.migrations[0].userCount,userSnapshotSha256:c.migrations[0].userSnapshotSha256,historyCount:c.migrations[0].history.length,head:c.head,cleanup:true,recoveryRequired:false,
+  closures,cleanupEvidence:c.cleanupEvidence,processes:c.processes,ledger,
+  privateEvidence:{directory:evidenceDir,stageCount:stages.length,logCount:2,originalModesAndOwnerVerified:true,files:c.privateArtifacts},
+  provenance:{runnerSha256:parentFile.sha256,executionBaselineSha256:baselineFile.sha256,intentSha256:intentFile.sha256,captureJournalSha256:journalFile.sha256,terminalSha256:terminalFile.sha256},
+  limits:[...c.limits,'Exact signed original Docker ledger and owner-reference proof are verified without publishing raw records or credentials. Non-detached Maven closure also relies on the two actual process proofs and the parent process closure.','This binds one R14 targeted migration validation, not a complete security area or normal password UI acceptance.']};
+ const publicBytes=pretty(summary);const savedDir=path.join(privateDir,'recovery');assert(!fs.existsSync(savedDir));fs.mkdirSync(savedDir,{mode:0o700});
+ for(const f of artifacts)writeExclusive(path.join(savedDir,f.name),f.raw);
+ writeExclusive(path.join(privateDir,'current-child-result.json'),saved.raw);writeExclusive(path.join(base,'current-child-result.json'),saved.raw);
+ writeExclusive(path.join(privateDir,'review-binding.json'),publicBytes);writeExclusive(path.join(base,'review-binding.json'),publicBytes);
+ console.log(JSON.stringify({ok:true,runId,token:c.token,assertions:c.assertions.length,migrationPasses:2,cleanup:true,sourceSha256:intent.scriptSha256,bindingSha256:sha(publicBytes),ledger},null,2));
+}
+main().catch(error=>{
+ // Assertion diagnostics can contain complete private rows; retain them only in the validated capture.
+ if(validatedPrivateDirectory){try{writeExclusive(path.join(validatedPrivateDirectory,'binding-failure-private.json'),pretty({phase,name:error?.name,message:String(error?.message??error),stack:String(error?.stack??'')}));}catch{}}
+ console.error(JSON.stringify({ok:false,phase,code:'A210_R14_BINDING_REFUSED',details:'Private values withheld; inspect the owner-restricted capture.'}));process.exitCode=1;
+});

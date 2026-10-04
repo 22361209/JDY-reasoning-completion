@@ -1,0 +1,275 @@
+{
+  "createdAt": "2026-10-04T01:41:05.549057+00:00",
+  "candidateManifestSha256": "2c7f4948dcdca1caf66e6105a89361e399fe78ac7e482d17962c8603225f706c",
+  "runId": "15f61c73f54e4533b165456d0236bb7b",
+  "files": [
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a196-password-migration-regression.mjs",
+      "path": "source/a196-password-migration-regression.mjs.txt",
+      "mode": "copy",
+      "originalSha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+      "originalBytes": 35948,
+      "sha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+      "bytes": 35948
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a210-r14-password-migration-contract.mjs",
+      "path": "source/a210-r14-password-migration-contract.mjs.txt",
+      "mode": "copy",
+      "originalSha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8",
+      "originalBytes": 49966,
+      "sha256": "eba9c3eea6ef4f08023b522a08204a210d07d1becd303a9d51abe3f2f0685fc8",
+      "bytes": 49966
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/regression-child-process-guard.mjs",
+      "path": "source/regression-child-process-guard.mjs.txt",
+      "mode": "copy",
+      "originalSha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e",
+      "originalBytes": 96047,
+      "sha256": "07f64d084ed0a888a028158c738ff0e5fc68c3eaa35ecfe9cd3ea6a91a8c0a4e",
+      "bytes": 96047
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/regression-child-process-guard-contract.mjs",
+      "path": "source/regression-child-process-guard-contract.mjs.txt",
+      "mode": "copy",
+      "originalSha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db",
+      "originalBytes": 53580,
+      "sha256": "b3d8ce23171b02b8b3ffa52cafb89df3f01ef0b656f6d56631655b797ba476db",
+      "bytes": 53580
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-contracts.json",
+      "path": "offline-contracts.json",
+      "mode": "copy",
+      "originalSha256": "a96362a822b99d46541c64667c06201bf114f9a07e898ffffef364c4f9020ee4",
+      "originalBytes": 5080,
+      "sha256": "a96362a822b99d46541c64667c06201bf114f9a07e898ffffef364c4f9020ee4",
+      "bytes": 5080
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/execution.json",
+      "path": "offline-first/execution.json",
+      "mode": "copy",
+      "originalSha256": "a96362a822b99d46541c64667c06201bf114f9a07e898ffffef364c4f9020ee4",
+      "originalBytes": 5080,
+      "sha256": "a96362a822b99d46541c64667c06201bf114f9a07e898ffffef364c4f9020ee4",
+      "bytes": 5080
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/migration-contract.stdout",
+      "path": "offline-first/migration-contract.stdout",
+      "mode": "copy",
+      "originalSha256": "15d24577789bf0785292fe03c3a72728719229747f944e6548067ac8ad476ff7",
+      "originalBytes": 16965,
+      "sha256": "15d24577789bf0785292fe03c3a72728719229747f944e6548067ac8ad476ff7",
+      "bytes": 16965
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/migration-contract.stderr",
+      "path": "offline-first/migration-contract.stderr",
+      "mode": "copy",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/guard-contract.stdout",
+      "path": "offline-first/guard-contract.stdout",
+      "mode": "copy",
+      "originalSha256": "5e1cae5787e0c742fccaba1a1e86c3c2e600e23e8b3465fe51efc3234a7685f2",
+      "originalBytes": 442,
+      "sha256": "5e1cae5787e0c742fccaba1a1e86c3c2e600e23e8b3465fe51efc3234a7685f2",
+      "bytes": 442
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/guard-contract.stderr",
+      "path": "offline-first/guard-contract.stderr",
+      "mode": "copy",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/independent-source-review.json",
+      "path": "offline-first/independent-source-review.json",
+      "mode": "copy",
+      "originalSha256": "75f3ae4e4d6159e8bd3e4536ec5e3b0583daa54d8f38a0803bce4f75fb4b3b3e",
+      "originalBytes": 10277,
+      "sha256": "75f3ae4e4d6159e8bd3e4536ec5e3b0583daa54d8f38a0803bce4f75fb4b3b3e",
+      "bytes": 10277
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/independent-contract-review.json",
+      "path": "offline-first/independent-contract-review.json",
+      "mode": "copy",
+      "originalSha256": "fd2e42cc56de3f362d82fb861cc095ee6fd90421409ebeebb3158e320cd47cef",
+      "originalBytes": 9236,
+      "sha256": "fd2e42cc56de3f362d82fb861cc095ee6fd90421409ebeebb3158e320cd47cef",
+      "bytes": 9236
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/independent-guard-review.json",
+      "path": "offline-first/independent-guard-review.json",
+      "mode": "copy",
+      "originalSha256": "523cb88faf86be0ea6bf8a428bc3b6ead9e1f914e44331c80a7c35c3792044bf",
+      "originalBytes": 3598,
+      "sha256": "523cb88faf86be0ea6bf8a428bc3b6ead9e1f914e44331c80a7c35c3792044bf",
+      "bytes": 3598
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/offline-first/independent-runner-review.json",
+      "path": "offline-first/independent-runner-review.json",
+      "mode": "copy",
+      "originalSha256": "e7a844c1be5d9fa5044fd61e102c199f879aad496fd9fcfefad8aa7762743c15",
+      "originalBytes": 4634,
+      "sha256": "e7a844c1be5d9fa5044fd61e102c199f879aad496fd9fcfefad8aa7762743c15",
+      "bytes": 4634
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/actual-first/intent.json",
+      "path": "actual-first/intent.json",
+      "mode": "copy",
+      "originalSha256": "2eda5d4454bc1e58e296672c7a0e7dd0dc852e0cfaf92759f79af83a9becec67",
+      "originalBytes": 573,
+      "sha256": "2eda5d4454bc1e58e296672c7a0e7dd0dc852e0cfaf92759f79af83a9becec67",
+      "bytes": 573
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/actual-first/current-child-result.json",
+      "path": "actual-first/current-child-result.json",
+      "mode": "copy",
+      "originalSha256": "2c5250b8947a0aff15b9282263a2ed71fedda69eabf19f2a298918d9dcdd953b",
+      "originalBytes": 59285,
+      "sha256": "2c5250b8947a0aff15b9282263a2ed71fedda69eabf19f2a298918d9dcdd953b",
+      "bytes": 59285
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/actual-first/terminal.json",
+      "path": "actual-first/terminal.json",
+      "mode": "copy",
+      "originalSha256": "ecf3fa731a50eb599dbbe8718c4a6fdcf58d2fe05beaa938a1dcd8d2618083d5",
+      "originalBytes": 474,
+      "sha256": "ecf3fa731a50eb599dbbe8718c4a6fdcf58d2fe05beaa938a1dcd8d2618083d5",
+      "bytes": 474
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/actual-first/review-binding.json",
+      "path": "actual-first/review-binding.json",
+      "mode": "copy",
+      "originalSha256": "6f1318bce1e6faa67e61e6cf98ee807ac7e48a405ead0081d66e1167102e77f4",
+      "originalBytes": 11101,
+      "sha256": "6f1318bce1e6faa67e61e6cf98ee807ac7e48a405ead0081d66e1167102e77f4",
+      "bytes": 11101
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/actual-first/preservation.json",
+      "path": "actual-first/preservation.json",
+      "mode": "copy",
+      "originalSha256": "cdc2ab4c263a9ebaa06e036b7056c20b24c9ee7cbd884518ac603cc70ca50355",
+      "originalBytes": 85,
+      "sha256": "cdc2ab4c263a9ebaa06e036b7056c20b24c9ee7cbd884518ac603cc70ca50355",
+      "bytes": 85
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/pre-backend-verify.json",
+      "path": "pre-backend-verify.json",
+      "mode": "copy",
+      "originalSha256": "fa43c63ea96f14f3a70a38fee12cfcc84a8757cd3310fac190c81f3b61b996c2",
+      "originalBytes": 83,
+      "sha256": "fa43c63ea96f14f3a70a38fee12cfcc84a8757cd3310fac190c81f3b61b996c2",
+      "bytes": 83
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/pre-backend-verify.stderr",
+      "path": "pre-backend-verify.stderr",
+      "mode": "copy",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/pre-frontend-verify.json",
+      "path": "pre-frontend-verify.json",
+      "mode": "copy",
+      "originalSha256": "6f79bda5bfabc24390bdd776abd0f4cffed66397ec4de67fd8bef4d479f5f041",
+      "originalBytes": 84,
+      "sha256": "6f79bda5bfabc24390bdd776abd0f4cffed66397ec4de67fd8bef4d479f5f041",
+      "bytes": 84
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/pre-frontend-verify.stderr",
+      "path": "pre-frontend-verify.stderr",
+      "mode": "copy",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r14/actual-first/runner.json",
+      "path": "actual-first/runner-summary.json",
+      "mode": "parent-projection",
+      "originalSha256": "119e05f87599b993acdc2548fdd6afb6a20b5d7b5ef05bf2d467f252bf8b5c02",
+      "originalBytes": 18485,
+      "sha256": "db548b16ed3e99b6a25e6d9bb76bd2effe0d7824bfbce934bb4436e6cfd56d73",
+      "bytes": 1288
+    },
+    {
+      "source": "/tmp/a210-r14-binder-review.json",
+      "path": "independent-binder-review.json",
+      "mode": "copy",
+      "originalSha256": "1f9dccb3657b5bdf0d47e24a163ebb5d2809ca6fec6a9f3730b6e964fbabe90f",
+      "originalBytes": 8158,
+      "sha256": "1f9dccb3657b5bdf0d47e24a163ebb5d2809ca6fec6a9f3730b6e964fbabe90f",
+      "bytes": 8158
+    },
+    {
+      "source": "/tmp/a210-r14-bind.mjs",
+      "path": "tools/evidence-binder.mjs.txt",
+      "mode": "copy",
+      "originalSha256": "b4cd94cf2ce0751ee4bb1351a1f06539b51ea19f2f601f5cc92c0ab7085c6abc",
+      "originalBytes": 25956,
+      "sha256": "b4cd94cf2ce0751ee4bb1351a1f06539b51ea19f2f601f5cc92c0ab7085c6abc",
+      "bytes": 25956
+    },
+    {
+      "source": "/tmp/a210-r14-run.py",
+      "path": "tools/runner-capture.py.txt",
+      "mode": "copy",
+      "originalSha256": "5f97f31f7f5253f42e08c644646f723f663d28979b359d6ca7c85d0c368cf1de",
+      "originalBytes": 6736,
+      "sha256": "5f97f31f7f5253f42e08c644646f723f663d28979b359d6ca7c85d0c368cf1de",
+      "bytes": 6736
+    },
+    {
+      "source": "/tmp/a210-r14-evidence-review.json",
+      "path": "independent-evidence-review.json",
+      "mode": "copy",
+      "originalSha256": "4338a8ab5587febf02bc1f00fb80745f42d4e00d62639e367fac126e59535606",
+      "originalBytes": 57506,
+      "sha256": "4338a8ab5587febf02bc1f00fb80745f42d4e00d62639e367fac126e59535606",
+      "bytes": 57506
+    }
+  ],
+  "knownSecretScan": {
+    "captureCount": 1,
+    "privateJsonInputs": 24,
+    "categories": [
+      "childprocessguardtoken",
+      "guardtoken",
+      "ownermarker",
+      "passwordhash"
+    ],
+    "allCandidateAndDerivedBytesScanned": true,
+    "rawSecretsPublished": false,
+    "coverage": "Actual private recovery password hashes and owner markers plus captured owner guard/session credentials, exact and JSON-escaped forms; public run/token/database names are not treated as secrets."
+  },
+  "emptySyntaxStreams": "Four syntax stdout/stderr pairs are all empty and retain exact byte SHA in the original execution receipt; eight empty files are intentionally not duplicated.",
+  "privacy": "No raw parent output, owner, signed ledger, private JSON or private logs are published. The parent runner is an explicit field projection.",
+  "limits": "The exporter binds the already reviewed run and scans its fixed publication bytes; it does not rerun gates, migration, SQL, services or independent ledger verification."
+}

@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "errors": [
+    "active task must contain ## 明确不做"
+  ],
+  "repair": "Added explicit exclusion heading in current package and its new archive; no source or business gate rerun."
+}
