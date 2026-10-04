@@ -1,0 +1,45 @@
+- heading "库存期初数" [level=2]
+- paragraph: 按当前账套录入期初库存。保存后同步库存余额，并记录一条期初库存流水。
+- button "新增行" [disabled]
+- button "保存" [disabled]
+- button "刷新"
+- status:
+  - strong: 已正式启用 · 期初已锁定
+  - paragraph: 已手动正式启用
+  - paragraph: 所有期初保存均已停用，包括仅修改备注。后续请通过正常库存单据调整库存。
+  - paragraph: 锁定时间：2026-10-04T13:43:55.635430Z
+- table:
+  - rowgroup:
+    - row "物料编码 物料名称 规格型号 单位 仓库编码 仓库名称 期初数量 单位成本 期初金额 备注 操作":
+      - columnheader "物料编码"
+      - columnheader "物料名称"
+      - columnheader "规格型号"
+      - columnheader "单位"
+      - columnheader "仓库编码"
+      - columnheader "仓库名称"
+      - columnheader "期初数量"
+      - columnheader "单位成本"
+      - columnheader "期初金额"
+      - columnheader "备注"
+      - columnheader "操作"
+- table:
+  - rowgroup:
+    - row "A214-8ba1ea1b9118becd-P A214-8ba1ea1b9118becd期初材料 A214 PCS CK-001 冲压区材料仓 100.00 A214-8ba1ea1b9118becd投产后只改备注 删除":
+      - cell "A214-8ba1ea1b9118becd-P":
+        - textbox [disabled]: A214-8ba1ea1b9118becd-P
+      - cell "A214-8ba1ea1b9118becd期初材料"
+      - cell "A214"
+      - cell "PCS"
+      - cell "CK-001":
+        - textbox [disabled]: CK-001
+      - cell "冲压区材料仓"
+      - cell "100":
+        - spinbutton [disabled]: "100"
+      - cell "1":
+        - spinbutton [disabled]: "1"
+      - cell "100.00"
+      - cell "A214-8ba1ea1b9118becd投产后只改备注":
+        - textbox [disabled]: A214-8ba1ea1b9118becd投产后只改备注
+      - cell "删除":
+        - button "删除" [disabled]
+- paragraph: 本账套已正式启用或已有正式库存记录，期初已锁定，请通过正常库存单据调整

@@ -82,7 +82,7 @@ const restrictedRegressionLocalModuleImporters = new Map([
   ])],
   ["scripts/helpers/regression-owned-account-set-fixture.mjs", new Set([
     "scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs",
-    "scripts/a163-cash-transfer-regression.mjs"
+    "scripts/a163-cash-transfer-regression.mjs", "scripts/a214-opening-activation-regression.mjs"
   ])],
   ["scripts/helpers/legacy-backup-material-return-compatibility.mjs", new Set([
     "scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"

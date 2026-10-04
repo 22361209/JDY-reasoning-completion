@@ -5,6 +5,16 @@
         <ActionBar :actions="openingStockActions" @action="handleAction" />
       </template>
     </DocumentCommandHeader>
+    <div class="opening-stock-activation" role="status" data-testid="opening-stock-activation" :data-state="activation?.state || 'UNKNOWN'">
+      <strong>{{ activationStatus }}</strong>
+      <p v-if="activation?.state === 'OPEN'">期初开放期间可录入和保存。正式启用或首次成功发生正式库存操作后，期初将永久锁定。</p>
+      <template v-else-if="activation?.state === 'LOCKED'">
+        <p data-testid="opening-stock-lock-reason">{{ lockReason }}</p>
+        <p>所有期初保存均已停用，包括仅修改备注。后续请通过正常库存单据调整库存。</p>
+        <p v-if="activation.lockedAt">锁定时间：{{ activation.lockedAt }}</p>
+      </template>
+      <p v-else>确认当前账套的期初状态后才能编辑和保存，请等待加载或点击“刷新”重试。</p>
+    </div>
     <div class="settings-table opening-stock-table">
       <TableCore
         kind="entry"
@@ -22,16 +32,19 @@
           <input
             v-if="column.key === 'productCode'"
             v-model.trim="row.productCode"
+            :disabled="!canEdit"
             :data-testid="`opening-product-code-${rowIndex + 1}`"
           />
           <input
             v-else-if="column.key === 'warehouseCode'"
             v-model.trim="row.warehouseCode"
+            :disabled="!canEdit"
             :data-testid="`opening-warehouse-code-${rowIndex + 1}`"
           />
           <input
             v-else-if="column.key === 'qty'"
             v-model="row.qty"
+            :disabled="!canEdit"
             type="number"
             min="0"
             step="0.0001"
@@ -41,6 +54,7 @@
           <input
             v-else-if="column.key === 'unitCost'"
             v-model="row.unitCost"
+            :disabled="!canEdit"
             type="number"
             min="0"
             step="0.000001"
@@ -50,11 +64,13 @@
           <input
             v-else-if="column.key === 'remark'"
             v-model.trim="row.remark"
+            :disabled="!canEdit"
             :data-testid="`opening-remark-${rowIndex + 1}`"
           />
           <button
             v-else-if="column.key === 'operation'"
             type="button"
+            :disabled="!canEdit"
             :data-testid="`opening-remove-${rowIndex + 1}`"
             @click="removeRow(rowIndex)"
           >删除</button>
@@ -63,7 +79,7 @@
           </span>
         </template>
         <template #overlay>
-          <div v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">暂无期初库存。点击“新增行”录入物料和仓库。</div>
+          <div v-if="!rows.length" class="list-state-panel" data-testid="opening-stock-empty">{{ loading ? "正在加载期初库存…" : canEdit ? "暂无期初库存。点击“新增行”录入物料和仓库。" : "暂无期初库存。" }}</div>
         </template>
       </TableCore>
     </div>
@@ -72,15 +88,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import ActionBar from "../../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../../components/DocumentCommandHeader.vue";
 import TableCore, { type TableCoreColumn } from "../../../components/table/TableCore.vue";
 import { fetchOpeningStockRows, saveOpeningStockRows, type OpeningStockRow } from "../../../services/openingStockApi";
+import { inventoryActivationReasonLabels, type SystemInventoryActivation } from "../../../services/systemApi";
 
 const rows = ref<OpeningStockRow[]>([]);
 const message = ref("");
+const activation = ref<SystemInventoryActivation | null>(null);
+const loading = ref(false);
+const saving = ref(false);
+let requestVersion = 0;
+const rowsAccountSetId = ref("");
+const canEdit = computed(() => activation.value?.state === "OPEN" && Boolean(rowsAccountSetId.value) && activation.value.accountSetId === rowsAccountSetId.value && !loading.value && !saving.value);
+const activationStatus = computed(() => loading.value ? "正在加载期初状态…" : activation.value?.state === "LOCKED" ? "已正式启用 · 期初已锁定" : activation.value?.state === "OPEN" ? "期初开放" : "期初状态未确认");
+const lockReason = computed(() => activation.value?.lockReason ? inventoryActivationReasonLabels[activation.value.lockReason] : "当前账套已正式启用，期初已锁定。");
 const unsavedRowKeys = new WeakMap<object, string>();
 let unsavedRowSequence = 0;
 const openingStockNumberColumns = new Set(["qty", "unitCost", "amount"]);
@@ -101,21 +126,43 @@ const openingStockActions = computed<ActionBarItem[]>(() => [
   defineAction("addOpeningStockRow", {
     label: "新增行",
     order: 15,
-    enabled: true,
+    enabled: canEdit.value,
     testId: "opening-stock-add-row"
   }),
-  defineAction("refresh", { enabled: true, testId: "opening-stock-refresh" }),
-  defineAction("save", { enabled: true, testId: "opening-stock-save" })
+  defineAction("refresh", { enabled: !loading.value && !saving.value, testId: "opening-stock-refresh" }),
+  defineAction("save", { label: saving.value ? "保存中…" : "保存", enabled: canEdit.value, testId: "opening-stock-save" })
 ]);
 
 onMounted(() => {
   void loadRows();
 });
 
+onBeforeUnmount(() => {
+  requestVersion += 1;
+});
+
 async function loadRows() {
-  const result = await fetchOpeningStockRows();
-  rows.value = result.rows;
-  message.value = result.message;
+  if (loading.value || saving.value) return;
+  const version = ++requestVersion;
+  loading.value = true;
+  activation.value = null;
+  try {
+    const result = await fetchOpeningStockRows();
+    if (version !== requestVersion) return;
+    const accountSetId = result.activation?.accountSetId?.trim();
+    if (accountSetId && rowsAccountSetId.value && accountSetId !== rowsAccountSetId.value) {
+      message.value = "当前账套已切换，请刷新整个页面后重新打开库存期初。";
+      return;
+    }
+    if (result.ok && accountSetId) {
+      rows.value = result.rows;
+      rowsAccountSetId.value = accountSetId;
+      activation.value = result.activation;
+    }
+    message.value = result.message || (activation.value ? "" : "无法确认期初状态，请刷新后重试。");
+  } finally {
+    if (version === requestVersion) loading.value = false;
+  }
 }
 
 function handleAction(actionKey: string) {
@@ -159,6 +206,7 @@ function openingStockCellValue(row: OpeningStockRow, key: string) {
 }
 
 function addRow() {
+  if (!canEdit.value) return;
   rows.value.push({
     productCode: "",
     warehouseCode: "",
@@ -170,6 +218,7 @@ function addRow() {
 }
 
 function removeRow(index: number) {
+  if (!canEdit.value) return;
   rows.value.splice(index, 1);
 }
 
@@ -180,10 +229,52 @@ function updateAmount(row: OpeningStockRow) {
 }
 
 async function saveRows() {
-  const result = await saveOpeningStockRows(rows.value);
-  if (result.ok) {
-    rows.value = result.rows;
+  if (!canEdit.value) return;
+  const expectedAccountSetId = rowsAccountSetId.value;
+  const version = ++requestVersion;
+  saving.value = true;
+  message.value = "";
+  try {
+    const result = await saveOpeningStockRows(rows.value, expectedAccountSetId);
+    if (version !== requestVersion) return;
+    if (result.activation && result.activation.accountSetId !== expectedAccountSetId) {
+      activation.value = null;
+      message.value = "当前账套已切换，请刷新整个页面后重新打开库存期初。";
+      return;
+    }
+    if (result.ok) rows.value = result.rows;
+    activation.value = result.activation;
+    message.value = result.message;
+    if (!result.activation) {
+      const current = await fetchOpeningStockRows();
+      if (version !== requestVersion) return;
+      if (current.activation && current.activation.accountSetId !== expectedAccountSetId) {
+        activation.value = null;
+        message.value = "当前账套已切换，已停用当前页保存。请刷新整个页面后重新打开库存期初。";
+        return;
+      }
+      activation.value = current.activation?.accountSetId ? current.activation : null;
+      if (!current.activation) message.value += " 无法确认最新期初状态，请刷新后重试。";
+    }
+  } finally {
+    if (version === requestVersion) saving.value = false;
   }
-  message.value = result.message;
 }
 </script>
+
+<style scoped>
+.opening-stock-page {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+.opening-stock-activation {
+  margin-bottom: 12px;
+  padding: 12px 16px;
+  border: 1px solid #dce3ea;
+  border-radius: 6px;
+  background: #f6f8fa;
+}
+.opening-stock-activation p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+</style>

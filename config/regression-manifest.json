@@ -80,7 +80,8 @@
       "scripts/a186-production-output-regression.mjs",
       "scripts/a187-standard-document-header-remark-regression.mjs",
       "scripts/a198-database-pagination-regression.mjs",
-      "scripts/a211-product-master-usability-regression.mjs"
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a214-opening-activation-regression.mjs"
     ],
     "finance": [
       "scripts/a85-finance-posting-regression.mjs",
@@ -192,7 +193,8 @@
       "scripts/a186-permission-masterdata-regression.mjs",
       "scripts/a198-database-pagination-regression.mjs",
       "scripts/a200-material-return-regression.mjs",
-      "scripts/a202-backup-location-regression.mjs"
+      "scripts/a202-backup-location-regression.mjs",
+      "scripts/a214-opening-activation-regression.mjs"
     ],
     "print": [
       "scripts/a38-document-pdf-output-regression.mjs",
@@ -434,7 +436,8 @@
     "scripts/a210-material-capability-regression.mjs",
     "scripts/a211-product-master-usability-regression.mjs",
     "scripts/a212-product-attachments-regression.mjs",
-    "scripts/a213-master-batch-name-import-regression.mjs"
+    "scripts/a213-master-batch-name-import-regression.mjs",
+    "scripts/a214-opening-activation-regression.mjs"
   ],
   "exemptions": [
     {

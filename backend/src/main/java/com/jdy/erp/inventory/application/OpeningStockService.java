@@ -10,6 +10,7 @@ import com.jdy.erp.shared.application.ProductSnapshotService;
 import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.shared.application.ValidationService;
 import com.jdy.erp.system.security.CurrentSessionService;
+import com.jdy.erp.system.application.AccountSetInventoryActivationService;
 import com.jdy.erp.system.tenant.TenantDataScopeService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class OpeningStockService {
     private final ValidationService validationService;
     private final CurrentSessionService currentSessionService;
     private final TenantDataScopeService tenantDataScopeService;
+    private final AccountSetInventoryActivationService activationService;
 
     public OpeningStockService(
         JdbcTemplate jdbcTemplate,
@@ -32,7 +34,8 @@ public class OpeningStockService {
         ProductSnapshotService productSnapshotService,
         ValidationService validationService,
         CurrentSessionService currentSessionService,
-        TenantDataScopeService tenantDataScopeService
+        TenantDataScopeService tenantDataScopeService,
+        AccountSetInventoryActivationService activationService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -40,6 +43,7 @@ public class OpeningStockService {
         this.validationService = validationService;
         this.currentSessionService = currentSessionService;
         this.tenantDataScopeService = tenantDataScopeService;
+        this.activationService = activationService;
     }
 
     public List<Map<String, Object>> rows() {
@@ -66,15 +70,21 @@ public class OpeningStockService {
 
     @Transactional
     public Map<String, Object> saveRows(List<OpeningStockLineRequest> lines) {
+        return saveRows(lines, null);
+    }
+
+    @Transactional
+    public Map<String, Object> saveRows(List<OpeningStockLineRequest> lines, String expectedAccountSetId) {
         if (lines == null || lines.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请至少录入一行期初库存");
         }
+        activationService.assertOpeningEditable(expectedAccountSetId);
         var accountSetId = inventoryScopeId();
         var userId = currentSessionService.currentUserId();
         for (var line : lines) {
             saveLine(accountSetId, userId, line);
         }
-        return Map.of("ok", true, "rows", rows());
+        return Map.of("ok", true, "rows", rows(), "activation", activationService.currentActivation());
     }
 
     private void saveLine(String accountSetId, String userId, OpeningStockLineRequest line) {

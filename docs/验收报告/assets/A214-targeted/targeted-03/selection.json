@@ -1,0 +1,13 @@
+{
+  "createdAt": "2026-10-04T13:41:51.667225+00:00",
+  "tier": "area:inventory",
+  "scripts": [
+    "scripts/a214-opening-activation-regression.mjs"
+  ],
+  "scriptSha256": {
+    "scripts/a214-opening-activation-regression.mjs": "c3fb9bd796ce9eb8bfdedea1baa6ff7bf2c88e7141f11f134c54bb2ac332d484"
+  },
+  "manifestSha256": "cdc27ad789ca4f8df852f7cf0ad01fbf7837d0983ff21a57e05a586941f66958",
+  "backendFingerprint": "32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df",
+  "policy": "Targeted changed browser states; fail-fast then inspect complete child/parent cleanup before further runs. Not complete inventory area or full."
+}

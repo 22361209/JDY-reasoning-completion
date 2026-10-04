@@ -31,6 +31,27 @@ export interface SystemAccountSet extends PublicAccountSetChoice {
   disabledReason?: string;
 }
 
+export interface SystemInventoryActivation {
+  accountSetId: string;
+  accountSetCode: string;
+  state: "OPEN" | "LOCKED";
+  lockedAt: string | null;
+  lockReason: "MANUAL" | "FIRST_FORMAL_STOCK" | "EXISTING_FORMAL_STOCK" | null;
+}
+
+export interface SystemInventoryActivationResult {
+  ok: boolean;
+  status: number;
+  message: string;
+  activation: SystemInventoryActivation | null;
+}
+
+export const inventoryActivationReasonLabels = {
+  MANUAL: "已手动正式启用",
+  FIRST_FORMAL_STOCK: "首次正式库存操作已自动锁定期初",
+  EXISTING_FORMAL_STOCK: "已有正式库存记录，期初已锁定"
+} satisfies Record<NonNullable<SystemInventoryActivation["lockReason"]>, string>;
+
 export interface AccountSetBackup {
   id: string;
   backupName: string;
@@ -385,7 +406,10 @@ export async function setAccountSetEnabled(accountSetCode: string, enabled: bool
   }
 }
 
-export async function initializeCurrentAccountSet(payload: { clearBusinessData: boolean }): Promise<{ ok: boolean; status: number; message: string; accountSet: SystemAccountSet | null }> {
+export async function initializeCurrentAccountSet(payload: { clearBusinessData: boolean; expectedAccountSetId: string }): Promise<{ ok: boolean; status: number; message: string; accountSet: SystemAccountSet | null }> {
+  if (!payload.expectedAccountSetId.trim()) {
+    return { ok: false, status: 0, message: "无法确认当前账套，请刷新页面后重试。", accountSet: null };
+  }
   try {
     const response = await fetch("/api/system/account-sets/current/initialize", {
       method: "POST",
@@ -400,6 +424,40 @@ export async function initializeCurrentAccountSet(payload: { clearBusinessData: 
     return { ok: true, status: response.status, message: result.message || "本账套已初始化。", accountSet: result.accountSet ?? null };
   } catch {
     return { ok: false, status: 0, message: "本账套初始化失败。", accountSet: null };
+  }
+}
+
+export function fetchCurrentInventoryActivation(): Promise<SystemInventoryActivationResult> {
+  return requestCurrentInventoryActivation("GET");
+}
+
+export function activateCurrentInventory(expectedAccountSetId: string): Promise<SystemInventoryActivationResult> {
+  return requestCurrentInventoryActivation("POST", expectedAccountSetId);
+}
+
+async function requestCurrentInventoryActivation(method: "GET" | "POST", expectedAccountSetId?: string): Promise<SystemInventoryActivationResult> {
+  const fallback = method === "GET" ? "库存启用状态加载失败。" : "当前账套正式启用失败。";
+  if (method === "POST" && !expectedAccountSetId?.trim()) {
+    return { ok: false, status: 0, message: "无法确认当前账套，请刷新页面后重试。", activation: null };
+  }
+  try {
+    const response = await fetch("/api/system/account-sets/current/inventory-activation", method === "GET" ? undefined : {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expectedAccountSetId })
+    });
+    if (!response.ok) {
+      return { ok: false, status: response.status, message: parseErrorMessage(await response.text()) || fallback, activation: null };
+    }
+    const activation = await response.json() as SystemInventoryActivation;
+    return {
+      ok: true,
+      status: response.status,
+      message: method === "POST" ? "当前账套已正式启用，期初库存已锁定。" : "",
+      activation
+    };
+  } catch {
+    return { ok: false, status: 0, message: fallback, activation: null };
   }
 }
 

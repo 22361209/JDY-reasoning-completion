@@ -1,0 +1,493 @@
+{
+  "uniqueInstances": 47,
+  "lastResultAllPass": true,
+  "history": {
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#reversedDraftLineReplacementDowngradesOldFactsWithoutRetargeting": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.105",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#a210InventoryDraftsRejectBothCodeAndUuidAndKeepExistingRowsUnchanged": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.137",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#auditedDeliverySaveIsZeroMutationAndPostingHistoryBlocksPhysicalDelete": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.039",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#migratedHeaderOnlyPostingCanBeReversedWithoutGuessingItsOldLine": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.022",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#stockCountLossDraftAndAuditedDocumentsCanExportAndPrint": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.047",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#formalInventoryDocumentsPersistExactSourceFieldsAndReversalLinks": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.08",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#a210StoredInventoryDraftsRecheckCapabilityBeforeStateStockOrLogsChange": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.057",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#migratedHeaderOnlyFallbackNeverCrossesAccountSetScope": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.02",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#migratedReservationAlreadyFollowedByLegacyReleaseIsNotReleasedTwice": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.023",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#migratedForwardAlreadyFollowedByHistoricalReverseIsNotReversedTwice": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.018",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#migratedHeaderOnlyReservationUsesItsLegacyDeliveryPrefix": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.024",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#concurrentAbsoluteOpeningSavesSerializeBalanceAndLedger": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.023",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#ambiguousMigratedHeaderOnlyPostingsFailClosedAndRollbackTheDocument": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.021",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#a210OpeningStockRejectsNonInventoryProductAndRollsBackEarlierRows": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.019",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#exactPostingRemainsPreferredOverAmbiguousMigratedHistory": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.025",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#a210InventoryOnlyProductsAuditAndReverseAfterCapabilityIsRemoved": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.096",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#openingPreservesReservationsUsesShanghaiFactDateAndRejectsBelowReserved": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.022",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#postingFactClockFollowsBalanceSerializationNotTransactionStart": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.031",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      }
+    ],
+    "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest#deliveryDeleteVersusAuditNeverLeavesOrphanInventoryHistory": [
+      {
+        "run": "backend-01",
+        "status": "FAIL",
+        "seconds": "0.025",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415"
+      },
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.057",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+        "sha256": "59372f59a38e06933b6b861212f81c340a7c8a3021aee4cd9f7fcbf7efc78200"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#publicAndMismatchedOrIncompleteSchemaResetAlwaysRejectBeforeMutations": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.358",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#expectedAccountMismatchRejectsAllWritesBeforeChangingNewCurrentAccount": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.576",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#resetWinningBeforeDocumentAuditCommitsAtomicallyThenAuditUsesRemainingData(boolean)[1]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.35",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#resetWinningBeforeDocumentAuditCommitsAtomicallyThenAuditUsesRemainingData(boolean)[2]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.341",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#resetNowaitRejectsBothAccountLockAndDocumentLockWithoutPartialChanges": [
+      {
+        "run": "backend-01",
+        "status": "FAIL",
+        "seconds": "0.285",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      },
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.411",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "7f71e2477b3485e4dc1bd86b30643d9b0db351cc8b0e3af4dd98386c822d7215"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#reservationWithoutStockMovementActivatesAndReleaseDoesNotReopen": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.305",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#activationAndOpeningSerializeInBothCommitOrders": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.576",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#firstFormalPostingAndOpeningSerializeAcrossProductsAndWarehouses": [
+      {
+        "run": "backend-01",
+        "status": "FAIL",
+        "seconds": "0.547",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      },
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.639",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "7f71e2477b3485e4dc1bd86b30643d9b0db351cc8b0e3af4dd98386c822d7215"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#documentAuditWinningBeforeResetRejectsResetWithoutDeadlockOrSideEffects(boolean)[1]": [
+      {
+        "run": "backend-01",
+        "status": "FAIL",
+        "seconds": "0.299",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      },
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.334",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "7f71e2477b3485e4dc1bd86b30643d9b0db351cc8b0e3af4dd98386c822d7215"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#documentAuditWinningBeforeResetRejectsResetWithoutDeadlockOrSideEffects(boolean)[2]": [
+      {
+        "run": "backend-01",
+        "status": "FAIL",
+        "seconds": "0.31",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      },
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.33",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "7f71e2477b3485e4dc1bd86b30643d9b0db351cc8b0e3af4dd98386c822d7215"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#manualActivationIsIdempotentAndRejectsRemarkOnlyOpeningWithoutRestoringConsumedStock": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.345",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#explicitTestAndPureOpeningHistoryKeepOpeningEditableAndOtherTenantIndependent": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.51",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#everyNonTestNonPureOpeningHistoryProtectsWithoutReadOrRejectionSideEffects(String, String, String, String, String)[1]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.304",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#everyNonTestNonPureOpeningHistoryProtectsWithoutReadOrRejectionSideEffects(String, String, String, String, String)[2]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.295",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#everyNonTestNonPureOpeningHistoryProtectsWithoutReadOrRejectionSideEffects(String, String, String, String, String)[3]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.306",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#everyNonTestNonPureOpeningHistoryProtectsWithoutReadOrRejectionSideEffects(String, String, String, String, String)[4]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.302",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#everyNonTestNonPureOpeningHistoryProtectsWithoutReadOrRejectionSideEffects(String, String, String, String, String)[5]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.301",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#everyNonTestNonPureOpeningHistoryProtectsWithoutReadOrRejectionSideEffects(String, String, String, String, String)[6]": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.305",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#draftAndTestDoNotActivateAndFailedFormalPostingRollsBackActivationAndLogs": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.297",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest#openIndependentSchemaCanInitializeWithAndWithoutClearAndReadOwnUpdatedAccount": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.347",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+        "sha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationPermissionTest#systemReadAndActivateRequireManagementWhileOpeningReadUsesOpeningPermission": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.898",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationPermissionTest.xml",
+        "sha256": "32929276f5687146fba5d81eed7bf305d7d6bdfd29266cfb7635678d5f4563ff"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest#v128RejectsUnknownRegisteredTargetsAndRollsBackAllChanges": [
+      {
+        "run": "backend-01",
+        "status": "FAIL",
+        "seconds": "1.37",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+        "sha256": "8f12610243ddfeaa7d48bd6f7baa07105fd9aefdf7d9a13862746b8897ac7cdc"
+      },
+      {
+        "run": "backend-02",
+        "status": "FAIL",
+        "seconds": "1.415",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+        "sha256": "7faf661c9e4e8347dd3f262a45ebfd2c159abaa95c5eba7e3c353debca1b1947"
+      },
+      {
+        "run": "backend-03",
+        "status": "PASS",
+        "seconds": "3.57",
+        "evidence": "verification/a214/backend-03/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+        "sha256": "779a77f169b3fd85f7eefaa75d3e39274129ae31da9c2bb778436e5554a3f595"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest#v128ProtectsAllFormalHistoryWithoutChangingBusinessRowsOrExistingAccountFields": [
+      {
+        "run": "backend-01",
+        "status": "FAIL",
+        "seconds": "1.235",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+        "sha256": "8f12610243ddfeaa7d48bd6f7baa07105fd9aefdf7d9a13862746b8897ac7cdc"
+      },
+      {
+        "run": "backend-02",
+        "status": "FAIL",
+        "seconds": "1.263",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+        "sha256": "7faf661c9e4e8347dd3f262a45ebfd2c159abaa95c5eba7e3c353debca1b1947"
+      },
+      {
+        "run": "backend-03",
+        "status": "PASS",
+        "seconds": "2.366",
+        "evidence": "verification/a214/backend-03/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+        "sha256": "779a77f169b3fd85f7eefaa75d3e39274129ae31da9c2bb778436e5554a3f595"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetManagementServiceTest#initializeCurrentAccountSetClearsOnlyCurrentTenantSchema": [
+      {
+        "run": "backend-01",
+        "status": "PASS",
+        "seconds": "0.888",
+        "evidence": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+        "sha256": "fd87752cdfffc2af096ae62eeab9c7cbea41720813a5978f2789b759b6ad37b5"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest#onlyPostgresLockNotAvailableBecomesControlledInitializationConflict(String)[1]": [
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.562",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest.xml",
+        "sha256": "bfc1ba0cc2a97d106d528cf20300551aa30a0062b893ce15de68811c847a684a"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest#onlyPostgresLockNotAvailableBecomesControlledInitializationConflict(String)[2]": [
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.002",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest.xml",
+        "sha256": "bfc1ba0cc2a97d106d528cf20300551aa30a0062b893ce15de68811c847a684a"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest#onlyPostgresLockNotAvailableBecomesControlledInitializationConflict(String)[3]": [
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.002",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest.xml",
+        "sha256": "bfc1ba0cc2a97d106d528cf20300551aa30a0062b893ce15de68811c847a684a"
+      }
+    ],
+    "com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest#onlyPostgresLockNotAvailableBecomesControlledInitializationConflict(String)[4]": [
+      {
+        "run": "backend-02",
+        "status": "PASS",
+        "seconds": "0.001",
+        "evidence": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest.xml",
+        "sha256": "bfc1ba0cc2a97d106d528cf20300551aa30a0062b893ce15de68811c847a684a"
+      }
+    ]
+  },
+  "sourceReuse": "36 unchanged passed cases retained from first run; SQLState mapping, fixed fixture and winner-specific assertions reviewed as narrow changes; original failures retained."
+}

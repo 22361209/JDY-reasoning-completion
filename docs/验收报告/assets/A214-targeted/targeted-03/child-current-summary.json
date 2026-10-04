@@ -1,0 +1,25 @@
+{
+  "source": "parent-summary.json results[0].stdoutTail complete JSON; fixed child result was restored to old baseline by parent",
+  "result": {
+    "ok": true,
+    "assertions": 15,
+    "screenshots": [
+      "verification/a214/8ba1ea1b9118becd/opening-open-100.png",
+      "verification/a214/8ba1ea1b9118becd/account-manual-locked.png",
+      "verification/a214/8ba1ea1b9118becd/stale-opening-remark-rejected.png"
+    ],
+    "cleanup": [
+      {
+        "label": "isolation",
+        "ok": true,
+        "errors": []
+      },
+      {
+        "label": "main",
+        "ok": true,
+        "errors": []
+      }
+    ],
+    "resultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-opening-activation-regression.json"
+  }
+}

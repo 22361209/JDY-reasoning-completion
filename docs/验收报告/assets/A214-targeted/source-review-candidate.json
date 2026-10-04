@@ -1,0 +1,46 @@
+{
+  "baseline": "33ff0589cf3cc13539efe49d220ef17102b8d8c6",
+  "backend": {
+    "backend/src/main/java/com/jdy/erp/inventory/api/OpeningStockController.java": "6294dbbe4f2319aefce1d6cdbd14fbcee27a4886c922ea4517c983cbeb0a172e",
+    "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+    "backend/src/main/java/com/jdy/erp/inventory/application/OpeningStockService.java": "bebd480b8042f69eaae68f4daf0b85fe6bdb5232b9eda86e7d3d5b46acdb010c",
+    "backend/src/main/java/com/jdy/erp/system/api/AccountSetController.java": "8a127fe2e1a46e0bb54cc5a1490547c995efdc90453aa73cbad07996b21969bd",
+    "backend/src/main/java/com/jdy/erp/system/application/AccountSetInitializationService.java": "c1f36a7fd7e48987949132ca67a643c600747505f882a763a5cfea3759b8809e",
+    "backend/src/test/java/com/jdy/erp/inventory/application/InventoryFormalPostingTraceIntegrationTest.java": "c51c46c4e0625a3b3f21c8fd1a2e41e9f340b6ce7d430c0a6d6a5ac230a27b7d",
+    "backend/src/main/java/com/jdy/erp/system/application/AccountSetInventoryActivationService.java": "afec23e62f7bdf988afe817febf25d5a910fa30c46ff9ee09fc80d22993a973e",
+    "backend/src/main/resources/db/migration/V128__account_set_inventory_activation.sql": "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763",
+    "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationIntegrationTest.java": "79431e1345426274577fc791f8a35b7439386a889c8ad07c6d56c10969dc770c",
+    "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationLockFailureTest.java": "ae7ae33030a3c400a0c6a73b2c6968f60aeaa269aad878a1d116df17104c9d37",
+    "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationMigrationIntegrationTest.java": "2ac5ea0015ef0d224f54f558cc1c256e6970ebfb0bc59394f95d1110508b9765",
+    "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationPermissionTest.java": "5f568a4403fff469445735eb1f16111434a41a8604be94ca395eb42d5366a9d5"
+  },
+  "frontend": {
+    "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue": "324eb43e1e104c7d8ab900bf36c6454e364802d80b8624fee607ce2e970e507f",
+    "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue": "652915239c52141868bff12568b8e90da21550629bd494499ea21bd24ad876aa",
+    "frontend/src/services/openingStockApi.ts": "2679d981370b683a83935dec7b9d285b4fb106077abca9bdfc719ada8cb69dbc",
+    "frontend/src/services/systemApi.ts": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40"
+  },
+  "scripts": {
+    "scripts/a184-a166-usability-regression.mjs": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+    "scripts/a214-opening-activation-regression.mjs": "c66a0251b820c59988a0d9153e70d3aa96cc323a239161f62b70f495649db097",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "5bf4af0ad148a6c7c81715ce02e1ea4c99db0976b923e12dffd899fdd36a898a",
+    "scripts/regression-owned-account-set-fixture-contract.mjs": "059d0a68778a95fa739f3bfcccff02023aa003400e311966f7ec512bf276f8a1",
+    "scripts/helpers/regression-preflight.mjs": "472d288e2e0622a19127332ceff89bfcf5f53eff17d3fa8225ccbb792b994585",
+    "config/regression-manifest.json": "cdc27ad789ca4f8df852f7cf0ad01fbf7837d0983ff21a57e05a586941f66958"
+  },
+  "sourceReview": {
+    "reviewer": "/root/a214_review",
+    "implementation": "PASS after expectedAccountSetId and exact SQLState55P03 fixes",
+    "directCompatibility": "PASS A184 OPEN/LOCKED branches and winner-specific trace assertion",
+    "acceptanceScript": "PASS",
+    "notes": "Single reviewer completed implementation, narrow fixes and new script/helper review. No open P1/P2."
+  },
+  "checks": {
+    "backendUniqueInstances": 47,
+    "frontendBuild": "PASS",
+    "ownedHelperContractCases": 75,
+    "manifest": "PASS",
+    "governance": "PASS"
+  },
+  "complete": true
+}

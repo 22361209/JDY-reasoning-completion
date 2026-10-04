@@ -6,6 +6,7 @@ import java.util.Map;
 import com.jdy.erp.inventory.application.OpeningStockService;
 import com.jdy.erp.inventory.application.OpeningStockService.OpeningStockLineRequest;
 import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.system.application.AccountSetInventoryActivationService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,20 +19,23 @@ import org.springframework.web.bind.annotation.RestController;
 public class OpeningStockController {
     private final OpeningStockService openingStockService;
 
-    public OpeningStockController(OpeningStockService openingStockService) {
+    private final AccountSetInventoryActivationService activationService;
+
+    public OpeningStockController(OpeningStockService openingStockService, AccountSetInventoryActivationService activationService) {
         this.openingStockService = openingStockService;
+        this.activationService = activationService;
     }
 
     @GetMapping
     public Map<String, Object> rows() {
-        return Map.of("rows", openingStockService.rows());
+        return Map.of("rows", openingStockService.rows(), "activation", activationService.currentActivation());
     }
 
     @PutMapping
     public Map<String, Object> save(@RequestBody OpeningStockRequest request) {
-        return openingStockService.saveRows(request.lines());
+        return openingStockService.saveRows(request.lines(), request.expectedAccountSetId());
     }
 
-    public record OpeningStockRequest(List<OpeningStockLineRequest> lines) {
+    public record OpeningStockRequest(List<OpeningStockLineRequest> lines, String expectedAccountSetId) {
     }
 }

@@ -9,6 +9,7 @@ import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.application.ProductSnapshotService;
 import com.jdy.erp.shared.application.ProductSnapshotService.Capability;
 import com.jdy.erp.system.tenant.TenantDataScopeService;
+import com.jdy.erp.system.application.AccountSetInventoryActivationService;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,17 +23,20 @@ public class InventoryPostingService {
     private final LookupService lookupService;
     private final ProductSnapshotService productSnapshotService;
     private final TenantDataScopeService tenantDataScopeService;
+    private final AccountSetInventoryActivationService activationService;
 
     public InventoryPostingService(
         JdbcTemplate jdbcTemplate,
         LookupService lookupService,
         ProductSnapshotService productSnapshotService,
-        TenantDataScopeService tenantDataScopeService
+        TenantDataScopeService tenantDataScopeService,
+        AccountSetInventoryActivationService activationService
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.productSnapshotService = productSnapshotService;
         this.tenantDataScopeService = tenantDataScopeService;
+        this.activationService = activationService;
     }
 
     @Transactional
@@ -197,6 +201,8 @@ public class InventoryPostingService {
     }
 
     private PostingSource resolveSource(InventoryPostingCommand command) {
+        activationService.beforeStockPosting(command.traceQuality() != InventoryPostingCommand.TraceQuality.TEST
+            && !("OPENING_STOCK".equals(command.txnType().trim()) && "OPENING_STOCK".equals(command.sourceBillType().trim())));
         var capabilities = forwardCapabilities(command);
         var productId = productSnapshotService.resolveForReference(null, command.productCode(), "商品", capabilities).id();
         var warehouseId = lookupService.lookupEnabledId("md_warehouse", command.warehouseCode(), "仓库");

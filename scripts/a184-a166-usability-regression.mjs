@@ -582,42 +582,58 @@ try {
   assert(openingStockResponse.ok(), "opening-stock baseline should load before adding local focus rows", {
     status: openingStockResponse.status()
   });
+  await page.waitForFunction(() => ["OPEN", "LOCKED"].includes(
+    document.querySelector('[data-testid="opening-stock-activation"]')?.getAttribute("data-state")));
+  const openingState = await page.getByTestId("opening-stock-activation").getAttribute("data-state");
   const existingRowCount = await page.locator('[data-testid^="opening-product-code-"]').count();
-  await page.getByTestId("opening-stock-add-row").click();
-  const firstNewIndex = existingRowCount + 1;
-  const firstProduct = page.getByTestId(`opening-product-code-${firstNewIndex}`);
-  const firstWarehouse = page.getByTestId(`opening-warehouse-code-${firstNewIndex}`);
-  await firstProduct.waitFor({ state: "visible" });
-  await firstProduct.focus();
-  await firstProduct.pressSequentially("A184-FOCUS-1", { delay: 15 });
-  assert(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")) === `opening-product-code-${firstNewIndex}`,
-    "typing the unsaved product code must not replace the row or lose focus");
-  await page.keyboard.press("Tab");
-  assert(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")) === `opening-warehouse-code-${firstNewIndex}`,
-    "Tab should move from product code to warehouse code on the same unsaved row");
-  await firstWarehouse.pressSequentially("A184-WH-1", { delay: 15 });
-  await page.getByTestId("opening-stock-add-row").click();
-  const secondNewIndex = firstNewIndex + 1;
-  const secondProduct = page.getByTestId(`opening-product-code-${secondNewIndex}`);
-  await secondProduct.waitFor({ state: "visible" });
-  assert(await firstProduct.inputValue() === "A184-FOCUS-1" && await firstWarehouse.inputValue() === "A184-WH-1",
-    "adding another unsaved row must preserve the first row values");
-  await secondProduct.focus();
-  await secondProduct.pressSequentially("A184-FOCUS-2", { delay: 15 });
-  assert(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")) === `opening-product-code-${secondNewIndex}`,
-    "typing the second unsaved row must keep focus on its stable key");
-  await page.getByTestId(`opening-remove-${secondNewIndex}`).click();
-  await page.getByTestId(`opening-remove-${firstNewIndex}`).click();
-  assert(await page.locator('[data-testid^="opening-product-code-"]').count() === existingRowCount,
-    "unsaved focus rows should be removed without saving inventory");
-  evidence.checks.openingStockFocus = {
-    existingRowCount,
-    firstNewIndex,
-    secondNewIndex,
-    saved: false
-  };
+  if (openingState === "LOCKED") {
+    // A214 makes existing formal accounts read-only. The original OPEN focus
+    // contract below also runs on A214's owned, genuinely unactivated tenant.
+    assert(await page.getByTestId("opening-stock-add-row").isDisabled(), "locked opening must not add local rows");
+    assert(await page.getByTestId("opening-stock-save").isDisabled(), "locked opening must not save");
+    assert(await page.locator('[data-testid="opening-stock-page"] input').evaluateAll(
+      inputs => inputs.every(input => input.disabled)), "locked opening inputs must be read-only");
+    assert((await page.getByTestId("opening-stock-lock-reason").innerText()).trim().length > 0,
+      "locked opening must show its reason");
+    evidence.checks.openingStockLock = { state: openingState, existingRowCount, saved: false,
+      openFocusCoverage: "scripts/a214-opening-activation-regression.mjs: owned OPEN tenant" };
+  } else {
+    await page.getByTestId("opening-stock-add-row").click();
+    const firstNewIndex = existingRowCount + 1;
+    const firstProduct = page.getByTestId(`opening-product-code-${firstNewIndex}`);
+    const firstWarehouse = page.getByTestId(`opening-warehouse-code-${firstNewIndex}`);
+    await firstProduct.waitFor({ state: "visible" });
+    await firstProduct.focus();
+    await firstProduct.pressSequentially("A184-FOCUS-1", { delay: 15 });
+    assert(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")) === `opening-product-code-${firstNewIndex}`,
+      "typing the unsaved product code must not replace the row or lose focus");
+    await page.keyboard.press("Tab");
+    assert(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")) === `opening-warehouse-code-${firstNewIndex}`,
+      "Tab should move from product code to warehouse code on the same unsaved row");
+    await firstWarehouse.pressSequentially("A184-WH-1", { delay: 15 });
+    await page.getByTestId("opening-stock-add-row").click();
+    const secondNewIndex = firstNewIndex + 1;
+    const secondProduct = page.getByTestId(`opening-product-code-${secondNewIndex}`);
+    await secondProduct.waitFor({ state: "visible" });
+    assert(await firstProduct.inputValue() === "A184-FOCUS-1" && await firstWarehouse.inputValue() === "A184-WH-1",
+      "adding another unsaved row must preserve the first row values");
+    await secondProduct.focus();
+    await secondProduct.pressSequentially("A184-FOCUS-2", { delay: 15 });
+    assert(await page.evaluate(() => document.activeElement?.getAttribute("data-testid")) === `opening-product-code-${secondNewIndex}`,
+      "typing the second unsaved row must keep focus on its stable key");
+    await page.getByTestId(`opening-remove-${secondNewIndex}`).click();
+    await page.getByTestId(`opening-remove-${firstNewIndex}`).click();
+    assert(await page.locator('[data-testid^="opening-product-code-"]').count() === existingRowCount,
+      "unsaved focus rows should be removed without saving inventory");
+    evidence.checks.openingStockFocus = {
+      existingRowCount,
+      firstNewIndex,
+      secondNewIndex,
+      saved: false
+    };
+  }
 
-  const finalScreenshot = `a184-a166-opening-focus-${runShort}.png`;
+  const finalScreenshot = `a184-a166-opening-${openingState.toLowerCase()}-${runShort}.png`;
   await page.screenshot({ path: path.join(screenshotDir, finalScreenshot), fullPage: true });
   evidence.screenshots.push(`verification/playwright/${finalScreenshot}`);
 

@@ -1,0 +1,498 @@
+{
+  "taskId": "A214",
+  "checkpoint": "targeted complete; full pending",
+  "generatedAt": "2026-10-04T13:53:10.436696+00:00",
+  "note": "Original FAILs retained; declared credential redactions affect copies only. Duplicate outer logs and stale A184 baseline excluded. Private recovery journals are not publication artifacts.",
+  "files": [
+    {
+      "source": "verification/a214/8ba1ea1b9118becd/account-manual-locked-dom.txt",
+      "archived": "8ba1ea1b9118becd/account-manual-locked-dom.txt",
+      "bytes": 4173,
+      "sha256": "3344bcddf7643bb3105814f774cf588cc0e904b7bb17f32465a480f4adceb8bc",
+      "sourceSha256": "3344bcddf7643bb3105814f774cf588cc0e904b7bb17f32465a480f4adceb8bc",
+      "sourceBytes": 4173
+    },
+    {
+      "source": "verification/a214/8ba1ea1b9118becd/account-manual-locked.png",
+      "archived": "8ba1ea1b9118becd/account-manual-locked.png",
+      "bytes": 256478,
+      "sha256": "3f74ec82cca3e3331cf2ba74e6a37722154ba30c932dbe0ba0c7ee923ef1ff06",
+      "sourceSha256": "3f74ec82cca3e3331cf2ba74e6a37722154ba30c932dbe0ba0c7ee923ef1ff06",
+      "sourceBytes": 256478
+    },
+    {
+      "source": "verification/a214/8ba1ea1b9118becd/opening-open-100-dom.txt",
+      "archived": "8ba1ea1b9118becd/opening-open-100-dom.txt",
+      "bytes": 1626,
+      "sha256": "b508c8c989c1eb71a4d97b0929915cadbda1c52a1195358be9bf4eb1e0e8284c",
+      "sourceSha256": "b508c8c989c1eb71a4d97b0929915cadbda1c52a1195358be9bf4eb1e0e8284c",
+      "sourceBytes": 1626
+    },
+    {
+      "source": "verification/a214/8ba1ea1b9118becd/opening-open-100.png",
+      "archived": "8ba1ea1b9118becd/opening-open-100.png",
+      "bytes": 88691,
+      "sha256": "e2e7c728cf70612bda935dcb2b00b2cc0185fb249da007c9a58cc1c5851e7142",
+      "sourceSha256": "e2e7c728cf70612bda935dcb2b00b2cc0185fb249da007c9a58cc1c5851e7142",
+      "sourceBytes": 88691
+    },
+    {
+      "source": "verification/a214/8ba1ea1b9118becd/stale-opening-remark-rejected-dom.txt",
+      "archived": "8ba1ea1b9118becd/stale-opening-remark-rejected-dom.txt",
+      "bytes": 1953,
+      "sha256": "8109db9cc471ad2fa72f3a8741385db5d1ab805f01c6c4c9aab1f4352c986c52",
+      "sourceSha256": "8109db9cc471ad2fa72f3a8741385db5d1ab805f01c6c4c9aab1f4352c986c52",
+      "sourceBytes": 1953
+    },
+    {
+      "source": "verification/a214/8ba1ea1b9118becd/stale-opening-remark-rejected.png",
+      "archived": "8ba1ea1b9118becd/stale-opening-remark-rejected.png",
+      "bytes": 105037,
+      "sha256": "7f7ed52e0b1445a9a556f59ba45d26d2d066b8df36f8c12ddcc502b7ccb363b3",
+      "sourceSha256": "7f7ed52e0b1445a9a556f59ba45d26d2d066b8df36f8c12ddcc502b7ccb363b3",
+      "sourceBytes": 105037
+    },
+    {
+      "source": "verification/a214/backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+      "archived": "backend-01/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+      "bytes": 48095,
+      "sha256": "c5a3f398c7df53f5e88c90e41002abb303a97b2a5f488fc59c2f2ee8b3470f7e",
+      "sourceSha256": "17d0909c476c5fb0948cc6b67771e32e961fa183dec94eadeccf0af3e2d1b415",
+      "sourceBytes": 48107,
+      "transformations": [
+        {
+          "kind": "spring_generated_test_password_redaction",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+      "archived": "backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+      "bytes": 133225,
+      "sha256": "9137bdffd9c01260a9d8594205469d196dd6cac509445f75435c0c3762be8b76",
+      "sourceSha256": "531b559bbc506fd22b2629ee0c32a68915c0957887e1d070a8a2b6a8edcd3e93",
+      "sourceBytes": 133237,
+      "transformations": [
+        {
+          "kind": "spring_generated_test_password_redaction",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+      "archived": "backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+      "bytes": 120700,
+      "sha256": "8f12610243ddfeaa7d48bd6f7baa07105fd9aefdf7d9a13862746b8897ac7cdc",
+      "sourceSha256": "8f12610243ddfeaa7d48bd6f7baa07105fd9aefdf7d9a13862746b8897ac7cdc",
+      "sourceBytes": 120700
+    },
+    {
+      "source": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationPermissionTest.xml",
+      "archived": "backend-01/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationPermissionTest.xml",
+      "bytes": 38262,
+      "sha256": "32929276f5687146fba5d81eed7bf305d7d6bdfd29266cfb7635678d5f4563ff",
+      "sourceSha256": "32929276f5687146fba5d81eed7bf305d7d6bdfd29266cfb7635678d5f4563ff",
+      "sourceBytes": 38262
+    },
+    {
+      "source": "verification/a214/backend-01/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "archived": "backend-01/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "bytes": 43326,
+      "sha256": "20bcf119c2a3868bbed03cd9fd40735cb10d2f0660502a4476ee955bb1d0a154",
+      "sourceSha256": "fd87752cdfffc2af096ae62eeab9c7cbea41720813a5978f2789b759b6ad37b5",
+      "sourceBytes": 43338,
+      "transformations": [
+        {
+          "kind": "spring_generated_test_password_redaction",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "verification/a214/backend-01/backend.log",
+      "archived": "backend-01/backend.log",
+      "bytes": 192116,
+      "sha256": "b1b4be52846ea17a30f9cbeae6b7bf2f90e93a8131f87457c686c63bc81c61cd",
+      "sourceSha256": "511e6ef9e6922ce1378cd16c1414e00be6af70e395e4111045661d80ea8ab05f",
+      "sourceBytes": 192152,
+      "transformations": [
+        {
+          "kind": "spring_generated_test_password_redaction",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "source": "verification/a214/backend-01/summary.json",
+      "archived": "backend-01/summary.json",
+      "bytes": 1629,
+      "sha256": "f19400734c7ae299386dbb853c678328eeccbb75b94e00c8b0f14dc2ad073812",
+      "sourceSha256": "f19400734c7ae299386dbb853c678328eeccbb75b94e00c8b0f14dc2ad073812",
+      "sourceBytes": 1629
+    },
+    {
+      "source": "verification/a214/backend-02/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+      "archived": "backend-02/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+      "bytes": 43785,
+      "sha256": "e363c58f8662b0347d197af63c0570909dca923cc66d63e8efe6dd1533d5b771",
+      "sourceSha256": "59372f59a38e06933b6b861212f81c340a7c8a3021aee4cd9f7fcbf7efc78200",
+      "sourceBytes": 43797,
+      "transformations": [
+        {
+          "kind": "spring_generated_test_password_redaction",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+      "archived": "backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+      "bytes": 45698,
+      "sha256": "734d2abdde7866176a28baf5999ada94d8d5628411e1faece0d3a6f9edd58add",
+      "sourceSha256": "7f71e2477b3485e4dc1bd86b30643d9b0db351cc8b0e3af4dd98386c822d7215",
+      "sourceBytes": 45710,
+      "transformations": [
+        {
+          "kind": "spring_generated_test_password_redaction",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "source": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest.xml",
+      "archived": "backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest.xml",
+      "bytes": 38538,
+      "sha256": "bfc1ba0cc2a97d106d528cf20300551aa30a0062b893ce15de68811c847a684a",
+      "sourceSha256": "bfc1ba0cc2a97d106d528cf20300551aa30a0062b893ce15de68811c847a684a",
+      "sourceBytes": 38538
+    },
+    {
+      "source": "verification/a214/backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+      "archived": "backend-02/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+      "bytes": 121010,
+      "sha256": "7faf661c9e4e8347dd3f262a45ebfd2c159abaa95c5eba7e3c353debca1b1947",
+      "sourceSha256": "7faf661c9e4e8347dd3f262a45ebfd2c159abaa95c5eba7e3c353debca1b1947",
+      "sourceBytes": 121010
+    },
+    {
+      "source": "verification/a214/backend-02/backend.log",
+      "archived": "backend-02/backend.log",
+      "bytes": 103852,
+      "sha256": "254a3f704c795e43c47b95c26cba79d2755bb78ed3dfaea023d8614961dbc40e",
+      "sourceSha256": "493f44b08866b0d90640790ce4f167a976dc291407810ccd6a7dfee585796bd1",
+      "sourceBytes": 103876,
+      "transformations": [
+        {
+          "kind": "spring_generated_test_password_redaction",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "source": "verification/a214/backend-02/summary.json",
+      "archived": "backend-02/summary.json",
+      "bytes": 756,
+      "sha256": "5b3889f8a6cfbd13d9d3d10abed4bc1f71c4fd4a5819acef6b73f83c21879822",
+      "sourceSha256": "5b3889f8a6cfbd13d9d3d10abed4bc1f71c4fd4a5819acef6b73f83c21879822",
+      "sourceBytes": 756
+    },
+    {
+      "source": "verification/a214/backend-03/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+      "archived": "backend-03/TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+      "bytes": 86743,
+      "sha256": "779a77f169b3fd85f7eefaa75d3e39274129ae31da9c2bb778436e5554a3f595",
+      "sourceSha256": "779a77f169b3fd85f7eefaa75d3e39274129ae31da9c2bb778436e5554a3f595",
+      "sourceBytes": 86743
+    },
+    {
+      "source": "verification/a214/backend-03/backend.log",
+      "archived": "backend-03/backend.log",
+      "bytes": 53053,
+      "sha256": "cab63305c773785b0e0da2675989d20ba0111a3378e434444b915091e63cb056",
+      "sourceSha256": "cab63305c773785b0e0da2675989d20ba0111a3378e434444b915091e63cb056",
+      "sourceBytes": 53053
+    },
+    {
+      "source": "verification/a214/backend-03/summary.json",
+      "archived": "backend-03/summary.json",
+      "bytes": 72,
+      "sha256": "a85121f000ebc1932f2cb6a01191b46e0c0e61af9875a88c78acb08d6cceeab0",
+      "sourceSha256": "a85121f000ebc1932f2cb6a01191b46e0c0e61af9875a88c78acb08d6cceeab0",
+      "sourceBytes": 72
+    },
+    {
+      "source": "verification/a214/backend-coverage.json",
+      "archived": "backend-coverage.json",
+      "bytes": 26203,
+      "sha256": "107d65bb5d4961dead6ee6879a9d24159977a0c8ce6df3008b35b7c125eeb199",
+      "sourceSha256": "107d65bb5d4961dead6ee6879a9d24159977a0c8ce6df3008b35b7c125eeb199",
+      "sourceBytes": 26203
+    },
+    {
+      "source": "verification/a214/build-source-sha256.json",
+      "archived": "build-source-sha256.json",
+      "bytes": 78987,
+      "sha256": "a1c732eabc4727f8d01b8ea37dac7ac61d64d024f858d1fb74b27e31b49f2ab3",
+      "sourceSha256": "a1c732eabc4727f8d01b8ea37dac7ac61d64d024f858d1fb74b27e31b49f2ab3",
+      "sourceBytes": 78987
+    },
+    {
+      "source": "verification/a214/docs-governance-02.json",
+      "archived": "docs-governance-02.json",
+      "bytes": 183,
+      "sha256": "683f1c31e9adac9783a5c494ddf7c754904492abbccd2d61a73384d4730a23eb",
+      "sourceSha256": "683f1c31e9adac9783a5c494ddf7c754904492abbccd2d61a73384d4730a23eb",
+      "sourceBytes": 183
+    },
+    {
+      "source": "verification/a214/frontend-build-03.log",
+      "archived": "frontend-build-03.log",
+      "bytes": 14955,
+      "sha256": "da7008ed3c506f99baf3761cf257801e184bc8de2060413315f738d60551e4a0",
+      "sourceSha256": "da7008ed3c506f99baf3761cf257801e184bc8de2060413315f738d60551e4a0",
+      "sourceBytes": 14955
+    },
+    {
+      "source": "verification/a214/frontend-build.log",
+      "archived": "frontend-build.log",
+      "bytes": 14955,
+      "sha256": "2757d5d4c54071528826884f3b9fd1771ecd08755f53bb1bd99a43cdf9b4a3dc",
+      "sourceSha256": "2757d5d4c54071528826884f3b9fd1771ecd08755f53bb1bd99a43cdf9b4a3dc",
+      "sourceBytes": 14955
+    },
+    {
+      "source": "verification/a214/manifest-validation-01.json",
+      "archived": "manifest-validation-01.json",
+      "bytes": 411,
+      "sha256": "5c9da3224245090d1e2dc5989f5e41892fb1543e1a1d107b2e9182e1c5d4f8b4",
+      "sourceSha256": "5c9da3224245090d1e2dc5989f5e41892fb1543e1a1d107b2e9182e1c5d4f8b4",
+      "sourceBytes": 411
+    },
+    {
+      "source": "verification/a214/owned-helper-contract-01.json",
+      "archived": "owned-helper-contract-01.json",
+      "bytes": 8209,
+      "sha256": "02fbbb143fcef8c86f994ab90947b4f95d35d230f5c8596a2d7dd6dd812d43d1",
+      "sourceSha256": "02fbbb143fcef8c86f994ab90947b4f95d35d230f5c8596a2d7dd6dd812d43d1",
+      "sourceBytes": 8209
+    },
+    {
+      "source": "verification/a214/owned-helper-contract-02.json",
+      "archived": "owned-helper-contract-02.json",
+      "bytes": 12476,
+      "sha256": "28abbba29d76629f5611d41020d0f03348e16221bd0e525104f4b3b038e28ba4",
+      "sourceSha256": "28abbba29d76629f5611d41020d0f03348e16221bd0e525104f4b3b038e28ba4",
+      "sourceBytes": 12476
+    },
+    {
+      "source": "verification/a214/runtime-current-01.json",
+      "archived": "runtime-current-01.json",
+      "bytes": 1923,
+      "sha256": "7cb709dc12a705f54685028e11377e3c5aefcdedeb353cb0128c6005c39fd9a8",
+      "sourceSha256": "7cb709dc12a705f54685028e11377e3c5aefcdedeb353cb0128c6005c39fd9a8",
+      "sourceBytes": 1923
+    },
+    {
+      "source": "verification/a214/runtime-targeted-final.json",
+      "archived": "runtime-targeted-final.json",
+      "bytes": 1804,
+      "sha256": "24f35496eb561b187f5a676eebd142735c48ef2072b071b90e50cb1fbc6a79d5",
+      "sourceSha256": "24f35496eb561b187f5a676eebd142735c48ef2072b071b90e50cb1fbc6a79d5",
+      "sourceBytes": 1804
+    },
+    {
+      "source": "verification/a214/source-review-02.json",
+      "archived": "source-review-02.json",
+      "bytes": 3902,
+      "sha256": "3490479e3a7057b4278b7c112a2006f2124b74b84404d298227a0586e66cd3c3",
+      "sourceSha256": "3490479e3a7057b4278b7c112a2006f2124b74b84404d298227a0586e66cd3c3",
+      "sourceBytes": 3902
+    },
+    {
+      "source": "verification/a214/source-review-03.json",
+      "archived": "source-review-03.json",
+      "bytes": 4127,
+      "sha256": "45c2cab002639085af7c2c4953ef8c8b7e46970b9b12b3648df9eb91d5e52976",
+      "sourceSha256": "45c2cab002639085af7c2c4953ef8c8b7e46970b9b12b3648df9eb91d5e52976",
+      "sourceBytes": 4127
+    },
+    {
+      "source": "verification/a214/source-review-candidate.json",
+      "archived": "source-review-candidate.json",
+      "bytes": 3941,
+      "sha256": "2e2e9afef43899684434df51bba16c2fae09c5119cff414c500dfedda22d6a61",
+      "sourceSha256": "2e2e9afef43899684434df51bba16c2fae09c5119cff414c500dfedda22d6a61",
+      "sourceBytes": 3941
+    },
+    {
+      "source": "verification/a214/targeted-01/command.json",
+      "archived": "targeted-01/command.json",
+      "bytes": 470,
+      "sha256": "30928d046f33d1dd9ec2201b35fc4cfa6d633073d7c1e3776cd5daf89331dd2d",
+      "sourceSha256": "30928d046f33d1dd9ec2201b35fc4cfa6d633073d7c1e3776cd5daf89331dd2d",
+      "sourceBytes": 470
+    },
+    {
+      "source": "verification/a214/targeted-01/completion.json",
+      "archived": "targeted-01/completion.json",
+      "bytes": 539,
+      "sha256": "6b07cd0ad7e2f48c223e4660828395a0b1a3732054e03a67756b9e5fa0f818fc",
+      "sourceSha256": "6b07cd0ad7e2f48c223e4660828395a0b1a3732054e03a67756b9e5fa0f818fc",
+      "sourceBytes": 539
+    },
+    {
+      "source": "verification/a214/targeted-01/selection.json",
+      "archived": "targeted-01/selection.json",
+      "bytes": 808,
+      "sha256": "e22f50f2d5035bf3f8cb6275b56cd4493b4efeaf9cd15b9a43158812c5925f70",
+      "sourceSha256": "e22f50f2d5035bf3f8cb6275b56cd4493b4efeaf9cd15b9a43158812c5925f70",
+      "sourceBytes": 808
+    },
+    {
+      "source": "verification/a214/targeted-02/a184-current-output.json",
+      "archived": "targeted-02/a184-current-output.json",
+      "bytes": 2183,
+      "sha256": "02d831bd553ac80d1c71313b083005a66d593e9a826c1a19bbe916c4f7455f85",
+      "sourceSha256": "02d831bd553ac80d1c71313b083005a66d593e9a826c1a19bbe916c4f7455f85",
+      "sourceBytes": 2183
+    },
+    {
+      "source": "verification/a214/targeted-02/child-original-failure.json",
+      "archived": "targeted-02/child-original-failure.json",
+      "bytes": 3848,
+      "sha256": "92d2e6a6f6ca598f537d6acd683015f20efbc2b458ce772ce3b092d8ddafe225",
+      "sourceSha256": "92d2e6a6f6ca598f537d6acd683015f20efbc2b458ce772ce3b092d8ddafe225",
+      "sourceBytes": 3848
+    },
+    {
+      "source": "verification/a214/targeted-02/command.json",
+      "archived": "targeted-02/command.json",
+      "bytes": 470,
+      "sha256": "dea680ec18a01d43d45e69ca224093289acc00eebdf9519b84a7215bd1cc2bd9",
+      "sourceSha256": "dea680ec18a01d43d45e69ca224093289acc00eebdf9519b84a7215bd1cc2bd9",
+      "sourceBytes": 470
+    },
+    {
+      "source": "verification/a214/targeted-02/completion.json",
+      "archived": "targeted-02/completion.json",
+      "bytes": 721,
+      "sha256": "1ff6b6306e400a309bf5ba0a28e569e2631e55b4c2cef8fce7788923a49a3545",
+      "sourceSha256": "1ff6b6306e400a309bf5ba0a28e569e2631e55b4c2cef8fce7788923a49a3545",
+      "sourceBytes": 721
+    },
+    {
+      "source": "verification/a214/targeted-02/parent-summary.json",
+      "archived": "targeted-02/parent-summary.json",
+      "bytes": 21017,
+      "sha256": "43209e7184b4735145a29cd2b43289e3e5d2009b6edf570ad82d1b1db6407356",
+      "sourceSha256": "43209e7184b4735145a29cd2b43289e3e5d2009b6edf570ad82d1b1db6407356",
+      "sourceBytes": 21017
+    },
+    {
+      "source": "verification/a214/targeted-02/selection.json",
+      "archived": "targeted-02/selection.json",
+      "bytes": 808,
+      "sha256": "097de8ad4d96c5b986962aa67c5821e6ef17feed5d5a1edfa2918abca4421b67",
+      "sourceSha256": "097de8ad4d96c5b986962aa67c5821e6ef17feed5d5a1edfa2918abca4421b67",
+      "sourceBytes": 808
+    },
+    {
+      "source": "verification/a214/targeted-02/source-original.mjs",
+      "archived": "targeted-02/source-original.mjs",
+      "bytes": 47321,
+      "sha256": "c66a0251b820c59988a0d9153e70d3aa96cc323a239161f62b70f495649db097",
+      "sourceSha256": "c66a0251b820c59988a0d9153e70d3aa96cc323a239161f62b70f495649db097",
+      "sourceBytes": 47321
+    },
+    {
+      "source": "verification/a214/targeted-03/child-cleanup-projection.json",
+      "archived": "targeted-03/child-cleanup-projection.json",
+      "bytes": 7576,
+      "sha256": "430da55d147fdd3a086f021271d4183b16f0e2195ae908b7409b65c8d7e37e92",
+      "sourceSha256": "430da55d147fdd3a086f021271d4183b16f0e2195ae908b7409b65c8d7e37e92",
+      "sourceBytes": 7576
+    },
+    {
+      "source": "verification/a214/targeted-03/child-current-summary.json",
+      "archived": "targeted-03/child-current-summary.json",
+      "bytes": 741,
+      "sha256": "029e816ce2b8c031ba6ba39403a25cd910a88c8452b1d55f375836f0b98bf957",
+      "sourceSha256": "029e816ce2b8c031ba6ba39403a25cd910a88c8452b1d55f375836f0b98bf957",
+      "sourceBytes": 741
+    },
+    {
+      "source": "verification/a214/targeted-03/command.json",
+      "archived": "targeted-03/command.json",
+      "bytes": 406,
+      "sha256": "4e09b08786dff4377617f9554ac755cd1b1c4f8c53e5bcf2e99ef17baf46864e",
+      "sourceSha256": "4e09b08786dff4377617f9554ac755cd1b1c4f8c53e5bcf2e99ef17baf46864e",
+      "sourceBytes": 406
+    },
+    {
+      "source": "verification/a214/targeted-03/completion.json",
+      "archived": "targeted-03/completion.json",
+      "bytes": 915,
+      "sha256": "30c4264d931b78ed616c8a6e46bc854af562b77c89b8a3bcd2fb171ace017f89",
+      "sourceSha256": "30c4264d931b78ed616c8a6e46bc854af562b77c89b8a3bcd2fb171ace017f89",
+      "sourceBytes": 915
+    },
+    {
+      "source": "verification/a214/targeted-03/parent-summary.json",
+      "archived": "targeted-03/parent-summary.json",
+      "bytes": 16909,
+      "sha256": "0f526629c9b1bf5c4b6647fd0aa2e6c89d7980aa8196d20ed60bc6944bd7418e",
+      "sourceSha256": "0f526629c9b1bf5c4b6647fd0aa2e6c89d7980aa8196d20ed60bc6944bd7418e",
+      "sourceBytes": 16909
+    },
+    {
+      "source": "verification/a214/targeted-03/selection.json",
+      "archived": "targeted-03/selection.json",
+      "bytes": 640,
+      "sha256": "367b22e2a832e80f44ca8b00245f6c97d52ec534700f214fd277599cc6b7fa87",
+      "sourceSha256": "367b22e2a832e80f44ca8b00245f6c97d52ec534700f214fd277599cc6b7fa87",
+      "sourceBytes": 640
+    },
+    {
+      "source": "verification/a214/targeted-03/source-passed.mjs",
+      "archived": "targeted-03/source-passed.mjs",
+      "bytes": 50901,
+      "sha256": "c3fb9bd796ce9eb8bfdedea1baa6ff7bf2c88e7141f11f134c54bb2ac332d484",
+      "sourceSha256": "c3fb9bd796ce9eb8bfdedea1baa6ff7bf2c88e7141f11f134c54bb2ac332d484",
+      "sourceBytes": 50901
+    },
+    {
+      "source": "verification/a214/targeted-coverage.json",
+      "archived": "targeted-coverage.json",
+      "bytes": 1251,
+      "sha256": "0b3bb0f195ef68128cf32297dfef02859bfa34b44157b14206879145c515b173",
+      "sourceSha256": "0b3bb0f195ef68128cf32297dfef02859bfa34b44157b14206879145c515b173",
+      "sourceBytes": 1251
+    },
+    {
+      "source": "verification/a214/visual-review-01.json",
+      "archived": "visual-review-01.json",
+      "bytes": 1197,
+      "sha256": "897a3ff5034c779b0aa7a4477ce3c48968cfda573398f65750e71a923935d509",
+      "sourceSha256": "897a3ff5034c779b0aa7a4477ce3c48968cfda573398f65750e71a923935d509",
+      "sourceBytes": 1197
+    },
+    {
+      "source": "verification/playwright/a184-a166-selector-loading-381b14f14c85.png",
+      "archived": "a184-images/a184-a166-selector-loading-381b14f14c85.png",
+      "bytes": 131143,
+      "sha256": "4694f3a80184324aae9e859f7865f71eec4b0df24a97a1a932142d2c4a7b4d86",
+      "sourceSha256": "4694f3a80184324aae9e859f7865f71eec4b0df24a97a1a932142d2c4a7b4d86",
+      "sourceBytes": 131143
+    },
+    {
+      "source": "verification/playwright/a184-a166-opening-locked-381b14f14c85.png",
+      "archived": "a184-images/a184-a166-opening-locked-381b14f14c85.png",
+      "bytes": 103551,
+      "sha256": "e2ffb013f02a87db0ca7c03269717bea872cf27eb7c55b86804c74d5953985fb",
+      "sourceSha256": "e2ffb013f02a87db0ca7c03269717bea872cf27eb7c55b86804c74d5953985fb",
+      "sourceBytes": 103551
+    }
+  ]
+}

@@ -1,0 +1,209 @@
+{
+  "derivedAt": "2026-10-04T13:52:01.839231+00:00",
+  "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a214-8ba1ea1b9118becd/0085-protected-final.json",
+  "sourceSha256": "d8352536eb4060b0d6d76b0286ed7cff3b5f36a3e7d7115a87717e2d6a84d831",
+  "run": "A214-8ba1ea1b9118becd",
+  "stage": "protected-final",
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "privateFailureAbsent": true,
+  "cleanup": [
+    {
+      "label": "main",
+      "cleanup": {
+        "loggedOut": true,
+        "drained": true,
+        "businessRemoved": true,
+        "exactRows": {
+          "inv_stock_txn": {
+            "ids": [
+              "228eb963-9d5f-461a-aa38-ea1a23e3e366",
+              "6922470d-fe95-4cc9-9988-8886f8318b52"
+            ],
+            "sha256": "f2e50c6e131a95ad9718fdc087fee293f404c800506d324b733a79d0e6cc6d2c"
+          },
+          "inv_stock_opening": {
+            "ids": [
+              "5c86bbae-028b-4d68-8a60-f57627f7916e"
+            ],
+            "sha256": "3cc959e07b3a51e9c8126e094e406431c50ace82f52f0c8f3874ff6e94a9c7a8"
+          },
+          "inv_stock_balance": {
+            "ids": [
+              "95851454-902a-4da5-b1ea-55d2be759181"
+            ],
+            "sha256": "68bffea858c506c70e1972997a8aa0e5be105807b0e5e5e9038de8088291da18"
+          },
+          "other_stock_out_line": {
+            "ids": [
+              "a46a0bd5-1bf5-4fca-8237-c3d6323e4941"
+            ],
+            "sha256": "ba9744e4529856e5480addd734dccfe04220bf69385e3ee845c48f7094e4c91a"
+          },
+          "other_stock_out": {
+            "ids": [
+              "a86abe2a-4405-4b93-91c0-01f316d6a360"
+            ],
+            "sha256": "867f6e226d0217591e17cebb36ae335a6ea5f4bfae134eb6d9d505c39a3f8f79"
+          },
+          "md_product": {
+            "ids": [
+              "6a8df8b6-a2be-430a-9d7f-448278e79b5d"
+            ],
+            "sha256": "2baa1f87998f8eb3935fb50e1e7bb2619c861cdc6fe79c32e03f668c8694e9dc"
+          },
+          "sys_operation_log": {
+            "ids": [
+              "0a96f6bc-2a90-44b3-a420-810d99d1f52c",
+              "0c3138a3-40e2-4fe7-89ef-c59e3faf8de1",
+              "2d83bbbc-2824-4638-a39e-bbe8fcfd8d32",
+              "3f4c02da-ed6b-464d-ae62-d397c5a62d66",
+              "52d697d7-be5a-4fc6-9146-5ace8ea90cb3",
+              "752e1cda-d2e7-43f7-82b3-2828d47ebf9f",
+              "a105c14a-43e8-4efd-8249-a8c5b4704127",
+              "aaad9d75-393d-4984-b910-893deb8fd6b2",
+              "b6343eb7-aec3-4f31-94ef-5d50ed3a8b34",
+              "bef2b085-618c-495d-a645-26e5f8336b04",
+              "ce91da86-ad06-40a3-a6a2-d8dbfe79a133",
+              "fdb5e66e-7ea3-4cc7-9a0c-400986c9f71a"
+            ],
+            "sha256": "ceefb2ddb70c8bdbc398dd8b64edf8d5972a5053ebe723cbf34cd99622ee76fa"
+          }
+        },
+        "identitiesClosed": true,
+        "schemaRemoved": true,
+        "errors": [],
+        "ok": true
+      },
+      "controller": {
+        "label": "a214_main",
+        "plan": {
+          "code": "A214-A214_MAIN-720447B8BC6D55ED",
+          "schemaName": "tenant_a214_a214_main_720447b8bc6d55ed",
+          "name": "A214 a214_main 720447b8bc6d55ed",
+          "environment": "A214 owned A214-8ba1ea1b9118becd",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lastRecoveryPath": "verification/a214-owned/a214_main-720447b8bc6d55ed-011-closed.json",
+        "accountId": "760706e6-be07-4143-adc8-3f69eb15bf27",
+        "schemaOid": "951287",
+        "lifecycleTransitions": 2,
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 2,
+        "drainedActors": 2,
+        "closedActors": 2,
+        "numberedDocuments": 1
+      }
+    },
+    {
+      "label": "isolation",
+      "cleanup": {
+        "loggedOut": true,
+        "drained": true,
+        "businessRemoved": true,
+        "exactRows": {
+          "inv_stock_txn": {
+            "ids": [
+              "11412626-ec85-4860-a9e1-e1935b397a93",
+              "717ecd70-fbd2-4888-9807-c6ea1974072f"
+            ],
+            "sha256": "4391e827ee3ed0fe0230ea192219970305cc409a6ab63d32db2d20d620f04a86"
+          },
+          "inv_stock_opening": {
+            "ids": [
+              "ad513ac9-dab7-4b25-bc07-3fbbbab15c7c"
+            ],
+            "sha256": "b66782dd0d50a494cdcbfbbd5c92822c29634d209a1f17169fae4ce817698a18"
+          },
+          "inv_stock_balance": {
+            "ids": [
+              "139b9fb7-0c17-44ce-ad60-73fb7a6d105a"
+            ],
+            "sha256": "649373bc93846c84d3b2ee6b5739b49e02d09d26dd366aa0c1d8cbb53fba4484"
+          },
+          "other_stock_out_line": {
+            "ids": [
+              "fdca004b-537d-4c8c-b80e-4367ada94b88"
+            ],
+            "sha256": "78521c43192d3e22fd6241575c346db33ead22853728306c6e43a76c5ed6a5f6"
+          },
+          "other_stock_out": {
+            "ids": [
+              "84fd19ae-21b6-430d-b302-181741d11738"
+            ],
+            "sha256": "b84f9d8c0de1c11f8226877ff1be05ac12ee684cd82404557db8148919b84acd"
+          },
+          "md_product": {
+            "ids": [
+              "df16614f-8a37-4c6a-ad22-2ad6feb01af8"
+            ],
+            "sha256": "afbe4378e553b45feb7943a888a1a3b02dc28e9e98c1b5f9379ecd3c9445aed5"
+          },
+          "sys_operation_log": {
+            "ids": [
+              "05cd1ec5-2343-4898-99eb-538b7f171dcd",
+              "63bb6284-91cf-477b-9ad0-747f5ca84690",
+              "782e7656-f648-492a-af3b-dc19d0962607",
+              "ac1fa867-f10c-4281-be69-b754ac57e2f0"
+            ],
+            "sha256": "1bd2352dea75fa4a936dc68bb1d8bc300d0cc50f7f7eaf928536120a9dc0a679"
+          }
+        },
+        "identitiesClosed": true,
+        "schemaRemoved": true,
+        "errors": [],
+        "ok": true
+      },
+      "controller": {
+        "label": "a214_isolation",
+        "plan": {
+          "code": "A214-A214_ISOLATION-75046EEC14348A1A",
+          "schemaName": "tenant_a214_a214_isolation_75046eec14348a1a",
+          "name": "A214 a214_isolation 75046eec14348a1a",
+          "environment": "A214 owned A214-8ba1ea1b9118becd",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lastRecoveryPath": "verification/a214-owned/a214_isolation-75046eec14348a1a-012-closed.json",
+        "accountId": "928517af-722d-4a5b-b131-f0787a98b916",
+        "schemaOid": "954008",
+        "lifecycleTransitions": 2,
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 3,
+        "drainedActors": 3,
+        "closedActors": 3,
+        "numberedDocuments": 1
+      }
+    }
+  ],
+  "originalPublicLogRows": 339,
+  "confirmedPublicFailureLogIds": [
+    "6cf0c813-5248-4dcb-9635-df917ec1f1f6",
+    "bcbd2732-61d9-48bf-b2f2-19dbf12051bf"
+  ],
+  "receiptCounts": {
+    "INTENT": 22,
+    "RECEIPT": 22
+  },
+  "note": "Redacted projection of original private final journal, not a reconstructed full child result. Parent exit0 proves subsequent original public log equality assertion completed."
+}

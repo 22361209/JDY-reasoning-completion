@@ -1,0 +1,47 @@
+{
+  "generatedAt": "2026-10-04T13:53:10.422515+00:00",
+  "status": "targeted checkpoint; final full and regional closure pending",
+  "parents": {
+    "targeted-02": {
+      "runId": "0cd8ccc297f64b0a8fef85c2b3cb54e3",
+      "ok": false,
+      "total": 2,
+      "badCount": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      }
+    },
+    "targeted-03": {
+      "runId": "7c49e228dd86401cb4b3b1ab8a33644e",
+      "ok": true,
+      "total": 1,
+      "badCount": 0,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      }
+    }
+  },
+  "backendUniqueInstances": 47,
+  "helperContractCases": 110,
+  "pageAssertions": 15,
+  "pageImages": 3,
+  "sourceReview": "source-review-03.json",
+  "visualReview": "visual-review-01.json",
+  "originalFailuresPreserved": true,
+  "fullUsed": 0,
+  "fullLimit": 1
+}

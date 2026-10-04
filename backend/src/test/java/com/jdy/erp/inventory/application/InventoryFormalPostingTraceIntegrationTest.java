@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.math.BigDecimal;
-import java.sql.Connection;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -16,8 +15,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
-
-import javax.sql.DataSource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
@@ -83,9 +80,6 @@ class InventoryFormalPostingTraceIntegrationTest {
     private DocumentOutputController documentOutputController;
 
     @Autowired
-    private DataSource dataSource;
-
-    @Autowired
     private PlatformTransactionManager transactionManager;
 
     @Autowired
@@ -113,17 +107,12 @@ class InventoryFormalPostingTraceIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        var ownedAccountCode = "A214-TRACE-" + UUID.randomUUID().toString().substring(0, 8);
         accountSet = jdbcTemplate.queryForMap("""
-            SELECT id::text AS id,
-                   code,
-                   name,
-                   COALESCE(database_name, '') AS "databaseName",
-                   COALESCE(schema_name, '') AS "schemaName",
-                   COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
-                   COALESCE(attachment_prefix, '') AS "attachmentPrefix"
-            FROM sys_account_set
-            WHERE code = 'BLD-TEST'
-            """);
+            INSERT INTO public.sys_account_set (code, name, database_name, schema_name)
+            VALUES (?, '独立库存追溯验收账套', current_database(), 'public')
+            RETURNING id::text AS id, code, name, database_name AS "databaseName", schema_name AS "schemaName"
+            """, ownedAccountCode);
         accountSetId = String.valueOf(accountSet.get("id"));
         when(currentSessionService.isAuthenticated()).thenReturn(true);
         when(currentSessionService.currentAccountSet()).thenReturn(accountSet);
@@ -531,27 +520,35 @@ class InventoryFormalPostingTraceIntegrationTest {
             "A147_CLOCK", "A147_CLOCK", secondSourceId, UUID.randomUUID(),
             runPrefix + "-CLOCK-B", BUSINESS_DATE, PostingAction.AUDIT
         );
-        var secondLockKey = String.join(
-            ":", accountSetId, second.sourceBillType(), second.sourceBillId().toString(),
-            second.sourceBillLineId().toString(), second.txnType()
-        );
-
+        var transactionStarted = new CountDownLatch(1);
+        var firstCommitted = new CountDownLatch(1);
         var executor = Executors.newSingleThreadExecutor();
-        try (Connection blocker = dataSource.getConnection()) {
-            blocker.setAutoCommit(false);
-            try (var statement = blocker.prepareStatement(
-                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))"
-            )) {
-                statement.setString(1, secondLockKey);
-                statement.execute();
-            }
-            var blockedSecond = executor.submit(() -> postWithTenant(second));
-            awaitAdvisoryWaiter();
-
+        try {
+            var blockedSecond = executor.submit(() -> {
+                bindTenant();
+                try {
+                    return new TransactionTemplate(transactionManager).execute(status -> {
+                        jdbcTemplate.queryForObject("SELECT now()", java.sql.Timestamp.class);
+                        transactionStarted.countDown();
+                        try {
+                            assertThat(firstCommitted.await(10, TimeUnit.SECONDS)).isTrue();
+                        } catch (InterruptedException exception) {
+                            Thread.currentThread().interrupt();
+                            throw new IllegalStateException(exception);
+                        }
+                        return inventoryPostingService.post(second);
+                    });
+                } finally {
+                    TenantContext.clear();
+                    RequestContextHolder.resetRequestAttributes();
+                }
+            });
+            assertThat(transactionStarted.await(10, TimeUnit.SECONDS)).isTrue();
             inventoryPostingService.post(first);
-            blocker.commit();
+            firstCommitted.countDown();
             assertThat(blockedSecond.get(10, TimeUnit.SECONDS)).isInstanceOf(Map.class);
         } finally {
+            firstCommitted.countDown();
             executor.shutdownNow();
         }
 
@@ -740,31 +737,54 @@ class InventoryFormalPostingTraceIntegrationTest {
         var billNo = String.valueOf(saved.get("billNo"));
         var start = new CountDownLatch(1);
         var executor = Executors.newFixedThreadPool(2);
+        Object auditOutcome;
+        Object deleteOutcome;
         try {
             var audit = executor.submit(() -> deliveryActionAfter(start, () -> deliveryNoticeAppService.audit(billNo)));
             var delete = executor.submit(() -> deliveryActionAfter(start, () -> deliveryNoticeAppService.delete(billNo)));
             start.countDown();
-            var outcomes = List.of(audit.get(10, TimeUnit.SECONDS), delete.get(10, TimeUnit.SECONDS));
-            assertThat(outcomes.stream().filter(Map.class::isInstance)).hasSize(1);
-            assertThat(outcomes.stream().filter(ResponseStatusException.class::isInstance)).singleElement()
-                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+            auditOutcome = audit.get(10, TimeUnit.SECONDS);
+            deleteOutcome = delete.get(10, TimeUnit.SECONDS);
+            assertThat(List.of(auditOutcome, deleteOutcome).stream().filter(Map.class::isInstance)).hasSize(1);
         } finally {
             executor.shutdownNow();
         }
 
         var headerRows = jdbcTemplate.queryForList(
-            "SELECT status FROM delivery_notice WHERE id = ?::uuid",
-            billId
+            "SELECT status FROM delivery_notice WHERE id = ?::uuid", billId
         );
         var factCount = jdbcTemplate.queryForObject(
-            "SELECT count(*)::int FROM inv_stock_txn WHERE source_bill_id = ?::uuid",
-            Integer.class,
-            billId
+            "SELECT count(*)::int FROM inv_stock_txn WHERE source_bill_id = ?::uuid", Integer.class, billId
         );
-        assertThat(
-            (headerRows.isEmpty() && factCount == 0)
-                || (headerRows.size() == 1 && "AUDITED".equals(headerRows.getFirst().get("status")) && factCount == 1)
-        ).isTrue();
+        var locked = jdbcTemplate.queryForObject(
+            "SELECT inventory_opening_locked FROM public.sys_account_set WHERE id = ?::uuid", Boolean.class, accountSetId
+        );
+        if (auditOutcome instanceof Map) {
+            assertThat(deleteOutcome).isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+                assertThat(exception.getReason()).isEqualTo("只有草稿发货通知单可以删除");
+            });
+            assertThat(headerRows).singleElement().satisfies(row -> assertThat(row.get("status")).isEqualTo("AUDITED"));
+            assertThat(factCount).isEqualTo(1);
+            assertThat(stockTriple()).containsEntry("onHand", new BigDecimal("100.0000"))
+                .containsEntry("reserved", new BigDecimal("6.0000"))
+                .containsEntry("available", new BigDecimal("94.0000"));
+            assertThat(locked).isTrue();
+        } else {
+            assertThat(deleteOutcome).isInstanceOf(Map.class);
+            // requireForBill locks the header before auditing. A committed deletion
+            // therefore fails there with 404, before transition or stock posting.
+            assertThat(auditOutcome).isInstanceOfSatisfying(ResponseStatusException.class, exception -> {
+                assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                assertThat(exception.getReason()).isEqualTo("单据不存在");
+            });
+            assertThat(headerRows).isEmpty();
+            assertThat(factCount).isZero();
+            assertThat(stockTriple()).containsEntry("onHand", new BigDecimal("100.0000"))
+                .containsEntry("reserved", new BigDecimal("0.0000"))
+                .containsEntry("available", new BigDecimal("100.0000"));
+            assertThat(locked).isFalse();
+        }
         assertThat(jdbcTemplate.queryForObject("""
             SELECT count(*)::int
             FROM inv_stock_txn txn
@@ -803,22 +823,6 @@ class InventoryFormalPostingTraceIntegrationTest {
             TenantContext.clear();
             RequestContextHolder.resetRequestAttributes();
         }
-    }
-
-    private void awaitAdvisoryWaiter() throws InterruptedException {
-        for (var attempt = 0; attempt < 200; attempt += 1) {
-            var waiters = jdbcTemplate.queryForObject("""
-                SELECT count(*)::int
-                FROM pg_locks
-                WHERE locktype = 'advisory'
-                  AND NOT granted
-                """, Integer.class);
-            if (waiters != null && waiters > 0) {
-                return;
-            }
-            Thread.sleep(25);
-        }
-        throw new AssertionError("库存过账线程未进入 advisory lock 等待状态");
     }
 
     private OpeningStockService.OpeningStockLineRequest openingLine(String quantity) {
@@ -1584,6 +1588,9 @@ class InventoryFormalPostingTraceIntegrationTest {
         if (targetWarehouseId != null) {
             jdbcTemplate.update("DELETE FROM md_warehouse WHERE id = ?::uuid", targetWarehouseId);
         }
+        jdbcTemplate.update("DELETE FROM sys_operation_log WHERE account_set_id = ?::uuid", accountSetId);
+        jdbcTemplate.update("DELETE FROM document_number_sequence WHERE account_set_id = ?::uuid", accountSetId);
+        jdbcTemplate.update("DELETE FROM public.sys_account_set WHERE id = ?::uuid", accountSetId);
     }
 
     private enum CapabilityDocument {

@@ -5,6 +5,7 @@ import java.util.Map;
 import com.jdy.erp.system.application.AccountSetMaintenanceService;
 import com.jdy.erp.system.application.AccountSetManagementService;
 import com.jdy.erp.system.application.AccountSetInitializationService;
+import com.jdy.erp.system.application.AccountSetInventoryActivationService;
 import com.jdy.erp.system.security.CurrentSessionService;
 import com.jdy.erp.system.security.RequirePermission;
 import com.jdy.erp.system.security.WriteAccess;
@@ -24,17 +25,20 @@ public class AccountSetController {
     private final AccountSetInitializationService initializationService;
     private final AccountSetManagementService accountSetManagementService;
     private final AccountSetMaintenanceService accountSetMaintenanceService;
+    private final AccountSetInventoryActivationService activationService;
 
     public AccountSetController(
         CurrentSessionService currentSessionService,
         AccountSetInitializationService initializationService,
         AccountSetManagementService accountSetManagementService,
-        AccountSetMaintenanceService accountSetMaintenanceService
+        AccountSetMaintenanceService accountSetMaintenanceService,
+        AccountSetInventoryActivationService activationService
     ) {
         this.currentSessionService = currentSessionService;
         this.initializationService = initializationService;
         this.accountSetManagementService = accountSetManagementService;
         this.accountSetMaintenanceService = accountSetMaintenanceService;
+        this.activationService = activationService;
     }
 
     @GetMapping("/current")
@@ -73,7 +77,19 @@ public class AccountSetController {
     @PostMapping("/current/initialize")
     @RequirePermission("system.account_set.manage")
     public Map<String, Object> initializeCurrent(@RequestBody InitializeAccountSetRequest request) {
-        return initializationService.initializeCurrentAccountSet(Boolean.TRUE.equals(request.clearBusinessData()));
+        return initializationService.initializeCurrentAccountSet(Boolean.TRUE.equals(request.clearBusinessData()), request.expectedAccountSetId());
+    }
+
+    @GetMapping("/current/inventory-activation")
+    @RequirePermission("system.account_set.manage")
+    public AccountSetInventoryActivationService.Activation inventoryActivation() {
+        return activationService.currentActivation();
+    }
+
+    @PostMapping("/current/inventory-activation")
+    @RequirePermission("system.account_set.manage")
+    public AccountSetInventoryActivationService.Activation activateInventory(@RequestBody ActivateInventoryRequest request) {
+        return activationService.activateCurrent(request.expectedAccountSetId());
     }
 
     @GetMapping("/current/backups")
@@ -100,6 +116,9 @@ public class AccountSetController {
     public record AccountSetEnabledRequest(Boolean enabled, String reason) {
     }
 
-    public record InitializeAccountSetRequest(Boolean clearBusinessData) {
+    public record ActivateInventoryRequest(String expectedAccountSetId) {
+    }
+
+    public record InitializeAccountSetRequest(Boolean clearBusinessData, String expectedAccountSetId) {
     }
 }

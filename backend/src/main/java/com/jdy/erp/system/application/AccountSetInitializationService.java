@@ -5,10 +5,6 @@ import java.util.UUID;
 
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
-import com.jdy.erp.system.security.CurrentSessionService;
-import com.jdy.erp.system.tenant.TenantContext;
-import com.jdy.erp.system.tenant.TenantSchemaProvisioner;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,36 +12,34 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AccountSetInitializationService {
     private final JdbcTemplate jdbcTemplate;
-    private final JdbcTemplate platformJdbcTemplate;
-    private final CurrentSessionService currentSessionService;
-    private final TenantSchemaProvisioner tenantSchemaProvisioner;
+    private final AccountSetInventoryActivationService activationService;
     private final OperationLogService operationLogService;
 
     public AccountSetInitializationService(
         JdbcTemplate jdbcTemplate,
-        @Qualifier("platformJdbcTemplate") JdbcTemplate platformJdbcTemplate,
-        CurrentSessionService currentSessionService,
-        TenantSchemaProvisioner tenantSchemaProvisioner,
+        AccountSetInventoryActivationService activationService,
         OperationLogService operationLogService
     ) {
         this.jdbcTemplate = jdbcTemplate;
-        this.platformJdbcTemplate = platformJdbcTemplate;
-        this.currentSessionService = currentSessionService;
-        this.tenantSchemaProvisioner = tenantSchemaProvisioner;
+        this.activationService = activationService;
         this.operationLogService = operationLogService;
     }
 
     @Transactional
     public Map<String, Object> initializeCurrentAccountSet(boolean clearBusinessData) {
-        var accountSet = currentSessionService.currentAccountSet();
+        return initializeCurrentAccountSet(clearBusinessData, null);
+    }
+
+    @Transactional
+    public Map<String, Object> initializeCurrentAccountSet(boolean clearBusinessData, String expectedAccountSetId) {
+        var accountSet = activationService.lockForInitialization(expectedAccountSetId);
         var accountSetId = String.valueOf(accountSet.get("id"));
-        tenantSchemaProvisioner.provisionSchema(String.valueOf(accountSet.get("schemaName")));
         if (clearBusinessData) {
             clearBusinessTables();
         }
-        clearNumberingRules(accountSetId);
-        platformJdbcTemplate.update("""
-            UPDATE sys_account_set
+        jdbcTemplate.update("DELETE FROM document_number_sequence");
+        jdbcTemplate.update("""
+            UPDATE public.sys_account_set
             SET initialized = TRUE,
                 initialized_at = now(),
                 updated_at = now(),
@@ -69,7 +63,13 @@ public class AccountSetInitializationService {
         ));
         return Map.of(
             "ok", true,
-            "accountSet", currentSessionService.currentAccountSet(),
+            "accountSet", jdbcTemplate.queryForMap("""
+                SELECT id::text AS id, code, name, environment,
+                       COALESCE(database_name, '') AS "databaseName", COALESCE(schema_name, '') AS "schemaName",
+                       COALESCE(attachment_prefix, '') AS "attachmentPrefix", COALESCE(redis_key_prefix, '') AS "redisKeyPrefix",
+                       accounting_period AS "accountingPeriod", business_period AS "businessPeriod", enabled, initialized
+                FROM public.sys_account_set WHERE id = ?::uuid
+                """, accountSetId),
             "message", clearBusinessData ? "本账套已初始化，开发期业务数据已清空。" : "本账套已初始化。"
         );
     }
@@ -148,16 +148,4 @@ public class AccountSetInitializationService {
             """);
     }
 
-    private void clearNumberingRules(String accountSetId) {
-        var context = TenantContext.current().orElse(null);
-        var schemaName = context == null ? "" : context.schemaName();
-        if (schemaName == null || schemaName.isBlank() || "public".equalsIgnoreCase(schemaName)) {
-            jdbcTemplate.update("""
-                DELETE FROM document_number_sequence
-                WHERE account_set_id = ?::uuid
-                """, accountSetId);
-            return;
-        }
-        jdbcTemplate.update("DELETE FROM document_number_sequence");
-    }
 }

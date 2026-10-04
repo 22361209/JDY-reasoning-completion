@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createOwnedAccountSetFixture } from "./helpers/regression-owned-account-set-fixture.mjs";
+import { createOwnedAccountSetFixture, assertA214RejectedWriteLogAppend } from "./helpers/regression-owned-account-set-fixture.mjs";
 
 // Executes the production controller with an explicit SQL/HTTP model. It proves
 // control flow and SQL fences, not real PostgreSQL locking or application flows.
@@ -27,6 +27,9 @@ async function run(name, test, { label = "a141_main" } = {}) {
   let collision = false, responseLost = false, dropCalls = 0, businessActorClosed = false;
   let badDrainState = null, badActiveCount = 0, unknownRegistry = false;
   let numberRow = null;
+  const openingActivationFixture = label.startsWith("a214_");
+  const directory = openingActivationFixture ? "a214-owned" : "a209-r6";
+  let lifecycleProofValid = true, lifecycleAuditValid = true;
   const fences = new Map();
   const initialData = Object.fromEntries(tables.map(t => [t, { count: defaults[t]?.length || 0, sha256: "a".repeat(64) }]));
   const makeActor = (userId, username) => ({
@@ -75,9 +78,21 @@ async function run(name, test, { label = "a141_main" } = {}) {
       case "initial-grants": value = [grant]; break;
       case "final-grants": value = ownerClosed ? [] : [grant]; if (unknownGrant) value.push({ ...grant, id: unknownId }); break;
       case "numbering":
-        assert(statement.includes(`WHERE document_type='${label.startsWith("a163_") ? "cashTransfer" : "arReceipt"}'`));
+        assert(statement.includes(`WHERE document_type='${openingActivationFixture ? "otherStockOut" : label.startsWith("a163_") ? "cashTransfer" : "arReceipt"}'`));
         value = numberRow; break;
       case "numbering-final": value = numberRow ? [numberRow] : []; break;
+      case "lifecycle-clock": value = "2026-10-04T12:00:00.000000Z"; break;
+      case "lifecycle-proof": {
+        assert(statement.includes('clock_timestamp()') && statement.includes('::timestamptz'));
+        const formal = row.inventory_opening_lock_reason === 'FIRST_FORMAL_STOCK';
+        const initialized = statement.includes("action_code='INITIALIZE_ACCOUNT_SET'");
+        value = { timestamps: lifecycleProofValid, logs: lifecycleAuditValid ? [{ id: unknownId,
+          operated_by: formal ? null : actorId, actor_username: formal ? null : actor.username,
+          actor_type: formal ? 'SYSTEM' : 'USER', before_state: initialized ? { initialized: false } : { locked: false },
+          after_state: initialized ? { initialized: true, clearedBusinessData: false } : { locked: true },
+          failure_reason: initialized ? null : row.inventory_opening_lock_reason }] : [] };
+        break;
+      }
       case "drop":
         dropCalls++;
         assert(statement.includes("BEGIN;") && statement.includes("COMMIT;"));
@@ -101,12 +116,14 @@ async function run(name, test, { label = "a141_main" } = {}) {
     assert.equal(url, "http://127.0.0.1:8080/api/system/account-sets");
     assert.equal(options.method, "POST");
     plan = JSON.parse(options.body);
-    const intentFiles = readdirSync(path.join(root, "verification/a209-r6"));
+    const intentFiles = readdirSync(path.join(root, "verification", directory));
     assert(intentFiles.some(n => n.endsWith("-intent.json")), "intent must exist before HTTP side effect");
     active = true;
     row = { id: tenantId, code: plan.code, name: plan.name, environment: plan.environment,
       schema_name: plan.schemaName, database_name: "jdy_erp", attachment_prefix: `account-sets/${plan.code}`,
-      redis_key_prefix: plan.code, version: 0, enabled: true, initialized: false };
+      redis_key_prefix: plan.code, version: 0, enabled: true, initialized: false,
+      ...(openingActivationFixture ? { initialized_at: null, updated_at: "2026-10-04T11:59:00Z",
+        inventory_opening_locked: false, inventory_opening_locked_at: null, inventory_opening_lock_reason: null } : {}) };
     if (responseLost) throw new Error("lost response after server commit");
     return { status: 200, text: async () => JSON.stringify({ accountSet: { id: tenantId } }) };
   };
@@ -125,21 +142,33 @@ async function run(name, test, { label = "a141_main" } = {}) {
         const h = bytes.toString("hex");
         numberRow = { id: unknownId,
           account_set_id: `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`,
-          document_type: label.startsWith("a163_") ? "cashTransfer" : "arReceipt",
-          prefix: label.startsWith("a163_") ? "ZJZZ" : "SKD",
-          description: label.startsWith("a163_") ? "资金转账单" : "收款单",
+          document_type: openingActivationFixture ? "otherStockOut" : label.startsWith("a163_") ? "cashTransfer" : "arReceipt",
+          prefix: openingActivationFixture ? "QTCK" : label.startsWith("a163_") ? "ZJZZ" : "SKD",
+          description: openingActivationFixture ? "其他出库单" : label.startsWith("a163_") ? "资金转账单" : "收款单",
           last_number: 1, version: 1, width: 6, enabled: true, ...changes };
       },
       set: changes => { ({ drift = drift, dataDrift = dataDrift, unknownGrant = unknownGrant,
         dropFailure = dropFailure, drainFailure = drainFailure, identityFailure = identityFailure,
         collision = collision, responseLost = responseLost, audit = audit, badDrainState = badDrainState,
-        badActiveCount = badActiveCount, unknownRegistry = unknownRegistry } = changes); },
+        badActiveCount = badActiveCount, unknownRegistry = unknownRegistry,
+        lifecycleProofValid = lifecycleProofValid, lifecycleAuditValid = lifecycleAuditValid } = changes); },
+      actor,
+      mutateAccount: changes => { row = { ...row, ...changes }; },
+      lifecycleReceipt: (operation, overrides = {}) => ({ status: 200, method: 'POST', actorId,
+        body: operation === 'first-formal' ? undefined : { expectedAccountSetId: tenantId, ...(operation === 'initialize' ? { clearBusinessData: false } : {}) },
+        pathname: operation === 'initialize' ? '/api/system/account-sets/current/initialize'
+          : operation === 'manual' ? '/api/system/account-sets/current/inventory-activation' : '/api/other-stock-outs/QTCK000001/audit',
+        data: operation === 'initialize' ? { ok: true, accountSet: { id: tenantId, code: plan.code, schemaName: plan.schemaName, initialized: true } }
+          : operation === 'manual' ? { accountSetId: tenantId, accountSetCode: plan.code, state: 'LOCKED', lockedAt: row.inventory_opening_locked_at, lockReason: 'MANUAL' }
+            : { id: unknownId, billNo: 'QTCK000001', status: 'AUDITED' }, ...overrides }),
+      activation: () => ({ accountSetId: tenantId, accountSetCode: plan.code, state: 'LOCKED',
+        lockedAt: row.inventory_opening_locked_at, lockReason: row.inventory_opening_lock_reason }),
       state: () => ({ active, dropCalls, ownerClosed, businessActorClosed }),
-      identityJournal: () => JSON.parse(readFileSync(path.join(root, "verification/a209-r6",
-        readdirSync(path.join(root, "verification/a209-r6")).filter(n => n.endsWith("-identities.json")).sort().at(-1)), "utf8")) });
-    const files = readdirSync(path.join(root, "verification/a209-r6"));
+      identityJournal: () => JSON.parse(readFileSync(path.join(root, "verification", directory,
+        readdirSync(path.join(root, "verification", directory)).filter(n => n.endsWith("-identities.json")).sort().at(-1)), "utf8")) });
+    const files = readdirSync(path.join(root, "verification", directory));
     for (const name of files) {
-      const p = path.join(root, "verification/a209-r6", name);
+      const p = path.join(root, "verification", directory, name);
       assert.equal(statSync(p).mode & 0o777, 0o600);
       assert(!readFileSync(p, "utf8").includes("contract-secret-cookie"));
     }
@@ -259,5 +288,132 @@ for (const label of ["a163", "a163_other", "a163_main_extra", "a164_main", "A163
     assert.deepEqual(calls, []); assert.deepEqual(readdirSync(root), []);
     results.push({ name: `${label}: unsupported label rejected before side effects`, ok: true });
   } finally { rmSync(root, { recursive: true, force: true }); }
+}
+const initializationDelta = { initialized: true, initialized_at: '2026-10-04T12:00:01Z', updated_at: '2026-10-04T12:00:01Z', version: 1 };
+const activationDelta = reason => ({ inventory_opening_locked: true, inventory_opening_locked_at: '2026-10-04T12:00:03.123456Z',
+  inventory_opening_lock_reason: reason, updated_at: '2026-10-04T12:00:03Z', version: 2 });
+async function initializeA214(model) {
+  await model.fixture.create(); const intent = model.fixture.beginAccountLifecycle('initialize', model.actor);
+  model.mutateAccount(initializationDelta); model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('initialize'));
+}
+for (const [label, operation, reason] of [['a214_main', 'manual', 'MANUAL'], ['a214_isolation', 'first-formal', 'FIRST_FORMAL_STOCK']]) {
+  await run(`${label}: precise initialized and locked registry survives closure without unlocking`, async model => {
+    await initializeA214(model); model.number(); model.fixture.recordNumberedDocument('otherStockOut', 'QTCK000001');
+    const intent = model.fixture.beginAccountLifecycle(operation, model.actor, operation === 'first-formal' ? { id: unknownId, billNo: 'QTCK000001' } : null);
+    model.mutateAccount(activationDelta(reason)); model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt(operation), operation === 'first-formal' ? model.activation() : null);
+    assert.throws(() => model.fixture.beginAccountLifecycle('manual', model.actor));
+    const result = await model.close(); assert.equal(result.lifecycleTransitions, 2); assert.equal(result.numberedDocuments, 1); assert(result.removed);
+  }, { label });
+}
+for (const label of ['a141_main', 'a142_main', 'a163_main']) await run(`${label}: A214 lifecycle allowance remains inaccessible`, async model => {
+  await model.fixture.create(); assert.throws(() => model.fixture.beginAccountLifecycle('initialize', model.actor), /exclusive/);
+  model.mutateAccount({ initialized: true, version: 1 }); await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+}, { label });
+await run('A214 pending or lost lifecycle result cannot be laundered by a current read', async model => {
+  await model.fixture.create(); model.fixture.beginAccountLifecycle('initialize', model.actor); model.mutateAccount(initializationDelta);
+  await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+}, { label: 'a214_main' });
+for (const [name, change] of Object.entries({ unrelatedName: { name: 'unexpected' }, wrongVersion: { version: 2 },
+  alteredSchema: { schema_name: 'tenant_foreign' }, mismatchedInitializationTime: { initialized_at: '2026-10-04T12:00:02Z' },
+  unexpectedActivation: { inventory_opening_locked: true }, incompleteInitialization: { initialized: false } })) {
+  await run(`A214 initialization rejects ${name} and retains tenant`, async model => {
+    await model.fixture.create(); const intent = model.fixture.beginAccountLifecycle('initialize', model.actor); model.mutateAccount({ ...initializationDelta, ...change });
+    assert.throws(() => model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('initialize')));
+    await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+  }, { label: 'a214_main' });
+}
+for (const [name, overrides] of Object.entries({ wrongStatus: { status: 409 }, wrongMethod: { method: 'PUT' }, wrongActor: { actorId: unknownId },
+  wrongRoute: { pathname: '/api/system/account-sets/current' }, missingBody: { body: undefined },
+  wrongExpectedAccount: { body: { expectedAccountSetId: unknownId, clearBusinessData: false } },
+  wrongResponseIdentity: { data: { ok: true, accountSet: { id: unknownId, initialized: true } } } })) {
+  await run(`A214 initialization receipt ${name} grants no mutation authority`, async model => {
+    await model.fixture.create(); const intent = model.fixture.beginAccountLifecycle('initialize', model.actor); model.mutateAccount(initializationDelta);
+    assert.throws(() => model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('initialize', overrides)));
+    await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+  }, { label: 'a214_main' });
+}
+for (const flag of ['lifecycleProofValid', 'lifecycleAuditValid']) await run(`A214 missing ${flag} blocks registry acceptance`, async model => {
+  await model.fixture.create(); const intent = model.fixture.beginAccountLifecycle('initialize', model.actor); model.mutateAccount(initializationDelta); model.set({ [flag]: false });
+  assert.throws(() => model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('initialize')));
+  await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+}, { label: 'a214_main' });
+for (const [name, change] of Object.entries({ unexpectedUnlock: { inventory_opening_locked: false }, unexpectedReason: { inventory_opening_lock_reason: 'EXISTING_FORMAL_STOCK' },
+  wrongVersion: { version: 3 }, initializedTimeDrift: { initialized_at: '2026-10-04T12:00:04Z' }, unrelatedEnabled: { enabled: false } })) {
+  await run(`A214 manual sealing rejects ${name}`, async model => {
+    await initializeA214(model); const intent = model.fixture.beginAccountLifecycle('manual', model.actor); model.mutateAccount({ ...activationDelta('MANUAL'), ...change });
+    assert.throws(() => model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('manual')));
+    await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+  }, { label: 'a214_main' });
+}
+await run('A214 manual response locking timestamp still needs exact PostgreSQL equality', async model => {
+  await initializeA214(model); const intent = model.fixture.beginAccountLifecycle('manual', model.actor); model.mutateAccount(activationDelta('MANUAL')); model.set({ lifecycleProofValid: false });
+  assert.throws(() => model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('manual')));
+  await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+}, { label: 'a214_main' });
+await run('A214 first-formal needs the exact confirmed numbered document', async model => {
+  await initializeA214(model);
+  assert.throws(() => model.fixture.beginAccountLifecycle('first-formal', model.actor, { id: unknownId, billNo: 'QTCK000001' }), /proven draft/);
+  model.number(); model.fixture.recordNumberedDocument('otherStockOut', 'QTCK000001');
+  assert.throws(() => model.fixture.beginAccountLifecycle('first-formal', model.actor, { id: unknownId, billNo: 'QTCK000002' }));
+  const intent = model.fixture.beginAccountLifecycle('first-formal', model.actor, { id: unknownId, billNo: 'QTCK000001' }); model.mutateAccount(activationDelta('FIRST_FORMAL_STOCK'));
+  assert.throws(() => model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('first-formal', { data: { id: tenantId, billNo: 'QTCK000001', status: 'AUDITED' } }), model.activation()));
+  await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+}, { label: 'a214_isolation' });
+await run('A214 unregistered actor and wrong intent cannot authorize state', async model => {
+  await model.fixture.create(); assert.throws(() => model.fixture.beginAccountLifecycle('initialize', model.secondActor), /not registered/);
+  const intent = model.fixture.beginAccountLifecycle('initialize', model.actor); model.mutateAccount(initializationDelta);
+  assert.throws(() => model.fixture.recordAccountLifecycle('f'.repeat(32), model.lifecycleReceipt('initialize')), /exact pending/);
+  model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('initialize')); assert((await model.close()).removed);
+}, { label: 'a214_main' });
+for (const label of ['a214_fault', 'a214_other', 'a214_main_extra', 'a215_main']) {
+  assert.throws(() => createOwnedAccountSetFixture({ rootDir: tmpdir(), apiBase: 'http://127.0.0.1:8080', runId: 'contract12345678', label, sql: () => { throw new Error('must not run'); }, owner: {} }),
+    error => error.code === 'ERR_ASSERTION' && error.operator === 'match');
+  results.push({ name: `${label}: no accidental A214 policy expansion`, ok: true });
+}
+function rejectedAuditCase(status = 409, pathname = '/api/system/account-sets/current/initialize') {
+  const actor = { userId: actorId, username: 'r_a214_owner_0123456789abcdef', displayName: 'A214 受控身份' };
+  const account = { id: tenantId, code: 'A214-OWNED', name: 'A214 独立账套' };
+  const method = pathname === '/api/inventory/opening-stock' ? 'PUT' : 'POST';
+  const receipt = { actorId, method, pathname, status, data: { status, reason: '拒绝此写入', message: '拒绝此写入' } };
+  const original = { id: '55555555-5555-4555-8555-555555555555', success: true, arbitraryHistoricalField: 'must remain byte-for-byte equivalent' };
+  const added = { id: unknownId, module_code: 'SECURITY', action_code: status === 403 ? 'WRITE_DENIED' : 'WRITE_FAILED',
+    target_type: 'http_endpoint', target_id: null, target_no: `${method} ${pathname}`, before_state: null, after_state: null,
+    success: false, failure_reason: receipt.data.reason, operated_by: actorId, operated_at: '2026-10-04T12:00:01Z',
+    actor_type: 'USER', actor_username: actor.username, actor_display_name: actor.displayName,
+    account_set_id: account.id, account_set_code: account.code, account_set_name: account.name };
+  return { before: [original], after: [structuredClone(original), added], receipt, actor, account,
+    startedAt: '2026-10-04T12:00:00Z', finishedAt: '2026-10-04T12:00:02Z' };
+}
+for (const [status, pathname] of [[409, '/api/system/account-sets/current/initialize'], [400, '/api/system/account-sets/current/inventory-activation'],
+  [403, '/api/system/account-sets/current/inventory-activation'], [409, '/api/inventory/opening-stock']]) {
+  const model = rejectedAuditCase(status, pathname);
+  assert.deepEqual(assertA214RejectedWriteLogAppend(model), model.after[1]);
+  results.push({ name: `A214 ${status} ${pathname}: exact one failure audit accepted with all historical rows intact`, ok: true });
+}
+for (const [field, value] of Object.entries({ module_code: 'SYSTEM', action_code: 'ACTIVATE_INVENTORY', target_type: 'sys_account_set',
+  target_id: tenantId, target_no: 'POST /api/foreign', before_state: {}, after_state: {}, success: true, failure_reason: 'other reason',
+  operated_by: unknownId, operated_at: '2026-10-04T11:59:59Z', actor_type: 'SYSTEM', actor_username: 'admin', actor_display_name: 'other actor',
+  account_set_id: unknownId, account_set_code: 'BLD-TEST', account_set_name: 'foreign account', unexpected_field: true })) {
+  const model = rejectedAuditCase(); model.after[1][field] = value;
+  assert.throws(() => assertA214RejectedWriteLogAppend(model));
+  results.push({ name: `A214 rejected audit ${field} mismatch cannot authorize append or cleanup`, ok: true });
+}
+for (const [name, mutate] of [
+  ['old row removed', model => model.after.shift()],
+  ['old row changed', model => { model.after[0].success = false; }],
+  ['no new audit', model => model.after.pop()],
+  ['two new audits', model => model.after.push({ ...model.after[1], id: '66666666-6666-4666-8666-666666666666' })],
+  ['duplicate UUID', model => { model.after[1].id = model.before[0].id; }],
+  ['GET forbidden append', model => { model.receipt.method = 'GET'; }],
+  ['unplanned endpoint', model => { model.receipt.pathname = '/api/other-stock-outs/QTCK000001/audit'; }],
+  ['uncontrolled server failure', model => { model.receipt.status = 500; }],
+  ['unbound response actor', model => { model.receipt.actorId = unknownId; }],
+  ['different response status', model => { model.receipt.data.status = 400; }],
+  ['different response reason', model => { model.receipt.data.reason = 'changed'; }],
+  ['future audit', model => { model.after[1].operated_at = '2026-10-04T12:00:03Z'; }],
+  ['invalid server interval', model => { model.finishedAt = 'invalid'; }]
+]) {
+  const model = rejectedAuditCase(); mutate(model); assert.throws(() => assertA214RejectedWriteLogAppend(model));
+  results.push({ name: `A214 rejected write: ${name} must fail closed`, ok: true });
 }
 console.log(JSON.stringify({ ok: true, cases: results.length, scope: "offline controller and SQL-shape contract; not real PG/API acceptance", results }, null, 2));

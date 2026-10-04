@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:inventory",
+    "--only",
+    "scripts/a214-opening-activation-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T13:41:51.667585+00:00",
+  "resultPath": "verification/regression-tier-area-inventory-selected-1-a1827993e0b6a5b7-latest.json",
+  "selectionSha256": "367b22e2a832e80f44ca8b00245f6c97d52ec534700f214fd277599cc6b7fa87"
+}

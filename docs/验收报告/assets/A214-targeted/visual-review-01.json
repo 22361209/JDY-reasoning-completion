@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-10-04T13:45:19.075028+00:00",
+  "run": "A214-8ba1ea1b9118becd",
+  "result": "PASS",
+  "observations": [
+    "OPEN状态区按内容高度，期初100表格完整可见，无旧大块空白",
+    "正式启用页面显示MANUAL锁定原因和不可编辑状态",
+    "旧OPEN页保存备注收到拒绝后刷新LOCKED，表格和提示完整可见"
+  ],
+  "images": [
+    {
+      "path": "verification/a214/8ba1ea1b9118becd/opening-open-100.png",
+      "sha256": "e2e7c728cf70612bda935dcb2b00b2cc0185fb249da007c9a58cc1c5851e7142",
+      "width": 1920,
+      "height": 1080,
+      "viewedBy": "root"
+    },
+    {
+      "path": "verification/a214/8ba1ea1b9118becd/account-manual-locked.png",
+      "sha256": "3f74ec82cca3e3331cf2ba74e6a37722154ba30c932dbe0ba0c7ee923ef1ff06",
+      "width": 1920,
+      "height": 1080,
+      "viewedBy": "root"
+    },
+    {
+      "path": "verification/a214/8ba1ea1b9118becd/stale-opening-remark-rejected.png",
+      "sha256": "7f7ed52e0b1445a9a556f59ba45d26d2d066b8df36f8c12ddcc502b7ccb363b3",
+      "width": 1920,
+      "height": 1080,
+      "viewedBy": "root"
+    }
+  ],
+  "limits": "Visual check only; script and cleanup outcome pending."
+}

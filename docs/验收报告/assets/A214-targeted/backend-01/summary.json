@@ -1,0 +1,52 @@
+[
+  {
+    "file": "TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+    "tests": "19",
+    "failures": "1",
+    "errors": "0",
+    "skipped": "0",
+    "failedMethods": [
+      "deliveryDeleteVersusAuditNeverLeavesOrphanInventoryHistory"
+    ]
+  },
+  {
+    "file": "TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+    "tests": "20",
+    "failures": "3",
+    "errors": "1",
+    "skipped": "0",
+    "failedMethods": [
+      "resetNowaitRejectsBothAccountLockAndDocumentLockWithoutPartialChanges",
+      "firstFormalPostingAndOpeningSerializeAcrossProductsAndWarehouses",
+      "documentAuditWinningBeforeResetRejectsResetWithoutDeadlockOrSideEffects(boolean)[1]",
+      "documentAuditWinningBeforeResetRejectsResetWithoutDeadlockOrSideEffects(boolean)[2]"
+    ]
+  },
+  {
+    "file": "TEST-com.jdy.erp.system.application.AccountSetInventoryActivationPermissionTest.xml",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "failedMethods": []
+  },
+  {
+    "file": "TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+    "tests": "2",
+    "failures": "0",
+    "errors": "2",
+    "skipped": "0",
+    "failedMethods": [
+      "v128RejectsUnknownRegisteredTargetsAndRollsBackAllChanges",
+      "v128ProtectsAllFormalHistoryWithoutChangingBusinessRowsOrExistingAccountFields"
+    ]
+  },
+  {
+    "file": "TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "failedMethods": []
+  }
+]

@@ -46,23 +46,59 @@ function assertActor(actor) {
   for (const key of ["login", "openRequestFence", "closeAndDrainRequestFence", "cleanup"]) assert.equal(typeof actor[key], "function");
 }
 
+/** A214's rejected writes still append the project's existing HTTP failure audit.
+ * This proves the complete old set and exactly one narrowly bound new row; it
+ * never permits an audit-table exemption or an unconfirmed request outcome. */
+export function assertA214RejectedWriteLogAppend({ before, after, receipt, actor, account, startedAt, finishedAt }) {
+  assert(Array.isArray(before) && Array.isArray(after));
+  assert.equal(receipt?.actorId, actor.userId); uuid(actor.userId); uuid(account.id);
+  assert([400, 403, 409].includes(receipt.status));
+  const routes = new Map([
+    ["/api/system/account-sets/current/initialize", "POST"],
+    ["/api/system/account-sets/current/inventory-activation", "POST"],
+    ["/api/inventory/opening-stock", "PUT"]
+  ]);
+  assert.equal(routes.get(receipt.pathname), receipt.method, "A214 unplanned rejected-write route");
+  assert.equal(receipt.data?.status, receipt.status);
+  assert.equal(typeof receipt.data?.reason, "string"); assert(receipt.data.reason.trim().length > 0);
+  assert.equal(receipt.data.message, receipt.data.reason);
+  const old = new Map(before.map(row => [row.id, row])), current = new Map(after.map(row => [row.id, row]));
+  assert.equal(old.size, before.length); assert.equal(current.size, after.length);
+  assert.equal(after.length, before.length + 1, "A214 rejection must append exactly one failure audit");
+  for (const [id, row] of old) equal(current.get(id), row);
+  const added = after.filter(row => !old.has(row.id)); assert.equal(added.length, 1);
+  const row = added[0]; uuid(row.id);
+  const fields = { module_code: "SECURITY", action_code: receipt.status === 403 ? "WRITE_DENIED" : "WRITE_FAILED",
+    target_type: "http_endpoint", target_id: null, target_no: `${receipt.method} ${receipt.pathname}`,
+    before_state: null, after_state: null, success: false, failure_reason: receipt.data.reason.trim().slice(0, 1000),
+    operated_by: actor.userId, actor_type: "USER", actor_username: actor.username, actor_display_name: actor.displayName,
+    account_set_id: account.id, account_set_code: account.code, account_set_name: account.name };
+  equal(Object.keys(row).sort(), [...Object.keys(fields), "id", "operated_at"].sort());
+  for (const [key, value] of Object.entries(fields)) equal(row[key], value);
+  const start = Date.parse(startedAt), finish = Date.parse(finishedAt), recorded = Date.parse(row.operated_at);
+  assert(Number.isFinite(start) && Number.isFinite(finish) && Number.isFinite(recorded) && start <= finish);
+  assert(recorded >= start && recorded <= finish, "A214 failure audit falls outside the observed server-clock interval");
+  return structuredClone(row);
+}
+
 /** The caller owns the business rollback. This controller owns only its newly
  * created tenant and the actual closure results of its registered identities. */
 export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, sql, owner }) {
   assert.equal(apiBase, "http://127.0.0.1:8080");
-  assert.match(label, /^(?:a141|a142|a163)_(?:main|fault)$/);
+  assert.match(label, /^(?:(?:a141|a142|a163)_(?:main|fault)|a214_(?:main|isolation))$/);
   assert.match(runId, /^[a-zA-Z0-9_-]{8,80}$/);
   assert.equal(typeof sql, "function");
   assertActor(owner);
+  const openingActivationFixture = label.startsWith("a214_");
   const suffix = randomBytes(8).toString("hex");
   const plan = {
-    code: `A209R6-${label.toUpperCase()}-${suffix.toUpperCase()}`,
-    schemaName: `tenant_r6_${label}_${suffix}`,
-    name: `R6 ${label} ${suffix}`,
-    environment: `R6 owned ${runId}`,
+    code: `${openingActivationFixture ? "A214" : "A209R6"}-${label.toUpperCase()}-${suffix.toUpperCase()}`,
+    schemaName: `tenant_${openingActivationFixture ? "a214" : "r6"}_${label}_${suffix}`,
+    name: `${openingActivationFixture ? "A214" : "R6"} ${label} ${suffix}`,
+    environment: `${openingActivationFixture ? "A214" : "R6"} owned ${runId}`,
     accountingPeriod: "2026-10", businessPeriod: "2026-10"
   };
-  const directory = path.join(rootDir, "verification", "a209-r6");
+  const directory = path.join(rootDir, "verification", openingActivationFixture ? "a214-owned" : "a209-r6");
   mkdirSync(directory, { recursive: true });
   const prefix = path.join(directory, `${label}-${suffix}`);
   const actors = new Map([[owner.userId, owner]]);
@@ -71,6 +107,7 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     clientsClosed: false, requestsDrained: false, identitiesClosed: false, removed: false };
   let account = null, initial = null, initialGrants = null, baseline = null;
   let creationStarted = false, cleanupStarted = false, recordCounter = 0;
+  let lifecycleIntent = null, initializedRecorded = false, activationRecorded = false;
   const read = statement => JSON.parse(sql(statement));
   const query = (tag, statement) => read(`/* R6:${tag} */ ${statement}`);
   const scalar = (tag, statement) => sql(`/* R6:${tag} */ ${statement}`);
@@ -136,13 +173,18 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     assert(!responseId || a.id === responseId, "R6 response UUID mismatch");
     for (const [key, value] of Object.entries({ code: plan.code, name: plan.name, environment: plan.environment,
       schema_name: plan.schemaName, database_name: baseline.database.database, attachment_prefix: `account-sets/${plan.code}`,
-      redis_key_prefix: plan.code, version: 0, enabled: true, initialized: false })) equal(a[key], value);
+      redis_key_prefix: plan.code, ...(!openingActivationFixture || !account ? { version: 0, initialized: false } : {}), enabled: true })) equal(a[key], value);
     assert.equal(namespaceCount, 1);
     const audit = query("creation-audit", `SELECT COALESCE(jsonb_agg(to_jsonb(l) ORDER BY id),'[]'::jsonb) FROM public.sys_operation_log l
       WHERE action_code='CREATE_ACCOUNT_SET' AND target_type='sys_account_set' AND target_id=${literal(a.id)}::uuid
       AND target_no=${literal(plan.code)} AND success=TRUE AND operated_by=${literal(owner.userId)}::uuid AND actor_username=${literal(owner.username)}`);
     assert.equal(audit.length, 1, "R6 creation audit does not prove ownership");
     if (account) { equal(a, account); equal(metadata(plan.schemaName), initial.metadata); return account; }
+    if (openingActivationFixture) {
+      equal(a.inventory_opening_locked, false);
+      equal(a.inventory_opening_locked_at, null);
+      equal(a.inventory_opening_lock_reason, null);
+    }
     const tables = tableNames(plan.schemaName);
     assert.equal(tables.length, 92, "R6 unexpected current tenant table set");
     const data = dataSnapshot(plan.schemaName, tables);
@@ -193,11 +235,114 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     const opened = await actor.openRequestFence();
     assert.equal(opened.state, "OPEN");
   }
+  // A214 has exactly two authorized registry transitions. A successful response
+  // alone is not a wildcard to accept the current registry row: retain the full
+  // before row, bind the actor/route/result, and prove the fixed field delta plus
+  // the transaction's audit record and server timestamps before advancing CAS.
+  function beginAccountLifecycle(operation, actor, document = null) {
+    assert(openingActivationFixture, "R6 account lifecycle is exclusive to A214");
+    assert(account && !cleanupStarted && !lifecycleIntent, "A214 lifecycle is already pending or closing");
+    assert(actors.get(actor.userId) === actor, "A214 lifecycle actor is not registered");
+    assert(["initialize", "manual", "first-formal"].includes(operation));
+    assert.equal(account.inventory_opening_locked, false);
+    if (operation === "initialize") assert(!initializedRecorded && account.initialized === false);
+    else assert(initializedRecorded && !activationRecorded);
+    if (operation === "first-formal") {
+      uuid(document?.id); assert.equal(document?.billNo, "QTCK000001");
+      assert.equal(numbers.size, 1, "A214 posting needs the proven draft number first");
+    } else assert.equal(document, null);
+    equal(candidates(), [account]);
+    const startedAt = query("lifecycle-clock", "SELECT to_jsonb(clock_timestamp()::text)");
+    assert(Number.isFinite(Date.parse(startedAt)));
+    const intent = { id: randomBytes(16).toString("hex"), operation, startedAt,
+      actor: { userId: actor.userId, username: actor.username }, document, before: account };
+    journal("lifecycle-intent", { intent });
+    lifecycleIntent = intent;
+    return intent.id;
+  }
+  function recordAccountLifecycle(intentId, receipt, activation = null) {
+    assert(openingActivationFixture && lifecycleIntent?.id === intentId && !cleanupStarted,
+      "A214 lifecycle lacks the exact pending intent");
+    const intent = lifecycleIntent, operation = intent.operation;
+    assert.equal(receipt?.status, 200); assert.equal(receipt?.method, "POST");
+    const pathname = operation === "initialize" ? "/api/system/account-sets/current/initialize"
+      : operation === "manual" ? "/api/system/account-sets/current/inventory-activation"
+      : `/api/other-stock-outs/${intent.document.billNo}/audit`;
+    assert.equal(receipt?.pathname, pathname);
+    assert.equal(receipt?.actorId, intent.actor.userId);
+    if (operation !== "first-formal") assert.equal(receipt.body?.expectedAccountSetId, account.id);
+    if (operation === "initialize") {
+      assert.equal(typeof receipt.body?.clearBusinessData, "boolean");
+      assert.equal(receipt.data?.ok, true); assert.equal(receipt.data?.accountSet?.id, account.id);
+      assert.equal(receipt.data?.accountSet?.code, account.code);
+      assert.equal(receipt.data?.accountSet?.schemaName, plan.schemaName);
+      assert.equal(receipt.data?.accountSet?.initialized, true);
+      assert.equal(activation, null);
+    } else {
+      if (operation === "manual") activation = receipt.data;
+      else {
+        assert.equal(receipt.data?.id, intent.document.id);
+        assert.equal(receipt.data?.billNo, intent.document.billNo);
+        assert.equal(receipt.data?.status, "AUDITED");
+      }
+      assert.equal(activation?.accountSetId, account.id); assert.equal(activation?.accountSetCode, account.code);
+      assert.equal(activation?.state, "LOCKED");
+      assert.equal(activation?.lockReason, operation === "manual" ? "MANUAL" : "FIRST_FORMAL_STOCK");
+      assert(Number.isFinite(Date.parse(activation?.lockedAt)));
+    }
+    const observed = candidates(); assert.equal(observed.length, 1);
+    const next = observed[0];
+    const changed = operation === "initialize"
+      ? ["initialized", "initialized_at", "updated_at", "version"]
+      : ["inventory_opening_locked", "inventory_opening_locked_at", "inventory_opening_lock_reason", "updated_at", "version"];
+    const fixed = value => Object.fromEntries(Object.entries(value).filter(([key]) => !changed.includes(key)));
+    equal(fixed(next), fixed(intent.before));
+    assert.equal(next.version, intent.before.version + 1);
+    if (operation === "initialize") {
+      assert.equal(next.initialized, true); assert.equal(next.initialized_at, next.updated_at);
+    } else {
+      assert.equal(next.inventory_opening_locked, true);
+      assert.equal(next.inventory_opening_lock_reason, activation.lockReason);
+    }
+    const action = operation === "initialize" ? "INITIALIZE_ACCOUNT_SET" : "ACTIVATE_INVENTORY";
+    const proof = query("lifecycle-proof", `SELECT jsonb_build_object(
+      'timestamps', ${literal(next.updated_at)}::timestamptz >= ${literal(intent.startedAt)}::timestamptz
+        AND ${literal(next.updated_at)}::timestamptz <= clock_timestamp()
+        ${operation === "initialize" ? "" : `AND ${literal(next.inventory_opening_locked_at)}::timestamptz = ${literal(activation.lockedAt)}::timestamptz
+          AND ${literal(next.inventory_opening_locked_at)}::timestamptz >= ${literal(next.updated_at)}::timestamptz
+          AND ${literal(next.inventory_opening_locked_at)}::timestamptz <= clock_timestamp()`},
+      'logs', (SELECT COALESCE(jsonb_agg(to_jsonb(l) ORDER BY id),'[]'::jsonb)
+        FROM ${identifier(plan.schemaName)}.sys_operation_log l WHERE action_code=${literal(action)}
+          AND target_type='sys_account_set' AND target_id=${literal(account.id)}::uuid
+          AND target_no=${literal(account.code)} AND success=TRUE))`);
+    assert.equal(proof.timestamps, true, "A214 lifecycle timestamps lack a server-clock bound");
+    assert.equal(proof.logs.length, 1, "A214 lifecycle audit must be unique");
+    const log = proof.logs[0]; uuid(log.id);
+    if (operation === "initialize") {
+      equal(log.before_state, { initialized: false });
+      equal(log.after_state, { initialized: true, clearedBusinessData: receipt.body.clearBusinessData });
+      assert.equal(log.failure_reason, null);
+    } else {
+      equal(log.before_state, { locked: false }); equal(log.after_state, { locked: true });
+      assert.equal(log.failure_reason, activation.lockReason);
+    }
+    if (operation === "first-formal") {
+      assert.equal(log.operated_by, null); assert.equal(log.actor_username, null); assert.equal(log.actor_type, "SYSTEM");
+    } else {
+      assert.equal(log.operated_by, intent.actor.userId); assert.equal(log.actor_username, intent.actor.username); assert.equal(log.actor_type, "USER");
+    }
+    journal("lifecycle-confirmed", { intent, receipt, activation, next, proof });
+    account = next; lifecycleIntent = null;
+    if (operation === "initialize") initializedRecorded = true; else activationRecorded = true;
+    facts.lifecycleTransitions = Number(initializedRecorded) + Number(activationRecorded);
+  }
   function recordNumberedDocument(documentType, billNo) {
     assert(account && !cleanupStarted);
     // A163 owns a transfer-only numbering contract. Existing receipt fixtures
     // cannot authorize a transfer row, nor can A163 authorize receipt numbering.
-    const expected = label.startsWith("a163_")
+    const expected = openingActivationFixture
+      ? { type: "otherStockOut", prefix: "QTCK", description: "其他出库单" }
+      : label.startsWith("a163_")
       ? { type: "cashTransfer", prefix: "ZJZZ", description: "资金转账单" }
       : { type: "arReceipt", prefix: "SKD", description: "收款单" };
     assert.equal(documentType, expected.type);
@@ -224,7 +369,10 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     }
     facts.requestsDrained = drained.size === actors.size;
     if (facts.attempted && facts.clientsClosed && facts.requestsDrained) {
-      try { proveCreation(); facts.ownershipRecheckPassed = true; } catch { errors.push("R6 creation ownership recheck failed; retain recovery records"); }
+      try {
+        assert(!lifecycleIntent, "A214 unresolved lifecycle intent must be retained");
+        proveCreation(); facts.ownershipRecheckPassed = true;
+      } catch { errors.push("R6 creation ownership recheck failed; retain recovery records"); }
     }
     journal("drained", { facts, actors: [...actors.values()].map(a => ({ userId: a.userId, username: a.username,
       drain: drained.get(a.userId) ?? null })), errors });
@@ -351,5 +499,6 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
       closedActors: closed.size, numberedDocuments: numbers.size }));
   }
   return { create, registerActor, hasActor: actor => actors.get(actor.userId) === actor,
+    beginAccountLifecycle, recordAccountLifecycle,
     recordNumberedDocument, drain, cleanupIdentities, cleanup, evidence };
 }

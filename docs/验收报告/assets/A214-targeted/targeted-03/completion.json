@@ -1,0 +1,25 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:inventory",
+    "--only",
+    "scripts/a214-opening-activation-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T13:41:51.667585+00:00",
+  "resultPath": "verification/regression-tier-area-inventory-selected-1-a1827993e0b6a5b7-latest.json",
+  "selectionSha256": "367b22e2a832e80f44ca8b00245f6c97d52ec534700f214fd277599cc6b7fa87",
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T13:49:12.567849+00:00",
+  "actualResultPath": "verification/regression-tier-area-inventory-only-a214-opening-activation-regression-latest.json",
+  "wrapperPathCorrection": "Single --only uses only-script basename; canonical runner result recovered by matching startedAt and script",
+  "parent": {
+    "runId": "7c49e228dd86401cb4b3b1ab8a33644e",
+    "ok": true,
+    "total": 1,
+    "expectedTotal": 1,
+    "okCount": null,
+    "badCount": 0,
+    "skipped": 0
+  }
+}

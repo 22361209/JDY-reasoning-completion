@@ -1,6 +1,6 @@
 ---
-reportCount: 244
-reportFileListSha256: 93a1254227d9abdc38bb7ebe42f257e2bfaf46f1069274b9d00a14ba0ac6cf17
+reportCount: 245
+reportFileListSha256: 4eaeb4f319b678711cf508f85255fce436c9372e437c859df1e6e4458ce6bb3f
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 93a1254227d9abdc38bb7ebe42f257e2bfaf46f1069274b9d00a14ba0a
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A214 期初投产保护专项检查点](验收报告-A214-期初投产保护专项检查点-20261004.md)：专项通过，整体待验；后端跨47、页面15断言/3图、110辅助合同及清理通过，准备唯一full。
 
 - [A213 批量失败恢复与名称字典导入](验收报告-A213-批量失败恢复与名称字典导入-20261004.md)：验收通过；14后端方法、页面跨运行12项、主数据跨运行37项，逐项结果/失败重试与第9类导入，原失败保留。
 

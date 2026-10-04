@@ -1,0 +1,48 @@
+{
+  "checkedAt": "2026-10-04T13:52:24.669807+00:00",
+  "processes": {
+    "backend": {
+      "phase": "ready",
+      "role": "backend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    },
+    "frontend": {
+      "phase": "ready",
+      "role": "frontend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    }
+  },
+  "8080": {
+    "testInventoryAdjustmentApi": true,
+    "regressionSharedAdminLoginActiveCount": 0,
+    "service": "jdy-erp",
+    "regressionSharedAdminLoginGuard": false,
+    "time": "2026-10-04T21:52:27.552315+08:00",
+    "status": "UP",
+    "devBuildFingerprint": "32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df"
+  },
+  "5173": {
+    "testInventoryAdjustmentApi": true,
+    "regressionSharedAdminLoginActiveCount": 0,
+    "service": "jdy-erp",
+    "regressionSharedAdminLoginGuard": false,
+    "time": "2026-10-04T21:52:27.553916+08:00",
+    "status": "UP",
+    "devBuildFingerprint": "32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df"
+  },
+  "frontendHttp": 200,
+  "containerIds": [
+    "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+    "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56",
+    "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+    "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+    "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+    "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+    "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+    "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805"
+  ],
+  "originalContainerIdsUnchanged": true,
+  "applicationStateSha256": "0af5fdf57dd84ce092dc24f89c946e2b42cf254a5e2401ffc5199a2cb65ff64c",
+  "fingerprintsMatch": true,
+  "ok": true
+}

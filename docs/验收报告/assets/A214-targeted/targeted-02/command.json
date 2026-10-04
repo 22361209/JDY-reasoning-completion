@@ -1,0 +1,14 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:inventory",
+    "--only",
+    "scripts/a184-a166-usability-regression.mjs",
+    "--only",
+    "scripts/a214-opening-activation-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T13:28:49.230579+00:00",
+  "resultPath": "verification/regression-tier-area-inventory-selected-2-e351887b6b4763af-latest.json",
+  "selectionSha256": "097de8ad4d96c5b986962aa67c5821e6ef17feed5d5a1edfa2918abca4421b67"
+}

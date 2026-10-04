@@ -1,0 +1,109 @@
+{
+  "ok": false,
+  "run": "A214-9aaf7e45e7f645a0",
+  "token": "9aaf7e45e7f645a0",
+  "startedAt": "2026-10-04T13:29:33.838Z",
+  "assertions": [],
+  "artifacts": [],
+  "screenshots": [],
+  "cleanup": [
+    {
+      "label": "main",
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "exactRows": {
+        "inv_stock_txn": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "inv_stock_opening": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "inv_stock_balance": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "other_stock_out_line": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "other_stock_out": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "md_product": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "sys_operation_log": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true,
+      "controller": {
+        "label": "a214_main",
+        "plan": {
+          "code": "A214-A214_MAIN-EA66CC5D5152CEA7",
+          "schemaName": "tenant_a214_a214_main_ea66cc5d5152cea7",
+          "name": "A214 a214_main ea66cc5d5152cea7",
+          "environment": "A214 owned A214-9aaf7e45e7f645a0",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lastRecoveryPath": "verification/a214-owned/a214_main-ea66cc5d5152cea7-006-closed.json",
+        "accountId": "0c357bc9-03b7-475f-96e3-c30da436dfe0",
+        "schemaOid": "948563",
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 2,
+        "drainedActors": 2,
+        "closedActors": 2,
+        "numberedDocuments": 0
+      }
+    }
+  ],
+  "coverageDependencies": [
+    "Backend integration methods prove exact locking races, failed posting rollback, historical zero/reversed/reservation facts, TEST exclusion and migration preservation."
+  ],
+  "limits": [
+    "Only the two run-owned schemas are writable. Master fixtures use one controlled SQL product per schema; all inventory facts come from the real opening and other-stock-out APIs.",
+    "Any uncontrolled unknown write, unconfirmed lifecycle, changed complete row or failed client/fence closure retains the schema; no stock correction, unlock, business retry or broad deletion is used."
+  ],
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a214-9aaf7e45e7f645a0",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a214-9aaf7e45e7f645a0/0010-protected-final.json",
+      "sha256": "8e68bd94ff32dd7d954693fb788bc6c4d6df6b779ffead46a493b5901c4f6962"
+    }
+  },
+  "protectedChecks": [
+    {
+      "stage": "final",
+      "equal": true
+    }
+  ],
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "endedAt": "2026-10-04T13:31:25.954Z",
+  "elapsedSeconds": 112.116,
+  "failure": {
+    "phase": "cleanup",
+    "kind": "AssertionError",
+    "message": "A214 failed; see protected recovery evidence"
+  }
+}

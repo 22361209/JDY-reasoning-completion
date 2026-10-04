@@ -1,0 +1,447 @@
+{
+  "ok": true,
+  "cases": 110,
+  "scope": "offline controller and SQL-shape contract; not real PG/API acceptance",
+  "results": [
+    {
+      "name": "normal exact ownership and zero residue",
+      "ok": true
+    },
+    {
+      "name": "collision grants no deletion authority",
+      "ok": true
+    },
+    {
+      "name": "lost response reconciled before creator audit cleanup",
+      "ok": true
+    },
+    {
+      "name": "missing creation audit retains unknown tenant",
+      "ok": true
+    },
+    {
+      "name": "namespace replacement retains tenant",
+      "ok": true
+    },
+    {
+      "name": "unknown business row refuses deletion",
+      "ok": true
+    },
+    {
+      "name": "unknown grant refuses deletion",
+      "ok": true
+    },
+    {
+      "name": "browser closure failure still closes identities but retains data",
+      "ok": true
+    },
+    {
+      "name": "request drain failure cannot be bypassed by cleanup flag",
+      "ok": true
+    },
+    {
+      "name": "UNMANAGED is not proof of drained requests",
+      "ok": true
+    },
+    {
+      "name": "CLOSED with an active request must retain tenant",
+      "ok": true
+    },
+    {
+      "name": "identity failure attempts all actors and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "business rollback failure refuses deletion",
+      "ok": true
+    },
+    {
+      "name": "database RESTRICT failure retains recovery files and tenant",
+      "ok": true
+    },
+    {
+      "name": "unknown registry deletion dependencies retain tenant",
+      "ok": true
+    },
+    {
+      "name": "a141_main: exact first numbering survives closure and RESTRICT cleanup",
+      "ok": true
+    },
+    {
+      "name": "a141_main: cross-family and nonfirst document cannot authorize numbering",
+      "ok": true
+    },
+    {
+      "name": "a141_fault: exact first numbering survives closure and RESTRICT cleanup",
+      "ok": true
+    },
+    {
+      "name": "a141_fault: cross-family and nonfirst document cannot authorize numbering",
+      "ok": true
+    },
+    {
+      "name": "a142_main: exact first numbering survives closure and RESTRICT cleanup",
+      "ok": true
+    },
+    {
+      "name": "a142_main: cross-family and nonfirst document cannot authorize numbering",
+      "ok": true
+    },
+    {
+      "name": "a142_fault: exact first numbering survives closure and RESTRICT cleanup",
+      "ok": true
+    },
+    {
+      "name": "a142_fault: cross-family and nonfirst document cannot authorize numbering",
+      "ok": true
+    },
+    {
+      "name": "a163_main: exact first numbering survives closure and RESTRICT cleanup",
+      "ok": true
+    },
+    {
+      "name": "a163_main: cross-family and nonfirst document cannot authorize numbering",
+      "ok": true
+    },
+    {
+      "name": "a163_fault: exact first numbering survives closure and RESTRICT cleanup",
+      "ok": true
+    },
+    {
+      "name": "a163_fault: cross-family and nonfirst document cannot authorize numbering",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering id drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering account_set_id drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering document_type drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering prefix drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering description drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering last_number drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering version drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering width drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 numbering enabled drift refuses ownership and deletion",
+      "ok": true
+    },
+    {
+      "name": "A163 recorded number later changed refuses final cleanup",
+      "ok": true
+    },
+    {
+      "name": "a163: unsupported label rejected before side effects",
+      "ok": true
+    },
+    {
+      "name": "a163_other: unsupported label rejected before side effects",
+      "ok": true
+    },
+    {
+      "name": "a163_main_extra: unsupported label rejected before side effects",
+      "ok": true
+    },
+    {
+      "name": "a164_main: unsupported label rejected before side effects",
+      "ok": true
+    },
+    {
+      "name": "A163_main: unsupported label rejected before side effects",
+      "ok": true
+    },
+    {
+      "name": "a214_main: precise initialized and locked registry survives closure without unlocking",
+      "ok": true
+    },
+    {
+      "name": "a214_isolation: precise initialized and locked registry survives closure without unlocking",
+      "ok": true
+    },
+    {
+      "name": "a141_main: A214 lifecycle allowance remains inaccessible",
+      "ok": true
+    },
+    {
+      "name": "a142_main: A214 lifecycle allowance remains inaccessible",
+      "ok": true
+    },
+    {
+      "name": "a163_main: A214 lifecycle allowance remains inaccessible",
+      "ok": true
+    },
+    {
+      "name": "A214 pending or lost lifecycle result cannot be laundered by a current read",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization rejects unrelatedName and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization rejects wrongVersion and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization rejects alteredSchema and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization rejects mismatchedInitializationTime and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization rejects unexpectedActivation and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization rejects incompleteInitialization and retains tenant",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization receipt wrongStatus grants no mutation authority",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization receipt wrongMethod grants no mutation authority",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization receipt wrongActor grants no mutation authority",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization receipt wrongRoute grants no mutation authority",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization receipt missingBody grants no mutation authority",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization receipt wrongExpectedAccount grants no mutation authority",
+      "ok": true
+    },
+    {
+      "name": "A214 initialization receipt wrongResponseIdentity grants no mutation authority",
+      "ok": true
+    },
+    {
+      "name": "A214 missing lifecycleProofValid blocks registry acceptance",
+      "ok": true
+    },
+    {
+      "name": "A214 missing lifecycleAuditValid blocks registry acceptance",
+      "ok": true
+    },
+    {
+      "name": "A214 manual sealing rejects unexpectedUnlock",
+      "ok": true
+    },
+    {
+      "name": "A214 manual sealing rejects unexpectedReason",
+      "ok": true
+    },
+    {
+      "name": "A214 manual sealing rejects wrongVersion",
+      "ok": true
+    },
+    {
+      "name": "A214 manual sealing rejects initializedTimeDrift",
+      "ok": true
+    },
+    {
+      "name": "A214 manual sealing rejects unrelatedEnabled",
+      "ok": true
+    },
+    {
+      "name": "A214 manual response locking timestamp still needs exact PostgreSQL equality",
+      "ok": true
+    },
+    {
+      "name": "A214 first-formal needs the exact confirmed numbered document",
+      "ok": true
+    },
+    {
+      "name": "A214 unregistered actor and wrong intent cannot authorize state",
+      "ok": true
+    },
+    {
+      "name": "a214_fault: no accidental A214 policy expansion",
+      "ok": true
+    },
+    {
+      "name": "a214_other: no accidental A214 policy expansion",
+      "ok": true
+    },
+    {
+      "name": "a214_main_extra: no accidental A214 policy expansion",
+      "ok": true
+    },
+    {
+      "name": "a215_main: no accidental A214 policy expansion",
+      "ok": true
+    },
+    {
+      "name": "A214 409 /api/system/account-sets/current/initialize: exact one failure audit accepted with all historical rows intact",
+      "ok": true
+    },
+    {
+      "name": "A214 400 /api/system/account-sets/current/inventory-activation: exact one failure audit accepted with all historical rows intact",
+      "ok": true
+    },
+    {
+      "name": "A214 403 /api/system/account-sets/current/inventory-activation: exact one failure audit accepted with all historical rows intact",
+      "ok": true
+    },
+    {
+      "name": "A214 409 /api/inventory/opening-stock: exact one failure audit accepted with all historical rows intact",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit module_code mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit action_code mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit target_type mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit target_id mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit target_no mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit before_state mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit after_state mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit success mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit failure_reason mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit operated_by mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit operated_at mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit actor_type mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit actor_username mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit actor_display_name mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit account_set_id mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit account_set_code mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit account_set_name mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected audit unexpected_field mismatch cannot authorize append or cleanup",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: old row removed must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: old row changed must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: no new audit must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: two new audits must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: duplicate UUID must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: GET forbidden append must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: unplanned endpoint must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: uncontrolled server failure must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: unbound response actor must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: different response status must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: different response reason must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: future audit must fail closed",
+      "ok": true
+    },
+    {
+      "name": "A214 rejected write: invalid server interval must fail closed",
+      "ok": true
+    }
+  ]
+}

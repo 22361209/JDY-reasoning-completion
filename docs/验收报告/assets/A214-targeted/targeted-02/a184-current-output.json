@@ -1,0 +1,76 @@
+{
+  "taskId": "A184-4",
+  "sourceTask": "A166",
+  "runId": "381b14f1-4c85-4434-aba3-8a964b0d10d6",
+  "generatedAt": "2026-10-04T13:29:26.777Z",
+  "ok": true,
+  "checks": {
+    "toolbar": {
+      "actionsCenter": 213,
+      "utilitiesCenter": 213,
+      "utilitiesGapAfterActions": 918,
+      "utilitiesRightGap": 7,
+      "detailInUtilities": true,
+      "settingsInUtilities": true,
+      "refreshInUtilities": true,
+      "resolvedUtilitiesMarginLeft": 794.688
+    },
+    "masterLookupLoading": {
+      "staleResponsePreservedLoadingState": true,
+      "loadingInputRemainedEditable": true,
+      "initialRequests": 2
+    },
+    "productNameReturn": {
+      "selectedName": "A184 A166 名称 381b14f14c85",
+      "writes": [
+        "create",
+        "audit"
+      ],
+      "persistence": "browser-controlled response; no database write"
+    },
+    "bomLookupRace": {
+      "slowRequests": 1,
+      "fastRequests": 1,
+      "visibleCandidate": "A184-FAST-OPTION"
+    },
+    "realBomSelector": {
+      "code": "CP-001",
+      "name": "控制臂总成",
+      "spec": "左前 / 黑色",
+      "unit": "只",
+      "defaultWarehouseCode": "",
+      "loading": {
+        "count": "数量加载中...",
+        "summary": "明细加载中...",
+        "pagination": "总数加载中... 100条/页 200条/页 500条/页 上一页 分页加载中... 下一页"
+      },
+      "staleResponseRejected": true,
+      "freshCount": "共 1 条"
+    },
+    "openingStockLock": {
+      "state": "LOCKED",
+      "existingRowCount": 0,
+      "saved": false,
+      "openFocusCoverage": "scripts/a214-opening-activation-regression.mjs: owned OPEN tenant"
+    }
+  },
+  "requests": {
+    "initialProductNameLookups": 2,
+    "exactProductNameLookups": 1,
+    "slowBomLookups": 1,
+    "fastBomLookups": 1,
+    "selectorLookups": 1,
+    "selectorFreshLookups": 1,
+    "mockedProductNameWrites": [
+      "create",
+      "audit"
+    ],
+    "blockedUnexpectedWrites": []
+  },
+  "screenshots": [
+    "verification/playwright/a184-a166-selector-loading-381b14f14c85.png",
+    "verification/playwright/a184-a166-opening-locked-381b14f14c85.png"
+  ],
+  "error": "",
+  "completedAt": "2026-10-04T13:29:31.219Z"
+}

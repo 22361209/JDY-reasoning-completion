@@ -1,0 +1,30 @@
+[
+  {
+    "file": "TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+    "tests": "1",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "file": "TEST-com.jdy.erp.system.application.AccountSetInventoryActivationIntegrationTest.xml",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "file": "TEST-com.jdy.erp.system.application.AccountSetInventoryActivationLockFailureTest.xml",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  {
+    "file": "TEST-com.jdy.erp.system.application.AccountSetInventoryActivationMigrationIntegrationTest.xml",
+    "tests": "2",
+    "failures": "0",
+    "errors": "2",
+    "skipped": "0"
+  }
+]
