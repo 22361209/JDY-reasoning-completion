@@ -1,0 +1,116 @@
+{
+  "reviewedAt": "2026-10-04T22:22:23.780062+00:00",
+  "status": "passed-static-and-final-receipt-review",
+  "reviewKind": "read-only-independent",
+  "parentRunId": "a1887b6dbc4546639d605268040ef802",
+  "childRunId": "A215-733b5e4bdaaf7efa",
+  "executionPerformed": {
+    "repoMutation": false,
+    "databaseCommands": false,
+    "apiCommands": false,
+    "redisCommands": false,
+    "gates": false
+  },
+  "confirmed": [
+    "The child reports 23 assertions, businessComplete, unknownWrite=false, and clientsClosed=true; original overall FAIL and identity/schema cleanup failures remain.",
+    "0146 and 0148 persist businessRemoved=true and exact deletion evidence for 78 rows across 14 tables, including 31 complete audit rows.",
+    "The initial owned account snapshot contains 92 tenant tables and an empty doc_edit_lock table.",
+    "The read-only user reference receipt records exactly one nonzero incoming FK reference to the surviving fixture administrator: the owned tenant doc_edit_lock.holder_user_id.",
+    "Child 0148 records the same fixture administrator browser acquiring stockCountLoss/PK-PD000002 with HTTP 200 and expiresAt 2026-10-04T22:42:36.220Z, followed by that administrator audit request returning 409.",
+    "The same fixture data identifies staleLoss as PK-PD000002 and mainLoss as PK-PD000001.",
+    "V48 defines doc_edit_lock with compound primary key document_type,bill_no, no id or version column, and holder_user_id references sys_user(id).",
+    "Main loss request sequence is acquire200, saveDraft201, audit200. StockCountLossController releases the owned lock in saveDraft, not audit."
+  ],
+  "requiredRuntimePredicates": [
+    "Freeze and verify the complete observed single doc_edit_lock row; match document type, bill number, holder UUID/username/display name and acquire response expiry.",
+    "Compare all other 91 tenant tables to initial data digests; require all 14 deleted business tables empty.",
+    "Freeze schema OID/table metadata and prove doc_edit_lock deletion has no unknown trigger/rule/RLS/inheritance or incoming dependency.",
+    "Under existing 92-table locks and registry/principal row locks, require complete-state CAS then delete exactly one compound-key/holder lock row; afterward require full 92-table initial baseline.",
+    "Retain precise disabled-principal cleanup, original admin/nonowned protections, exact surviving grant and RESTRICT schema-drop guards."
+  ],
+  "pending": [],
+  "sourceDigests": {
+    "owner.json": "405efedb70c3bc3a388e7effdd6ecd736e8170e3fe7feb586079971ff763a557",
+    "user-references.json": "4a973bc34793d0537d9818110bcf943d32f609ac70282a33de9e7b23bd70b30b",
+    "child-private/0146-main-business-deleted.json": "f8f43c38e6d69756e7c14e64a0f7b71df3437f6cec2a64ed08ab16787b0c0e5a",
+    "child-private/0148-protected-final.json": "50e429abe643086188f60f3f859e5f7509ba0d6cdc1d772f7e00ad395ebb52b6",
+    "original-child-result.json": "5c2cb71b44e2d31de280656dba2fed4019df1b0d339ed417ec6804795f8dd334"
+  },
+  "limitations": [
+    "This is a file-only review. Generated receipt claims have not been re-queried through a reviewer database connection.",
+    "Business-only success does not convert the targeted run or failed visual review into a complete PASS."
+  ],
+  "toolReview": {
+    "reviewedAt": "2026-10-04T22:26:21.541399+00:00",
+    "scriptPath": "/tmp/a215-targeted03-recover.mjs",
+    "scriptSha256": "30259483c659f991244086e138b2a5748e27166886fe812be8cafa1d8938367a",
+    "inputManifestSha256": "cecd3ecb62efe20c167b68fee8245c7e0bd64958e8defbf4f30c44a0e50728aa",
+    "inputManifestCount": 169,
+    "inputManifestMismatches": 0,
+    "blockers": [],
+    "confirmed": [
+      "Only the fixed doc_edit_lock tuple is deletable by compound key, holder and to_jsonb complete row equality under transaction-wide complete state CAS.",
+      "Live plan validates all 91 other tables against the owned initial snapshot and all 14 business tables empty.",
+      "The lock has one exact matching owned browser acquire receipt, known staleLoss document id and fixed administrator holder identity.",
+      "Acquire expiry equality is at API millisecond precision; complete database timestamp values remain in the plan and transaction CAS.",
+      "The lock delete rejects user triggers, rules, RLS, nonordinary relations and inheritance; unknown incoming FK shapes are rejected in the preserved catalog check.",
+      "After deleting the one lock row the same transaction verifies all 92 tables against the initial baseline and all administrator FK references are zero.",
+      "Exact principal cleanup, known non-DELETE trigger array CAS, original admin/public protections, fixed registry and grant full rows, 92-table locks, parent claim, row-key FOR UPDATE, and RESTRICT drops remain.",
+      "The root-authorized rollback rehearsal and final recovery use the same cleanupActions SQL, with only ROLLBACK versus COMMIT. No business delete or test rerun is included.",
+      "169 frozen evidence files have no hash mismatch."
+    ],
+    "planChecksPending": [],
+    "executionPerformed": false
+  },
+  "planReview": {
+    "reviewedAt": "2026-10-04T22:27:33.445446+00:00",
+    "planSha256": "67fdec855ea930d90fa8dc95acf37f2c399aed7924037acd01cf6537ea22effc",
+    "confirmed": [
+      "Single complete edit-lock row is stockCountLoss/PK-PD000002, held by the exact registered admin/profile.",
+      "Database acquired/expires timestamps differ by exactly 30 minutes; expiry 22:42:36.220852Z matches the preserved API response at its millisecond precision. The complete microsecond-valued row is retained in CAS.",
+      "All 91 other tenant table summaries equal the owned initial snapshot; all 14 business-table arrays are empty; 92-table metadata and table set match initial.",
+      "The surviving actor is the exact owned administrator, disabled with both active-session fields null and created_by=updated_by=id.",
+      "The account complete row matches lifecycle-confirmed next; exactly one remaining original non-fixture administrator grant is preserved.",
+      "Only one user-reference count is nonzero; it is the proven owned lock. Session invariant collections are empty."
+    ],
+    "generationNote": "requestFence generation and sys_user.session_generation are separate models. The tool inequality is only an additional observed fixed-incident constraint, not a shared generation invariant."
+  },
+  "rehearsalReceiptReview": {
+    "ok": true,
+    "file": "t03-recovery-done-rehearse.json",
+    "sha256": "a87bb1e95a630c8076cccfdd9095f61b9e7d37c1beb96f3f1c9f03dbc3eda20b",
+    "sourceBound": true,
+    "fullAfterEqualsOriginalPlan": true,
+    "conclusion": "Root-produced rollback rehearsal receipt preserves the complete original state. No independent DB execution was performed by this reviewer."
+  },
+  "finalReceiptReview": {
+    "reviewedAt": "2026-10-04T22:28:17.287335+00:00",
+    "status": "passed",
+    "scriptSha256": "30259483c659f991244086e138b2a5748e27166886fe812be8cafa1d8938367a",
+    "planSha256": "67fdec855ea930d90fa8dc95acf37f2c399aed7924037acd01cf6537ea22effc",
+    "files": {
+      "t03-recovery-done-rehearse.json": "a87bb1e95a630c8076cccfdd9095f61b9e7d37c1beb96f3f1c9f03dbc3eda20b",
+      "t03-recovery-done-recover.json": "95d495aaca54b973180a3419d4297ac6300ac8d07c13e31324cbec0f494e0ca1",
+      "t03-verify-complete-9da08c89.json": "f07e75b169cb3468609d1c5cfe92fbcefa8d4e6cd928c53d3d6ab0e682fdfeca"
+    },
+    "confirmed": [
+      "Rollback after state exactly equals the original complete plan state.",
+      "Formal recover receipt is successful and bound to the reviewed tool hash, frozen plan and original parent run.",
+      "Final verify-complete receipt is successful and its complete state equals formal recover after-state.",
+      "Owned schema namespace is absent; account, grants, actors, roles, scopes and actor grants are all empty.",
+      "All nine original protected/nonowned state keys exactly equal the plan baseline."
+    ],
+    "preservedStateKeys": [
+      "database",
+      "adminDigest",
+      "otherAccounts",
+      "otherTenants",
+      "protected",
+      "publicLog",
+      "publicTables",
+      "publicState",
+      "registryFK"
+    ],
+    "scopeLimit": "File-only independent verification of root-produced receipts; no reviewer DB/API/Redis commands. Original targeted03 FAIL and independent visual FAIL remain unchanged; parent suite lock closure and A59 continuation are separate root work."
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "artifactKind": "safe-field-projection",
+  "profileVersion": "a215-final-integration-v3",
+  "notAnOriginalCompleteCopy": true,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/direct-system-01/intent.json",
+      "sha256": "3305e60d47dd83c4e07c67809eb4d663dbcb86de679d2996bbdceff8d3527a91"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/direct-system-01/result.json",
+      "sha256": "8b5c638ba2e958a53f8bc1bf15e3ad4c7a7e2328ad2b775678553c19cc41407d"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/direct-system-01/parent-result.json",
+      "sha256": "22481481d9f4c33544340c9e98418646d5374c91b20107a6ed7d044831dd08b6"
+    }
+  ],
+  "content": {
+    "label": "direct-system-01",
+    "parent": {
+      "runId": "c20aa5f00129450bb4da8df727aaf85d",
+      "generatedAt": "2026-10-04T23:28:35.010Z",
+      "tier": "area:system",
+      "resultTier": "area:system-selected-3-12c74ce82e36925a",
+      "continueOnFailure": true,
+      "ok": true,
+      "total": 3,
+      "expectedTotal": 3,
+      "badCount": 0,
+      "scriptBadCount": 0,
+      "skipped": 0,
+      "startedAt": "2026-10-04T23:17:18.333Z",
+      "finishedAt": "2026-10-04T23:28:35.010Z",
+      "terminationSignal": null,
+      "scriptSelection": {
+        "mode": "selected",
+        "requestedScripts": [
+          "scripts/a136-operation-log-actor-regression.mjs",
+          "scripts/a141-settlement-migration-regression.mjs",
+          "scripts/a151-material-scrap-migration-regression.mjs"
+        ],
+        "scripts": [
+          "scripts/a136-operation-log-actor-regression.mjs",
+          "scripts/a141-settlement-migration-regression.mjs",
+          "scripts/a151-material-scrap-migration-regression.mjs"
+        ]
+      },
+      "results": [
+        {
+          "script": "scripts/a136-operation-log-actor-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 243672,
+          "startedAt": "2026-10-04T23:18:00.059Z",
+          "finishedAt": "2026-10-04T23:22:03.731Z"
+        },
+        {
+          "script": "scripts/a141-settlement-migration-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 167427,
+          "startedAt": "2026-10-04T23:22:03.953Z",
+          "finishedAt": "2026-10-04T23:24:51.380Z"
+        },
+        {
+          "script": "scripts/a151-material-scrap-migration-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 206967,
+          "startedAt": "2026-10-04T23:24:51.608Z",
+          "finishedAt": "2026-10-04T23:28:18.575Z"
+        }
+      ],
+      "closure": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "secretScan": true,
+        "postflight": true,
+        "suiteLock": true
+      },
+      "preflight": {
+        "ok": true
+      },
+      "secretScan": {
+        "ok": true,
+        "residueFree": true,
+        "scannedChangedFiles": 20
+      },
+      "suiteIdentityCleanup": {
+        "ok": true,
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 0,
+        "operationLogSchemaCount": 1,
+        "errorCount": 0
+      }
+    },
+    "wrapper": {
+      "label": "direct-system-01",
+      "startedAt": "2026-10-04T23:17:17.313Z",
+      "endedAt": "2026-10-04T23:28:35.775Z",
+      "code": 0,
+      "signal": null,
+      "observedRunId": "c20aa5f00129450bb4da8df727aaf85d",
+      "publishedCurrent": true,
+      "staleLatest": false,
+      "ok": true,
+      "total": 3,
+      "badCount": 0
+    },
+    "intent": {
+      "label": "direct-system-01",
+      "startedAt": "2026-10-04T23:17:17.313Z",
+      "predecessor": null,
+      "tier": "area:system",
+      "scripts": [
+        "scripts/a136-operation-log-actor-regression.mjs",
+        "scripts/a141-settlement-migration-regression.mjs",
+        "scripts/a151-material-scrap-migration-regression.mjs"
+      ],
+      "sourcePins": {
+        "scripts/a136-operation-log-actor-regression.mjs": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+        "scripts/a141-settlement-migration-regression.mjs": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+        "scripts/a151-material-scrap-migration-regression.mjs": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253"
+      }
+    },
+    "runtimeFingerprintEvidence": {
+      "frontendRequired": false,
+      "expectedBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+      "directBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+      "frontendBuildFingerprint": null
+    },
+    "sourceParentSha256": "22481481d9f4c33544340c9e98418646d5374c91b20107a6ed7d044831dd08b6",
+    "sourceIntentSha256": "3305e60d47dd83c4e07c67809eb4d663dbcb86de679d2996bbdceff8d3527a91",
+    "sourceWrapperSha256": "8b5c638ba2e958a53f8bc1bf15e3ad4c7a7e2328ad2b775678553c19cc41407d"
+  }
+}

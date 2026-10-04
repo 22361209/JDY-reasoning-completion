@@ -164,6 +164,9 @@ function listRow(scenario) {
   };
 }
 
+const stockCountIdentities = new Map(["stockCountGain", "stockCountLoss"].map((type) => [type, { id: randomUUID(), lineId: randomUUID(), version: "0" }]));
+let fixtureAccountSetId;
+
 function detailPayload(scenario, remark, ordinal) {
   const document = {
     billNo: scenario.billNo,
@@ -184,7 +187,7 @@ function detailPayload(scenario, remark, ordinal) {
   const line = {
     lineNo: 1,
     sourceOrderNo: scenario.type === "purchaseIn" ? "CGDD900001" : "",
-    sourceLineNo: 1,
+    sourceLineNo: ["stockCountGain", "stockCountLoss"].includes(scenario.type) ? undefined : 1,
     productCode: "CP-A187",
     productName: "A187 备注物料",
     spec: "A187",
@@ -196,6 +199,11 @@ function detailPayload(scenario, remark, ordinal) {
     taxRate: 0,
     lineRemark: "A187 remark line"
   };
+  const stockIdentity = stockCountIdentities.get(scenario.type);
+  if (stockIdentity) {
+    Object.assign(document, { id: stockIdentity.id, version: stockIdentity.version, expectedAccountSetId: fixtureAccountSetId });
+    line.lineId = stockIdentity.lineId;
+  }
   const payload = { action: "DETAIL", document, lines: [line] };
   if (scenario.type === "materialIssue") {
     payload.productInfo = {
@@ -250,6 +258,12 @@ try {
   const page = await context.newPage();
   await page.goto(frontendUrl, { waitUntil: "networkidle" });
   await loginAsAdmin(page);
+  fixtureAccountSetId = await page.evaluate(async () => {
+    const response = await fetch("/api/system/session");
+    if (!response.ok) throw new Error("A187 current session unavailable");
+    return (await response.json()).tenant?.id;
+  });
+  assert(typeof fixtureAccountSetId === "string" && /^[0-9a-f-]{36}$/.test(fixtureAccountSetId), "A187 requires the real bound account UUID");
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -297,6 +311,14 @@ try {
         `${draftScenario.type} must save exactly once`,
         evidence.requests.drafts
       );
+      const stockIdentity = stockCountIdentities.get(draftScenario.type);
+      if (stockIdentity) {
+        assert(payload.documentId === stockIdentity.id && payload.version === stockIdentity.version
+          && payload.expectedAccountSetId === fixtureAccountSetId, "manual count adjustment save must retain displayed concurrency fields", payload);
+        assert(payload.lines.length === 1 && payload.lines[0].lineId === stockIdentity.lineId && payload.lines[0].sourceLineNo == null,
+          "manual adjustment must keep its row identity without inventing a count source", payload.lines);
+        stockIdentity.version = String(BigInt(stockIdentity.version) + 1n);
+      }
       evidence.requests.drafts.push({ type: draftScenario.type, path: url.pathname, payload });
       remarkByType[draftScenario.type] = payload.remark;
       await fulfillJson(route, { id: `A187-${draftScenario.type}`, billNo: draftScenario.billNo, status: "DRAFT" }, 201);

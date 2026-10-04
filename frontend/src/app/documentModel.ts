@@ -26,6 +26,7 @@ export interface EntryPasteConflict {
 }
 
 export interface OrderLineForm {
+  lineId?: string;
   lineNo?: number;
   productId?: string;
   productCode: string;
@@ -54,6 +55,8 @@ export interface OrderLineForm {
   /** Frontend-only stock-count lookup state; excluded from document save payloads. */
   stockCountBookQuantityPending?: boolean;
   stockCountBookQuantityError?: string;
+  baselineStatus?: "CURRENT" | "CHANGED" | "UNKNOWN";
+  baselineCapturedAt?: string | null;
   availableNoticeQty?: number;
   lineCloseStatus?: "OPEN" | "CLOSED" | string;
   lineFrozenStatus?: "NORMAL" | "FROZEN" | string;
@@ -106,7 +109,10 @@ export interface DownstreamTraceState {
 
 export interface OrderForm {
   billNo: string;
+  documentId?: string;
   version?: string;
+  expectedAccountSetId?: string;
+  hasDownstream?: boolean;
   sourceOrderNo?: string;
   redReverseBillNo?: string;
   redSourceBillNo?: string;

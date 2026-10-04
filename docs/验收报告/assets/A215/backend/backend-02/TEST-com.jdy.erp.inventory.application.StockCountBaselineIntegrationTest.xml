@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" tests="13" failures="0" errors="0" skipped="0" time="10.615">
+  <testcase name="voidDownstreamStillFreezesItsParentAndBalanceIdentityIsPartOfRecountCas" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="1.035" />
+  <testcase name="ordinarySaveDeletionAndReaddingNeverRefreshAnObservedKey" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.574" />
+  <testcase name="explicitRecountChangesBaselineOnlyAfterCompleteReentryAndLogsIt" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.535" />
+  <testcase name="countAuditWaitsForAccountPostingThenRejectsTheChangedBaseline" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.497" />
+  <testcase name="occupiedAdjustmentNumberCannotBeTakenOverAndFailedReservationRollsBack" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.498" />
+  <testcase name="identitiesVersionsAccountAndPrecisionCannotBeBypassed" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.548" />
+  <testcase name="adjustmentValidatesAllLinesBeforePostingAnyOfThem" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.509" />
+  <testcase name="netZeroMovementAndAbsentToPresentInvalidateCandidates" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.545" />
+  <testcase name="sourceAuditWaitsOnParentBeforeTakingChildLockAndRejectsConcurrentSave" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.533" />
+  <testcase name="historicalReverseUsesExactFactsWithoutDemandingOldBaselineOrAuditedParent" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.543" />
+  <testcase name="simultaneousSaveAndRecountHaveExactlyOneWinner" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.521" />
+  <testcase name="legacyUnknownAndMalformedMetadataAreNeverSilentlyRecaptured" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.555" />
+  <testcase name="sourceEditsPreserveIdentityAndMixedDirectionsValidateOnlyTheirOwnKeys" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.584" />
+</testsuite>

@@ -20,6 +20,13 @@ const issueHeaderBillNo = "SOUT900001";
 const productInHeaderBillNo = "SCRK900001";
 const transferHeaderBillNo = "DBD900001";
 const countHeaderBillNo = "PD900001";
+const countHeaderId = randomUUID();
+const countLineId = randomUUID();
+const lossHeaderId = randomUUID();
+const lossLineId = randomUUID();
+let countVersion = "0";
+let lossVersion = "0";
+let fixtureAccountSetId;
 const headerBillNos = Object.freeze({
   "material-issue-form-list": issueHeaderBillNo,
   "product-in-form-list": productInHeaderBillNo,
@@ -172,6 +179,12 @@ try {
   });
   await page.goto(frontendUrl, { waitUntil: "networkidle" });
   await loginAsAdmin(page);
+  fixtureAccountSetId = await page.evaluate(async () => {
+    const response = await fetch("/api/system/session");
+    if (!response.ok) throw new Error("A186 current session unavailable");
+    return (await response.json()).tenant?.id;
+  });
+  assert(typeof fixtureAccountSetId === "string" && /^[0-9a-f-]{36}$/.test(fixtureAccountSetId), "A186 requires the real bound account UUID");
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -249,8 +262,8 @@ try {
       evidence.requests.headerDetailGets.stockCount += 1;
       await fulfillJson(route, {
         action: "DETAIL",
-        document: { billNo: countHeaderBillNo, billDate: "2026-08-16", department: "A186", businessType: "盘点单", status: "DRAFT", remark: headerRemarks.stockCount },
-        lines: [{ lineNo: 1, productCode: "CP-A186-FINISH", productName: "A186 完工母件", spec: "A186", unit: "PCS", warehouseCode: "CK-001", qty: 10, systemQty: 10, diffQty: 0, unitPrice: 1 }]
+        document: { id: countHeaderId, version: countVersion, expectedAccountSetId: fixtureAccountSetId, hasDownstream: false, billNo: countHeaderBillNo, billDate: "2026-08-16", department: "A186", businessType: "盘点单", status: "DRAFT", remark: headerRemarks.stockCount },
+        lines: [{ lineId: countLineId, lineNo: 1, baselineStatus: "CURRENT", baselineCapturedAt: "2026-08-16T00:00:00Z", productCode: "CP-A186-FINISH", productName: "A186 完工母件", spec: "A186", unit: "PCS", warehouseCode: "CK-001", qty: 10, systemQty: 10, diffQty: 0, unitPrice: 1 }]
       });
       return;
     }
@@ -267,6 +280,14 @@ try {
           ? transferHeaderBillNo
           : countHeaderBillNo;
       assert(String(payload.billNo ?? "") === billNo, `${headerDraftType} save must update the exact opened draft`, payload);
+      if (headerDraftType === "stockCount") {
+        assert(payload.documentId === countHeaderId && payload.version === countVersion
+          && payload.expectedAccountSetId === fixtureAccountSetId, "count save must bind the displayed identity/version/account", payload);
+        assert(payload.lines.length === 1 && payload.lines[0].lineId === countLineId
+          && payload.lines[0].productCode === "CP-A186-FINISH" && payload.lines[0].warehouseCode === "CK-001",
+          "count remark save must retain the exact displayed line", payload.lines);
+        countVersion = String(BigInt(countVersion) + 1n);
+      }
       evidence.requests.headerDrafts.push({ type: headerDraftType, payload });
       headerRemarks[headerDraftType] = String(payload.remark ?? "");
       await fulfillJson(route, { billNo, status: "DRAFT" }, 201);
@@ -341,7 +362,10 @@ try {
       return;
     }
     if (method === "POST" && url.pathname === "/api/stock-count-losses/draft") {
-      evidence.requests.lossDrafts.push(request.postDataJSON());
+      const payload = request.postDataJSON();
+      assert(!payload.documentId && payload.version === undefined && payload.expectedAccountSetId === fixtureAccountSetId,
+        "manual loss create must bind the current account without inventing a persisted identity", payload);
+      evidence.requests.lossDrafts.push(payload);
       await fulfillJson(route, { billNo: lossBillNo, status: "DRAFT" }, 201);
       return;
     }
@@ -349,6 +373,7 @@ try {
       await fulfillJson(route, {
         action: "DETAIL",
         document: {
+          id: lossHeaderId, version: lossVersion, expectedAccountSetId: fixtureAccountSetId,
           billNo: lossBillNo,
           billDate: "2026-08-16",
           department: `A186 output ${runShort}`,
@@ -357,6 +382,7 @@ try {
           frozenStatus: "NORMAL"
         },
         lines: [{
+          lineId: lossLineId,
           lineNo: 1,
           productCode: "CP-001",
           productName: "A186 盘亏商品",
@@ -372,7 +398,11 @@ try {
       return;
     }
     if (method === "POST" && url.pathname === `/api/stock-count-losses/${lossBillNo}/audit`) {
+      const payload = request.postDataJSON();
+      assert(payload.documentId === lossHeaderId && payload.version === lossVersion && payload.expectedAccountSetId === fixtureAccountSetId,
+        "loss audit must bind its displayed identity/version/account", payload);
       evidence.requests.lossAudits += 1;
+      lossVersion = String(BigInt(lossVersion) + 1n);
       lossStatus = "AUDITED";
       await fulfillJson(route, { billNo: lossBillNo, status: lossStatus });
       return;

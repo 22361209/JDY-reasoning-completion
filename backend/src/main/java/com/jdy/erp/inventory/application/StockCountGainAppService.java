@@ -3,9 +3,14 @@ package com.jdy.erp.inventory.application;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Objects;
 import java.util.Map;
 
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
+import com.jdy.erp.inventory.application.StockCountBaselineService.MutationRequest;
+import static com.jdy.erp.inventory.application.StockCountBaselineService.*;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
@@ -36,8 +41,9 @@ public class StockCountGainAppService {
     private final PostingPipeline postingPipeline;
     private final ProductSnapshotService productSnapshotService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
+    private final StockCountBaselineService baselines;
 
-    public StockCountGainAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, BillLifecycleService lifecycleService, PostingPipeline postingPipeline, NumberingService numberingService, ProductSnapshotService productSnapshotService, InventoryTraceLifecycleService inventoryTraceLifecycleService) {
+    public StockCountGainAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, BillLifecycleService lifecycleService, PostingPipeline postingPipeline, NumberingService numberingService, ProductSnapshotService productSnapshotService, InventoryTraceLifecycleService inventoryTraceLifecycleService, StockCountBaselineService baselines) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -46,11 +52,13 @@ public class StockCountGainAppService {
         this.numberingService = numberingService;
         this.productSnapshotService = productSnapshotService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
+        this.baselines = baselines;
     }
 
+    @Transactional(readOnly = true)
     public Map<String, Object> detail(String billNo) {
         var billRows = jdbcTemplate.queryForList("""
-            SELECT b.id::text AS id,
+            SELECT b.id::text AS id, b.version::text AS version,
                    b.bill_no AS "billNo",
                    sc.bill_no AS "sourceOrderNo",
                    to_char(b.bill_date, 'YYYY-MM-DD') AS "billDate",
@@ -68,7 +76,7 @@ public class StockCountGainAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "盘盈单不存在");
         }
         var lines = jdbcTemplate.queryForList("""
-            SELECT l.line_no AS "lineNo",
+            SELECT l.id::text AS "lineId", l.line_no AS "lineNo",
                    l.source_line_no AS "sourceLineNo",
                    l.product_id::text AS "productId",
                    COALESCE(l.product_code_snapshot, p.code) AS "productCode",
@@ -89,57 +97,99 @@ public class StockCountGainAppService {
             WHERE b.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
+        billRows.getFirst().put("expectedAccountSetId", baselines.accountId());
         return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
     }
 
     @Transactional
     public Map<String, Object> saveDraft(StockCountGainDraftRequest request) {
         var billNo = numberingService.assignBillNo("stockCountGain", request.billNo());
-        var totalAmount = request.lines().stream()
-            .map(line -> positive(line.qty(), "数量").multiply(nonNegativePrice(line.unitPrice())))
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
-        var bills = jdbcTemplate.queryForList("""
-            INSERT INTO stock_count_gain (bill_no, bill_date, department, document_type, business_type, status, total_amount, owner_name, remark)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT (bill_no) DO UPDATE
-            SET bill_date = EXCLUDED.bill_date,
-                department = EXCLUDED.department,
-                status = EXCLUDED.status,
-                total_amount = EXCLUDED.total_amount,
-                owner_name = EXCLUDED.owner_name,
-                remark = EXCLUDED.remark,
-                updated_at = now(),
-                version = stock_count_gain.version + 1
-            WHERE stock_count_gain.status = ?
-            RETURNING id::text AS id, bill_no AS "billNo", total_amount AS "totalAmount"
-            """,
-            billNo,
-            LocalDate.parse(validationService.required(request.billDate(), "业务日期")),
-            request.department(),
-            "STK_StockCountGain",
-            "盘盈单",
-            BillStatus.DRAFT.name(),
-            totalAmount,
-            request.ownerName(),
-            validationService.optionalText(request.remark()),
-            BillStatus.DRAFT.name()
-        );
-        if (bills.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "只有草稿盘盈单可以覆盖保存");
+        var mutation = new MutationRequest(request.documentId(), request.version(), request.expectedAccountSetId());
+        var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
+        var creating = locked == null;
+        Map<String, Object> header;
+        if (creating) {
+            if (request.documentId() != null || request.version() != null) throw conflict("目标单据不存在，不能按旧版本创建");
+            if (request.expectedAccountSetId() != null) baselines.expectedAccount(request.expectedAccountSetId());
+            var rows = jdbcTemplate.queryForList("""
+                INSERT INTO stock_count_gain (bill_no,bill_date,department,document_type,business_type,status,total_amount,owner_name,remark)
+                VALUES (?,?,?,'STK_StockCountGain','盘盈单','DRAFT',0,?,?)
+                ON CONFLICT (bill_no) DO NOTHING RETURNING id::text AS id
+                """, billNo, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.department(),
+                request.ownerName(), validationService.optionalText(request.remark()));
+            if (rows.isEmpty()) throw conflict("单号已被其他请求占用，请重新加载，不能接管新生成的来源单");
+            header = baselines.requireHeader(BILL_TABLE, billNo, true);
+        } else {
+            header = locked.header();
+            baselines.checkMutation(header, mutation, locked.sourced());
+            baselines.requireStatus(header, "DRAFT");
         }
-        var bill = bills.getFirst();
-        var billId = bill.get("id");
-        inventoryTraceLifecycleService.prepareForLineReplacement("STOCK_COUNT_GAIN", billId);
-        jdbcTemplate.update("DELETE FROM stock_count_gain_line WHERE bill_id = ?::uuid", billId);
-        insertLines(billId, request.lines());
-        return bill;
+        var billId = header.get("id");
+        if (!creating && locked.sourced()) {
+            baselines.exactSource(BILL_TABLE, locked);
+            updateSourceLines(billId, request.lines());
+        } else {
+            for (var line : request.lines()) {
+                if (line == null || line.sourceLineNo() != null) throw badRequest("手工盈亏单不能伪造盘点来源");
+            }
+            inventoryTraceLifecycleService.prepareForLineReplacement("STOCK_COUNT_GAIN", billId);
+            jdbcTemplate.update("DELETE FROM stock_count_gain_line WHERE bill_id=?::uuid", billId);
+            insertLines(billId, request.lines());
+        }
+        jdbcTemplate.update("""
+            UPDATE stock_count_gain SET bill_date=?,department=?,owner_name=?,remark=?,
+                total_amount=(SELECT COALESCE(sum(amount),0) FROM stock_count_gain_line WHERE bill_id=?::uuid),
+                updated_at=now(),version=version+? WHERE id=?::uuid
+            """, LocalDate.parse(validationService.required(request.billDate(), "业务日期")), request.department(), request.ownerName(),
+            validationService.optionalText(request.remark()), billId, creating ? 0 : 1, billId);
+        return jdbcTemplate.queryForMap("SELECT id::text AS id,bill_no AS \"billNo\",version::text AS version,total_amount AS \"totalAmount\" FROM stock_count_gain WHERE id=?::uuid", billId);
+    }
+
+    private void updateSourceLines(Object billId, List<StockCountGainLineRequest> requested) {
+        var current = baselines.adjustmentLines(BILL_TABLE, billId);
+        if (requested.size() != current.size()) throw conflict("来源盈亏单不可增加或删除差异分录");
+        var byId = new LinkedHashMap<String, Map<String, Object>>();
+        current.forEach(line -> byId.put((String) line.get("lineId"), line));
+        var seen = new HashSet<String>();
+        // Validate the complete request before updating any persisted source line.
+        for (var line : requested) {
+            if (line == null) throw badRequest("来源分录不能为空");
+            var id = uuid(line.lineId(), "来源盈亏行身份");
+            var original = byId.get(id);
+            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品", Capability.INVENTORY);
+            var warehouse = String.valueOf(lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库"));
+            if (original == null || !seen.add(id) || !Objects.equals(original.get("sourceLineNo"), line.sourceLineNo())
+                || !Objects.equals(original.get("productId"), product.id()) || !Objects.equals(original.get("warehouseId"), warehouse)
+                || positive(line.qty(), "数量").compareTo((BigDecimal) original.get("qty")) != 0) {
+                throw conflict("来源盈亏单不可修改商品、仓库、数量或来源行集合");
+            }
+            nonNegativePrice(line.unitPrice());
+        }
+        // The UUID and source binding remain intact even after audit/reverse has produced inventory facts.
+        jdbcTemplate.update("UPDATE stock_count_gain_line SET line_no=-line_no WHERE bill_id=?::uuid", billId);
+        var lineNo = 0;
+        for (var line : requested) {
+            var price = nonNegativePrice(line.unitPrice());
+            jdbcTemplate.update("UPDATE stock_count_gain_line SET line_no=?,unit_price=?,amount=qty*?,line_remark=? WHERE id=?::uuid AND bill_id=?::uuid",
+                ++lineNo, price, price, validationService.optionalText(line.lineRemark()), uuid(line.lineId(), "来源盈亏行身份"), billId);
+        }
     }
 
     @Transactional
-    public Map<String, Object> audit(String billNo) {
+    public Map<String, Object> audit(String billNo) { return audit(billNo, null); }
+
+    @Transactional
+    public Map<String, Object> audit(String billNo, MutationRequest request) {
+        var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
+        if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
+        baselines.checkMutation(locked.header(), request, locked.sourced());
+        baselines.requireStatus(locked.header(), "DRAFT");
+        baselines.lockAccount(request == null || request.expectedAccountSetId() == null ? baselines.accountId() : request.expectedAccountSetId());
+        baselines.validateAdjustmentAudit(BILL_TABLE, locked);
+
         productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.INVENTORY);
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.DRAFT, BillStatus.AUDITED,
-            "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "AUDIT", "stock_count_gain", "盘盈单不存在或已审核");
+            "id::text AS id, bill_no AS \"billNo\", status, version::text AS version", "INVENTORY", "AUDIT", "stock_count_gain", "盘盈单不存在或已审核");
         for (var line : postingLines(billNo)) {
             postingPipeline.post(PostingContext.inventory(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")), String.valueOf(line.get("warehouseCode")),
@@ -152,9 +202,18 @@ public class StockCountGainAppService {
     }
 
     @Transactional
-    public Map<String, Object> reverse(String billNo) {
+    public Map<String, Object> reverse(String billNo) { return reverse(billNo, null); }
+
+    @Transactional
+    public Map<String, Object> reverse(String billNo, MutationRequest request) {
+        var locked = baselines.lockAdjustment(BILL_TABLE, billNo);
+        if (locked == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "单据不存在");
+        baselines.checkMutation(locked.header(), request, locked.sourced());
+        baselines.requireStatus(locked.header(), "AUDITED");
+        baselines.lockAccount(request == null || request.expectedAccountSetId() == null ? baselines.accountId() : request.expectedAccountSetId());
+
         var row = lifecycleService.transition(BILL_TABLE, billNo, BillStatus.AUDITED, BillStatus.DRAFT,
-            "id::text AS id, bill_no AS \"billNo\", status", "INVENTORY", "REVERSE", "stock_count_gain", "盘盈单不存在或不能反审核");
+            "id::text AS id, bill_no AS \"billNo\", status, version::text AS version", "INVENTORY", "REVERSE", "stock_count_gain", "盘盈单不存在或不能反审核");
         for (var line : postingLines(billNo)) {
             postingPipeline.post(PostingContext.inventory(InventoryPostingCommand.document(
                 String.valueOf(line.get("productCode")), String.valueOf(line.get("warehouseCode")),
@@ -215,18 +274,22 @@ public class StockCountGainAppService {
         return price;
     }
 
-    public record StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<StockCountGainLineRequest> lines) {
-        public StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, List<StockCountGainLineRequest> lines) {
-            this(billNo, supplierCode, billDate, department, ownerName, null, lines);
+    public record StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName,
+                                            String remark, List<StockCountGainLineRequest> lines, String documentId, String version, String expectedAccountSetId) {
+        public StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<StockCountGainLineRequest> lines) {
+            this(billNo, supplierCode, billDate, department, ownerName, remark, lines, null, null, null);
         }
-
+        public StockCountGainDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, List<StockCountGainLineRequest> lines) {
+            this(billNo, supplierCode, billDate, department, ownerName, null, lines, null, null, null);
+        }
         public StockCountGainDraftRequest {
-            if (lines == null || lines.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "至少需要一条分录");
-            }
+            if (lines == null || lines.isEmpty()) throw badRequest("至少需要一条分录");
         }
     }
-
-    public record StockCountGainLineRequest(String productId, String productCode, String warehouseCode, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, String lineRemark) {
+    public record StockCountGainLineRequest(String productId, String productCode, String warehouseCode, Integer sourceLineNo, BigDecimal qty,
+                                          BigDecimal unitPrice, String lineRemark, String lineId) {
+        public StockCountGainLineRequest(String productId, String productCode, String warehouseCode, Integer sourceLineNo, BigDecimal qty, BigDecimal unitPrice, String lineRemark) {
+            this(productId, productCode, warehouseCode, sourceLineNo, qty, unitPrice, lineRemark, null);
+        }
     }
 }

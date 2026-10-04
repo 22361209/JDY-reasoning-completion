@@ -1134,10 +1134,31 @@ function createLifecycleFixture(accountSet, actorUsername, actorDisplayName, suf
 }
 
 async function runLifecycleActions(cookie, fixture, expectedUserId) {
-  const audit = await request(cookie, `/api/stock-counts/${encodeURIComponent(fixture.billNo)}/audit`, { method: "POST" });
+  const base = `/api/stock-counts/${encodeURIComponent(fixture.billNo)}`;
+  const mutation = async () => {
+    const detail = await request(cookie, base, { method: "GET" });
+    assert(detail.status === 200 && detail.data?.document?.id === fixture.billId,
+      `${fixture.accountSet.code} lifecycle detail must bind the owned count`);
+    const header = detail.data.document;
+    assert(header.expectedAccountSetId === fixture.accountSet.id && /^\d+$/.test(header.version),
+      `${fixture.accountSet.code} count concurrency identity/version missing`);
+    return { documentId: header.id, version: header.version, expectedAccountSetId: header.expectedAccountSetId };
+  };
+  // The SQL fixture deliberately has unknown historical metadata. Establish its real
+  // zero basis through the explicit business operation, never by fabricating JSON.
+  const previewIdentity = await mutation();
+  const preview = await request(cookie, `${base}/recount-preview`, { method: "POST", body: previewIdentity });
+  assert(preview.status === 200 && preview.data?.lines?.length === 1,
+    `${fixture.accountSet.code} explicit count preview failed ${preview.status}: ${preview.text}`);
+  const recounted = await request(cookie, `${base}/recount`, { method: "POST", body: {
+    ...previewIdentity,
+    lines: preview.data.lines.map((line) => ({ lineId: line.lineId, candidate: line.candidate, countedQty: "0" }))
+  } });
+  assert(recounted.status === 200, `${fixture.accountSet.code} explicit zero recount failed ${recounted.status}: ${recounted.text}`);
+  const audit = await request(cookie, `${base}/audit`, { method: "POST", body: await mutation() });
   assert(audit.status === 200 && audit.data?.status === "AUDITED", `${fixture.accountSet.code} lifecycle audit failed ${audit.status}: ${audit.text}`);
   assert(Number(audit.data?.gainCount ?? -1) === 0 && Number(audit.data?.lossCount ?? -1) === 0, `${fixture.accountSet.code} isolated lifecycle fixture must not create adjustment documents: ${audit.text}`);
-  const reverse = await request(cookie, `/api/stock-counts/${encodeURIComponent(fixture.billNo)}/reverse`, { method: "POST" });
+  const reverse = await request(cookie, `${base}/reverse`, { method: "POST", body: await mutation() });
   assert(reverse.status === 200 && reverse.data?.status === "DRAFT", `${fixture.accountSet.code} lifecycle reverse failed ${reverse.status}: ${reverse.text}`);
 
   const rows = auditRows(fixture.accountSet.schemaName, `

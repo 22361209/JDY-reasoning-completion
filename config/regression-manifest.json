@@ -81,7 +81,8 @@
       "scripts/a187-standard-document-header-remark-regression.mjs",
       "scripts/a198-database-pagination-regression.mjs",
       "scripts/a211-product-master-usability-regression.mjs",
-      "scripts/a214-opening-activation-regression.mjs"
+      "scripts/a214-opening-activation-regression.mjs",
+      "scripts/a215-stock-count-baseline-regression.mjs"
     ],
     "finance": [
       "scripts/a85-finance-posting-regression.mjs",
@@ -437,7 +438,8 @@
     "scripts/a211-product-master-usability-regression.mjs",
     "scripts/a212-product-attachments-regression.mjs",
     "scripts/a213-master-batch-name-import-regression.mjs",
-    "scripts/a214-opening-activation-regression.mjs"
+    "scripts/a214-opening-activation-regression.mjs",
+    "scripts/a215-stock-count-baseline-regression.mjs"
   ],
   "exemptions": [
     {

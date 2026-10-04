@@ -1,0 +1,129 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "suite-child",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a59-01/intent.json",
+      "sha256": "9a53e3940f83998d8fc86230959f1c9ea7c229cb20d70ab1ce8d9c77a48ca1b5",
+      "bytes": 474
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a59-01/result.json",
+      "sha256": "137781af58e9f2c51bfd030f6deb8f520ab53d5327393098c31dcafb0fca70cc",
+      "bytes": 399
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a59-01/parent-result.json",
+      "sha256": "dc1494c690e9181e51870a843f80db3dfe7d827ae4b73b1838e63f0871737596",
+      "bytes": 16726
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "records": [
+      {
+        "kind": "wrapper",
+        "value": {
+          "label": "area-a59-01",
+          "startedAt": "2026-10-04T22:27:20.845Z",
+          "predecessor": null,
+          "tier": "area:inventory",
+          "scripts": [
+            "scripts/a59-formal-login-regression.mjs"
+          ],
+          "sourcePins": {
+            "scripts/a59-formal-login-regression.mjs": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f"
+          }
+        }
+      },
+      {
+        "kind": "wrapper",
+        "value": {
+          "label": "area-a59-01",
+          "startedAt": "2026-10-04T22:27:20.845Z",
+          "endedAt": "2026-10-04T22:28:34.666Z",
+          "code": 0,
+          "signal": null,
+          "observedRunId": "b2ee530abca94183a3aa89ffca2361b3",
+          "publishedCurrent": true,
+          "staleLatest": false,
+          "ok": true,
+          "total": 1,
+          "badCount": 0
+        }
+      },
+      {
+        "kind": "parent-result",
+        "value": {
+          "runId": "b2ee530abca94183a3aa89ffca2361b3",
+          "generatedAt": "2026-10-04T22:28:34.032Z",
+          "tier": "area:inventory",
+          "resultTier": "area:inventory-only-a59-formal-login-regression",
+          "continueOnFailure": false,
+          "ok": true,
+          "total": 1,
+          "expectedTotal": 1,
+          "badCount": 0,
+          "scriptBadCount": 0,
+          "skipped": 0,
+          "startedAt": "2026-10-04T22:27:21.844Z",
+          "finishedAt": "2026-10-04T22:28:34.032Z",
+          "terminationSignal": null,
+          "scriptSelection": {
+            "mode": "selected",
+            "requestedScripts": [
+              "scripts/a59-formal-login-regression.mjs"
+            ],
+            "scripts": [
+              "scripts/a59-formal-login-regression.mjs"
+            ]
+          },
+          "results": [
+            {
+              "script": "scripts/a59-formal-login-regression.mjs",
+              "ok": true,
+              "status": 0,
+              "durationMs": 7669,
+              "startedAt": "2026-10-04T22:28:10.601Z",
+              "finishedAt": "2026-10-04T22:28:18.270Z"
+            }
+          ],
+          "closure": {
+            "auxiliaryFixtures": true,
+            "processOwnership": true,
+            "dockerLeaseClosure": true,
+            "executionIntegrity": true,
+            "suiteIdentity": true,
+            "secretScan": true,
+            "postflight": true,
+            "suiteLock": true
+          },
+          "preflight": {
+            "ok": true
+          },
+          "secretScan": {
+            "ok": true,
+            "residueFree": true,
+            "scannedChangedFiles": 3
+          },
+          "suiteIdentityCleanup": {
+            "ok": true,
+            "cleaned": false,
+            "runtimeAccessCleaned": true,
+            "closed": true,
+            "principalDeleted": false,
+            "retainedDisabled": true,
+            "reusableTombstone": true,
+            "forcedRedisSessionCount": 0,
+            "operationLogSchemaCount": 1,
+            "errorCount": 0
+          }
+        }
+      }
+    ]
+  }
+}

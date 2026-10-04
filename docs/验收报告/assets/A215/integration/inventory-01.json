@@ -1,0 +1,469 @@
+{
+  "artifactKind": "safe-field-projection",
+  "profileVersion": "a215-final-integration-v3",
+  "notAnOriginalCompleteCopy": true,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/intent.json",
+      "sha256": "0eb98c775eac7e42667ef23c730b93c79c2ba676acef2467a321b1c57f1f8dad"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/result.json",
+      "sha256": "2490f6919e987b11bfe0da35093563103c5dc7e3aa20f86df7c1a1f2e4e7cb20"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "sha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9"
+    }
+  ],
+  "content": {
+    "label": "inventory-01",
+    "parent": {
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "generatedAt": "2026-10-04T23:09:07.978Z",
+      "tier": "area:inventory",
+      "resultTier": "area:inventory-selected-30-aac0bdd81eecf3d4",
+      "continueOnFailure": true,
+      "ok": false,
+      "total": 30,
+      "expectedTotal": 30,
+      "badCount": 1,
+      "scriptBadCount": 1,
+      "skipped": 0,
+      "startedAt": "2026-10-04T22:38:43.816Z",
+      "finishedAt": "2026-10-04T23:09:07.978Z",
+      "terminationSignal": null,
+      "scriptSelection": {
+        "mode": "selected",
+        "requestedScripts": [
+          "scripts/a90-numbering-regression.mjs",
+          "scripts/a85-finance-posting-regression.mjs",
+          "scripts/a86-other-stock-in-regression.mjs",
+          "scripts/a87-other-stock-out-regression.mjs",
+          "scripts/a93-sales-out-source-selection-regression.mjs",
+          "scripts/a94-tax-amount-regression.mjs",
+          "scripts/a105-bill-lifecycle-regression.mjs",
+          "scripts/a108-delivery-notice-reservation-regression.mjs",
+          "scripts/a110-table-display-brand-regression.mjs",
+          "scripts/a176-uat-defects-regression.mjs",
+          "scripts/a179-warehouse-selector-regression.mjs",
+          "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+          "scripts/a87-stock-transfer-regression.mjs",
+          "scripts/a88-stock-count-regression.mjs",
+          "scripts/a88-stock-count-gain-regression.mjs",
+          "scripts/a88-stock-count-loss-regression.mjs",
+          "scripts/a101-stock-alert-regression.mjs",
+          "scripts/a134-security-boundary-regression.mjs",
+          "scripts/a139-list-fail-closed-regression.mjs",
+          "scripts/a142-sales-return-regression.mjs",
+          "scripts/a147-inventory-source-trace-migration-regression.mjs",
+          "scripts/a148-inventory-movement-report-regression.mjs",
+          "scripts/a151-material-scrap-backend-regression.mjs",
+          "scripts/a184-a166-usability-regression.mjs",
+          "scripts/a186-selector-bom-regression.mjs",
+          "scripts/a186-production-output-regression.mjs",
+          "scripts/a187-standard-document-header-remark-regression.mjs",
+          "scripts/a198-database-pagination-regression.mjs",
+          "scripts/a211-product-master-usability-regression.mjs",
+          "scripts/a214-opening-activation-regression.mjs"
+        ],
+        "scripts": [
+          "scripts/a90-numbering-regression.mjs",
+          "scripts/a85-finance-posting-regression.mjs",
+          "scripts/a86-other-stock-in-regression.mjs",
+          "scripts/a87-other-stock-out-regression.mjs",
+          "scripts/a93-sales-out-source-selection-regression.mjs",
+          "scripts/a94-tax-amount-regression.mjs",
+          "scripts/a105-bill-lifecycle-regression.mjs",
+          "scripts/a108-delivery-notice-reservation-regression.mjs",
+          "scripts/a110-table-display-brand-regression.mjs",
+          "scripts/a176-uat-defects-regression.mjs",
+          "scripts/a179-warehouse-selector-regression.mjs",
+          "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+          "scripts/a87-stock-transfer-regression.mjs",
+          "scripts/a88-stock-count-regression.mjs",
+          "scripts/a88-stock-count-gain-regression.mjs",
+          "scripts/a88-stock-count-loss-regression.mjs",
+          "scripts/a101-stock-alert-regression.mjs",
+          "scripts/a134-security-boundary-regression.mjs",
+          "scripts/a139-list-fail-closed-regression.mjs",
+          "scripts/a142-sales-return-regression.mjs",
+          "scripts/a147-inventory-source-trace-migration-regression.mjs",
+          "scripts/a148-inventory-movement-report-regression.mjs",
+          "scripts/a151-material-scrap-backend-regression.mjs",
+          "scripts/a184-a166-usability-regression.mjs",
+          "scripts/a186-selector-bom-regression.mjs",
+          "scripts/a186-production-output-regression.mjs",
+          "scripts/a187-standard-document-header-remark-regression.mjs",
+          "scripts/a198-database-pagination-regression.mjs",
+          "scripts/a211-product-master-usability-regression.mjs",
+          "scripts/a214-opening-activation-regression.mjs"
+        ]
+      },
+      "results": [
+        {
+          "script": "scripts/a90-numbering-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 10417,
+          "startedAt": "2026-10-04T22:39:23.554Z",
+          "finishedAt": "2026-10-04T22:39:33.971Z"
+        },
+        {
+          "script": "scripts/a85-finance-posting-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 38071,
+          "startedAt": "2026-10-04T22:39:34.193Z",
+          "finishedAt": "2026-10-04T22:40:12.264Z"
+        },
+        {
+          "script": "scripts/a86-other-stock-in-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 35082,
+          "startedAt": "2026-10-04T22:40:12.484Z",
+          "finishedAt": "2026-10-04T22:40:47.566Z"
+        },
+        {
+          "script": "scripts/a87-other-stock-out-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 42919,
+          "startedAt": "2026-10-04T22:40:47.788Z",
+          "finishedAt": "2026-10-04T22:41:30.707Z"
+        },
+        {
+          "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 9220,
+          "startedAt": "2026-10-04T22:41:30.928Z",
+          "finishedAt": "2026-10-04T22:41:40.148Z"
+        },
+        {
+          "script": "scripts/a94-tax-amount-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 7111,
+          "startedAt": "2026-10-04T22:41:40.365Z",
+          "finishedAt": "2026-10-04T22:41:47.476Z"
+        },
+        {
+          "script": "scripts/a105-bill-lifecycle-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 25730,
+          "startedAt": "2026-10-04T22:41:47.698Z",
+          "finishedAt": "2026-10-04T22:42:13.428Z"
+        },
+        {
+          "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 10676,
+          "startedAt": "2026-10-04T22:42:13.648Z",
+          "finishedAt": "2026-10-04T22:42:24.324Z"
+        },
+        {
+          "script": "scripts/a110-table-display-brand-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 6883,
+          "startedAt": "2026-10-04T22:42:24.546Z",
+          "finishedAt": "2026-10-04T22:42:31.429Z"
+        },
+        {
+          "script": "scripts/a176-uat-defects-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 2315,
+          "startedAt": "2026-10-04T22:42:31.645Z",
+          "finishedAt": "2026-10-04T22:42:33.960Z"
+        },
+        {
+          "script": "scripts/a179-warehouse-selector-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 2344,
+          "startedAt": "2026-10-04T22:42:34.177Z",
+          "finishedAt": "2026-10-04T22:42:36.521Z"
+        },
+        {
+          "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 2277,
+          "startedAt": "2026-10-04T22:42:36.743Z",
+          "finishedAt": "2026-10-04T22:42:39.020Z"
+        },
+        {
+          "script": "scripts/a87-stock-transfer-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 69862,
+          "startedAt": "2026-10-04T22:42:39.235Z",
+          "finishedAt": "2026-10-04T22:43:49.097Z"
+        },
+        {
+          "script": "scripts/a88-stock-count-regression.mjs",
+          "ok": false,
+          "status": 1,
+          "durationMs": 39061,
+          "startedAt": "2026-10-04T22:43:49.318Z",
+          "finishedAt": "2026-10-04T22:44:28.379Z"
+        },
+        {
+          "script": "scripts/a88-stock-count-gain-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 46513,
+          "startedAt": "2026-10-04T22:44:28.597Z",
+          "finishedAt": "2026-10-04T22:45:15.110Z"
+        },
+        {
+          "script": "scripts/a88-stock-count-loss-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 58082,
+          "startedAt": "2026-10-04T22:45:15.328Z",
+          "finishedAt": "2026-10-04T22:46:13.410Z"
+        },
+        {
+          "script": "scripts/a101-stock-alert-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 20342,
+          "startedAt": "2026-10-04T22:46:13.627Z",
+          "finishedAt": "2026-10-04T22:46:33.969Z"
+        },
+        {
+          "script": "scripts/a134-security-boundary-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 50460,
+          "startedAt": "2026-10-04T22:46:34.190Z",
+          "finishedAt": "2026-10-04T22:47:24.650Z"
+        },
+        {
+          "script": "scripts/a139-list-fail-closed-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 17614,
+          "startedAt": "2026-10-04T22:47:24.869Z",
+          "finishedAt": "2026-10-04T22:47:42.483Z"
+        },
+        {
+          "script": "scripts/a142-sales-return-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 406414,
+          "startedAt": "2026-10-04T22:47:42.702Z",
+          "finishedAt": "2026-10-04T22:54:29.116Z"
+        },
+        {
+          "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 179981,
+          "startedAt": "2026-10-04T22:54:29.344Z",
+          "finishedAt": "2026-10-04T22:57:29.325Z"
+        },
+        {
+          "script": "scripts/a148-inventory-movement-report-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 2739,
+          "startedAt": "2026-10-04T22:57:29.551Z",
+          "finishedAt": "2026-10-04T22:57:32.290Z"
+        },
+        {
+          "script": "scripts/a151-material-scrap-backend-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 2295,
+          "startedAt": "2026-10-04T22:57:32.508Z",
+          "finishedAt": "2026-10-04T22:57:34.803Z"
+        },
+        {
+          "script": "scripts/a184-a166-usability-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 7012,
+          "startedAt": "2026-10-04T22:57:35.021Z",
+          "finishedAt": "2026-10-04T22:57:42.033Z"
+        },
+        {
+          "script": "scripts/a186-selector-bom-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 10610,
+          "startedAt": "2026-10-04T22:57:42.252Z",
+          "finishedAt": "2026-10-04T22:57:52.862Z"
+        },
+        {
+          "script": "scripts/a186-production-output-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 8170,
+          "startedAt": "2026-10-04T22:57:53.083Z",
+          "finishedAt": "2026-10-04T22:58:01.253Z"
+        },
+        {
+          "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 8116,
+          "startedAt": "2026-10-04T22:58:01.475Z",
+          "finishedAt": "2026-10-04T22:58:09.591Z"
+        },
+        {
+          "script": "scripts/a198-database-pagination-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 75165,
+          "startedAt": "2026-10-04T22:58:09.810Z",
+          "finishedAt": "2026-10-04T22:59:24.975Z"
+        },
+        {
+          "script": "scripts/a211-product-master-usability-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 158553,
+          "startedAt": "2026-10-04T22:59:25.196Z",
+          "finishedAt": "2026-10-04T23:02:03.749Z"
+        },
+        {
+          "script": "scripts/a214-opening-activation-regression.mjs",
+          "ok": true,
+          "status": 0,
+          "durationMs": 397592,
+          "startedAt": "2026-10-04T23:02:03.976Z",
+          "finishedAt": "2026-10-04T23:08:41.568Z"
+        }
+      ],
+      "closure": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "secretScan": true,
+        "postflight": true,
+        "suiteLock": true
+      },
+      "preflight": {
+        "ok": true
+      },
+      "secretScan": {
+        "ok": true,
+        "residueFree": true,
+        "scannedChangedFiles": 266
+      },
+      "suiteIdentityCleanup": {
+        "ok": true,
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 28,
+        "operationLogSchemaCount": 1,
+        "errorCount": 0
+      }
+    },
+    "wrapper": {
+      "label": "inventory-01",
+      "startedAt": "2026-10-04T22:38:42.676Z",
+      "endedAt": "2026-10-04T23:09:08.778Z",
+      "code": 1,
+      "signal": null,
+      "observedRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "publishedCurrent": true,
+      "staleLatest": false,
+      "ok": false,
+      "total": 30,
+      "badCount": 1
+    },
+    "intent": {
+      "label": "inventory-01",
+      "startedAt": "2026-10-04T22:38:42.676Z",
+      "predecessor": null,
+      "tier": "area:inventory",
+      "scripts": [
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a176-uat-defects-regression.mjs",
+        "scripts/a179-warehouse-selector-regression.mjs",
+        "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "scripts/a87-stock-transfer-regression.mjs",
+        "scripts/a88-stock-count-regression.mjs",
+        "scripts/a88-stock-count-gain-regression.mjs",
+        "scripts/a88-stock-count-loss-regression.mjs",
+        "scripts/a101-stock-alert-regression.mjs",
+        "scripts/a134-security-boundary-regression.mjs",
+        "scripts/a139-list-fail-closed-regression.mjs",
+        "scripts/a142-sales-return-regression.mjs",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "scripts/a148-inventory-movement-report-regression.mjs",
+        "scripts/a151-material-scrap-backend-regression.mjs",
+        "scripts/a184-a166-usability-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a186-production-output-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs"
+      ],
+      "sourcePins": {
+        "scripts/a90-numbering-regression.mjs": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+        "scripts/a85-finance-posting-regression.mjs": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+        "scripts/a86-other-stock-in-regression.mjs": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+        "scripts/a87-other-stock-out-regression.mjs": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+        "scripts/a93-sales-out-source-selection-regression.mjs": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+        "scripts/a94-tax-amount-regression.mjs": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+        "scripts/a105-bill-lifecycle-regression.mjs": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+        "scripts/a108-delivery-notice-reservation-regression.mjs": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+        "scripts/a110-table-display-brand-regression.mjs": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+        "scripts/a176-uat-defects-regression.mjs": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+        "scripts/a179-warehouse-selector-regression.mjs": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+        "scripts/a180-warehouse-selector-initial-filter-regression.mjs": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+        "scripts/a87-stock-transfer-regression.mjs": "f59fff29892a6a4bc860189c5a31cb959c097ebf01a64a421afb1d55b64016c2",
+        "scripts/a88-stock-count-regression.mjs": "c3635cb86c40ecf6a43eea41d399e928d15a74c19fc7f4e2b8524fceba4a26fa",
+        "scripts/a88-stock-count-gain-regression.mjs": "1fe0b1fd2475a9ed9f78db358d8db15bf89a9b8b2b5fb63f11bb909d3d31b28d",
+        "scripts/a88-stock-count-loss-regression.mjs": "af27e0be6bbf2d33c3fb0171a8bf41292a4e86c529e6d8b8660b6ff8f6a56ee6",
+        "scripts/a101-stock-alert-regression.mjs": "962b36637f9aaff17b8b3790d2e94020380f7fbc850cc1a7e8a0e2bae26ff201",
+        "scripts/a134-security-boundary-regression.mjs": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+        "scripts/a139-list-fail-closed-regression.mjs": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+        "scripts/a142-sales-return-regression.mjs": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+        "scripts/a148-inventory-movement-report-regression.mjs": "39265ea7e7c490284592409f6c010f5da3284da7d2559c495a754da66247509b",
+        "scripts/a151-material-scrap-backend-regression.mjs": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+        "scripts/a184-a166-usability-regression.mjs": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+        "scripts/a186-selector-bom-regression.mjs": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+        "scripts/a186-production-output-regression.mjs": "c73cd71ba4bcf648d2a958c8d1c07db07d60b126a5f352724491d167f997030b",
+        "scripts/a187-standard-document-header-remark-regression.mjs": "8ed88df707f446a44243cd2b53e077245957f6519b88d5ec3d1de4724f775b18",
+        "scripts/a198-database-pagination-regression.mjs": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+        "scripts/a211-product-master-usability-regression.mjs": "3f4e526afafb777ab6dcf87accb7467798c5bc53dc13f1cb9103bfa2e64ca7de",
+        "scripts/a214-opening-activation-regression.mjs": "a120407c3c56f6f1eb3ec39239de2484996a8640cebbf072f14892cfaf8da241"
+      }
+    },
+    "runtimeFingerprintEvidence": {
+      "frontendRequired": true,
+      "expectedBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+      "directBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+      "frontendBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8"
+    },
+    "sourceParentSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+    "sourceIntentSha256": "0eb98c775eac7e42667ef23c730b93c79c2ba676acef2467a321b1c57f1f8dad",
+    "sourceWrapperSha256": "2490f6919e987b11bfe0da35093563103c5dc7e3aa20f86df7c1a1f2e4e7cb20"
+  }
+}

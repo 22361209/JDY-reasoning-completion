@@ -85,20 +85,22 @@ export function assertA214RejectedWriteLogAppend({ before, after, receipt, actor
  * created tenant and the actual closure results of its registered identities. */
 export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, sql, owner }) {
   assert.equal(apiBase, "http://127.0.0.1:8080");
-  assert.match(label, /^(?:(?:a141|a142|a163)_(?:main|fault)|a214_(?:main|isolation))$/);
+  assert.match(label, /^(?:(?:a141|a142|a163)_(?:main|fault)|a214_(?:main|isolation)|a215_main)$/);
   assert.match(runId, /^[a-zA-Z0-9_-]{8,80}$/);
   assert.equal(typeof sql, "function");
   assertActor(owner);
   const openingActivationFixture = label.startsWith("a214_");
+  const countBaselineFixture = label === "a215_main";
+  const accountLifecycleFixture = openingActivationFixture || countBaselineFixture;
   const suffix = randomBytes(8).toString("hex");
   const plan = {
-    code: `${openingActivationFixture ? "A214" : "A209R6"}-${label.toUpperCase()}-${suffix.toUpperCase()}`,
-    schemaName: `tenant_${openingActivationFixture ? "a214" : "r6"}_${label}_${suffix}`,
-    name: `${openingActivationFixture ? "A214" : "R6"} ${label} ${suffix}`,
-    environment: `${openingActivationFixture ? "A214" : "R6"} owned ${runId}`,
+    code: `${countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "A209R6"}-${label.toUpperCase()}-${suffix.toUpperCase()}`,
+    schemaName: `tenant_${countBaselineFixture ? "a215" : openingActivationFixture ? "a214" : "r6"}_${label}_${suffix}`,
+    name: `${countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} ${label} ${suffix}`,
+    environment: `${countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} owned ${runId}`,
     accountingPeriod: "2026-10", businessPeriod: "2026-10"
   };
-  const directory = path.join(rootDir, "verification", openingActivationFixture ? "a214-owned" : "a209-r6");
+  const directory = path.join(rootDir, "verification", countBaselineFixture ? "a215-owned" : openingActivationFixture ? "a214-owned" : "a209-r6");
   mkdirSync(directory, { recursive: true });
   const prefix = path.join(directory, `${label}-${suffix}`);
   const actors = new Map([[owner.userId, owner]]);
@@ -173,14 +175,14 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     assert(!responseId || a.id === responseId, "R6 response UUID mismatch");
     for (const [key, value] of Object.entries({ code: plan.code, name: plan.name, environment: plan.environment,
       schema_name: plan.schemaName, database_name: baseline.database.database, attachment_prefix: `account-sets/${plan.code}`,
-      redis_key_prefix: plan.code, ...(!openingActivationFixture || !account ? { version: 0, initialized: false } : {}), enabled: true })) equal(a[key], value);
+      redis_key_prefix: plan.code, ...(!accountLifecycleFixture || !account ? { version: 0, initialized: false } : {}), enabled: true })) equal(a[key], value);
     assert.equal(namespaceCount, 1);
     const audit = query("creation-audit", `SELECT COALESCE(jsonb_agg(to_jsonb(l) ORDER BY id),'[]'::jsonb) FROM public.sys_operation_log l
       WHERE action_code='CREATE_ACCOUNT_SET' AND target_type='sys_account_set' AND target_id=${literal(a.id)}::uuid
       AND target_no=${literal(plan.code)} AND success=TRUE AND operated_by=${literal(owner.userId)}::uuid AND actor_username=${literal(owner.username)}`);
     assert.equal(audit.length, 1, "R6 creation audit does not prove ownership");
     if (account) { equal(a, account); equal(metadata(plan.schemaName), initial.metadata); return account; }
-    if (openingActivationFixture) {
+    if (accountLifecycleFixture) {
       equal(a.inventory_opening_locked, false);
       equal(a.inventory_opening_locked_at, null);
       equal(a.inventory_opening_lock_reason, null);
@@ -240,10 +242,11 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
   // before row, bind the actor/route/result, and prove the fixed field delta plus
   // the transaction's audit record and server timestamps before advancing CAS.
   function beginAccountLifecycle(operation, actor, document = null) {
-    assert(openingActivationFixture, "R6 account lifecycle is exclusive to A214");
+    assert(accountLifecycleFixture, "R6 account lifecycle is exclusive to A214 and A215 main");
     assert(account && !cleanupStarted && !lifecycleIntent, "A214 lifecycle is already pending or closing");
     assert(actors.get(actor.userId) === actor, "A214 lifecycle actor is not registered");
     assert(["initialize", "manual", "first-formal"].includes(operation));
+    assert(!countBaselineFixture || operation !== "first-formal", "A215 fixture uses explicit manual activation only");
     assert.equal(account.inventory_opening_locked, false);
     if (operation === "initialize") assert(!initializedRecorded && account.initialized === false);
     else assert(initializedRecorded && !activationRecorded);
@@ -261,7 +264,7 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     return intent.id;
   }
   function recordAccountLifecycle(intentId, receipt, activation = null) {
-    assert(openingActivationFixture && lifecycleIntent?.id === intentId && !cleanupStarted,
+    assert(accountLifecycleFixture && lifecycleIntent?.id === intentId && !cleanupStarted,
       "A214 lifecycle lacks the exact pending intent");
     const intent = lifecycleIntent, operation = intent.operation;
     assert.equal(receipt?.status, 200); assert.equal(receipt?.method, "POST");
@@ -337,6 +340,7 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     facts.lifecycleTransitions = Number(initializedRecorded) + Number(activationRecorded);
   }
   function recordNumberedDocument(documentType, billNo) {
+    assert(!countBaselineFixture, "A215 must restore all owned numbering rows to its initial empty state");
     assert(account && !cleanupStarted);
     // A163 owns a transfer-only numbering contract. Existing receipt fixtures
     // cannot authorize a transfer row, nor can A163 authorize receipt numbering.

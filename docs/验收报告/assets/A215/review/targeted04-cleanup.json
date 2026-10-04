@@ -1,0 +1,139 @@
+{
+  "status": "PASS_CHILD_CLEANUP_EVIDENCE",
+  "reviewedAt": "2026-10-04T22:41:47.996522+00:00",
+  "parentRunId": "66eb63a4bfd640b9bf12497f08adf9ab",
+  "childRunId": "A215-45086a56e773419e",
+  "scope": "Independent read-only verification of completed child lock release, business cleanup, identity closure and owned schema cleanup evidence; parent eight finalizers are not reviewed or implied.",
+  "findings": [],
+  "childTerminal": {
+    "ok": true,
+    "businessComplete": true,
+    "assertions": 23,
+    "screenshots": 3,
+    "unknownWrite": false,
+    "recoveryFailed": false,
+    "clientsClosed": true,
+    "endedAt": "2026-10-04T22:36:39.878Z",
+    "sourcePinsUnchangedAndCurrentHashesEqual": true
+  },
+  "lockRelease": {
+    "observedFullRows": 1,
+    "releasedRows": 1,
+    "remainingRows": 0,
+    "documentType": "stockCountLoss",
+    "billNo": "PK-PD000002",
+    "ownedActorProfileMatched": true,
+    "confirmedOwnedDocumentMatched": true,
+    "browserAcquireStatus": 200,
+    "originalSessionStatus": 200,
+    "authenticatedActorAndTenantIdCodeSchemaMatched": true,
+    "releaseMethod": "DELETE",
+    "releaseStatus": 200,
+    "releaseBody": {
+      "ok": true,
+      "released": true
+    },
+    "overrideRequests": 0,
+    "apiExpiryMatchedAtMilliseconds": true,
+    "fullSqlTimestampPrecisionPreserved": true,
+    "businessFullSnapshotHashBeforeAfter": "ebb8621d8b1ba90ebc9c6f1b6017701a911830154bff8b899d247b03677e63a1",
+    "registryFullRowBeforeAfterEqual": true
+  },
+  "cleanup": {
+    "businessTables": 14,
+    "deletedBusinessRowCount": 78,
+    "perTableCounts": {
+      "md_product": 4,
+      "stock_count": 3,
+      "inv_stock_txn": 14,
+      "other_stock_out": 2,
+      "stock_count_gain": 1,
+      "stock_count_line": 4,
+      "stock_count_loss": 3,
+      "inv_stock_balance": 4,
+      "inv_stock_opening": 4,
+      "sys_operation_log": 31,
+      "other_stock_out_line": 2,
+      "stock_count_gain_line": 1,
+      "stock_count_loss_line": 3,
+      "document_number_sequence": 2
+    },
+    "exactIdsAndCompleteRowHashesMatched": true,
+    "ownedTablesComparedToInitial": 92,
+    "all92BeforeDropEqualInitial": true,
+    "numberingRowsRestoredEmpty": true,
+    "all3ActorsFenceClosedActiveCountZero": true,
+    "all3ActorsIdentityClosed": true,
+    "identityErrors": 0,
+    "identityDiagnostics": 0,
+    "schemaRemovedReceipt": true,
+    "otherAccountsUnchangedReceipt": true,
+    "sharedAdminUnchangedReceipt": true,
+    "deferred": false,
+    "errors": []
+  },
+  "proofBoundary": "Reads existing recorded full rows, API receipts, SQL result summaries and helper completion journals only; no independent live DB/API probe was performed. Helper closed journal is written after successful RESTRICT drop, absence probes and original shared/other-tenant baseline assertions.",
+  "rollingArtifactBoundary": "The rolling verification/a215-stock-count-baseline-regression.json changed back to historical run A215-2b00bc53e3b4083e during review, consistent with parent artifact-baseline restoration but not independently accepted here. This report uses only the fixed per-run result and current-run journals as child evidence.",
+  "parentFinalizers": {
+    "status": "NOT_REVIEWED_BY_THIS_TASK",
+    "requiredSeparateParentEvidence": true
+  },
+  "visualReview": {
+    "status": "OUTSIDE_THIS_REVIEW",
+    "existingReport": "/tmp/a215-final-visual-review-04.json"
+  },
+  "evidenceHashes": {
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0145-main-observed-document-locks.json": "7b5ba9104ba00d860f6e1c9e672f7966505b52a175ba458dc82c910a613afa9f",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0146-main-before-owned-lock-release.json": "837cf76ff25fd2d10a46ff25a245d5a8b23d87d68ae728769a833ea038804d2f",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0147-api-intent.json": "524d30089d25b02811b6fbfca859915a0f74390798e401c1cf7ed131f4e725d5",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0148-api-receipt.json": "d10566b18a3ef20b5becea4cf133c13fa9f82123ea2645a35443f58ca078677d",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0149-main-after-owned-lock-release.json": "4eee06a68bf131c888df2cc9046fcd3608193d7d2ac1afa32481728b660c6442",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0150-main-owned-locks-released.json": "80f5829ee8d8a4957717450b2b4c68f05b45e5cebf648262b3131e700e737014",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0151-main-before-delete.json": "86b1d971403ea8f07c5aa73ab2ce76401cb62b3eae0eb713bb71bfb6bed2f0ae",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0152-main-business-deleted.json": "d3eceae4a120b7c27bb48cee9b56fd450f7dfda58e9d82810ea2f74bcb7ecc5e",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0153-main-closed.json": "6f8657f5129ccf648d94563f03d8b55d0ccdefa930a899332b9e1ae150d35e6b",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0154-protected-final.json": "c24221a3d14efcd6a865f119f62d1c56378578c9f3d05aad6268879abd2bea4c",
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215-owned/a215_main-bcca70a475d56e81-001-owned.json": "8c23857cb484780a45c531fc28cfbb815110674d82d76bd580118ec9885a8ab4",
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215-owned/a215_main-bcca70a475d56e81-007-lifecycle-confirmed.json": "f2755c0399c556e6d17a27aa58795399d62c9401ed673e42ac202c5c0067579d",
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215-owned/a215_main-bcca70a475d56e81-008-drained.json": "5c04f6eb2a3ffce260455a77b410e5376969552f5b4d18864163ac9e43badb0e",
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215-owned/a215_main-bcca70a475d56e81-009-identities.json": "d3c2d39325b36abc1f3dedcef82a2e5fdc9fcfedc75e1fb14103c536033b6a57",
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215-owned/a215_main-bcca70a475d56e81-010-before-drop.json": "df89b3bb0ecc48f1068358efd442d0d9301abf0e14f039b4155229bbbd930b0e",
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215-owned/a215_main-bcca70a475d56e81-011-closed.json": "ea2aa039d21ec96af468c4369317a2a25f68317afd6ac7e80eea71353d5d1be3",
+    "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/45086a56e773419e/result.json": "d413260dc67a2b745826df184b71b058d2203f64c6c28cb2cdd190411495e11c",
+    "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a215-stock-count-baseline-regression.mjs": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c",
+    "/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/regression-owned-account-set-fixture.mjs": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0143-protected-business-complete.json": "232bfd762f438de97af4c2255e84a78a8d033fce0a81a928f1148c50c38040d4",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-45086a56e773419e/0144-before-cleanup.json": "7f4202c809bf1b2f6bb904538e3c31c5f436ba55a95c2dae03ba29e321794661"
+  },
+  "performed": {
+    "repositoryWrite": false,
+    "database": false,
+    "api": false,
+    "browser": false,
+    "gates": false,
+    "regressionScriptExecution": false
+  },
+  "countReconciliation": {
+    "businessFactsExactTableCounts": {
+      "total": 78,
+      "nonLogRows": 47,
+      "sys_operation_log": 31
+    },
+    "cleanupExactRows": {
+      "total": 78,
+      "nonLogRows": 47,
+      "sys_operation_log": 31
+    },
+    "perTableDifference": {},
+    "checkedStages": [
+      "0143-protected-business-complete.json",
+      "0144-before-cleanup.json",
+      "0151-main-before-delete.json",
+      "0152-main-business-deleted.json",
+      "0154-protected-final.json"
+    ],
+    "allCheckedStagesExpectedTotal": 78,
+    "allCheckedStagesExpectedLogCount": 31,
+    "correction": "The reviewer briefly reported 83 in a progress message. That was a reviewer counting error, not a recorded increase of 5 rows. No evidence supports a 36-log cleanup total in this run."
+  }
+}

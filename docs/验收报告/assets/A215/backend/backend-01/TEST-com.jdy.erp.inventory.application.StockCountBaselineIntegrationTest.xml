@@ -1,0 +1,42 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" tests="13" failures="0" errors="13" skipped="0" time="6.297">
+  <testcase name="voidDownstreamStillFreezesItsParentAndBalanceIdentityIsPartOfRecountCas" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.487">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: 8289ef2f1c9de5e7ceca430abb9df75e61b6491e74c5d49654794dae167fd158</error>
+  </testcase>
+  <testcase name="ordinarySaveDeletionAndReaddingNeverRefreshAnObservedKey" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.478">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: 01724c865a44b899662711cc8141b8d795b4d8b248e93d1756c448536a61d9e6</error>
+  </testcase>
+  <testcase name="explicitRecountChangesBaselineOnlyAfterCompleteReentryAndLogsIt" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.477">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: 07e028d80655071a0f52aeb115cd052b7779155139e212e9f16302f0aada254f</error>
+  </testcase>
+  <testcase name="countAuditWaitsForAccountPostingThenRejectsTheChangedBaseline" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.492">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: 14813938b474f91a71a7424db5a5186771df6b9a99afcf16c7722a20df5fe5c0</error>
+  </testcase>
+  <testcase name="occupiedAdjustmentNumberCannotBeTakenOverAndFailedReservationRollsBack" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.482">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: bda70eddabfad0e8ee064b7ca0d4500748b111f97948f7389e7bf8c6b6ae439c</error>
+  </testcase>
+  <testcase name="identitiesVersionsAccountAndPrecisionCannotBeBypassed" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.476">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: f2e32c6e8c43fc37346b8facb691cc955e5be4e7552ffc288fbc6377d7885e03</error>
+  </testcase>
+  <testcase name="adjustmentValidatesAllLinesBeforePostingAnyOfThem" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.484">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: aeb1c1090b67017933c1e73c4b009ce02dd77ca37fb0c596be8880b51af49d01</error>
+  </testcase>
+  <testcase name="netZeroMovementAndAbsentToPresentInvalidateCandidates" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.488">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: f249fbc2b71920f00db4c0a989c8c0780239db371b289f6285c54e537afb6c38</error>
+  </testcase>
+  <testcase name="sourceAuditWaitsOnParentBeforeTakingChildLockAndRejectsConcurrentSave" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.485">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: e9ad490d9d9ddaacd877f25c5f4b73d5422d517c0cba27bed8d2bbfec92bdda1</error>
+  </testcase>
+  <testcase name="historicalReverseUsesExactFactsWithoutDemandingOldBaselineOrAuditedParent" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.484">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: fffa90ac1c433d34c927e724475eb62ff4e830a2e42a76feca7173a5c8fdf59b</error>
+  </testcase>
+  <testcase name="simultaneousSaveAndRecountHaveExactlyOneWinner" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.488">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: 3c5805b72b7dc8dcb0a075d32d8a7f5f926f8b8c56ae85b6ea01635fc90d7af9</error>
+  </testcase>
+  <testcase name="legacyUnknownAndMalformedMetadataAreNeverSilentlyRecaptured" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.486">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: 3f6b8170078c977aaa80f010c72f7eac4d15c11ea6be86b9d9e5f1c2f1ca231f</error>
+  </testcase>
+  <testcase name="sourceEditsPreserveIdentityAndMixedDirectionsValidateOnlyTheirOwnKeys" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.479">
+    <error type="org.springframework.web.server.ResponseStatusException" message="409 CONFLICT &quot;单据编号只能由系统自动生成，不能手工指定&quot;">Original diagnostic SHA256: 32ddff2f90156d4a07b860623c326a672f2e3a291f190d9cd8a591ef8b4377a6</error>
+  </testcase>
+</testsuite>

@@ -1,0 +1,75 @@
+{
+  "reviewedAt": "2026-10-04T22:13:34.566323+00:00",
+  "reviewKind": "read-only-public-summary-and-visual",
+  "repoMutation": false,
+  "runtimeExecution": false,
+  "publicRecoveryReview": {
+    "status": "pass",
+    "files": [
+      "verification/a215/targeted-02-recovery/incident-summary.json",
+      "verification/a215/targeted-02-recovery/restoration-summary.json",
+      "verification/a215/targeted-02-recovery/a215-targeted02-independent-review.json",
+      "verification/a215/targeted-02-recovery/original-child-result.json"
+    ],
+    "credentialValuesFound": false,
+    "originalFailurePreserved": true,
+    "missingAuditEvidenceLimitationPreserved": true,
+    "note": "restoration-summary records A147 still running at capture time; final delivery should separately cite later area-a147-01 closure instead of rewriting this historical snapshot."
+  },
+  "visualReview": {
+    "status": "changes-required",
+    "parentRunId": "a1887b6dbc4546639d605268040ef802",
+    "childRunId": "A215-733b5e4bdaaf7efa",
+    "captureStage": "three required screenshots present; parent/child final gate not reviewed here",
+    "images": [
+      {
+        "name": "fixed-baseline-conflict",
+        "imagePath": "verification/a215/733b5e4bdaaf7efa/fixed-baseline-conflict.png",
+        "sha256": "672ba5590c392e171bebd64ae340f60f4d6d3b23b312036b2b640a49a5306732",
+        "width": 1920,
+        "height": 1080,
+        "domPath": "verification/a215/733b5e4bdaaf7efa/fixed-baseline-conflict-dom.txt",
+        "domSha256": "2c02c91274106564df1e79346910b7808dcf56c26c73ffb0076215e35bceed8d"
+      },
+      {
+        "name": "recount-empty-new-quantity",
+        "imagePath": "verification/a215/733b5e4bdaaf7efa/recount-empty-new-quantity.png",
+        "sha256": "8550f3c81eed8f29232a3b2a7367bfdac53c23334c3e9a746d4f4226270b17e5",
+        "width": 1920,
+        "height": 1080,
+        "domPath": "verification/a215/733b5e4bdaaf7efa/recount-empty-new-quantity-dom.txt",
+        "domSha256": "be5843844a5a426e93ebc06a28f8f0e2f4210eb0939e006edfc7f567d8f71e92"
+      },
+      {
+        "name": "source-adjustment-blocked",
+        "imagePath": "verification/a215/733b5e4bdaaf7efa/source-adjustment-blocked.png",
+        "sha256": "22fa371c6c73cd91b2e2bad4cc7f72aa6d67325e243cd742dfbc743c8ba099bb",
+        "width": 1920,
+        "height": 1080,
+        "domPath": "verification/a215/733b5e4bdaaf7efa/source-adjustment-blocked-dom.txt",
+        "domSha256": "398e084b9f7eed47c9a58be7a100a35e0aa866905d45c9fbdcb58a1e6ac412c3"
+      }
+    ],
+    "confirmed": [
+      "Conflict page remains DRAFT and visibly retains book baseline 100, counted quantity 95 and difference -5, with changed-inventory warning and explicit recount action.",
+      "Recount step 2 visibly compares old baseline 100, old count/difference 95/-5 and current inventory 90. DOM confirms the new count input has no value, only its re-entry placeholder; note explicitly permits the same old number but requires manual input.",
+      "Source loss page remains DRAFT with inventory-change rejection, fixed-source explanation and a new-count-document instruction. DOM shows product/warehouse/quantity disabled while price and remarks remain editable.",
+      "No disallowed tax-total terminology appears; screenshots use existing product styling."
+    ],
+    "findings": [
+      {
+        "id": "recount-right-input-clipped",
+        "severity": "P2",
+        "image": "recount-empty-new-quantity.png",
+        "finding": "At the captured 1920x1080 viewport, the rightmost new-count column and input are clipped by the modal table viewport: only roughly 20 pixels of the input remain visible at the right edge. Long product code/name text also overflows into the old-baseline cell. The candidate/input comparison is not fully readable in the default view.",
+        "evidence": "Dialog approximately x440..1480; table viewport approximately x453..1468; new count input begins around x1448 and is truncated at the viewport edge. DOM confirms the omitted column and empty input exist.",
+        "requiredOutcome": "Keep product identity wrapping inside its column and make all six comparison/input columns readable at the desktop capture width, while retaining responsive scrolling for narrower viewports.",
+        "repositoryEdited": false
+      }
+    ],
+    "limitations": [
+      "Read-only PNG/DOM review only; no browser, API, DB, tests, or source changes performed.",
+      "This visual finding does not invalidate completed business assertions, and this review does not claim parent gate or cleanup completion."
+    ]
+  }
+}

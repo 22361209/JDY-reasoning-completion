@@ -1,7 +1,8 @@
-import { onBeforeUnmount, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { initialStockCountForm } from "../../../app/documentModel";
 import type { OrderLineForm } from "../../../app/documentModel";
-import { fetchStockCountBookQuantity } from "../../../services/documentApi";
+import { fetchStockCountBookQuantity, previewStockCountRecount, submitStockCountRecount, type StockCountRecountPreview } from "../../../services/documentApi";
+import { useSessionStore } from "../../../stores/session";
 import { useDocumentModule } from "../../documents/useDocumentModule";
 
 export function useStockCountDocument(options: Parameters<typeof useDocumentModule>[1]) {
@@ -18,13 +19,13 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     defaultDepartment: "仓储部",
     defaultPartyCode: "",
     defaultUnitPrice: 0,
-    executionQtyLabel: "系统库存",
+    executionQtyLabel: "账面基准",
     remainingQtyLabel: "差异",
     reversible: true,
     initialForm: initialStockCountForm,
     riskySummaryTitle: "盘点单",
     redReverseImpact: "盘点单第一版不做红冲，差异调整通过下推盘盈/盘亏草稿处理。",
-    reverseImpact: "盘点单本身不动库存，反审核只回滚盘点单状态。"
+    reverseImpact: "盘点单本身不动库存；存在任何历史盘盈或盘亏单时，不能反审核或原地重新盘点。"
   }, options);
 
   const activeRequestByLine = new WeakMap<OrderLineForm, number>();
@@ -33,6 +34,147 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
   const pendingTimers = new Set<number>();
   let displayedBookQuantityMessage = "";
   let disposed = false;
+  const session = useSessionStore();
+  const requestContext = computed(() => JSON.stringify([
+    session.accountSetId.value, session.masterDataSessionKey.value,
+    document.stockCountContextRevision.value, document.form.documentId,
+    document.form.billNo, document.form.version
+  ]));
+  const recountOpen = ref(false);
+  const recountBusy = ref(false);
+  const recountStep = ref<"review" | "input">("review");
+  const recountPreview = ref<StockCountRecountPreview | null>(null);
+  const recountQuantities = ref<Record<string, string>>({});
+  const recountError = ref("");
+  const recountNeedsPreview = ref(false);
+  let recountRequestSeq = 0;
+  let previewFormContents = "";
+  const canRecount = computed(() => document.isDraft.value && Boolean(document.form.documentId)
+    && document.form.hasDownstream === false
+    && document.form.expectedAccountSetId === session.accountSetId.value
+    && options.hasPermission("inventory.stock_count.audit"));
+  const baselineWarnings = computed(() => document.form.lines.flatMap((line, index) => {
+    if (line.baselineStatus === "CHANGED") return [`第 ${index + 1} 行 ${line.productCode} / ${line.warehouseCode} 的库存已变化，请重新盘点。`];
+    if (line.baselineStatus === "UNKNOWN") return [`第 ${index + 1} 行 ${line.productCode} / ${line.warehouseCode} 缺少历史基准信息，请重新盘点。`];
+    return [];
+  }));
+  const hasBookQuantityErrors = computed(() => document.form.lines.some((line) => Boolean(line.stockCountBookQuantityError)));
+
+  function retryBookQuantities() {
+    document.form.lines.filter((line) => line.stockCountBookQuantityError).forEach(scheduleBookQuantityRefresh);
+  }
+
+  function closeRecount() {
+    recountRequestSeq += 1;
+    recountOpen.value = false;
+    recountBusy.value = false;
+    recountPreview.value = null;
+    recountQuantities.value = {};
+    recountError.value = "";
+    recountNeedsPreview.value = false;
+  }
+
+  async function openRecount() {
+    if (recountBusy.value || document.stockCountBusy.value) return;
+    if (options.isDirty?.()) {
+      document.message.value = "请先保存当前修改，再重新盘点；未保存的实盘、备注和行调整会保留。";
+      return;
+    }
+    if (!canRecount.value) {
+      document.message.value = document.form.hasDownstream
+        ? "已有历史盘盈或盘亏单，不能原地重新盘点。请保留原单并新增盘点单。"
+        : "请先保存并打开可编辑的盘点草稿，再重新盘点。";
+      return;
+    }
+    const context = requestContext.value;
+    const contents = JSON.stringify(document.form);
+    const seq = ++recountRequestSeq;
+    recountOpen.value = true;
+    recountBusy.value = true;
+    recountStep.value = "review";
+    recountPreview.value = null;
+    recountQuantities.value = {};
+    recountError.value = "";
+    recountNeedsPreview.value = false;
+    const result = await previewStockCountRecount(document.form.billNo, {
+      documentId: document.form.documentId!,
+      version: document.form.version ?? "",
+      expectedAccountSetId: document.form.expectedAccountSetId ?? ""
+    });
+    if (disposed || seq !== recountRequestSeq || context !== requestContext.value) return;
+    recountBusy.value = false;
+    if (contents !== JSON.stringify(document.form) || options.isDirty?.()) {
+      recountError.value = "预览期间单据已修改，请关闭窗口、保存修改后重新预览。";
+      recountNeedsPreview.value = true;
+      return;
+    }
+    if (!result.ok || !result.data) {
+      recountError.value = result.message || "重新盘点预览失败，请核对单据后重新预览。";
+      recountNeedsPreview.value = true;
+      return;
+    }
+    const preview = result.data;
+    if (preview.documentId !== document.form.documentId || preview.version !== document.form.version
+      || preview.expectedAccountSetId !== document.form.expectedAccountSetId) {
+      recountError.value = "盘点单版本或账套已变化，请关闭窗口并重新打开单据。";
+      recountNeedsPreview.value = true;
+      return;
+    }
+    recountPreview.value = preview;
+    previewFormContents = contents;
+    recountQuantities.value = Object.fromEntries(preview.lines.map((line) => [line.lineId, ""]));
+  }
+
+  function enterRecountQuantities() {
+    if (!recountPreview.value || recountBusy.value || recountNeedsPreview.value) return;
+    recountStep.value = "input";
+  }
+
+  async function confirmRecount() {
+    const preview = recountPreview.value;
+    if (!preview || recountBusy.value || recountNeedsPreview.value || recountStep.value !== "input") return;
+    if (previewFormContents !== JSON.stringify(document.form) || options.isDirty?.()) {
+      recountError.value = "单据已修改，请关闭窗口、保存修改后重新预览。";
+      recountNeedsPreview.value = true;
+      return;
+    }
+    const missing = preview.lines.find((line) => {
+      const value = recountQuantities.value[line.lineId]?.trim() ?? "";
+      return !/^(?:\d+\.?\d*|\.\d+)$/.test(value) || !Number.isFinite(Number(value));
+    });
+    if (missing) {
+      recountError.value = `请重新输入 ${missing.productCode} / ${missing.warehouseCode} 的实盘数量（不小于 0）。`;
+      return;
+    }
+    const context = requestContext.value;
+    const seq = ++recountRequestSeq;
+    recountBusy.value = true;
+    recountError.value = "";
+    const result = await submitStockCountRecount(preview.billNo, {
+      documentId: preview.documentId,
+      version: preview.version,
+      expectedAccountSetId: preview.expectedAccountSetId,
+      lines: preview.lines.map((line) => ({
+        lineId: line.lineId,
+        candidate: line.candidate,
+        countedQty: recountQuantities.value[line.lineId]!.trim()
+      }))
+    });
+    if (disposed || seq !== recountRequestSeq || context !== requestContext.value) return;
+    recountBusy.value = false;
+    if (previewFormContents !== JSON.stringify(document.form) || options.isDirty?.()) {
+      recountError.value = "提交期间单据已修改，已保留当前编辑。请关闭窗口并核对已保存单据。";
+      recountNeedsPreview.value = true;
+      return;
+    }
+    if (!result.ok) {
+      recountError.value = `${result.message || "重新盘点提交失败。"} 请重新预览并再次核对实盘数量。`;
+      recountNeedsPreview.value = true;
+      return;
+    }
+    closeRecount();
+    await document.loadByBillNo(preview.billNo, "重新盘点已保存，仍为草稿；审核时将再次核对库存。");
+  }
 
   function reconcileBookQuantityErrors() {
     const errors = document.form.lines
@@ -62,7 +204,8 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
   }
 
   async function refreshBookQuantity(line: OrderLineForm, expectedReference = lineReference(line)) {
-    if (disposed || !document.isDraft.value || !document.form.lines.includes(line) || lineReference(line) !== expectedReference) {
+    if (disposed || !document.isDraft.value || document.form.expectedAccountSetId !== session.accountSetId.value
+      || !document.form.lines.includes(line) || lineReference(line) !== expectedReference) {
       return;
     }
     if (!line.productCode.trim() || !line.warehouseCode.trim()) {
@@ -77,13 +220,16 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     activeRequestByLine.set(line, requestSeq);
     const requestedProductCode = line.productCode.trim();
     const requestedWarehouseCode = line.warehouseCode.trim();
+    const context = requestContext.value;
     const result = await fetchStockCountBookQuantity(
       undefined,
       requestedProductCode,
-      requestedWarehouseCode
+      requestedWarehouseCode,
+      document.form.documentId ? document.form.billNo : undefined
     );
     if (
       activeRequestByLine.get(line) !== requestSeq
+      || context !== requestContext.value
       || disposed
       || !document.form.lines.includes(line)
       || line.productCode.trim() !== requestedProductCode
@@ -101,13 +247,19 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     line.stockCountBookQuantityPending = false;
     clearBookQuantityError(line);
     line.executedQty = numericQty(result.data.bookQuantity);
+    line.lineId = result.data.lineId;
+    line.baselineStatus = result.data.baselineStatus;
+    line.baselineCapturedAt = result.data.capturedAt;
     updateDifference(line);
   }
 
   function scheduleBookQuantityRefresh(line: OrderLineForm) {
     clearLineTimer(line);
     activeRequestByLine.set(line, (activeRequestByLine.get(line) ?? 0) + 1);
-    if (!document.isDraft.value) {
+    line.lineId = undefined;
+    line.baselineStatus = undefined;
+    line.baselineCapturedAt = undefined;
+    if (!document.isDraft.value || document.form.expectedAccountSetId !== session.accountSetId.value) {
       line.stockCountBookQuantityPending = false;
       return;
     }
@@ -164,6 +316,20 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
     { immediate: true }
   );
 
+  watch(requestContext, () => {
+    closeRecount();
+    pendingTimers.forEach((timer) => window.clearTimeout(timer));
+    pendingTimers.clear();
+    document.form.lines.forEach((line) => {
+      clearLineTimer(line);
+      activeRequestByLine.set(line, (activeRequestByLine.get(line) ?? 0) + 1);
+      if (line.stockCountBookQuantityPending) {
+        line.stockCountBookQuantityPending = false;
+        line.stockCountBookQuantityError = "盘点账面查询已过期，请重试账面查询。";
+      }
+    });
+  }, { flush: "sync" });
+
   watch(
     () => document.form.lines.map((line) => [line.qty, line.executedQty]),
     () => document.form.lines.forEach(updateDifference),
@@ -178,7 +344,23 @@ export function useStockCountDocument(options: Parameters<typeof useDocumentModu
 
   return {
     ...document,
-    refreshBookQuantity
+    canReverse: computed(() => document.canReverse.value && !document.form.hasDownstream),
+    refreshBookQuantity,
+    canRecount,
+    baselineWarnings,
+    hasBookQuantityErrors,
+    retryBookQuantities,
+    recountOpen,
+    recountBusy,
+    recountStep,
+    recountPreview,
+    recountQuantities,
+    recountError,
+    recountNeedsPreview,
+    openRecount,
+    closeRecount,
+    enterRecountQuantities,
+    confirmRecount
   };
 }
 

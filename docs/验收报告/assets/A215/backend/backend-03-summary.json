@@ -1,0 +1,59 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "backend-summary",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-03/result.json",
+      "sha256": "38bf4ccb78f91c411caa644096e6ff1d5de95589690b2b5614e49844865cae84",
+      "bytes": 1666
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-03/junit-summary.json",
+      "sha256": "e07f0f3e83b2ba1e6791726f98fd0f2638a8d25d5e4dd405ace7c217b4a176ef",
+      "bytes": 520
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "run": {
+      "startedAt": "2026-10-05T05:27:33.179269+08:00",
+      "endedAt": "2026-10-05T05:27:46.006090+08:00",
+      "selector": "StockCountBaselineIntegrationTest#countAuditCommitsBeforeFormalInventoryPostingAndGeneratedAdjustmentBecomesStale+sourceAuditAndReverseSerializeWithFormalPostingInBothOrders+absentBaselineAndFirstFormalReceiptSerializeInBothOrders+nonemptySourceSubsetIsRejectedAtomicallyWhileFullMaintenanceRemainsAllowed",
+      "methods": [
+        "countAuditCommitsBeforeFormalInventoryPostingAndGeneratedAdjustmentBecomesStale",
+        "sourceAuditAndReverseSerializeWithFormalPostingInBothOrders",
+        "absentBaselineAndFirstFormalReceiptSerializeInBothOrders",
+        "nonemptySourceSubsetIsRejectedAtomicallyWhileFullMaintenanceRemainsAllowed"
+      ],
+      "reason": "G1/G2 frozen acceptance gaps; prior 43 passing tests not rerun",
+      "exitCode": 0,
+      "pins": {
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+        "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineIntegrationTest.java": "f4ecc5f45f7ce6925d8188a23fd53e7c00555b50373100c1c70e3dedad6d0e74"
+      }
+    },
+    "junitSummary": {
+      "suite": {
+        "name": "com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest",
+        "tests": "4",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "7.576"
+      },
+      "methods": [
+        "nonemptySourceSubsetIsRejectedAtomicallyWhileFullMaintenanceRemainsAllowed",
+        "countAuditCommitsBeforeFormalInventoryPostingAndGeneratedAdjustmentBecomesStale",
+        "absentBaselineAndFirstFormalReceiptSerializeInBothOrders",
+        "sourceAuditAndReverseSerializeWithFormalPostingInBothOrders"
+      ]
+    }
+  }
+}

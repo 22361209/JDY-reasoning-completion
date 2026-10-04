@@ -16,6 +16,7 @@ import com.jdy.erp.inventory.application.OpeningStockService;
 import com.jdy.erp.inventory.application.OtherStockInAppService;
 import com.jdy.erp.inventory.application.OtherStockOutAppService;
 import com.jdy.erp.inventory.application.StockCountAppService;
+import com.jdy.erp.inventory.application.StockCountBaselineService;
 import com.jdy.erp.inventory.application.StockCountGainAppService;
 import com.jdy.erp.inventory.application.StockCountLossAppService;
 import com.jdy.erp.inventory.application.StockTransferAppService;
@@ -248,20 +249,29 @@ class TenantInventoryIsolationTest {
         );
         assertThat(legacyCount.remark()).isNull();
         var createdCount = stockCountAppService.saveDraft(new StockCountAppService.StockCountDraftRequest(
-            null, null, "2026-08-16", "A186", "admin", "A186 盘点创建备注", countLines
+            null, null, "2026-08-16", "A186", "admin", "A186 盘点创建备注", countLines,
+            null, null, currentSessionService.currentAccountSetId()
         ));
         var countNo = String.valueOf(createdCount.get("billNo"));
         assertHeaderRemark(stockCountAppService.detail(countNo), "A186 盘点创建备注");
         var updatedCount = stockCountAppService.saveDraft(new StockCountAppService.StockCountDraftRequest(
-            countNo, null, "2026-08-16", "A186", "admin", "A186 盘点更新备注", countLines
+            countNo, null, "2026-08-16", "A186", "admin", "A186 盘点更新备注", countLines,
+            String.valueOf(createdCount.get("id")), String.valueOf(createdCount.get("version")), currentSessionService.currentAccountSetId()
         ));
         assertThat(updatedCount.get("id")).isEqualTo(createdCount.get("id"));
         assertThat(updatedCount.get("billNo")).isEqualTo(createdCount.get("billNo"));
         assertHeaderRemark(stockCountAppService.detail(countNo), "A186 盘点更新备注");
-        stockCountAppService.audit(countNo);
+        stockCountAppService.audit(countNo, countMutationRequest(countNo));
         assertHeaderRemark(stockCountAppService.detail(countNo), "A186 盘点更新备注");
-        stockCountAppService.reverse(countNo);
+        assertThat(((Map<?, ?>) stockCountAppService.detail(countNo).get("document")).get("hasDownstream")).isEqualTo(false);
+        stockCountAppService.reverse(countNo, countMutationRequest(countNo));
         assertHeaderRemark(stockCountAppService.detail(countNo), "A186 盘点更新备注");
+    }
+
+    private StockCountBaselineService.MutationRequest countMutationRequest(String billNo) {
+        var header = jdbcTemplate.queryForMap("SELECT id::text AS id,version::text AS version FROM stock_count WHERE bill_no=?", billNo);
+        return new StockCountBaselineService.MutationRequest(String.valueOf(header.get("id")),
+            String.valueOf(header.get("version")), currentSessionService.currentAccountSetId());
     }
 
     @Test

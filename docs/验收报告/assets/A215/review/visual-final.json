@@ -1,0 +1,67 @@
+{
+  "reviewedAt": "2026-10-04T22:34:31.214125+00:00",
+  "reviewKind": "read-only-real-screenshot-and-dom",
+  "status": "pass",
+  "parentRunId": "66eb63a4bfd640b9bf12497f08adf9ab",
+  "childRunId": "A215-45086a56e773419e",
+  "captureStage": "all three required real screenshots present; suite final result and cleanup are outside this review",
+  "images": [
+    {
+      "name": "fixed-baseline-conflict",
+      "imagePath": "verification/a215/45086a56e773419e/fixed-baseline-conflict.png",
+      "sha256": "19e2b0e2a338c5be3e89b1a17db4898e9526fea06c996dbea427583047f115fa",
+      "width": 1920,
+      "height": 1080,
+      "domPath": "verification/a215/45086a56e773419e/fixed-baseline-conflict-dom.txt",
+      "domSha256": "b847b62aff71666a256202d85e2b4eefb1c0380ad4aae0f544db0a2310aadf91"
+    },
+    {
+      "name": "recount-empty-new-quantity",
+      "imagePath": "verification/a215/45086a56e773419e/recount-empty-new-quantity.png",
+      "sha256": "0fc154f7abfb3c2bc7283c1b3eb499b5a7a5bea5c48ddd7d56b7884cc3af571a",
+      "width": 1920,
+      "height": 1080,
+      "domPath": "verification/a215/45086a56e773419e/recount-empty-new-quantity-dom.txt",
+      "domSha256": "c390f2483e8ad96b097bfece039a89b4f136332d423423b1432dd8068f266a82"
+    },
+    {
+      "name": "source-adjustment-blocked",
+      "imagePath": "verification/a215/45086a56e773419e/source-adjustment-blocked.png",
+      "sha256": "0e0dfe6e1912ff8908fcdc0080b098ef0d76897c9b65c8a1e223974e9cd88f56",
+      "width": 1920,
+      "height": 1080,
+      "domPath": "verification/a215/45086a56e773419e/source-adjustment-blocked-dom.txt",
+      "domSha256": "240c6e6fd47188b7521917f77ac2cf8be3e1d5359e1c40e245839db040d43820"
+    }
+  ],
+  "comparison": {
+    "previousChildRunId": "A215-733b5e4bdaaf7efa",
+    "previousReviewPath": "/tmp/a215-final-visual-review.json",
+    "previousReviewSha256": "21cef1960241b2b5a19b6627040255dd0c49f616cca98a560b4d38499b5497c3",
+    "previousFinding": "recount-right-input-clipped",
+    "previousFindingStatus": "resolved-in-current-capture",
+    "previousFailureRecordPreserved": true,
+    "observedResolution": "At the same 1920x1080 viewport, the entire six-column table fits inside the modal. The new quantity input is fully visible (approximately x1337..1454, y543..575); long product code/name text wraps within the first column (ending near x716) without crossing into old baseline. Close/confirm actions and instructions remain fully visible."
+  },
+  "confirmed": [
+    "Fixed baseline conflict: DRAFT PD000001 visibly retains counted 95, book baseline 100, difference -5, original saved remark, changed-inventory warning and explicit recount action.",
+    "Recount input step: old baseline 100, old count/difference 95/-5, changed-state/capture-time, current 90.0000 and empty new input are simultaneously readable. DOM contains only the input placeholder, not a copied numeric value.",
+    "Recount instructions require manually entering each quantity and explicitly permit reusing the old number; surrounding business controls/fields are disabled while the modal is open.",
+    "Source adjustment block: DRAFT PK-PD000002 displays fixed-source explanation and inventory-change refusal. DOM confirms product, warehouse and quantity disabled, with price and remarks editable.",
+    "No overlapping or clipped controls were observed in these three desktop captures; existing product styling and 单价/金额 terminology are preserved."
+  ],
+  "findings": [],
+  "limitations": [
+    "This is a read-only review of captured PNGs and DOM text, not independent browser interaction.",
+    "Only the captured 1920x1080 viewport was visually assessed; narrow-viewport horizontal scrolling was not exercised.",
+    "This pass covers visual/state evidence only and does not assert parent gate success or cleanup completion."
+  ],
+  "performed": {
+    "repositoryWrite": false,
+    "browserLaunch": false,
+    "api": false,
+    "database": false,
+    "tests": false,
+    "gates": false
+  }
+}

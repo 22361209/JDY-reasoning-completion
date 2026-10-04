@@ -1,0 +1,305 @@
+{
+  "artifactKind": "safe-field-projection",
+  "profileVersion": "a215-final-integration-v3",
+  "notAnOriginalCompleteCopy": true,
+  "sources": [
+    {
+      "path": "/tmp/a215-remount-source-applicability-review.json",
+      "sha256": "c29cc73afc9804359e567bc00998a540ab775e23f5ac40d0123c598330dd5ead"
+    }
+  ],
+  "content": {
+    "taskId": "A215",
+    "targetedParentRunId": "66eb63a4bfd640b9bf12497f08adf9ab",
+    "targetedChildRunId": "A215-45086a56e773419e",
+    "changedPath": "frontend/src/modules/documents/useDocumentModule.ts",
+    "beforeSha256": "5688c58d01d236f6340177ba63eaf273213fcea5a0444492846bb4cb94de0934",
+    "afterSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+    "patchSha256": "4815bf245e86ef9cbe71cbff96396918c3b3311a98ab66e9734abd2b50e0b3dc",
+    "semanticReuseAllowed": true,
+    "requiresTargetedRerun": false,
+    "unchangedOtherPinCount": 19,
+    "status": "PASS_STATIC_PATCH_AND_SEMANTIC_APPLICABILITY_WITH_REQUIRED_FOLLOWUP",
+    "reviewedAt": "2026-10-04T23:32:18.135440+00:00",
+    "observedCurrentSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+    "unchangedOtherPins": [
+      {
+        "path": "scripts/a215-stock-count-baseline-regression.mjs",
+        "recordedSha256": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c",
+        "actualSha256": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c",
+        "unchanged": true
+      },
+      {
+        "path": "scripts/helpers/regression-auth.mjs",
+        "recordedSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+        "actualSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+        "unchanged": true
+      },
+      {
+        "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "recordedSha256": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00",
+        "actualSha256": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java",
+        "recordedSha256": "b1b9a5ba471b83b6b1e28efd4a9e5b31c7c5181b47a01c8ab2a9ca6216e9b541",
+        "actualSha256": "b1b9a5ba471b83b6b1e28efd4a9e5b31c7c5181b47a01c8ab2a9ca6216e9b541",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+        "recordedSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+        "actualSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+        "recordedSha256": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+        "actualSha256": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+        "recordedSha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+        "actualSha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+        "recordedSha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+        "actualSha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+        "recordedSha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+        "actualSha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java",
+        "recordedSha256": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf",
+        "actualSha256": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java",
+        "recordedSha256": "3e93be9e4734c5a6af6885a65bc6475e201f7617bb1afb152e8cbf66752c07ff",
+        "actualSha256": "3e93be9e4734c5a6af6885a65bc6475e201f7617bb1afb152e8cbf66752c07ff",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java",
+        "recordedSha256": "28906d25b856015bd8d931b515a0200235824add8612a6ceb9cee02c0aed966f",
+        "actualSha256": "28906d25b856015bd8d931b515a0200235824add8612a6ceb9cee02c0aed966f",
+        "unchanged": true
+      },
+      {
+        "path": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+        "recordedSha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+        "actualSha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+        "unchanged": true
+      },
+      {
+        "path": "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+        "recordedSha256": "93fbbb5420657dce0f514f5d99bf822caa0c5b157c26d3f1b9fc445a6af18097",
+        "actualSha256": "93fbbb5420657dce0f514f5d99bf822caa0c5b157c26d3f1b9fc445a6af18097",
+        "unchanged": true
+      },
+      {
+        "path": "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+        "recordedSha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+        "actualSha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+        "unchanged": true
+      },
+      {
+        "path": "frontend/src/services/documentApi.ts",
+        "recordedSha256": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907",
+        "actualSha256": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907",
+        "unchanged": true
+      },
+      {
+        "path": "frontend/src/app/documentModel.ts",
+        "recordedSha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+        "actualSha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+        "unchanged": true
+      },
+      {
+        "path": "frontend/src/components/DocumentForm.vue",
+        "recordedSha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798",
+        "actualSha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798",
+        "unchanged": true
+      },
+      {
+        "path": "frontend/src/components/EntryTable.vue",
+        "recordedSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+        "actualSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+        "unchanged": true
+      }
+    ],
+    "requiredFollowupLabels": [
+      "frontend-build-03",
+      "area-a88-02"
+    ],
+    "scopeCondition": "This conclusion applies only to the exact reviewed patch and after SHA. The source was observed at the before SHA during review and at the after SHA before report writing; this reviewer made no repository edits. A88 remains failed until its new controlled follow-up passes; historical results and pins remain unchanged.",
+    "findings": [],
+    "patchCorrectness": {
+      "rootCause": "initialStockCountForm already has lines; version/documentId are appended later. Overwriting the existing lines key in object spread does not move its insertion order. Original Object.assign installs pending saved lines before assigning identity. The synchronous requestContext watcher then clears their pending flag; the queued pre row watcher sees saved lineNo plus pending false and skips retry.",
+      "fix": "Only stockCount now destructures lines out of header, assigns all header/context identity against placeholder lines, and then installs cloned snapshot lines. Restored pending lines retain pending=true and are scheduled by the existing row watcher against the restored identity.",
+      "schedulerVerifiedFromLocalSource": "frontend/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js:886-902 queues subsequent non-sync watcher jobs; useStockCountDocument.ts:319-331 explicitly uses flush:sync.",
+      "otherDocumentElseBranchUnchanged": true,
+      "contextSessionVersionSequenceDisposedAndMembershipGuardsUnchanged": true,
+      "watcherPausedOrResponseGuardWeakened": false,
+      "runtimeExecutionByReviewer": false
+    },
+    "riskReview": [
+      {
+        "case": "Unsaved edits",
+        "result": "The same snapshot header and cloned lines are restored in one synchronous stack. No detail reload, save, dirty reset or qty/remark clearing is added. The existing scheduled lookup only updates query-owned baseline/identity/status/difference fields, preserving counted qty, prices and remarks."
+      },
+      {
+        "case": "Saved pending row",
+        "result": "lineNo is retained and pending is no longer cleared by restoring header identity; the row watcher schedules a replacement lookup. This changed path requires real A88 validation."
+      },
+      {
+        "case": "Saved nonpending or error row",
+        "result": "The existing previousReference-undefined + lineNo + pending!=true skip remains. Baseline, line identity and explicit error/retry state stay in the cloned row; there is no unconditional refresh."
+      },
+      {
+        "case": "New unsaved row/document",
+        "result": "Rows without lineNo retain the existing reference-watcher scheduling rules. Empty product/warehouse still suppresses a request. No document or line identity is synthesized, and row edits are preserved."
+      },
+      {
+        "case": "Old/new row and late response",
+        "result": "Snapshot rows are clones; old disposed component callbacks still fail disposed/context/sequence/form.lines-membership/product/warehouse checks. An old instance cannot update the new row."
+      },
+      {
+        "case": "Same-account different document",
+        "result": "loadByBillNo/fillFromDetail and context-revision guards are unchanged; the new order applies only to mounted snapshot restoration. Restored lookups capture all restored identity fields."
+      },
+      {
+        "case": "Cross-account/login/logout",
+        "result": "Snapshot read/write keys remain documentType plus accountSetId/masterDataSessionKey. Snapshot write eligibility, session invalidation and expectedAccountSetId/context guards are unchanged. There is no cross-session lookup or enlarged response acceptance."
+      },
+      {
+        "case": "Other document types",
+        "result": "Gain/Loss and every non-stockCount document keep the original else assignment block byte-for-byte."
+      }
+    ],
+    "requiredValidation": [
+      {
+        "label": "frontend-build-03",
+        "must": "Build/type validation for the exact after SHA and record its source identity."
+      },
+      {
+        "label": "area-a88-02",
+        "must": "Standard controlled A88 single case with unchanged 750ms real first-lookup delay/route.continue, exact remounted expectedBookQty, tabSwitchLookupCount>=2, counted quantity/difference, resave preserving billNo, audit/downstream/no-stock/no-finance assertions and parent safety finalizers."
+      }
+    ],
+    "validationBoundary": "Nonpending/new-row/unsaved-edit and guard preservation are static exact-delta findings, not claims of new live cross-account experiments. The actual changed behavior must pass A88; no increased timeout, relaxed assertion or fabricated response is acceptable. No broad suite repeat is required merely because a shared file SHA changes.",
+    "evidenceApplicability": [
+      {
+        "label": "targeted-04",
+        "semanticReuseAllowed": true,
+        "requiresRerun": false,
+        "fact": "23 assertions/3 screenshots remain historical real evidence under the before SHA.",
+        "cause": "The fresh-browser A215 Count page mounts once; save/conflict/recount occur within that instance. It then opens Loss and uses APIs for subsequent Counts, never returning to a Count snapshot. The changed branch is not executed in this flow. Loss remount stays in unchanged else; templates/CSS/recount/cleanup are unchanged. Keep original pins and images; this report is an explicit applicability bridge, not a new-source run claim."
+      },
+      {
+        "label": "inventory-01",
+        "semanticReuseAllowed": true,
+        "requiresRerun": false,
+        "fact": "The original run stays29PASS/1FAIL; A88 must pass separately.",
+        "cause": "Other29 cases do not exercise pending Count snapshot recovery. The relevant Count remount in a186-production-output was specifically read: saved lineNo1/CURRENT baseline and no pending/error flag, followed by explicit detail reload/reopen. Its nonpending skip/no-extra-query/remark behavior is equivalent. a139 only exercises list views; gain/loss and A187 follow unchanged else.",
+        "passedScripts": [
+          "scripts/a90-numbering-regression.mjs",
+          "scripts/a85-finance-posting-regression.mjs",
+          "scripts/a86-other-stock-in-regression.mjs",
+          "scripts/a87-other-stock-out-regression.mjs",
+          "scripts/a93-sales-out-source-selection-regression.mjs",
+          "scripts/a94-tax-amount-regression.mjs",
+          "scripts/a105-bill-lifecycle-regression.mjs",
+          "scripts/a108-delivery-notice-reservation-regression.mjs",
+          "scripts/a110-table-display-brand-regression.mjs",
+          "scripts/a176-uat-defects-regression.mjs",
+          "scripts/a179-warehouse-selector-regression.mjs",
+          "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+          "scripts/a87-stock-transfer-regression.mjs",
+          "scripts/a88-stock-count-gain-regression.mjs",
+          "scripts/a88-stock-count-loss-regression.mjs",
+          "scripts/a101-stock-alert-regression.mjs",
+          "scripts/a134-security-boundary-regression.mjs",
+          "scripts/a139-list-fail-closed-regression.mjs",
+          "scripts/a142-sales-return-regression.mjs",
+          "scripts/a147-inventory-source-trace-migration-regression.mjs",
+          "scripts/a148-inventory-movement-report-regression.mjs",
+          "scripts/a151-material-scrap-backend-regression.mjs",
+          "scripts/a184-a166-usability-regression.mjs",
+          "scripts/a186-selector-bom-regression.mjs",
+          "scripts/a186-production-output-regression.mjs",
+          "scripts/a187-standard-document-header-remark-regression.mjs",
+          "scripts/a198-database-pagination-regression.mjs",
+          "scripts/a211-product-master-usability-regression.mjs",
+          "scripts/a214-opening-activation-regression.mjs"
+        ],
+        "failedScripts": [
+          "scripts/a88-stock-count-regression.mjs"
+        ]
+      },
+      {
+        "label": "area-a59-01",
+        "semanticReuseAllowed": true,
+        "requiresRerun": false,
+        "cause": "Formal login/logout and managed-user visibility do not mount Count; auth/session implementation is unchanged."
+      },
+      {
+        "label": "area-a147-01",
+        "semanticReuseAllowed": true,
+        "requiresRerun": false,
+        "cause": "A147 inventory-source-trace is a static backend contract scan; no browser/useDocumentModule/Count mount is involved."
+      },
+      {
+        "label": "backend47",
+        "semanticReuseAllowed": true,
+        "requiresRerun": false,
+        "passedComposition": {
+          "backend01Unaffected": 30,
+          "backend02Replacement": 13,
+          "backend03Additional": 4,
+          "total": 47
+        },
+        "cause": "Only a frontend mount-assignment branch changes; Java, migrations, tenant/baseline transaction rules and backend inputs are unchanged. backend01 failed13 remain historical, replaced by backend02 passing13 plus backend03 additional4."
+      }
+    ],
+    "priorReviewCorrection": {
+      "path": "/tmp/a215-a88-count-compat-review.json",
+      "originalSha256Retained": "6049480aed55dd5399b9481ac91dce3aa1881e1dcdea1c0cdc1853816086a290",
+      "realFailureRunId": "58ae53349aba4f58922913d7a69b7d06",
+      "correction": "The earlier Pending lookup tab remount and no-additional-direct-incompatibility conclusions are withdrawn. The real line246 failure disproved them. That review checked unmount snapshot preservation but omitted the synchronous watcher triggered by identity assignments during mount restoration. The original review and FAIL are preserved."
+    },
+    "artifactHashes": {
+      "/tmp/a215-remount.patch": "4815bf245e86ef9cbe71cbff96396918c3b3311a98ab66e9734abd2b50e0b3dc",
+      "/tmp/a215-remount-diagnosis.md": "1c1f58e8e1fed1b1c23f2bf3c9ed818fe0a9ee7d9691ce745a019edb987901a4",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/45086a56e773419e/result.json": "d413260dc67a2b745826df184b71b058d2203f64c6c28cb2cdd190411495e11c",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a88-01/parent-result.json": "2e1281dd2efec1db697ffd727b085f94fe0deb686bd3b8ca78824bb579bcac30",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a59-01/parent-result.json": "dc1494c690e9181e51870a843f80db3dfe7d827ae4b73b1838e63f0871737596",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a147-01/parent-result.json": "b8a56148a68dfbaed37b06bff6984e571895adec655482366c2833d6fd1c03b0",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-01/junit-summary.json": "f79b3fbe4bd650c1535a062ce0152dce50d9b844e3bb0216cdeda1c56652edf6",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-02/junit-summary.json": "7f919d6b7f36c04f1731b9a137c6a21a902683e49cc8cb6aca8797a28025d270",
+      "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-03/junit-summary.json": "e07f0f3e83b2ba1e6791726f98fd0f2638a8d25d5e4dd405ace7c217b4a176ef"
+    },
+    "performed": {
+      "repositoryWrite": false,
+      "environmentMutation": false,
+      "gates": false,
+      "api": false,
+      "database": false,
+      "browser": false,
+      "serviceOperation": false,
+      "testExecution": false
+    },
+    "directSystemRun": "Outside review; no closure claim."
+  }
+}

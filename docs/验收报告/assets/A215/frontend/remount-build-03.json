@@ -1,0 +1,37 @@
+{
+  "artifactKind": "safe-field-projection",
+  "profileVersion": "a215-final-integration-v3",
+  "notAnOriginalCompleteCopy": true,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/frontend-build-03/intent.json",
+      "sha256": "77949689b2c1e85a2fbb0f24dfaa18255a05235e642ddf1dd364bfa3ea3f5e96"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/frontend-build-03/result.json",
+      "sha256": "b9d03c4b66a4a8ba7baa35b2fc715613e023ab55fa1d117ffb3c9c44651d158b"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/frontend-build-03/build.log",
+      "sha256": "9c2e80c9a400b0083f85aad552350b551486e38393e455a2e4c0db6950773e05"
+    }
+  ],
+  "content": {
+    "startedAt": "2026-10-04T23:29:04.326826+00:00",
+    "endedAt": "2026-10-04T23:29:09.947971+00:00",
+    "pins": {
+      "frontend/src/services/documentApi.ts": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907",
+      "frontend/src/app/documentModel.ts": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+      "frontend/src/modules/documents/useDocumentModule.ts": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+      "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+      "frontend/src/modules/inventory/stock-count/StockCountForm.vue": "93fbbb5420657dce0f514f5d99bf822caa0c5b157c26d3f1b9fc445a6af18097",
+      "frontend/src/components/DocumentForm.vue": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798",
+      "frontend/src/components/EntryTable.vue": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+    },
+    "exitCode": 0,
+    "predecessorFailure": "58ae53349aba4f58922913d7a69b7d06",
+    "patchSha256": "4815bf245e86ef9cbe71cbff96396918c3b3311a98ab66e9734abd2b50e0b3dc",
+    "sourcePinsUnchanged": true,
+    "buildLogSha256": "9c2e80c9a400b0083f85aad552350b551486e38393e455a2e4c0db6950773e05"
+  }
+}

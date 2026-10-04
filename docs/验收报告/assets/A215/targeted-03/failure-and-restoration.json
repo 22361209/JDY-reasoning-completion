@@ -1,0 +1,419 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "incident-summary",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/targeted-03-recovery/original-child-result.json",
+      "sha256": "5c2cb71b44e2d31de280656dba2fed4019df1b0d339ed417ec6804795f8dd334",
+      "bytes": 25239
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/targeted-03-recovery/restoration-summary.json",
+      "sha256": "557558c1de847089e3b8d61b59caecc474fde3d6d289c1ebdf55af071ff119e9",
+      "bytes": 1485
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "records": [
+      {
+        "kind": "child-result",
+        "value": {
+          "ok": false,
+          "run": "A215-733b5e4bdaaf7efa",
+          "startedAt": "2026-10-04T22:11:19.537Z",
+          "endedAt": "2026-10-04T22:15:34.960Z",
+          "elapsedSeconds": 255.423,
+          "assertions": [
+            "仅自有账套四个物料以真实期初API建立各100库存及四条受控期初流水",
+            "主流程100/95保存后正式出10，备注保存仍100/-5且审核409，无子单或库存半写",
+            "重盘前拒绝丢弃未保存备注；保存后预览只读且不增加版本",
+            "PD000001审核只生成正确来源盈亏草稿，所有余额及流水整集不变",
+            "真实UI重盘90/85/-5，Count审核不动账，来源loss备注与成本保存不丢源，审核精确扣5到85",
+            "PD000002审核只生成正确来源盈亏草稿，所有余额及流水整集不变",
+            "来源调整生成后正式库存变化，盘亏审核409且余额、流水、来源全量保持",
+            "来源盘亏数量篡改受控拒绝且完整事实不变",
+            "来源盘亏商品篡改受控拒绝且完整事实不变",
+            "来源盘亏源行篡改受控拒绝且完整事实不变",
+            "来源盘亏缺行篡改受控拒绝且完整事实不变",
+            "财务角色不可执行库存重盘或来源调整审核，403仅追加精确失败审计",
+            "财务角色不可执行库存重盘或来源调整审核，403仅追加精确失败审计",
+            "PD000003审核只生成正确来源盈亏草稿，所有余额及流水整集不变",
+            "混合盈亏先审Gain A再审Loss B均成功，仅校验各自来源键",
+            "PD000001已有子单时reverse受控拒绝且历史链不改写",
+            "PD000001已有子单时recount-preview受控拒绝且历史链不改写",
+            "PD000002已有子单时reverse受控拒绝且历史链不改写",
+            "PD000002已有子单时recount-preview受控拒绝且历史链不改写",
+            "PD000003已有子单时reverse受控拒绝且历史链不改写",
+            "PD000003已有子单时recount-preview受控拒绝且历史链不改写",
+            "五笔已过账操作均按原header/line/流水ID精确反向，反向流水逐条关联原流水，四种物料回到100且不删除历史流水",
+            "反向后即使库存回到原数量，版本变化仍阻止旧来源重新正向审核"
+          ],
+          "businessComplete": true,
+          "sourcePinsUnchanged": true,
+          "unknownWrite": false,
+          "recoveryFailed": false,
+          "clientsClosed": true,
+          "coverageDependencies": [
+            "Backend targeted integration owns the complete concurrency, history, ABSENT/UNKNOWN, reservation and atomic rollback matrix; this script proves real UI, HTTP/source identity and exact posted traces."
+          ],
+          "limits": [
+            "Only one run-owned schema is writable. Four controlled SQL products use its own default warehouse; inventory facts come only from opening, formal other-stock-out and source gain/loss APIs.",
+            "Any uncontrolled unknown write, unconfirmed lifecycle, changed complete row or failed client/fence closure retains the schema; no stock correction, unlock, business retry or broad deletion is used."
+          ],
+          "assertionCount": 23,
+          "sourcePins": [
+            {
+              "path": "scripts/a215-stock-count-baseline-regression.mjs",
+              "sha256": "1fc64dc872812c6fd2712fb8297871b8ec17563c2c119db9aeb1f03d57f68c1c"
+            },
+            {
+              "path": "scripts/helpers/regression-auth.mjs",
+              "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+            },
+            {
+              "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+              "sha256": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+              "sha256": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+              "sha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+              "sha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+              "sha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java",
+              "sha256": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java",
+              "sha256": "3e93be9e4734c5a6af6885a65bc6475e201f7617bb1afb152e8cbf66752c07ff"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java",
+              "sha256": "28906d25b856015bd8d931b515a0200235824add8612a6ceb9cee02c0aed966f"
+            },
+            {
+              "path": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+              "sha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4"
+            },
+            {
+              "path": "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+              "sha256": "f55f8d6174646c2ad682eac0d55e4b7458af31e421bab55ff38abbdd54749abe"
+            },
+            {
+              "path": "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+              "sha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3"
+            },
+            {
+              "path": "frontend/src/modules/documents/useDocumentModule.ts",
+              "sha256": "5688c58d01d236f6340177ba63eaf273213fcea5a0444492846bb4cb94de0934"
+            },
+            {
+              "path": "frontend/src/services/documentApi.ts",
+              "sha256": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907"
+            },
+            {
+              "path": "frontend/src/app/documentModel.ts",
+              "sha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f"
+            },
+            {
+              "path": "frontend/src/components/DocumentForm.vue",
+              "sha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798"
+            },
+            {
+              "path": "frontend/src/components/EntryTable.vue",
+              "sha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+            }
+          ],
+          "protectedChecks": [
+            {
+              "stage": "business-complete",
+              "equal": true
+            },
+            {
+              "stage": "final",
+              "equal": true
+            }
+          ],
+          "failure": {
+            "phase": "cleanup",
+            "kind": "Error",
+            "message": "A215 failed; see protected recovery evidence",
+            "originalDiagnosticSha256": "62d45e7baac051df3576e8edcb3f9c9c74fec4228a0eeef90bd068b748badf91"
+          },
+          "artifacts": [
+            {
+              "name": "fixed-baseline-conflict",
+              "path": "verification/a215/733b5e4bdaaf7efa/fixed-baseline-conflict.png",
+              "sha256": "672ba5590c392e171bebd64ae340f60f4d6d3b23b312036b2b640a49a5306732",
+              "dom": "verification/a215/733b5e4bdaaf7efa/fixed-baseline-conflict-dom.txt",
+              "domSha256": "2c02c91274106564df1e79346910b7808dcf56c26c73ffb0076215e35bceed8d",
+              "width": 1920,
+              "height": 1080,
+              "capturedAt": "2026-10-04T22:12:21.303Z",
+              "runSuffix": "733b5e4bdaaf7efa"
+            },
+            {
+              "name": "recount-empty-new-quantity",
+              "path": "verification/a215/733b5e4bdaaf7efa/recount-empty-new-quantity.png",
+              "sha256": "8550f3c81eed8f29232a3b2a7367bfdac53c23334c3e9a746d4f4226270b17e5",
+              "dom": "verification/a215/733b5e4bdaaf7efa/recount-empty-new-quantity-dom.txt",
+              "domSha256": "be5843844a5a426e93ebc06a28f8f0e2f4210eb0939e006edfc7f567d8f71e92",
+              "width": 1920,
+              "height": 1080,
+              "capturedAt": "2026-10-04T22:12:27.928Z",
+              "runSuffix": "733b5e4bdaaf7efa"
+            },
+            {
+              "name": "source-adjustment-blocked",
+              "path": "verification/a215/733b5e4bdaaf7efa/source-adjustment-blocked.png",
+              "sha256": "22fa371c6c73cd91b2e2bad4cc7f72aa6d67325e243cd742dfbc743c8ba099bb",
+              "dom": "verification/a215/733b5e4bdaaf7efa/source-adjustment-blocked-dom.txt",
+              "domSha256": "398e084b9f7eed47c9a58be7a100a35e0aa866905d45c9fbdcb58a1e6ac412c3",
+              "width": 1920,
+              "height": 1080,
+              "capturedAt": "2026-10-04T22:12:41.863Z",
+              "runSuffix": "733b5e4bdaaf7efa"
+            }
+          ],
+          "screenshots": [
+            "verification/a215/733b5e4bdaaf7efa/fixed-baseline-conflict.png",
+            "verification/a215/733b5e4bdaaf7efa/recount-empty-new-quantity.png",
+            "verification/a215/733b5e4bdaaf7efa/source-adjustment-blocked.png"
+          ],
+          "postedTraceCount": 10,
+          "rejectedWriteAudits": [
+            {
+              "id": "58229eb1-bba8-4003-96fb-4c9532d4a735",
+              "pathname": "/api/stock-counts/PD000001/audit",
+              "status": 409,
+              "sha256": "648c41d4875a8387f15fa6a61c2c15192ef1d89aa097468490794b075ca05d78"
+            },
+            {
+              "id": "3176abe2-4a93-4268-b359-e735142abded",
+              "pathname": "/api/stock-count-losses/PK-PD000002/audit",
+              "status": 409,
+              "sha256": "ebc48cd4cbcd187310c98df14859a4184cdfc4f642dc89afec23840fdec78285"
+            },
+            {
+              "id": "b095ff0d-5455-478d-be8a-f02289e5b449",
+              "pathname": "/api/stock-count-losses/draft",
+              "status": 409,
+              "sha256": "0367ba524531cbf9f375ff7a2eeb57634272f0c2f49186e2b307b73212519a06"
+            },
+            {
+              "id": "ea19e559-552f-4b24-8162-d7c3ba49a397",
+              "pathname": "/api/stock-count-losses/draft",
+              "status": 409,
+              "sha256": "f9eb3e1e4c40f93ab2e295a1866d1f2535037429fbd14f0c2c21b3d8752cd75e"
+            },
+            {
+              "id": "d4ed07d6-6a7f-4eea-b7bf-f8c8bff9bd99",
+              "pathname": "/api/stock-count-losses/draft",
+              "status": 409,
+              "sha256": "11d96cd4fbe57949eab114a6124e0888c6c20570039fb882df38e8c96e20815b"
+            },
+            {
+              "id": "6abba188-919d-44a8-9ecd-2eb92b8dd9e4",
+              "pathname": "/api/stock-count-losses/draft",
+              "status": 400,
+              "sha256": "fe2e76bfa8708714805baa920a22888cac9d44963cf48dc86c02106b5b17a7f1"
+            },
+            {
+              "id": "938795b9-ca48-46dd-ad38-cfd3e77c62ca",
+              "pathname": "/api/stock-counts/PD000002/recount-preview",
+              "status": 403,
+              "sha256": "d3521884497e5bab2d073d3c09a475f4e3c35c05a943f9b7f8e934441ecd2c8f"
+            },
+            {
+              "id": "ff75ab2c-f25a-45c4-a68d-aca73edc1066",
+              "pathname": "/api/stock-count-losses/PK-PD000002/audit",
+              "status": 403,
+              "sha256": "154fb5ffa7fc3ed4ae37c74537a82c309101608808bea68c11d96a6b34dbd252"
+            },
+            {
+              "id": "8351d919-be4e-4901-bee4-41a774a6a9db",
+              "pathname": "/api/stock-counts/PD000001/reverse",
+              "status": 409,
+              "sha256": "6cd49c380c21a8c9e1ecb63c6a872ad254d486952d03e3f10095cec1f633b937"
+            },
+            {
+              "id": "f4400d4e-0f07-4d91-a937-b4f94f9bae1c",
+              "pathname": "/api/stock-counts/PD000001/recount-preview",
+              "status": 409,
+              "sha256": "8f8a0ea659cc41af160dab7bc9399130114cc8977c49147785b07a65d9191c70"
+            },
+            {
+              "id": "c5f71892-56a9-47e2-acf9-63919d75e386",
+              "pathname": "/api/stock-counts/PD000002/reverse",
+              "status": 409,
+              "sha256": "c310b66867cf3a2b1b56bcad3831e22d3bf35d76cb5467240d518a7c19c3c239"
+            },
+            {
+              "id": "04737724-012f-413d-8443-d14a4400db63",
+              "pathname": "/api/stock-counts/PD000002/recount-preview",
+              "status": 409,
+              "sha256": "4e18b9f5ef9b7753419b23e2c8f1627446ccccdacec493721269500f5bb336b4"
+            },
+            {
+              "id": "abaef375-b880-42bf-abb9-f3d1fc730d32",
+              "pathname": "/api/stock-counts/PD000003/reverse",
+              "status": 409,
+              "sha256": "9b31e48a1be2404715820401b06e1bdb215a7f8002d8a62e1d2a6b4cac077fd0"
+            },
+            {
+              "id": "dc8a9b18-185e-4f2a-99ce-24a2063fd9fd",
+              "pathname": "/api/stock-counts/PD000003/recount-preview",
+              "status": 409,
+              "sha256": "43cb915ef777552358fe83aa33b3947a04323cf5e063a1166e0332e3da6ba4a5"
+            },
+            {
+              "id": "61710d25-18df-44c2-adea-adce35bd4366",
+              "pathname": "/api/stock-count-losses/PK-PD000001/audit",
+              "status": 409,
+              "sha256": "ed0461fa78595e7815f4eb94d839fef2783690deca5cdaef4d6208eca7fc3f74"
+            }
+          ],
+          "cleanup": [
+            {
+              "label": "main",
+              "loggedOut": true,
+              "drained": true,
+              "businessRemoved": true,
+              "ok": false,
+              "errors": [
+                "identities",
+                "owned-schema"
+              ],
+              "exactRows": {
+                "inv_stock_txn": {
+                  "count": 14,
+                  "sha256": "f2347af8e94d8a5f660aed25c9f9420bb7a5fc3a62380c836f37353f6bef1910"
+                },
+                "inv_stock_opening": {
+                  "count": 4,
+                  "sha256": "8f7edef177412713b397177459f4d4f4c2865dcb149e6e237ee5150327f56173"
+                },
+                "inv_stock_balance": {
+                  "count": 4,
+                  "sha256": "93f319a0e5125ac3d7c5b88e2a12e4368c2b4c08d6f935b16a6c03ffd60ff2f9"
+                },
+                "stock_count_gain_line": {
+                  "count": 1,
+                  "sha256": "dfe4536f783d69a32b66a053f4541a6b7ecaefa66a44a2687136bddc7d391b59"
+                },
+                "stock_count_loss_line": {
+                  "count": 3,
+                  "sha256": "586626a57a1c04dde5a545c9b47f8b07f6622a6a6d90c28ebe6c8170fcf49b1a"
+                },
+                "stock_count_gain": {
+                  "count": 1,
+                  "sha256": "0459239f12083b5936fcdfbbc6d1c852d071d6ef1b6f60acff25333cbbab36d0"
+                },
+                "stock_count_loss": {
+                  "count": 3,
+                  "sha256": "36b4aaa5365aaebcdbf0955068627f21ed05c7652da73f6031f58c86d437a130"
+                },
+                "stock_count_line": {
+                  "count": 4,
+                  "sha256": "475f2aa7c907c8e5851bcdb6a1a1520f983b89f287e8a359ae8f6d61368447d6"
+                },
+                "stock_count": {
+                  "count": 3,
+                  "sha256": "9949293c8c31ecaadc45192376a654bb0c47431d2f3d336eedf81d9a0d7fbda6"
+                },
+                "other_stock_out_line": {
+                  "count": 2,
+                  "sha256": "fbf66deeb853afa43625df59df10334ad2681eaf7b177ac25fb886926da09e9f"
+                },
+                "other_stock_out": {
+                  "count": 2,
+                  "sha256": "c8aa937ab5e553615bda9cdd30b9a4f6ee87fcc1006926c70d75331ef212f861"
+                },
+                "md_product": {
+                  "count": 4,
+                  "sha256": "4d195a22c362ba98c7a6354d4cba49f2c8f3eb1a6717a19637832ac64b7ee3ea"
+                },
+                "document_number_sequence": {
+                  "count": 2,
+                  "sha256": "1122dafd5f4055d6e9e7105e818782d4a9cbd0faf8fd0943e71cfae033e48e67"
+                },
+                "sys_operation_log": {
+                  "count": 31,
+                  "sha256": "cf0ec83c4bd50b015e1d8fbd84dcaaf55a7c3d071d1b6c3d791f8ed374508e21"
+                }
+              },
+              "exactRowsTotal": 78,
+              "controller": {
+                "label": "a215_main",
+                "attempted": true,
+                "ownershipVerified": true,
+                "clientsClosed": true,
+                "requestsDrained": true,
+                "identitiesClosed": false,
+                "removed": false,
+                "schemaOid": "1381993",
+                "lifecycleTransitions": 2,
+                "ownershipRecheckPassed": true,
+                "registeredActors": 3,
+                "drainedActors": 3,
+                "closedActors": 2,
+                "numberedDocuments": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "incident-summary",
+        "value": {
+          "recordedAt": "2026-10-05T06:28:25.265699+08:00",
+          "runId": "a1887b6dbc4546639d605268040ef802",
+          "childRun": "A215-733b5e4bdaaf7efa",
+          "originalGateStatus": "FAIL_WITH_INCOMPLETE_CLEANUP",
+          "evidenceLimit": "Original parent did not publish a current latest result. Original FAIL and visual defect remain; restoration is not acceptance. Public-state observation proves preservation across recovery only. Request fence generation and sys_user session_generation are separate counters.",
+          "recoveryStatus": "EXACT_RESTORE_AND_INDEPENDENT_READBACK_PASS",
+          "evidenceSha256": {
+            "t03-recovery-plan.json": "67fdec855ea930d90fa8dc95acf37f2c399aed7924037acd01cf6537ea22effc",
+            "t03-recovery-done-rehearse.json": "a87bb1e95a630c8076cccfdd9095f61b9e7d37c1beb96f3f1c9f03dbc3eda20b",
+            "t03-recovery-done-recover.json": "95d495aaca54b973180a3419d4297ac6300ac8d07c13e31324cbec0f494e0ca1",
+            "t03-verify-complete-9da08c89.json": "f07e75b169cb3468609d1c5cfe92fbcefa8d4e6cd928c53d3d6ab0e682fdfeca"
+          },
+          "standardRecovery": "A59 selected required integration running; final parent closure pending",
+          "businessAssertionsPassed": 23,
+          "screenshotsCaptured": 3,
+          "visualReviewStatus": "FAIL_RECOUNT_INPUT_CLIPPED",
+          "businessRowsRemovedByOriginalChild": 47,
+          "operationLogsRemovedByOriginalChild": 31,
+          "removedByRecovery": {
+            "editLocks": 1,
+            "disabledAdmin": 1,
+            "originalAdminAccountGrant": 1,
+            "ownedTables": 92,
+            "ownedSchema": 1,
+            "ownedAccount": 1
+          }
+        }
+      }
+    ]
+  },
+  "immutableEvidenceLimits": {
+    "targeted02": "Failed audit row was deleted by previous auth cleanup before durable full-row observation; never reconstructed or claimed fully verified. Nonowned public-state snapshot proves recovery preservation only. Original failed parent did not publish a latest result; f675 wrapper copies are stale.",
+    "targeted03": "Original parent did not publish a current latest result. Original FAIL and visual defect remain; restoration is not acceptance. Public-state observation proves preservation across recovery only. Request fence generation and sys_user session_generation are separate counters."
+  }
+}

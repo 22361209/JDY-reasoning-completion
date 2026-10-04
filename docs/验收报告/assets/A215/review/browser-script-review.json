@@ -1,0 +1,49 @@
+{
+  "taskId": "A215",
+  "reviewer": "a215_script_review",
+  "reviewedAt": "2026-10-05T05:13:17+08:00",
+  "mode": "independent-read-only-static-review",
+  "result": "NO_STATIC_BLOCKING_FINDINGS",
+  "sourceHashes": {
+    "scripts/a215-stock-count-baseline-regression.mjs": "f4b1e82293c3683faa836da4dcaba624df99b51a3b287b274ff04a97793a9130",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00",
+    "scripts/helpers/regression-auth.mjs": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+  },
+  "findings": [],
+  "checks": [
+    {
+      "area": "Owned tenant and lifecycle authority",
+      "evidence": "Script 214-237 registers creator/admin/FINANCE identities; helper 88-94 allows exact a215_main; 244-339 permits initialize/manual and rejects first-formal; 342-343 rejects recordNumberedDocument for A215."
+    },
+    {
+      "area": "Session tenant and request fence",
+      "evidence": "Auth 2425-2456 verifies login role/account/schema; 2459-2491 controls generation-bound fence. Helper 363-384 requires actual CLOSED and activeCount 0 for all registered identities and rechecks ownership/lifecycle before deletion."
+    },
+    {
+      "area": "Unknown writes and incomplete receipts",
+      "evidence": "Script 117-173 persists API/browser intents and receipts, marks transport/parse/5xx/failed browser writes unknown, drains response bodies; 253-299 requires closed clients, drained fences, successful logout, no unknown/recovery failure and complete-row equality before business deletion. Unconfirmed lifecycle prevents helper ownership recheck."
+    },
+    {
+      "area": "Exact business and numbering cleanup",
+      "evidence": "Script 21 defines 14 tables including document_number_sequence. 253-285 compares complete rows, freezes and rechecks namespace/table/FK metadata, locks all target tables, checks incoming references and exact deleted count inside one transaction. Helper 416-429 confirms all 92 table baseline digests; A215 cannot use the numbering exemption."
+    },
+    {
+      "area": "Actual HTTP and UI contracts",
+      "evidence": "Draft/recount/source mutation field names and 201/200/400/403/409 outcomes match current StockCount/StockCountLoss controllers and request records. DocumentForm/EntryTable/StockCountForm test IDs and disabled/editable semantics match the script selectors. Current NumberingService allocates matching PD/QTCK scopes and version increments."
+    },
+    {
+      "area": "Business assertions",
+      "evidence": "Script 427-451 proves saved baseline/line identity and source preservation; 466-488 checks prior immutable transactions, exact posting/reversal links and balance version deltas; 503-524 proves count audit does not change inventory; 543-621 covers 100/95 -> stock-out 10 -> unchanged save/rejection -> explicit empty new quantity -> 90/85 recount, source stale rejection, tampering, FINANCE denial, mixed gain/loss independent posting and reverse stale rejection. Rejected writes admit exactly one fully bound failure audit while other snapshots stay unchanged."
+    },
+    {
+      "area": "Artifacts and source provenance",
+      "evidence": "Script 175-180 writes actual Playwright PNG and DOM files with hash/dimensions; 559/567/592 capture three concrete page states. 624-657 requires three screenshots, pins sources before/after and writes immutable per-run result.json with wx plus latest convenience result. Reviewed primary hashes were unchanged at final static read."
+    }
+  ],
+  "limits": [
+    "No scripts, regression gates, browser actions, APIs or database operations were executed by this reviewer.",
+    "No repository, documentation, config, Git or runtime state was changed; this /tmp report is the only write.",
+    "Static review does not establish actual UI timing, rendered screenshot quality, controlled SQL admission, runtime result persistence or successful cleanup. Those remain owned by the one authorized standard run-regression-tier execution.",
+    "Complete concurrency/history/ABSENT-UNKNOWN/reservation/atomic rollback coverage is explicitly delegated by the script to the backend targeted tests; this report does not certify their runtime results."
+  ]
+}

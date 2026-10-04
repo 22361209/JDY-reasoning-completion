@@ -894,9 +894,13 @@ class InventoryFormalPostingTraceIntegrationTest {
             case TRANSFER -> stockTransferAppService.saveDraft(new StockTransferAppService.StockTransferDraftRequest(
                 billNo, null, date, "A210", "A210", List.of(new StockTransferAppService.StockTransferLineRequest(
                     id, productCode, sourceWarehouseCode, targetWarehouseCode, null, qty, BigDecimal.ONE, null))));
-            case COUNT -> stockCountAppService.saveDraft(new StockCountAppService.StockCountDraftRequest(
-                billNo, null, date, "A210", "A210", List.of(new StockCountAppService.StockCountLineRequest(
-                    id, productCode, sourceWarehouseCode, null, new BigDecimal("100"), BigDecimal.ONE, null))));
+            case COUNT -> {
+                var mutation = countMutationRequest(billNo);
+                stockCountAppService.saveDraft(new StockCountAppService.StockCountDraftRequest(
+                    billNo, null, date, "A210", "A210", null, List.of(new StockCountAppService.StockCountLineRequest(
+                        id, productCode, sourceWarehouseCode, null, new BigDecimal("100"), BigDecimal.ONE, null)),
+                    mutation.documentId(), mutation.version(), mutation.expectedAccountSetId()));
+            }
             case GAIN -> stockCountGainAppService.saveDraft(new StockCountGainAppService.StockCountGainDraftRequest(
                 billNo, null, date, "A210", "A210", List.of(new StockCountGainAppService.StockCountGainLineRequest(
                     id, productCode, sourceWarehouseCode, null, qty, BigDecimal.ONE, null))));
@@ -906,12 +910,18 @@ class InventoryFormalPostingTraceIntegrationTest {
         }
     }
 
+    private StockCountBaselineService.MutationRequest countMutationRequest(String billNo) {
+        var header = jdbcTemplate.queryForMap("SELECT id::text AS id,version::text AS version FROM stock_count WHERE bill_no=?", billNo);
+        return new StockCountBaselineService.MutationRequest(String.valueOf(header.get("id")),
+            String.valueOf(header.get("version")), currentSessionService.currentAccountSetId());
+    }
+
     private void auditCapabilityDraft(CapabilityDocument kind, String billNo) {
         switch (kind) {
             case IN -> otherStockInAppService.audit(billNo);
             case OUT -> otherStockOutAppService.audit(billNo);
             case TRANSFER -> stockTransferAppService.audit(billNo);
-            case COUNT -> stockCountAppService.audit(billNo);
+            case COUNT -> stockCountAppService.audit(billNo, countMutationRequest(billNo));
             case GAIN -> stockCountGainAppService.audit(billNo);
             case LOSS -> stockCountLossAppService.audit(billNo);
         }
@@ -922,7 +932,11 @@ class InventoryFormalPostingTraceIntegrationTest {
             case IN -> otherStockInAppService.reverse(billNo);
             case OUT -> otherStockOutAppService.reverse(billNo);
             case TRANSFER -> stockTransferAppService.reverse(billNo);
-            case COUNT -> stockCountAppService.reverse(billNo);
+            case COUNT -> {
+                var detail = stockCountAppService.detail(billNo);
+                assertThat(((Map<?, ?>) detail.get("document")).get("hasDownstream")).isEqualTo(false);
+                stockCountAppService.reverse(billNo, countMutationRequest(billNo));
+            }
             case GAIN -> stockCountGainAppService.reverse(billNo);
             case LOSS -> stockCountLossAppService.reverse(billNo);
         }

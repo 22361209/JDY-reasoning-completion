@@ -1,0 +1,121 @@
+{
+  "artifactKind": "safe-field-projection",
+  "profileVersion": "a215-final-integration-v3",
+  "notAnOriginalCompleteCopy": true,
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a88-01/intent.json",
+      "sha256": "94e95f76349e713d77eb5de301f220fb822b6c07a83d8ebe51b697cffc49b1c8"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a88-01/result.json",
+      "sha256": "0de96bd8f7bb2c1f11f2f0bcd4ce25cc0c1605053d9407034d5d9a2c4866fc9b"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a88-01/parent-result.json",
+      "sha256": "2e1281dd2efec1db697ffd727b085f94fe0deb686bd3b8ca78824bb579bcac30"
+    }
+  ],
+  "content": {
+    "label": "area-a88-01",
+    "parent": {
+      "runId": "58ae53349aba4f58922913d7a69b7d06",
+      "generatedAt": "2026-10-04T23:13:08.753Z",
+      "tier": "area:inventory",
+      "resultTier": "area:inventory-only-a88-stock-count-regression",
+      "continueOnFailure": false,
+      "ok": false,
+      "total": 1,
+      "expectedTotal": 1,
+      "badCount": 1,
+      "scriptBadCount": 1,
+      "skipped": 0,
+      "startedAt": "2026-10-04T23:11:31.765Z",
+      "finishedAt": "2026-10-04T23:13:08.753Z",
+      "terminationSignal": null,
+      "scriptSelection": {
+        "mode": "selected",
+        "requestedScripts": [
+          "scripts/a88-stock-count-regression.mjs"
+        ],
+        "scripts": [
+          "scripts/a88-stock-count-regression.mjs"
+        ]
+      },
+      "results": [
+        {
+          "script": "scripts/a88-stock-count-regression.mjs",
+          "ok": false,
+          "status": 1,
+          "durationMs": 40131,
+          "startedAt": "2026-10-04T23:12:12.009Z",
+          "finishedAt": "2026-10-04T23:12:52.140Z"
+        }
+      ],
+      "closure": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "secretScan": true,
+        "postflight": true,
+        "suiteLock": true
+      },
+      "preflight": {
+        "ok": true
+      },
+      "secretScan": {
+        "ok": true,
+        "residueFree": true,
+        "scannedChangedFiles": 0
+      },
+      "suiteIdentityCleanup": {
+        "ok": true,
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 2,
+        "operationLogSchemaCount": 1,
+        "errorCount": 0
+      }
+    },
+    "wrapper": {
+      "label": "area-a88-01",
+      "startedAt": "2026-10-04T23:11:30.750Z",
+      "endedAt": "2026-10-04T23:13:09.447Z",
+      "code": 1,
+      "signal": null,
+      "observedRunId": "58ae53349aba4f58922913d7a69b7d06",
+      "publishedCurrent": true,
+      "staleLatest": false,
+      "ok": false,
+      "total": 1,
+      "badCount": 1
+    },
+    "intent": {
+      "label": "area-a88-01",
+      "startedAt": "2026-10-04T23:11:30.750Z",
+      "predecessor": "49dbf2b5a24544fcb61426c39dfd5519",
+      "tier": "area:inventory",
+      "scripts": [
+        "scripts/a88-stock-count-regression.mjs"
+      ],
+      "sourcePins": {
+        "scripts/a88-stock-count-regression.mjs": "da8ec71a24211971b344ad32d2dd474239e86beb8a7a28e34725da644521300d"
+      }
+    },
+    "runtimeFingerprintEvidence": {
+      "frontendRequired": true,
+      "expectedBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+      "directBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+      "frontendBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8"
+    },
+    "sourceParentSha256": "2e1281dd2efec1db697ffd727b085f94fe0deb686bd3b8ca78824bb579bcac30",
+    "sourceIntentSha256": "94e95f76349e713d77eb5de301f220fb822b6c07a83d8ebe51b697cffc49b1c8",
+    "sourceWrapperSha256": "0de96bd8f7bb2c1f11f2f0bcd4ce25cc0c1605053d9407034d5d9a2c4866fc9b"
+  }
+}

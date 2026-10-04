@@ -1,0 +1,316 @@
+{
+  "package": "A215",
+  "reviewer": "a215_protocol_preparation",
+  "generatedAt": "2026-10-04T21:04:47.598487+00:00",
+  "verdict": "PASS_STATIC_NO_BLOCKING_FINDINGS",
+  "scope": "累积独立只读评审：4 Service / 3 Controller、冻结的 7 个前端文件、legacy helper 与两个 contract、owned account fixture helper 与 contract。沿用先前迁移评审。",
+  "actions": {
+    "repositoryModified": false,
+    "testsExecuted": false,
+    "databaseAccessed": false,
+    "browserAccessed": false,
+    "gitMutated": false
+  },
+  "files": [
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+      "sha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+      "sha256": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+      "sha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+      "sha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java",
+      "sha256": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java",
+      "sha256": "3e93be9e4734c5a6af6885a65bc6475e201f7617bb1afb152e8cbf66752c07ff"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java",
+      "sha256": "28906d25b856015bd8d931b515a0200235824add8612a6ceb9cee02c0aed966f"
+    },
+    {
+      "path": "frontend/src/app/documentModel.ts",
+      "sha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f"
+    },
+    {
+      "path": "frontend/src/components/DocumentForm.vue",
+      "sha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798"
+    },
+    {
+      "path": "frontend/src/components/EntryTable.vue",
+      "sha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+    },
+    {
+      "path": "frontend/src/modules/documents/useDocumentModule.ts",
+      "sha256": "5688c58d01d236f6340177ba63eaf273213fcea5a0444492846bb4cb94de0934"
+    },
+    {
+      "path": "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+      "sha256": "f55f8d6174646c2ad682eac0d55e4b7458af31e421bab55ff38abbdd54749abe"
+    },
+    {
+      "path": "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+      "sha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3"
+    },
+    {
+      "path": "frontend/src/services/documentApi.ts",
+      "sha256": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907"
+    },
+    {
+      "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-contract.mjs",
+      "sha256": "7545e9ba7218b834b6ae1ba4757ed10820a07535d6766088364a349a048416db"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "sha256": "4d8c1c982ec266cf4b57ead510f2369d71530fb9adc9eef5850cd4c87f1730ac"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00"
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "6e6295217c398be9b41004d5e2e14c812a7287e61924b72a2d9f7cd56c9fe150"
+    }
+  ],
+  "migrationReview": {
+    "report": "/tmp/a215-migration-review.json",
+    "verdict": "PASS_STATIC_NO_BLOCKING_FINDINGS",
+    "ddlSha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+    "repeated": false
+  },
+  "blockingFindings": [],
+  "checks": [
+    {
+      "area": "完整 registry / 活动行匹配",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountBaselineService.java:152-214"
+      ],
+      "detail": "非 NULL 登记逐项要求精确 9 字段、文本或 NULL 类型、规范自然键、唯一 lineId、合法 UNKNOWN/ABSENT/PRESENT 组合；活动行必须匹配 key、lineId、systemQty，且 counted-system=diff。包括删除后留存的登记也逐项验证。异常统一 409。"
+    },
+    {
+      "area": "历史 NULL 与删除后加回",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountBaselineService.java:176-189",
+        "StockCountAppService.java:170-205"
+      ],
+      "detail": "NULL 历史先从全部旧活动行建立 UNKNOWN 内存登记，删除前执行；已见 key 保留 UUID/系统数量，缺行 ID 不会重新采集；错误行 ID/同键重复拒绝；真正新 key 才读当前库存。保存整份登记保留删除行。"
+    },
+    {
+      "area": "Count 身份/版本/账套",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountBaselineService.java:85-111",
+        "StockCountAppService.java:151-211",
+        "StockCountAppService.java:218-249"
+      ],
+      "detail": "Count 新建必核 expectedAccountSetId，同号 INSERT 冲突不能更新旧单；修改和审核/反审在头锁内核三字段。version 为 bigint 文本比较，成功更新版本。账套请求绑定 TenantContext 与 CurrentSession。"
+    },
+    {
+      "area": "显式重盘与库存并发",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountAppService.java:253-321",
+        "StockCountBaselineService.java:95-98,216-249"
+      ],
+      "detail": "预览/提交先锁 Count 并校验草稿版本及无任何下游，再复用 account 协调锁；提交必须完整活动集合且每行 countedQty 必填，逐项比较 scope/余额 ID/version/qty/state，先全量验证后更新，服务端 clock_timestamp 采集；保持 DRAFT，无直接库存 posting。"
+    },
+    {
+      "area": "Count 审核预占 / 原 conversion",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountAppService.java:218-236",
+        "StockCountBaselineService.java:331-341",
+        "ConversionService.java:135-245"
+      ],
+      "detail": "在 Count 锁后、account 锁前依 Gain→Loss 预占必要新子头；冲突 409，避免共享 upsert 接管手工同号。全活动基准校验成功后才状态转换与原 conversion 补行；事务异常回滚预占。"
+    },
+    {
+      "area": "来源识别 / 锁序 / 精确集合",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountBaselineService.java:262-329",
+        "StockCountGainAppService.java:104-201",
+        "StockCountLossAppService.java:104-201"
+      ],
+      "detail": "头或任一行来源痕迹都算 sourced。先发现来源并按父 UUID 排序锁父，后锁子并重读来源/分录、核版本状态；来源必须单父、方向全量一一匹配商品仓库及差异数量。审核只 requireCurrent 本子单方向相关 key，因此独立 Gain/Loss 不互相误伤。"
+    },
+    {
+      "area": "来源编辑与历史反审 / 手工兼容",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountGainAppService.java:124-175,204-230",
+        "StockCountLossAppService.java:124-175,204-230"
+      ],
+      "detail": "来源普通保存只更新成本、金额、备注、展示行序及允许头字段，保留 UUID/source/商品仓库/数量；不因基准陈旧误禁改备注。反审持父→子→account 锁，沿原 posting 反向处理，不新增 parent AUDITED/旧基准门槛。真正手工旧无 body/无三字段仍可调用，提供三字段时校验，不能伪造 sourceLineNo。"
+    },
+    {
+      "area": "任意历史下游阻断 Count",
+      "result": "通过静态追踪",
+      "evidence": [
+        "StockCountBaselineService.java:138-148",
+        "StockCountAppService.java:170-172,222,246,310-314"
+      ],
+      "detail": "header 和 line 来源 EXISTS 不过滤状态，VOID 也阻断 Count 保存/重盘/反审/再次生成。共享 void 继续沿既有 lifecycle，不在本轮声称统一三锁或修复它原来的先查后更新窗口。"
+    },
+    {
+      "area": "前端身份 / stale async",
+      "result": "通过静态追踪",
+      "evidence": [
+        "useDocumentModule.ts:148-191,280-307,444-468,561-717",
+        "useStockCountDocument.ts:34-176,206-253,295-331"
+      ],
+      "detail": "三类表单携带 documentId/version/expectedAccount；session key、上下文 revision、form 内容及 line 身份/请求序列共同拒绝旧响应；详情/保存/审核/反审完成后重新加载。重盘先确认原基准，再以全空输入要求重录；dirty 草稿先保存，失败要求重新预览，背景表单锁定。"
+    },
+    {
+      "area": "sourceFixedQuantities 独立性",
+      "result": "通过静态追踪",
+      "evidence": [
+        "DocumentForm.vue:180-184,316-319,411-415",
+        "EntryTable.vue:53-103,236,683-687,944-950,986-1002,1024-1068,1347-1402",
+        "StockCountForm.vue:19,125-127",
+        "useDocumentModule.ts:897-1015,1224-1251"
+      ],
+      "detail": "新 prop 默认 false，来源盈亏独立开启；商品仓库数量/批量填充/增删复制/粘贴/拖动均由显示层或 handler 拦截，成本备注保持原编辑入口。旧 sourceLockedLines 分支保持销量退货语义。"
+    },
+    {
+      "area": "legacy 90/92 表与 V129 严格例外",
+      "result": "通过静态追踪",
+      "evidence": [
+        "legacy-backup-material-return-compatibility.mjs:13-22,46-77,274-310",
+        "legacy-backup-material-return-contract.mjs:293-328",
+        "legacy-backup-material-return-pg-contract.mjs:451-570"
+      ],
+      "detail": "保留 92 current / 90 old 精确拓扑及原两表修补；新增 V129 固定 script/checksum/SHA，并要求 126 后有序 [127,128,129]。唯一列差异限定 stock_count 末尾 nullable/no-default/no-identity/no-generated JSONB；不会改旧备份列。离线新增漂移拒绝；PG contract 新增真实旧列缺失/当前列形状及 default 漂移拒绝。"
+    },
+    {
+      "area": "owned-fixture A215 精确扩展",
+      "result": "通过静态追踪",
+      "evidence": [
+        "regression-owned-account-set-fixture.mjs:85-108,175-195,244-343,412-425,431-477",
+        "regression-owned-account-set-fixture-contract.mjs:309-329,390-395"
+      ],
+      "detail": "仅 a215_main 被新增允许，A215 代码/schema/目录隔离。initialize/manual 沿用原 intent、actor、路由、精确字段增量、整行 CAS、时间及审计证明；拒绝 first-formal 与旧 recordNumberedDocument。A215 numbers map 恒空，清理保持编号全表初始摘要而无跳过。新 contract 检查成功及 pending/非空编号拒绝，非法 suffix 拒绝，既有 A214 分支保留。"
+    }
+  ],
+  "observations": [
+    {
+      "classification": "非阻断的 HTTP 协议严格度验证项",
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+      "lines": "48-49,239-244",
+      "detail": "Candidate/MutationRequest 使用普通 record 绑定；validator 能验证提取后的 tuple 值，但自身不能发现 JSON 额外字段或 Jackson 将数值强转为 String 的原始类型。持久 registry 使用 JsonNode 严格验证，不存在同类缺口。冻结协议写 candidate 精确字段；本次未执行 HTTP 请求，不将未经运行确认的反序列化行为列为阻断，也未发现它能绕过当前库存 tuple CAS。最终 API 验收宜明确 extra field / 数值 version 的处理预期。"
+    },
+    {
+      "classification": "待后续脚本评审",
+      "detail": "A215 browser/cleanup 脚本尚在独立编写，本报告不替它证明编号整行 CAS 恢复或真实 request fence 清理；helper 本身仍强制全表初始摘要。"
+    }
+  ],
+  "validationLimits": [
+    "本报告是源码只读评审，未运行 backend tests、脚本 contract、HTTP、DB 或 browser；父代理报告的 115 组 owned-fixture 与 18 组 legacy contract 通过未在本子代理重复执行。",
+    "后端 integration test 仅作代码意图交叉参考，业务判断由实际 Service/Controller 事务路径得出；未用测试数量替代覆盖证明。",
+    "锁序静态成立不等于实际并发证明；最终门禁仍需覆盖保存/重盘双提交、account posting 竞争、同号子头预占与来源父→子锁等待，以及 UI 迟响应。",
+    "共享 void 既有先查后 UPDATE 窗口沿用先前记录，未扩大本包修复或声称已强化共享生命周期。"
+  ],
+  "a147DirectCompatibilityReview": {
+    "scope": "仅 scripts/a147* 直接引用 StockCountGain/LossAppService 的静态断言；未运行门禁或修改仓库。",
+    "affectedFile": "scripts/a147-inventory-source-trace-regression.mjs",
+    "directFailures": [
+      {
+        "lines": "202-203,422-430",
+        "cause": "两个 lineReplacementContracts 仍以 if (bills.isEmpty()) 为 guardMarker；A215 save 已改为 lockAdjustment + checkMutation + requireStatus，旧 marker 消失，guardIndex 必为 -1。"
+      },
+      {
+        "lines": "449-455",
+        "cause": "Gain/Loss 仍放在 guarded upsert 旧列表，硬性要求 var bills=queryForList 及 if(bills.isEmpty())->HttpStatus.CONFLICT；A215 使用已锁 header 状态检查和新建 INSERT DO NOTHING / rows.isEmpty()->conflict。"
+      }
+    ],
+    "minimalRevision": [
+      "仅将 202/203 的 guardMarker 改为 baselines.requireStatus(header, \"DRAFT\")；原 422-431 保留 prepareForLineReplacement 在 DELETE 之前以及 guard 在 downgrade 之前的顺序断言。",
+      "仅将 Gain/Loss 从 446-456 的旧 upsert 形态名单转入专属分支断言，其余 OtherStockIn/OtherStockOut/StockTransfer 保持不动。",
+      "专属分支限定 saveDraft 方法：确认 lockAdjustment(BILL_TABLE,billNo) 在 checkMutation/requireStatus 之前、requireStatus 在手工 prepareForLineReplacement 之前；确认新建 INSERT ON CONFLICT DO NOTHING RETURNING，rows.isEmpty 明确 throw conflict，不可接管刚生成的来源单。",
+      "补读 StockCountBaselineService 的窄静态契约：lockAdjustment 调 requireHeader(...,true) 后重读来源，header 的 true 路径包含 FOR UPDATE；requireStatus 的不等状态 throw conflict，conflict 构造 HttpStatus.CONFLICT。由此保留 audited/lost-DRAFT race 409 保护，不只删除旧 if(bills.isEmpty) 检查。",
+      "针对 if(!creating && locked.sourced()) 分支确认先 exactSource 再 updateSourceLines，且此分支不调用 prepareForLineReplacement/DELETE/insertLines；手工 else 必须仍按 prepareForLineReplacement→DELETE→insertLines。",
+      "限定 updateSourceLines 方法体确认按原 lineId 更新、数量/商品/仓库/sourceLineNo/集合有精确拒绝，禁止 DELETE/INSERT/trace downgrade，UPDATE SET 仅行序/成本/金额/行备注且 WHERE id AND bill_id。保持已反审来源单历史 EXACT line identity；不要误要求来源原位编辑也将历史降级。"
+    ],
+    "keepUnchanged": [
+      "158-172 formalPostingContracts 的两个 commandCount=2、sourceBillId/sourceBillLineId/sourceBillDate 与 AUDIT/REVERSE；373-419 typed posting 来源事实检查。",
+      "361-370 shared trace downgrade 保留数量、商品、仓库、posting action、reversal link、occurred_at 等不可变字段的断言。",
+      "478-509 历史 HEADER_ONLY 反审与 exact lifecycle 断言；旧手工 Gain/Loss 无 body 的审核/反审动态意图不删减。",
+      "scripts/a147-inventory-source-trace-migration-regression.mjs 未发现直接 Gain/Loss Service 静态匹配，本次不需为 A215 来源原位保存修改。"
+    ],
+    "serviceEvidence": [
+      "StockCountGainAppService.java:104-137 / StockCountLossAppService.java:104-137：新建冲突、已锁草稿核验、来源与手工分支。",
+      "StockCountGainAppService.java:148-175 / StockCountLossAppService.java:148-175：来源原位更新。",
+      "StockCountBaselineService.java:55-56,100-121,277-293：409 工厂、版本状态、持锁及来源重验。"
+    ],
+    "resolution": "已由 root 实施窄适配；本次增量只读复核通过，见 incrementalReviews。"
+  },
+  "incrementalReviews": [
+    {
+      "reviewedAt": "2026-10-04T21:23:13.307398+00:00",
+      "scope": "仅 A147 Gain/Loss 新 guard/来源保护 diff 与 preflight owned-helper importer 单行准入 diff；未重复 19 文件评审。",
+      "verdict": "PASS_STATIC_NO_BLOCKING_FINDINGS",
+      "files": [
+        {
+          "path": "scripts/a147-inventory-source-trace-regression.mjs",
+          "sha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf"
+        },
+        {
+          "path": "scripts/helpers/regression-preflight.mjs",
+          "sha256": "29a47848e01b400cc96cfb1de9908bd177392dbfdacd59115c8b8a8ef92cf861"
+        }
+      ],
+      "findings": [],
+      "checks": [
+        {
+          "file": "scripts/a147-inventory-source-trace-regression.mjs",
+          "lines": "202-203,422-431",
+          "conclusion": "Gain/Loss guardMarker 精确改为已锁 DRAFT 状态检查；原 guard→prepareForLineReplacement→DELETE 顺序和 shared trace lifecycle 断言原样保留，手工盈亏删行换行的历史保护未降低。"
+        },
+        {
+          "file": "scripts/a147-inventory-source-trace-regression.mjs",
+          "lines": "446-494",
+          "conclusion": "只将 Gain/Loss 从旧 bills/upsert 形态断言转到专属锁式保存断言，其余三个 Service 留在旧合同。新断言补齐 conflict=409、FOR UPDATE/锁后重读、lock→mutation→status→分支顺序、新建 DO NOTHING/空返回409。来源分支要求 exactSource→updateSourceLines，并禁止 DELETE/INSERT/历史降级，检查完整唯一集合及所有来源不可变字段不被 SQL 赋值。"
+        },
+        {
+          "file": "scripts/a147-inventory-source-trace-regression.mjs",
+          "lines": "158-172,361-419,496 onward",
+          "conclusion": "formal posting 两方向的持久 header/line/date/action 及历史事实不可变字段保护未移除；旧历史反审与 shared delete 断言未修改。该调整保留原业务意图并覆盖新的来源原位保存例外。"
+        },
+        {
+          "file": "scripts/helpers/regression-preflight.mjs",
+          "lines": "83-87,98-101",
+          "conclusion": "仅在 regression-owned-account-set-fixture 的受限 importer Set 中增加精确 scripts/a215-stock-count-baseline-regression.mjs。仍先检查 dependency 总 allowlist，再用 restrictedImporters.has(importer) 做完整路径精确匹配；无前缀/通配放行，其他 helper/importer 不变。"
+        }
+      ],
+      "validation": {
+        "executedByReviewer": false,
+        "repositoryModified": false,
+        "apiOrDatabaseAccessed": false,
+        "parentReportedEvidenceOnly": [
+          "verification/a215/a147-static-01: A147 offline PASS",
+          "verification/a215/preflight-contract-01: 193 + 48 static adversarial contracts PASS"
+        ],
+        "note": "上述运行结果为父代理提供，本次未重复执行或作为新运行成果。"
+      }
+    }
+  ]
+}

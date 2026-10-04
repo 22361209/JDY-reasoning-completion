@@ -1,6 +1,6 @@
 ---
-reportCount: 254
-reportFileListSha256: c465cddbad09e81c4313bf39f178b5158efa0fb7da6259a4ab331342894f9135
+reportCount: 255
+reportFileListSha256: ce4f7a66842dd2d9f140899bb7c0bf7bdd52a3be502fdd3078d0812c4443cb5d
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: c465cddbad09e81c4313bf39f178b5158efa0fb7da6259a4ab33134289
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A215 盘点基准与库存变更复核](验收报告-A215-盘点基准与库存变更复核-20261005.md)：六目标及必要36/36通过；后端47、旧备份PG27、真实23断言/3图，盘点恢复窄修原A88补验通过，失败与恢复限制保留。
 
 - [A214 期初投产锁定与账套重置保护](验收报告-A214-期初投产锁定与账套重置保护-20261005.md)：六项目标与必要52/52验收通过；47后端实例、110合同、15真实断言/3图及清理，原full FAIL与限制保留。
 

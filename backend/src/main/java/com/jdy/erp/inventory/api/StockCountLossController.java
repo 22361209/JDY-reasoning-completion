@@ -1,6 +1,7 @@
 package com.jdy.erp.inventory.api;
 
 import java.util.Map;
+import com.jdy.erp.inventory.application.StockCountBaselineService.MutationRequest;
 
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
@@ -44,14 +45,14 @@ public class StockCountLossController {
 
     @PostMapping("/{billNo}/audit")
     @RequirePermission("inventory.stock_count_loss.audit")
-    public Map<String, Object> audit(@PathVariable String billNo) {
-        return appService.audit(billNo);
+    public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) MutationRequest request) {
+        return appService.audit(billNo, request);
     }
 
     @PostMapping("/{billNo}/reverse")
     @RequirePermission("inventory.stock_count_loss.audit")
-    public Map<String, Object> reverse(@PathVariable String billNo) {
-        return appService.reverse(billNo);
+    public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) MutationRequest request) {
+        return appService.reverse(billNo, request);
     }
 
     @PostMapping("/{billNo}/void")

@@ -51,11 +51,11 @@ async function openStockCountForm(page) {
 }
 
 async function assertRequiredCountColumns(page, label) {
-  for (const title of ["实盘数量", "系统库存", "差异"]) {
+  for (const title of ["实盘数量", "账面基准", "差异"]) {
     await page.getByRole("columnheader", { name: new RegExp(title) }).waitFor({ state: "visible" });
   }
   await page.getByTestId("entry-column-settings").click();
-  for (const title of ["实盘数量", "系统库存", "差异"]) {
+  for (const title of ["实盘数量", "账面基准", "差异"]) {
     const checkbox = page.getByRole("checkbox", { name: title, exact: true });
     assert(await checkbox.isChecked(), `${label}: ${title} must be forced visible`);
     assert(await checkbox.isDisabled(), `${label}: ${title} visibility must be locked for auditability`);

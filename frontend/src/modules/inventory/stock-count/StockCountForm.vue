@@ -4,9 +4,9 @@
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
     :status-class="statusClass"
-    :locked="locked"
-    :lock-message="lockMessage"
-    :can-override-lock="canOverrideLock"
+    :locked="locked || document.stockCountBusy.value || Boolean(countDocument?.recountOpen.value)"
+    :lock-message="locked ? lockMessage : countDocument?.recountOpen.value ? '正在重新盘点，请完成或关闭重盘窗口后继续编辑。' : '正在处理单据，请稍候。'"
+    :can-override-lock="locked && canOverrideLock"
     :dirty="dirty"
     :message="document.message.value"
     :form="document.form"
@@ -16,6 +16,9 @@
     :is-document-form="true"
     :is-stock-document-form="variant !== 'count'"
     :is-draft="document.isDraft.value"
+    :source-fixed-quantities="sourceAdjustment"
+    :source-actions-wide="true"
+    :source-order-no-head-readonly="sourceAdjustment"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="false"
@@ -98,8 +101,74 @@
     @copy-line="document.copyLine"
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
-  />
+  >
+    <template #sourceActions>
+      <div v-if="countDocument" class="stock-count-baseline-note" data-testid="stock-count-baseline-note">
+        <strong>账面基准在首次保存时固定</strong>
+        <p>保存备注、调整顺序或删除后加回同一商品和仓库，都沿用原基准。审核前会核对库存；库存变化或历史基准未知时，须明确重新盘点。</p>
+        <p v-if="document.form.hasDownstream" class="stock-count-baseline-warning" data-testid="stock-count-downstream-note">已有历史盘盈或盘亏单（含已作废单据），不能原地重新盘点或反审核，请保留原单并新增盘点单。</p>
+        <ul v-if="countDocument.baselineWarnings.value.length" class="stock-count-baseline-warning" data-testid="stock-count-baseline-warnings">
+          <li v-for="warning in countDocument.baselineWarnings.value" :key="warning">{{ warning }}</li>
+        </ul>
+        <details v-if="document.form.documentId" class="stock-count-baseline-details">
+          <summary>查看各行基准状态与采集时间</summary>
+          <ul>
+            <li v-for="(line, index) in document.form.lines" :key="line.lineId || index">
+              第 {{ index + 1 }} 行 {{ line.productCode }} / {{ line.warehouseCode }}：{{ baselineLabel(line.baselineStatus) }}；采集时间 {{ baselineTime(line.baselineCapturedAt) }}
+            </li>
+          </ul>
+        </details>
+        <button type="button" data-testid="stock-count-recount-open" :disabled="locked || document.stockCountBusy.value || !countDocument.canRecount.value" @click="countDocument.openRecount()">重新盘点</button>
+        <button v-if="countDocument.hasBookQuantityErrors.value" type="button" data-testid="stock-count-book-quantity-retry" :disabled="locked || document.stockCountBusy.value" @click="countDocument.retryBookQuantities()">重试账面查询</button>
+        <span v-if="dirty" class="stock-count-baseline-help">请先保存当前修改，再重新盘点。</span>
+      </div>
+      <div v-else-if="sourceAdjustment" class="stock-count-baseline-note" data-testid="stock-count-source-adjustment-note">
+        <strong>来源盘点差异已固定</strong>
+        <p>商品、仓库、数量和来源行不能修改；日期、部门、人员、备注及成本可维护。审核时将再次核对本单对应的盘点基准；库存已变化时请保留原单并新增盘点单。</p>
+      </div>
+    </template>
+  </DocumentForm>
   <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <div v-if="countDocument?.recountOpen.value" class="modal-mask" data-testid="stock-count-recount-dialog">
+    <section class="dialog stock-count-recount-dialog" role="dialog" aria-modal="true" aria-labelledby="stock-count-recount-title">
+      <h3 id="stock-count-recount-title">重新盘点 · {{ countDocument.recountStep.value === 'review' ? '1. 核对基准' : '2. 重新输入实盘' }}</h3>
+      <p>本次确认会以服务端重新核对的库存建立新基准，单据仍为草稿。提交前库存或单据版本变化时，整单拒绝。</p>
+      <p v-if="countDocument.recountBusy.value" role="status">{{ countDocument.recountPreview.value ? '正在提交重新盘点…' : '正在读取当前库存…' }}</p>
+      <p v-if="countDocument.recountError.value" class="stock-count-baseline-warning" role="alert" data-testid="stock-count-recount-error">{{ countDocument.recountError.value }}</p>
+      <div v-if="countDocument.recountPreview.value" class="stock-count-recount-table-wrap">
+        <table class="stock-count-recount-table">
+          <colgroup>
+            <col class="stock-count-recount-product-column" />
+            <col class="stock-count-recount-quantity-column" />
+            <col class="stock-count-recount-difference-column" />
+            <col class="stock-count-recount-status-column" />
+            <col class="stock-count-recount-quantity-column" />
+            <col v-if="countDocument.recountStep.value === 'input'" class="stock-count-recount-input-column" />
+          </colgroup>
+          <thead><tr><th>商品 / 仓库</th><th>原账面基准</th><th>原实盘 / 差异</th><th>原基准状态 / 采集时间</th><th>当前库存</th><th v-if="countDocument.recountStep.value === 'input'">新实盘数量</th></tr></thead>
+          <tbody>
+            <tr v-for="(line, index) in countDocument.recountPreview.value.lines" :key="line.lineId">
+              <td>{{ line.productCode }} {{ line.productName }}<small>{{ line.warehouseCode }}</small></td>
+              <td :data-testid="`stock-count-recount-old-${index + 1}`">{{ line.oldSystemQty }}</td>
+              <td>{{ line.oldCountedQty }} / {{ line.oldDiffQty }}</td>
+              <td>{{ baselineLabel(line.oldBaselineStatus) }}<small>{{ baselineTime(line.oldCapturedAt) }}</small></td>
+              <td :data-testid="`stock-count-recount-current-${index + 1}`">{{ line.candidate.systemQty }}</td>
+              <td v-if="countDocument.recountStep.value === 'input'">
+                <input v-model="countDocument.recountQuantities.value[line.lineId]" inputmode="decimal" autocomplete="off" :aria-label="`${line.productCode} ${line.warehouseCode} 新实盘数量`" placeholder="重新输入" :disabled="countDocument.recountBusy.value || countDocument.recountNeedsPreview.value" :data-testid="`stock-count-recount-qty-${index + 1}`" @keydown.enter.prevent="countDocument.confirmRecount()" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p v-if="countDocument.recountStep.value === 'input'">请重新核实并逐行输入实盘数量，可与原数字相同；不会默认带入旧实盘或旧差额。</p>
+      <div class="dialog-actions">
+        <button type="button" data-testid="stock-count-recount-cancel" :disabled="countDocument.recountBusy.value" @click="countDocument.closeRecount()">关闭</button>
+        <button v-if="countDocument.recountNeedsPreview.value" type="button" data-testid="stock-count-recount-preview-again" @click="countDocument.openRecount()">重新预览</button>
+        <button v-else-if="countDocument.recountStep.value === 'review'" class="primary-action" type="button" data-testid="stock-count-recount-next" :disabled="countDocument.recountBusy.value || !countDocument.recountPreview.value" @click="countDocument.enterRecountQuantities()">已核对，输入新实盘</button>
+        <button v-else class="primary-action" type="button" data-testid="stock-count-recount-confirm" :disabled="countDocument.recountBusy.value" @click="countDocument.confirmRecount()">确认重新盘点</button>
+      </div>
+    </section>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -139,14 +208,20 @@ const runtime = {
   hasPermission: props.hasPermission,
   markDirty: () => emit("markDirty"),
   clearDirty: () => emit("clearDirty"),
+  isDirty: () => props.dirty,
   requestOpenDocument: (payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null }) => emit("requestOpenDocument", payload)
 };
 
+const countDocument = props.variant === "count" ? useStockCountDocument(runtime) : null;
 const document = props.variant === "gain"
   ? useStockCountGainDocument(runtime)
   : props.variant === "loss"
   ? useStockCountLossDocument(runtime)
-  : useStockCountDocument(runtime);
+  : countDocument!;
+
+const sourceAdjustment = computed(() => props.variant !== "count" && Boolean(
+  document.form.sourceOrderNo || document.form.lines.some((line) => line.sourceOrderNo)
+));
 
 const config = computed(() => {
   if (props.variant === "gain") {
@@ -155,7 +230,7 @@ const config = computed(() => {
   if (props.variant === "loss") {
     return { testPrefix: "stock-count-loss", executionQtyLabel: "已执行", remainingQtyLabel: "剩余", qtyLabel: "数量" };
   }
-  return { testPrefix: "stock-count", executionQtyLabel: "系统库存", remainingQtyLabel: "差异", qtyLabel: "实盘数量" };
+  return { testPrefix: "stock-count", executionQtyLabel: "账面基准", remainingQtyLabel: "差异", qtyLabel: "实盘数量" };
 });
 
 const dialogBindings = computed(() => ({
@@ -211,9 +286,16 @@ function noop() {}
 
 async function auditCurrent() {
   await document.audit();
-  if (props.variant === "count" && document.form.status === "AUDITED") {
-    await document.loadByBillNo(document.form.billNo, "审核成功");
-  }
+}
+
+function baselineLabel(status?: string) {
+  return status === "CURRENT" ? "采集时库存仍有效" : status === "CHANGED" ? "库存已变化" : status === "UNKNOWN" ? "历史基准未知" : "待保存采集";
+}
+
+function baselineTime(value?: string | null) {
+  if (!value) return "未知";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
 }
 
 async function loadByBillNo(billNo: string) {
@@ -230,3 +312,26 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
 
 defineExpose({ loadByBillNo, startNew, applyDetail });
 </script>
+
+<style scoped>
+.stock-count-baseline-note { width: 100%; font-size: 13px; line-height: 1.6; }
+.stock-count-baseline-note p { margin: 4px 0 8px; }
+.stock-count-baseline-warning { color: #a44c15; }
+.stock-count-baseline-help { margin-left: 12px; color: #667085; }
+.stock-count-baseline-details { margin: 6px 0 10px; }
+.stock-count-baseline-details summary { cursor: pointer; }
+.stock-count-recount-dialog { width: min(1040px, calc(100vw - 48px)); max-height: calc(100vh - 64px); overflow: auto; }
+.stock-count-recount-table-wrap { max-width: 100%; overflow-x: auto; }
+.stock-count-recount-table-wrap::-webkit-scrollbar { height: 8px; }
+.stock-count-recount-table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+.stock-count-recount-table { width: 100%; min-width: 900px; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+.stock-count-recount-product-column { width: 26%; }
+.stock-count-recount-quantity-column { width: 12%; }
+.stock-count-recount-difference-column { width: 14%; }
+.stock-count-recount-status-column { width: 22%; }
+.stock-count-recount-input-column { width: 14%; }
+.stock-count-recount-table th, .stock-count-recount-table td { padding: 10px 12px; border-bottom: 1px solid #e4e7ec; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.stock-count-recount-table th { background: #f8fafc; }
+.stock-count-recount-table small { display: block; color: #667085; margin-top: 4px; }
+.stock-count-recount-table input { width: 100%; min-width: 0; height: 32px; padding: 7px 8px; border: 1px solid #cbd5e1; border-radius: 4px; }
+</style>

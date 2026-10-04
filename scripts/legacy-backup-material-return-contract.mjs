@@ -24,7 +24,7 @@ const otherBackupId = "14100000-0000-4000-8000-000000000002";
 const accountId = "14100000-0000-4000-8000-000000000003";
 const backupSchema = `bk_a141_mig_${runId}`;
 const addedTables = ["production_material_return", "production_material_return_line"];
-const oldNames = Array.from({ length: 90 }, (_, index) => `mock_table_${String(index + 1).padStart(3, "0")}`);
+const oldNames = [...Array.from({ length: 89 }, (_, index) => `mock_table_${String(index + 1).padStart(3, "0")}`), "stock_count"];
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const mockDigest = (value) => sha256(canonicalLegacyBackupJson(value));
@@ -37,7 +37,7 @@ const report = {
   cases: [],
   limitations: [
     "No database, network, browser, child process or migration is executed.",
-    "The mock uses synthetic tables, OIDs, rows and digests; only V126/V127/V128 use fixed reviewed checksums. Other checksums remain synthetic, and no mock row proves actual Flyway execution.",
+    "The mock uses synthetic tables, OIDs, rows and digests; only V126/V127/V128/V129 use fixed reviewed checksums. Other checksums remain synthetic, and no mock row proves actual Flyway execution.",
     "SQL is observed and answered by a mock. SQL ordering assertions do not prove PostgreSQL syntax, locks, CTAS shape, rollback or data preservation.",
     "Proof, pending and receipt files use the real helper filesystem path; an injected committed response followed by receipt write failure does not prove database commit behavior.",
     "Historical provenance, real restore behavior and transaction semantics require the separately authorized PostgreSQL contract and A141/A151 runs."
@@ -45,7 +45,7 @@ const report = {
 };
 
 // Only the reviewed head rows use real pins; the remaining version*17 values are deliberately synthetic.
-const reviewedChecksums = new Map([["126", -859030951], ["127", 197296285], ["128", 1818653541]]);
+const reviewedChecksums = new Map([["126", -859030951], ["127", 197296285], ["128", 1818653541], ["129", -482538685]]);
 const historyRows = [
   ...readdirSync(path.join(rootDir, "backend/src/main/resources/db/migration")).filter((name) => /^V\d+__.*\.sql$/.test(name)).map((script) => ({ script, type: "SQL" })),
   ...readdirSync(path.join(rootDir, "backend/src/main/java/db/migration")).filter((name) => /^V\d+__.*\.java$/.test(name)).map((name) => ({ script: `db.migration.${name.slice(0, -5)}`, type: "JDBC" }))
@@ -53,7 +53,7 @@ const historyRows = [
   const version = script.match(/V(\d+)__/)[1];
   return { version, description: `MOCK migration ${version}`, type, script, checksum: reviewedChecksums.get(version) ?? Number(version) * 17,
     installed_by: "mock_owner", installed_on: "2026-01-01T00:00:00", execution_time: 0, success: true };
-}).filter((row) => Number(row.version) <= 128).sort((left, right) => Number(left.version) - Number(right.version))
+}).filter((row) => Number(row.version) <= 129).sort((left, right) => Number(left.version) - Number(right.version))
   .map((row, index) => ({ installed_rank: index + 1, ...row }));
 
 function column() {
@@ -85,14 +85,15 @@ function mockState(historical = false, headVersion = 126) {
   const tableNames = historical ? oldNames.slice(0, 74) : oldNames;
   const catalogNames = historical ? tableNames : [...oldNames, ...addedTables];
   const account = { id: accountId, code: "MOCK-A141", name: "Offline mock account", schema_name: "tenant_mock_a141", enabled: true };
-  if (!historical && headVersion === 128) Object.assign(account, {
+  if (!historical && headVersion >= 128) Object.assign(account, {
     inventory_opening_locked: false, inventory_opening_locked_at: null, inventory_opening_lock_reason: null
   });
   return refreshMockDigests({
     database: { name: database, oid: "16384", owner: "10", systemIdentifier: "7414100000000000000" },
     history: clone(historyRows.filter((row) => Number(row.version) <= (historical ? 101 : headVersion))),
     catalog: catalogNames.map((table_name, index) => ({ table_name, restore_order: index + 1 })),
-    templates: [...catalogNames].sort().map((name) => ({ name, columns: [column()] })),
+    templates: [...catalogNames].sort().map((name) => ({ name, columns: !historical && headVersion === 129 && name === "stock_count"
+      ? [column(), { ...column(), name: "baseline_registry", position: 2, typeOid: "3802", storage: "x" }] : [column()] })),
     accounts: [account], clientBackends: [],
     targets: [{
       backup: { id: backupId, account_set_id: accountId, account_set_code: account.code, account_set_name: account.name,
@@ -186,7 +187,7 @@ function rejectBeforeMutation(f, runtime, overrides, expected) {
 }
 
 try {
-  for (const headVersion of [126, 127, 128]) run(`V${headVersion} public capture/inspect/prepare/apply and exact receipt repeat`, () => {
+  for (const headVersion of [126, 127, 128, 129]) run(`V${headVersion} public capture/inspect/prepare/apply and exact receipt repeat`, () => {
     const f = fixture(headVersion);
     assert.equal(privateMode(f.proof.filePath), 0o600);
     assert.equal(f.proof.sha256, sha256(readFileSync(f.proof.filePath)));
@@ -255,7 +256,7 @@ try {
       ["duplicate V128", (rows) => { rows.push(clone(rows.at(-1))); reindex(rows); }, /ordered suffix/],
       ["reversed suffix", (rows) => { [rows[rows.length - 2], rows[rows.length - 1]] = [rows.at(-1), rows.at(-2)]; reindex(rows); }, /ordered suffix/],
       ["V127 before V126", (rows) => { const moved = rows.splice(rows.findIndex((row) => row.version === "127"), 1)[0]; rows.splice(rows.findIndex((row) => row.version === "126"), 0, moved); reindex(rows); }, /before V126/],
-      ["future V129", (rows) => { rows.push({ ...clone(rows.at(-1)), version: "129", script: "V129__unknown.sql", installed_rank: rows.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["unreviewed V129", (rows) => { rows.push({ ...clone(rows.at(-1)), version: "129", script: "V129__unknown.sql", installed_rank: rows.at(-1).installed_rank + 1 }); }, /script changed/],
       ["future V129 hidden before V126", (rows) => { rows.splice(rows.findIndex((row) => row.version === "126"), 0, { ...clone(rows.at(-1)), version: "129", script: "V129__unknown.sql" }); reindex(rows); }, /before V126/],
       ["unknown row inside suffix", (rows) => { rows.splice(rows.length - 1, 0, { ...clone(rows.at(-1)), version: "125", script: "V125__unexpected_repeat.sql" }); reindex(rows); }, /ordered suffix/],
       ["missing rank", (rows) => { delete rows.at(-1).installed_rank; }, /installed_rank/],
@@ -286,6 +287,39 @@ try {
       change(f.current.history); refreshMockDigests(f.current);
       assert.throws(() => prepare(f), expected, label);
       rejectBeforeMutation(f, mockSql(f.current, f.pendingPath), {}, expected);
+    }
+  });
+
+  run("V129 exact ordered head and only missing nullable stock count metadata", () => {
+    const f = fixture(129);
+    const stock = f.current.targets[0].schema.tables.find((table) => table.name === "stock_count");
+    assert.deepEqual(stock.columns.map((column) => column.name), ["id"]);
+    const runtime = mockSql(f.current, f.pendingPath);
+    assert.equal(apply(f, runtime).ok, true);
+    assert.deepEqual(runtime.state.targets[0].schema.tables.find((table) => table.name === "stock_count"), stock);
+    const changes = [
+      ["missing V128", (s) => { s.history = s.history.filter((row) => row.version !== "128"); }, /ordered suffix/],
+      ["duplicate V129", (s) => { s.history.push({ ...clone(s.history.at(-1)), installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["future V130", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "130", script: "V130__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["wrong V129 checksum", (s) => { s.history.at(-1).checksum++; }, /checksum changed/],
+      ["wrong V129 script", (s) => { s.history.at(-1).script = "V129__unknown.sql"; }, /script changed/],
+      ["wrong V129 type", (s) => { s.history.at(-1).type = "JDBC"; }, /must be SQL/],
+      ["missing template registry", (s) => { s.templates.find((t) => t.name === "stock_count").columns.pop(); }, /registry column missing/],
+      ["duplicate template registry", (s) => { const t = s.templates.find((t) => t.name === "stock_count"); t.columns.push(clone(t.columns.at(-1))); }, /registry column missing or duplicated/],
+      ["nontrailing registry", (s) => { s.templates.find((t) => t.name === "stock_count").columns.reverse(); }, /trailing nullable JSONB/],
+      ["registry not JSONB", (s) => { s.templates.find((t) => t.name === "stock_count").columns.at(-1).typeOid = "25"; }, /trailing nullable JSONB/],
+      ["registry NOT NULL", (s) => { s.templates.find((t) => t.name === "stock_count").columns.at(-1).notNull = true; }, /trailing nullable JSONB/],
+      ["registry default", (s) => { s.templates.find((t) => t.name === "stock_count").columns.at(-1).default = "'{}'::jsonb"; }, /trailing nullable JSONB/],
+      ["registry generated", (s) => { s.templates.find((t) => t.name === "stock_count").columns.at(-1).generated = "s"; }, /trailing nullable JSONB/],
+      ["old count column drift", (s) => { s.targets[0].schema.tables.find((t) => t.name === "stock_count").columns[0].typeOid = "25"; }, /unknown legacy table column shape/],
+      ["old count already has registry", (s) => { s.targets[0].schema.tables.find((t) => t.name === "stock_count").columns.push(clone(s.templates.find((t) => t.name === "stock_count").columns.at(-1))); }, /unknown legacy table column shape/],
+      ["unrelated template extra column", (s) => { s.templates[0].columns.push({ ...column(), name: "future_column", position: 2 }); }, /unknown legacy table column shape/]
+    ];
+    for (const [label, mutate, expected] of changes) {
+      const candidate = fixture(129);
+      mutate(candidate.current); refreshMockDigests(candidate.current);
+      assert.throws(() => prepare(candidate), expected, label);
+      rejectBeforeMutation(candidate, mockSql(candidate.current, candidate.pendingPath), {}, expected);
     }
   });
 

@@ -451,6 +451,19 @@ function removeRollbackTrigger() {
 
 async function exerciseCompatibility(proofs) {
   const initial = protectedSnapshot();
+  if (migrationHead.version === "129") {
+    const registry = initial.templates.find((table) => table.name === "stock_count").columns.at(-1);
+    assert.equal(registry.name, "baseline_registry");
+    assert.equal(registry.typeOid, "3802");
+    assert.equal(registry.notNull, false);
+    assert.equal(registry.default, null);
+    for (const entry of candidates) {
+      const count = initial.targets.find((target) => target.backup.id === entry.id).schema.tables.find((table) => table.name === "stock_count");
+      assert(count && !count.columns.some((column) => column.name === "baseline_registry"), "real pre-V125 count backup must lack V129 metadata");
+    }
+    result.cases.push({ label: "v129-legacy-count-column-is-absent-and-current-template-nullable", ok: true,
+      registryType: "jsonb", backupIds: candidates.map((entry) => entry.id) });
+  }
   result.fixtureShapes = additionalFixtures.map((entry) => {
     const target = initial.targets.find((item) => item.backup.id === entry.id);
     return {
@@ -542,6 +555,12 @@ async function exerciseCompatibility(proofs) {
     "ALTER TABLE public.production_material_return ALTER COLUMN remark SET DEFAULT 'A209R5 unapproved template'",
     "ALTER TABLE public.production_material_return ALTER COLUMN remark DROP DEFAULT",
     () => applyLegacyBackupCompatibility(applyOptions("public-template-drift", manifest, proofs)), /approved snapshot|drift/);
+  if (migrationHead.version === "129") {
+    await withMutation("v129-registry-default-is-not-compatible",
+      "ALTER TABLE public.stock_count ALTER COLUMN baseline_registry SET DEFAULT '{}'::jsonb",
+      "ALTER TABLE public.stock_count ALTER COLUMN baseline_registry DROP DEFAULT",
+      () => applyLegacyBackupCompatibility(applyOptions("v129-registry-default-is-not-compatible", manifest, proofs)), /trailing nullable JSONB/);
+  }
   await withMutation("second-target-preflight-rejection",
     `UPDATE ${b}.md_customer SET name='A209R5 second target drift' WHERE id=${literal(sourceCustomer.id)}::uuid`,
     `UPDATE ${b}.md_customer SET name=${literal(sourceCustomer.name)} WHERE id=${literal(sourceCustomer.id)}::uuid`,
@@ -626,7 +645,7 @@ try {
   assert(typeof container === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(container), "explicit verified PostgreSQL container required");
   assert(typeof redisContainer === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(redisContainer), "explicit verified Redis container required");
   migrationHead = await currentMigrationHead(migrationDir);
-  assert(["126", "127", "128"].includes(migrationHead.version), "this compatibility contract supports only reviewed V126/V127/V128 heads");
+  assert(["126", "127", "128", "129"].includes(migrationHead.version), "this compatibility contract supports only reviewed V126/V127/V128/V129 heads");
   await persistResult();
   createDatabase();
   assert.deepEqual(redisKeys(), []);

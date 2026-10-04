@@ -1,0 +1,24 @@
+--- a/frontend/src/modules/documents/useDocumentModule.ts
++++ b/frontend/src/modules/documents/useDocumentModule.ts
+@@ -1747,10 +1747,17 @@
+   }
+ 
+   function restoreSnapshot(snapshot: DocumentModuleSnapshot) {
+-    Object.assign(form, {
+-      ...snapshot.form,
+-      lines: snapshot.form.lines.map((line) => ({ ...line }))
+-    });
++    if (config.documentType === "stockCount") {
++      const { lines, ...header } = snapshot.form;
++      // Restore identity first so synchronous context invalidation cannot cancel restored pending lookups.
++      Object.assign(form, header);
++      form.lines = lines.map((line) => ({ ...line }));
++    } else {
++      Object.assign(form, {
++        ...snapshot.form,
++        lines: snapshot.form.lines.map((line) => ({ ...line }))
++      });
++    }
+     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
+     message.value = snapshot.message;
+     batchWarehouseCode.value = snapshot.batchWarehouseCode;

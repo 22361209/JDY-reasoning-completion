@@ -1,0 +1,36 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "build-summary",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/a147-static-01/result.json",
+      "sha256": "9b2b4b02f5d1d291a8ca4228fbbd5220d46ac680acc7cc3565e7f7f19c878038",
+      "bytes": 205
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/preflight-contract-01/result.json",
+      "sha256": "6e0ec44ad7bc53fff260a86d7a600205205769865d7aa4b32866cf22c02a7b90",
+      "bytes": 205
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "records": [
+      {
+        "startedAt": "2026-10-05T05:12:36.279407+08:00",
+        "endedAt": "2026-10-05T05:12:36.344988+08:00",
+        "scriptSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+        "exitCode": 0
+      },
+      {
+        "startedAt": "2026-10-05T05:15:06.061785+08:00",
+        "endedAt": "2026-10-05T05:15:07.116485+08:00",
+        "exitCode": 0
+      }
+    ]
+  }
+}

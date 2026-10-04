@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" tests="19" failures="0" errors="0" skipped="0" time="1.739">
+  <testcase name="reversedDraftLineReplacementDowngradesOldFactsWithoutRetargeting" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.134" />
+  <testcase name="a210InventoryDraftsRejectBothCodeAndUuidAndKeepExistingRowsUnchanged" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.158" />
+  <testcase name="auditedDeliverySaveIsZeroMutationAndPostingHistoryBlocksPhysicalDelete" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.041" />
+  <testcase name="migratedHeaderOnlyPostingCanBeReversedWithoutGuessingItsOldLine" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.024" />
+  <testcase name="stockCountLossDraftAndAuditedDocumentsCanExportAndPrint" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.051" />
+  <testcase name="formalInventoryDocumentsPersistExactSourceFieldsAndReversalLinks" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.088" />
+  <testcase name="a210StoredInventoryDraftsRecheckCapabilityBeforeStateStockOrLogsChange" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.076" />
+  <testcase name="migratedHeaderOnlyFallbackNeverCrossesAccountSetScope" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.025" />
+  <testcase name="migratedReservationAlreadyFollowedByLegacyReleaseIsNotReleasedTwice" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.026" />
+  <testcase name="migratedForwardAlreadyFollowedByHistoricalReverseIsNotReversedTwice" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.021" />
+  <testcase name="migratedHeaderOnlyReservationUsesItsLegacyDeliveryPrefix" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.024" />
+  <testcase name="concurrentAbsoluteOpeningSavesSerializeBalanceAndLedger" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.025" />
+  <testcase name="ambiguousMigratedHeaderOnlyPostingsFailClosedAndRollbackTheDocument" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.019" />
+  <testcase name="a210OpeningStockRejectsNonInventoryProductAndRollsBackEarlierRows" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.022" />
+  <testcase name="exactPostingRemainsPreferredOverAmbiguousMigratedHistory" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.029" />
+  <testcase name="a210InventoryOnlyProductsAuditAndReverseAfterCapabilityIsRemoved" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.127" />
+  <testcase name="openingPreservesReservationsUsesShanghaiFactDateAndRejectsBelowReserved" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.032" />
+  <testcase name="postingFactClockFollowsBalanceSerializationNotTransactionStart" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.032" />
+  <testcase name="deliveryDeleteVersusAuditNeverLeavesOrphanInventoryHistory" classname="com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest" time="0.025" />
+</testsuite>

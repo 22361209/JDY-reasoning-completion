@@ -1,0 +1,137 @@
+{
+  "reviewedAt": "2026-10-04T21:57:34.408091+00:00",
+  "reviewKind": "independent-read-only",
+  "status": "passed-static-review",
+  "scriptPath": "/tmp/a215-targeted02-recover.mjs",
+  "scriptSha256": "98c03dcc8349609c401b9ea8f478e3feb77128e82234503543cf7460dfa3f720",
+  "actualParentRunId": "04311a549a254d3d9903d5a4d4d77ba4",
+  "childRunId": "A215-da564d259c71bdca",
+  "executionPerformed": {
+    "repoMutation": false,
+    "databaseCommands": false,
+    "apiCommands": false,
+    "redisCommands": false,
+    "gates": false
+  },
+  "confirmed": [
+    "All 49 files in recovery-input-sha256.txt match their frozen digest.",
+    "All 23 rows across 13 non-log tables exactly equal child-private/0032 expected rows.",
+    "All other 78 tenant tables equal the owned initial count and data digest.",
+    "All 14 business tables were empty in the owned initial snapshot and are safe ordinary tables in captured metadata.",
+    "The 92-table metadata field set matches the shared owned helper.",
+    "The account creation audit binds the recorded creator and account; lifecycle next equals the observed complete registry row.",
+    "Exactly one remaining account grant equals an original owned-helper grant and is not owned by any of the three fixture principals.",
+    "Creator and FINANCE deletion, actor grant absence, disabled remaining admin, and null session timestamps are modeled consistently.",
+    "Complete-before SQL CAS and business delete order cover the 23 known rows, while schema DROP uses all 92 tables and RESTRICT.",
+    "Original protected inventory/numbering/roles/permissions/catalog, original shared admin digest and public audit baseline are retained as verification predicates."
+  ],
+  "limitations": [
+    "This is a static review with preserved-file checks; no current database or Redis query was run by this reviewer.",
+    "publicState is a recovery-time baseline, not a complete pre-incident public-table baseline.",
+    "The failed-operation audit did not persist complete row data before prior cleanup deleted it; it must not be rebuilt or described as verified.",
+    "wrapper/parent-result.json belongs to the stale f675 run, not the actual current run.",
+    "Read-only primary-owner zero does not independently prove removal of orphan expiration keys without a historical session snapshot."
+  ],
+  "requiresFollowup": "No further static blocker remains for this frozen digest. Root must obtain the tool plan and business rollback rehearsal, then follow the staged guarded mutation sequence; this review itself does not prove runtime recovery.",
+  "previousReview": {
+    "status": "blocked-pending-two-fixes",
+    "scriptSha256": "c8d0a55b4020bc8bdcde34fb74222732abbf44dffbb842ce1ff6688b5c551029",
+    "reviewedAt": "2026-10-04T21:55:56.564447+00:00"
+  },
+  "resolvedBlockers": [
+    {
+      "id": "identity-full-row-cas",
+      "severity": "P1",
+      "function": "main identity branch / recoverIsolatedAdminSessionFixture",
+      "finding": "The original identity branch validates full rows before invoking a multi-transaction helper. The helper then hard-disables by id, rewrites the ownership sentinel and generation, revokes grants, deletes actor logs across schemas, and partially predicates the final deletion. No transaction-bound full-row CAS protects those writes.",
+      "requiredFix": "For this already disabled principal, replace the helper mutation with an exact admin row DELETE in lockedSQL after complete-before CAS, taking the principal FOR UPDATE before the check, checking all FK reference counts and exact deleted row count 1. Require read-only Redis owner zero before and after; preserve missing-log evidence limits.",
+      "resolved": true,
+      "resolution": "Line 136 acquires fixed account, grant and principal row locks before complete-state SQL CAS; line 137 guards user metadata and deletes exactly one principal; line 172 invokes the same transaction wrapper. No auth cleanup mutation remains."
+    },
+    {
+      "id": "registry-reference-key-locks",
+      "severity": "P1",
+      "function": "lockedSQL",
+      "finding": "SHARE ROW EXCLUSIVE table locks do not exclude concurrent FK key-share acquisition. The original temporary script omits the shared owned helper account/grant FOR UPDATE locks, allowing a new cascading dependent between the zero-count check and registry DELETE.",
+      "requiredFix": "Take the fixed account and remaining grant FOR UPDATE before complete-before CAS; take the admin FOR UPDATE when applicable. Retain the existing 92-table ACCESS EXCLUSIVE locks and RESTRICT drops.",
+      "resolved": true,
+      "resolution": "Line 136 now acquires account and grant FOR UPDATE before the CAS, preventing new FK key-share references through the checked keys before deletion. Existing 92-table locks and RESTRICT remain."
+    }
+  ],
+  "blockers": [],
+  "followupConfirmed": [
+    "SHA256 is exactly 98c03dcc8349609c401b9ea8f478e3feb77128e82234503543cf7460dfa3f720.",
+    "Both original blockers are closed in the frozen script.",
+    "adminSession calls only read-only captureUserSessionInvariant; tested field names agree with the helper return schema; principal identity, disabled state, null active-session fields and zero role/grant/scope counts are checked.",
+    "The three Redis invariant collections are required empty; no auth helper mutation is invoked.",
+    "The invariant database object is compared to the plan baseline while the principal exists; it is intentionally not queried after principal deletion.",
+    "rows now sorts sys_user_role by role_id and sys_session_account_scope by session_token; both are real columns from the shared helper. These actor collections must be empty.",
+    "Identity deletion checks unknown user triggers/rules/RLS/inheritance, full-state CAS, incoming-FK counts and deleted row count 1."
+  ],
+  "incrementalReviews": [
+    {
+      "version": "v2",
+      "reviewedAt": "2026-10-04T22:01:15.030158+00:00",
+      "status": "passed-static-incremental-review",
+      "baseScriptSha256": "98c03dcc8349609c401b9ea8f478e3feb77128e82234503543cf7460dfa3f720",
+      "scriptPath": "/tmp/a215-targeted02-recover-v2.mjs",
+      "scriptSha256": "481721c5bd36b3861174ad57b9910a6cad805f9837b68b8c4e2f5485221d247c",
+      "blockers": [],
+      "scope": "Only v1-to-v2 diff; no tool execution or repeated full review.",
+      "confirmed": [
+        "docker accepts optional input and uses a pipe only when input is supplied; other Docker calls retain ignored stdin.",
+        "psql keeps -X, -qAt, ON_ERROR_STOP=1, fixed database/user/container and docker exec -i. Only -c SQL argument is replaced by direct execFileSync input. No shell interpolation is introduced.",
+        "All SQL text retains its explicit BEGIN and COMMIT/ROLLBACK boundaries; business CAS, locked rows, 92-table locks, identity and drop logic are unchanged.",
+        "All newly written and subsequently read recovery outputs consistently use v2- prefix, including plan, attempts, prerequisites, receipts and failures; exclusive writes remain wx/0600.",
+        "Frozen source evidence, manifest, runtime identity, lock ownership and v1 outputs are unchanged."
+      ],
+      "runtimeEvidence": "Parent reports v1 failed before psql execution on argument length and verify original passed. This reviewer did not execute or independently re-test these runtime facts.",
+      "conclusion": "No new static blocker. Root may continue v2 plan and rollback rehearsal using this exact digest before guarded recovery mutation."
+    },
+    {
+      "version": "v3",
+      "reviewedAt": "2026-10-04T22:08:11.957027+00:00",
+      "status": "passed-static-incremental-review-and-receipt-check",
+      "baseScriptSha256": "481721c5bd36b3861174ad57b9910a6cad805f9837b68b8c4e2f5485221d247c",
+      "scriptPath": "/tmp/a215-targeted02-recover-v3.mjs",
+      "scriptSha256": "4a046958ab84c33d387edc6cfb177a35a85276c8460ec15978d4533813d8d9ed",
+      "blockers": [],
+      "scope": "Narrow v2-to-v3 diff, frozen inherited evidence, and root-produced terminal receipts only. No database/Redis/API execution by reviewer.",
+      "confirmed": [
+        "Inherited v2 source, plan, done-business receipt and trigger observation digests match fixed v3 expectations.",
+        "Only identity/drop/verify business|identity|complete remain; plan and business mutation entry points and businessActions are removed.",
+        "Exactly one noninternal trigger is allowed by full projection array CAS: name trg_sys_user_secure_password, type 23, enabled O, internal false, complete BEFORE INSERT OR UPDATE OF password_hash definition. Type 23 excludes DELETE and TRUNCATE event bits.",
+        "Any added or changed trigger is still refused; rules, RLS and inheritance rejection, registry/principal row locks, complete-state CAS, 92-table locks and RESTRICT drop are preserved.",
+        "All new outputs and step prerequisites use v3 namespace, while v2 plan and done-business are explicitly hash-pinned.",
+        "Root-produced v3 identity commit, after and done receipts are successful; the only changed state key against v2 business-after is actors, now empty.",
+        "Root-produced v3 drop-done receipt is successful and bound to v3 source and v2 plan; namespace is null and actors/account/grants/roles/scopes/actorGrants are all empty.",
+        "Protected database/admin/account inventory/tenant/public-log/public-data/public-table/FK topology keys match the identity-stage receipt."
+      ],
+      "evidenceDigests": {
+        "v2-recovery-plan.json": "d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7",
+        "v2-recovery-done-business.json": "eb3e2ae37b9aad2e7ae22f94160d64054f6d16d0e6b6f22b47af819d8a4fb965",
+        "identity-delete-metadata-observation.json": "a4b5459eec4062712a7beac89461c4cd7020fc5a692915f42a9da1905eb39f70",
+        "v3-recovery-done-identity.json": "149e8b367661f90a193689c93e2775e6dc231fde15979a1484d2cadccff1fd1c",
+        "v3-recovery-done-drop.json": "921c78c8f6244b1ae9fae34e01ed7c702edccdc6dfab86b96ca383883212b430"
+      },
+      "completeVerifications": [
+        {
+          "file": "v3-verify-complete-bfb06b56.json",
+          "sha256": "db2fa8e3c5d577996afe6263db06758d9d568de06fa4fe077fdbc8376b6cbac6",
+          "matchesDropAfter": true
+        }
+      ],
+      "limitations": [
+        "This review validates preserved files and generated receipts, not a separate fresh database connection.",
+        "Missing failed-operation audit full rows remain unverified and are not reconstructed.",
+        "The parent suite lock and parent fixture closure are outside these identity/drop receipts."
+      ],
+      "conclusion": "No static or observed terminal receipt blocker remains for v3 recovery. Retain historical failure and missing-audit limitations."
+    }
+  ],
+  "latestApprovedScript": {
+    "path": "/tmp/a215-targeted02-recover-v3.mjs",
+    "sha256": "4a046958ab84c33d387edc6cfb177a35a85276c8460ec15978d4533813d8d9ed",
+    "status": "passed-static-incremental-review-and-receipt-check"
+  }
+}

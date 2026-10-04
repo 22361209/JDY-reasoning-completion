@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" tests="3" failures="0" errors="0" skipped="0" time="7.348">
+  <testcase name="inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped" classname="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" time="1.432" />
+  <testcase name="remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle" classname="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" time="0.672" />
+  <testcase name="transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle" classname="com.jdy.erp.system.tenant.TenantInventoryIsolationTest" time="0.641" />
+</testsuite>

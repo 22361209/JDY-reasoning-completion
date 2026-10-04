@@ -199,8 +199,8 @@ const lineReplacementContracts = {
   "backend/src/main/java/com/jdy/erp/production/application/ProductInAppService.java": ["PRODUCTION_COMPLETION", "DELETE FROM production_completion_line", "if (completionRows.isEmpty())"],
   "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockInAppService.java": ["OTHER_STOCK_IN", "DELETE FROM other_stock_in_line", "if (bills.isEmpty())"],
   "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockOutAppService.java": ["OTHER_STOCK_OUT", "DELETE FROM other_stock_out_line", "if (bills.isEmpty())"],
-  "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java": ["STOCK_COUNT_GAIN", "DELETE FROM stock_count_gain_line", "if (bills.isEmpty())"],
-  "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java": ["STOCK_COUNT_LOSS", "DELETE FROM stock_count_loss_line", "if (bills.isEmpty())"],
+  "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java": ["STOCK_COUNT_GAIN", "DELETE FROM stock_count_gain_line", 'baselines.requireStatus(header, "DRAFT")'],
+  "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java": ["STOCK_COUNT_LOSS", "DELETE FROM stock_count_loss_line", 'baselines.requireStatus(header, "DRAFT")'],
   "backend/src/main/java/com/jdy/erp/inventory/application/StockTransferAppService.java": ["STOCK_TRANSFER", "DELETE FROM stock_transfer_line", "if (bills.isEmpty())"]
 };
 
@@ -446,13 +446,51 @@ for (const [relativePath, headerTable, rowsVariable] of [
 for (const relativePath of [
   "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockInAppService.java",
   "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockOutAppService.java",
-  "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
-  "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
   "backend/src/main/java/com/jdy/erp/inventory/application/StockTransferAppService.java"
 ]) {
   const source = formalSourceByPath.get(relativePath);
   assert(source.includes("var bills = jdbcTemplate.queryForList"), `${relativePath} guarded upsert must not leak EmptyResultDataAccessException as 500`);
   assert(/if \(bills\.isEmpty\(\)\)[\s\S]{0,220}?HttpStatus\.CONFLICT/.test(source), `${relativePath} guarded save must map a lost DRAFT race to 409`);
+}
+
+// Count-derived adjustments keep their persisted line identities; manual drafts still
+// use the existing history downgrade before replacement, under a locked DRAFT guard.
+const countBaselines = await text("backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java");
+assert(/ResponseStatusException conflict\(String message\)[\s\S]{0,100}HttpStatus\.CONFLICT/.test(countBaselines), "count conflict helper must remain an explicit 409");
+assert(/void requireStatus\([\s\S]*?throw conflict\(/.test(countBaselines), "count DRAFT guard must reject incompatible state with 409");
+assert(countBaselines.includes('(lock ? " FOR UPDATE" : "")'), "count header guard must take a database row lock");
+assert(countBaselines.includes('requireHeader(table, billNo, true)'), "adjustment discovery must re-read its header under the row lock");
+for (const kind of ["Gain", "Loss"]) {
+  const relativePath = `backend/src/main/java/com/jdy/erp/inventory/application/StockCount${kind}AppService.java`;
+  const source = formalSourceByPath.get(relativePath);
+  const saveStart = source.indexOf("public Map<String, Object> saveDraft(");
+  const updateStart = source.indexOf("private void updateSourceLines(", saveStart);
+  const updateEnd = source.indexOf("@Transactional", updateStart);
+  assert(saveStart >= 0 && updateStart > saveStart && updateEnd > updateStart, `${relativePath} save/source update boundaries must exist`);
+  const save = source.slice(saveStart, updateStart), update = source.slice(updateStart, updateEnd);
+  const lock = save.indexOf("baselines.lockAdjustment(BILL_TABLE, billNo)");
+  const mutation = save.indexOf("baselines.checkMutation(header, mutation, locked.sourced())");
+  const status = save.indexOf('baselines.requireStatus(header, "DRAFT")');
+  const sourceBranch = save.indexOf("if (!creating && locked.sourced())");
+  const manualBranch = save.indexOf("} else {", sourceBranch);
+  assert(lock >= 0 && mutation > lock && status > mutation && sourceBranch > status && manualBranch > sourceBranch,
+    `${relativePath} existing save must lock and check identity/version/state before either branch`);
+  assert(save.includes("ON CONFLICT (bill_no) DO NOTHING RETURNING"), `${relativePath} new manual draft must not take over an existing source bill`);
+  assert(/if \(rows\.isEmpty\(\)\) throw conflict\(/.test(save), `${relativePath} a lost insertion race must return 409`);
+  const bound = save.slice(sourceBranch, manualBranch);
+  assert(bound.indexOf("baselines.exactSource(BILL_TABLE, locked)") >= 0 &&
+    bound.indexOf("updateSourceLines(billId, request.lines())") > bound.indexOf("baselines.exactSource"),
+    `${relativePath} source edits must validate the complete persisted source before updating in place`);
+  assert(!/DELETE FROM|INSERT INTO|prepareForLineReplacement/.test(bound + update), `${relativePath} source edits must preserve exact history and line identities`);
+  assert(update.includes("requested.size() != current.size()") && update.includes("!seen.add(id)"), `${relativePath} source edits must preserve the complete unique row set`);
+  for (const field of ["sourceLineNo", "productId", "warehouseId", "qty"]) {
+    assert(update.includes(`original.get("${field}")`), `${relativePath} must verify immutable source field ${field}`);
+  }
+  for (const immutable of ["id", "bill_id", "source_bill_id", "source_line_no", "product_id", "warehouse_id", "qty"]) {
+    const assignments = [...update.matchAll(/UPDATE stock_count_(?:gain|loss)_line SET ([^"\n]+?) WHERE/g)].map(match => match[1]);
+    assert(assignments.length > 0 && assignments.every(sql => !new RegExp(`(?:^|,)\\s*${immutable}\\s*=`).test(sql)),
+      `${relativePath} source edits must not assign ${immutable}`);
+  }
 }
 
 const lifecycleDeleteStart = billLifecycle.indexOf("public Map<String, Object> deleteDraft(");

@@ -1,0 +1,97 @@
+{
+  "review": "A215 owned document lock cleanup v2 static review",
+  "reviewedAt": "2026-10-04T22:30:31.190723+00:00",
+  "status": "PASS_STATIC_REVIEW_NO_BLOCKING_FINDINGS",
+  "patch": "/tmp/a215-owned-document-lock-cleanup-v2.patch",
+  "patchSha256": "4c04da854d1f72299b6610605e6175503578b1fc8c7afae1d6a19ed2fbc8146b",
+  "baseSha256": "1fc64dc872812c6fd2712fb8297871b8ec17563c2c119db9aeb1f03d57f68c1c",
+  "proposedSha256": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c",
+  "patchApplied": false,
+  "proposalReconstructedInMemory": true,
+  "scope": "Only proposed cleanup changes and their actual session/document-lock/helper contracts; no recovery-tool re-review.",
+  "findings": [],
+  "checks": [
+    {
+      "check": "producer closure and original sessions",
+      "result": "pass",
+      "evidence": "Proposed finally drains bodies, closes browser, checks disconnected, drains again, then sets clientsClosed. releaseOwnedDocumentLocks runs before logout and controller.drain, requires closed browser and known writes, and uses the existing actor cookie; no credential/session replacement."
+    },
+    {
+      "check": "session and tenant contract",
+      "result": "pass",
+      "evidence": "SystemShellController.session lines31-57 returns authenticated/user/tenant. CurrentSessionService.currentUser lines125-153 supplies user.username; currentAccountSet lines209-210 resolves the active account. Proposal checks authenticated, exact owned username, tenant.id and tenant.code before each release."
+    },
+    {
+      "check": "complete row and origin proof",
+      "result": "pass",
+      "evidence": "All tenant doc_edit_lock rows are persisted before assertions. Exact seven-column schema, fixture actor/profile, one confirmed expected document of matching type/billNo, and latest browser acquire200 receipt with matching holder/expiry are validated for the whole set before DELETE. API and SQL expiry are compared at Date.parse millisecond precision; original full SQL rows remain unmodified."
+    },
+    {
+      "check": "only own-release endpoint",
+      "result": "pass",
+      "evidence": "DocumentLockController lines45-49 declares DELETE /{type}/{billNo} with RELEASE_OWN_DOCUMENT_LOCK; WriteAccess line28 requires authenticated mode. DocumentLockService.release lines104-116 deletes only document_type+bill_no+currentUserId. Proposal sends only that DELETE, never override or SQL lock DELETE."
+    },
+    {
+      "check": "per-release observations and preservation",
+      "result": "pass",
+      "evidence": "Each release rechecks complete remaining lock rows and expiry after session verification, durably records the plan, then persists API receipt/full lock rows/registry/business digest before post-assertions. It requires released:true, exactly one planned row removal, original business snapshot and registry; final empty set and original facts must also match."
+    },
+    {
+      "check": "failure and deferred cleanup",
+      "result": "pass",
+      "evidence": "Exceptions in attempted DELETE/response/readback/persistence set unknown. Invalid pre-release validation leaves documentLocksReleased unset. Both paths still attempt logout/drain; business deletion requires release+logout+drain and known durable state, identity/schema cleanup requires release+business removal and known durable state. Otherwise deferred stages are added to errors and cleanup.ok is false."
+    },
+    {
+      "check": "existing business assertions retained",
+      "result": "pass",
+      "evidence": "Business scenario assertions, expected facts, business complete-row CAS deletion, helper 92-table baseline and RESTRICT cleanup are unchanged. doc_edit_lock is observed/released only during cleanup and is not added to ordinary business snapshots."
+    }
+  ],
+  "proposedLineReferences": {
+    "async function releaseOwnedDocumentLocks": [
+      287
+    ],
+    "const planned = locks.map": [
+      297
+    ],
+    "const sessionReceipt =": [
+      318
+    ],
+    "const receipt = await api(actor, pathname": [
+      328
+    ],
+    "catch (error) { unknown = true; throw error; }": [
+      221,
+      282,
+      338,
+      479
+    ],
+    "fixture.cleanup.documentLocksReleased = true": [
+      341
+    ],
+    "fixture.cleanup.deferred": [
+      360
+    ],
+    "await drainClients(); if (browser)": [
+      728
+    ]
+  },
+  "sourceHashes": {
+    "scripts/a215-stock-count-baseline-regression.mjs": "1fc64dc872812c6fd2712fb8297871b8ec17563c2c119db9aeb1f03d57f68c1c",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00",
+    "backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java": "f0a2c0abd842f6c8f70a1efa9efa872011e5978a8ad0b2116ba09fcb9788c377",
+    "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java": "7b805ef174b8efaf0e513cee29084c8a824f13fd1ce9a2057c5d2a1ebe53948f",
+    "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java": "b1b9a5ba471b83b6b1e28efd4a9e5b31c7c5181b47a01c8ab2a9ca6216e9b541",
+    "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+    "backend/src/main/java/com/jdy/erp/system/security/WriteAccess.java": "1ab52447d9ed65f935358548b3c87e140e78af77b61eb67ffaac39914abc5df4"
+  },
+  "execution": {
+    "tests": false,
+    "api": false,
+    "database": false,
+    "browser": false,
+    "scriptExecution": false,
+    "repositoryWrite": false
+  },
+  "limit": "Static review only; actual release/cleanup behavior still requires the authorized controlled suite validation. The HTTP release endpoint is owner-keyed deletion with before/after full-row verification, not an SQL atomic compare-and-swap endpoint."
+}

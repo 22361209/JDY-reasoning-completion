@@ -1,0 +1,129 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "suite-child",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a147-01/intent.json",
+      "sha256": "20ce9ac5ea16fbd0af9e2725cf9cc3109fd0ac2296a331746ba2f1bf29babf76",
+      "bytes": 538
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a147-01/result.json",
+      "sha256": "b169f54900388af825dabb425e15fb2181d4b1ba45a86c65adfc4e06d97576e3",
+      "bytes": 401
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a147-01/parent-result.json",
+      "sha256": "b8a56148a68dfbaed37b06bff6984e571895adec655482366c2833d6fd1c03b0",
+      "bytes": 16137
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "records": [
+      {
+        "kind": "wrapper",
+        "value": {
+          "label": "area-a147-01",
+          "startedAt": "2026-10-04T22:08:09.285Z",
+          "predecessor": "ae5cbdeca19949db80b5c48e91974b15",
+          "tier": "area:inventory",
+          "scripts": [
+            "scripts/a147-inventory-source-trace-regression.mjs"
+          ],
+          "sourcePins": {
+            "scripts/a147-inventory-source-trace-regression.mjs": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf"
+          }
+        }
+      },
+      {
+        "kind": "wrapper",
+        "value": {
+          "label": "area-a147-01",
+          "startedAt": "2026-10-04T22:08:09.285Z",
+          "endedAt": "2026-10-04T22:09:17.287Z",
+          "code": 0,
+          "signal": null,
+          "observedRunId": "f6f17961a90e4205a98dab20c050d0a8",
+          "publishedCurrent": true,
+          "staleLatest": false,
+          "ok": true,
+          "total": 1,
+          "badCount": 0
+        }
+      },
+      {
+        "kind": "parent-result",
+        "value": {
+          "runId": "f6f17961a90e4205a98dab20c050d0a8",
+          "generatedAt": "2026-10-04T22:09:16.642Z",
+          "tier": "area:inventory",
+          "resultTier": "area:inventory-only-a147-inventory-source-trace-regression",
+          "continueOnFailure": false,
+          "ok": true,
+          "total": 1,
+          "expectedTotal": 1,
+          "badCount": 0,
+          "scriptBadCount": 0,
+          "skipped": 0,
+          "startedAt": "2026-10-04T22:08:10.306Z",
+          "finishedAt": "2026-10-04T22:09:16.642Z",
+          "terminationSignal": null,
+          "scriptSelection": {
+            "mode": "selected",
+            "requestedScripts": [
+              "scripts/a147-inventory-source-trace-regression.mjs"
+            ],
+            "scripts": [
+              "scripts/a147-inventory-source-trace-regression.mjs"
+            ]
+          },
+          "results": [
+            {
+              "script": "scripts/a147-inventory-source-trace-regression.mjs",
+              "ok": true,
+              "status": 0,
+              "durationMs": 2793,
+              "startedAt": "2026-10-04T22:08:58.702Z",
+              "finishedAt": "2026-10-04T22:09:01.495Z"
+            }
+          ],
+          "closure": {
+            "auxiliaryFixtures": true,
+            "processOwnership": true,
+            "dockerLeaseClosure": true,
+            "executionIntegrity": true,
+            "suiteIdentity": true,
+            "secretScan": true,
+            "postflight": true,
+            "suiteLock": true
+          },
+          "preflight": {
+            "ok": true
+          },
+          "secretScan": {
+            "ok": true,
+            "residueFree": true,
+            "scannedChangedFiles": 0
+          },
+          "suiteIdentityCleanup": {
+            "ok": true,
+            "cleaned": false,
+            "runtimeAccessCleaned": true,
+            "closed": true,
+            "principalDeleted": false,
+            "retainedDisabled": true,
+            "reusableTombstone": true,
+            "forcedRedisSessionCount": 0,
+            "operationLogSchemaCount": 1,
+            "errorCount": 0
+          }
+        }
+      }
+    ]
+  }
+}

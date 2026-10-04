@@ -1,0 +1,85 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "backend-summary",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-01/result.json",
+      "sha256": "a015069d7625ad9af4dbb1c40987eaaa342b655ecbe2eb0a5137e3f8a3d93f40",
+      "bytes": 2269
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-01/junit-summary.json",
+      "sha256": "f79b3fbe4bd650c1535a062ce0152dce50d9b844e3bb0216cdeda1c56652edf6",
+      "bytes": 955
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "run": {
+      "startedAt": "2026-10-05T05:08:19.855715+08:00",
+      "endedAt": "2026-10-05T05:08:53.705705+08:00",
+      "selector": "StockCountBaselineIntegrationTest,StockCountBaselineMigrationIntegrationTest,InventoryFormalPostingTraceIntegrationTest,TenantInventoryIsolationTest,AccountSetManagementServiceTest",
+      "exitCode": 1,
+      "pins": {
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+        "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java": "28906d25b856015bd8d931b515a0200235824add8612a6ceb9cee02c0aed966f",
+        "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java": "3e93be9e4734c5a6af6885a65bc6475e201f7617bb1afb152e8cbf66752c07ff",
+        "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf",
+        "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineMigrationIntegrationTest.java": "380e47a90b2292d0952efc5974b5949e1a32465a80e119f556f2d54daa403e29",
+        "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineIntegrationTest.java": "4d50954aac90bffb52db4394c1e33d0ccd72165da302b165d68082bef9c7eb83",
+        "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+        "backend/src/test/java/com/jdy/erp/inventory/application/InventoryFormalPostingTraceIntegrationTest.java": "c34d276b335edbce93b8ea88d878d023306192d4c741b016ffe5bfbd457b83e0",
+        "backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java": "f99c3f398d6191ebf520d448406d99a85c1b9200f0b1765369bdc4c2a9946abd"
+      }
+    },
+    "junitSummary": [
+      {
+        "name": "com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest",
+        "tests": "13",
+        "errors": "13",
+        "failures": "0",
+        "skipped": "0",
+        "time": "6.297"
+      },
+      {
+        "name": "com.jdy.erp.inventory.application.StockCountBaselineMigrationIntegrationTest",
+        "tests": "2",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "6.706"
+      },
+      {
+        "name": "com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest",
+        "tests": "19",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "1.739"
+      },
+      {
+        "name": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+        "tests": "3",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "7.348"
+      },
+      {
+        "name": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+        "tests": "6",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "3.922"
+      }
+    ]
+  }
+}

@@ -180,6 +180,7 @@
         :total-amount="totalAmount"
         :show-tax-columns="showTaxColumns"
         :source-locked-lines="sourceLockedLines"
+        :source-fixed-quantities="sourceFixedQuantities"
         @update:batch-warehouse-code="emit('update:batchWarehouseCode', $event)"
         @update:batch-plan-delivery-date="emit('update:batchPlanDeliveryDate', $event)"
         @apply-batch-warehouse="emit('applyBatchWarehouse')"
@@ -315,6 +316,7 @@ const props = withDefaults(defineProps<{
   departmentReadonly?: boolean;
   headerDraftOnly?: boolean;
   sourceLockedLines?: boolean;
+  sourceFixedQuantities?: boolean;
   sourceActionsWide?: boolean;
   showCustomerMaterialCodeColumn?: boolean;
   showSupplierMaterialCodeColumn?: boolean;
@@ -409,6 +411,7 @@ const props = withDefaults(defineProps<{
   departmentReadonly: false,
   headerDraftOnly: false,
   sourceLockedLines: false,
+  sourceFixedQuantities: false,
   sourceActionsWide: false,
   billDateLabel: "业务日期",
   departmentLabel: "部门",

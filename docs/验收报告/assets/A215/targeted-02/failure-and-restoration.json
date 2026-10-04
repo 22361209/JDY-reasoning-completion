@@ -1,0 +1,247 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "incident-summary",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/targeted-02/intent.json",
+      "sha256": "f0a0cbb4a02aa4ecbaa2265067f6a434e6fd59ca3211952ae7ad785dea208fd6",
+      "bytes": 351
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/targeted-02-recovery/incident-summary.json",
+      "sha256": "5d9062c5ff3071c46586d6cfb1fe487a8ea86c1a0a48dd59ca6d2e556630c54c",
+      "bytes": 2078
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/targeted-02-recovery/original-child-result.json",
+      "sha256": "d3fbb6ec7346922b77fee3ff313cdd7bd38ae344b7cd6c6b0c6a2bc06544837c",
+      "bytes": 6374
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/targeted-02-recovery/restoration-summary.json",
+      "sha256": "cd4b1c6bdc7fe21695509f546bbd0612f4129eca1c46acc67556b3225b0449d0",
+      "bytes": 1935
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "records": [
+      {
+        "kind": "wrapper",
+        "value": {
+          "startedAt": "2026-10-05T05:29:54.061120+08:00",
+          "script": "scripts/a215-stock-count-baseline-regression.mjs",
+          "scriptSha256": "022ff3d33afc36256c46d33624be10f438279f5ab3ccf6a7e57f9542c40a2258",
+          "predecessor": "f675041d8a574fbdab73832151754187",
+          "change": "Handle actual unsaved-new confirmation and wait for a blank form before filling"
+        }
+      },
+      {
+        "kind": "incident-summary",
+        "value": {
+          "recordedAt": "2026-10-05T05:44:53.604818+08:00",
+          "actualRunId": "04311a549a254d3d9903d5a4d4d77ba4",
+          "childRun": "A215-da564d259c71bdca",
+          "originalGateStatus": "FAIL_WITH_INCOMPLETE_CLEANUP",
+          "staleLatestWarning": "wrapper/parent-result.json and wrapper/result.json parentRunId refer to the previous f675... published run restored by artifact recovery. They do not prove this run closure. Current owner diagnosticError and child-result are authoritative.",
+          "businessRowsKnown": 23,
+          "sysOperationLogNow": 0,
+          "unknownWriteReported": false,
+          "evidenceLimit": "Rejected audit row was not fully persisted before assertion failed, and auth helper already deleted its actor logs. Do not reconstruct or claim full-field verification of that row.",
+          "snapshotSha256": "6ec04920bc33fef33fbd1e997b90fb6708768f4e47df93402482a819cebd905b"
+        }
+      },
+      {
+        "kind": "child-result",
+        "value": {
+          "ok": false,
+          "run": "A215-da564d259c71bdca",
+          "startedAt": "2026-10-04T21:30:35.762Z",
+          "endedAt": "2026-10-04T21:33:05.232Z",
+          "elapsedSeconds": 149.47,
+          "assertions": [
+            "仅自有账套四个物料以真实期初API建立各100库存及四条受控期初流水"
+          ],
+          "sourcePinsUnchanged": true,
+          "unknownWrite": false,
+          "recoveryFailed": false,
+          "clientsClosed": true,
+          "coverageDependencies": [
+            "Backend targeted integration owns the complete concurrency, history, ABSENT/UNKNOWN, reservation and atomic rollback matrix; this script proves real UI, HTTP/source identity and exact posted traces."
+          ],
+          "limits": [
+            "Only one run-owned schema is writable. Four controlled SQL products use its own default warehouse; inventory facts come only from opening, formal other-stock-out and source gain/loss APIs.",
+            "Any uncontrolled unknown write, unconfirmed lifecycle, changed complete row or failed client/fence closure retains the schema; no stock correction, unlock, business retry or broad deletion is used."
+          ],
+          "assertionCount": 1,
+          "sourcePins": [
+            {
+              "path": "scripts/a215-stock-count-baseline-regression.mjs",
+              "sha256": "022ff3d33afc36256c46d33624be10f438279f5ab3ccf6a7e57f9542c40a2258"
+            },
+            {
+              "path": "scripts/helpers/regression-auth.mjs",
+              "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+            },
+            {
+              "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+              "sha256": "972aff96b6f70172404732004f2f3d71dbb66ffb70f8d2677f717ef6a0ffcd00"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+              "sha256": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+              "sha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+              "sha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+              "sha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java",
+              "sha256": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java",
+              "sha256": "3e93be9e4734c5a6af6885a65bc6475e201f7617bb1afb152e8cbf66752c07ff"
+            },
+            {
+              "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java",
+              "sha256": "28906d25b856015bd8d931b515a0200235824add8612a6ceb9cee02c0aed966f"
+            },
+            {
+              "path": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+              "sha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4"
+            },
+            {
+              "path": "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+              "sha256": "f55f8d6174646c2ad682eac0d55e4b7458af31e421bab55ff38abbdd54749abe"
+            },
+            {
+              "path": "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+              "sha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3"
+            },
+            {
+              "path": "frontend/src/modules/documents/useDocumentModule.ts",
+              "sha256": "5688c58d01d236f6340177ba63eaf273213fcea5a0444492846bb4cb94de0934"
+            },
+            {
+              "path": "frontend/src/services/documentApi.ts",
+              "sha256": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907"
+            },
+            {
+              "path": "frontend/src/app/documentModel.ts",
+              "sha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f"
+            },
+            {
+              "path": "frontend/src/components/DocumentForm.vue",
+              "sha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798"
+            },
+            {
+              "path": "frontend/src/components/EntryTable.vue",
+              "sha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+            }
+          ],
+          "protectedChecks": [
+            {
+              "stage": "final",
+              "equal": true
+            }
+          ],
+          "failure": {
+            "phase": "main",
+            "kind": "AssertionError",
+            "message": "A215 failed; see protected recovery evidence",
+            "originalDiagnosticSha256": "3aeb53da70010f581e11d1457ad25b72d2ea7650b5a39f1436fab90cc81f9f9e"
+          },
+          "artifacts": [],
+          "screenshots": [],
+          "postedTraceCount": 1,
+          "rejectedWriteAudits": [],
+          "cleanup": [
+            {
+              "label": "main",
+              "loggedOut": true,
+              "drained": true,
+              "ok": false,
+              "errors": [
+                "exact-business-delete",
+                "identities",
+                "owned-schema"
+              ],
+              "exactRows": {},
+              "exactRowsTotal": 0,
+              "controller": {
+                "label": "a215_main",
+                "attempted": true,
+                "ownershipVerified": true,
+                "clientsClosed": true,
+                "requestsDrained": true,
+                "identitiesClosed": false,
+                "removed": false,
+                "schemaOid": "1379268",
+                "lifecycleTransitions": 2,
+                "ownershipRecheckPassed": true,
+                "registeredActors": 3,
+                "drainedActors": 3,
+                "closedActors": 2,
+                "numberedDocuments": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "incident-summary",
+        "value": {
+          "recordedAt": "2026-10-05T06:09:19.142439+08:00",
+          "runId": "04311a549a254d3d9903d5a4d4d77ba4",
+          "originalGateStatus": "FAIL_WITH_INCOMPLETE_CLEANUP",
+          "evidenceLimit": "Failed audit row was deleted by previous auth cleanup before durable full-row observation; never reconstructed or claimed fully verified. Nonowned public-state snapshot proves recovery preservation only. Original failed parent did not publish a latest result; f675 wrapper copies are stale.",
+          "recoveryStatus": "DATA_RESTORED_INDEPENDENT_READBACK_PASS",
+          "businessRowsRemoved": 23,
+          "identitiesRemoved": 1,
+          "accountGrantsRemoved": 1,
+          "tenantTablesRemoved": 92,
+          "tenantSchemaRemoved": true,
+          "ownedAccountRemoved": true,
+          "unchanged": [
+            "original account inventory and numbering",
+            "roles and permissions and permission catalog",
+            "shared admin original digest",
+            "other account registry and tenant snapshots",
+            "public log baseline",
+            "nonowned public state captured before recovery"
+          ],
+          "recoveryFailuresPreserved": [
+            "v1 SQL argument length rejected before psql launch; verify original passed",
+            "v2 identity metadata guard rejected UPDATE-only password trigger and rolled back; verify business passed"
+          ],
+          "evidence": {
+            "v2-recovery-done-rehearse-business.json": "b0d64c36bdc75230e8dfa8f7cec3260f67a255335e3b5a45752cbdca35f969f1",
+            "v2-recovery-done-business.json": "eb3e2ae37b9aad2e7ae22f94160d64054f6d16d0e6b6f22b47af819d8a4fb965",
+            "v3-recovery-done-identity.json": "149e8b367661f90a193689c93e2775e6dc231fde15979a1484d2cadccff1fd1c",
+            "v3-recovery-done-drop.json": "921c78c8f6244b1ae9fae34e01ed7c702edccdc6dfab86b96ca383883212b430",
+            "v3-verify-complete-bfb06b56.json": "db2fa8e3c5d577996afe6263db06758d9d568de06fa4fe077fdbc8376b6cbac6"
+          },
+          "standardRecoveryNextRunId": "f6f17961a90e4205a98dab20c050d0a8",
+          "standardRecoveryStatus": "new owner acquired; new selected A147 still running"
+        }
+      }
+    ]
+  },
+  "immutableEvidenceLimits": {
+    "targeted02": "Failed audit row was deleted by previous auth cleanup before durable full-row observation; never reconstructed or claimed fully verified. Nonowned public-state snapshot proves recovery preservation only. Original failed parent did not publish a latest result; f675 wrapper copies are stale.",
+    "targeted03": "Original parent did not publish a current latest result. Original FAIL and visual defect remain; restoration is not acceptance. Public-state observation proves preservation across recovery only. Request fence generation and sys_user session_generation are separate counters."
+  }
+}

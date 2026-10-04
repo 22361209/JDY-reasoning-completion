@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.jdy.erp.system.application.AccountSetManagementServiceTest" tests="6" failures="0" errors="0" skipped="0" time="3.922">
+  <testcase name="createAccountSetCreatesTenantSchemaSeedsAndAdminGrant" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.565" />
+  <testcase name="createAccountSetRefusesASecondRegistrationForTheSameTenantSchema" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.382" />
+  <testcase name="createAccountSetRefusesToAdoptAnExistingUnregisteredSchema" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.125" />
+  <testcase name="initializeCurrentAccountSetClearsOnlyCurrentTenantSchema" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.917" />
+  <testcase name="publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="0.43" />
+  <testcase name="backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet" classname="com.jdy.erp.system.application.AccountSetManagementServiceTest" time="1.48" />
+</testsuite>

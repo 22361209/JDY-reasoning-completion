@@ -53,24 +53,24 @@
               <span class="master-selector in-cell">
                 <input
                   v-model="line.productCode"
-                  :disabled="!isDraft || sourceLockedLines"
+                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="lineProductTestId(lineIndex)"
                   @focus="emit('searchMasterOptions', 'product', line.productCode, selectorIdForLine(lineIndex, 'product'))"
                   @input="emit('handleMasterInput', 'product', line.productCode, selectorIdForLine(lineIndex, 'product'))"
                   @keydown="handleLineCellKeydown($event, lineIndex, 'product', selectorIdForLine(lineIndex, 'product'))"
-                  @paste="emit('entryPaste', $event, lineIndex)"
+                  @paste="!sourceFixedQuantities && emit('entryPaste', $event, lineIndex)"
                 />
                 <button
                   class="master-selector__open"
                   type="button"
-                  :disabled="!isDraft || sourceLockedLines"
+                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="`${lineProductTestId(lineIndex)}-open-selector`"
                   title="整列表选择"
                   aria-label="整列表选择"
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'product', selectorIdForLine(lineIndex, 'product'), line.productCode)"
                 >...</button>
-                <span v-if="activeSelector === selectorIdForLine(lineIndex, 'product')" class="master-selector__menu">
+                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'product')" class="master-selector__menu">
                   <em v-if="selectorMessage" :data-testid="`${lineProductTestId(lineIndex)}-candidate-message`">{{ selectorMessage }}</em>
                   <button
                     v-for="(option, optionIndex) in selectorOptions"
@@ -89,7 +89,7 @@
               <span class="entry-row-no__value">{{ lineLineNo(line, lineIndex) }}</span>
               <span class="entry-row-no__quick-actions">
                 <button
-                  v-if="!sourceLockedLines"
+                  v-if="!sourceLockedLines && !sourceFixedQuantities"
                   type="button"
                   :disabled="!isDraft"
                   :data-testid="lineInsertTestId(lineIndex)"
@@ -98,7 +98,7 @@
                 >+</button>
                 <button
                   type="button"
-                  :disabled="!isDraft || (!sourceLockedLines && lines.length <= 1)"
+                  :disabled="!isDraft || sourceFixedQuantities || (!sourceLockedLines && lines.length <= 1)"
                   :data-testid="lineDeleteTestId(lineIndex)"
                   title="删除本行"
                   @click.stop="emit('removeLine', lineIndex)"
@@ -139,7 +139,7 @@
               <span class="master-selector in-cell">
                 <input
                   v-model="line.warehouseCode"
-                  :disabled="!isDraft || sourceLockedLines"
+                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="lineWarehouseTestId(lineIndex)"
                   @focus="emit('searchMasterOptions', 'warehouse', line.warehouseCode, selectorIdForLine(lineIndex, 'warehouse'))"
                   @input="emit('handleMasterInput', 'warehouse', line.warehouseCode, selectorIdForLine(lineIndex, 'warehouse'))"
@@ -148,14 +148,14 @@
                 <button
                   class="master-selector__open"
                   type="button"
-                  :disabled="!isDraft || sourceLockedLines"
+                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="`${lineWarehouseTestId(lineIndex)}-open-selector`"
                   title="整列表选择"
                   aria-label="整列表选择"
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'warehouse'), line.warehouseCode)"
                 >...</button>
-                <span v-if="activeSelector === selectorIdForLine(lineIndex, 'warehouse')" class="master-selector__menu">
+                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'warehouse')" class="master-selector__menu">
                   <em v-if="selectorMessage">{{ selectorMessage }}</em>
                   <button
                     v-for="(option, optionIndex) in selectorOptions"
@@ -174,7 +174,7 @@
               <span class="master-selector in-cell">
                 <input
                   v-model="line.targetWarehouseCode"
-                  :disabled="!isDraft || sourceLockedLines"
+                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="lineTargetWarehouseTestId(lineIndex)"
                   @focus="emit('searchMasterOptions', 'warehouse', line.targetWarehouseCode || '', selectorIdForLine(lineIndex, 'target-warehouse'))"
                   @input="emit('handleMasterInput', 'warehouse', line.targetWarehouseCode || '', selectorIdForLine(lineIndex, 'target-warehouse'))"
@@ -183,14 +183,14 @@
                 <button
                   class="master-selector__open"
                   type="button"
-                  :disabled="!isDraft || sourceLockedLines"
+                  :disabled="!isDraft || sourceLockedLines || sourceFixedQuantities"
                   :data-testid="`${lineTargetWarehouseTestId(lineIndex)}-open-selector`"
                   title="整列表选择"
                   aria-label="整列表选择"
                   @mousedown.prevent
                   @click="emit('openMasterSelectorDialog', 'warehouse', selectorIdForLine(lineIndex, 'target-warehouse'), line.targetWarehouseCode || '')"
                 >...</button>
-                <span v-if="activeSelector === selectorIdForLine(lineIndex, 'target-warehouse')" class="master-selector__menu">
+                <span v-if="!sourceFixedQuantities && activeSelector === selectorIdForLine(lineIndex, 'target-warehouse')" class="master-selector__menu">
                   <em v-if="selectorMessage">{{ selectorMessage }}</em>
                   <button
                     v-for="(option, optionIndex) in selectorOptions"
@@ -233,7 +233,7 @@
               v-else-if="column.key === 'qty'"
               v-model.number="line.qty"
               class="entry-number-input"
-              :disabled="!isDraft"
+              :disabled="!isDraft || sourceFixedQuantities"
               :data-testid="lineQtyTestId(lineIndex)"
               @input="emit('markDirty')"
               @keydown="handleLineCellKeydown($event, lineIndex, 'qty')"
@@ -553,9 +553,11 @@ const props = withDefaults(defineProps<{
   showTaxColumns?: boolean;
   showLineCloseStatus?: boolean;
   sourceLockedLines?: boolean;
+  sourceFixedQuantities?: boolean;
 }>(), {
   showPriceAmountColumns: true,
-  sourceLockedLines: false
+  sourceLockedLines: false,
+  sourceFixedQuantities: false
 });
 
 const emit = defineEmits<{
@@ -681,7 +683,8 @@ const entryCoreColumns = computed<TableCoreColumn[]>(() => visibleColumns.value.
   filterable: column.configurable !== false,
   resizable: column.configurable !== false,
   filterActive: isFilterActive(column.key),
-  bulkFillable: Boolean(column.bulkFillable) && props.isDraft && (!props.sourceLockedLines || column.key === "qty"),
+  bulkFillable: Boolean(column.bulkFillable) && props.isDraft && (!props.sourceLockedLines || column.key === "qty")
+    && (!props.sourceFixedQuantities || !["productCode", "warehouse", "targetWarehouse", "qty"].includes(column.key)),
   dragging: columnReorder.draggingKey.value === column.key,
   dragOver: columnReorder.dragOverKey.value === column.key,
   dragTestId: `entry-column-drag-${column.key}`,
@@ -941,7 +944,8 @@ function openEntryColumnFilter(column: TableCoreColumn, event: MouseEvent) {
 
 function openEntryBulkFill(column: TableCoreColumn, event: MouseEvent) {
   const entryColumn = entryColumnByKey(column.key);
-  if (!entryColumn?.bulkFillable || !props.isDraft) {
+  if (!entryColumn?.bulkFillable || !props.isDraft
+    || (props.sourceFixedQuantities && ["productCode", "warehouse", "targetWarehouse", "qty"].includes(column.key))) {
     return;
   }
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -982,6 +986,7 @@ function finishEntryColumnResize({ column, width }: { column: TableCoreColumn; w
 }
 
 function handleEntryRowDragstart(_line: EntryLine, lineIndex: number, event: DragEvent) {
+  if (props.sourceFixedQuantities) { event.preventDefault(); return; }
   emit("lineDragStart", event, lineIndex);
 }
 
@@ -992,6 +997,7 @@ function handleEntryRowDragover(_line: EntryLine, _lineIndex: number, event: Dra
 
 function handleEntryRowDrop(_line: EntryLine, lineIndex: number, event: DragEvent) {
   event.preventDefault();
+  if (props.sourceFixedQuantities) return;
   emit("lineDrop", lineIndex);
 }
 
@@ -1018,6 +1024,7 @@ function targetLineIndexes() {
 }
 
 function applyBulkWarehouse() {
+  if (props.sourceFixedQuantities) return;
   const value = bulkWarehouseValue.value.trim();
   if (!value) {
     return;
@@ -1055,6 +1062,7 @@ function applyBulkDate() {
 }
 
 function applyBulkQty() {
+  if (props.sourceFixedQuantities) return;
   const value = Number(bulkQtyValue.value);
   if (!Number.isFinite(value) || value < 0) {
     return;
@@ -1339,7 +1347,7 @@ function handleLineCellKeydown(event: KeyboardEvent, lineIndex: number, cell: Ed
   if (!props.isDraft || selectorWasOpen || event.defaultPrevented) {
     return;
   }
-  if (!props.sourceLockedLines && event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+  if (!props.sourceLockedLines && !props.sourceFixedQuantities && event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
     emit("insertLineAfter", lineIndex);
     return;
@@ -1368,7 +1376,7 @@ function advanceLineCellOnEnter(lineIndex: number, cell: EditableLineCell) {
     void focusLineCell(lineIndex, nextCell);
     return;
   }
-  if (props.sourceLockedLines) {
+  if (props.sourceLockedLines || props.sourceFixedQuantities) {
     const nextLineIndex = Math.min(lineIndex + 1, props.lines.length - 1);
     if (nextLineIndex !== lineIndex) {
       void focusLineCell(nextLineIndex, order[0] ?? "qty");
@@ -1380,6 +1388,13 @@ function advanceLineCellOnEnter(lineIndex: number, cell: EditableLineCell) {
 }
 
 function editableCellOrder(): EditableLineCell[] {
+  if (props.sourceFixedQuantities) {
+    return props.sourceLockedLines ? ["remark"] : [
+      ...(props.showPriceAmountColumns !== false ? ["price" as const] : []),
+      ...(props.showTaxColumns && props.showPriceAmountColumns !== false ? ["taxRate" as const] : []),
+      "remark"
+    ];
+  }
   if (props.sourceLockedLines) {
     return ["qty", "remark"];
   }

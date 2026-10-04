@@ -1,0 +1,177 @@
+#!/usr/bin/env node
+// One fixed incident. Prepared by read-only author; ROOT alone may execute.
+// Commands: identity | drop | verify STAGE
+// STAGE: business | identity | complete. Continues frozen v2 business receipt; no business mutation entry point.
+import { createHash, randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, openSync, closeSync, fsyncSync, lstatSync, statSync, realpathSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT='/Users/linzhenyue/Projects/JDY 推理补完';
+const DIR='/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem';
+const LOCK='/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-erp-regression-suite.lock';
+const RUN='04311a549a254d3d9903d5a4d4d77ba4';
+const ACCOUNT='d48dd61c-cfc1-4833-8a2b-702bae82ca69';
+const SCHEMA='tenant_a215_a215_main_a4f7412c6c5ded33';
+const ADMIN='242752cf-42e8-4e20-874e-9b5fe6d2f212';
+const GRANT='475bd2e0-6183-4060-8866-f56af427474e';
+const DOCKER='/Applications/Docker.app/Contents/Resources/bin/docker';
+const SOCKET='/Users/linzhenyue/.docker/run/docker.sock';
+const INPUT_MANIFEST_SHA='f5efeaa36fdf29d054107c6a89633d8338a8cb2359ee3051f1592db76f8b9bd6';
+const RUNTIME_SHA='38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d';
+const V2_SOURCE='/tmp/a215-targeted02-recover-v2.mjs';
+const V2_SOURCE_SHA='481721c5bd36b3861174ad57b9910a6cad805f9837b68b8c4e2f5485221d247c';
+const V2_PLAN_PATH=path.join(DIR,'v2-recovery-plan.json');
+const INHERITED_SHA={'v2-recovery-plan.json':'d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7','v2-recovery-done-business.json':'eb3e2ae37b9aad2e7ae22f94160d64054f6d16d0e6b6f22b47af819d8a4fb965','identity-delete-metadata-observation.json':'a4b5459eec4062712a7beac89461c4cd7020fc5a692915f42a9da1905eb39f70'};
+const TABLES=['inv_stock_txn','inv_stock_opening','inv_stock_balance','stock_count_gain_line','stock_count_loss_line','stock_count_gain','stock_count_loss','stock_count_line','stock_count','other_stock_out_line','other_stock_out','md_product','document_number_sequence','sys_operation_log'];
+const SELF=fileURLToPath(import.meta.url), mode=process.argv[2], verifyStage=process.argv[3];
+let O, H, F, OWNER, RUNTIME, PLAN, CLAIM, LOCK_HELPER, LEDGER, AUTH, IDENTITY_METADATA, SELF_SHA, requestSeq=0;
+const sha=v=>createHash('sha256').update(v).digest('hex');
+const canonical=v=>Array.isArray(v)?`[${v.map(canonical).join(',')}]`:v&&typeof v==='object'?`{${Object.keys(v).sort().map(k=>`${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}`:JSON.stringify(v);
+function need(v,code){if(!v){const e=new Error(code);e.code=code;throw e;}}
+const same=(a,b,code)=>need(canonical(a)===canonical(b),code);
+const lit=v=>v===null?'NULL':`'${String(v).replaceAll("'","''")}'`;
+function ident(v){need(/^[a-z][a-z0-9_]{0,62}$/.test(v),'IDENTIFIER');return `"${v}"`;}
+function bytes(p){const st=lstatSync(p);need(st.isFile()&&!st.isSymbolicLink()&&st.uid===process.getuid()&&st.nlink===1,'INPUT_FILE_IDENTITY');return readFileSync(p);}
+const json=p=>JSON.parse(bytes(p));
+const outputPath=name=>path.join(DIR,`v3-${name}`);
+function privateWrite(name,value){need(/^[a-z0-9.-]+$/.test(name),'RECEIPT_NAME');const p=outputPath(name);const fd=openSync(p,'wx',0o600);try{writeFileSync(fd,JSON.stringify(value,null,2)+'\n');fsyncSync(fd);}finally{closeSync(fd);}return {file:path.basename(p),sha256:sha(bytes(p))};}
+function exists(p){try{lstatSync(p);return true;}catch(e){if(e.code==='ENOENT')return false;throw e;}}
+function sourceChecks(){
+  need(sha(bytes(V2_SOURCE))===V2_SOURCE_SHA,'V2_SOURCE_CHANGED');
+  for(const [name,expected] of Object.entries(INHERITED_SHA))need(sha(bytes(path.join(DIR,name)))===expected,'V2_INHERITED_EVIDENCE_CHANGED');
+  need(sha(bytes(SELF))===SELF_SHA,'TOOL_CHANGED_DURING_RUN');
+  need(sha(bytes(path.join(DIR,'recovery-input-sha256.txt')))===INPUT_MANIFEST_SHA,'INPUT_MANIFEST_SHA');
+  for(const line of bytes(path.join(DIR,'recovery-input-sha256.txt')).toString().trim().split('\n')){
+    const m=/^([a-f0-9]{64})  (.+)$/.exec(line);need(m&&m[2].startsWith(DIR+'/'),'INPUT_MANIFEST_ENTRY');need(sha(bytes(m[2]))===m[1],'FROZEN_EVIDENCE_CHANGED');
+  }
+  need(sha(bytes(path.join(DIR,'runtime-state.json')))===RUNTIME_SHA,'RUNTIME_STATE_SHA');
+  const baseline=json(path.join(DIR,'suite/execution-baseline.json'));need(baseline.runId===RUN,'SOURCE_BASELINE_RUN');
+  for(const entry of baseline.baseline.entries){need(!path.isAbsolute(entry.path)&&!entry.path.split('/').includes('..'),'SOURCE_PATH');need(sha(bytes(path.join(ROOT,entry.path)))===entry.sha256,'SOURCE_BASELINE_CHANGED');}
+  need(sha(bytes(path.join(LOCK,'owner.json')))===sha(bytes(path.join(DIR,'suite/owner.json'))),'LIVE_OWNER_CHANGED');
+  need(sha(bytes(path.join(LOCK,'private/001.fixtures.jsonl')))===sha(bytes(path.join(DIR,'suite/private/001.fixtures.jsonl'))),'LIVE_LEDGER_CHANGED');
+  if(PLAN)need(PLAN.toolSha256===V2_SOURCE_SHA,'V2_PLAN_TOOL_IDENTITY');
+}
+function processIsAlive(pid){if(!Number.isInteger(Number(pid))||Number(pid)<=0)return false;try{process.kill(Number(pid),0);return true;}catch(e){return e.code==='EPERM';}}
+// Exact runner fingerprint algorithm, without approximating a PID by command name.
+function processIdentityFingerprint(pid){need(Number.isInteger(Number(pid))&&Number(pid)>0,'PROCESS_PID');const description=execFileSync('ps',['-p',String(pid),'-o','lstart=','-o','command='],{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();need(description,'PROCESS_DESCRIPTION');return sha(description);}
+function quiescent(){
+  same(json(path.join(LOCK,'owner.json')),OWNER,'OWNER_CAS');
+  need(!processIsAlive(OWNER.pid),'ORIGINAL_PARENT_STILL_EXISTS');
+  need(OWNER.childPid===0&&OWNER.childScript===''&&OWNER.childDetachedSpawnLedger===null&&Array.isArray(OWNER.childProcessLedger)&&OWNER.childProcessLedger.length===0,'CHILD_NOT_CLOSED_IN_OWNER');
+  // Orphaned groups are an additional refusal, never permission to kill anything.
+  const listing=execFileSync('ps',['-axo','pid=,ppid=,command='],{encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  for(const line of listing.split('\n')){
+    if(!line.trim())continue;const m=/^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line);need(m,'PROCESS_LIST_SHAPE');
+    if(Number(m[1])===process.pid)continue;
+    need(!(/(?:^|\s)(?:[^\s]*\/)?node(?:\s|$)/.test(m[3])&&/scripts\/(?:run-regression-tier|a215-stock-count-baseline-regression|helpers\/regression-docker-lease-watchdog)\.mjs/.test(m[3])),'REGRESSION_PROCESS_STILL_EXISTS');
+  }
+}
+function docker(args,input){return execFileSync(DOCKER,['--host',`unix://${SOCKET}`,...args],{encoding:'utf8',stdio:[input===undefined?'ignore':'pipe','pipe','pipe'],...(input===undefined?{}:{input}),maxBuffer:64*1024*1024,timeout:45000}).trim();}
+function runtimeChecks(){
+  const ds=statSync(DOCKER),ss=statSync(SOCKET);same([ds.dev,ds.ino,ds.size,sha(readFileSync(DOCKER))],RUNTIME.docker.executable,'DOCKER_EXECUTABLE');same([ss.dev,ss.ino],RUNTIME.docker.socket,'DOCKER_SOCKET');
+  need(docker(['info','--format','{{.ID}}'])===RUNTIME.docker.daemonId,'DOCKER_DAEMON');
+  for(const service of ['postgres','redis']){
+    const expected=RUNTIME.containers[service],a=JSON.parse(docker(['inspect',expected.name]))[0];
+    need(a.Id===expected.id&&a.Name===`/${expected.name}`&&a.Image===expected.imageId&&a.State.StartedAt===expected.startedAt&&a.State.Running&&!a.State.Paused&&!a.State.Restarting&&!a.State.Dead,'CONTAINER_IDENTITY');
+    const labels=a.Config.Labels||{};for(const [k,v] of Object.entries({'jdy.erp.isolated.owner':'A207','jdy.erp.isolated.run':RUNTIME.runId,'com.docker.compose.project':'infra','com.docker.compose.service':service,'com.docker.compose.oneoff':'False'}))need(labels[k]===v,'CONTAINER_LABEL');
+    need(a.Config.Image===(service==='postgres'?'postgres:16':'redis:7')&&!a.HostConfig.Privileged&&a.HostConfig.PidMode==='','CONTAINER_CONFIGURATION');
+    const destination=service==='postgres'?'/var/lib/postgresql/data':'/data';need(a.Mounts.length===1&&a.Mounts[0].Type==='volume'&&a.Mounts[0].Name===RUNTIME.volumes[service].name&&a.Mounts[0].Destination===destination&&a.Mounts[0].RW===true,'CONTAINER_MOUNT');
+    const port=service==='postgres'?5432:6379;same(a.HostConfig.PortBindings,{[`${port}/tcp`]:[{HostIp:'127.0.0.1',HostPort:String(port)}]},'CONTAINER_PORT');
+    need(a.HostConfig.NetworkMode===RUNTIME.network.id,'CONTAINER_NETWORK_MODE');same(Object.keys(a.NetworkSettings.Networks),[RUNTIME.network.name],'CONTAINER_NETWORK_SET');need(a.NetworkSettings.Networks[RUNTIME.network.name].NetworkID===RUNTIME.network.id,'CONTAINER_NETWORK');
+  }
+}
+function sql(statement,label){
+  need(Buffer.byteLength(statement)<1024*1024,'SQL_LIMIT');const seq=String(requestSeq++).padStart(3,'0');
+  privateWrite(`${mode}-${seq}-${label}-sql.json`,{statement,sha256:sha(statement)});
+  try{const raw=docker(['exec','-i',RUNTIME.containers.postgres.id,'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-U','jdy','-d','jdy_erp'],statement);privateWrite(`${mode}-${seq}-${label}-receipt.json`,{ok:true,stdout:raw});return raw;}
+  catch(e){privateWrite(`${mode}-${seq}-${label}-receipt.json`,{ok:false,status:e.status??null,stderr:String(e.stderr||''),stdout:String(e.stdout||'')});throw Object.assign(new Error('SQL_FAILED_SEE_PRIVATE_RECEIPT'),{code:'SQL_FAILED_SEE_PRIVATE_RECEIPT'});}
+}
+function read(expression,label){return JSON.parse(sql(`BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='30s'; SELECT ${expression}; COMMIT;`,label));}
+const rows=(schema,table,where='TRUE')=>`SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY ${table==='sys_user_role'?'role_id':table==='sys_session_account_scope'?'session_token':'id'}),'[]'::jsonb) FROM ${ident(schema)}.${ident(table)} r WHERE ${where}`;
+const summary=(schema,table,where='TRUE')=>`SELECT jsonb_build_object('count',count(*),'sha256',encode(public.digest(COALESCE(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),''),'sha256'),'hex')) FROM ${ident(schema)}.${ident(table)} r WHERE ${where}`;
+const dbExpr=`jsonb_build_object('database',current_database(),'startedAt',pg_postmaster_start_time(),'databaseOid',(SELECT oid FROM pg_database WHERE datname=current_database()))`;
+// Verbatim metadata fields from the owned helper; its digest contract is frozen.
+function metadata(schema){return `SELECT jsonb_build_object('oid',snapshot->>'oid','sha256',encode(public.digest(snapshot::text,'sha256'),'hex')) FROM (SELECT jsonb_build_object('oid',n.oid::text,'namespace',jsonb_build_object('owner',n.nspowner,'acl',n.nspacl),
+ 'objects',(SELECT COALESCE(jsonb_agg(jsonb_build_object('oid',c.oid::text,'name',c.relname,'kind',c.relkind,'owner',c.relowner,'acl',c.relacl,'persistence',c.relpersistence,'tablespace',c.reltablespace,'accessMethod',c.relam,'options',c.reloptions,'rowSecurity',c.relrowsecurity,'forceRowSecurity',c.relforcerowsecurity,'definition',CASE WHEN c.relkind='i' THEN pg_get_indexdef(c.oid) ELSE NULL END) ORDER BY c.oid),'[]'::jsonb) FROM pg_class c WHERE c.relnamespace=n.oid),
+ 'columns',(SELECT COALESCE(jsonb_agg(to_jsonb(a) ORDER BY a.attrelid,a.attnum),'[]'::jsonb) FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid WHERE c.relnamespace=n.oid AND a.attnum>0),
+ 'defaults',(SELECT COALESCE(jsonb_agg(jsonb_build_object('oid',ad.oid,'definition',pg_get_expr(ad.adbin,ad.adrelid)) ORDER BY ad.oid),'[]'::jsonb) FROM pg_attrdef ad JOIN pg_class c ON c.oid=ad.adrelid WHERE c.relnamespace=n.oid),
+ 'triggers',(SELECT COALESCE(jsonb_agg(to_jsonb(tr)||jsonb_build_object('definition',pg_get_triggerdef(tr.oid)) ORDER BY tr.oid),'[]'::jsonb) FROM pg_trigger tr JOIN pg_class c ON c.oid=tr.tgrelid WHERE c.relnamespace=n.oid),
+ 'rules',(SELECT COALESCE(jsonb_agg(to_jsonb(rw) ORDER BY rw.oid),'[]'::jsonb) FROM pg_rewrite rw JOIN pg_class c ON c.oid=rw.ev_class WHERE c.relnamespace=n.oid),
+ 'policies',(SELECT COALESCE(jsonb_agg(to_jsonb(po) ORDER BY po.oid),'[]'::jsonb) FROM pg_policy po JOIN pg_class c ON c.oid=po.polrelid WHERE c.relnamespace=n.oid),
+ 'constraints',(SELECT COALESCE(jsonb_agg(to_jsonb(co)||jsonb_build_object('definition',pg_get_constraintdef(co.oid)) ORDER BY co.oid),'[]'::jsonb) FROM pg_constraint co WHERE co.connamespace=n.oid)) AS snapshot FROM pg_namespace n WHERE n.nspname=${lit(schema)}) metadata_snapshot`;}
+function tableData(schema,tables){return `SELECT jsonb_object_agg(name,state) FROM (VALUES ${tables.map(t=>`(${lit(t)},(${summary(schema,t)}))`).join(',')}) snapshots(name,state)`;}
+const actorIds=()=>F.actors.map(lit).map(v=>`${v}::uuid`).join(',');
+function platformWhere(t){if(t==='sys_account_set')return `r.id<>${lit(ACCOUNT)}::uuid`;if(t==='sys_user')return `r.id NOT IN(${actorIds()})`;if(t==='sys_user_account_set')return `r.account_set_id<>${lit(ACCOUNT)}::uuid AND r.user_id NOT IN(${actorIds()})`;if(t==='sys_user_role'||t==='sys_session_account_scope')return `r.user_id NOT IN(${actorIds()})`;return 'TRUE';}
+function publicState(tables){return `SELECT jsonb_object_agg(name,state) FROM (VALUES ${tables.map(t=>`(${lit(t)},(${summary('public',t,platformWhere(t))}))`).join(',')}) states(name,state)`;}
+const actorRows=()=>rows('public','sys_user',`id IN(${actorIds()})`);
+const grants=()=>rows('public','sys_user_account_set',`account_set_id=${lit(ACCOUNT)}::uuid`);
+function sharedAdminDigest(){return `SELECT encode(public.digest(jsonb_build_object('user',to_jsonb(u),'roles',(SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY role_id),'[]'::jsonb) FROM public.sys_user_role r WHERE user_id=u.id),'grants',(SELECT COALESCE(jsonb_agg(to_jsonb(g) ORDER BY id),'[]'::jsonb) FROM public.sys_user_account_set g WHERE user_id=u.id AND account_set_id<>${lit(ACCOUNT)}::uuid),'scopes',(SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY session_token),'[]'::jsonb) FROM public.sys_session_account_scope s WHERE user_id=u.id))::text,'sha256'),'hex') FROM public.sys_user u WHERE username='admin'`;}
+function protectedExpr(){const schemas=[...new Set(H.baseline.accounts.map(a=>a.schema_name))];const inventoryTables=['inv_stock_txn','inv_stock_opening','inv_stock_balance','document_number_sequence'];return `jsonb_build_object('inventory',(SELECT jsonb_object_agg(scope,digest) FROM (VALUES ${schemas.flatMap(s=>inventoryTables.map(t=>`(${lit(`${s}.${t}`)},(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY to_jsonb(r)::text),'[]'::jsonb)::text,'sha256'),'hex') FROM ${ident(s)}.${ident(t)} r))`)).join(',')}) x(scope,digest)),'roles',(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb)::text,'sha256'),'hex') FROM public.sys_role r),'permissions',(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb)::text,'sha256'),'hex') FROM public.sys_permission r),'catalog',(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY permission_code),'[]'::jsonb)::text,'sha256'),'hex') FROM public.sys_permission_catalog r))`;}
+function otherTenants(){const entries=Object.entries(H.baseline.otherTenants);return entries.length?`jsonb_build_object(${entries.map(([s,b])=>`${lit(s)},jsonb_build_object('tables',(SELECT COALESCE(jsonb_agg(tablename ORDER BY tablename),'[]'::jsonb) FROM pg_tables WHERE schemaname=${lit(s)}),'metadata',(${metadata(s)}),'data',(${tableData(s,b.tables)}))`).join(',')})`:`'{}'::jsonb`;}
+function registryFK(){return `SELECT COALESCE(jsonb_agg(jsonb_build_object('schema',n.nspname,'table',t.relname,'target',p.relname,'columns',(SELECT jsonb_agg(a.attname ORDER BY k.ordinality) FROM unnest(c.conkey) WITH ORDINALITY k(num,ordinality) JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.num),'targetColumns',(SELECT jsonb_agg(a.attname ORDER BY k.ordinality) FROM unnest(c.confkey) WITH ORDINALITY k(num,ordinality) JOIN pg_attribute a ON a.attrelid=c.confrelid AND a.attnum=k.num),'delete',c.confdeltype,'update',c.confupdtype) ORDER BY n.nspname,t.relname,c.conname),'[]'::jsonb) FROM pg_constraint c JOIN pg_class t ON t.oid=c.conrelid JOIN pg_namespace n ON n.oid=t.relnamespace JOIN pg_class p ON p.oid=c.confrelid WHERE c.contype='f' AND c.confrelid IN('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass)`;}
+function incomingFK(){return `SELECT COALESCE(jsonb_agg(jsonb_build_object('oid',c.oid::text,'sourceSchema',n.nspname,'sourceTable',r.relname,'sourceColumn',a.attname,'targetSchema',tn.nspname,'targetTable',t.relname,'targetColumn',b.attname,'width',cardinality(c.conkey),'targetWidth',cardinality(c.confkey),'definition',pg_get_constraintdef(c.oid)) ORDER BY c.oid),'[]'::jsonb) FROM pg_constraint c JOIN pg_class r ON r.oid=c.conrelid JOIN pg_namespace n ON n.oid=r.relnamespace JOIN pg_class t ON t.oid=c.confrelid JOIN pg_namespace tn ON tn.oid=t.relnamespace LEFT JOIN pg_attribute a ON a.attrelid=r.oid AND a.attnum=c.conkey[1] LEFT JOIN pg_attribute b ON b.attrelid=t.oid AND b.attnum=c.confkey[1] WHERE c.contype='f' AND (tn.nspname=${lit(SCHEMA)} OR c.confrelid='public.sys_user'::regclass)`;}
+function userRefs(fks){const user=fks.filter(f=>f.targetSchema==='public'&&f.targetTable==='sys_user');return user.length?`jsonb_build_object(${user.map(f=>`${lit(f.oid)},(SELECT count(*) FROM ${ident(f.sourceSchema)}.${ident(f.sourceTable)} WHERE ${ident(f.sourceColumn)}=${lit(ADMIN)}::uuid)`).join(',')})`:`'{}'::jsonb`;}
+function stateExpr(stage,publicTables,fks){const complete=stage==='complete';return `jsonb_build_object('database',${dbExpr},'namespace',(SELECT oid::text FROM pg_namespace WHERE nspname=${lit(SCHEMA)}),'account',(${rows('public','sys_account_set',`id=${lit(ACCOUNT)}::uuid OR code=${lit(F.account.code)} OR schema_name=${lit(SCHEMA)}`)}),'grants',(${grants()}),'actors',(${actorRows()}),'roles',(${rows('public','sys_user_role',`user_id IN(${actorIds()})`)}),'scopes',(${rows('public','sys_session_account_scope',`account_set_id=${lit(ACCOUNT)}::uuid OR user_id IN(${actorIds()})`)}),'actorGrants',(${rows('public','sys_user_account_set',`user_id IN(${actorIds()})`)}),'adminDigest',(${sharedAdminDigest()}),'otherAccounts',(${rows('public','sys_account_set',`id<>${lit(ACCOUNT)}::uuid`)}),'otherTenants',${otherTenants()},'protected',${protectedExpr()},'publicLog',(${rows('public','sys_operation_log')}),'publicTables',(SELECT jsonb_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public'),'publicState',(${publicState(publicTables)}),'registryFK',(${registryFK()})${complete?'':`,'metadata',(${metadata(SCHEMA)}),'tables',(SELECT jsonb_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname=${lit(SCHEMA)}),'data',(${tableData(SCHEMA,H.initial.tables)}),'business',(SELECT jsonb_build_object(${TABLES.map(t=>`${lit(t)},(${rows(SCHEMA,t)})`).join(',')})),'incomingFK',(${incomingFK()}),'userReferences',${userRefs(fks)}`})`;}
+function checkFks(fks){for(const f of fks){need(f.width===1&&f.targetWidth===1&&f.targetColumn==='id','UNKNOWN_FK_SHAPE');ident(f.sourceSchema);ident(f.sourceTable);ident(f.sourceColumn);if(f.targetSchema===SCHEMA)need(f.sourceSchema===SCHEMA,'EXTERNAL_TENANT_FK');}}
+function validate(s,stage,plan=PLAN){
+  same(s.database,H.baseline.database,'DATABASE_IDENTITY');same(s.otherAccounts,H.baseline.accounts,'OTHER_ACCOUNTS');same(s.otherTenants,H.baseline.otherTenants,'OTHER_TENANTS');same(s.protected,O.protectedBefore,'ORIGINAL_PROTECTED');same(s.publicLog,O.publicLogBaseline,'PUBLIC_LOG');need(s.adminDigest===H.baseline.adminDigest,'ORIGINAL_ADMIN_DIGEST');
+  for(const k of ['roles','scopes','actorGrants'])same(s[k],[],'ACTOR_ACCESS_RESIDUE');
+  if(plan){same(s.publicTables,plan.publicTables,'PUBLIC_TABLES');same(s.publicState,plan.publicState,'NONOWNED_PUBLIC_STATE');same(s.registryFK,plan.registryFK,'REGISTRY_FK_DRIFT');}
+  if(stage==='complete'){same(s.namespace,null,'SCHEMA_REMAINS');same(s.account,[],'ACCOUNT_REMAINS');same(s.grants,[],'GRANT_REMAINS');same(s.actors,[],'ACTOR_REMAINS');return;}
+  need(s.namespace==='1379268','SCHEMA_OID');same(s.metadata,H.initial.metadata,'SCHEMA_METADATA');same(s.tables,H.initial.tables,'TABLE_SET');same(s.account,[json(path.join(DIR,'owned/a215_main-a4f7412c6c5ded33-007-lifecycle-confirmed.json')).next],'REGISTRY_FULL_ROW');same(s.grants,json(path.join(DIR,'observation.json')).grants,'GRANT_FULL_ROW');
+  same(s.actors,stage==='identity'?[]:json(path.join(DIR,'observation.json')).actors,'ACTOR_FULL_ROW');
+  for(const t of H.initial.tables){if(stage==='original'&&TABLES.includes(t)){const expected=t==='sys_operation_log'?[]:F.expected[t];same(s.business[t],expected,`BUSINESS_FULL_ROWS_${t}`);}else same(s.data[t],H.initial.data[t],`BASELINE_TABLE_${t}`);}
+  if(stage!=='original')for(const t of TABLES)same(s.business[t],[],`BUSINESS_REMAINS_${t}`);
+  checkFks(s.incomingFK);if(plan)same(s.incomingFK,plan.incomingFK,'INCOMING_FK_DRIFT');
+  for(const f of s.incomingFK.filter(f=>f.targetSchema==='public'&&f.targetTable==='sys_user')){
+    const n=s.userReferences[f.oid];const self=f.sourceSchema==='public'&&f.sourceTable==='sys_user'&&['created_by','updated_by'].includes(f.sourceColumn);
+    const opening=f.sourceSchema===SCHEMA&&f.sourceTable==='inv_stock_opening'&&f.sourceColumn==='updated_by';
+    need(n===(stage==='identity'?0:self?1:opening&&stage==='original'?4:0),'UNEXPECTED_ADMIN_REFERENCE');
+  }
+}
+function state(stage,label){const publicTables=PLAN?.publicTables||read(`(SELECT jsonb_agg(tablename ORDER BY tablename) FROM pg_tables WHERE schemaname='public')`,'public-tables');const fks=stage==='complete'?[]:(PLAN?.incomingFK||read(`(${incomingFK()})`,'fk-catalog'));checkFks(fks);return read(stateExpr(stage,publicTables,fks),label);}
+function adminSession(){
+  // Existing read-only invariant; no auth cleanup, session deletion or rewrites.
+  const s=AUTH.captureUserSessionInvariant('r_a215_main_admin_dd1a013f286fbdd3');
+  need(s.database.userIdDigest===sha(ADMIN)&&s.database.enabled===false&&s.database.activeSessionTokenDigest===null&&s.database.activeSessionStartedAtDigest===null,'ADMIN_SESSION_IDENTITY');
+  for(const key of ['roleCount','grantCount','scopeCount'])need(s.database[key]===0,'ADMIN_SESSION_ACCESS');
+  for(const key of ['primarySessions','relatedKeys','expirationMembers'])same(s.redis[key],[],'ADMIN_REDIS_RESIDUE');
+  if(PLAN)same(s.database,PLAN.adminSession.database,'ADMIN_SESSION_DRIFT');return s;
+}
+function cas(expression,expected,code){return `IF (${expression}) IS DISTINCT FROM ${lit(JSON.stringify(expected))}::jsonb THEN RAISE EXCEPTION '${code}'; END IF;`;}
+function lockedSQL(before,stage,actions,terminal){const expr=stateExpr(stage,PLAN.publicTables,PLAN.incomingFK);return `BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='30s'; LOCK TABLE public.sys_account_set,public.sys_user_account_set,public.sys_user IN SHARE ROW EXCLUSIVE MODE; SELECT id FROM public.sys_account_set WHERE id=${lit(ACCOUNT)}::uuid FOR UPDATE; SELECT id FROM public.sys_user_account_set WHERE id=${lit(GRANT)}::uuid AND account_set_id=${lit(ACCOUNT)}::uuid FOR UPDATE; SELECT id FROM public.sys_user WHERE id=${lit(ADMIN)}::uuid FOR UPDATE; ${H.initial.tables.map(t=>`LOCK TABLE ${ident(SCHEMA)}.${ident(t)} IN ACCESS EXCLUSIVE MODE;`).join('\n')} DO $recovery$ DECLARE dependency record; references_count bigint; deleted_count bigint; BEGIN ${cas(expr,before,'COMPLETE_BEFORE_CAS')} ${actions} END $recovery$; ${terminal};`;}
+function identityActions(){return `${cas(`(SELECT COALESCE(jsonb_agg(jsonb_build_object('name',tgname,'type',tgtype,'enabled',tgenabled,'internal',tgisinternal,'definition',pg_get_triggerdef(oid)) ORDER BY tgname),'[]'::jsonb) FROM pg_trigger WHERE tgrelid='public.sys_user'::regclass AND NOT tgisinternal)`,IDENTITY_METADATA.triggers,'UNSAFE_USER_DELETE_METADATA')} IF EXISTS(SELECT 1 FROM pg_rewrite WHERE ev_class='public.sys_user'::regclass) OR EXISTS(SELECT 1 FROM pg_class WHERE oid='public.sys_user'::regclass AND (relrowsecurity OR relforcerowsecurity)) OR EXISTS(SELECT 1 FROM pg_inherits WHERE inhrelid='public.sys_user'::regclass OR inhparent='public.sys_user'::regclass) THEN RAISE EXCEPTION 'UNSAFE_USER_DELETE_METADATA'; END IF; DELETE FROM public.sys_user WHERE id=${lit(ADMIN)}::uuid AND username='r_a215_main_admin_dd1a013f286fbdd3' AND display_name='隔离回归系统管理员 a215_main_admin' AND enabled=FALSE AND active_session_token IS NULL AND active_session_started_at IS NULL; GET DIAGNOSTICS deleted_count=ROW_COUNT; IF deleted_count<>1 THEN RAISE EXCEPTION 'ADMIN_DELETE_COUNT'; END IF;`;}
+function expectedRegistryFK(){return ['document_number_sequence','inv_stock_balance','inv_stock_opening','inv_stock_txn','sys_account_set_backup','sys_session_account_scope','sys_user','sys_user_account_set'].map(t=>({schema:'public',table:t,target:'sys_account_set',columns:[t==='sys_user'?'default_account_set_id':'account_set_id'],targetColumns:['id'],delete:['sys_account_set_backup','sys_session_account_scope','sys_user_account_set'].includes(t)?'c':'a',update:'a'}));}
+function dropActions(){const dependencies=[`SELECT count(*) FROM public.sys_user WHERE default_account_set_id=${lit(ACCOUNT)}::uuid`,`SELECT count(*) FROM public.sys_session_account_scope WHERE account_set_id=${lit(ACCOUNT)}::uuid`,`SELECT count(*) FROM public.sys_account_set_backup WHERE account_set_id=${lit(ACCOUNT)}::uuid`,`SELECT count(*) FROM public.sys_operation_log WHERE target_id=${lit(ACCOUNT)}::uuid OR account_set_code=${lit(F.account.code)}`,...['document_number_sequence','inv_stock_balance','inv_stock_opening','inv_stock_txn'].map(t=>`SELECT count(*) FROM public.${t} WHERE account_set_id IN(${lit(ACCOUNT)}::uuid,${lit(F.scopeId)}::uuid)`),`SELECT count(*) FROM pg_trigger WHERE tgrelid IN('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass) AND NOT tgisinternal`,`SELECT count(*) FROM pg_rewrite WHERE ev_class IN('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass)`,`SELECT count(*) FROM pg_class WHERE oid IN('public.sys_account_set'::regclass,'public.sys_user_account_set'::regclass) AND (relrowsecurity OR relforcerowsecurity)`];return `${cas(`(${registryFK()})`,expectedRegistryFK(),'REGISTRY_FK_TOPOLOGY')} ${dependencies.map(q=>`IF (${q})<>0 THEN RAISE EXCEPTION 'LIVE_REGISTRY_DEPENDENCY'; END IF;`).join('\n')} DELETE FROM public.sys_user_account_set WHERE id=${lit(GRANT)}::uuid AND account_set_id=${lit(ACCOUNT)}::uuid; GET DIAGNOSTICS deleted_count=ROW_COUNT; IF deleted_count<>1 THEN RAISE EXCEPTION 'GRANT_DELETE_COUNT'; END IF; DROP TABLE ${H.initial.tables.map(t=>`${ident(SCHEMA)}.${ident(t)}`).join(',')} RESTRICT; DROP SCHEMA ${ident(SCHEMA)} RESTRICT; DELETE FROM public.sys_account_set WHERE id=${lit(ACCOUNT)}::uuid; GET DIAGNOSTICS deleted_count=ROW_COUNT; IF deleted_count<>1 THEN RAISE EXCEPTION 'ACCOUNT_DELETE_COUNT'; END IF;`;}
+async function claim(){CLAIM=await LOCK_HELPER.acquireRegressionSuiteRecoveryClaim({lockDir:LOCK,staleOwner:OWNER,fixtureTargets:[...O.actors.map(a=>({userId:a.userId,username:a.username,generation:a.generation})),{userId:OWNER.userId,username:OWNER.username,generation:OWNER.requestFenceGeneration}],claimantPid:process.pid,claimantFingerprint:processIdentityFingerprint(process.pid),processIsAlive,processIdentityFingerprint});quiescent();return {epoch:CLAIM.epoch,pid:CLAIM.pid,ownerRevision:OWNER.ownerRevision};}
+function claimStillOwned(){same(json(path.join(LOCK,'owner.json')),OWNER,'OWNER_CHANGED_WITH_CLAIM');const names=readdirSync(LOCK).filter(n=>/^recovery\.claim\.\d{6}$/.test(n)).sort();need(names.at(-1)===`recovery.claim.${String(CLAIM.epoch).padStart(6,'0')}`,'RECOVERY_CLAIM_SUPERSEDED');same(json(path.join(LOCK,names.at(-1),'claim.json')),CLAIM,'RECOVERY_CLAIM_CHANGED');}
+function done(step){const p=step==='business'?path.join(DIR,'v2-recovery-done-business.json'):outputPath(`recovery-done-${step}.json`);need(exists(p),'PREREQUISITE_MISSING');const value=json(p);need(value.ok&&value.runId===RUN&&value.step===step&&value.toolSha256===(step==='business'?V2_SOURCE_SHA:sha(bytes(SELF)))&&value.planSha256===sha(bytes(V2_PLAN_PATH)),'PREREQUISITE_INVALID');return value;}
+async function mutate(step,preStage,postStage,work){
+  need(!exists(outputPath(`recovery-attempt-${step}.json`)),'STEP_ALREADY_ATTEMPTED_NO_BLIND_RETRY');sourceChecks();quiescent();runtimeChecks();const claimInfo=await claim();const before=state(preStage,'before');validate(before,preStage);const session=['original','business'].includes(preStage)?adminSession():null;claimStillOwned();
+  privateWrite(`recovery-attempt-${step}.json`,{runId:RUN,step,startedAt:new Date().toISOString(),toolSha256:sha(bytes(SELF)),planSha256:sha(bytes(V2_PLAN_PATH)),claim:claimInfo,before,adminSession:session});
+  await work(before);claimStillOwned();runtimeChecks();sourceChecks();const after=state(postStage,'after');validate(after,postStage);if(['original','business'].includes(postStage))adminSession();const receipt=privateWrite(`recovery-done-${step}.json`,{ok:true,runId:RUN,step,endedAt:new Date().toISOString(),toolSha256:sha(bytes(SELF)),planSha256:sha(bytes(V2_PLAN_PATH)),after});return receipt;
+}
+async function main(){
+  need(['identity','drop','verify'].includes(mode),'USAGE');need(mode==='verify'?['business','identity','complete'].includes(verifyStage):process.argv.length===3,'ARGUMENTS');SELF_SHA=sha(bytes(SELF));
+  const dst=lstatSync(DIR);need(dst.isDirectory()&&!dst.isSymbolicLink()&&dst.uid===process.getuid()&&(dst.mode&0o077)===0,'RECOVERY_DIRECTORY');
+  for(const k of Object.keys(process.env))need(!k.startsWith('JDY_REGRESSION_'),'INHERITED_SUITE_CAPABILITY_REFUSED');
+  for(const k of Object.keys(process.env))if(k.startsWith('DOCKER_'))delete process.env[k];process.env.DOCKER_HOST=`unix://${SOCKET}`;process.env.PATH=path.dirname(DOCKER)+':'+process.env.PATH;
+  Object.assign(process.env,{JDY_POSTGRES_CONTAINER:'jdy-erp-postgres',JDY_POSTGRES_USER:'jdy',JDY_DATABASE_USER:'jdy',JDY_POSTGRES_DATABASE:'jdy_erp',JDY_REDIS_CONTAINER:'jdy-erp-redis',JDY_REDIS_DB:'0'});
+  O=json(path.join(DIR,'child-private/0032-protected-final.json'));F=O.fixtures[0];H=json(path.join(DIR,'owned/a215_main-a4f7412c6c5ded33-001-owned.json'));OWNER=json(path.join(DIR,'suite/owner.json'));RUNTIME=json(path.join(DIR,'runtime-state.json'));
+  need(OWNER.runId===RUN&&OWNER.state==='cleanup'&&OWNER.pid===4008&&OWNER.ownerRevision===585,'FIXED_OWNER');need(F.account.id===ACCOUNT&&F.account.schemaName===SCHEMA&&H.initial.tables.length===92&&F.expected.sys_operation_log.length===3,'FIXED_INCIDENT');need(Object.entries(F.expected).filter(([t])=>t!=='sys_operation_log').reduce((n,[,r])=>n+r.length,0)===23,'FIXED_ROW_COUNT');
+  const observed=json(path.join(DIR,'observation.json'));need(observed.actors.length===1&&observed.actors[0].id===ADMIN&&observed.actors[0].enabled===false&&observed.actors[0].active_session_token===null&&observed.actors[0].created_by===ADMIN&&observed.actors[0].updated_by===ADMIN&&observed.actors[0].session_generation===3,'OBSERVED_ADMIN');same(observed.grants,H.grants.filter(g=>g.id===GRANT),'PROVEN_REMAINING_GRANT');same(observed.business.sys_operation_log,[],'OBSERVED_LOG_EMPTY');
+  PLAN=json(V2_PLAN_PATH);sourceChecks();done('business');IDENTITY_METADATA=json(path.join(DIR,'identity-delete-metadata-observation.json'));quiescent();runtimeChecks();
+  LOCK_HELPER=await import(pathToFileURL(path.join(ROOT,'scripts/helpers/regression-suite-lock.mjs')));
+  const ledgerHelper=await import(pathToFileURL(path.join(ROOT,'scripts/helpers/regression-fixture-ledger.mjs')));LEDGER=ledgerHelper.inspectUnreferencedRegressionFixtureLedger({secretDir:path.join(LOCK,'private'),file:'001.fixtures.jsonl',runId:RUN,requireSealed:false});
+  same(LEDGER.entries.map(e=>({userId:e.userId,username:e.username,generation:e.generation})).sort((a,b)=>a.userId.localeCompare(b.userId)),O.actors.map(a=>({userId:a.userId,username:a.username,generation:a.generation})).sort((a,b)=>a.userId.localeCompare(b.userId)),'LEDGER_ACTOR_SET');
+  AUTH=await import(pathToFileURL(path.join(ROOT,'scripts/helpers/regression-auth.mjs')));
+  need(PLAN.runId===RUN&&PLAN.inputManifestSha256===INPUT_MANIFEST_SHA&&PLAN.runtimeSha256===RUNTIME_SHA,'PLAN_IDENTITY');
+  if(mode==='verify'){const s=state(verifyStage,`verify-${randomUUID().slice(0,8)}`);validate(s,verifyStage);const session=['original','business'].includes(verifyStage)?adminSession():null;return {mode,stage:verifyStage,ok:true,receipt:privateWrite(`verify-${verifyStage}-${randomUUID().slice(0,8)}.json`,{ok:true,runId:RUN,stage:verifyStage,checkedAt:new Date().toISOString(),state:s,adminSession:session})};}
+  let receipt;
+  if(mode==='identity'){done('business');receipt=await mutate(mode,'business','identity',b=>sql(lockedSQL(b,'business',identityActions(),'COMMIT'),'commit'));}
+  if(mode==='drop'){done('identity');receipt=await mutate(mode,'identity','complete',b=>sql(lockedSQL(b,'identity',dropActions(),'COMMIT'),'commit'));}
+  return {mode,ok:true,receipt,parentLockRetained:true};
+}
+try{console.log(JSON.stringify(await main()));}catch(e){const code=/^[A-Z0-9_]+$/.test(String(e.code||''))?e.code:'RECOVERY_REFUSED';try{privateWrite(`failure-${mode||'unknown'}-${randomUUID().slice(0,8)}.json`,{mode,code,name:e.name,message:e.message,stack:e.stack,at:new Date().toISOString()});}catch{}console.error(JSON.stringify({ok:false,mode,code,action:'STOP; inspect private receipts; use read-only verify for an unknown mutation outcome; never repeat an attempted mutation'}));process.exitCode=1;}

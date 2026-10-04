@@ -1,0 +1,53 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "build-summary",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/frontend-build-02/intent.json",
+      "sha256": "1adedc788a6f1cc8a9598a343e04eb58e7e800f4da4e0b931d608ddd6b6f7f46",
+      "bytes": 1025
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/frontend-build-02/result.json",
+      "sha256": "10309c1578117937e03137b174007a4dc3b0b9e2affd6cd4423c61ab6880cbb6",
+      "bytes": 1091
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "records": [
+      {
+        "startedAt": "2026-10-05T06:29:11.664640+08:00",
+        "reason": "Fix scoped recount modal columns, wrapped product text and complete quantity input",
+        "pins": {
+          "frontend/src/services/documentApi.ts": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907",
+          "frontend/src/app/documentModel.ts": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+          "frontend/src/modules/documents/useDocumentModule.ts": "5688c58d01d236f6340177ba63eaf273213fcea5a0444492846bb4cb94de0934",
+          "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+          "frontend/src/modules/inventory/stock-count/StockCountForm.vue": "93fbbb5420657dce0f514f5d99bf822caa0c5b157c26d3f1b9fc445a6af18097",
+          "frontend/src/components/DocumentForm.vue": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798",
+          "frontend/src/components/EntryTable.vue": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+        }
+      },
+      {
+        "startedAt": "2026-10-05T06:29:11.664640+08:00",
+        "endedAt": "2026-10-05T06:29:17.166306+08:00",
+        "reason": "Fix scoped recount modal columns, wrapped product text and complete quantity input",
+        "exitCode": 0,
+        "pins": {
+          "frontend/src/services/documentApi.ts": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907",
+          "frontend/src/app/documentModel.ts": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+          "frontend/src/modules/documents/useDocumentModule.ts": "5688c58d01d236f6340177ba63eaf273213fcea5a0444492846bb4cb94de0934",
+          "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+          "frontend/src/modules/inventory/stock-count/StockCountForm.vue": "93fbbb5420657dce0f514f5d99bf822caa0c5b157c26d3f1b9fc445a6af18097",
+          "frontend/src/components/DocumentForm.vue": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798",
+          "frontend/src/components/EntryTable.vue": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+        }
+      }
+    ]
+  }
+}

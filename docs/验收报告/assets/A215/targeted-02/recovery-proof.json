@@ -1,0 +1,555 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "recovery-proof",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem/recovery-input-sha256.txt",
+      "sha256": "f5efeaa36fdf29d054107c6a89633d8338a8cb2359ee3051f1592db76f8b9bd6",
+      "bytes": 9306
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem/v2-recovery-plan.json",
+      "sha256": "d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7",
+      "bytes": 592089
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem/v2-recovery-done-rehearse-business.json",
+      "sha256": "b0d64c36bdc75230e8dfa8f7cec3260f67a255335e3b5a45752cbdca35f969f1",
+      "bytes": 469386
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem/v2-recovery-done-business.json",
+      "sha256": "eb3e2ae37b9aad2e7ae22f94160d64054f6d16d0e6b6f22b47af819d8a4fb965",
+      "bytes": 446028
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem/v3-recovery-done-identity.json",
+      "sha256": "149e8b367661f90a193689c93e2775e6dc231fde15979a1484d2cadccff1fd1c",
+      "bytes": 445144
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem/v3-recovery-done-drop.json",
+      "sha256": "921c78c8f6244b1ae9fae34e01ed7c702edccdc6dfab86b96ca383883212b430",
+      "bytes": 319234
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a215-targeted02-recovery-gu9bypem/v3-verify-complete-bfb06b56.json",
+      "sha256": "db2fa8e3c5d577996afe6263db06758d9d568de06fa4fe077fdbc8376b6cbac6",
+      "bytes": 319097
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "records": [
+      {
+        "kind": "private-input-manifest",
+        "sourceSha256": "f5efeaa36fdf29d054107c6a89633d8338a8cb2359ee3051f1592db76f8b9bd6",
+        "entries": [
+          {
+            "relativePrivatePath": "child-private/0023-main-out-audit.json",
+            "sha256": "9cc378d3212cb2c349707193f4ab47832aba9d6ba010e777b1a1c48fadd52924"
+          },
+          {
+            "relativePrivatePath": "child-private/0000-planned.json",
+            "sha256": "519cb07ef06d0f4f1750071bd096855451f9ac4d6dec41b3b4a846ae13bf97a7"
+          },
+          {
+            "relativePrivatePath": "child-private/0006-main-initialized.json",
+            "sha256": "72a5268c998abb0c53597de82ed15d60c6e64419d7cee52b94e48b413e1c46f9"
+          },
+          {
+            "relativePrivatePath": "child-private/0021-api-intent.json",
+            "sha256": "ed276c71e62cb883440dbd5202d3c4d0c94bc04264c0cec1dfd30720ea7e7867"
+          },
+          {
+            "relativePrivatePath": "child-private/0003-main-created.json",
+            "sha256": "1c903128a5ef3f5d1c9c3591444a3dd48dc99d56798ccd12c624b0ae45b804db"
+          },
+          {
+            "relativePrivatePath": "child-private/0022-api-receipt.json",
+            "sha256": "adf30e290a5db9160a41cd5b961e296404c9095409c0c39247e03b66f0e22b10"
+          },
+          {
+            "relativePrivatePath": "child-private/0014-main-count-draft-PD000001.json",
+            "sha256": "66de5bc5d88d07e1a1f62c7377a2f50767a41768277c2e588a48aa044f7d20c5"
+          },
+          {
+            "relativePrivatePath": "child-private/0030-main-before-delete.json",
+            "sha256": "b6db50bef16b0b7e1c2b39827e5a49172f68cda8cff0181dc22a5e66ed456856"
+          },
+          {
+            "relativePrivatePath": "child-private/0019-api-receipt.json",
+            "sha256": "6dceea98b27e7c28954889357e3b9210ed52330f4b51d20b79eadea86b0ab652"
+          },
+          {
+            "relativePrivatePath": "child-private/0004-api-intent.json",
+            "sha256": "4e3684531218581b50b2abc6e53df598c125c04c2bdb52d113bf2b3a5d2fd35f"
+          },
+          {
+            "relativePrivatePath": "child-private/0032-protected-final.json",
+            "sha256": "0aa23f36d78277ded492cd4c5fddf78398ca1b7c5044a917be281749f51640a9"
+          },
+          {
+            "relativePrivatePath": "child-private/0015-api-intent.json",
+            "sha256": "32fa9455fcf68e7db920885dc9981e2f107bc058f51322512a358dde65ad0048"
+          },
+          {
+            "relativePrivatePath": "child-private/0028-browser-receipt.json",
+            "sha256": "7ac5f1120fe83bdfa8de85c34b097b8033aa7081642687029bbdeab2cfab67b6"
+          },
+          {
+            "relativePrivatePath": "child-private/0012-browser-intent.json",
+            "sha256": "a3a4c1d5b86f0015ed2d23a3f8ee691bf5d3b9cd22b6f0e9fe7fc576ba7f1cbf"
+          },
+          {
+            "relativePrivatePath": "child-private/0016-api-receipt.json",
+            "sha256": "48596d23ab442f7b5151caf10aba443a45b9f0a97e09fcb875d2edaa27af9e6d"
+          },
+          {
+            "relativePrivatePath": "child-private/0031-main-closed.json",
+            "sha256": "1aef124581ed33a9066d243be69e6f628394e5e0d2efbb7cd36316a47d24be03"
+          },
+          {
+            "relativePrivatePath": "child-private/0017-main-manual-activation.json",
+            "sha256": "30c8a5dba5a3b3e5ed957c7ba9a97521b352a154c31190801adbb2ac09902503"
+          },
+          {
+            "relativePrivatePath": "child-private/0020-main-out-draft-QTCK000001.json",
+            "sha256": "651f9408259edc82a23c4eb6a698271599319a101c4358a7e271ef7cee85ad64"
+          },
+          {
+            "relativePrivatePath": "child-private/0001-main-plan.json",
+            "sha256": "b1ad6ae39b588a927d91eb7273e6435c8ffe88844a6d701d3059fae1a1ab25be"
+          },
+          {
+            "relativePrivatePath": "child-private/0002-main-creation-intent.json",
+            "sha256": "7be8e3781cb6099682168a5fb202ac2e5cd8031d932f4bc6a824ca0cc9a0f2d1"
+          },
+          {
+            "relativePrivatePath": "child-private/0005-api-receipt.json",
+            "sha256": "448bbb0ddb994860b762cac3d45f1690afcd1265e3f4bf8a43c7054436d8944b"
+          },
+          {
+            "relativePrivatePath": "child-private/0009-api-intent.json",
+            "sha256": "6e9f3ff69029adefbba39fdba93a466acd38d620859f8e6a7b6c0811890808ad"
+          },
+          {
+            "relativePrivatePath": "child-private/0013-browser-receipt.json",
+            "sha256": "fb7674bdf7c348556dfffeed6b834e3e6f0f16487bd4f1c71b3d7e4dced31dd9"
+          },
+          {
+            "relativePrivatePath": "child-private/0024-browser-intent.json",
+            "sha256": "e8e3e3520e493948fa2099b8eac8e15936a490bc13f7ec2bc828235858a22bf0"
+          },
+          {
+            "relativePrivatePath": "child-private/0029-before-cleanup.json",
+            "sha256": "be44e8f0d12caef1b0cdd0c4dcafe9eddb6b7658995f2ee7e408670f76be79f6"
+          },
+          {
+            "relativePrivatePath": "child-private/0018-api-intent.json",
+            "sha256": "cdca0aa657412f2652851e62e6f5e4bdcdb89cea1e472ef24afdb569f917a05b"
+          },
+          {
+            "relativePrivatePath": "child-private/0027-browser-intent.json",
+            "sha256": "a8408dfc995c9553f12aea2f886b1a07c817d643fbe5839332d0f5b07ce78c39"
+          },
+          {
+            "relativePrivatePath": "child-private/0008-main-products-created.json",
+            "sha256": "bc1f6b1a89143b55956076bae100a02f776598ee01db300bfd89e45162f1f129"
+          },
+          {
+            "relativePrivatePath": "child-private/0026-main-count-draft-PD000001.json",
+            "sha256": "1c3b7ee832c63290664d69eda3515b6811016939a077896a1a6dfd8651e1e8b6"
+          },
+          {
+            "relativePrivatePath": "child-private/0011-main-opening-four-products-100.json",
+            "sha256": "491e25535a88dc67186f80d80eaaa2075cf818953567c7543fe196c8f5177b55"
+          },
+          {
+            "relativePrivatePath": "child-private/0010-api-receipt.json",
+            "sha256": "6edd96a30f185b0018118f8fcbea68ac9dda6452a2b41f990dc3112720774b99"
+          },
+          {
+            "relativePrivatePath": "child-private/0025-browser-receipt.json",
+            "sha256": "36e5c3d92b67d45e13b5a062c1ac6f55949f698a668c864e5f53846205dcce1c"
+          },
+          {
+            "relativePrivatePath": "child-private/0007-products-intent.json",
+            "sha256": "5f35b41b2e084d35398e067d2782256faf73438711806de7468222eeea167cec"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-008-drained.json",
+            "sha256": "0ab63984f5ab6f73880eb520cc4039aa3c54f07aadd51e8bf8f89699a39bde66"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-002-actor.json",
+            "sha256": "8a52973b5b56a6699ed96fba5ac9f9c510c28ce585e863b12ef31d4b18bc9821"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-001-owned.json",
+            "sha256": "de2a50913e1e2d703608856321ebf3a729d6c63db70c968a578475fc8a870361"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-009-identities.json",
+            "sha256": "8bf68c5312733aaae31b489a0c2ab10f651335942a381b228645cc339d80fa53"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-005-lifecycle-confirmed.json",
+            "sha256": "1f43cefcd9cda79c2f7cd75d2f31a7e362e7e5e0ddd18644dfe566d4eb468f29"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-000-intent.json",
+            "sha256": "fa6e164c0c3c393b3bb7b808043fb6faf593b1d41914b680122d259aabc13f07"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-007-lifecycle-confirmed.json",
+            "sha256": "b980142b3b00c7de72473a283cf95def34f90b73153d05408b694b863fb1fd91"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-006-lifecycle-intent.json",
+            "sha256": "3654ada8b81be7d3a4097b6cbd2ae1546d3eb3bdc775c476b72d3de355c2d039"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-003-actor.json",
+            "sha256": "5c2a05c044cdd22cbb24d7c1740b8028d965bc815bc906bc6dd17b547eccb789"
+          },
+          {
+            "relativePrivatePath": "owned/a215_main-a4f7412c6c5ded33-004-lifecycle-intent.json",
+            "sha256": "15f0e3c863661bc046739b568a40bfc0cad0a21356d01ec052bbbea02387d98c"
+          },
+          {
+            "relativePrivatePath": "child-result/result.json",
+            "sha256": "d3fbb6ec7346922b77fee3ff313cdd7bd38ae344b7cd6c6b0c6a2bc06544837c"
+          },
+          {
+            "relativePrivatePath": "suite/owner.json",
+            "sha256": "c05ffd185d59b54abc467b7d899e3bb9a02bdc219eb116cfba492f8b243e1eae"
+          },
+          {
+            "relativePrivatePath": "suite/execution-baseline.json",
+            "sha256": "a3fabe9163fa536b0cf6ca62f8739af5b7473e639ead4199d71c4c9952a6a72e"
+          },
+          {
+            "relativePrivatePath": "suite/private/001.fixtures.jsonl",
+            "sha256": "d67c161d8a797980c4e29ddd8fbef3281d253c10f4df41c4ea5d2c1383974bca"
+          },
+          {
+            "relativePrivatePath": "suite/artifact-baseline.json",
+            "sha256": "3daa9ff0657babfb2d6b7daddcd16a9ff87393239e49a61ea36b38e57e674071"
+          },
+          {
+            "relativePrivatePath": "observation.json",
+            "sha256": "6ec04920bc33fef33fbd1e997b90fb6708768f4e47df93402482a819cebd905b"
+          }
+        ]
+      },
+      {
+        "version": 1,
+        "runId": "04311a549a254d3d9903d5a4d4d77ba4",
+        "createdAt": "2026-10-04T22:00:41.579Z",
+        "toolSha256": "481721c5bd36b3861174ad57b9910a6cad805f9837b68b8c4e2f5485221d247c",
+        "inputManifestSha256": "f5efeaa36fdf29d054107c6a89633d8338a8cb2359ee3051f1592db76f8b9bd6",
+        "runtimeSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+        "sourceSha256": "d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7",
+        "kind": "plan-projection",
+        "originalStateSummary": {
+          "namespace": "1379268",
+          "ownedCounts": {
+            "account": 1,
+            "grants": 1,
+            "actors": 1,
+            "roles": 0,
+            "scopes": 0,
+            "actorGrants": 0
+          },
+          "publicTableCount": 105,
+          "tenantTableCount": 92,
+          "businessRowCounts": {
+            "md_product": 4,
+            "stock_count": 1,
+            "inv_stock_txn": 5,
+            "other_stock_out": 1,
+            "stock_count_gain": 0,
+            "stock_count_line": 1,
+            "stock_count_loss": 0,
+            "inv_stock_balance": 4,
+            "inv_stock_opening": 4,
+            "sys_operation_log": 0,
+            "other_stock_out_line": 1,
+            "stock_count_gain_line": 0,
+            "stock_count_loss_line": 0,
+            "document_number_sequence": 2
+          },
+          "editLockCount": null,
+          "nonzeroUserReferenceCount": 1
+        },
+        "adminSessionSummary": {
+          "enabled": false,
+          "activeSessionTokenIsNull": true,
+          "activeSessionStartedAtIsNull": true,
+          "accessCounts": {
+            "roleCount": 0,
+            "grantCount": 0,
+            "scopeCount": 0
+          },
+          "ownedRedisCounts": {
+            "primarySessions": 0,
+            "relatedKeys": 0,
+            "expirationMembers": 0
+          }
+        }
+      },
+      {
+        "runId": "04311a549a254d3d9903d5a4d4d77ba4",
+        "ok": true,
+        "step": "rehearse-business",
+        "endedAt": "2026-10-04T22:01:08.881Z",
+        "toolSha256": "481721c5bd36b3861174ad57b9910a6cad805f9837b68b8c4e2f5485221d247c",
+        "planSha256": "d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7",
+        "sourceSha256": "b0d64c36bdc75230e8dfa8f7cec3260f67a255335e3b5a45752cbdca35f969f1",
+        "kind": "completed-step-projection",
+        "afterSummary": {
+          "namespace": "1379268",
+          "ownedCounts": {
+            "account": 1,
+            "grants": 1,
+            "actors": 1,
+            "roles": 0,
+            "scopes": 0,
+            "actorGrants": 0
+          },
+          "publicTableCount": 105,
+          "tenantTableCount": 92,
+          "businessRowCounts": {
+            "md_product": 4,
+            "stock_count": 1,
+            "inv_stock_txn": 5,
+            "other_stock_out": 1,
+            "stock_count_gain": 0,
+            "stock_count_line": 1,
+            "stock_count_loss": 0,
+            "inv_stock_balance": 4,
+            "inv_stock_opening": 4,
+            "sys_operation_log": 0,
+            "other_stock_out_line": 1,
+            "stock_count_gain_line": 0,
+            "stock_count_loss_line": 0,
+            "document_number_sequence": 2
+          },
+          "editLockCount": null,
+          "nonzeroUserReferenceCount": 1,
+          "fullStateEqualsPlanOriginal": true,
+          "protectedStateMatchesPlan": {
+            "database": true,
+            "adminDigest": true,
+            "otherAccounts": true,
+            "otherTenants": true,
+            "protected": true,
+            "publicLog": true,
+            "publicTables": true,
+            "publicState": true,
+            "registryFK": true
+          }
+        }
+      },
+      {
+        "runId": "04311a549a254d3d9903d5a4d4d77ba4",
+        "ok": true,
+        "step": "business",
+        "endedAt": "2026-10-04T22:01:44.048Z",
+        "toolSha256": "481721c5bd36b3861174ad57b9910a6cad805f9837b68b8c4e2f5485221d247c",
+        "planSha256": "d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7",
+        "sourceSha256": "eb3e2ae37b9aad2e7ae22f94160d64054f6d16d0e6b6f22b47af819d8a4fb965",
+        "kind": "completed-step-projection",
+        "afterSummary": {
+          "namespace": "1379268",
+          "ownedCounts": {
+            "account": 1,
+            "grants": 1,
+            "actors": 1,
+            "roles": 0,
+            "scopes": 0,
+            "actorGrants": 0
+          },
+          "publicTableCount": 105,
+          "tenantTableCount": 92,
+          "businessRowCounts": {
+            "md_product": 0,
+            "stock_count": 0,
+            "inv_stock_txn": 0,
+            "other_stock_out": 0,
+            "stock_count_gain": 0,
+            "stock_count_line": 0,
+            "stock_count_loss": 0,
+            "inv_stock_balance": 0,
+            "inv_stock_opening": 0,
+            "sys_operation_log": 0,
+            "other_stock_out_line": 0,
+            "stock_count_gain_line": 0,
+            "stock_count_loss_line": 0,
+            "document_number_sequence": 0
+          },
+          "editLockCount": null,
+          "nonzeroUserReferenceCount": 0,
+          "fullStateEqualsPlanOriginal": false,
+          "protectedStateMatchesPlan": {
+            "database": true,
+            "adminDigest": true,
+            "otherAccounts": true,
+            "otherTenants": true,
+            "protected": true,
+            "publicLog": true,
+            "publicTables": true,
+            "publicState": true,
+            "registryFK": true
+          }
+        }
+      },
+      {
+        "runId": "04311a549a254d3d9903d5a4d4d77ba4",
+        "ok": true,
+        "step": "identity",
+        "endedAt": "2026-10-04T22:06:53.615Z",
+        "toolSha256": "4a046958ab84c33d387edc6cfb177a35a85276c8460ec15978d4533813d8d9ed",
+        "planSha256": "d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7",
+        "sourceSha256": "149e8b367661f90a193689c93e2775e6dc231fde15979a1484d2cadccff1fd1c",
+        "kind": "completed-step-projection",
+        "afterSummary": {
+          "namespace": "1379268",
+          "ownedCounts": {
+            "account": 1,
+            "grants": 1,
+            "actors": 0,
+            "roles": 0,
+            "scopes": 0,
+            "actorGrants": 0
+          },
+          "publicTableCount": 105,
+          "tenantTableCount": 92,
+          "businessRowCounts": {
+            "md_product": 0,
+            "stock_count": 0,
+            "inv_stock_txn": 0,
+            "other_stock_out": 0,
+            "stock_count_gain": 0,
+            "stock_count_line": 0,
+            "stock_count_loss": 0,
+            "inv_stock_balance": 0,
+            "inv_stock_opening": 0,
+            "sys_operation_log": 0,
+            "other_stock_out_line": 0,
+            "stock_count_gain_line": 0,
+            "stock_count_loss_line": 0,
+            "document_number_sequence": 0
+          },
+          "editLockCount": null,
+          "nonzeroUserReferenceCount": 0,
+          "fullStateEqualsPlanOriginal": false,
+          "protectedStateMatchesPlan": {
+            "database": true,
+            "adminDigest": true,
+            "otherAccounts": true,
+            "otherTenants": true,
+            "protected": true,
+            "publicLog": true,
+            "publicTables": true,
+            "publicState": true,
+            "registryFK": true
+          }
+        }
+      },
+      {
+        "runId": "04311a549a254d3d9903d5a4d4d77ba4",
+        "ok": true,
+        "step": "drop",
+        "endedAt": "2026-10-04T22:07:34.878Z",
+        "toolSha256": "4a046958ab84c33d387edc6cfb177a35a85276c8460ec15978d4533813d8d9ed",
+        "planSha256": "d63ef7e5fb8af573af58f043de22a76d9277d4ac0534778e426b46b318b1cea7",
+        "sourceSha256": "921c78c8f6244b1ae9fae34e01ed7c702edccdc6dfab86b96ca383883212b430",
+        "kind": "completed-step-projection",
+        "afterSummary": {
+          "namespace": null,
+          "ownedCounts": {
+            "account": 0,
+            "grants": 0,
+            "actors": 0,
+            "roles": 0,
+            "scopes": 0,
+            "actorGrants": 0
+          },
+          "publicTableCount": 105,
+          "tenantTableCount": 0,
+          "businessRowCounts": {},
+          "editLockCount": null,
+          "nonzeroUserReferenceCount": 0,
+          "fullStateEqualsPlanOriginal": false,
+          "protectedStateMatchesPlan": {
+            "database": true,
+            "adminDigest": true,
+            "otherAccounts": true,
+            "otherTenants": true,
+            "protected": true,
+            "publicLog": true,
+            "publicTables": true,
+            "publicState": true,
+            "registryFK": true
+          }
+        }
+      },
+      {
+        "runId": "04311a549a254d3d9903d5a4d4d77ba4",
+        "ok": true,
+        "stage": "complete",
+        "checkedAt": "2026-10-04T22:07:50.331Z",
+        "sourceSha256": "db2fa8e3c5d577996afe6263db06758d9d568de06fa4fe077fdbc8376b6cbac6",
+        "kind": "verify-projection",
+        "stateSummary": {
+          "namespace": null,
+          "ownedCounts": {
+            "account": 0,
+            "grants": 0,
+            "actors": 0,
+            "roles": 0,
+            "scopes": 0,
+            "actorGrants": 0
+          },
+          "publicTableCount": 105,
+          "tenantTableCount": 0,
+          "businessRowCounts": {},
+          "editLockCount": null,
+          "nonzeroUserReferenceCount": 0,
+          "fullStateEqualsPlanOriginal": false,
+          "protectedStateMatchesPlan": {
+            "database": true,
+            "adminDigest": true,
+            "otherAccounts": true,
+            "otherTenants": true,
+            "protected": true,
+            "publicLog": true,
+            "publicTables": true,
+            "publicState": true,
+            "registryFK": true
+          }
+        },
+        "stateEqualsPreviousFinalStep": true
+      }
+    ],
+    "finalOwnedObjectsAbsent": true,
+    "finalProtectedKeysEqualPlan": [
+      "database",
+      "adminDigest",
+      "otherAccounts",
+      "otherTenants",
+      "protected",
+      "publicLog",
+      "publicTables",
+      "publicState",
+      "registryFK"
+    ],
+    "scope": "Safe projection of private receipts; original full rows, SQL, identity and session material are omitted."
+  }
+}

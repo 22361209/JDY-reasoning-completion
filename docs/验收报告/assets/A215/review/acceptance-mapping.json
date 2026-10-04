@@ -1,0 +1,637 @@
+{
+  "package": "A215",
+  "reviewer": "a215_acceptance_mapping",
+  "generatedAt": "2026-10-04T21:20:50.716Z",
+  "verdict": "BACKEND_AND_LEGACY_PROVEN_UI_AND_AREA_INCOMPLETE",
+  "scope": "只读将六业务目标及并发/来源/迁移验收映射到当前断言；复用 /tmp/a215-source-review.json，不重复主体全文review。",
+  "actions": {
+    "repositoryModified": false,
+    "testsExecuted": false,
+    "databaseAccessed": false,
+    "browserAccessed": false,
+    "gitMutated": false,
+    "outputWritten": "/tmp/a215-acceptance-mapping.json"
+  },
+  "evidenceStatus": {
+    "backend": "已读取backend-03 intent/result/junit-summary/Surefire XML，新增4方法全部PASS、0 error/failure/skip。按classname+method去重：backend-01有效30、backend-02新增13、backend-03新增4，共47独立方法；原13未重复执行或重复计数。backend-01原13夹具错误及exitCode=1保持。",
+    "pinVerification": "backend-03四Service和当前17方法测试文件五项SHA256均匹配result/intent；测试文件f4ecc5f4...为只增4方法后的版本。原backend-02基线566e7e09...仍对应原13方法证据，不将已知追加变更当作重新运行。legacy-pg-01 helper/PG contract/V129三项pin也均匹配当前文件。",
+    "dynamicReceipts": [
+      "verification/a215/backend-02/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml",
+      "verification/a215/backend-01/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineMigrationIntegrationTest.xml",
+      "verification/a215/backend-01/surefire/TEST-com.jdy.erp.inventory.application.InventoryFormalPostingTraceIntegrationTest.xml",
+      "verification/a215/backend-01/surefire/TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "verification/a215/backend-01/surefire/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml"
+    ],
+    "ui": "targeted-01整体FAIL、子脚本1断言/0截图，三类关键页面尚未被证明；读取父/子完整收尾通过，补验尚未运行。保留原FAIL，不能以47后端测试或清理成功关闭页面验收。",
+    "sourceReview": "复用现有PASS_STATIC_NO_BLOCKING_FINDINGS；静态通过不能替代显式要求的两顺序真实并发。",
+    "memory": "轻量检索无A215相关命中，未依赖记忆事实。",
+    "legacyBackup": "真实PG兼容27case全部PASS，cleanup.ok=true、进程closed、数据库残留为空、Redis剩余0；A215意图/退出0与a209-r5历史命名结果互相绑定。V129旧列缺失/当前nullable JSONB及默认值漂移拒绝均有本次动态case。"
+  },
+  "aliases": {
+    "B": "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineIntegrationTest.java",
+    "M": "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineMigrationIntegrationTest.java",
+    "F": "backend/src/test/java/com/jdy/erp/inventory/application/InventoryFormalPostingTraceIntegrationTest.java",
+    "T": "backend/src/test/java/com/jdy/erp/system/tenant/TenantInventoryIsolationTest.java",
+    "A": "backend/src/test/java/com/jdy/erp/system/application/AccountSetManagementServiceTest.java",
+    "UI": "scripts/a215-stock-count-baseline-regression.mjs"
+  },
+  "backendTestCatalog": [
+    {
+      "id": "B1",
+      "method": "ordinarySaveDeletionAndReaddingNeverRefreshAnObservedKey",
+      "lines": "119-138",
+      "proves": "100/95保存后库存-10；无lineId普通保存仍100/-5、CHANGED且registry逐字节不变；删除后billNo预览及加回恢复原lineId/100；审核409、无loss子单、父DRAFT、库存90。"
+    },
+    {
+      "id": "B2",
+      "method": "identitiesVersionsAccountAndPrecisionCannotBeBypassed",
+      "lines": "141-156",
+      "proves": "同号新建、重复键、把原lineId用于另一仓库、错账套、陈旧头版本被409拒绝；缺audit协议和超精度400；新仓库键加入并重排，原键lineId保持且两行CURRENT。",
+      "limits": "wrongKey不是随机陌生UUID；新键库存本来100，未隔离证明延迟首次采集时间。身份验证另有静态证明，不据此机械补同构case。"
+    },
+    {
+      "id": "B3",
+      "method": "explicitRecountChangesBaselineOnlyAfterCompleteReentryAndLogsIt",
+      "lines": "159-178",
+      "proves": "预览不增头版本；不完整行集合/缺实盘输入400；允许新实盘与旧值同95，基准90/差5；无新增库存流水，DRAFT且不启用账套；RECOUNT日志1条；同请求再次提交409。"
+    },
+    {
+      "id": "B4",
+      "method": "netZeroMovementAndAbsentToPresentInvalidateCandidates",
+      "lines": "181-196",
+      "proves": "真实posting -1/+1后数量仍100，旧预览409且registry不变；无余额的候选state=ABSENT，插入零库存balance后旧候选409，详情CHANGED。",
+      "limits": "ABSENT→PRESENT由受控SQL插零余额；没有正常首笔入库并发。"
+    },
+    {
+      "id": "B5",
+      "method": "legacyUnknownAndMalformedMetadataAreNeverSilentlyRecaptured",
+      "lines": "199-216",
+      "proves": "历史registry=NULL在删行前导入，库存变化后加回仍原lineId/100/UNKNOWN；审核409；显式重盘转CURRENT；balanceVersion被改为JSON number后保存409且活动systemQty不被刷新。"
+    },
+    {
+      "id": "B6",
+      "method": "sourceEditsPreserveIdentityAndMixedDirectionsValidateOnlyTheirOwnKeys",
+      "lines": "219-236",
+      "proves": "来源Gain备注/成本保存保留lineId及source_bill_id；改数量409，缺协议审核400；混合Gain A后Loss B均过账，库存105/95；父反审409；Gain反审库存100，旧来源再次审核409。"
+    },
+    {
+      "id": "B7",
+      "method": "historicalReverseUsesExactFactsWithoutDemandingOldBaselineOrAuditedParent",
+      "lines": "239-251",
+      "proves": "来源Gain已过账后人为设置父registry=NULL/status=DRAFT，仍可精确反审回100；反审后备注保存保持两条EXACT带源line事实；再次正向409；移除头source而保留line痕迹后保存409。"
+    },
+    {
+      "id": "B8",
+      "method": "occupiedAdjustmentNumberCannotBeTakenOverAndFailedReservationRollsBack",
+      "lines": "254-267",
+      "proves": "既有手工Loss占用PK号时Count审核409，先预占Gain回滚为0，手工Loss原id/source=NULL保持且旧无body审核仍成功扣1。",
+      "limits": "已有碰撞，未安排两个事务同时INSERT同号。"
+    },
+    {
+      "id": "B9",
+      "method": "voidDownstreamStillFreezesItsParentAndBalanceIdentityIsPartOfRecountCas",
+      "lines": "270-283",
+      "proves": "VOID子单仍阻断父反审，模拟历史DRAFT父后阻断保存/预览；仅改balance.id而数量/version不变，旧重盘候选409。",
+      "limits": "后半段证明余额身份变化检测，不是完整DELETE/INSERT生命周期实测。"
+    },
+    {
+      "id": "B10",
+      "method": "adjustmentValidatesAllLinesBeforePostingAnyOfThem",
+      "lines": "286-295",
+      "proves": "同方向两行来源Gain，第二行库存变化后审核409；流水数量无增、第一行100/第二行99、子DRAFT，无前行部分过账。"
+    },
+    {
+      "id": "B11",
+      "method": "simultaneousSaveAndRecountHaveExactlyOneWinner",
+      "lines": "298-313",
+      "proves": "同版本save与recount两线程同时放行，恰一成功一ResponseStatusException，最终version=1。",
+      "limits": "随机调度只实际选择一次胜者；未强制两顺序，未断言失败码为409，未全量对比获胜后各活动行/registry。"
+    },
+    {
+      "id": "B12",
+      "method": "countAuditWaitsForAccountPostingThenRejectsTheChangedBaseline",
+      "lines": "316-336",
+      "proves": "外层真实事务持public.sys_account_set行锁；Count审核确实进入DB Lock wait，持锁事务posting -10并提交后Count409；父DRAFT、loss0、库存90。",
+      "limits": "仅普通posting先取得account锁方向；没有Count先取得锁后普通posting等待方向。"
+    },
+    {
+      "id": "B13",
+      "method": "sourceAuditWaitsOnParentBeforeTakingChildLockAndRejectsConcurrentSave",
+      "lines": "339-362",
+      "proves": "事务先锁父Count，Gain审核出现DB Lock wait；持父锁者FOR UPDATE NOWAIT成功锁子并保存；审核随后409、子DRAFT、库存100，证明实际父先于子。",
+      "limits": "Gain审核 vs 来源备注保存；并非来源审核/反审 vs 普通库存posting矩阵。"
+    },
+    {
+      "id": "B14",
+      "method": "countAuditCommitsBeforeFormalInventoryPostingAndGeneratedAdjustmentBecomesStale",
+      "patchLines": "16-37",
+      "proves": "Count审核自身先持account锁并保持外层事务；正式OtherStockIn审核实际等待后成功。父AUDITED、Loss DRAFT、只有正式+1事实及库存101、registry不变；旧Loss随后409且版本/事实数量不变；正式EXACT流水核header/line身份。与原B12的相反顺序组合。",
+      "limits": "",
+      "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml",
+      "status": "PROVEN_DYNAMIC"
+    },
+    {
+      "id": "B15",
+      "method": "sourceAuditAndReverseSerializeWithFormalPostingInBothOrders",
+      "patchLines": "40-100",
+      "proves": "四代表格：Gain正向先、Loss正向后、Gain反向后、Loss反向先；每格强制真实account等待。正向后者409、版本/事实原子不变；其他组合成功；状态、数量、精确来源事实数、registry、流水累计与余额一致。反向逐条join reversal_of_txn_id核EXACT、同sourceLine和反号数量。",
+      "limits": "两动作各有两顺序并涵盖Gain/Loss符号路径；不是Gain/Loss×audit/reverse×first/last全部八格动态穷举。两Service的相同锁序/检查调用已有独立源码review支持该代表矩阵。",
+      "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml",
+      "status": "PROVEN_DYNAMIC"
+    },
+    {
+      "id": "B16",
+      "method": "absentBaselineAndFirstFormalReceiptSerializeInBothOrders",
+      "patchLines": "103-142",
+      "proves": "两个全新仓库预览均ABSENT；Count先和首次正式OtherStockIn先各一次。前者可生成Gain但实际入库后来源409；后者Count409且version不变、无Gain/Loss预占残留。两者均一个余额行、库存7、仅一条正式EXACT+7流水、原ABSENT registry保持。",
+      "limits": "验证的是无余额自然键的首次正式入库；第二循环时账套已正式启用，因此不声称两个循环都测试首次账套启用。",
+      "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml",
+      "status": "PROVEN_DYNAMIC"
+    },
+    {
+      "id": "B17",
+      "method": "nonemptySourceSubsetIsRejectedAtomicallyWhileFullMaintenanceRemainsAllowed",
+      "patchLines": "145-188",
+      "proves": "真实两行同方向来源Gain，合法三字段/第一行身份构造非空真子集，命中来源updateSourceLines集合size保护而非通用空数组400；409后头/分录JSON完全相同，头版本、余额数量和流水数不变。同版本完整两行维护成功，原行UUID/source_line_no保持、备注及成本总额25正确、version只+1、registry/库存/流水不变。",
+      "limits": "失败后头与分录有全量JSON比较，库存与流水为数量/条数断言，不能表述为对所有库存/流水字段逐字节快照。",
+      "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml",
+      "status": "PROVEN_DYNAMIC"
+    }
+  ],
+  "sixGoals": [
+    {
+      "goal": 1,
+      "status": "CORE_BACKEND_PROVEN_UI_PENDING",
+      "evidence": [
+        "B1",
+        "B2"
+      ],
+      "uiExpected": "UI:543-559、427-445真实100/95→正式OtherStockOut10→备注保存，页面100/-5和审核重新盘点提示；保存全量registry相同。",
+      "remaining": "真实页面回执待补。随机陌生lineId与新键采集边界主要由独立静态review支持，不能把B2错键ID说成随机陌生ID。"
+    },
+    {
+      "goal": 2,
+      "status": "BACKEND_PROVEN_WITH_COMPOSED_EDGE_EVIDENCE",
+      "evidence": [
+        "B4",
+        "B5",
+        "B9",
+        "M:29-65"
+      ],
+      "uiExpected": "UI:440-445首次采集及574-576重盘采集校验lineId/systemQty/account/scope/balanceId/version/capturedAt。",
+      "remaining": "预留变化尚无A215端到端专场；版本比較已有B4，真实reserve/release已有T:143-157，共享changeReservation明确version+1，可作为组合源码/动态证据。余额重建身份检测已有B9语义等价探针，不需只为DELETE/INSERT字面机械加测。",
+      "supplement": "backend-03四新增方法已实测PASS，source pins匹配；原43+4=47独立方法。"
+    },
+    {
+      "goal": 3,
+      "status": "CORE_BACKEND_PROVEN_UI_PENDING",
+      "evidence": [
+        "B1",
+        "B6",
+        "B10",
+        "B12",
+        "B14",
+        "B15",
+        "B16"
+      ],
+      "uiExpected": "UI:503-522证明Count审核只新子草稿/日志而无库存变化；579-586实际来源Loss审核才扣5；589-592来源Loss过期409及全量不变；608-611混合两方向独立审核。",
+      "remaining": "来源正向/反向与正式入库两顺序代表格及ABSENT首次入库已有新增动态证据；真实页面回执仍未通过。",
+      "supplement": "backend-03四新增方法已实测PASS，source pins匹配；原43+4=47独立方法。"
+    },
+    {
+      "goal": 4,
+      "status": "CORE_BACKEND_PROVEN_UI_PENDING",
+      "evidence": [
+        "B3",
+        "B4",
+        "B9",
+        "B11"
+      ],
+      "uiExpected": "UI:560-578未保存编辑先保留并拒绝开预览；展示旧100/当前90，第二步输入为空、缺输入提示，重录85后90/85/-5并重载；完整表快照确认不动库存。",
+      "remaining": "UI脚本没有真实预览后并发库存冲突场景，但B4已证明服务端CAS。版本冲突重试和迟响应防护仅静态review。不能把UI成功流程当冲突后的UI行为实证。"
+    },
+    {
+      "goal": 5,
+      "status": "BACKEND_SOURCE_SET_PROVEN_UI_PENDING",
+      "evidence": [
+        "B6",
+        "B7",
+        "B8",
+        "B9",
+        "B10",
+        "F:141-169",
+        "B15",
+        "B17"
+      ],
+      "uiExpected": "UI:580-586来源Loss商品/仓库/数量不可编辑而成本备注可改；594-602改数量/商品/源行/空集合拒绝；612-621有下游冻结、精确反向和不能再次正向；448来源保存全量固定字段保持。",
+      "remaining": "非空真子集409及完整集合可维护已由B17证明，来源正反两顺序代表矩阵由B15证明；UI的来源可编辑字段/篡改提示等仍待成功回执。",
+      "supplement": "backend-03四新增方法已实测PASS，source pins匹配；原43+4=47独立方法。"
+    },
+    {
+      "goal": 6,
+      "status": "REPRESENTATIVE_CONCURRENCY_PROVEN_UI_AND_AREA_INCOMPLETE",
+      "evidence": [
+        "B11",
+        "B12",
+        "B13",
+        "B8",
+        "B10",
+        "T:124-192",
+        "B14",
+        "B15",
+        "B16",
+        "B17"
+      ],
+      "uiExpected": "UI assertNoMutation:364-379逐表快照/registry/精确失败日志，且所有前向/反向有库存和流水逐条ID关联。",
+      "remaining": "四代表组合、Count先/后及ABSENT首笔入库均有确定性锁等待实证；不扩称所有动作全组合、save对posting两顺序或同号并发INSERT已实测。页面/区域收口未完成。",
+      "supplement": "backend-03四新增方法已实测PASS，source pins匹配；原43+4=47独立方法。"
+    }
+  ],
+  "explicitAcceptance": [
+    {
+      "requirement": "ABSENT 与 UNKNOWN区别",
+      "status": "PROVEN_DYNAMIC",
+      "evidence": [
+        "B4:189-195",
+        "B5:199-210"
+      ],
+      "conclusion": "无余额是有采集metadata的ABSENT，PRESENT出现即CHANGED；历史NULL是UNKNOWN，保留旧账面且正向拒绝，只有显式重盘恢复。两者并非同一零库存态。",
+      "limit": "未直接逐字段断言ABSENT metadata，但现有静态review覆盖合法组合。"
+    },
+    {
+      "requirement": "余额删除重建",
+      "status": "IDENTITY_DETECTION_PROVEN_BY_EQUIVALENT_PROBE",
+      "evidence": [
+        "B9:279-282"
+      ],
+      "conclusion": "单独替换balanceId且保持qty/version已经隔离测试重建时会变化的身份字段；可描述重建身份变化被识别，不能描述为实际执行删除重建。",
+      "recommendedAction": "不单为SQL动作字面补测；如补ABSENT首笔并发，可顺带实际重建但不是独立必要测试。"
+    },
+    {
+      "requirement": "预留版本变化",
+      "status": "COMPOSED_EVIDENCE_NOT_END_TO_END",
+      "evidence": [
+        "B4:182-188",
+        "T:143-157",
+        "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java:169-192"
+      ],
+      "conclusion": "B4证明同ID同qty的version变化拒绝；T真实调用reserve/release，共享实现version+1。该组合支持风险分层验收，但没有保存盘点→仅预留→盘点/来源审核拒绝整链回执。",
+      "recommendedAction": "若补并发专场，加入一次真实reserve，能用少量新增步骤同时证明account协调和纯version变化；无需机械创建所有reserve/release排列。"
+    },
+    {
+      "requirement": "无余额首笔入库",
+      "status": "PROVEN_DYNAMIC_BOTH_ORDERS",
+      "evidence": [
+        "B4:189-195",
+        "B16"
+      ],
+      "conclusion": "两个全新无余额自然键以正式OtherStockIn审核与Count审核强制两顺序；余额唯一、单条正式EXACT流水、原ABSENT基准不刷新，Count/来源失败时无预占残留或额外事实。"
+    },
+    {
+      "requirement": "两个顺序",
+      "status": "PROVEN_DYNAMIC_REPRESENTATIVE_MATRIX",
+      "evidence": [
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16"
+      ],
+      "conclusion": "Count先/后、source正向先/后、source反向先/后及ABSENT首笔入库均已有代表场景；第二事务确实等待第一业务事务的account锁。Gain/Loss共四代表格，不是全部八格；save/recount仍为原B11随机单赢家+静态锁序。"
+    },
+    {
+      "requirement": "来源集合、同号不接管、混合、历史反向",
+      "status": "CORE_BACKEND_PROVEN_UI_PENDING",
+      "evidence": [
+        "B6",
+        "B7",
+        "B8",
+        "B10",
+        "UI:594-621",
+        "B15",
+        "B17"
+      ],
+      "conclusion": "非空截断集合现已409并保持完整头/分录，完整两行维护成功；来源正反四代表格通过。既有同号占用、混合独立和历史反向证据保持；并发同号INSERT未动态覆盖，UI来源状态仍待补验。"
+    },
+    {
+      "requirement": "迁移新旧tenant、数量不变与隔离",
+      "status": "PROVEN_DYNAMIC",
+      "evidence": [
+        "M:29-65",
+        "M:70-104",
+        "T:124-192",
+        "A:91-164"
+      ],
+      "conclusion": "V128→V129真实迁移；public/启用与停用注册tenant历史registry均NULL、100/95/-5及原事实/拓扑/迁移历史保持；bk与未注册schema无新增列；新tenant列形相同且92表；重复migrate0；7异常目标原子拒绝；既有库存两tenant分别16/5及读写不串套。",
+      "limit": "A119旧tenant隔离测试不是两个tenant同号Count.registry交叉攻击专项；当前route及expectedAccountId另有B2/静态review支持，无需机械扩范围。"
+    },
+    {
+      "requirement": "受影响真实旧备份兼容",
+      "status": "PROVEN_DYNAMIC_27_CASES",
+      "evidence": [
+        "A:280-445",
+        "/tmp/a215-source-review.json migration/legacy sections",
+        "verification/a215/legacy-pg-01/intent.json",
+        "verification/a215/legacy-pg-01/result.json",
+        "verification/a209-r5/contract-34ca817fcf2b/result.json"
+      ],
+      "conclusion": "真实PG27case全部PASS，V129旧盘点列缺失与当前nullable/no-default JSONB兼容、默认值漂移拒绝均有实测；两合法旧备份仅补退料两表、原90表/公有及live tenant保持，重复apply无变化，cleanup闭合。"
+    }
+  ],
+  "meaningfulGaps": [
+    {
+      "id": "G1",
+      "priority": "HIGH_ACCEPTANCE",
+      "description": "已由backend-03新增四方法中的对应动态场景补齐主要实质缺口；具体覆盖及非穷举边界见concurrencySupplementReview。",
+      "minimalProposal": "补证已执行通过，不重复运行。",
+      "whyMaterial": "新来源父→子→account锁与原库存锁组合及无余额行锁空洞属于本包核心风险，纯静态审查/随机一次赢家不足。",
+      "supplementStatus": "RESOLVED_FOR_FROZEN_REPRESENTATIVE_COVERAGE",
+      "plannedTests": [
+        "B14",
+        "B15",
+        "B16"
+      ],
+      "originalGap": "任务包显式两顺序并发没有完整动态证据，现有三项不能覆盖Count获取account锁在先、来源Gain/Loss审核/反审对普通posting、ABSENT首次余额创建。",
+      "resolutionReceipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml"
+    },
+    {
+      "id": "G2",
+      "priority": "MEDIUM_ACCEPTANCE",
+      "description": "已由backend-03新增四方法中的对应动态场景补齐主要实质缺口；具体覆盖及非穷举边界见concurrencySupplementReview。",
+      "minimalProposal": "补证已执行通过，不重复运行。",
+      "whyMaterial": "空集合在通用输入校验提前失败，无法证明来源请求的完整集合保护；新增非空真子集将进入updateSourceLines的requested.size/current.size保护。",
+      "supplementStatus": "RESOLVED_FOR_FROZEN_REPRESENTATIVE_COVERAGE",
+      "plannedTests": [
+        "B17"
+      ],
+      "originalGap": "来源完整集合当前动态场景只测单行字段篡改、空集合400和两行审核基准变化；未检验两个有效来源行被非空截断后仍可保存/审核的绕过。",
+      "resolutionReceipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml"
+    },
+    {
+      "id": "G3",
+      "priority": "SCHEDULED_NOT_NEW_GAP",
+      "description": "三类真实页面targeted-01失败，完整收尾通过；补验尚未执行。必要inventory区域尚无本映射已读通过回执。旧备份真实PG27case已通过，不再列未执行。",
+      "minimalProposal": "按root既定页面修复/补验和区域计划继续，原FAIL保留。",
+      "whyMaterial": "真实HTTP绑定、UI冲突提示和备份缺列兼容不能仅凭后端Service或源码结论关闭。"
+    }
+  ],
+  "nonBlockingLimits": [
+    "服务端方法测试绕过HTTP JSON绑定；candidate精确字段/数值字符串强制等已有source review observation，本映射不把未知Jackson行为升级为新阻断。",
+    "三种预期截图为fixed-baseline-conflict、recount-empty-new-quantity、source-adjustment-blocked，尚未确认图片/像素。",
+    "SOURCE_REVIEW_STATIC、COMPOSED_EVIDENCE、UI_EXPECTED和动态PROVEN必须分别报告，不能折算为同一种测试覆盖率。",
+    "共享void旧竞态按任务包既有范围外记录保留，本次不建议扩修。"
+  ],
+  "finalRecommendation": "后端跨三轮47独立方法（已包含迁移2项）及真实旧备份PG27case已有回执且当前pins匹配；G1/G2冻结代表补证已通过。页面targeted-01仍FAIL但完整收尾，补验尚未运行；必要inventory区域尚未由本映射确认通过。因此A215整包仍未完成，不重跑原13或已通过后端。",
+  "concurrencySupplementReview": {
+    "reviewedAt": "2026-10-04T21:27:02.602785+00:00",
+    "verdict": "PROVEN_DYNAMIC_4_OF_4",
+    "patch": "/tmp/a215-concurrency-additions.patch",
+    "patchSha256": "63c061b68d5d291137938bf9e82d3da55f2b84fd0ad68f0c3e41acc09c2dda38",
+    "baseTestSha256": "566e7e0963d588ae7e76a0b31be7d6587c8de0bcb02eff7f4e937e09d7e8ae18",
+    "implementationStatus": "补丁已由root应用。backend-03仅四新增方法实测通过，五项源码pins与当前一致；未由本子代理运行或复跑任何测试。",
+    "scopeIntegrity": "已应用增量使测试文件从566e7e09...更新到f4ecc5f4...；前次静态审查确认仅新增注入/四@Test/辅助方法，原13方法未改写。此轮只核回执及pins，未做新review。",
+    "blockingFindings": [],
+    "plannedTests": [
+      {
+        "id": "B14",
+        "method": "countAuditCommitsBeforeFormalInventoryPostingAndGeneratedAdjustmentBecomesStale",
+        "patchLines": "16-37",
+        "status": "PROVEN_DYNAMIC_BACKEND_03",
+        "mapsTo": [
+          "G1",
+          "Goal3",
+          "Goal6"
+        ],
+        "assertions": "Count审核自身先持account锁并保持外层事务；正式OtherStockIn审核实际等待后成功。父AUDITED、Loss DRAFT、只有正式+1事实及库存101、registry不变；旧Loss随后409且版本/事实数量不变；正式EXACT流水核header/line身份。与原B12的相反顺序组合。",
+        "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml"
+      },
+      {
+        "id": "B15",
+        "method": "sourceAuditAndReverseSerializeWithFormalPostingInBothOrders",
+        "patchLines": "40-100",
+        "status": "PROVEN_DYNAMIC_BACKEND_03",
+        "mapsTo": [
+          "G1",
+          "Goal3",
+          "Goal5",
+          "Goal6"
+        ],
+        "assertions": "四代表格：Gain正向先、Loss正向后、Gain反向后、Loss反向先；每格强制真实account等待。正向后者409、版本/事实原子不变；其他组合成功；状态、数量、精确来源事实数、registry、流水累计与余额一致。反向逐条join reversal_of_txn_id核EXACT、同sourceLine和反号数量。",
+        "limits": "两动作各有两顺序并涵盖Gain/Loss符号路径；不是Gain/Loss×audit/reverse×first/last全部八格动态穷举。两Service的相同锁序/检查调用已有独立源码review支持该代表矩阵。",
+        "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml"
+      },
+      {
+        "id": "B16",
+        "method": "absentBaselineAndFirstFormalReceiptSerializeInBothOrders",
+        "patchLines": "103-142",
+        "status": "PROVEN_DYNAMIC_BACKEND_03",
+        "mapsTo": [
+          "G1",
+          "Goal2",
+          "Goal3",
+          "Goal6"
+        ],
+        "assertions": "两个全新仓库预览均ABSENT；Count先和首次正式OtherStockIn先各一次。前者可生成Gain但实际入库后来源409；后者Count409且version不变、无Gain/Loss预占残留。两者均一个余额行、库存7、仅一条正式EXACT+7流水、原ABSENT registry保持。",
+        "limits": "验证的是无余额自然键的首次正式入库；第二循环时账套已正式启用，因此不声称两个循环都测试首次账套启用。",
+        "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml"
+      },
+      {
+        "id": "B17",
+        "method": "nonemptySourceSubsetIsRejectedAtomicallyWhileFullMaintenanceRemainsAllowed",
+        "patchLines": "145-188",
+        "status": "PROVEN_DYNAMIC_BACKEND_03",
+        "mapsTo": [
+          "G2",
+          "Goal5",
+          "Goal6"
+        ],
+        "assertions": "真实两行同方向来源Gain，合法三字段/第一行身份构造非空真子集，命中来源updateSourceLines集合size保护而非通用空数组400；409后头/分录JSON完全相同，头版本、余额数量和流水数不变。同版本完整两行维护成功，原行UUID/source_line_no保持、备注及成本总额25正确、version只+1、registry/库存/流水不变。",
+        "limits": "失败后头与分录有全量JSON比较，库存与流水为数量/条数断言，不能表述为对所有库存/流水字段逐字节快照。",
+        "receipt": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml"
+      }
+    ],
+    "helperReview": [
+      {
+        "patchLines": "192-197",
+        "finding": "formalReceiptDraft走真实OtherStockInAppService.saveDraft和自动编号；7字段LineRequest/6参数兼容Draft构造器与当前源码一致，不使用TEST posting或手工billNo。"
+      },
+      {
+        "patchLines": "200-215",
+        "finding": "第一项真实业务服务在TransactionTemplate外层事务内先完成，但保持事务未提交；没有手工先锁account补偿业务缺锁。之后第二线程设置现有认证Session和TenantContext，并在独立事务启动第二业务。第一事务只有检测到第二确实被它阻塞才提交。"
+      },
+      {
+        "patchLines": "217-230",
+        "finding": "查询同时限定唯一application_name、wait_event_type=Lock、holderPid属于pg_blocking_pids、被阻塞query包含FROM public.sys_account_set；当前AccountSetInventoryActivationService:133-143的真实SELECT符合。20ms仅是8秒截止轮询，不决定顺序。业务若未实际持锁将超时失败。"
+      },
+      {
+        "patchLines": "232-246",
+        "finding": "正式入库必须AUDITED，仅1条目标scope事实，EXACT/OTHER_STOCK_IN/AUDIT，source_header与source_line精确匹配、qty_delta正确，账套正式启用为true。"
+      },
+      {
+        "patchLines": "40-100",
+        "finding": "四循环库存/流水期望逐项代数核对正确：反审前设置阶段已计入originalFacts，竞态完成余额回到beforeCount+1；正向成功另加delta，正向陈旧只加正式入库1。"
+      }
+    ],
+    "remainingBoundaries": [
+      "四新增方法现已动态通过；通过数为跨三轮47独立方法，原13未重复计数。",
+      "来源并发为四个代表格，两动作各覆盖两顺序并涵盖Gain/Loss，不声称所有八格逐个实测。",
+      "预留版本变化继续保留原组合证据口径，没有新增A215真实预留端到端。",
+      "保存/重盘竞争仍采用原B11的单赢家运行加静态锁序；未新增save对普通posting两顺序，不能说每个动作笛卡尔积都实测。",
+      "并发同号INSERT仍非本补充动态覆盖；原既有占号及Gain预占回滚B8与静态INSERT ON CONFLICT合同保留。",
+      "真实旧备份27case现已通过；真实页面targeted-01失败且完整收尾、补验未运行，inventory必要区域亦未在本映射收到通过回执。"
+    ],
+    "recommendation": "G1/G2所冻结的主要实质缺口已有四方法动态证据；保留代表矩阵与组合证据边界。无需重复原13或其余已通过测试，继续页面补验及尚未完成的必要区域收口。",
+    "staticReviewVerdict": "PASS_STATIC_NO_BLOCKING_FINDINGS",
+    "executionReceipt": {
+      "intent": "verification/a215/backend-03/intent.json",
+      "result": "verification/a215/backend-03/result.json",
+      "summary": "verification/a215/backend-03/junit-summary.json",
+      "xml": "verification/a215/backend-03/surefire/TEST-com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest.xml",
+      "exitCode": 0,
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "endedAt": "2026-10-05T05:27:46.006090+08:00"
+    }
+  },
+  "updatedAt": "2026-10-04T21:32:31.117290+00:00",
+  "backendReceiptSummary": {
+    "uniquePassingMethods": 47,
+    "deduplicationKey": [
+      "classname",
+      "method"
+    ],
+    "perRun": {
+      "backend-01": {
+        "passingMethods": 30,
+        "newUniquePassingMethods": 30
+      },
+      "backend-02": {
+        "passingMethods": 13,
+        "newUniquePassingMethods": 13
+      },
+      "backend-03": {
+        "passingMethods": 4,
+        "newUniquePassingMethods": 4
+      }
+    },
+    "backend03Pins": [
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+        "sha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+        "matches": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+        "sha256": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+        "matches": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+        "sha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+        "matches": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+        "sha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+        "matches": true
+      },
+      {
+        "path": "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineIntegrationTest.java",
+        "sha256": "f4ecc5f45f7ce6925d8188a23fd53e7c00555b50373100c1c70e3dedad6d0e74",
+        "matches": true
+      }
+    ],
+    "suite": {
+      "name": "com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest",
+      "tests": "4",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "7.576"
+    },
+    "methodNames": [
+      "nonemptySourceSubsetIsRejectedAtomicallyWhileFullMaintenanceRemainsAllowed",
+      "countAuditCommitsBeforeFormalInventoryPostingAndGeneratedAdjustmentBecomesStale",
+      "absentBaselineAndFirstFormalReceiptSerializeInBothOrders",
+      "sourceAuditAndReverseSerializeWithFormalPostingInBothOrders"
+    ],
+    "resultPath": "verification/a215/backend-03/result.json",
+    "runtimeCleanup": "root明确确认backend-03临时环境已清理且原8容器未变；本子代理仅读取回执，未另查Docker或DB。"
+  },
+  "legacyBackupReceipt": {
+    "resultPath": "verification/a209-r5/contract-34ca817fcf2b/result.json",
+    "intentPath": "verification/a215/legacy-pg-01/intent.json",
+    "wrapperResultPath": "verification/a215/legacy-pg-01/result.json",
+    "ok": true,
+    "caseCount": 27,
+    "allCasesPass": true,
+    "pins": [
+      {
+        "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+        "sha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+        "matches": true
+      },
+      {
+        "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+        "sha256": "4d8c1c982ec266cf4b57ead510f2369d71530fb9adc9eef5850cd4c87f1730ac",
+        "matches": true
+      },
+      {
+        "path": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+        "sha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+        "matches": true
+      }
+    ],
+    "v129Cases": [
+      {
+        "label": "v129-legacy-count-column-is-absent-and-current-template-nullable",
+        "ok": true,
+        "rejected": null
+      },
+      {
+        "label": "v129-registry-default-is-not-compatible",
+        "ok": true,
+        "rejected": true
+      }
+    ],
+    "cleanup": {
+      "ok": true,
+      "errors": [],
+      "processStates": [
+        {
+          "name": "a209r5-34ca817fcf2b",
+          "pid": 40310,
+          "port": 63500,
+          "log": "verification/a209-r5/contract-34ca817fcf2b/backend-1.log",
+          "status": "closed"
+        }
+      ],
+      "databaseResidue": [],
+      "redisKeysRemaining": 0
+    },
+    "sameRunBinding": "wrapper containerIds与结果runtime匹配，2026-10-05 05:18—05:20 +08:00对应结果21:18—21:20Z；沿用a209-r5目录名称不表示旧运行复用。"
+  },
+  "uiReceipt": {
+    "status": "FAILED_WITH_COMPLETE_CLEANUP_RETRY_NOT_RUN",
+    "parentResult": "verification/a215/targeted-01/parent-result.json",
+    "childResult": "verification/a215/2b00bc53e3b4083e/result.json",
+    "runId": "f675041d8a574fbdab73832151754187",
+    "ok": false,
+    "passedAssertions": 1,
+    "screenshots": 0,
+    "childCleanupAllPass": true,
+    "parentClosure": {
+      "auxiliaryFixturesClosed": true,
+      "processOwnershipComplete": true,
+      "dockerLeaseClosureComplete": true,
+      "executionIntegrityComplete": true,
+      "suiteLockReleaseCommitted": true,
+      "secretScanOk": true,
+      "postflightOk": true
+    }
+  }
+}

@@ -1,5 +1,8 @@
 interface DocumentDraftPayload {
   billNo: string;
+  documentId?: string;
+  version?: string;
+  expectedAccountSetId?: string;
   sourceOrderNo?: string;
   partyCode: string;
   billDate: string;
@@ -9,6 +12,7 @@ interface DocumentDraftPayload {
   remark?: string;
   validUntil?: string;
   lines: Array<{
+    lineId?: string;
     lineNo?: number;
     productId?: string;
     productCode: string;
@@ -158,8 +162,11 @@ export interface DownstreamDocumentRef {
 export interface DocumentDetail {
   action?: string;
   document: {
+    id?: string;
     billNo: string;
     version?: string | number;
+    expectedAccountSetId?: string;
+    hasDownstream?: boolean;
     sourceOrderNo?: string;
     sourceIssueNo?: string;
     businessType?: string;
@@ -201,6 +208,9 @@ export interface DocumentDetail {
     bomVersionNo?: number | string;
   };
   lines: Array<{
+    lineId?: string;
+    baselineStatus?: StockCountBaselineStatus;
+    baselineCapturedAt?: string | null;
     lineNo?: number | string;
     sourceOrderNo?: string;
     sourceOutNo?: string;
@@ -295,6 +305,54 @@ export interface StockCountBookQuantity {
   productCode: string;
   warehouseCode: string;
   bookQuantity: number | string;
+  lineId?: string;
+  baselineStatus?: StockCountBaselineStatus;
+  capturedAt?: string | null;
+}
+
+export type StockCountBaselineStatus = "CURRENT" | "CHANGED" | "UNKNOWN";
+
+export interface StockCountMutationRequest {
+  documentId: string;
+  version: string;
+  expectedAccountSetId: string;
+}
+
+export interface StockCountRecountCandidate {
+  inventoryScopeId: string;
+  balanceId: string | null;
+  balanceVersion: string | null;
+  systemQty: string;
+  state: "PRESENT" | "ABSENT";
+}
+
+export interface StockCountRecountPreview extends StockCountMutationRequest {
+  billNo: string;
+  lines: Array<{
+    lineId: string;
+    productId: string;
+    productCode: string;
+    productName: string;
+    warehouseId: string;
+    warehouseCode: string;
+    oldSystemQty: number | string;
+    oldCountedQty: number | string;
+    oldDiffQty: number | string;
+    oldBaselineStatus: StockCountBaselineStatus;
+    oldCapturedAt: string | null;
+    candidate: StockCountRecountCandidate;
+  }>;
+}
+
+export async function previewStockCountRecount(billNo: string, payload: StockCountMutationRequest) {
+  const result = await callDocument(`/api/stock-counts/${encodeURIComponent(billNo)}/recount-preview`, "POST", payload);
+  return { ...result, data: result.data as StockCountRecountPreview | undefined };
+}
+
+export async function submitStockCountRecount(billNo: string, payload: StockCountMutationRequest & {
+  lines: Array<{ lineId: string; candidate: StockCountRecountCandidate; countedQty: string }>;
+}) {
+  return callDocument(`/api/stock-counts/${encodeURIComponent(billNo)}/recount`, "POST", payload);
 }
 
 export async function saveDocumentDraft(type: DocumentType, payload: DocumentDraftPayload) {
@@ -327,7 +385,8 @@ export async function fetchSalesUnitPriceSources(customerCode: string, productCo
 export async function fetchStockCountBookQuantity(
   productId: string | undefined,
   productCode: string,
-  warehouseCode: string
+  warehouseCode: string,
+  billNo?: string
 ): Promise<{ ok: boolean; message: string; data?: StockCountBookQuantity }> {
   if (!productCode.trim() || !warehouseCode.trim()) {
     return { ok: false, message: "请先选择商品和仓库。" };
@@ -336,6 +395,9 @@ export async function fetchStockCountBookQuantity(
   if (productId?.trim()) {
     search.set("productId", productId.trim());
   }
+  if (billNo?.trim()) {
+    search.set("billNo", billNo.trim());
+  }
   const result = await callDocument(`/api/stock-counts/book-quantity?${search.toString()}`, "GET");
   if (!result.ok || !result.data) {
     return { ok: false, message: result.message || "盘点账面数量查询失败。" };
@@ -343,8 +405,8 @@ export async function fetchStockCountBookQuantity(
   return { ok: true, message: "", data: result.data as StockCountBookQuantity };
 }
 
-export async function auditDocument(type: DocumentType, billNo: string) {
-  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST");
+export async function auditDocument(type: DocumentType, billNo: string, mutation?: StockCountMutationRequest) {
+  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/audit`, "POST", mutation);
 }
 
 export async function fetchDocumentDetail(type: RoutableDocumentType, billNo: string): Promise<{ ok: boolean; message: string; data?: DocumentDetail }> {
@@ -367,8 +429,8 @@ export async function releaseDocumentLock(type: RoutableDocumentType, billNo: st
   return callDocumentLock(`/api/document-locks/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}`, "DELETE");
 }
 
-export async function reverseDocument(type: DocumentType, billNo: string) {
-  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/reverse`, "POST");
+export async function reverseDocument(type: DocumentType, billNo: string, mutation?: StockCountMutationRequest) {
+  return callDocument(`${endpointByType[type]}/${encodeURIComponent(billNo)}/reverse`, "POST", mutation);
 }
 
 export async function deleteDocument(type: DocumentType, billNo: string) {
@@ -425,6 +487,11 @@ function toBackendPayload(type: DocumentType, payload: DocumentDraftPayload) {
   }
   const base = {
     billNo: payload.billNo,
+    ...(["stockCount", "stockCountGain", "stockCountLoss"].includes(type) ? {
+      documentId: payload.documentId,
+      version: payload.version,
+      expectedAccountSetId: payload.expectedAccountSetId
+    } : {}),
     sourceOrderNo: payload.sourceOrderNo,
     billDate: payload.billDate,
     ...(payload.currency ? { currency: payload.currency } : {}),

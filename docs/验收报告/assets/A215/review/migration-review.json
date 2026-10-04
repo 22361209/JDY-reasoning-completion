@@ -1,0 +1,80 @@
+{
+  "task": "A215 migration independent static review",
+  "date": "2026-10-05",
+  "verdict": "PASS_STATIC_NO_BLOCKING_FINDINGS",
+  "executedTests": false,
+  "databaseAccess": false,
+  "repositoryWrites": false,
+  "reviewedFiles": [
+    {
+      "path": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+      "sha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineMigrationIntegrationTest.java",
+      "sha256": "380e47a90b2292d0952efc5974b5949e1a32465a80e119f556f2d54daa403e29"
+    }
+  ],
+  "blockingFindings": [],
+  "protocolChecks": [
+    {
+      "item": "Target registration and locking",
+      "evidence": "Migration lines 17-41: locks public.sys_account_set, collects all registered non-public schemas without enabled/initialized filtering, validates normalized identifiers and duplicate registrations, explicitly includes public, rejects absent/non-standalone/inherited/partitioned headers, then freezes every target before DDL.",
+      "assessment": "Matches registered-live-only scope. Does not scan or alter backup/unregistered schemas. Registration mutations conflict with the held registry table lock."
+    },
+    {
+      "item": "Pre-existing shape rejection",
+      "evidence": "Migration lines 44-68: rejects any existing baseline_registry, checks public UUID NOT NULL id and BIGINT NOT NULL version, compares existing tenant column shape/order against public, stores relation OID and constraint count before mutation.",
+      "assessment": "Rejects the malformed structures explicitly represented in the new integration test. This is not a complete audit of every old table default, constraint or index; no such broad audit is required for this additive column migration."
+    },
+    {
+      "item": "Nullable unknown historical metadata",
+      "evidence": "Migration lines 70-73: only ADD COLUMN baseline_registry JSONB plus COMMENT; no DEFAULT, NOT NULL, CHECK, index, trigger, registry backfill or reads of current inventory.",
+      "assessment": "Historical rows remain NULL and old quantities remain unchanged. Baseline UNKNOWN is correctly preserved rather than inferred from current stock."
+    },
+    {
+      "item": "Atomic transaction behavior",
+      "evidence": "All changes are in one DO statement run under Flyway's PostgreSQL migration transaction. All selected targets are locked and prevalidated before the first ALTER. Exceptions propagate; no exception handler swallows failures. Final verification lines 76-94 checks OID, constraint count and the exact nullable/no-default JSONB shape.",
+      "assessment": "No partial-commit path found in static review. Actual mid-DDL injected-failure evidence is not supplied by this test; distinguish structural reasoning from executed evidence."
+    },
+    {
+      "item": "Unchanged managed topology and future tenant creation",
+      "evidence": "Migration does not insert a managed table or change sync function constraints. Integration test lines 38, 54-61 checks unchanged constraint definitions, existing tenant sync=92, fresh tenant sync=92 and nullable JSONB column presence.",
+      "assessment": "Matches the frozen choice to retain 92 tables and constraint topology while letting the existing column synchronizer provision the new column."
+    }
+  ],
+  "testCodeCoverage": [
+    {
+      "method": "migrationPreservesOldFactsAndUnknownBasisAcrossPublicExistingAndNewTenants",
+      "lines": "29-66",
+      "coversWhenExecuted": [
+        "Real Flyway target 128 to 129 executes exactly one migration and preserves the previous migration history prefix.",
+        "Whole original-row snapshots across public, enabled existing tenant, disabled/uninitialized existing tenant, backup-shaped schema and unregistered schema remain equal; baseline_registry is intentionally excluded from old-row comparison and separately required NULL on live schemas.",
+        "Historical 100/95/-5 quantities remain exact and old stock_count column shapes are unchanged.",
+        "All existing live constraint definitions remain unchanged, excluded schemas do not receive baseline_registry, disabled account fields remain false:false.",
+        "Existing and fresh tenant synchronization returns 92 and the fresh table has exact nullable/no-default JSONB metadata; repeat Flyway target129 executes zero migrations."
+      ]
+    },
+    {
+      "method": "malformedRegisteredTargetsRejectAtomicallyWithoutInventingMetadata",
+      "lines": "70-105",
+      "coversWhenExecuted": [
+        "Seven real SQL malformed fixtures: missing header, header replaced with view, unsafe registered name, missing schema, pre-existing TEXT registry, extra unknown column, version nullability drift.",
+        "Each invokes the actual migration SQL, requires a V129 SQLException, rolls back to a savepoint, verifies the malformed fixture snapshot and history remain unchanged and public has no new registry column, then rolls back its fixture mutation."
+      ]
+    }
+  ],
+  "nonBlockingEvidenceLimits": [
+    {
+      "id": "MIG-E1",
+      "location": "StockCountBaselineMigrationIntegrationTest.java:75-96",
+      "note": "All seven malformed fixtures fail during target prevalidation, before the first ALTER. Report this as pre-DDL refusal and rollback/fixture-restoration coverage, not as a demonstrated failure after an earlier target was altered. If that stronger claim is needed, add a controlled late-phase failure case before making it."
+    },
+    {
+      "id": "MIG-E2",
+      "location": "V129__stock_count_baseline_registry.sql:26-39",
+      "note": "Duplicate registration and inherited/partitioned table rejection are present in code but not instantiated by these seven tests. Do not report those specific branches as runtime-proven by this class. No implementation blocker found from the static logic."
+    }
+  ],
+  "reviewBoundary": "Only these two final-candidate migration files were reviewed in this pass. No migration, backend test, API call or database query was executed. The verdict binds the listed file SHA256 values; later source changes need a narrow delta review. Flyway checksum pinning and actual gate execution remain with root."
+}

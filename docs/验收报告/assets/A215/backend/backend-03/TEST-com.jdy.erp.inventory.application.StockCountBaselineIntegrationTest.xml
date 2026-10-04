@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" tests="4" failures="0" errors="0" skipped="0" time="7.576">
+  <testcase name="nonemptySourceSubsetIsRejectedAtomicallyWhileFullMaintenanceRemainsAllowed" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.943" />
+  <testcase name="countAuditCommitsBeforeFormalInventoryPostingAndGeneratedAdjustmentBecomesStale" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.573" />
+  <testcase name="absentBaselineAndFirstFormalReceiptSerializeInBothOrders" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.641" />
+  <testcase name="sourceAuditAndReverseSerializeWithFormalPostingInBothOrders" classname="com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest" time="0.873" />
+</testsuite>

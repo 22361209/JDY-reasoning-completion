@@ -1,0 +1,105 @@
+{
+  "artifactKind": "safe-field-projection",
+  "profileVersion": "a215-final-integration-v3",
+  "notAnOriginalCompleteCopy": true,
+  "sources": [
+    {
+      "path": "/tmp/a215-a88-count-compat-review.json",
+      "sha256": "6049480aed55dd5399b9481ac91dce3aa1881e1dcdea1c0cdc1853816086a290"
+    },
+    {
+      "path": "/tmp/a215-remount-diagnosis.md",
+      "sha256": "1c1f58e8e1fed1b1c23f2bf3c9ed818fe0a9ee7d9691ce745a019edb987901a4"
+    }
+  ],
+  "content": {
+    "originalReview": {
+      "reviewedAt": "2026-10-04T22:48:18.783360+00:00",
+      "status": "MINIMAL_CURRENT_DIFF_COMPATIBILITY_PATCH_PREPARED_NOT_APPLIED",
+      "basePath": "scripts/a88-stock-count-regression.mjs",
+      "baseSha256": "c3635cb86c40ecf6a43eea41d399e928d15a74c19fc7f4e2b8524fceba4a26fa",
+      "proposedSha256": "da8ec71a24211971b344ad32d2dd474239e86beb8a7a28e34725da644521300d",
+      "patchSha256": "885f24abf41073cfdf581bdf25b04da779eec53978746ee3ead3d248bfa994a8",
+      "rootCause": "A215 renamed the stock-count executedQty column label from 系统库存 to 账面基准. A88 assertRequiredCountColumns still requires the old label for both the header locator (line54) and exact column-settings checkbox (line58), causing the reported first header wait timeout.",
+      "change": "Replace exactly two locator-title array entries in assertRequiredCountColumns. No regex widening, timeout change, skipped assertion, business expectation, dataset, protocol request, or other test modification.",
+      "evidence": [
+        {
+          "file": "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+          "lines": "196,233",
+          "fact": "Count required keys remain qty/executedQty/remainingQty; count executionQtyLabel is 账面基准 and qtyLabel/remainingQtyLabel remain 实盘数量/差异."
+        },
+        {
+          "file": "frontend/src/components/entry-table/useEntryTableColumns.ts",
+          "lines": "50-51,65-67",
+          "fact": "executedQty title uses executionQtyLabel; requiredVisibleColumnKeys still force visible and visibilityLocked."
+        },
+        {
+          "file": "frontend/src/components/table/ColumnSettingsDialog.vue",
+          "lines": "7",
+          "fact": "Checkbox accessible label uses current column.title and stays disabled for visibilityLocked columns."
+        },
+        {
+          "file": "frontend/src/components/EntryTable.vue",
+          "lines": "241-257,759-787",
+          "fact": "Executed quantity is displayed as a span or trace button, with no editable quantity input. Legacy/malformed/missing column preferences still restore current titles and required visibility."
+        }
+      ],
+      "unchangedAssertions": [
+        {
+          "area": "Required visibility and persisted preference recovery",
+          "reason": "The three logical columns and their storage keys did not change. Header visible, checkbox checked/disabled, legacy-hidden, remounted, malformed and missing preferences remain required; only the current accessible label changes."
+        },
+        {
+          "area": "Book quantity and difference arithmetic",
+          "reason": "Before first save, book-quantity still returns current inventory. After save, it returns the same document baseline for the supplied billNo. A88 does not change stock between these points, so expectedBookQty, countedQty-minus-bookQty, readonly execution display and final systemQty/diffQty assertions remain exact."
+        },
+        {
+          "area": "Two-row lookup failures and recovery",
+          "reason": "A88 removes the duplicate test row before saving. A215 book lookup and reconcileBookQuantityErrors retain the same pending/failure/per-row recovery behavior and error aggregation copy; the server duplicate product/warehouse rule therefore does not require weakening the test."
+        },
+        {
+          "area": "Pending lookup tab remount",
+          "reason": "fetchStockCountBookQuantity adds optional billNo while preserving GET path/productCode/warehouseCode, so existing response predicates and route pattern still match. useDocumentModule snapshots the pending form before invalidating the old context; the new hook retries a restored pending row. Preserve tabSwitchLookupCount>=2 and the saved billNo."
+        },
+        {
+          "area": "Versioned save/audit protocol",
+          "reason": "A88 saves and audits through the actual frontend. useDocumentModule supplies documentId/version/expectedAccountSetId and line identity through current helpers; A88 does not directly POST an obsolete unversioned stock-count mutation."
+        },
+        {
+          "area": "Audit and downstream facts",
+          "reason": "StockCountAppService.audit validates the saved current baseline and delegates unchanged adjustment creation. ConversionService still returns derived PY-/PK- names while only creating matching-sign rows. Preserve audited source status, unchanged stock, gain draft qty2, no loss row and no finance documents."
+        }
+      ],
+      "additionalDirectIncompatibilitiesFound": [],
+      "sourceHashes": {
+        "scripts/a88-stock-count-regression.mjs": "c3635cb86c40ecf6a43eea41d399e928d15a74c19fc7f4e2b8524fceba4a26fa",
+        "frontend/src/modules/inventory/stock-count/StockCountForm.vue": "93fbbb5420657dce0f514f5d99bf822caa0c5b157c26d3f1b9fc445a6af18097",
+        "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3",
+        "frontend/src/components/EntryTable.vue": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+        "frontend/src/components/entry-table/useEntryTableColumns.ts": "2d3e13205f12dfacc6be492e00b355b0d2778fc9129c8e987cb9f4bf6990cbe2",
+        "frontend/src/components/table/ColumnSettingsDialog.vue": "d9508293884137bee0f57c0be2137f29ce46eeaef52291a876ce629d60f8459b",
+        "frontend/src/modules/documents/useDocumentModule.ts": "5688c58d01d236f6340177ba63eaf273213fcea5a0444492846bb4cb94de0934",
+        "frontend/src/services/documentApi.ts": "1773651fcbf99ac114dcfe49951de29323b07c509986148f30ad26582ebdd907",
+        "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+        "backend/src/main/java/com/jdy/erp/shared/application/ConversionService.java": "672d504a301a8b262bfb969d66ca4a613c5db3f4e68efa39f6cffa830dc1b639",
+        "scripts/helpers/document-actions.mjs": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c"
+      },
+      "validation": "Static source-contract review only. Root should apply after current suite safety closure and execute only the authorized failed-A88 follow-up. This report does not claim the patched A88 runtime passes.",
+      "performed": {
+        "repositoryWrite": false,
+        "environmentMutation": false,
+        "gates": false,
+        "api": false,
+        "database": false,
+        "browser": false,
+        "regressionScriptExecution": false
+      }
+    },
+    "laterCorrection": "The original pending lookup tab remount static claim is superseded by the remount diagnosis and second A88 failure; the original review and failed runs remain unchanged.",
+    "correctionSource": {
+      "path": "/tmp/a215-remount-diagnosis.md",
+      "sha256": "1c1f58e8e1fed1b1c23f2bf3c9ed818fe0a9ee7d9691ce745a019edb987901a4"
+    }
+  }
+}

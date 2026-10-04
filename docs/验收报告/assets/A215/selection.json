@@ -1,0 +1,51 @@
+{
+  "frozenAt": "2026-10-05T05:20:01.731437+08:00",
+  "inventory": [
+    "scripts/a59-formal-login-regression.mjs",
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a87-stock-transfer-regression.mjs",
+    "scripts/a88-stock-count-regression.mjs",
+    "scripts/a88-stock-count-gain-regression.mjs",
+    "scripts/a88-stock-count-loss-regression.mjs",
+    "scripts/a101-stock-alert-regression.mjs",
+    "scripts/a134-security-boundary-regression.mjs",
+    "scripts/a139-list-fail-closed-regression.mjs",
+    "scripts/a142-sales-return-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "scripts/a148-inventory-movement-report-regression.mjs",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "scripts/a184-a166-usability-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a187-standard-document-header-remark-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "scripts/a214-opening-activation-regression.mjs",
+    "scripts/a215-stock-count-baseline-regression.mjs"
+  ],
+  "directSystem": [
+    "scripts/a136-operation-log-actor-regression.mjs",
+    "scripts/a141-settlement-migration-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "uniqueCount": 36,
+  "order": [
+    "A215 real targeted",
+    "remaining inventory excluding accepted A215",
+    "3 direct system scripts"
+  ],
+  "fullRuns": 0,
+  "rule": "Preserve original failures. Retry only failed/unexecuted and directly changed coverage; current source applicability required."
+}

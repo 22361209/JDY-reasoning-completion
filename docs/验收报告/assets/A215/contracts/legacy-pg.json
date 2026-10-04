@@ -1,0 +1,1334 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "legacy-pg",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/legacy-pg-01/intent.json",
+      "sha256": "c00dfdeb31590e3d05a63b8ddecd3feeb410f6ff3fec2d2dbd4412dd59e683a7",
+      "bytes": 681
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/legacy-pg-01/result.json",
+      "sha256": "3317aa1233c9a73d218336f8f6c5bb0f1b665fe373c72f1b7f15e0f2f3b6e078",
+      "bytes": 747
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a209-r5/contract-34ca817fcf2b/result.json",
+      "sha256": "a9a352e85f87879431ffbbead2a986fd78254eff04acc7de497ab03fe18a6835",
+      "bytes": 159655
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "wrapperRecords": [
+      {
+        "startedAt": "2026-10-05T05:18:45.509306+08:00",
+        "pins": {
+          "scripts/helpers/legacy-backup-material-return-compatibility.mjs": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "scripts/legacy-backup-material-return-pg-contract.mjs": "4d8c1c982ec266cf4b57ead510f2369d71530fb9adc9eef5850cd4c87f1730ac",
+          "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4"
+        }
+      },
+      {
+        "startedAt": "2026-10-05T05:18:45.509306+08:00",
+        "endedAt": "2026-10-05T05:20:35.784073+08:00",
+        "exitCode": 0,
+        "pins": {
+          "scripts/helpers/legacy-backup-material-return-compatibility.mjs": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "scripts/legacy-backup-material-return-pg-contract.mjs": "4d8c1c982ec266cf4b57ead510f2369d71530fb9adc9eef5850cd4c87f1730ac",
+          "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4"
+        }
+      }
+    ],
+    "result": {
+      "ok": true,
+      "runId": "34ca817fcf2b",
+      "startedAt": "2026-10-04T21:18:45.557Z",
+      "completedAt": "2026-10-04T21:20:35.775Z",
+      "sourceScript": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "manifestSha256": "433668ecb9cd6e04bbcf0ac9c5a0d23c7ae7af45eae09e4592409de85a8c000d"
+    },
+    "caseCount": 27,
+    "cases": [
+      {
+        "label": "v129-legacy-count-column-is-absent-and-current-template-nullable",
+        "ok": true,
+        "registryType": "jsonb"
+      },
+      {
+        "label": "cli-inspect-is-review-only",
+        "ok": true,
+        "executable": false,
+        "targetCount": 8,
+        "fileSha256": "989eed525d165af4818d0191f3f9b566fa4b8198744879cf6f7fb5e9cda08547"
+      },
+      {
+        "label": "no-source-proof",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: independent pre-V125 source proof required",
+          "originalDiagnosticSha256": "75d0c1e4ed400862b19dcd34ff340dd29d0c30ba03b0a6ba6bf8ed31a5c3c769"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "no-maintenance-window",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: explicit exclusive maintenance window required",
+          "originalDiagnosticSha256": "253d06cd57f27d5bd739d4dddfd7edc32af15a52ca8695ccc4e8504131d241d6"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "normal92-not-authorized-legacy",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: a current 92-table backup cannot be repaired as legacy",
+          "originalDiagnosticSha256": "2da17debaabdad20a500d82a405379e4757cc81f04a1425db58ae086c84500f2"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "damaged92-not-authorized-legacy",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: a current 92-table backup cannot be repaired as legacy",
+          "originalDiagnosticSha256": "2da17debaabdad20a500d82a405379e4757cc81f04a1425db58ae086c84500f2"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "false-old90-not-authorized-legacy",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: exactly one independent source proof required per backup",
+          "originalDiagnosticSha256": "738fbc8ea7c5d2687306dd21f3baee00d7bd9aefd872d3a50ee066ab71ca5ba1"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "sparse6-not-authorized-legacy",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported",
+          "originalDiagnosticSha256": "924846f6a0f524869db5aeb6eb21dc14b6beea67b01d669f993cfbf37f64048a"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "sparse3-not-authorized-legacy",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported",
+          "originalDiagnosticSha256": "924846f6a0f524869db5aeb6eb21dc14b6beea67b01d669f993cfbf37f64048a"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "sparse4-not-authorized-legacy",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported",
+          "originalDiagnosticSha256": "924846f6a0f524869db5aeb6eb21dc14b6beea67b01d669f993cfbf37f64048a"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "single-missing-table",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "2390e0d0957269a1619d2b90ea939fe0f735491c770af868775c9f469ffe5197",
+        "afterSha256": "2390e0d0957269a1619d2b90ea939fe0f735491c770af868775c9f469ffe5197",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported",
+          "originalDiagnosticSha256": "c7f76ff661e1c8b01e72f28569283e3373a830eca7fabbb577a8e669583bf3f6"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 91,
+            "schemaDigest": "13694c08f30d0b536f5d37bde21388ff161ba9b8724478218e7a8d86bd198ace"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "extra-missing-table",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9ea6380a08b799c7fad0c27bf64d811e4805da3370c40aeac03a4d9c72e27804",
+        "afterSha256": "9ea6380a08b799c7fad0c27bf64d811e4805da3370c40aeac03a4d9c72e27804",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported",
+          "originalDiagnosticSha256": "7d4a80ac98ef8574e1a482e848adda0de44bd874cc08aa1bf8289303c2d2c18a"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 89,
+            "schemaDigest": "a85fc282eb521be3c482cebf1fb99d547af688e8f17f38f6ace4c41b7ce17c6a"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "return-name-is-view",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "f8d09244a55bd60d210d5f6202c62b88dbe709ab6c5a52687b9280d5a58527ac",
+        "afterSha256": "f8d09244a55bd60d210d5f6202c62b88dbe709ab6c5a52687b9280d5a58527ac",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: backup contains non-table objects",
+          "originalDiagnosticSha256": "f037c397c696c813659d0402595893a7070adf498f97ffba21d56f439e72ebc2"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 91,
+            "schemaDigest": "cfcaaec09aeb07ea115a8a76c384c3463c406f2ff71c41e7b63e6dcdbf78fdf9"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "backup-registration-drift",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "716e5e793ca513c7b4a6488efad752df1f0d56cbd90585ae17bec552a3063182",
+        "afterSha256": "716e5e793ca513c7b4a6488efad752df1f0d56cbd90585ae17bec552a3063182",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: source registration backup_name drift",
+          "originalDiagnosticSha256": "7c0758b2b6b118f68bab8e0d553f0dff4a1c0a2f525a606e7136d4ea2ecf8f24"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "public-schema-overlap",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "fd26775877070be3865ac0c8050877dbddb0b72ee71f2b04aab20893b761bc7d",
+        "afterSha256": "fd26775877070be3865ac0c8050877dbddb0b72ee71f2b04aab20893b761bc7d",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: backup overlaps a live or system schema",
+          "originalDiagnosticSha256": "80d9ce4e731aeac6ec58197427223d87a709e208129b939c27e32e351dcbc8de"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 112,
+            "schemaDigest": "ad9978950920342a43b8fdb8b52839a02389c4a8e40e554fd1444f8ba40fdcec"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "disabled-live-tenant-overlap",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "e99f2a243abd9077fe80858bd3dc29290a68a523f048024dfd3f2dd0b1090f9c",
+        "afterSha256": "e99f2a243abd9077fe80858bd3dc29290a68a523f048024dfd3f2dd0b1090f9c",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: backup overlaps a live or system schema",
+          "originalDiagnosticSha256": "80d9ce4e731aeac6ec58197427223d87a709e208129b939c27e32e351dcbc8de"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 92,
+            "schemaDigest": "3184902ed434577c126c981a6a9a57dcac0e5ceb08b4c23c5a2af6d2c454f738"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "schema-oid-drift",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "2f35b1fa3dcb7c0c02b10babdb68768a45a8768c268b65179aa2699c82d78022",
+        "afterSha256": "2f35b1fa3dcb7c0c02b10babdb68768a45a8768c268b65179aa2699c82d78022",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: source schema identity drift",
+          "originalDiagnosticSha256": "390f20392547d0a12b200030409aa8982983d8f1a982f7c10af9d9add0370a57"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "0d756b1d77379872a8c36a94d781c7eb2146a9aa55301c7c2329273912a835ca"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "old-table-structure-drift",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "92f7b284986427c62f44c6993ba2050ad37353543f29798084a6b4eec5f9c9bd",
+        "afterSha256": "92f7b284986427c62f44c6993ba2050ad37353543f29798084a6b4eec5f9c9bd",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot",
+          "originalDiagnosticSha256": "14d9690e24d6be9fdd4b944c40cc659c2d3c2a3d9a0e5048ff814343e7c63e76"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "c597eb4402698f01308442b205afdcd1174bce2b5ddad4400a9dedb998f6dd33"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "old-table-data-drift",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "865311266ed02ef57586ffc68c4071044893e30901e346e561204d5153bca5a8",
+        "afterSha256": "865311266ed02ef57586ffc68c4071044893e30901e346e561204d5153bca5a8",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot",
+          "originalDiagnosticSha256": "8c0e58f5a7e1a92cad8c37be60323c330477b8036eccb4eca4fc30e43397e090"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "1948e66c87187e4844fbfcbb3a5c8ff3bff61f7d5d4d1b30d2610d423ad2fe53"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "public-template-drift",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "8119d43af64a61581fafa36efe63747019b83603902054c9f22a3954f6e0d994",
+        "afterSha256": "8119d43af64a61581fafa36efe63747019b83603902054c9f22a3954f6e0d994",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot",
+          "originalDiagnosticSha256": "146d593def0a565d6557fe7284f21af92068e30caedefc63b67abf3127c81af0"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "v129-registry-default-is-not-compatible",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "61ea4e4744ea05ede542c9f07a7c7a53f288100d32f869521b706b45c638751b",
+        "afterSha256": "61ea4e4744ea05ede542c9f07a7c7a53f288100d32f869521b706b45c638751b",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: V129 stock count registry column must be the reviewed trailing nullable JSONB without default",
+          "originalDiagnosticSha256": "bd47c8a2fcc58624db4cbde37375ab2b1e89db5831c76ebb286ee6a66432b95a"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "second-target-preflight-rejection",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "22527e907e746a1a89ff1a08f72c3ea667e9a80482e7bc6bd2faf4a095dbfd61",
+        "afterSha256": "22527e907e746a1a89ff1a08f72c3ea667e9a80482e7bc6bd2faf4a095dbfd61",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot",
+          "originalDiagnosticSha256": "7af97e8a2673d48a6f350069278c1ae510106d111ddb21b42e0f5923f112870e"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66b15589d8e540023952fa8bcafa9b7643bd299cab1c397026e2ecf7a6e63c45"
+          }
+        ]
+      },
+      {
+        "label": "second-target-ddl-transaction-rollback",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "afterSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+        "error": {
+          "message": "Error: Compatibility execution has no recorded success. Preserve pending evidence and verify the database before retrying; a lost SQL response does not prove rollback. Command failed: docker exec fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805 psql -X -v ON_ERROR_STOP=1 -U jdy -d jdy_a209r5_contract_34ca817fcf2b -tAq -c BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='120s';",
+          "originalDiagnosticSha256": "298e0294f782e26c07412ee4f4e51e19fa6fd5ca93bab770d10c78cac9e53881"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 90,
+            "schemaDigest": "e2de6525a686ad1ca6fbd84f05c447a42de40b1a14a4ce65d64cfb90bc3f98c6"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 90,
+            "schemaDigest": "66cba1f073fa5bb2d733b7bde318365ead580b9dd5a58832de7c2a801be24e4a"
+          }
+        ]
+      },
+      {
+        "label": "two-proven-old-backups-repaired",
+        "ok": true,
+        "driver": "actual CLI apply",
+        "liveTenantUnchanged": true,
+        "publicUnchanged": true,
+        "oldTableCountPerTarget": 90,
+        "newEmptyTableCountPerTarget": 2,
+        "unselectedBackupCount": 6,
+        "manifestSha256": "433668ecb9cd6e04bbcf0ac9c5a0d23c7ae7af45eae09e4592409de85a8c000d",
+        "manifestFileSha256": "9cc6ba1f170e34c11cbc76c5404824e57e86fdbc899471832cbc00829b361bb2",
+        "receiptFileSha256": "a293c954c093beafcee800a2fd4c51eede2e72e9d8e48061aa6dfa2516fbd466",
+        "beforeAfterEqual": false
+      },
+      {
+        "label": "receipt-bound-repeat",
+        "ok": true,
+        "changed": false,
+        "driver": "actual CLI apply --repeat",
+        "beforeAfterEqual": false
+      },
+      {
+        "label": "repaired-shape-without-receipt",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "7b8f642d2a47aa12a662009a6b84ed5417eba17d93efca2670033e09235f301b",
+        "afterSha256": "7b8f642d2a47aa12a662009a6b84ed5417eba17d93efca2670033e09235f301b",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported",
+          "originalDiagnosticSha256": "33a66278661ed4032d28a1afe6f432f1880eb8a4566d34dcdcf60490022df0ab"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 92,
+            "schemaDigest": "7e0b4fbfcb53c2b6fe7c710d9dae5312a1ba89d256be79c56d2dd2822e8f0f88"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 92,
+            "schemaDigest": "7c8622a49c91388550cf10cf6f9816bfc7b3773661501b2ae8b7a621d8ff8d2a"
+          }
+        ]
+      },
+      {
+        "label": "forged-receipt",
+        "ok": true,
+        "rejected": true,
+        "beforeSha256": "7b8f642d2a47aa12a662009a6b84ed5417eba17d93efca2670033e09235f301b",
+        "afterSha256": "7b8f642d2a47aa12a662009a6b84ed5417eba17d93efca2670033e09235f301b",
+        "error": {
+          "message": "AssertionError [ERR_ASSERTION]: recorded success receipt required",
+          "originalDiagnosticSha256": "59cb80e5fb36f337d0e26d2f1897c247eb1e5eea6923dfcaf5fc389fa963e1f7"
+        },
+        "preservedTargets": [
+          {
+            "backupId": "3f532e6e-5b4b-4b16-b8b3-d616e1b289fd",
+            "tableCount": 6,
+            "schemaDigest": "71b20c20e21be1e4f9fa05e23f57b1ce0115aa8be001f66423be2a3bb11bc9c0"
+          },
+          {
+            "backupId": "5c4a772e-6435-480f-adee-08aede6e2047",
+            "tableCount": 90,
+            "schemaDigest": "aae8ab6f0811c256d93369b417c942d95df7873e201a237d8486083dd58fa56f"
+          },
+          {
+            "backupId": "8e68018e-8c8a-4241-ad5e-57c2a098c0c7",
+            "tableCount": 90,
+            "schemaDigest": "2b7261fd8c859ade73bca07feba19f0cf55cd5e5eab0258891f6a8adfedcc822"
+          },
+          {
+            "backupId": "9a37b604-1535-487f-824d-36ef602dc3fa",
+            "tableCount": 3,
+            "schemaDigest": "d0b2abc31b733bdd63a3a53bf3ade3f17d41c6f186a249b322a2109e4c81cbab"
+          },
+          {
+            "backupId": "a2e77292-24bf-4bb1-ae97-f9b380d0b8cf",
+            "tableCount": 92,
+            "schemaDigest": "7e0b4fbfcb53c2b6fe7c710d9dae5312a1ba89d256be79c56d2dd2822e8f0f88"
+          },
+          {
+            "backupId": "b2c04564-3767-4b40-b41b-f4b07954afe3",
+            "tableCount": 4,
+            "schemaDigest": "4daa77f51ab4964a8f7390568903b9a2271edabff96a0f96971d5feec27ed75a"
+          },
+          {
+            "backupId": "e8018ab3-5cb5-481a-8d1c-cf3a3ea19973",
+            "tableCount": 92,
+            "schemaDigest": "d03e294db7271a84aff393a62796452160d659550330f5fa41ac28c62ec0a71e"
+          },
+          {
+            "backupId": "f60e86d5-09c0-42c0-ab5a-b8c913930cca",
+            "tableCount": 92,
+            "schemaDigest": "7c8622a49c91388550cf10cf6f9816bfc7b3773661501b2ae8b7a621d8ff8d2a"
+          }
+        ]
+      }
+    ],
+    "sourceProof": {
+      "sha256": "b967cc7f009d051be289502d07b8d21a1f6fa18967118ad7e595fcbc5edff262",
+      "actualVersion": "123",
+      "catalogCount": 90
+    },
+    "cleanup": {
+      "ok": true,
+      "errorCount": 0,
+      "processStates": [
+        {
+          "name": "a209r5-34ca817fcf2b",
+          "status": "closed"
+        }
+      ],
+      "databaseResidueCount": 0,
+      "redisKeysRemaining": 0
+    },
+    "acceptedSummary": {
+      "manifestSha256": "433668ecb9cd6e04bbcf0ac9c5a0d23c7ae7af45eae09e4592409de85a8c000d",
+      "protectedBeforeSha256": "9694f7099efdc892e8453a42f42b40390c69ad43e5d0084e8a3336e002f83883",
+      "protectedAfterSha256": "7b8f642d2a47aa12a662009a6b84ed5417eba17d93efca2670033e09235f301b",
+      "protectedBeforeAfterEqual": false
+    }
+  }
+}

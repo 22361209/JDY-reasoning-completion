@@ -1,0 +1,51 @@
+{
+  "artifactKind": "safe-field-projection",
+  "notAnOriginalCompleteCopy": true,
+  "projectionProfile": "backend-summary",
+  "projectionProfileVersion": "a215-minimal-allowlist-v2",
+  "sources": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-02/result.json",
+      "sha256": "7ce2f2d1fe090e4246a6edbf43514bf0f7401925e9ff0bd86a6d6ca488ae720d",
+      "bytes": 1601
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/backend-02/junit-summary.json",
+      "sha256": "7f919d6b7f36c04f1731b9a137c6a21a902683e49cc8cb6aca8797a28025d270",
+      "bytes": 194
+    }
+  ],
+  "limitations": [
+    "Only allowlisted facts are retained; complete originals remain at their recorded source locations."
+  ],
+  "content": {
+    "run": {
+      "startedAt": "2026-10-05T05:12:14.703506+08:00",
+      "endedAt": "2026-10-05T05:12:31.116986+08:00",
+      "selector": "StockCountBaselineIntegrationTest",
+      "reason": "Only 13 unexecuted business cases retried after fixing newly introduced hard-coded bill number fixture",
+      "predecessor": "backend-01",
+      "exitCode": 0,
+      "pins": {
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+        "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+        "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java": "28906d25b856015bd8d931b515a0200235824add8612a6ceb9cee02c0aed966f",
+        "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java": "3e93be9e4734c5a6af6885a65bc6475e201f7617bb1afb152e8cbf66752c07ff",
+        "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java": "0015b613fc0e8d3a5cb75611e70f4eb9aaaec85b3c3d9573ed5c82ca589947cf",
+        "backend/src/test/java/com/jdy/erp/inventory/application/StockCountBaselineIntegrationTest.java": "566e7e0963d588ae7e76a0b31be7d6587c8de0bcb02eff7f4e937e09d7e8ae18"
+      }
+    },
+    "junitSummary": [
+      {
+        "name": "com.jdy.erp.inventory.application.StockCountBaselineIntegrationTest",
+        "tests": "13",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "time": "10.615"
+      }
+    ]
+  }
+}
