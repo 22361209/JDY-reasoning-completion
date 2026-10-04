@@ -93,10 +93,11 @@ let page = null;
 let browserLogoutCompleted = false;
 let primaryError = null;
 
-function assert(condition, message) {
+function assert(condition, message, diagnostic) {
   if (!condition) {
     const failure = new Error(message);
     failure.code = "A135_ASSERTION_FAILED";
+    if (diagnostic !== undefined) failure.assertion = diagnostic;
     throw failure;
   }
 }
@@ -117,6 +118,20 @@ function safeTransportDiagnostic(stage, startedAt, error, attempt = 0) {
     "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_ABORTED", "A135_REDIS_TIMEOUT", "A135_REDIS_OUTPUT_LIMIT",
     "A135_REDIS_EXIT", "A135_ASSERTION_FAILED", "A135_REDIS_VALUE_INVALID", "A135_REDIS_STOP_FAILED", "A135_TRANSPORT_FAILED", "A135_HTTP_TRANSPORT_FAILED"]);
   const syscalls = new Set(["connect", "read", "write", "getaddrinfo", "spawn", "recv", "send"]);
+  // This fixed projection contains observations only; it does not change assertions.
+  const assertionFields = {
+    A135_SOURCE_COUNTERS_BEFORE: { globalPresent: "boolean", sourcePresent: "boolean", globalCount: [0, 1000], sourceCount: [0, 1000] },
+    A135_SOURCE_COUNTERS_UNCHANGED: { beforeGlobalCount: [0, 1000], afterGlobalCount: [0, 1000], beforeSourceCount: [0, 1000], afterSourceCount: [0, 1000], beforeEntryCount: [0, 12], afterEntryCount: [0, 12], addedCount: [0, 24], removedCount: [0, 24], changedCount: [0, 24] },
+    A135_SOURCE_REJECTED_ACCOUNT_ABSENT: { rejectedAccountPresent: "boolean", afterKeyCount: [0, 12] },
+    A135_SOURCE_KEY_SET: { actualKeyCount: [0, 12], globalPresent: "boolean", sourcePresent: "boolean", acceptedAccountCount: [0, 10], rejectedAccountPresent: "boolean", missingCount: [0, 24], unexpectedCount: [0, 24] },
+    A135_SOURCE_GLOBAL_TTL: { actualTtlMs: [-2, 86_400_000] },
+    A135_SOURCE_ADDRESS_TTL: { actualTtlMs: [-2, 86_400_000] },
+    A135_SOURCE_ACCOUNT_TTL: { accountIndex: [0, 9], actualTtlMs: [-2, 86_400_000] },
+    A135_SOURCE_NO_PLAINTEXT: { keyCount: [0, 12], checkedPlaintextCount: [0, 25] },
+    A135_SOURCE_DATABASE_UNCHANGED: { requestsUnchanged: "boolean", requestLogsUnchanged: "boolean", resetOutboxUnchanged: "boolean" }
+  };
+  const ttlMaximums = { A135_SOURCE_GLOBAL_TTL: 60_000, A135_SOURCE_ADDRESS_TTL: 600_000, A135_SOURCE_ACCOUNT_TTL: 900_000 };
+  const boundedInteger = (value, minimum, maximum) => Number.isInteger(value) && value >= minimum && value <= maximum ? value : null;
   const seen = new Set(); let count = 0;
   const visit = (current, depth) => {
     if (!current || typeof current !== "object" || seen.has(current) || depth > 4 || count >= 12) return null;
@@ -129,6 +144,33 @@ function safeTransportDiagnostic(stage, startedAt, error, attempt = 0) {
       redisField: ["counter", "TTL", "capped counter", "capped TTL"].includes(current.redisField) ? current.redisField : null,
       redisKeyKind: ["global", "source", "account"].includes(current.redisKeyKind) ? current.redisKeyKind : null };
 
+    const diagnostic = current.assertion;
+    const assertionId = current.code === "A135_ASSERTION_FAILED" && diagnostic && typeof diagnostic === "object" && !Array.isArray(diagnostic)
+      ? diagnostic.id : undefined;
+    if (typeof assertionId === "string" && Object.hasOwn(assertionFields, assertionId)) {
+      const assertion = { id: assertionId };
+      let actualTtlMs;
+      for (const [field, range] of Object.entries(assertionFields[assertionId])) {
+        const value = diagnostic[field];
+        if (field === "actualTtlMs") actualTtlMs = value;
+        assertion[field] = range === "boolean" ? (typeof value === "boolean" ? value : null)
+          : boundedInteger(value, range[0], range[1]);
+      }
+      for (const field of ["beforeSnapshotElapsedMs", "afterSnapshotElapsedMs"]) {
+        if (Object.hasOwn(diagnostic, field)) {
+          const value = diagnostic[field];
+          assertion[field] = boundedInteger(value, 0, 3_600_000);
+        }
+      }
+      if (assertionId === "A135_SOURCE_COUNTERS_BEFORE") assertion.expectedCount = 10;
+      if (assertionId === "A135_SOURCE_KEY_SET") assertion.expectedKeyCount = 12;
+      if (Object.hasOwn(ttlMaximums, assertionId)) {
+        assertion.maximumTtlMs = ttlMaximums[assertionId];
+        assertion.valueKind = actualTtlMs === undefined ? "missing" : !Number.isInteger(actualTtlMs) ? "non-integer"
+          : actualTtlMs <= 0 ? "non-positive" : actualTtlMs > assertion.maximumTtlMs ? "out-of-range" : "valid";
+      }
+      node.assertion = assertion;
+    }
     node.cause = visit(current.cause, depth + 1);
     node.errors = Array.isArray(current.errors) ? current.errors.slice(0, 8).map(value => visit(value, depth + 1)).filter(Boolean) : [];
     return node;
@@ -598,17 +640,19 @@ function redisRateKeys(prefix, source, username) {
   };
 }
 
-function assertTtl(ttlMs, maximumMs, label) {
-  assert(Number.isInteger(ttlMs) && ttlMs > 0 && ttlMs <= maximumMs, `${label} TTL must be within 1..${maximumMs}, got ${ttlMs}`);
+function assertTtl(ttlMs, maximumMs, label, diagnostic) {
+  assert(Number.isInteger(ttlMs) && ttlMs > 0 && ttlMs <= maximumMs, `${label} TTL must be within 1..${maximumMs}, got ${ttlMs}`,
+    diagnostic === undefined ? undefined : { ...diagnostic, actualTtlMs: ttlMs });
 }
 
-function assertRedisKeysContainNoPlaintext(keys, plaintextValues, label) {
+function assertRedisKeysContainNoPlaintext(keys, plaintextValues, label, diagnostic) {
   for (const key of keys) {
     const normalizedKey = key.toLowerCase();
     for (const plaintext of plaintextValues) {
       const normalizedPlaintext = String(plaintext).trim().toLowerCase();
       if (normalizedPlaintext) {
-        assert(!normalizedKey.includes(normalizedPlaintext), `${label} Redis key leaked plaintext ${plaintext}: ${key}`);
+        assert(!normalizedKey.includes(normalizedPlaintext), `${label} Redis key leaked plaintext ${plaintext}: ${key}`,
+          diagnostic === undefined ? undefined : { ...diagnostic, keyCount: keys.length, checkedPlaintextCount: plaintextValues.length });
       }
     }
   }
@@ -1236,26 +1280,57 @@ async function runPasswordResetIsolation() {
     passwordResetCheckpoint = "source-assertions";
     const sourceKeys = redisRateKeys(sourcePrefix, "127.0.0.1", sourceUnknowns[0]);
     const sourceEleventhKeys = redisRateKeys(sourcePrefix, "127.0.0.1", sourceUnknowns[10]);
-    assert(sourceBeforeLimit.values[sourceKeys.global] === 10 && sourceBeforeLimit.values[sourceKeys.source] === 10, `source counters should be 10 before rejection: ${JSON.stringify(sourceBeforeLimit.values)}`);
-    assert(canonicalJson(sourceAfterLimit.values) === canonicalJson(sourceBeforeLimit.values), "the 11th source request must not increment any Redis counter");
-    assert(!sourceAfterLimit.keys.includes(sourceEleventhKeys.account), "the 11th source request must not create its account key");
+    const sourceSnapshotDiagnostic = { beforeSnapshotElapsedMs: sourceBeforeLimit.elapsedMs, afterSnapshotElapsedMs: sourceAfterLimit.elapsedMs };
+    assert(sourceBeforeLimit.values[sourceKeys.global] === 10 && sourceBeforeLimit.values[sourceKeys.source] === 10, `source counters should be 10 before rejection: ${JSON.stringify(sourceBeforeLimit.values)}`, {
+      ...sourceSnapshotDiagnostic, id: "A135_SOURCE_COUNTERS_BEFORE",
+      globalPresent: Object.hasOwn(sourceBeforeLimit.values, sourceKeys.global), sourcePresent: Object.hasOwn(sourceBeforeLimit.values, sourceKeys.source),
+      globalCount: sourceBeforeLimit.values[sourceKeys.global], sourceCount: sourceBeforeLimit.values[sourceKeys.source]
+    });
+    assert(canonicalJson(sourceAfterLimit.values) === canonicalJson(sourceBeforeLimit.values), "the 11th source request must not increment any Redis counter", {
+      ...sourceSnapshotDiagnostic, id: "A135_SOURCE_COUNTERS_UNCHANGED",
+      beforeGlobalCount: sourceBeforeLimit.values[sourceKeys.global], afterGlobalCount: sourceAfterLimit.values[sourceKeys.global],
+      beforeSourceCount: sourceBeforeLimit.values[sourceKeys.source], afterSourceCount: sourceAfterLimit.values[sourceKeys.source],
+      beforeEntryCount: Object.keys(sourceBeforeLimit.values).length, afterEntryCount: Object.keys(sourceAfterLimit.values).length,
+      addedCount: Object.keys(sourceAfterLimit.values).filter(key => !Object.hasOwn(sourceBeforeLimit.values, key)).length,
+      removedCount: Object.keys(sourceBeforeLimit.values).filter(key => !Object.hasOwn(sourceAfterLimit.values, key)).length,
+      changedCount: Object.keys(sourceBeforeLimit.values).filter(key => Object.hasOwn(sourceAfterLimit.values, key) && sourceBeforeLimit.values[key] !== sourceAfterLimit.values[key]).length
+    });
+    assert(!sourceAfterLimit.keys.includes(sourceEleventhKeys.account), "the 11th source request must not create its account key", {
+      ...sourceSnapshotDiagnostic, id: "A135_SOURCE_REJECTED_ACCOUNT_ABSENT",
+      rejectedAccountPresent: sourceAfterLimit.keys.includes(sourceEleventhKeys.account), afterKeyCount: sourceAfterLimit.keys.length
+    });
     const expectedSourceKeys = sorted([
       sourceKeys.global,
       sourceKeys.source,
       ...sourceUnknowns.slice(0, 10).map((username) => redisRateKeys(sourcePrefix, "127.0.0.1", username).account)
     ]);
-    assert(canonicalJson(sourceAfterLimit.keys) === canonicalJson(expectedSourceKeys), `source Redis keys do not match the SHA-256 contract: ${JSON.stringify(sourceAfterLimit.keys)}`);
-    assertTtl(sourceAfterLimit.ttlMs[sourceKeys.global], 60_000, "source global");
-    assertTtl(sourceAfterLimit.ttlMs[sourceKeys.source], 600_000, "source address");
+    assert(canonicalJson(sourceAfterLimit.keys) === canonicalJson(expectedSourceKeys), `source Redis keys do not match the SHA-256 contract: ${JSON.stringify(sourceAfterLimit.keys)}`, {
+      ...sourceSnapshotDiagnostic, id: "A135_SOURCE_KEY_SET", actualKeyCount: sourceAfterLimit.keys.length,
+      globalPresent: sourceAfterLimit.keys.includes(sourceKeys.global), sourcePresent: sourceAfterLimit.keys.includes(sourceKeys.source),
+      acceptedAccountCount: sourceUnknowns.slice(0, 10).filter(username => sourceAfterLimit.keys.includes(redisRateKeys(sourcePrefix, "127.0.0.1", username).account)).length,
+      rejectedAccountPresent: sourceAfterLimit.keys.includes(sourceEleventhKeys.account),
+      missingCount: expectedSourceKeys.filter(key => !sourceAfterLimit.keys.includes(key)).length,
+      unexpectedCount: sourceAfterLimit.keys.filter(key => !expectedSourceKeys.includes(key)).length
+    });
+    assertTtl(sourceAfterLimit.ttlMs[sourceKeys.global], 60_000, "source global", { ...sourceSnapshotDiagnostic, id: "A135_SOURCE_GLOBAL_TTL" });
+    assertTtl(sourceAfterLimit.ttlMs[sourceKeys.source], 600_000, "source address", { ...sourceSnapshotDiagnostic, id: "A135_SOURCE_ADDRESS_TTL" });
     for (const username of sourceUnknowns.slice(0, 10)) {
-      assertTtl(sourceAfterLimit.ttlMs[redisRateKeys(sourcePrefix, "127.0.0.1", username).account], 900_000, `source account ${username}`);
+      assertTtl(sourceAfterLimit.ttlMs[redisRateKeys(sourcePrefix, "127.0.0.1", username).account], 900_000, `source account ${username}`,
+        { ...sourceSnapshotDiagnostic, id: "A135_SOURCE_ACCOUNT_TTL", accountIndex: sourceUnknowns.indexOf(username) });
     }
     assertRedisKeysContainNoPlaintext(
       sourceAfterLimit.keys,
       ["127.0.0.1", ...sourceUnknowns, ...sourceUnknowns.map((_username, index) => `198.51.100.${index + 1}`), "203.0.113.11", `A135 source probe ${token}`],
-      "source limiter"
+      "source limiter",
+      { ...sourceSnapshotDiagnostic, id: "A135_SOURCE_NO_PLAINTEXT" }
     );
-    assert(canonicalJson(passwordResetFingerprint()) === canonicalJson(baselineFingerprint), "source limiting must not change password-reset request/log/outbox data");
+    const sourceAfterFingerprint = passwordResetFingerprint();
+    assert(canonicalJson(sourceAfterFingerprint) === canonicalJson(baselineFingerprint), "source limiting must not change password-reset request/log/outbox data", {
+      ...sourceSnapshotDiagnostic, id: "A135_SOURCE_DATABASE_UNCHANGED",
+      requestsUnchanged: sourceAfterFingerprint?.requests === baselineFingerprint?.requests,
+      requestLogsUnchanged: sourceAfterFingerprint?.requestLogs === baselineFingerprint?.requestLogs,
+      resetOutboxUnchanged: sourceAfterFingerprint?.resetOutbox === baselineFingerprint?.resetOutbox
+    });
     isolation.source = {
       requests: 11,
       snapshotElapsedMs: { before: sourceBeforeLimit.elapsedMs, after: sourceAfterLimit.elapsedMs },

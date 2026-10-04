@@ -1,0 +1,91 @@
+{
+  "kind": "A214-R4-independent-actual-diagnostic-review",
+  "reviewedAt": "2026-10-04T19:27:03.178972+00:00",
+  "reviewOk": true,
+  "diagnosticDeliverySatisfied": true,
+  "businessAcceptance": {
+    "A135": "FAIL",
+    "A214": "NOT_PASSED",
+    "necessaryCoverage": "51/52 unchanged"
+  },
+  "parent": {
+    "path": "verification/regression-tier-area-system-only-a135-public-security-boundary-regression-latest.json",
+    "sha256": "9026cb90881ee8d1ee873a8635ccc183c16673774bd577783af33e8f82d07f40",
+    "runId": "c83fe84014ee49739dd0455539f1c9b6",
+    "executed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "closures": {
+      "auxiliaryFixtures": true,
+      "processOwnership": true,
+      "dockerLeaseClosure": true,
+      "executionIntegrity": true,
+      "suiteLock": true,
+      "suiteIdentity": true,
+      "secretScan": true,
+      "postflight": true
+    },
+    "dockerCompleted": 80,
+    "dockerPending": 0,
+    "invocationSealed": true,
+    "invocationPartial": false
+  },
+  "child": {
+    "indexPath": "verification/a214-r4/actual-02/captured-child-index.json",
+    "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r4-actual-o6zffum4/captured-child-58a26b7215cb9386b9c53949ac7608dd532dd0564a2577300966d2ac7f89d2d2.json",
+    "sha256": "58a26b7215cb9386b9c53949ac7608dd532dd0564a2577300966d2ac7f89d2d2",
+    "batch": "20261004191941",
+    "generatedAt": "2026-10-04T19:19:41.531Z",
+    "bindingVerified": "Captured SHA/batch, generatedAt and observation time within exact parent child interval, same token/batch in parent stdout; collector interval encloses parent interval.",
+    "assertion": {
+      "id": "A135_SOURCE_COUNTERS_UNCHANGED",
+      "beforeGlobalCount": 10,
+      "afterGlobalCount": null,
+      "beforeSourceCount": 10,
+      "afterSourceCount": 10,
+      "beforeEntryCount": 12,
+      "afterEntryCount": 11,
+      "addedCount": 0,
+      "removedCount": 1,
+      "changedCount": 0,
+      "beforeSnapshotElapsedMs": 62287,
+      "afterSnapshotElapsedMs": 57119
+    },
+    "sameAssertionRetainedInOuterCause": true,
+    "safeFieldsVerified": "Exact fixed ID plus bounded integer/null observations only; no raw Redis keys, identities, SQL, fingerprint values, message or stack in the new assertion."
+  },
+  "cleanup": {
+    "fixtureResidueFieldsZero": 8,
+    "fixtureRequestResidue": 0,
+    "fingerprintsExactlyRestored": true,
+    "errors": 0,
+    "recordedIsolatedBackends": 4,
+    "forcedKills": 0,
+    "exitLastResortKills": 0,
+    "processBoundary": "Parent processOwnership.complete plus child stop/cleanup without errors; child process entries do not individually record terminal states.",
+    "redisBoundary": "All six registered run prefixes completed clearRedisPrefix, whose existing final SCAN must be empty; source deleted11, other five0. This is scoped prefix cleanup, not whole Redis database emptiness."
+  },
+  "collectorBindingCorrection": {
+    "originalCompletionPath": "verification/a214-r4/actual-02/completion.json",
+    "originalExpectedParentPath": "verification/regression-tier-area-system-selected-1-008d83b0f74bc361-latest.json",
+    "actualParentPath": "verification/regression-tier-area-system-only-a135-public-security-boundary-regression-latest.json",
+    "decision": "Wrong selected-1 filename does not negate the actual only-a135 parent. Add the corrected binding; preserve the original completion/path/null-parent outcome and do not rerun.",
+    "captureErrors": []
+  },
+  "sourceBinding": [
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "d403f951dde65cc36ee860658d8f914c84f4ee40e6e467f6f1d0fcec0928f25f"
+    },
+    {
+      "path": "scripts/a214-a135-source-diagnostic-contract.mjs",
+      "sha256": "445d748f928dfb21744cb6dfc89b6d18ed764b720bbfabad32098f1ef598e6b6"
+    }
+  ],
+  "limits": [
+    "Only one failed real case ran; later global/bad-Redis/known-account/browser acceptance was not reached. Declared screenshot paths are not image-existence evidence.",
+    "Observed global diagnostic is 10 to null with one removed entry and slow snapshots; this localizes the failing equality assertion but does not by itself prove expiration timing or establish the old R15 failure cause.",
+    "No tests, API/DB/Redis/process/runtime checks or whole-archive scans performed; old FAIL evidence remains unchanged."
+  ],
+  "conclusion": "本次真实失败已给出固定断言及安全、有界观测，父八收尾及子资源恢复证据闭合，满足诊断包交付条件；A135/A214仍未通过，需依当前证据另行处理根因。"
+}

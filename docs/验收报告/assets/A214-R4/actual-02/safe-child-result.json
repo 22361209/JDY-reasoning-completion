@@ -1,0 +1,139 @@
+{
+  "kind": "safe-child-result-projection",
+  "parentRunId": "c83fe84014ee49739dd0455539f1c9b6",
+  "batch": "20261004191941",
+  "sourceSha256": "58a26b7215cb9386b9c53949ac7608dd532dd0564a2577300966d2ac7f89d2d2",
+  "ok": false,
+  "isolationOk": false,
+  "error": {
+    "stage": "isolation",
+    "checkpoint": "source-assertions",
+    "elapsedMs": 0,
+    "attempt": 0,
+    "error": {
+      "name": "AggregateError",
+      "code": null,
+      "errno": null,
+      "syscall": null,
+      "redisValueKind": null,
+      "redisField": null,
+      "redisKeyKind": null,
+      "cause": {
+        "name": "Error",
+        "code": "A135_ASSERTION_FAILED",
+        "errno": null,
+        "syscall": null,
+        "redisValueKind": null,
+        "redisField": null,
+        "redisKeyKind": null,
+        "assertion": {
+          "id": "A135_SOURCE_COUNTERS_UNCHANGED",
+          "beforeGlobalCount": 10,
+          "afterGlobalCount": null,
+          "beforeSourceCount": 10,
+          "afterSourceCount": 10,
+          "beforeEntryCount": 12,
+          "afterEntryCount": 11,
+          "addedCount": 0,
+          "removedCount": 1,
+          "changedCount": 0,
+          "beforeSnapshotElapsedMs": 62287,
+          "afterSnapshotElapsedMs": 57119
+        },
+        "cause": null,
+        "errors": []
+      },
+      "errors": []
+    }
+  },
+  "isolationError": {
+    "stage": "isolation",
+    "checkpoint": "source-assertions",
+    "elapsedMs": 0,
+    "attempt": 0,
+    "error": {
+      "name": "Error",
+      "code": "A135_ASSERTION_FAILED",
+      "errno": null,
+      "syscall": null,
+      "redisValueKind": null,
+      "redisField": null,
+      "redisKeyKind": null,
+      "assertion": {
+        "id": "A135_SOURCE_COUNTERS_UNCHANGED",
+        "beforeGlobalCount": 10,
+        "afterGlobalCount": null,
+        "beforeSourceCount": 10,
+        "afterSourceCount": 10,
+        "beforeEntryCount": 12,
+        "afterEntryCount": 11,
+        "addedCount": 0,
+        "removedCount": 1,
+        "changedCount": 0,
+        "beforeSnapshotElapsedMs": 62287,
+        "afterSnapshotElapsedMs": 57119
+      },
+      "cause": null,
+      "errors": []
+    }
+  },
+  "sourceCompleted": false,
+  "cleanup": {
+    "fixtureResidue": {
+      "done": 0,
+      "roles": 0,
+      "users": 0,
+      "grants": 0,
+      "outbox": 0,
+      "pending": 0,
+      "requests": 0,
+      "requestLogs": 0
+    },
+    "fixtureRequestResidue": 0,
+    "fingerprintRestored": true,
+    "errors": [],
+    "forcedProcessKills": [],
+    "exitLastResortKills": []
+  },
+  "redisDeletedCounts": [
+    11,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "processes": [
+    {
+      "name": "profile-guard-default-8b96013f6ccc",
+      "port": 50920,
+      "log": "verification/a135-password-reset-isolation/profile-guard-default-8b96013f6ccc-20261004191941.log"
+    },
+    {
+      "name": "profile-guard-production-8b96013f6ccc",
+      "port": 50974,
+      "log": "verification/a135-password-reset-isolation/profile-guard-production-8b96013f6ccc-20261004191941.log"
+    },
+    {
+      "name": "profile-guard-local-production-8b96013f6ccc",
+      "port": 50985,
+      "log": "verification/a135-password-reset-isolation/profile-guard-local-production-8b96013f6ccc-20261004191941.log"
+    },
+    {
+      "name": "source-8b96013f6ccc",
+      "port": 51000,
+      "log": "verification/a135-password-reset-isolation/source-8b96013f6ccc-20261004191941.log"
+    }
+  ],
+  "topLevelCleanup": {
+    "apiSessions": {},
+    "browserSession": null,
+    "errors": []
+  },
+  "actualScreenshotsCaptured": 0,
+  "limitations": [
+    "This run failed before browser stage; declared screenshot filenames are not screenshots.",
+    "Raw private logs, snapshots, Redis keys and database fingerprint values are excluded.",
+    "Parent process and Docker closure provides final ownership cleanup evidence; child cleanup is its actual recorded result."
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-04T19:16:51.240776+00:00",
+  "kind": "root-final-source-applicability",
+  "reviewer": "root, not implementation writer",
+  "sourceSha256": "d403f951dde65cc36ee860658d8f914c84f4ee40e6e467f6f1d0fcec0928f25f",
+  "outsideAllowedSectionsByteIdentical": true,
+  "offlineCases": 35,
+  "initialReviewSource": "verification/a214-r4/root-source-review.json",
+  "deltasSinceInitialReview": [
+    "Three fingerprint diagnostic field reads use optional chaining; full original equality condition unchanged.",
+    "New diagnostic ID and each field are read exactly once; fixed ID, field/TTL/type whitelist checks and output reuse those values.",
+    "Three stateful getter tests passed in the first offline execution."
+  ],
+  "noBusinessAssertionOrIOChanges": true,
+  "originalR7R12ProofPreserved": true
+}

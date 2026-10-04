@@ -1,0 +1,79 @@
+{
+  "kind": "A214-R4-independent-review",
+  "status": "PASS-final-source-and-contract-review",
+  "preparedAt": "2026-10-04T19:08:53.733930+00:00",
+  "baselineCommit": "31f25b45b6b710f38e2dee865d480bf9761681a8",
+  "baselineA135Sha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+  "readBasis": [
+    "docs/12-当前批次验收清单.md",
+    "/tmp/a214-a135-diagnostic-plan.md",
+    "/tmp/a214-r4-implementation-handoff.md",
+    "committed A135 and R7 extraction mechanism at 31f25b45"
+  ],
+  "reviewFocus": [
+    "仅 A135 与新离线合同两个路径；安全诊断差异，不是限流根因修复。",
+    "九类固定 ID、逐 ID 字段白名单及固定 expected/max；严格整数/布尔与有界值，非法为 null，不输出原 key、身份、message/stack、SQL、原快照或指纹；未知 ID 不产生诊断。",
+    "原九类断言条件、顺序、TTL 阈值、明文循环首错行为和成功 source 赋值位置保持。",
+    "诊断仅使用两份已有快照；原末尾 fingerprint 一次读取保存局部变量，同一值保持完整 canonical 比较；任意前置失败零次读取，读取本身异常保持原分类。",
+    "原请求/Redis/DB 次数、重试、隔离启动、finally/清理、cause 深度4/节点12/每层 errors8 不变。",
+    "新合同按唯一标记提取真实来源块和实际 assert/assertTtl/明文检查/errorText/safeTransportDiagnostic 等依赖到受限 VM；不能用 Node assert 替换被测生产 assert，不能导入 A135/R7 顶层。",
+    "离线覆盖正常与九失败、TTL 0/超界/缺失、账户序号、未知 ID/恶意字段/类型边界/循环cause，明确模型与实际业务/清理验收边界。",
+    "旧 R7/R12 证据不改；R12 exact-source 已失适用性，控制流承接按未变源码核对，不伪造旧合同重跑。"
+  ],
+  "fixedIds": [
+    "A135_SOURCE_COUNTERS_BEFORE",
+    "A135_SOURCE_COUNTERS_UNCHANGED",
+    "A135_SOURCE_REJECTED_ACCOUNT_ABSENT",
+    "A135_SOURCE_KEY_SET",
+    "A135_SOURCE_GLOBAL_TTL",
+    "A135_SOURCE_ADDRESS_TTL",
+    "A135_SOURCE_ACCOUNT_TTL",
+    "A135_SOURCE_NO_PLAINTEXT",
+    "A135_SOURCE_DATABASE_UNCHANGED"
+  ],
+  "limits": "尚未审查 writer 工作区 diff，未执行测试/业务/API/DB/Redis/服务，不提供实现 PASS；等待 root 发出 writer 就绪及冻结 SHA 后一次独立审查。唯一写入为本临时记录。",
+  "bodyReviewedAt": "2026-10-04T19:14:31.825328+00:00",
+  "reviewedA135Sha256": "79ee5a4a332cdbdaf73082727e2508fddadd4bb91ed35716121bddd2fc42a93a",
+  "bodyReview": {
+    "outsideFourHelpersAndSourceBlockByteIdentical": true,
+    "scopeProof": "Replacing only assert/safeTransportDiagnostic/assertTtl/assertRedisKeysContainNoPlaintext and the source-assertions block with committed baseline reproduces the complete baseline bytes.",
+    "preserved": "All nine original conditions/order, source username iteration, TTL maximums 60000/600000/900000, plaintext first-failure loop, full canonical fingerprint comparison and success source assignment remain; requests/snapshots/launch/retry/finally/cleanup outside allowed blocks are byte-identical.",
+    "io": "Only original final passwordResetFingerprint call is saved to a local; precondition failures still cannot reach it; database read errors propagate unchanged. Diagnostics otherwise use existing snapshots and pure local hash/count/set operations.",
+    "projection": "Exactly nine IDs; per-ID bounded integer/boolean field lists, hardcoded expected/max, unknown IDs omitted, no raw map/key/fingerprint serialization, existing depth4/node12/errors8 limits unchanged.",
+    "laterDelta": "79ee5 candidate additionally uses optional access for the three fingerprint diagnostic comparisons; original full canonical condition and original single read remain unchanged."
+  },
+  "findings": [
+    {
+      "id": "R4-DIAGNOSTIC-REPEATED-ACCESS",
+      "priority": "P2",
+      "status": "closed",
+      "location": "scripts/a135-public-security-boundary-regression.mjs:147-164",
+      "finding": "New projection rereads diagnostic.id and boolean field values after checking them. A stateful getter can return an allowed string/boolean at check time then an arbitrary string when copied, bypassing the claimed output whitelist/type boundary. Normal internal literal diagnostics are unaffected.",
+      "basis": "Static source witness only; no probe or test executed. For ID, return allowed ID for typeof/hasOwn lookups, sensitive string for the assigned output id, then allowed ID for schema lookup. For a boolean field, return true for typeof and sensitive string for the emitted value.",
+      "minimalFix": "Read diagnostic.id and each projected diagnostic field once into local variables and use those same values for every validation and emitted field; retain all current bounds and control flow. Add only a focused controlled getter case in the new offline contract if necessary.",
+      "closure": "ID captured once as assertionId; every diagnostic field captured once as value; actualTtlMs reused for numeric projection and valueKind. Hardcoded limits and original cause processing retained. Three new controlled getter cases exercise allowed ID/boolean replacement, unknown-first ID without field access, and consistent TTL/elapsed; they invoke the real production assert/errorText and check exact read counts plus no sentinel emission."
+    }
+  ],
+  "pending": "No remaining source-review blockers. Root offline execution and subsequent actual A135 run remain separate evidence; reviewer did not execute tests/runtime.",
+  "vmReview": {
+    "reviewedAt": "2026-10-04T19:15:44.883015+00:00",
+    "contractSha256": "b1b585713c16bafb3a125017c092bd53b1e8aba2b00594aad43fa2cb6972b620",
+    "sourceReadOnlyReview": true,
+    "executedByReviewer": false,
+    "actualWiring": "Unique function and block marker extraction; actual production assert/assertTtl/assertRedisKeysContainNoPlaintext/errorText/safeTransportDiagnostic/sorted/canonicalJson/sha256/redisRateKeys declarations installed in VM, then actual source block invokes them. Node assert is used only by the outer contract. No A135/R7 top-level import.",
+    "coverage": "Normal max/min, all nine assertion paths, TTL 0/max+1/missing and account indices 0/9, full values/key order/fingerprint equality, counted fingerprint zero-before-failure/once-at-tail and original read-error class, per-ID safe field/type/range and bounded cyclic cause tree.",
+    "evidenceBoundary": "Injected snapshots are explicit synthetic inputs; no live timing/business/cleanup claim. Await new getter single-read negative cases and final root offline execution.",
+    "finalContractSha256": "445d748f928dfb21744cb6dfc89b6d18ed764b720bbfabad32098f1ef598e6b6"
+  },
+  "finalReviewedAt": "2026-10-04T19:17:05.365396+00:00",
+  "finalSourcePins": {
+    "scripts/a135-public-security-boundary-regression.mjs": "d403f951dde65cc36ee860658d8f914c84f4ee40e6e467f6f1d0fcec0928f25f",
+    "scripts/a214-a135-source-diagnostic-contract.mjs": "445d748f928dfb21744cb6dfc89b6d18ed764b720bbfabad32098f1ef598e6b6"
+  },
+  "finalDeltaProof": {
+    "oldBody79ee5ReconstructedExactly": true,
+    "oldContractB1b585ReconstructedExactly": true,
+    "meaning": "Restoring only the reviewed projection block produces exact prior A135 SHA; removing only three added getter cases produces exact prior contract SHA. No other source/control-flow/test changes."
+  },
+  "conclusion": "Final source and VM contract review PASS. Original conditions/order/TTL/request-read-retry-cleanup boundaries preserved; the only newly identified safe-projection defect is closed. Does not diagnose the old source-assertions failure or claim A135 business acceptance."
+}

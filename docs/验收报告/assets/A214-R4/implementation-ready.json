@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-10-04T19:17:44.948218+00:00",
+  "independentReviewPassed": true,
+  "offlinePassed": true,
+  "offlineCases": 35,
+  "sourcePins": [
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "d403f951dde65cc36ee860658d8f914c84f4ee40e6e467f6f1d0fcec0928f25f"
+    },
+    {
+      "path": "scripts/a214-a135-source-diagnostic-contract.mjs",
+      "sha256": "445d748f928dfb21744cb6dfc89b6d18ed764b720bbfabad32098f1ef598e6b6"
+    }
+  ],
+  "runtimeStatePins": {
+    "verification/a207/isolated-runtime-state.json": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+    "verification/a207/application-state.json": "aa969a7fcf4cbd5768cce45a2d409933d3555ad08a0d07e5816412224cecf832"
+  },
+  "reviewPath": "verification/a214-r4/independent-review.json",
+  "rootReviewPath": "verification/a214-r4/root-final-source-review.json",
+  "actualRunNotYetStarted": true
+}

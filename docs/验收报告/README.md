@@ -1,6 +1,6 @@
 ---
-reportCount: 251
-reportFileListSha256: 4df3bd94c04476d4234d68416d0d1f3cb19f8377f5477b8a14c0fa8f4d52a9b4
+reportCount: 252
+reportFileListSha256: 8c008bc71bfa0ccd71c0599c694919cfff1abbf196ed9cc3b85914001d6a1e90
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 4df3bd94c04476d4234d68416d0d1f3cb19f8377f5477b8a14c0fa8f4d
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A214-R4 A135来源限流失败安全诊断](验收报告-A214-R4-A135来源限流失败安全诊断-20261005.md)：诊断验收通过，35项离线；真实A135仍FAIL，具体失败与慢快照已定位，清理通过，覆盖保持51/52。
 
 - [A214-R3 旧备份补表兼容V127与V128](验收报告-A214-R3-旧备份补表兼容V127与V128-20261005.md)：依赖验收通过；16组离线、25项PG及标准两迁移通过，必要覆盖51/52，整体未验收。
 

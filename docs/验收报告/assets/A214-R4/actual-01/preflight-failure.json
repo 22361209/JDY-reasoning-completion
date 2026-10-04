@@ -1,0 +1,13 @@
+{
+  "kind": "source-baseline-rejection-before-suite",
+  "checkedAt": "2026-10-04T19:18:52.207166+00:00",
+  "execution": "actual-01",
+  "exitCode": 1,
+  "runId": null,
+  "businessScriptsExecuted": 0,
+  "reason": "new contract source was not yet Git tracked",
+  "source": "scripts/a214-a135-source-diagnostic-contract.mjs",
+  "repair": "git add same authorized source; no source-byte change",
+  "logSha256": "0e9cd2f27f130ad069f34d93e5abf2676457a619e19f6151749e3f51f41b15c8",
+  "fullConsumed": 0
+}
