@@ -1,0 +1,57 @@
+{
+  "taskId": "A214",
+  "checkpoint": "inventory fail and exact residue recovery pending",
+  "files": [
+    {
+      "source": "verification/a214/inventory-remaining-01/command.json",
+      "archived": "command.json",
+      "sourceSha256": "2d684c3613b5dc58067b8b4a00dd2326f73f56530fcb28be094b685132fce433",
+      "sha256": "2d684c3613b5dc58067b8b4a00dd2326f73f56530fcb28be094b685132fce433",
+      "bytes": 4306,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/inventory-remaining-01/completion.json",
+      "archived": "completion.json",
+      "sourceSha256": "c239f53a98578b3d17fec139dd5a82b6006848353ce17a280298638dfc31f815",
+      "sha256": "c239f53a98578b3d17fec139dd5a82b6006848353ce17a280298638dfc31f815",
+      "bytes": 4539,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/inventory-remaining-01/parent-summary.json",
+      "archived": "parent-summary.json",
+      "sourceSha256": "f230ad409842efe12bef7804df67aa4aecc32f7933bcd4b7a43c4bc1b4737362",
+      "sha256": "ea82cef3a41a6e6d5904ce6ccb0ac43079549f0cfae3e4e02a5f1287a34055bf",
+      "bytes": 101847,
+      "redactedFields": [
+        "stdoutTail",
+        "stdoutTail"
+      ]
+    },
+    {
+      "source": "verification/a214/inventory-remaining-01/failure-summary.json",
+      "archived": "failure-summary.json",
+      "sourceSha256": "23fd690beed31abdd16d8b34de6b8f98d3f3d31a50a4ffad5889824a53098811",
+      "sha256": "23fd690beed31abdd16d8b34de6b8f98d3f3d31a50a4ffad5889824a53098811",
+      "bytes": 4275,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/inventory-remaining-01/a142-preserved.json",
+      "archived": "a142-preserved.json",
+      "sourceSha256": "63a10e4ff6826c8cf80f6b7f0cd85533988490d68395bf1872dc3b5af9eba147",
+      "sha256": "63a10e4ff6826c8cf80f6b7f0cd85533988490d68395bf1872dc3b5af9eba147",
+      "bytes": 265,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/inventory-remaining-01/a142-terminal-observation.json",
+      "archived": "a142-terminal-observation.json",
+      "sourceSha256": "bc40a3cccb328720d6d42369722b21e6407db66a83aaa159fd9cb1d556898b75",
+      "sha256": "bc40a3cccb328720d6d42369722b21e6407db66a83aaa159fd9cb1d556898b75",
+      "bytes": 354,
+      "redactedFields": []
+    }
+  ]
+}

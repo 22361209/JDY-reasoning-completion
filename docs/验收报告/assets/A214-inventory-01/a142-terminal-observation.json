@@ -1,0 +1,14 @@
+{
+  "roleCount": 1,
+  "accountCount": 1,
+  "schemaTables": 92,
+  "accountGrants": 1,
+  "accountScopes": 0,
+  "knownActorCount": 0,
+  "rolePermissions": 1,
+  "userRoleReferences": 0,
+  "roleId": "69f7e2fa-1b74-413e-8fb7-bdfc42174bb9",
+  "accountId": "29393c11-50d3-4091-859f-22e0704c6770",
+  "redisPrimarySessionKeys": 16,
+  "allSessionRelatedKeys": 16
+}

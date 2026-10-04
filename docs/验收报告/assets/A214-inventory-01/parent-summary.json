@@ -1,0 +1,1919 @@
+{
+  "runId": "8c151de375a5431d946a3c8e5ab87d53",
+  "generatedAt": "2026-10-04T15:21:18.823Z",
+  "tier": "area:inventory",
+  "resultTier": "area:inventory-selected-31-c6132ea4464696a0",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a59-formal-login-regression.mjs",
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a87-stock-transfer-regression.mjs",
+      "scripts/a88-stock-count-regression.mjs",
+      "scripts/a88-stock-count-gain-regression.mjs",
+      "scripts/a88-stock-count-loss-regression.mjs",
+      "scripts/a101-stock-alert-regression.mjs",
+      "scripts/a134-security-boundary-regression.mjs",
+      "scripts/a139-list-fail-closed-regression.mjs",
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "scripts/a148-inventory-movement-report-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a214-opening-activation-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a59-formal-login-regression.mjs",
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a87-stock-transfer-regression.mjs",
+      "scripts/a88-stock-count-regression.mjs",
+      "scripts/a88-stock-count-gain-regression.mjs",
+      "scripts/a88-stock-count-loss-regression.mjs",
+      "scripts/a101-stock-alert-regression.mjs",
+      "scripts/a134-security-boundary-regression.mjs",
+      "scripts/a139-list-fail-closed-regression.mjs",
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "scripts/a148-inventory-movement-report-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a214-opening-activation-regression.mjs"
+    ]
+  },
+  "ok": false,
+  "total": 21,
+  "expectedTotal": 31,
+  "badCount": 2,
+  "scriptBadCount": 1,
+  "skipped": 10,
+  "startedAt": "2026-10-04T14:56:13.431Z",
+  "finishedAt": "2026-10-04T15:21:18.823Z",
+  "resultPath": "verification/regression-tier-area-inventory-selected-31-c6132ea4464696a0-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "availableAreas": [
+    "finance",
+    "inventory",
+    "lifecycle",
+    "master-data",
+    "print",
+    "production",
+    "purchase",
+    "reports",
+    "sales",
+    "security",
+    "system",
+    "table"
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T14:56:48.164Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "tier": "area:inventory",
+    "apiBase": "http://127.0.0.1:8080",
+    "frontendBase": "http://127.0.0.1:5173",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "frontendRequired": true,
+    "expectedBuildFingerprint": "32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df",
+    "directBuildFingerprint": "32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df",
+    "frontendBuildFingerprint": "32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df",
+    "inventoryFixtureCapability": true,
+    "sharedAdminLoginGuard": true,
+    "tenant": {
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    },
+    "user": {
+      "mode": "suite-tombstone-admin",
+      "roleCode": "ADMIN",
+      "fixtureUserId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "fixtureRequestFenceGeneration": 885
+    },
+    "fixtureControl": {
+      "fixtureLedgerWriter": {},
+      "fixtureLedgerRunId": "8c151de375a5431d946a3c8e5ab87d53",
+      "autoManageRequestFence": true
+    },
+    "sessionIsolation": {
+      "mode": "suite-tombstone-admin",
+      "cleanupVerified": true
+    },
+    "requiredAdminPermissions": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "permissionCatalogCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "adminPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "sessionPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "redisTarget": {
+      "container": "jdy-erp-redis",
+      "database": 0
+    },
+    "sharedAdminSessionInvariant": {
+      "database": {
+        "userIdDigest": "bb8c349ab82771676f71a1869d24d26cfcfbbb92b9420467d4982cfd51cfdf67",
+        "enabled": true,
+        "passwordHashDigest": "a9f5503627902b4b8faedfb58c52ed63b070446288df0862477d15eab27a9c1e",
+        "failedLoginCount": 0,
+        "lockedUntilDigest": null,
+        "lastLoginAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "defaultAccountSetIdDigest": "7ac1b8d7010bb6cd3a3e84e7f90136b880bbc899e428ece49333372911ab9052",
+        "activeSessionTokenDigest": "130504cbb26508765dba7c8ec10c257c0921c3434f2ed6db1dcc12ee18f3a77f",
+        "activeSessionStartedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "lastSessionReplacedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "sessionGeneration": 0,
+        "roleCount": 1,
+        "roleDigest": "735d724bec47db0dd5b14836529eb58469b40eb21cfb544555cecb268db0a306",
+        "grantCount": 1,
+        "grantDigest": "22f0ea17fc85135424d74f438771467b934c47eb2e6ea7b36eb3e5ae70a05d38",
+        "scopeCount": 1,
+        "scopeDigest": "45d974f0ca3209d77b5c2821e6fce9f18c3319391f09d25da4443044a91b0fd3"
+      },
+      "redis": {
+        "target": {
+          "container": "jdy-erp-redis",
+          "database": 0
+        },
+        "capturedAtEpochMs": 1791125808158,
+        "primarySessions": [],
+        "relatedKeys": [],
+        "expirationMembers": []
+      }
+    },
+    "adminCredentialContract": {
+      "scannedScripts": 31,
+      "spawnedBackendExclusions": [
+        "scripts/a147-inventory-source-trace-migration-regression.mjs"
+      ],
+      "mainCredentialScripts": [
+        "scripts/a101-stock-alert-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a134-security-boundary-regression.mjs",
+        "scripts/a139-list-fail-closed-regression.mjs",
+        "scripts/a142-sales-return-regression.mjs",
+        "scripts/a186-production-output-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs",
+        "scripts/a59-formal-login-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a87-stock-transfer-regression.mjs",
+        "scripts/a88-stock-count-gain-regression.mjs",
+        "scripts/a88-stock-count-loss-regression.mjs",
+        "scripts/a88-stock-count-regression.mjs",
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs"
+      ],
+      "violations": [],
+      "auditedLocalDependencies": 20
+    },
+    "roleMutationScripts": [
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs"
+    ],
+    "directSqlRoleMutationScripts": [
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs"
+    ],
+    "securityMutationScripts": [],
+    "sharedStateMutationScripts": [
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs"
+    ],
+    "cleanWorktree": null
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a59-formal-login-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "53c3d7d6ea978dcb416db9a354aba19767594ab01eb090a8faf7ad66e1e2b7d1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a90-numbering-regression.mjs",
+        "available": true,
+        "bytes": 1611,
+        "sha256": "39b06e6b8ec1bc9187e50090667d520a9cfb94d55b63e9477f26f4d9e0f45bde",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a85-finance-posting-regression.mjs",
+        "available": true,
+        "bytes": 7624,
+        "sha256": "336b852f4474c66bd6af4b122705f48508fb0632f3327bc4dba5cbb67c80b024",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 6,
+          "active": 6,
+          "completed": 6,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 6,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a86-other-stock-in-regression.mjs",
+        "available": true,
+        "bytes": 30671,
+        "sha256": "7cc22daf271488ffb150652d88e8d276771dded275fcb22f39f76aec14e06a55",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 29,
+          "active": 29,
+          "completed": 29,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 29,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a87-other-stock-out-regression.mjs",
+        "available": true,
+        "bytes": 39690,
+        "sha256": "85fe92028d347ea19486b329a656527900231da8757da04433e3c1f06665c50b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 38,
+          "active": 38,
+          "completed": 38,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 38,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "available": true,
+        "bytes": 1628,
+        "sha256": "486a279136187b939a8068abd4bc32aeaaf60af06a4afba349e70f85821679ad",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a94-tax-amount-regression.mjs",
+        "available": true,
+        "bytes": 1612,
+        "sha256": "8db950beb713511037244a3596a3e60ce02f1bae630831736d3413718777007d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a105-bill-lifecycle-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "02d20e92e3828b5c79126aa511c3a0d1748d8f591abd24cd647f03b9fca0d0c5",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "available": true,
+        "bytes": 5633,
+        "sha256": "6221688838df616d6dd9ccf88066afae19cf7bced9ebbc4ce79766b26b6b79b2",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a110-table-display-brand-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "51f4fed80ad16fc0a50f7d9ac8f34537f3df247372e06bb8529d594f51bb58be",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a176-uat-defects-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "afc141b665965fc26da92349178faf1eaf78825d4bab0fa7ec816f057faf862f",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a179-warehouse-selector-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "a4a8f90e53ae7cecbbf4db31708fc9a5aab9adc2fb58d736186a6dfd049a4631",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "available": true,
+        "bytes": 1636,
+        "sha256": "92cc072d170af0d28fc15e004a12b694e70f30f24f5f7096fad4e290b7d645f8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a87-stock-transfer-regression.mjs",
+        "available": true,
+        "bytes": 68786,
+        "sha256": "2292427580e30ea2a9e7e5f4cc0d6a7be951abcfc155e0025008106d3f6a4277",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 67,
+          "active": 67,
+          "completed": 67,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 67,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a88-stock-count-regression.mjs",
+        "available": true,
+        "bytes": 6618,
+        "sha256": "58074b981dc6d6ef4e6d35bbf6f13296460a851e5055fd4305aa223b97e0c7ba",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 5,
+          "active": 5,
+          "completed": 5,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 5,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a88-stock-count-gain-regression.mjs",
+        "available": true,
+        "bytes": 43699,
+        "sha256": "cf7c09b7ab9323e9dcd9ea9ca8f004d8af6dcceca7d954aa8b1e247239570c73",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 42,
+          "active": 42,
+          "completed": 42,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 42,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a88-stock-count-loss-regression.mjs",
+        "available": true,
+        "bytes": 55736,
+        "sha256": "2baadd247b9231ce5de1a28913d613c8bf2a84091edd9e23335f46188613dfde",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 54,
+          "active": 54,
+          "completed": 54,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 54,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a101-stock-alert-regression.mjs",
+        "available": true,
+        "bytes": 15639,
+        "sha256": "378f5cff39c3518814b875bc19d5cea311c8105c729c86476b92a493cd2ace11",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 14,
+          "active": 14,
+          "completed": 14,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 14,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a134-security-boundary-regression.mjs",
+        "available": true,
+        "bytes": 50718,
+        "sha256": "36c21f92efb7a41544e236eebeb3d37119f6405b3ac880899a53005d9f8a898a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 49,
+          "active": 49,
+          "completed": 49,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 49,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a139-list-fail-closed-regression.mjs",
+        "available": true,
+        "bytes": 4619,
+        "sha256": "29e004a1e122ddb8046a01ed0de8569be71f8b95f2047c18914810a560392ffd",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 3,
+          "active": 3,
+          "completed": 3,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 3,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a142-sales-return-regression.mjs",
+        "available": true,
+        "bytes": 996650,
+        "sha256": "55d7e05db9f88b1ce0cae1df6991d0c4ff1babac1db4f21a7aefebb2e9dc4959",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 1024,
+          "active": 1024,
+          "completed": 1024,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 268,
+            "redis-cli": 756,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "19d7f41642c072950a6efc8d5c47646ca444b94af8a0c6520fb7986a749e9608",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 24,
+      "operationLogSchemaCount": 2,
+      "errorCount": 0,
+      "diagnostics": []
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 198,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "terminationSignal": null,
+  "postflight": {
+    "ok": false,
+    "error": "suite postflight changed the shared BLD-TEST regression baseline: {\"rolePermissionMatrix\":{\"A142_LOW_2026100415045358B21F11\":{\"beforeEnabled\":null,\"afterEnabled\":true,\"missing\":[],\"added\":[\"sales.order.audit\"]}},\"sharedAdminSession\":\"suite postflight detected shared admin database-session drift or concurrent interference\"}"
+  },
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7480,
+      "startedAt": "2026-10-04T14:56:49.076Z",
+      "finishedAt": "2026-10-04T14:56:56.556Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004145650\",\n  \"generatedAt\": \"2026-10-04T14:56:55.401Z\",\n  \"preLoginManagedUsersStatus\": 401,\n  \"adminManagedUsersStatus\": 200,\n  \"postLogoutManagedUsersStatus\": 401,\n  \"warehouseManagedUsersStatus\": 403,\n  \"screenshots\": [\n    \"verification/playwright/a59-formal-login-page-20261004145650.png\",\n    \"verification/playwright/a59-formal-login-admin-20261004145650.png\",\n    \"verification/playwright/a59-formal-login-warehouse-20261004145650.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a59-formal-login-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "53c3d7d6ea978dcb416db9a354aba19767594ab01eb090a8faf7ad66e1e2b7d1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9841,
+      "startedAt": "2026-10-04T14:56:56.765Z",
+      "finishedAt": "2026-10-04T14:57:06.606Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004145658\",\n  \"generatedAt\": \"2026-10-04T14:57:05.289Z\",\n  \"ok\": true,\n  \"backend\": {\n    \"previewStatus\": 410,\n    \"first\": \"XSDD000530\",\n    \"second\": \"XSDD000531\",\n    \"collisionStatus\": 409,\n    \"manualStatus\": 409,\n    \"deleteCandidate\": \"XSDD000532\",\n    \"afterDelete\": \"XSDD000533\"\n  },\n  \"salesOutDirect\": {\n    \"billNo\": \"\",\n    \"sourceOrderNo\": \"\",\n    \"partyCode\": \"\",\n    \"productCode\": \"\",\n    \"warehouseCode\": \"\",\n    \"qty\": \"0\",\n    \"unitPrice\": \"0\",\n    \"screenshot\": \"verification/playwright/a90-sales-out-direct-new-20261004145658.png\"\n  },\n  \"salesOrderDirect\": {\n    \"billNo\": \"\",\n    \"productCode\": \"\",\n    \"warehouseCode\": \"\",\n    \"qty\": \"0\",\n    \"unitPrice\": \"0\",\n    \"partyAfterCancel\": \"KH-001\",\n    \"billNoAfterConfirm\": \"\",\n    \"partyAfterConfirm\": \"\",\n    \"screenshot\": \"verification/playwright/a90-sales-order-direct-new-20261004145658.png\"\n  },\n  \"expectedFormat\": \"fixed prefix + 6-digit zero-padded sequence without hyphen\"\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a90-numbering-regression.mjs",
+        "available": true,
+        "bytes": 1611,
+        "sha256": "39b06e6b8ec1bc9187e50090667d520a9cfb94d55b63e9477f26f4d9e0f45bde",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 38773,
+      "startedAt": "2026-10-04T14:57:06.814Z",
+      "finishedAt": "2026-10-04T14:57:45.587Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004145708\",\n  \"generatedAt\": \"2026-10-04T14:57:08.923Z\",\n  \"ok\": true,\n  \"data\": {\n    \"salesOutAudited\": \"XSCKD000228\",\n    \"salesOutReverse\": \"XSCKD000229\",\n    \"salesOutRedSource\": \"XSCKD000230\",\n    \"salesOutRed\": \"XSCKD000231\",\n    \"purchaseInAudited\": \"CGRK000133\",\n    \"purchaseInReverse\": \"CGRK000134\",\n    \"purchaseInRedSource\": \"CGRK000135\",\n    \"purchaseInRed\": \"CGRK000136\",\n    \"redLifecycle\": {\n      \"salesOut\": {\n        \"billNo\": \"XSCKD000231\",\n        \"draftStatus\": \"DRAFT\",\n        \"auditedStatus\": \"AUDITED\",\n        \"financeRowCountBeforeAudit\": 195,\n        \"completeFinanceStateUnchangedBeforeAudit\": true,\n        \"matchingFinanceRowsBeforeAudit\": 0\n      },\n      \"purchaseIn\": {\n        \"billNo\": \"CGRK000136\",\n        \"draftStatus\": \"DRAFT\",\n        \"auditedStatus\": \"AUDITED\",\n        \"financeRowCountBeforeAudit\": 126,\n        \"completeFinanceStateUnchangedBeforeAudit\": true,\n        \"matchingFinanceRowsBeforeAudit\": 0\n      }\n    },\n    \"expectedReceivableAmount\": 235.04,\n    \"expectedPayableAmount\": 370.64\n  },\n  \"retiredEndpoints\": {\n    \"receivableFromSalesOrderStatus\": 404,\n    \"payableFromPurchaseOrderStatus\": 404\n  },\n  \"receivableBills\": [\n    {\n      \"billNo\": \"YS-XSCKD000228\",\n      \"sourceBillNo\": \"XSCKD000228\",\n      \"amount\": \"235.04\",\n      \"status\": \"部分核销\"\n    },\n    {\n      \"billNo\": \"YS-CX-XSCKD000229\",\n      \"sourceBillNo\": \"XSCKD000229\",\n      \"amount\": \"-235.04\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YS-XSCKD000229\",\n      \"sourceBillNo\": \"XSCKD000229\",\n      \"amount\": \"235.04\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YS-HC-AZMZL\",\n      \"sourceBillNo\": \"XSCKD000231\",\n      \"amount\": \"-235.04\",\n      \"status\": \"未核销\"\n    }\n  ],\n  \"payableBills\": [\n    {\n      \"billNo\": \"YF-CGRK000133\",\n      \"sourceBillNo\": \"CGRK000133\",\n      \"amount\": \"370.64\",\n      \"status\": \"部分核销\"\n    },\n    {\n      \"billNo\": \"YF-CX-CGRK000134\",\n      \"sourceBillNo\": \"CGRK000134\",\n      \"amount\": \"-370.64\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YF-CGRK000134\",\n      \"sourceBillNo\": \"CGRK000134\",\n      \"amount\": \"370.64\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YF-HC-B7PNGH\",\n      \"sourceBillNo\": \"CGRK000136\",\n      \"amount\": \"-370.64\",\n      \"status\": \"未核销\"\n    }\n  ],\n  \"settlementBills\": {\n    \"receiptBillNo\": \"SKD000083\",\n    \"paymentBillNo\": \"FKD000035\",\n    \"account\": {\n      \"code\": \"A85-CNY-20261004145708\",\n      \"created\": true\n    }\n  },\n  \"screenshots\": [\n    \"verification/playwright/a85-receivable-list-20261004145708.png\",\n    \"verification/playwright/a85-payable-list-20261004145708.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"remaining\": {\n      \"account\": 0,\n      \"receipt\": 0,\n      \"payment\": 0,\n      \"logs\": 0\n    },\n    \"cleanupError\": \"\"\n  },\n  \"failure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a85-finance-posting-regression.mjs",
+        "available": true,
+        "bytes": 7624,
+        "sha256": "336b852f4474c66bd6af4b122705f48508fb0632f3327bc4dba5cbb67c80b024",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 6,
+          "active": 6,
+          "completed": 6,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 6,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 32961,
+      "startedAt": "2026-10-04T14:57:45.795Z",
+      "finishedAt": "2026-10-04T14:58:18.756Z",
+      "stdoutTail": "[REDACTED_IDENTITY_SNAPSHOT_OUTPUT]",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a86-other-stock-in-regression.mjs",
+        "available": true,
+        "bytes": 30671,
+        "sha256": "7cc22daf271488ffb150652d88e8d276771dded275fcb22f39f76aec14e06a55",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 29,
+          "active": 29,
+          "completed": 29,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 29,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 41074,
+      "startedAt": "2026-10-04T14:58:18.966Z",
+      "finishedAt": "2026-10-04T14:59:00.040Z",
+      "stdoutTail": "[REDACTED_IDENTITY_SNAPSHOT_OUTPUT]",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a87-other-stock-out-regression.mjs",
+        "available": true,
+        "bytes": 39690,
+        "sha256": "85fe92028d347ea19486b329a656527900231da8757da04433e3c1f06665c50b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 38,
+          "active": 38,
+          "completed": 38,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 38,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9887,
+      "startedAt": "2026-10-04T14:59:00.245Z",
+      "finishedAt": "2026-10-04T14:59:10.132Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004145902\",\n  \"generatedAt\": \"2026-10-04T14:59:08.488Z\",\n  \"listPushNoticeNo\": \"FHTZD000253\",\n  \"orders\": {\n    \"listPushOrderNo\": \"XSDD000537\",\n    \"sourceInputOrderNo\": \"XSDD000538\",\n    \"sourceInputNoticeNo\": \"FHTZD000251\",\n    \"customerPickOrderNo\": \"XSDD000539\",\n    \"customerPickNoticeNo\": \"FHTZD000252\",\n    \"expected\": {\n      \"products\": [\n        \"CP-001\",\n        \"PJ-014\"\n      ],\n      \"warehouses\": [\n        \"CK-001\",\n        \"CK-002\"\n      ],\n      \"qtys\": [\n        6,\n        4\n      ],\n      \"prices\": [\n        86,\n        12\n      ],\n      \"remarks\": [\n        \"A93 第一行备注\",\n        \"A93 第二行备注\"\n      ],\n      \"planDates\": [\n        \"2026-07-01\",\n        \"2026-07-02\"\n      ]\n    }\n  },\n  \"directPushLines\": {\n    \"sources\": [\n      \"XSDD000537 / #1\",\n      \"XSDD000537 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"sourceInputLines\": {\n    \"sources\": [\n      \"XSDD000538 / #1\",\n      \"XSDD000538 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"customerPickLines\": {\n    \"sources\": [\n      \"XSDD000539 / #1\",\n      \"XSDD000539 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"noPushConfirmDialog\": true,\n  \"screenshots\": [\n    \"verification/playwright/a93-sales-direct-push-20261004145902.png\",\n    \"verification/playwright/a93-sales-source-order-load-20261004145902.png\",\n    \"verification/playwright/a93-sales-customer-source-selector-20261004145902.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "available": true,
+        "bytes": 1628,
+        "sha256": "486a279136187b939a8068abd4bc32aeaaf60af06a4afba349e70f85821679ad",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7613,
+      "startedAt": "2026-10-04T14:59:10.338Z",
+      "finishedAt": "2026-10-04T14:59:17.951Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004145911\",\n  \"generatedAt\": \"2026-10-04T14:59:16.226Z\",\n  \"noticeNo\": \"FHTZD000254\",\n  \"salesOutNo\": \"XSCKD000232\",\n  \"purchaseInNo\": \"CGRK000137\",\n  \"salesExpected\": [\n    {\n      \"amount\": 200,\n      \"taxAmount\": 26,\n      \"priceTaxTotal\": 226,\n      \"taxInclusiveUnitPrice\": 113\n    },\n    {\n      \"amount\": 150,\n      \"taxAmount\": 13.5,\n      \"priceTaxTotal\": 163.5,\n      \"taxInclusiveUnitPrice\": 54.5\n    }\n  ],\n  \"salesTotal\": 389.5,\n  \"purchaseExpected\": [\n    {\n      \"amount\": 452,\n      \"taxAmount\": 58.76,\n      \"priceTaxTotal\": 510.76,\n      \"taxInclusiveUnitPrice\": 127.69\n    },\n    {\n      \"amount\": 218,\n      \"taxAmount\": 19.62,\n      \"priceTaxTotal\": 237.62,\n      \"taxInclusiveUnitPrice\": 118.81\n    }\n  ],\n  \"purchaseTotal\": 748.38,\n  \"receivable\": {\n    \"billNo\": \"YS-XSCKD000232\",\n    \"sourceBillNo\": \"XSCKD000232\",\n    \"amount\": \"389.50\"\n  },\n  \"payable\": {\n    \"billNo\": \"YF-CGRK000137\",\n    \"sourceBillNo\": \"CGRK000137\",\n    \"amount\": \"748.38\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a94-sales-tax-20261004145911.png\",\n    \"verification/playwright/a94-purchase-tax-20261004145911.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a94-tax-amount-regression.mjs",
+        "available": true,
+        "bytes": 1612,
+        "sha256": "8db950beb713511037244a3596a3e60ce02f1bae630831736d3413718777007d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 29126,
+      "startedAt": "2026-10-04T14:59:18.161Z",
+      "finishedAt": "2026-10-04T14:59:47.287Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004145919\",\n  \"generatedAt\": \"2026-10-04T14:59:45.279Z\",\n  \"assertions\": [\n    \"销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用\",\n    \"冻结/解冻支持表头与行级并阻断执行\",\n    \"下推可选行跳过已冻结行\",\n    \"作废需要账号密码且草稿作废成功\",\n    \"已有下游影响禁止作废\",\n    \"前端普通按钮和作废危险区二次确认可见\",\n    \"批量审核接入真实 auditDocument 提交\",\n    \"发货通知单列表返回 closeStatus/frozenStatus\",\n    \"下推按钮不再依赖 outStatus/inStatus 展示文案\",\n    \"后端作废入口强校验 voidAllowed\",\n    \"新反审核逻辑不再转入 REVERSED\",\n    \"销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus\",\n    \"删除按钮弹出不可逆确认并接入真实 deleteDocument 提交\"\n  ],\n  \"codeContracts\": {\n    \"batchAuditSubmits\": true,\n    \"pushdownUsesRemainingQty\": true,\n    \"deliveryNoticeListLifecycleStatus\": true,\n    \"backendVoidAllowedEnforced\": true,\n    \"reverseReturnsDraft\": true,\n    \"aggregateSourceLineQuantityGuard\": true,\n    \"salesOrderLineCloseHidden\": true,\n    \"legacySalesOrderPushdownUsesAvailableNoticeQty\": true\n  },\n  \"lifecycle\": {\n    \"closeNo\": \"XSDD000540\",\n    \"freezeNo\": \"XSDD000541\",\n    \"lineBlockNo\": \"XSDD000542\",\n    \"voidNo\": \"XSDD000543\",\n    \"downstreamNo\": \"XSDD000544\",\n    \"wrongPasswordStatus\": 401,\n    \"blockedVoidStatus\": 409,\n    \"frozenAuditStatus\": 409\n  },\n  \"ui\": {\n    \"uiNo\": \"XSDD000545\",\n    \"dangerDraftNo\": \"XSDD000546\",\n    \"screenshots\": [\n      \"verification/playwright/a105-lifecycle-danger-dialog-20261004145919.png\"\n    ]\n  },\n  \"batchAuditUi\": {\n    \"draftNo\": \"XSDD000547\",\n    \"message\": \"已审核 1 张单据。\"\n  },\n  \"batchDeleteUi\": {\n    \"draftNo\": \"XSDD000548\",\n    \"message\": \"已删除 1 张草稿单据。\"\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a105-bill-lifecycle-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "02d20e92e3828b5c79126aa511c3a0d1748d8f591abd24cd647f03b9fca0d0c5",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10924,
+      "startedAt": "2026-10-04T14:59:47.494Z",
+      "finishedAt": "2026-10-04T14:59:58.418Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004145948\",\n  \"generatedAt\": \"2026-10-04T14:59:56.414Z\",\n  \"orderNo\": \"XSDD000549\",\n  \"noticeNo\": \"FHTZD000257\",\n  \"outNo\": \"XSCKD000235\",\n  \"directOutBlocked\": {\n    \"ok\": true,\n    \"status\": 409\n  },\n  \"stockAssertions\": {\n    \"beforeNotice\": {\n      \"onHand\": 153363,\n      \"reserved\": 652,\n      \"available\": 152711\n    },\n    \"afterNoticeAudit\": {\n      \"onHand\": 153363,\n      \"reserved\": 659,\n      \"available\": 152704\n    },\n    \"afterOutAudit\": {\n      \"onHand\": 153356,\n      \"reserved\": 652,\n      \"available\": 152704\n    },\n    \"afterOutReverse\": {\n      \"onHand\": 153363,\n      \"reserved\": 659,\n      \"available\": 152704\n    },\n    \"invariant\": \"qty_available = qty_on_hand - qty_reserved; all non-negative\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a108-delivery-notice-stock-columns-20261004145948.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "available": true,
+        "bytes": 5633,
+        "sha256": "6221688838df616d6dd9ccf88066afae19cf7bced9ebbc4ce79766b26b6b79b2",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7686,
+      "startedAt": "2026-10-04T14:59:58.625Z",
+      "finishedAt": "2026-10-04T15:00:06.311Z",
+      "stdoutTail": "  \"height\": 17,\n        \"right\": 701.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 705.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 735.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 705.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 720.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 720.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 735.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 731.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 743.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryUnitPriceHeader\": {\n      \"thRect\": {\n        \"x\": 1362,\n        \"y\": 426,\n        \"width\": 112,\n        \"height\": 28.5,\n        \"right\": 1474,\n        \"bottom\": 454.5\n      },\n      \"headerRect\": {\n        \"x\": 1362.5,\n        \"y\": 426,\n        \"width\": 111,\n        \"height\": 28,\n        \"right\": 1473.5,\n        \"bottom\": 454\n      },\n      \"titleRect\": {\n        \"x\": 1370.5,\n        \"y\": 431.5,\n        \"width\": 67,\n        \"height\": 17,\n        \"right\": 1437.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 1441.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 1471.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 1441.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 1456.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 1456.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 1471.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 1467.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 1479.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryWarehouseHeader\": {\n      \"thRect\": {\n        \"x\": 504,\n        \"y\": 426,\n        \"width\": 130,\n        \"height\": 28.5,\n        \"right\": 634,\n        \"bottom\": 454.5\n      },\n      \"headerRect\": {\n        \"x\": 504.5,\n        \"y\": 426,\n        \"width\": 129,\n        \"height\": 28,\n        \"right\": 633.5,\n        \"bottom\": 454\n      },\n      \"titleRect\": {\n        \"x\": 512.5,\n        \"y\": 431.5,\n        \"width\": 85,\n        \"height\": 17,\n        \"right\": 597.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 601.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 631.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 601.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 616.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 616.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 631.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 627.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 639.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryQtyCellHeight\": 32.5,\n    \"entryQtyInputHeight\": 28\n  },\n  \"screenshots\": [\n    \"verification/playwright/a110-after-login-brand-20261004145959.png\",\n    \"verification/playwright/a110-after-workbench-brand-20261004145959.png\",\n    \"verification/playwright/a110-after-detail-list-scrollbar-20261004145959.png\",\n    \"verification/playwright/a110-after-entry-table-scrollbar-20261004145959.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a110-table-display-brand-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "51f4fed80ad16fc0a50f7d9ac8f34537f3df247372e06bb8529d594f51bb58be",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3102,
+      "startedAt": "2026-10-04T15:00:06.521Z",
+      "finishedAt": "2026-10-04T15:00:09.623Z",
+      "stdoutTail": "{\"ok\":true,\"defects\":[\"UAT-DEF-001\",\"UAT-DEF-002\",\"A181-006\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a176-uat-defects-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "afc141b665965fc26da92349178faf1eaf78825d4bab0fa7ec816f057faf862f",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3198,
+      "startedAt": "2026-10-04T15:00:09.829Z",
+      "finishedAt": "2026-10-04T15:00:13.027Z",
+      "stdoutTail": "{\"ok\":true,\"selector\":\"warehouse-master-selector\",\"forms\":[\"sales-quote\",\"sales-order\",\"purchase-order\",\"purchase-in\",\"sales-out\",\"outsourcing\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a179-warehouse-selector-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "a4a8f90e53ae7cecbbf4db31708fc9a5aab9adc2fb58d736186a6dfd049a4631",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3155,
+      "startedAt": "2026-10-04T15:00:13.237Z",
+      "finishedAt": "2026-10-04T15:00:16.392Z",
+      "stdoutTail": "{\"ok\":true,\"initialWarehouseKeyword\":\"\",\"preservedLineValue\":true,\"paths\":[\"shared-documents\",\"sales-out\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "available": true,
+        "bytes": 1636,
+        "sha256": "92cc072d170af0d28fc15e004a12b694e70f30f24f5f7096fad4e290b7d645f8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a87-stock-transfer-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 67216,
+      "startedAt": "2026-10-04T15:00:16.600Z",
+      "finishedAt": "2026-10-04T15:01:23.816Z",
+      "stdoutTail": "934631841995\",\n      \"sourceBillNo\": \"ZJDB000005\",\n      \"traceQuality\": \"EXACT\",\n      \"postingAction\": \"REVERSE\",\n      \"warehouseCode\": \"A87T-20261004150017500DC6E4\",\n      \"sourceBillDate\": \"2026-06-25\",\n      \"sourceBillType\": \"STOCK_TRANSFER\",\n      \"reversalOfTxnId\": \"a1280da0-232a-48f1-a401-b614edef52c9\",\n      \"sourceBillLineId\": \"2a13b9b3-ed0d-4346-9cd0-001fb0d17c14\"\n    },\n    {\n      \"id\": \"ce1365bb-78e3-41a8-911b-7cb4f12074ac\",\n      \"txnType\": \"STOCK_TRANSFER_OUT_REVERSE\",\n      \"qtyDelta\": \"4.0000\",\n      \"warehouseId\": \"9466262f-7c25-46c0-a499-ca6a4862d29c\",\n      \"sourceBillId\": \"6002bfa6-c5e9-4fcf-ad99-934631841995\",\n      \"sourceBillNo\": \"ZJDB000005\",\n      \"traceQuality\": \"EXACT\",\n      \"postingAction\": \"REVERSE\",\n      \"warehouseCode\": \"A87S-20261004150017500DC6E4\",\n      \"sourceBillDate\": \"2026-06-25\",\n      \"sourceBillType\": \"STOCK_TRANSFER\",\n      \"reversalOfTxnId\": \"d0fcfc5d-d3db-4103-88e0-3fa2b4a5bd56\",\n      \"sourceBillLineId\": \"2a13b9b3-ed0d-4346-9cd0-001fb0d17c14\"\n    }\n  ],\n  \"seed\": {\n    \"id\": \"d626c343-faa8-41a1-b471-7ec0d1fea482\",\n    \"txnType\": \"A87_TRANSFER_SEED\",\n    \"qtyDelta\": \"7.0000\",\n    \"productId\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n    \"warehouseId\": \"9466262f-7c25-46c0-a499-ca6a4862d29c\",\n    \"accountSetId\": \"00000000-0000-0000-0000-000000000001\",\n    \"sourceBillId\": \"f84ffcd6-edee-3198-b5e8-449fcda890d7\",\n    \"sourceBillNo\": \"A87_TRANSFER_SEED:20261004150017500DC6E4\",\n    \"traceQuality\": \"TEST\",\n    \"postingAction\": \"AUDIT\",\n    \"warehouseCode\": \"A87S-20261004150017500DC6E4\",\n    \"sourceBillDate\": \"2026-10-04\",\n    \"sourceBillType\": \"A87_TRANSFER_SEED:20261004150017500DC6E4\",\n    \"reversalOfTxnId\": null,\n    \"sourceBillLineId\": \"27b8847e-9ab9-3b8e-bc4f-f850e232b617\"\n  },\n  \"shortage\": {\n    \"status\": 409,\n    \"reason\": \"库存不足，不能调整为负数\",\n    \"endpoint\": \"POST /api/stock-transfers/{billNo}/audit\",\n    \"failureLogId\": \"878f7e9d-f5c7-4e0d-b009-1c34d0917061\",\n    \"failureLog\": {\n      \"id\": \"878f7e9d-f5c7-4e0d-b009-1c34d0917061\",\n      \"action\": \"WRITE_FAILED\",\n      \"module\": \"SECURITY\",\n      \"reason\": \"库存不足，不能调整为负数\",\n      \"success\": false,\n      \"targetId\": null,\n      \"targetNo\": \"POST /api/stock-transfers/{billNo}/audit\",\n      \"actorType\": \"USER\",\n      \"targetType\": \"http_endpoint\",\n      \"accountSetId\": \"00000000-0000-0000-0000-000000000001\",\n      \"actorUsername\": \"a87tr_20261004150017500dc6e4\",\n      \"accountSetCode\": \"BLD-TEST\"\n    }\n  },\n  \"artifacts\": {\n    \"fixtureUsername\": \"a87tr_20261004150017500dc6e4\",\n    \"fixtureUserId\": \"12121e7d-ce22-4b6a-abd9-2775d60a0cbb\",\n    \"fixtureGrantId\": \"5c30124a-97d1-44e6-9996-bbb8c41dd0b3\",\n    \"adminRoleId\": \"94671476-ac32-41fd-b15e-389072547379\",\n    \"shortageFailureLogId\": \"878f7e9d-f5c7-4e0d-b009-1c34d0917061\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a87-stock-transfer-form-audited-20261004150017-500dc6e4.png\",\n    \"verification/playwright/a87-stock-transfer-list-20261004150017-500dc6e4.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"capturedTxnIds\": [\n      \"a1280da0-232a-48f1-a401-b614edef52c9\",\n      \"b9936aa6-e047-4999-8337-6a511d4fd504\",\n      \"ce1365bb-78e3-41a8-911b-7cb4f12074ac\",\n      \"d0fcfc5d-d3db-4103-88e0-3fa2b4a5bd56\",\n      \"d626c343-faa8-41a1-b471-7ec0d1fea482\"\n    ],\n    \"capturedLogIds\": [\n      \"1765c8cc-0a1e-4a06-8136-9547feaec6fa\",\n      \"519e83da-bcfe-46ff-9ae7-eab4d5479ea3\",\n      \"578dbe59-33c2-4c87-b2a7-e1e07756b219\",\n      \"878f7e9d-f5c7-4e0d-b009-1c34d0917061\",\n      \"d7282eee-3bd8-4cbf-8212-ae1a9a17ebbe\",\n      \"e77cd668-4a8f-4f68-aa6f-a04e17e6905b\",\n      \"f6e58c59-c515-48e8-a5dc-01ef01b14ec7\",\n      \"ff24e05b-5369-4e7a-82e6-b2c87612391a\"\n    ],\n    \"residue\": {\n      \"documents\": 0,\n      \"lines\": 0,\n      \"transactions\": 0,\n      \"balances\": 0,\n      \"warehouses\": 0,\n      \"locks\": 0,\n      \"logs\": 0,\n      \"actorLogs\": 0,\n      \"failureLogs\": 0,\n      \"sessionScopes\": 0,\n      \"userRoles\": 0,\n      \"userGrants\": 0,\n      \"users\": 0\n    },\n    \"error\": \"\"\n  },\n  \"failure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a87-stock-transfer-regression.mjs",
+        "available": true,
+        "bytes": 68786,
+        "sha256": "2292427580e30ea2a9e7e5f4cc0d6a7be951abcfc155e0025008106d3f6a4277",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 67,
+          "active": 67,
+          "completed": 67,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 67,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a88-stock-count-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 16150,
+      "startedAt": "2026-10-04T15:01:24.024Z",
+      "finishedAt": "2026-10-04T15:01:40.174Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004150125\",\n  \"generatedAt\": \"2026-10-04T15:01:37.859Z\",\n  \"billNo\": \"PD000003\",\n  \"gainBillNo\": \"PY-PD000003\",\n  \"productCode\": \"CP-001\",\n  \"warehouseCode\": \"CK-001\",\n  \"beforeQty\": 153363,\n  \"countedQty\": 153365,\n  \"afterAuditQty\": 153363,\n  \"gainStatus\": \"DRAFT\",\n  \"gainQty\": 2,\n  \"lossExists\": 0,\n  \"financeCount\": 0,\n  \"tabSwitchLookupCount\": 2,\n  \"multiLineErrorVerified\": true,\n  \"legacyHiddenPreferenceRecovered\": true,\n  \"malformedPreferenceRecovered\": true,\n  \"missingPreferenceRecovered\": true,\n  \"screenshots\": [\n    \"verification/playwright/a88-stock-count-form-audited-20261004150125.png\",\n    \"verification/playwright/a88-stock-count-list-20261004150125.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a88-stock-count-regression.mjs",
+        "available": true,
+        "bytes": 6618,
+        "sha256": "58074b981dc6d6ef4e6d35bbf6f13296460a851e5055fd4305aa223b97e0c7ba",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 5,
+          "active": 5,
+          "completed": 5,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 5,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a88-stock-count-gain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 45123,
+      "startedAt": "2026-10-04T15:01:40.383Z",
+      "finishedAt": "2026-10-04T15:02:25.506Z",
+      "stdoutTail": "\"generatedAt\": \"2026-10-04T15:01:41.727Z\",\n  \"ok\": true,\n  \"environment\": {\n    \"health\": {\n      \"testInventoryAdjustmentApi\": true,\n      \"regressionSharedAdminLoginActiveCount\": 0,\n      \"service\": \"jdy-erp\",\n      \"regressionSharedAdminLoginGuard\": true,\n      \"time\": \"2026-10-04T23:01:41.734838+08:00\",\n      \"status\": \"UP\",\n      \"devBuildFingerprint\": \"32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df\"\n    },\n    \"tenant\": {\n      \"attachmentPrefix\": \"account-sets/BLD-TEST\",\n      \"name\": \"博莱德机械测试账套\",\n      \"id\": \"00000000-0000-0000-0000-000000000001\",\n      \"code\": \"BLD-TEST\",\n      \"databaseName\": \"jdy_erp\",\n      \"initialized\": true,\n      \"redisKeyPrefix\": \"BLD-TEST\",\n      \"environment\": \"本地开发\",\n      \"schemaName\": \"public\"\n    },\n    \"productId\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\"\n  },\n  \"billNo\": \"PY000003\",\n  \"productCode\": \"CP-001\",\n  \"warehouseCode\": \"A88G-202610041501417751F10D\",\n  \"qty\": 2,\n  \"stock\": {\n    \"before\": {\n      \"balanceId\": null,\n      \"onHand\": \"0\",\n      \"available\": \"0\",\n      \"reserved\": \"0\",\n      \"version\": null\n    },\n    \"afterAudit\": {\n      \"onHand\": \"2.0000\",\n      \"version\": \"1\",\n      \"reserved\": \"0.0000\",\n      \"available\": \"2.0000\",\n      \"balanceId\": \"40e040d3-37a4-4ed2-89dd-b753a24e759d\"\n    },\n    \"afterReverse\": {\n      \"onHand\": \"0.0000\",\n      \"version\": \"2\",\n      \"reserved\": \"0.0000\",\n      \"available\": \"0.0000\",\n      \"balanceId\": \"40e040d3-37a4-4ed2-89dd-b753a24e759d\"\n    }\n  },\n  \"transactions\": [\n    {\n      \"id\": \"8da4d92a-4a7d-4ced-85cf-700cbb5fcd0d\",\n      \"txnType\": \"STOCK_COUNT_GAIN\",\n      \"qtyDelta\": \"2.0000\",\n      \"warehouseId\": \"a50dccce-7a93-4cfb-b894-36c15162f47a\",\n      \"sourceBillId\": \"e45adb86-802c-4888-a6e2-dd665c9fb547\",\n      \"sourceBillNo\": \"PY000003\",\n      \"traceQuality\": \"EXACT\",\n      \"postingAction\": \"AUDIT\",\n      \"warehouseCode\": \"A88G-202610041501417751F10D\",\n      \"sourceBillDate\": \"2026-06-26\",\n      \"sourceBillType\": \"STOCK_COUNT_GAIN\",\n      \"reversalOfTxnId\": null,\n      \"sourceBillLineId\": \"9e8f0a00-b9a8-40b5-9a28-8ad5e6b6d3e6\"\n    },\n    {\n      \"id\": \"b3072adc-3984-4abb-831c-ac9a9b8e0a69\",\n      \"txnType\": \"STOCK_COUNT_GAIN_REVERSE\",\n      \"qtyDelta\": \"-2.0000\",\n      \"warehouseId\": \"a50dccce-7a93-4cfb-b894-36c15162f47a\",\n      \"sourceBillId\": \"e45adb86-802c-4888-a6e2-dd665c9fb547\",\n      \"sourceBillNo\": \"PY000003\",\n      \"traceQuality\": \"EXACT\",\n      \"postingAction\": \"REVERSE\",\n      \"warehouseCode\": \"A88G-202610041501417751F10D\",\n      \"sourceBillDate\": \"2026-06-26\",\n      \"sourceBillType\": \"STOCK_COUNT_GAIN\",\n      \"reversalOfTxnId\": \"8da4d92a-4a7d-4ced-85cf-700cbb5fcd0d\",\n      \"sourceBillLineId\": \"9e8f0a00-b9a8-40b5-9a28-8ad5e6b6d3e6\"\n    }\n  ],\n  \"artifacts\": {\n    \"fixtureUsername\": \"a88g_202610041501417751f10d\",\n    \"fixtureUserId\": \"b10d0e40-1bdb-40ef-98d5-bfa6b5a1bc79\",\n    \"fixtureGrantId\": \"9b8e8b79-83d8-4c9d-9b0f-bd817e08bbc1\",\n    \"adminRoleId\": \"94671476-ac32-41fd-b15e-389072547379\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a88-stock-count-gain-form-audited-20261004150141-7751f10d.png\",\n    \"verification/playwright/a88-stock-count-gain-list-20261004150141-7751f10d.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"capturedTxnIds\": [\n      \"8da4d92a-4a7d-4ced-85cf-700cbb5fcd0d\",\n      \"b3072adc-3984-4abb-831c-ac9a9b8e0a69\"\n    ],\n    \"capturedLogIds\": [\n      \"2a12a6c9-4fc9-41ad-bf98-b4695d29677c\",\n      \"896b4771-7e9b-402e-8147-3333c6f1c2c1\",\n      \"9f13bf3e-4b75-4a98-b3f8-2e411a85620a\",\n      \"a9ecdf3b-1ac5-49a8-90e9-cbcd2619c1c7\",\n      \"aaa4a8d7-45a0-4d14-a29b-4d8d47df3e81\",\n      \"c677edb1-12a4-49dc-aef0-b26f533ee465\",\n      \"dbfa9287-cc4e-4dc0-82e2-374214848d67\"\n    ],\n    \"residue\": {\n      \"documents\": 0,\n      \"lines\": 0,\n      \"transactions\": 0,\n      \"balances\": 0,\n      \"warehouses\": 0,\n      \"locks\": 0,\n      \"logs\": 0,\n      \"actorLogs\": 0,\n      \"sessionScopes\": 0,\n      \"userRoles\": 0,\n      \"userGrants\": 0,\n      \"users\": 0\n    },\n    \"error\": \"\"\n  },\n  \"failure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a88-stock-count-gain-regression.mjs",
+        "available": true,
+        "bytes": 43699,
+        "sha256": "cf7c09b7ab9323e9dcd9ea9ca8f004d8af6dcceca7d954aa8b1e247239570c73",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 42,
+          "active": 42,
+          "completed": 42,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 42,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a88-stock-count-loss-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 55956,
+      "startedAt": "2026-10-04T15:02:25.712Z",
+      "finishedAt": "2026-10-04T15:03:21.668Z",
+      "stdoutTail": "   \"qtyDelta\": \"-2.0000\",\n      \"warehouseId\": \"c04a8a3e-9bdd-46a9-9662-f13f027cb6f2\",\n      \"sourceBillId\": \"f1962017-6949-439c-877d-3dec677973c3\",\n      \"sourceBillNo\": \"PK000005\",\n      \"traceQuality\": \"EXACT\",\n      \"postingAction\": \"AUDIT\",\n      \"warehouseCode\": \"A88L-20261004150227C1F0BA67\",\n      \"sourceBillDate\": \"2026-06-26\",\n      \"sourceBillType\": \"STOCK_COUNT_LOSS\",\n      \"reversalOfTxnId\": null,\n      \"sourceBillLineId\": \"853edc40-adc7-4a04-9055-1b7aa55fb398\"\n    },\n    {\n      \"id\": \"a2c1a4a6-23e6-4933-b9f5-a307051c5bdd\",\n      \"txnType\": \"STOCK_COUNT_LOSS_REVERSE\",\n      \"qtyDelta\": \"2.0000\",\n      \"warehouseId\": \"c04a8a3e-9bdd-46a9-9662-f13f027cb6f2\",\n      \"sourceBillId\": \"f1962017-6949-439c-877d-3dec677973c3\",\n      \"sourceBillNo\": \"PK000005\",\n      \"traceQuality\": \"EXACT\",\n      \"postingAction\": \"REVERSE\",\n      \"warehouseCode\": \"A88L-20261004150227C1F0BA67\",\n      \"sourceBillDate\": \"2026-06-26\",\n      \"sourceBillType\": \"STOCK_COUNT_LOSS\",\n      \"reversalOfTxnId\": \"fc22a84d-98b5-420f-9ad1-9a96fb18470c\",\n      \"sourceBillLineId\": \"853edc40-adc7-4a04-9055-1b7aa55fb398\"\n    }\n  ],\n  \"seed\": {\n    \"id\": \"270918fd-da9e-47b5-8f2c-3556bbd9fb64\",\n    \"txnType\": \"A88_LOSS_SEED\",\n    \"qtyDelta\": \"5.0000\",\n    \"productId\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n    \"warehouseId\": \"c04a8a3e-9bdd-46a9-9662-f13f027cb6f2\",\n    \"accountSetId\": \"00000000-0000-0000-0000-000000000001\",\n    \"sourceBillId\": \"2a8fba42-f30a-39e0-a9b3-db5e26a0b52c\",\n    \"sourceBillNo\": \"A88_LOSS_SEED:20261004150227C1F0BA67\",\n    \"traceQuality\": \"TEST\",\n    \"postingAction\": \"AUDIT\",\n    \"warehouseCode\": \"A88L-20261004150227C1F0BA67\",\n    \"sourceBillDate\": \"2026-10-04\",\n    \"sourceBillType\": \"A88_LOSS_SEED:20261004150227C1F0BA67\",\n    \"reversalOfTxnId\": null,\n    \"sourceBillLineId\": \"f19dc420-7acc-30e0-91af-6c49a34ba5b6\"\n  },\n  \"shortage\": {\n    \"status\": 409,\n    \"reason\": \"库存不足，不能调整为负数\",\n    \"endpoint\": \"POST /api/stock-count-losses/{billNo}/audit\",\n    \"failureLogId\": \"3ee7fe4f-6bd1-4681-9b30-cf82d7e7e235\",\n    \"failureLog\": {\n      \"id\": \"3ee7fe4f-6bd1-4681-9b30-cf82d7e7e235\",\n      \"action\": \"WRITE_FAILED\",\n      \"module\": \"SECURITY\",\n      \"reason\": \"库存不足，不能调整为负数\",\n      \"success\": false,\n      \"targetId\": null,\n      \"targetNo\": \"POST /api/stock-count-losses/{billNo}/audit\",\n      \"actorType\": \"USER\",\n      \"targetType\": \"http_endpoint\",\n      \"accountSetId\": \"00000000-0000-0000-0000-000000000001\",\n      \"actorUsername\": \"a88l_20261004150227c1f0ba67\",\n      \"accountSetCode\": \"BLD-TEST\"\n    }\n  },\n  \"artifacts\": {\n    \"fixtureUsername\": \"a88l_20261004150227c1f0ba67\",\n    \"fixtureUserId\": \"fd621f79-6f93-4c62-9e97-84b2a53b3166\",\n    \"fixtureGrantId\": \"d7106a5a-3f05-4916-a8b3-b7a0384b69aa\",\n    \"adminRoleId\": \"94671476-ac32-41fd-b15e-389072547379\",\n    \"shortageFailureLogId\": \"3ee7fe4f-6bd1-4681-9b30-cf82d7e7e235\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a88-stock-count-loss-form-audited-20261004150227-c1f0ba67.png\",\n    \"verification/playwright/a88-stock-count-loss-list-20261004150227-c1f0ba67.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"capturedTxnIds\": [\n      \"270918fd-da9e-47b5-8f2c-3556bbd9fb64\",\n      \"a2c1a4a6-23e6-4933-b9f5-a307051c5bdd\",\n      \"fc22a84d-98b5-420f-9ad1-9a96fb18470c\"\n    ],\n    \"capturedLogIds\": [\n      \"08597e31-33ed-4dc1-97c4-66a765c2e7f7\",\n      \"17bfa5c5-5f9a-4f13-93a2-b6d2395e874d\",\n      \"3ee7fe4f-6bd1-4681-9b30-cf82d7e7e235\",\n      \"9366ffc5-2bf3-4ab9-ade7-83d7789a0352\",\n      \"9e215246-fd2b-4ef2-8ada-690805f77397\",\n      \"abd3022c-d8e2-4149-8cfb-36a4b117c6b6\",\n      \"b3c44476-39e0-4b5b-bb7c-39c2dc67768a\",\n      \"d239688c-7668-447b-98e8-195f8dee3f3e\"\n    ],\n    \"residue\": {\n      \"documents\": 0,\n      \"lines\": 0,\n      \"transactions\": 0,\n      \"balances\": 0,\n      \"warehouses\": 0,\n      \"locks\": 0,\n      \"logs\": 0,\n      \"actorLogs\": 0,\n      \"failureLogs\": 0,\n      \"sessionScopes\": 0,\n      \"userRoles\": 0,\n      \"userGrants\": 0,\n      \"users\": 0\n    },\n    \"error\": \"\"\n  },\n  \"failure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a88-stock-count-loss-regression.mjs",
+        "available": true,
+        "bytes": 55736,
+        "sha256": "2baadd247b9231ce5de1a28913d613c8bf2a84091edd9e23335f46188613dfde",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 54,
+          "active": 54,
+          "completed": 54,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 54,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a101-stock-alert-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 20541,
+      "startedAt": "2026-10-04T15:03:21.880Z",
+      "finishedAt": "2026-10-04T15:03:42.421Z",
+      "stdoutTail": "   \"version\": 0,\n        \"unit_cost\": null,\n        \"created_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"product_id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"updated_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"qty_on_hand\": 12,\n        \"qty_reserved\": 0,\n        \"warehouse_id\": \"54c17010-f858-4f86-aad4-a463b430207e\",\n        \"qty_available\": 12,\n        \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n      },\n      \"warehouse\": {\n        \"id\": \"54c17010-f858-4f86-aad4-a463b430207e\",\n        \"code\": \"A101-MUTYANKC-B3ACD969-49F\",\n        \"name\": \"A101 库存预警回归仓 MUTYANKC-B3ACD969-49F\",\n        \"phone\": null,\n        \"remark\": \"A101-MUTYANKC-B3ACD969-49F\",\n        \"address\": null,\n        \"enabled\": true,\n        \"manager\": \"A101\",\n        \"version\": 0,\n        \"system_no\": 400001614,\n        \"created_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"created_by\": null,\n        \"updated_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"updated_by\": null,\n        \"audit_status\": \"AUDITED\",\n        \"warehouse_type\": \"普通仓\",\n        \"allow_negative_stock\": false\n      }\n    }\n  },\n  \"screenshots\": [\n    \"verification/playwright/a101-stock-alert-list-20261004150323-MUTYANKC-B3ACD969-49F.png\",\n    \"verification/playwright/a101-stock-alert-settings-20261004150323-MUTYANKC-B3ACD969-49F.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"passed\": true,\n    \"baseline\": null,\n    \"expectedCurrent\": {\n      \"id\": \"1c385ce8-5651-4096-b499-ba29e705dd7e\",\n      \"maxQty\": \"113.0000\",\n      \"version\": \"1\",\n      \"createdAt\": \"2026-10-04 15:03:29.345477+00\",\n      \"productId\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n      \"safetyQty\": \"13.0000\",\n      \"updatedAt\": \"2026-10-04 15:03:33.607948+00\",\n      \"warehouseId\": \"54c17010-f858-4f86-aad4-a463b430207e\"\n    },\n    \"ownershipReconciliation\": null,\n    \"restored\": null,\n    \"fixtureSnapshots\": {\n      \"balance\": {\n        \"id\": \"9c66a25f-a731-4600-a581-ee8437cc05f8\",\n        \"amount\": null,\n        \"version\": 0,\n        \"unit_cost\": null,\n        \"created_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"product_id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"updated_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"qty_on_hand\": 12,\n        \"qty_reserved\": 0,\n        \"warehouse_id\": \"54c17010-f858-4f86-aad4-a463b430207e\",\n        \"qty_available\": 12,\n        \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n      },\n      \"warehouse\": {\n        \"id\": \"54c17010-f858-4f86-aad4-a463b430207e\",\n        \"code\": \"A101-MUTYANKC-B3ACD969-49F\",\n        \"name\": \"A101 库存预警回归仓 MUTYANKC-B3ACD969-49F\",\n        \"phone\": null,\n        \"remark\": \"A101-MUTYANKC-B3ACD969-49F\",\n        \"address\": null,\n        \"enabled\": true,\n        \"manager\": \"A101\",\n        \"version\": 0,\n        \"system_no\": 400001614,\n        \"created_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"created_by\": null,\n        \"updated_at\": \"2026-10-04T15:03:27.215916+00:00\",\n        \"updated_by\": null,\n        \"audit_status\": \"AUDITED\",\n        \"warehouse_type\": \"普通仓\",\n        \"allow_negative_stock\": false\n      }\n    },\n    \"productSnapshot\": {\n      \"baseline\": {\n        \"id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"code\": \"CP-001\",\n        \"enabled\": true,\n        \"rowDigest\": \"1150c2dfc667b1d49271d27a1d3dc3fbeee1e2fa3b775235ae96b60b081b968e\",\n        \"auditStatus\": \"AUDITED\",\n        \"isInventory\": true\n      },\n      \"restored\": {\n        \"id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"code\": \"CP-001\",\n        \"enabled\": true,\n        \"rowDigest\": \"1150c2dfc667b1d49271d27a1d3dc3fbeee1e2fa3b775235ae96b60b081b968e\",\n        \"auditStatus\": \"AUDITED\",\n        \"isInventory\": true\n      }\n    },\n    \"residue\": {\n      \"logs\": 0,\n      \"locks\": 0,\n      \"balances\": 0,\n      \"settings\": 0,\n      \"warehouse\": 0,\n      \"transactions\": 0,\n      \"documents\": 0\n    },\n    \"settingPassed\": true,\n    \"fixturePassed\": true,\n    \"productPassed\": true\n  },\n  \"failure\": null,\n  \"cleanupFailure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a101-stock-alert-regression.mjs",
+        "available": true,
+        "bytes": 15639,
+        "sha256": "378f5cff39c3518814b875bc19d5cea311c8105c729c86476b92a493cd2ace11",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 14,
+          "active": 14,
+          "completed": 14,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 14,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 49273,
+      "startedAt": "2026-10-04T15:03:42.630Z",
+      "finishedAt": "2026-10-04T15:04:31.903Z",
+      "stdoutTail": "    \"label\": \"ADMIN document-lock release\",\n      \"expectedStatus\": 200,\n      \"actualStatus\": 200\n    },\n    {\n      \"label\": \"anonymous personal preset\",\n      \"expectedStatus\": 401,\n      \"actualStatus\": 401\n    },\n    {\n      \"label\": \"WAREHOUSE forged personal preset\",\n      \"expectedStatus\": 200,\n      \"actualStatus\": 200\n    },\n    {\n      \"label\": \"WAREHOUSE forged role preset\",\n      \"expectedStatus\": 403,\n      \"actualStatus\": 403\n    },\n    {\n      \"label\": \"WAREHOUSE forged general preset\",\n      \"expectedStatus\": 403,\n      \"actualStatus\": 403\n    },\n    {\n      \"label\": \"WAREHOUSE delete own personal preset\",\n      \"expectedStatus\": 200,\n      \"actualStatus\": 200\n    },\n    {\n      \"label\": \"anonymous receivable settlement\",\n      \"expectedStatus\": 401,\n      \"actualStatus\": 401\n    },\n    {\n      \"label\": \"anonymous payable settlement\",\n      \"expectedStatus\": 401,\n      \"actualStatus\": 401\n    },\n    {\n      \"label\": \"WAREHOUSE receivable settlement\",\n      \"expectedStatus\": 403,\n      \"actualStatus\": 403\n    },\n    {\n      \"label\": \"WAREHOUSE payable settlement\",\n      \"expectedStatus\": 403,\n      \"actualStatus\": 403\n    },\n    {\n      \"label\": \"FINANCE retired receivable settlement\",\n      \"expectedStatus\": 410,\n      \"actualStatus\": 410\n    },\n    {\n      \"label\": \"FINANCE retired payable settlement\",\n      \"expectedStatus\": 410,\n      \"actualStatus\": 410\n    },\n    {\n      \"label\": \"anonymous inventory adjustment\",\n      \"expectedStatus\": 401,\n      \"actualStatus\": 401\n    },\n    {\n      \"label\": \"WAREHOUSE inventory adjustment\",\n      \"expectedStatus\": 403,\n      \"actualStatus\": 403\n    },\n    {\n      \"label\": \"FINANCE inventory adjustment\",\n      \"expectedStatus\": 403,\n      \"actualStatus\": 403\n    },\n    {\n      \"label\": \"ADMIN formal-source inventory adjustment spoof\",\n      \"expectedStatus\": 400,\n      \"actualStatus\": 400\n    },\n    {\n      \"label\": \"ADMIN restricted inventory adjustment\",\n      \"expectedStatus\": 201,\n      \"actualStatus\": 201\n    },\n    {\n      \"label\": \"retired inventory sales-out route\",\n      \"expectedStatus\": 404,\n      \"actualStatus\": 404\n    },\n    {\n      \"label\": \"retired inventory purchase-in route\",\n      \"expectedStatus\": 404,\n      \"actualStatus\": 404\n    }\n  ],\n  \"assertions\": [\n    {\n      \"name\": \"security actor preconditions\",\n      \"admin\": \"r_full_000000000000000000000000\",\n      \"warehouse\": \"warehouse\",\n      \"finance\": \"finance\"\n    },\n    {\n      \"name\": \"system users 401/403/200\"\n    },\n    {\n      \"name\": \"password-reset account existence is indistinguishable with known-only persistence and exact restoration\"\n    },\n    {\n      \"name\": \"sales draft 401/403/201 with automatic numbering\",\n      \"billNo\": \"XSDD000551\"\n    },\n    {\n      \"name\": \"lifecycle 401/403/admin close+unclose\",\n      \"salesOrderId\": \"b8448e67-5ecb-4a20-be94-ba513a23457e\"\n    },\n    {\n      \"name\": \"document lock 401/403/owner-scoped release\"\n    },\n    {\n      \"name\": \"request-scoped preset authorization and exact restoration\"\n    },\n    {\n      \"name\": \"finance settlement retired boundary: anonymous 401, WAREHOUSE 403, FINANCE 410, zero business facts\",\n      \"receivableId\": \"a6098a54-ad73-40f9-a844-c39b81a8cbf8\",\n      \"payableId\": \"6f99de1a-4195-4e15-a705-725aef35eaf5\",\n      \"receiptStatus\": 410,\n      \"paymentStatus\": 410\n    },\n    {\n      \"name\": \"inventory 401/403/400/201 and retired route 404 boundaries\"\n    }\n  ],\n  \"cleanup\": {\n    \"inventory fixture\": {\n      \"ok\": true\n    },\n    \"finance fixtures\": {\n      \"ok\": true\n    },\n    \"preset fixture\": {\n      \"ok\": true\n    },\n    \"sales-order fixture\": {\n      \"ok\": true\n    },\n    \"password-reset fixtures\": {\n      \"ok\": true\n    }\n  },\n  \"intentionalArtifacts\": {\n    \"numberingSequencesRestored\": false,\n    \"reason\": \"Formal document numbers are never reused; temporary sales-order, receipt, and payment numbers remain consumed after their rows are removed.\"\n  },\n  \"cleanupErrors\": [],\n  \"completedAt\": \"2026-10-04T15:04:28.754Z\"\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a134-security-boundary-regression.mjs",
+        "available": true,
+        "bytes": 50718,
+        "sha256": "36c21f92efb7a41544e236eebeb3d37119f6405b3ac880899a53005d9f8a898a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 49,
+          "active": 49,
+          "completed": 49,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 49,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 19719,
+      "startedAt": "2026-10-04T15:04:32.109Z",
+      "finishedAt": "2026-10-04T15:04:51.828Z",
+      "stdoutTail": "{\n  \"resultPath\": \"/Users/linzhenyue/Projects/JDY 推理补完/verification/a139-list-fail-closed-regression.json\",\n  \"assertions\": 168,\n  \"requests\": 65,\n  \"screenshots\": [\n    \"verification/playwright/a139-admin-catalog-20261004150434.png\",\n    \"verification/playwright/a139-stock-count-form-list-20261004150434.png\",\n    \"verification/playwright/a139-stock-count-gain-form-list-20261004150434.png\",\n    \"verification/playwright/a139-stock-count-loss-form-list-20261004150434.png\",\n    \"verification/playwright/a139-warehouse-menu-20261004150434.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a139-list-fail-closed-regression.mjs",
+        "available": true,
+        "bytes": 4619,
+        "sha256": "29e004a1e122ddb8046a01ed0de8569be71f8b95f2047c18914810a560392ffd",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 3,
+          "active": 3,
+          "completed": 3,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 3,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 954152,
+      "startedAt": "2026-10-04T15:04:52.039Z",
+      "finishedAt": "2026-10-04T15:20:46.191Z",
+      "stdoutTail": "",
+      "stderrTail": ":\\\"R6 client/fence/identity closure is incomplete; preserve tenant\\\"}]\",\n    \"recoveryPath\": \"verification/a142-sales-return/20261004150453-58b21f11/business-recovery/0146-final.json\",\n    \"recoveryRecordCount\": 147,\n    \"requestOutcomeUncertain\": false,\n    \"requestsDrained\": true,\n    \"pendingRequests\": 0,\n    \"pendingBrowserWrites\": 0,\n    \"sharedStockRecheckedBeforeDeletion\": true,\n    \"identitiesClosed\": false,\n    \"businessRestored\": false,\n    \"phaseErrors\": [\n      {\n        \"phase\": \"fixture identity cleanup\",\n        \"message\": \"R6 identity cleanup failed: r_a142_2026100415045358b21f11_admin_e99885466575; R6 identity cleanup failed: r_a142_create_1ec964385599e394; closure diagnostics=[{\\\"userId\\\":\\\"19c2f0a8-3f11-4060-b95f-1e63146e0bf8\\\",\\\"username\\\":\\\"r_a142_2026100415045358b21f11_admin_e99885466575\\\",\\\"state\\\":{\\\"cleaned\\\":false,\\\"runtimeAccessCleaned\\\":false,\\\"closed\\\":false,\\\"principalDeleted\\\":false,\\\"retainedDisabled\\\":false,\\\"reusableTombstone\\\":false,\\\"forcedRedisSessionCount\\\":3,\\\"operationLogSchemaCount\\\":0},\\\"reportedErrorCount\\\":3,\\\"stages\\\":[{\\\"stage\\\":\\\"REDIS\\\",\\\"tool\\\":\\\"REDIS\\\",\\\"category\\\":\\\"INTENT_LIMIT\\\",\\\"code\\\":\\\"REGRESSION_DOCKER_INTENT_LIMIT_REACHED\\\",\\\"signal\\\":null,\\\"status\\\":null,\\\"elapsedMs\\\":365,\\\"admittedCount\\\":1024,\\\"limit\\\":1024},{\\\"stage\\\":\\\"OPERATION_LOG\\\",\\\"tool\\\":\\\"PSQL\\\",\\\"category\\\":\\\"INTENT_LIMIT\\\",\\\"code\\\":\\\"REGRESSION_DOCKER_INTENT_LIMIT_REACHED\\\",\\\"signal\\\":null,\\\"status\\\":null,\\\"elapsedMs\\\":373,\\\"admittedCount\\\":1024,\\\"limit\\\":1024},{\\\"stage\\\":\\\"RETAINED_IDENTITY\\\",\\\"tool\\\":\\\"PSQL\\\",\\\"category\\\":\\\"INTENT_LIMIT\\\",\\\"code\\\":\\\"REGRESSION_DOCKER_INTENT_LIMIT_REACHED\\\",\\\"signal\\\":null,\\\"status\\\":null,\\\"elapsedMs\\\":377,\\\"admittedCount\\\":1024,\\\"limit\\\":1024}]},{\\\"userId\\\":\\\"e3a7ba78-1d30-493e-b209-7d82eb0fcf27\\\",\\\"username\\\":\\\"r_a142_create_1ec964385599e394\\\",\\\"state\\\":{\\\"cleaned\\\":false,\\\"runtimeAccessCleaned\\\":false,\\\"closed\\\":false,\\\"principalDeleted\\\":false,\\\"retainedDisabled\\\":false,\\\"forcedRedisSessionCount\\\":0,\\\"operationLogSchemaCount\\\":0},\\\"reportedErrorCount\\\":3,\\\"stages\\\":[{\\\"stage\\\":\\\"QUARANTINE\\\",\\\"tool\\\":\\\"PSQL\\\",\\\"category\\\":\\\"INTENT_LIMIT\\\",\\\"code\\\":\\\"REGRESSION_DOCKER_INTENT_LIMIT_REACHED\\\",\\\"signal\\\":null,\\\"status\\\":null,\\\"elapsedMs\\\":368,\\\"admittedCount\\\":1024,\\\"limit\\\":1024},{\\\"stage\\\":\\\"REDIS\\\",\\\"tool\\\":\\\"REDIS\\\",\\\"category\\\":\\\"INTENT_LIMIT\\\",\\\"code\\\":\\\"REGRESSION_DOCKER_INTENT_LIMIT_REACHED\\\",\\\"signal\\\":null,\\\"status\\\":null,\\\"elapsedMs\\\":376,\\\"admittedCount\\\":1024,\\\"limit\\\":1024},{\\\"stage\\\":\\\"QUARANTINE\\\",\\\"tool\\\":\\\"PSQL\\\",\\\"category\\\":\\\"INTENT_LIMIT\\\",\\\"code\\\":\\\"REGRESSION_DOCKER_INTENT_LIMIT_REACHED\\\",\\\"signal\\\":null,\\\"status\\\":null,\\\"elapsedMs\\\":379,\\\"admittedCount\\\":1024,\\\"limit\\\":1024}]}]\"\n      },\n      {\n        \"phase\": \"residue count\",\n        \"message\": \"regression child process guard rejected execution: Docker lease intent limit was reached before launch\"\n      },\n      {\n        \"phase\": \"owned account cleanup\",\n        \"message\": \"R6 client/fence/identity closure is incomplete; preserve tenant\"\n      }\n    ]\n  },\n  \"ownedAccountSet\": {\n    \"label\": \"a142_main\",\n    \"plan\": {\n      \"code\": \"A209R6-A142_MAIN-5835F6D90AC7AA9A\",\n      \"schemaName\": \"tenant_r6_a142_main_5835f6d90ac7aa9a\",\n      \"name\": \"R6 a142_main 5835f6d90ac7aa9a\",\n      \"environment\": \"R6 owned 20261004150453-58b21f11\",\n      \"accountingPeriod\": \"2026-10\",\n      \"businessPeriod\": \"2026-10\"\n    },\n    \"attempted\": true,\n    \"ownershipVerified\": true,\n    \"clientsClosed\": true,\n    \"requestsDrained\": true,\n    \"identitiesClosed\": false,\n    \"removed\": false,\n    \"lastRecoveryPath\": \"verification/a209-r6/a142_main-5835f6d90ac7aa9a-007-identities.json\",\n    \"accountId\": \"29393c11-50d3-4091-859f-22e0704c6770\",\n    \"schemaOid\": \"957244\",\n    \"ownershipRecheckPassed\": true,\n    \"registeredActors\": 5,\n    \"drainedActors\": 5,\n    \"closedActors\": 3,\n    \"numberedDocuments\": 0\n  }\n}\n\nscripts/a142-sales-return-regression.mjs detected shared admin database-session drift or concurrent interference",
+      "sharedStateInvariantError": "scripts/a142-sales-return-regression.mjs detected shared admin database-session drift or concurrent interference",
+      "invocationEvidence": {
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "childScript": "scripts/a142-sales-return-regression.mjs",
+        "available": true,
+        "bytes": 996650,
+        "sha256": "55d7e05db9f88b1ce0cae1df6991d0c4ff1babac1db4f21a7aefebb2e9dc4959",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 1024,
+          "active": 1024,
+          "completed": 1024,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 268,
+            "redis-cli": 756,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ]
+}

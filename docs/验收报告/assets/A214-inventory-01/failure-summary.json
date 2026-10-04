@@ -1,0 +1,135 @@
+{
+  "taskId": "A214",
+  "runId": "8c151de375a5431d946a3c8e5ab87d53",
+  "selected": 31,
+  "executed": 21,
+  "passedScripts": 20,
+  "failedScripts": [
+    "scripts/a142-sales-return-regression.mjs"
+  ],
+  "unexecuted": 10,
+  "parentBadCount": 2,
+  "postflight": {
+    "ok": false,
+    "error": "suite postflight changed the shared BLD-TEST regression baseline: {\"rolePermissionMatrix\":{\"A142_LOW_2026100415045358B21F11\":{\"beforeEnabled\":null,\"afterEnabled\":true,\"missing\":[],\"added\":[\"sales.order.audit\"]}},\"sharedAdminSession\":\"suite postflight detected shared admin database-session drift or concurrent interference\"}"
+  },
+  "child": {
+    "runId": "20261004150453-58b21f11",
+    "ok": false,
+    "assertionsCompleted": 399,
+    "assertionPushOccursOnlyAfterTrue": true,
+    "businessFailure": null,
+    "coverage": {
+      "permissions": true,
+      "draftCasNarrowCopy": true,
+      "validationGuards": true,
+      "zeroAmountRollback": true,
+      "cnyUnreceived": true,
+      "usdFullyReceived": true,
+      "partiallyReceived": true,
+      "concurrentReturnAudit": true,
+      "arLockConcurrency": true,
+      "lifo": true,
+      "redSourceConflict": true,
+      "inventoryAndRefundGuards": true,
+      "saveVsSourceConcurrency": true,
+      "void": true,
+      "tenantIsolation": true,
+      "outputPermissions": true,
+      "listsSelectorsOutput": true,
+      "browser": true,
+      "reverseRestoration": true,
+      "operationLogs": true
+    },
+    "requestsDrained": true,
+    "requestOutcomeUncertain": false,
+    "stockRecovery": {
+      "baseline": {
+        "onHand": "153363.0000",
+        "reserved": "659.0000",
+        "available": "152704.0000"
+      },
+      "baselineVersion": "657",
+      "afterApiRecovery": {
+        "onHand": "153359.0000",
+        "reserved": "659.0000",
+        "available": "152700.0000"
+      },
+      "final": {
+        "onHand": "153363.0000",
+        "reserved": "659.0000",
+        "available": "152704.0000"
+      },
+      "exactRestore": {
+        "ownedTransactionCount": 22,
+        "balanceRestored": true,
+        "transactionsRestored": true
+      },
+      "expectedAfterApiRecovery": {
+        "onHand": "153359.0000",
+        "reserved": "659.0000",
+        "available": "152700.0000"
+      }
+    },
+    "identitiesClosed": false,
+    "businessRestored": false,
+    "ownedAccountSet": {
+      "label": "a142_main",
+      "plan": {
+        "code": "A209R6-A142_MAIN-5835F6D90AC7AA9A",
+        "schemaName": "tenant_r6_a142_main_5835f6d90ac7aa9a",
+        "name": "R6 a142_main 5835f6d90ac7aa9a",
+        "environment": "R6 owned 20261004150453-58b21f11",
+        "accountingPeriod": "2026-10",
+        "businessPeriod": "2026-10"
+      },
+      "attempted": true,
+      "ownershipVerified": true,
+      "clientsClosed": true,
+      "requestsDrained": true,
+      "identitiesClosed": false,
+      "removed": false,
+      "lastRecoveryPath": "verification/a209-r6/a142_main-5835f6d90ac7aa9a-007-identities.json",
+      "accountId": "29393c11-50d3-4091-859f-22e0704c6770",
+      "schemaOid": "957244",
+      "ownershipRecheckPassed": true,
+      "registeredActors": 5,
+      "drainedActors": 5,
+      "closedActors": 3,
+      "numberedDocuments": 0
+    }
+  },
+  "invocationEvidence": {
+    "runId": "8c151de375a5431d946a3c8e5ab87d53",
+    "childScript": "scripts/a142-sales-return-regression.mjs",
+    "available": true,
+    "bytes": 996650,
+    "sha256": "55d7e05db9f88b1ce0cae1df6991d0c4ff1babac1db4f21a7aefebb2e9dc4959",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 1024,
+      "active": 1024,
+      "completed": 1024,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 268,
+        "redis-cli": 756,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "resourceState": "Parent fixture cleanup passed; owned schema, role/permission and one grant remain, so overall recovery is incomplete.",
+  "fullUsed": 1,
+  "fullMaximum": 1,
+  "preparationReview": "a214_remaining_coverage retained the full 52 item contract and verified 3 reusable results; current 20 per-script PASS remain subject to safe incident closure."
+}
