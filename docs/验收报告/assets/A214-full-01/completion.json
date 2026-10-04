@@ -1,0 +1,22 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "full"
+  ],
+  "startedAt": "2026-10-04T13:54:55.464137+00:00",
+  "head": "3250d556456c34b63a929a502a06b8e0d55235c6",
+  "resultPath": "verification/regression-tier-full-latest.json",
+  "selectionSha256": "5c0d0106cc17c55f8f1e730902d9ffd7cd64f567e1531b19f34b34ccbfa9d4f8",
+  "exitCode": 1,
+  "finishedAt": "2026-10-04T14:23:54.205761+00:00",
+  "parent": {
+    "runId": "de2fc5747b944e07936e321413418fb5",
+    "ok": false,
+    "total": 51,
+    "expectedTotal": 166,
+    "okCount": null,
+    "badCount": 1,
+    "skipped": 115
+  }
+}

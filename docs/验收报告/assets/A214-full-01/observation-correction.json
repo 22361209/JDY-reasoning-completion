@@ -1,0 +1,8 @@
+{
+  "source": "a58-residue-observation.json",
+  "field": "loginFailureCount",
+  "originalValue": null,
+  "correctValue": 1,
+  "reason": "Original projection read failed_login_attempts; private snapshot actually contains failed_login_count=1. Full private row and original observation are unchanged.",
+  "snapshotSha256": "d57c93d5777b31dd5be2b8435f84328296d974c920f15ee6ebed8a020d51962a"
+}

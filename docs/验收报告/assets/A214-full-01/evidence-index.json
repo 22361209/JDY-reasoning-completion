@@ -1,0 +1,65 @@
+{
+  "taskId": "A214",
+  "runId": "de2fc5747b944e07936e321413418fb5",
+  "state": "full failed; A58 raw user recovery pending",
+  "files": [
+    {
+      "source": "verification/a214/full-01/a58-residue-observation.json",
+      "archived": "a58-residue-observation.json",
+      "sourceSha256": "1353f7eb3d5d867daf1587a2f81f75d8d00996aaf375dd8c116c99ffd2fca9cb",
+      "sha256": "1353f7eb3d5d867daf1587a2f81f75d8d00996aaf375dd8c116c99ffd2fca9cb",
+      "bytes": 1198,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/full-01/command.json",
+      "archived": "command.json",
+      "sourceSha256": "2d3c46178cdcf952f6d6ff47221a8e6a086755bad73a6936e80ea3c5e40bd383",
+      "sha256": "2d3c46178cdcf952f6d6ff47221a8e6a086755bad73a6936e80ea3c5e40bd383",
+      "bytes": 344,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/full-01/completion.json",
+      "archived": "completion.json",
+      "sourceSha256": "ecd152ed8ceb94217959a97d83e201543bfc7b27fa861b8361bc37a332c59143",
+      "sha256": "ecd152ed8ceb94217959a97d83e201543bfc7b27fa861b8361bc37a332c59143",
+      "bytes": 600,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/full-01/coverage.json",
+      "archived": "coverage.json",
+      "sourceSha256": "8e32e98986e7668317d0e121fe7252fa6aebfe4bbac926fb992970e09d206801",
+      "sha256": "8e32e98986e7668317d0e121fe7252fa6aebfe4bbac926fb992970e09d206801",
+      "bytes": 14680,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/full-01/parent-summary.json",
+      "archived": "parent-summary.json",
+      "sourceSha256": "b8ac51516a5b7d0f114c5163073be4c998f535d29cdfef71c8210ec325c78214",
+      "sha256": "b8ac51516a5b7d0f114c5163073be4c998f535d29cdfef71c8210ec325c78214",
+      "bytes": 208726,
+      "redactedFields": []
+    },
+    {
+      "source": "verification/a214/full-01/selection.json",
+      "archived": "selection.json",
+      "sourceSha256": "5c0d0106cc17c55f8f1e730902d9ffd7cd64f567e1531b19f34b34ccbfa9d4f8",
+      "sha256": "5c0d0106cc17c55f8f1e730902d9ffd7cd64f567e1531b19f34b34ccbfa9d4f8",
+      "bytes": 34512,
+      "redactedFields": []
+    },
+    {
+      "source": "derived from immutable private snapshot",
+      "archived": "observation-correction.json",
+      "sha256": "8bfb426042bdc970b764f7275fa12c700d915a50f801554b1cbe3dc73abcc780",
+      "bytes": 390
+    }
+  ],
+  "excluded": [
+    "runner.log duplicates parent outputs",
+    "private recovery snapshot contains credentials"
+  ]
+}

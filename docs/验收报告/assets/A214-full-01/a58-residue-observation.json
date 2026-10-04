@@ -1,0 +1,28 @@
+{
+  "capturedAt": "2026-10-04T14:30:23.795426+00:00",
+  "parentRunId": "de2fc5747b944e07936e321413418fb5",
+  "userId": "52131d55-3935-430c-b304-37fd5f4fa3b5",
+  "username": "a58u142257",
+  "displayName": "A58 回归员工",
+  "createdAt": "2026-10-04T14:23:00.340784+00:00",
+  "createdWithinFailedChildInterval": true,
+  "roles": 1,
+  "grants": 1,
+  "sessionScopes": 0,
+  "ownLogCount": 2,
+  "enabled": true,
+  "createdBy": null,
+  "updatedBy": null,
+  "sessionGeneration": 0,
+  "activeSessionTokenPresent": false,
+  "loginFailureCount": null,
+  "privateSnapshot": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a214-a58-recovery-k89iacr_/snapshot.json",
+  "snapshotSha256": "d57c93d5777b31dd5be2b8435f84328296d974c920f15ee6ebed8a020d51962a",
+  "passwordVerification": {
+    "initialPasswordMatches": true,
+    "resetPasswordMatches": false
+  },
+  "otherUsersDigest": "8a29a8be9e94b3c1264df45c86e8788b60859636a63b3aed0ef1e2bbaf99a5a8",
+  "accountRegistryDigest": "e21f5719d890dc91509cdc5e9cacd7f9de5444d2f05b198467c4b57bd38f4681",
+  "note": "Read-only exact capture of current-run raw A58 fixture. Parent closure does not cover this unregistered identity. No recovery mutation performed."
+}

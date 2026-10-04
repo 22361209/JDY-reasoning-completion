@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-10-04T14:42:51.068877+00:00",
+  "files": 7,
+  "integrity": true,
+  "privateCredentialLiteralsAbsent": true,
+  "encodedCredentialsAbsent": true,
+  "rawCredentialFieldsAbsent": true,
+  "originalFailuresPreserved": true,
+  "limitations": "Pattern/literal scan is not a claim that all arbitrary business strings are non-sensitive."
+}
