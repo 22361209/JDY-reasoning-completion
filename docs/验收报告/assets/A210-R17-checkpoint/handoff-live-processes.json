@@ -1,0 +1,9 @@
+{
+  "taskId": "A210-R17",
+  "checkedAt": "2026-10-04T04:22:11.034837+00:00",
+  "matchingLiveProcesses": [],
+  "canonicalSuiteLockAbsent": true,
+  "actualFirstAbsent": true,
+  "scope": "process table filtered to specific offline probes/watchdog and unstarted A141/collector; raw process arguments excluded",
+  "observationCorrection": "first read rejected invalid UTF8 in unrelated process arguments; wide byte capture with replacement used for safe ASCII path matching"
+}

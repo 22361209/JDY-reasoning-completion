@@ -1,0 +1,36 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:371
+  const error = new TrustedError(`regression child process guard rejected execution: ${message}`);
+                ^
+
+Error: regression child process guard rejected execution: control descriptor metadata is unavailable
+    at fail (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:371:17)
+    at captureControlDescriptorProof (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:418:5)
+    at installGuard (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:2040:27)
+    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-child-process-guard.mjs:2362:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)
+    at async node:internal/modules/esm/loader:650:26
+    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/[eval1]:3:19 {
+  code: 'REGRESSION_CHILD_PROCESS_GUARD_REJECTED'
+}
+
+Node.js v26.5.1
+
+
+1 !== 0
+
+    at createSealedLedger (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/regression-detached-spawn-ledger-contract.mjs:107:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/regression-detached-spawn-ledger-contract.mjs:152:18 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.5.1

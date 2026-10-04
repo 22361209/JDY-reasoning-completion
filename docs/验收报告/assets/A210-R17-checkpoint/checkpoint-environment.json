@@ -1,0 +1,23 @@
+{
+  "taskId": "A210-R17",
+  "at": "2026-10-04T04:16:15.282914+00:00",
+  "runtimeStateFileHashes": [
+    {
+      "path": "verification/a207/isolated-runtime-state.json",
+      "sha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+      "matchesBaseline": true
+    },
+    {
+      "path": "verification/a207/application-state.json",
+      "sha256": "66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0",
+      "matchesBaseline": true
+    }
+  ],
+  "canonicalSuiteLockAbsent": true,
+  "actualFirstDirectoryAbsent": true,
+  "businessExecutionStarted": false,
+  "limits": [
+    "State files establish unchanged recorded identity; no new DB residue claim is inferred.",
+    "The offline guard contract includes local child processes and browser probes; this is not A141 business acceptance."
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R17",
+  "reviewKind": "independent-source-and-contract-static-review",
+  "reviewedAt": "2026-10-04T04:05:19.584035+00:00",
+  "verdict": "PASS",
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "3784702accc65a4a9b86d9cc33e22ebbb85ee9986c82bb7b14216452a75144fa"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "fea410eb869c42db685cc1ee65d705654fe8fcacfe9e22cc9317a0a7df7e1475"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "89e8f0cc25b394c2f330a69411db78bf1c47d56b7b88a955333ecc5293f74dbb"
+    },
+    {
+      "path": "scripts/helpers/regression-detached-spawn-ledger.mjs",
+      "sha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77"
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "cad02e4c233e76922c3bcf2b55f65c4b89f84f0159fa33a1cc2fb9732a85dc00"
+    },
+    {
+      "path": "scripts/a210-r17-cleanup-diagnostics-contract.mjs",
+      "sha256": "9901acf030913a4eea035fa66f924e560a553e28511d8328e758fb6f69a83408"
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "9a4e3fe42a456c81a14ae01d6e1e8297a7d15c547d0546890126a654a3dd94db"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "e4987f0dc63cdfb457e0e5598a9fa5636821f04f769b8d421ddb109d2a1d2136"
+    },
+    {
+      "path": "scripts/regression-detached-spawn-ledger-contract.mjs",
+      "sha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a"
+    }
+  ],
+  "protectedBusinessSource": {
+    "path": "scripts/a141-formal-settlement-regression.mjs",
+    "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+    "unchanged": true
+  },
+  "checks": [
+    {
+      "id": "frozenNineSources",
+      "status": "PASS",
+      "evidence": "All five production files and four contracts match the author/root final SHA pins."
+    },
+    {
+      "id": "boundedProjection",
+      "status": "PASS",
+      "evidence": "Stages/tools/categories/codes/signals are explicit enums, integers are safe and bounded, getters/unknown fields are not evaluated or copied; unknown values become UNKNOWN/null."
+    },
+    {
+      "id": "originalWrapperMessages",
+      "status": "PASS",
+      "evidence": "runPsql/redisCommand/redisCommandBuffer retain original safe messages and command options; only safe diagnostic provenance is added."
+    },
+    {
+      "id": "wrapperToClosure",
+      "status": "PASS",
+      "evidence": "WeakMap preserves the sanitized command diagnostic through actual quarantine, Redis, operation-log, identity-delete and retained-identity catches."
+    },
+    {
+      "id": "errorCount",
+      "status": "PASS",
+      "evidence": "Counts use original error occurrences before message deduplication; initial failures and generic nonclosed fallback retain accurate counts."
+    },
+    {
+      "id": "immediateLookupFailure",
+      "status": "PASS",
+      "evidence": "Existing immediate lookup failure still throws at the same boundary, now carrying previous safe closure diagnostics; it does not continue deletion."
+    },
+    {
+      "id": "fenceAndHardDisable",
+      "status": "PASS",
+      "evidence": "Request-fence and hard-disable errors retain separate bounded stages/counts without changing existing fail/retain behavior."
+    },
+    {
+      "id": "logoutFixedScalars",
+      "status": "PASS",
+      "evidence": "Actual REGRESSION_LOGOUT_FAILED reads only own diagnostic.status/elapsedMs then sanitizes; original logoutFailure message and cause structure remain unchanged and no causes are copied to the new projection."
+    },
+    {
+      "id": "controllerProjection",
+      "status": "PASS",
+      "evidence": "Owned controller re-projects diagnostics independently without importing auth initialization; journals copy only safe stage fields and bounded errorCount."
+    },
+    {
+      "id": "actorsAndTenant",
+      "status": "PASS",
+      "evidence": "All actors remain attempted in existing reverse order; closed accounting and tenant cleanup refusal remain unchanged on any identity failure."
+    },
+    {
+      "id": "guardThreshold",
+      "status": "PASS",
+      "evidence": "1024 threshold, TrustedError, original message and pre-intent/pre-launch rejection timing remain unchanged; only fixed code/count/limit facts are attached."
+    },
+    {
+      "id": "guardActualContract",
+      "status": "PASS",
+      "evidence": "Contract executes actual prepare/fail/signed append with modeled writes: 1023 admits once to 1024; subsequent 1024 rejection adds no write/endpoint/sequence. No 1024 Docker calls are needed."
+    },
+    {
+      "id": "ledgerVerifiedCounts",
+      "status": "PASS",
+      "evidence": "Summary is produced after stable read and signature/sequence/chain validation. Docker total/tool counts include aborted intents; completed+aborted+pending equals admitted total; spawn counts remain separate."
+    },
+    {
+      "id": "exactRawBytes",
+      "status": "PASS",
+      "evidence": "Summary byte length/SHA use the same original stable Buffer, including unsigned partial trailing bytes; parsing and existing signature/closure rules are unchanged."
+    },
+    {
+      "id": "noLedgerSecrets",
+      "status": "PASS",
+      "evidence": "Summary contains only byte/SHA/boolean/count/fixed-tool fields; no tokens, key material, application names, raw ledger records or process identities."
+    },
+    {
+      "id": "parentBeforeRemoval",
+      "status": "PASS",
+      "evidence": "Normal completion and watchdog closure capture evidence before signed-ledger removal; available=false is explicit for unreadable/unverified/missing references and has no fabricated zero counts."
+    },
+    {
+      "id": "parentFailureTerminal",
+      "status": "PASS",
+      "evidence": "Capture also runs in active-child finally; final top-level dockerLeaseClosure.invocationEvidence survives failures before results.push, with runId and childScript binding."
+    },
+    {
+      "id": "authControllerContract",
+      "status": "PASS",
+      "evidence": "Local contract executes actual wrappers, closure, actor cleanup and controller journal projection with explicit I/O models, injection-hit assertions, all-actor attempts and secret decoys."
+    },
+    {
+      "id": "logoutContract",
+      "status": "PASS",
+      "evidence": "Local contract now executes actual logoutFailure with status503 through actor cleanup, asserting bounded elapsed/status and no cause/diagnostic-object copy."
+    },
+    {
+      "id": "ledgerContract",
+      "status": "PASS",
+      "evidence": "Existing signature/tamper/seal/partial contracts are extended with real signed completed/aborted/pending records and a truncated non-UTF8 tail byte whose raw SHA/size must match."
+    },
+    {
+      "id": "parentContractLimit",
+      "status": "PASS",
+      "evidence": "Actual runner capture/ACK functions and final-summary expression are modeled for ACK failure, auxiliary failure, unavailable ledger and missing reference. Full runner execution is deliberately not claimed."
+    },
+    {
+      "id": "a141Unchanged",
+      "status": "PASS",
+      "evidence": "A141 source SHA is unchanged; original business assertions, 17 coverage groups and controlled creation-failure stage are not altered."
+    },
+    {
+      "id": "scope",
+      "status": "PASS",
+      "evidence": "No product/backend/frontend/migration/catalog/manifest changes reviewed or required; this stage adds bounded diagnostics and evidence, not a cleanup policy or limit increase."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "R17-F1",
+      "issue": "Raw ledger was decoded then re-encoded for bytes/SHA, changing a partial non-UTF8 tail.",
+      "resolution": "Same stable read now retains Buffer for raw length/SHA; actual signed-ledger contract adds a truncated 0xe4 tail and checks raw file byte equality.",
+      "files": [
+        "scripts/helpers/regression-detached-spawn-ledger.mjs",
+        "scripts/regression-detached-spawn-ledger-contract.mjs"
+      ]
+    },
+    {
+      "id": "R17-F2",
+      "issue": "Existing logout wrapper status/elapsed were not carried by the new scalar projection.",
+      "resolution": "Only fixed own status/elapsed scalars are extracted and re-sanitized; actual logoutFailure503 case covers propagation without arbitrary cause traversal.",
+      "files": [
+        "scripts/helpers/regression-auth.mjs",
+        "scripts/a210-r17-cleanup-diagnostics-contract.mjs"
+      ]
+    }
+  ],
+  "blockingFindings": [],
+  "execution": {
+    "testsRun": false,
+    "syntaxCommandsRun": false,
+    "dockerOrServiceRun": false,
+    "databaseOrApiAccess": false,
+    "repositoryWritten": false,
+    "method": "Read-only diff/source inspection and byte hashing; only this /tmp report is written."
+  },
+  "limits": [
+    "This review does not claim that any offline contract or targeted A141 execution passed; root owns the once-only execution stage.",
+    "Local VM contracts model external I/O and selected actual source boundaries; they do not prove real PostgreSQL/Redis cleanup, full runner scheduling or actual incident causality.",
+    "A safe summary confirms verified prefix counts and raw byte identity seen by the parent; it is not the original signed ledger and cannot independently reconstruct/re-verify the complete secret-bearing chain.",
+    "partial and sealed must be interpreted together; incomplete/unverified evidence cannot be turned into zero or a complete closure claim.",
+    "A count of 1024 alone does not establish guard rejection. Only the matching new fixed limit diagnostic plus the same run verified count can support that conclusion; old R15 cause remains unproven.",
+    "Historical A141 results and R15/A196 unexecuted coverage remain unchanged."
+  ],
+  "conclusion": "No unresolved blocking source finding. The frozen candidate is ready for root to execute the specified single offline stage, followed by the authorized single targeted run if the required checks pass."
+}

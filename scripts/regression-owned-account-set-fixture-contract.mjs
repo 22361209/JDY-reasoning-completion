@@ -40,7 +40,13 @@ async function run(name, test, { label = "a141_main" } = {}) {
       return { state, activeCount: badActiveCount };
     },
     cleanup: async () => {
-      if (userId === actorId) { ownerClosed = true; audit = false; if (identityFailure) throw new Error("contract cleanup failure"); }
+      if (userId === actorId) { ownerClosed = true; audit = false; if (identityFailure) throw Object.assign(new Error("contract cleanup failure"), {
+        cleanup: { closed: false, errorCount: 2, diagnostics: [
+          { stage: "REDIS", tool: "REDIS", category: "INTENT_LIMIT", code: "REGRESSION_DOCKER_INTENT_LIMIT_REACHED", admittedCount: 1024, limit: 1024,
+            stderr: "contract-secret-cookie", message: "contract-secret-cookie" },
+          { stage: "OPERATION_LOG", tool: "PSQL", category: "SUBPROCESS_EXIT", code: "contract-secret-cookie", status: 1 }
+        ] }
+      }); }
       else businessActorClosed = true;
       return { closed: true };
     }
@@ -128,7 +134,9 @@ async function run(name, test, { label = "a141_main" } = {}) {
         dropFailure = dropFailure, drainFailure = drainFailure, identityFailure = identityFailure,
         collision = collision, responseLost = responseLost, audit = audit, badDrainState = badDrainState,
         badActiveCount = badActiveCount, unknownRegistry = unknownRegistry } = changes); },
-      state: () => ({ active, dropCalls, ownerClosed, businessActorClosed }) });
+      state: () => ({ active, dropCalls, ownerClosed, businessActorClosed }),
+      identityJournal: () => JSON.parse(readFileSync(path.join(root, "verification/a209-r6",
+        readdirSync(path.join(root, "verification/a209-r6")).filter(n => n.endsWith("-identities.json")).sort().at(-1)), "utf8")) });
     const files = readdirSync(path.join(root, "verification/a209-r6"));
     for (const name of files) {
       const p = path.join(root, "verification/a209-r6", name);
@@ -185,11 +193,16 @@ await run("CLOSED with an active request must retain tenant", async ({ fixture, 
   await assert.rejects(fixture.drain({ clientsClosed: true })); await fixture.cleanupIdentities();
   await assert.rejects(fixture.cleanup({ businessRestored: true })); assert.equal(state().dropCalls, 0);
 });
-await run("identity failure attempts all actors and retains tenant", async ({ fixture, secondActor, set, state }) => {
+await run("identity failure attempts all actors and retains tenant", async ({ fixture, secondActor, set, state, identityJournal }) => {
   await fixture.create(); await fixture.registerActor(secondActor); await fixture.drain({ clientsClosed: true });
   set({ identityFailure: true }); await assert.rejects(fixture.cleanupIdentities());
   await assert.rejects(fixture.cleanup({ businessRestored: true }));
   assert(state().ownerClosed && state().businessActorClosed && state().dropCalls === 0);
+  const diagnostic = identityJournal().diagnostics[0];
+  assert.equal(diagnostic.reportedErrorCount, 2);
+  assert.equal(diagnostic.stages[0].admittedCount, 1024); assert.equal(diagnostic.stages[0].limit, 1024);
+  assert.equal(diagnostic.stages[1].code, "UNKNOWN"); assert.equal(diagnostic.stages[1].status, 1);
+  assert(!JSON.stringify(diagnostic).includes("contract-secret-cookie"));
 });
 await run("business rollback failure refuses deletion", async ({ fixture, close, state }) => {
   await fixture.create(); await assert.rejects(close(false), /rollback incomplete/); assert.equal(state().dropCalls, 0);

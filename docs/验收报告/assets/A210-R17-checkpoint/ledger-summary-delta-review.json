@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "taskId": "A210-R17",
+  "reviewKind": "narrow-ledger-summary-delta-and-existing-guard-prefix-review",
+  "generatedAt": "2026-10-04T04:23:49.930111+00:00",
+  "verdict": "PASS",
+  "source": {
+    "path": "scripts/a210-r17-cleanup-diagnostics-contract.mjs",
+    "sha256": "cdb053350615e91ba09b7d82afda76b3a829d0e63ce73a545da44c8ea812139e",
+    "previousSha256": "9901acf030913a4eea035fa66f924e560a553e28511d8328e758fb6f69a83408"
+  },
+  "priorStaticReview": {
+    "path": "/tmp/a210-r17-source-review.json",
+    "sha256": "abde399294efb23dc4485438e03d9dbbe9ec7cb4048632e97c4ee37518805e22"
+  },
+  "unchangedProductionAndExistingContracts": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "3784702accc65a4a9b86d9cc33e22ebbb85ee9986c82bb7b14216452a75144fa",
+      "matchesPriorReview": true
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "fea410eb869c42db685cc1ee65d705654fe8fcacfe9e22cc9317a0a7df7e1475",
+      "matchesPriorReview": true
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "89e8f0cc25b394c2f330a69411db78bf1c47d56b7b88a955333ecc5293f74dbb",
+      "matchesPriorReview": true
+    },
+    {
+      "path": "scripts/helpers/regression-detached-spawn-ledger.mjs",
+      "sha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77",
+      "matchesPriorReview": true
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "cad02e4c233e76922c3bcf2b55f65c4b89f84f0159fa33a1cc2fb9732a85dc00",
+      "matchesPriorReview": true
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "9a4e3fe42a456c81a14ae01d6e1e8297a7d15c547d0546890126a654a3dd94db",
+      "matchesPriorReview": true
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "e4987f0dc63cdfb457e0e5598a9fa5636821f04f769b8d421ddb109d2a1d2136",
+      "matchesPriorReview": true
+    },
+    {
+      "path": "scripts/regression-detached-spawn-ledger-contract.mjs",
+      "sha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a",
+      "matchesPriorReview": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "D1",
+      "status": "PASS",
+      "detail": "The original sixteen case bodies are byte-identical; only the explicit !ledgerOnly wrapper and original count assertion were added."
+    },
+    {
+      "id": "D2",
+      "status": "PASS",
+      "detail": "CLI accepts only no arguments or exact --ledger-summary-only; selected scope executes four new cases, default executes twenty; output names the scope and its limitations."
+    },
+    {
+      "id": "D3",
+      "status": "PASS",
+      "detail": "New cases import actual production initializer and reader. The real initializer creates private ledger/key descriptors; records use real Ed25519 signatures and complete accepted synthetic metadata; no production validation is replaced."
+    },
+    {
+      "id": "D4",
+      "status": "PASS",
+      "detail": "Five Docker tool types include completed, aborted and pending records; totals count the aborted intent while recovery list excludes it. Independent fixed expectations cover Docker and spawn counters."
+    },
+    {
+      "id": "D5",
+      "status": "PASS",
+      "detail": "Non-UTF8 partial bytes 0xff/0xe4 must be present in exact file byte length/SHA but excluded from counts. requireClosed rejects pending/partial fixture."
+    },
+    {
+      "id": "D6",
+      "status": "PASS",
+      "detail": "Tampering a signed applicationName without re-signing must produce the specific signature-invalid refusal; original bytes restored before subsequent seal."
+    },
+    {
+      "id": "D7",
+      "status": "PASS",
+      "detail": "Real signed seal and requireClosed true validate exact counts and final complete projection; no real process/Docker completion is claimed."
+    },
+    {
+      "id": "D8",
+      "status": "PASS",
+      "detail": "Public summary keys and secret bait exclusion are asserted. Temporary unique directory is 0700, actual helper files 0600; finally closes descriptors and removes only that generated directory."
+    },
+    {
+      "id": "G1",
+      "status": "PASS",
+      "detail": "Existing guard source lines 34-65 execute actual prepare/append/fail synchronously, with real signing and explicit external models. 1023 admission reaches 1024; both subsequent 1024 attempts reject before append/endpoint/sequence change. No catch or skip branch precedes later probe."
+    },
+    {
+      "id": "G2",
+      "status": "PASS",
+      "detail": "Both preserved failures reach later lines 964 and 956/958 under unchanged guard source SHA. Thus top-level boundary assertions completed in both executions; the full contract remains failed."
+    }
+  ],
+  "existingGuardRunEvidence": [
+    {
+      "receiptPath": "verification/a210-r17/offline-01/receipt.json",
+      "receiptSha256": "abb05bfc77c684b43310c1ff94dc82e7fe8ac6111040b0cae9941b87989bb79a",
+      "stderrPath": "verification/a210-r17/offline-01/03.stderr.log",
+      "stderrSha256": "e620294fdd1673e8d42b41c6778a9a34b621226a38a4b3e3fbea5a00d7b6dfe0",
+      "exitCode": 1,
+      "terminalStackLine": 964,
+      "terminalStackLinePresent": true
+    },
+    {
+      "receiptPath": "verification/a210-r17/offline-02/receipt.json",
+      "receiptSha256": "c6cfb6fb143c2d9cedc47c9a4e6eca846bca0a9f55e4c12218bf86b83d5bb512",
+      "stderrPath": "verification/a210-r17/offline-02/01.stderr.log",
+      "stderrSha256": "77229e12340ac7c631094fad19c88ca08260067777129178135fd726e28bab75",
+      "exitCode": 1,
+      "terminalStackLine": 956,
+      "terminalStackLinePresent": true
+    }
+  ],
+  "limits": [
+    "This is static review; reviewer ran no contracts, syntax checks, tests, services, Docker, DB, API or Redis. Only read-only source/receipt/hash comparison and this /tmp report write were performed.",
+    "Supplemental four cases require one root execution; this review itself is not an execution PASS.",
+    "The older full guard and full ledger contract failures remain preserved and unresolved by this supplemental entry. No A141 execution or R17 acceptance is claimed.",
+    "Synthetic signed process/command records prove reader/signature/projection behavior only, not real Docker/process cleanup or the historical incident cause.",
+    "Latest docs12 scheduling supersedes the former immediate A141/R18 path: save an unaccepted R17 checkpoint then proceed to A211 when root confirms the stated handoff conditions."
+  ],
+  "blockingFindings": []
+}

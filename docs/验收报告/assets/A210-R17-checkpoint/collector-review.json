@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R17",
+  "reviewKind": "Narrow static capture-tool review, no execution",
+  "reviewedAt": "2026-10-04T03:53:30.062477+00:00",
+  "verdict": "PASS",
+  "scriptPath": "/tmp/a210-r17-run.py",
+  "scriptSha256": "0a0d01c805b0d8fd3683a742b928b6e3f4ab5af96ba26ee7d01b2853797aabcd",
+  "execution": {
+    "collectorExecuted": false,
+    "testsOrBusinessIO": false,
+    "repositoryModified": false,
+    "onlyReviewWritten": "/tmp/a210-r17-capture-review.json"
+  },
+  "findings": [],
+  "acceptedChecks": [
+    "Fixed area:security --only A141 command; no --continue or alternate business entry.",
+    "Exclusive actual-first creation prevents automatic rerun; existing suite lock refused rather than recovered.",
+    "Known A141 source pin and runtime/application byte pins checked before launch; required offline receipt ok/sources enforced.",
+    "Stable NOFOLLOW per-file read compares fd and path identity, bounded 64 MiB; content-addressed raw objects and per-observation journal preserve distinct versions.",
+    "Only unique A141 result/recovery/screenshots and a141 controller paths considered; fixed latest A141 result excluded.",
+    "No raw guard/identity ledger read or copied; owner transition includes only runId/state/childScript/childPid.",
+    "New parent verified invocation summary does not require collector hardcoding before writer freeze; complete raw runner should remain authoritative."
+  ],
+  "limits": [
+    "This review did not run collector, AST, tests or services.",
+    "Polling captures observations rather than proving a terminal artifact version; final acceptance must bind completedAt, exact child run ID and source paths to the selected parent entry.",
+    "Updated parent summary structure is not frozen yet; only existing preflight and normal paths were examined.",
+    "No R16 re-audit or stale resource operations were performed."
+  ],
+  "history": [
+    {
+      "reviewedAt": "2026-10-04T03:51:56.556947+00:00",
+      "verdict": "FAIL",
+      "scriptSha256": "947c6124509f67851ff31bd951c4c3f468410783cddcd57bb115a9865d1fa488",
+      "findings": [
+        {
+          "id": "PREFLIGHT_PARENT_RECORD_LOSS",
+          "priority": "blocking",
+          "lines": [
+            113,
+            114,
+            115,
+            120,
+            121,
+            122
+          ],
+          "problem": "Current parent preflight summary has no runId and omits normal closure fields. The collector gates raw runner preservation on a new nonempty runId, so a newly published zero-script failure is not preserved. JSON parsing also precedes saving bytes, and schema accesses can throw before terminal.json is written.",
+          "source": "scripts/run-regression-tier.mjs preflight summary around lines 423-442",
+          "minimumFix": "If latest byte SHA differs from the start snapshot, save original bytes first even without runId or valid normal schema. Then classify parse/schema/run binding with safe unavailable values and persist terminal before final assertions. Unchanged old latest is historical, not current. Do not fabricate a runId."
+        },
+        {
+          "id": "BASELINE_RESTORATION_AS_NEW_CHILD",
+          "priority": "blocking",
+          "lines": [
+            76,
+            81
+          ],
+          "problem": "Parent restores baseline artifact files via temporary-file rename. Every historical A141 result/recovery/PNG/controller path may therefore acquire new inode/mtime although its old content is restored. Current stat-only skip admits these old files and adds historical IDs to childRunIds.",
+          "source": "scripts/helpers/regression-artifact-safety.mjs:214-235",
+          "minimumFix": "For this A141 run-only artifact set, skip every candidate path present in the startup baseline, regardless of later stat. Validate result/recovery JSON runId equals its unique directory name; preserve only newly created A141 main/fault controller candidates and bind their runId during final selection. Do not treat historical restoration as current capture."
+        }
+      ]
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "PREFLIGHT_PARENT_RECORD_LOSS",
+      "status": "resolved",
+      "lines": [
+        120,
+        125,
+        127,
+        129,
+        143,
+        145,
+        148
+      ],
+      "evidence": "Any changed latest bytes are privately saved before JSON parsing or runId/schema binding. New zero-script summaries without runId retain raw bytes and explicit classification; absent closure values are null. Parse/classification failures are caught, terminal is saved before final completion decision. Nonzero parent exit remains nonzero; parent zero without complete binding becomes collector 1."
+    },
+    {
+      "id": "BASELINE_RESTORATION_AS_NEW_CHILD",
+      "status": "resolved",
+      "lines": [
+        75,
+        84
+      ],
+      "evidence": "Every candidate path existing at startup is excluded regardless of inode/mtime changes. New unique result/recovery runId must match the containing directory; PNG association is the containing run directory. Controller records retain explicit runId for final parent/child binding."
+    }
+  ],
+  "reReviewScope": "Only the two previously reported preservation/attribution fixes were reviewed. Original fixed command, source pins, exclusive actual-first and no raw-ledger/capability-copy boundaries remain unchanged.",
+  "conclusion": "The two concrete capture gaps are repaired. The collector can proceed after the actual offline source receipt is created and all writers freeze. Final parent summary structure and actual artifact completeness remain evidence-review duties."
+}

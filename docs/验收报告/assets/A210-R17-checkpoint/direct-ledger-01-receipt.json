@@ -1,0 +1,13 @@
+{
+  "command": [
+    "node",
+    "scripts/a210-r17-cleanup-diagnostics-contract.mjs",
+    "--ledger-summary-only"
+  ],
+  "contractSha256": "cdb053350615e91ba09b7d82afda76b3a829d0e63ce73a545da44c8ea812139e",
+  "exitCode": 0,
+  "durationMs": 79,
+  "stdoutSha256": "f58a1ce694e42aba665cd36aeaf91a01e4c033e98cb67ed0ebc76b61bcb9263a",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "scope": "direct ledger summary delta only; old complete guard/ledger failures unchanged"
+}

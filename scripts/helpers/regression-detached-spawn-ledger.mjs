@@ -230,7 +230,7 @@ function validateReference(secretDir, reference) {
   return path.join(secretDir, reference.file);
 }
 
-function readStableLedgerFile(ledgerPath, reference) {
+function readStableLedgerFile(ledgerPath, reference, { bytes = false } = {}) {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const descriptor = openSync(ledgerPath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
     try {
@@ -254,7 +254,7 @@ function readStableLedgerFile(ledgerPath, reference) {
         || after.size > maximumLedgerBytes) {
         throw new Error("regression detached spawn ledger identity or size changed");
       }
-      if (offset === before.size && after.size === before.size) return content.toString("utf8");
+      if (offset === before.size && after.size === before.size) return bytes ? content : content.toString("utf8");
     } finally {
       closeSync(descriptor);
     }
@@ -272,7 +272,8 @@ export function readRegressionDetachedSpawnLedger({
   const ledgerPath = validateReference(secretDir, reference);
   const pathMetadata = lstatSync(ledgerPath);
   assertPrivateLedgerMetadata(pathMetadata, "regression detached spawn ledger");
-  const raw = readStableLedgerFile(ledgerPath, reference);
+  const rawBytes = readStableLedgerFile(ledgerPath, reference, { bytes: true });
+  const raw = rawBytes.toString("utf8");
   const hasPartialRecord = raw.length > 0 && !raw.endsWith("\n");
   const lineParts = raw.split("\n");
   if (raw.endsWith("\n")) lineParts.pop();
@@ -458,6 +459,18 @@ export function readRegressionDetachedSpawnLedger({
   }
   return {
     path: ledgerPath,
+    // Only this fully signature-checked prefix contributes counts. A partial
+    // tail is included in the raw byte digest, never counted as an intent.
+    safeSummary: {
+      available: true, bytes: rawBytes.length, sha256: createHash("sha256").update(rawBytes).digest("hex"),
+      sealed, partial: hasPartialRecord,
+      docker: { intent: dockerIntents.size, active: dockerIntents.size - abortedDockerIntentIds.size,
+        completed: completedDockerIntentIds.size, aborted: abortedDockerIntentIds.size,
+        pending: dockerIntents.size - completedDockerIntentIds.size - abortedDockerIntentIds.size,
+        tools: Object.fromEntries(["psql", "redis-cli", "pg_dump", "createdb", "dropdb"].map(tool =>
+          [tool, [...dockerIntents.values()].filter(row => row.tool === tool).length])) },
+      spawn: { intent: intents.size, spawned: members.length, failed: failedCount, pending: pendingIntentIds.length }
+    },
     members: members.sort((left, right) => left.pid - right.pid),
     dockerIntents: [...dockerIntents.values()]
       .filter(({ id }) => !abortedDockerIntentIds.has(id))

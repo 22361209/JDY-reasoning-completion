@@ -1,0 +1,35 @@
+{
+  "ok": true,
+  "scope": "ledger-summary-only",
+  "count": 4,
+  "cases": [
+    {
+      "name": "real signed ledger summary counts completed, aborted, pending and every tool",
+      "ok": true
+    },
+    {
+      "name": "partial non-UTF8 tail hashes original bytes and counts only the signed prefix",
+      "ok": true
+    },
+    {
+      "name": "tampering a signed command rejects instead of returning a trusted summary",
+      "ok": true
+    },
+    {
+      "name": "actual signed seal closes the fixture and retains only the safe projection",
+      "ok": true
+    }
+  ],
+  "sourceSha256": {
+    "scripts/helpers/regression-auth.mjs": "3784702accc65a4a9b86d9cc33e22ebbb85ee9986c82bb7b14216452a75144fa",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "89e8f0cc25b394c2f330a69411db78bf1c47d56b7b88a955333ecc5293f74dbb",
+    "scripts/run-regression-tier.mjs": "cad02e4c233e76922c3bcf2b55f65c4b89f84f0159fa33a1cc2fb9732a85dc00",
+    "scripts/helpers/regression-detached-spawn-ledger.mjs": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77"
+  },
+  "limits": [
+    "The original sixteen cases execute actual source functions with explicit external I/O models and are skipped in ledger-summary-only mode.",
+    "The four ledger cases use the actual initializer and reader, real Ed25519 signatures and temporary private files; signed process/command records are synthetic and launch nothing.",
+    "No PostgreSQL, Redis, HTTP, Docker, guard, browser or full runner executes. The older full guard/ledger contracts and A141 have not passed through this supplemental entry.",
+    "These checks do not establish a real cleanup failure cause or prove process/Docker closure."
+  ]
+}

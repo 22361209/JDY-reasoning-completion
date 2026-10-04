@@ -199,6 +199,7 @@ if (listOnly) {
 const safeTier = resultTier.replace(/[^a-zA-Z0-9_-]/g, "-");
 const resultPath = path.join(verificationDir, `regression-tier-${safeTier}-latest.json`);
 const results = [];
+const childInvocationEvidence = [];
 const runId = randomUUID().replaceAll("-", "");
 const requestFenceControlToken = randomUUID().replaceAll("-", "");
 const requestFenceControlDigest = createHash("sha256").update(requestFenceControlToken).digest("hex");
@@ -599,6 +600,7 @@ try {
       setupError = [setupError, error instanceof Error ? error.message : String(error)].filter(Boolean).join("; ");
     }
     const lingeringChildError = await closeCompletedChildGroup(completedChild);
+    captureChildInvocationEvidence(completedChild);
     // Completion can race a signed watchdog's final short-lived descendants.
     // Persist any safely reconciled identities before the suite advances, so a
     // crash after the bounded cleanup retains the same exact-member evidence.
@@ -720,7 +722,8 @@ try {
         credentials.password,
         [...(result.sensitiveValues || []), childProcessGuardToken]
       )),
-      sharedStateInvariantError: sharedStateInvariantError || null
+      sharedStateInvariantError: sharedStateInvariantError || null,
+      invocationEvidence: completedChild.invocationEvidence
     };
     results.push(entry);
     console.log(JSON.stringify({ tier, script, ok: entry.ok, status: entry.status, durationMs: entry.durationMs, continueOnFailure: shouldContinue }));
@@ -745,6 +748,7 @@ try {
   console.error(`Regression suite setup failed before script execution: ${redactOutput(setupError, suiteFixture?.password || "", [...childReportedSecrets])}`);
 } finally {
   if (activeChild) {
+    captureChildInvocationEvidence(activeChild);
     try {
       await activeChild.stopProcessLedgerMonitor?.();
     } catch (error) {
@@ -1184,7 +1188,7 @@ const summary = {
   setup: { ok: !setupError, error: setupError || null },
   auxiliaryFixtures: { closed: auxiliaryFixturesClosed },
   processOwnership: { complete: processOwnershipComplete },
-  dockerLeaseClosure: { complete: dockerLeaseClosureComplete },
+  dockerLeaseClosure: { complete: dockerLeaseClosureComplete, invocationEvidence: childInvocationEvidence },
   executionIntegrity: {
     complete: executionIntegrityComplete,
     rootDigest: executionBaseline?.rootDigest || null,
@@ -3351,8 +3355,29 @@ function closeChildDetachedSpawnLedger(handle) {
   return before !== JSON.stringify(handle.childProcessLedger);
 }
 
+function captureChildInvocationEvidence(handle) {
+  if (!handle) return null;
+  const reference = handle.childDetachedSpawnLedger;
+  let summary;
+  try {
+    summary = readRegressionDetachedSpawnLedger({
+      secretDir: String(handle.secretDir || secretDir), reference,
+      expectedParentPid: Number(handle.child?.pid || 0)
+    }).safeSummary;
+  } catch {
+    summary = { available: false, reason: reference ? "UNREADABLE_OR_UNVERIFIED" : "MISSING_REFERENCE" };
+  }
+  const evidence = { runId, childScript: String(handle.childScript || ""), ...summary };
+  handle.invocationEvidence = evidence;
+  const index = childInvocationEvidence.findIndex(item => item.childScript === evidence.childScript);
+  if (index < 0) childInvocationEvidence.push(evidence);
+  else childInvocationEvidence[index] = evidence;
+  return evidence;
+}
+
 function closeChildDockerLeaseWatchdog(handle) {
   if (handle?.dockerLeaseClosureVerified === true) return handle.dockerLeaseClosureResult;
+  captureChildInvocationEvidence(handle);
   const groupId = Number(handle?.child?.pid || 0);
   const detached = readRegressionDetachedSpawnLedger({
     secretDir: String(handle?.secretDir || secretDir),

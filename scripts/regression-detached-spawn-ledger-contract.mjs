@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
+import { createHash, createPrivateKey, sign } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import {
@@ -11,6 +12,7 @@ import {
   linkSync,
   mkdtempSync,
   readFileSync,
+  readSync,
   renameSync,
   rmSync,
   symlinkSync,
@@ -156,6 +158,11 @@ try {
   assert.equal(sealedRead.members.length, 1);
   assert.deepEqual(sealedRead.dockerIntents, []);
   const original = readFileSync(sealed.path);
+  assert.equal(sealedRead.safeSummary.bytes, original.length);
+  assert.equal(sealedRead.safeSummary.sha256, createHash("sha256").update(original).digest("hex"));
+  assert.deepEqual(sealedRead.safeSummary.docker, { intent: 0, active: 0, completed: 0, aborted: 0, pending: 0,
+    tools: { psql: 0, "redis-cli": 0, pg_dump: 0, createdb: 0, dropdb: 0 } });
+  assert.equal(sealedRead.safeSummary.spawn.spawned, 1);
 
   const lines = original.toString("utf8").trimEnd().split("\n");
   assert.equal(lines.length, 4,
@@ -182,11 +189,47 @@ try {
 
   restoreLedger(sealed.path, original);
   appendFileSync(sealed.path, "{");
+  assert.equal(readOwnedLedger(sealed).safeSummary.partial, true);
   assert.throws(() => readOwnedLedger(sealed, {
     requireClosed: true
   }), /unclosed spawn intent/, "a partial tail must fail closed");
 
   restoreLedger(sealed.path, original);
+  // A real signed fixture proves aborted intents remain in admitted/tool totals.
+  const counted = initializeRegressionDetachedSpawnLedger({ secretDir, index: 4, runId, childScript, guardToken: "4".repeat(32) });
+  try {
+    const buffer = Buffer.alloc(8192);
+    const length = readSync(counted.signingKeyDescriptor, buffer, 0, buffer.length, 0);
+    const key = createPrivateKey({ key: Buffer.from(JSON.parse(buffer.subarray(0, length).toString()).privateKey, "base64"), format: "der", type: "pkcs8" });
+    const canonical = record => Buffer.from(JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))));
+    let sequence = 0, previousHash = createHash("sha256").update(canonical(JSON.parse(readFileSync(counted.path, "utf8").trim()))).digest("hex");
+    const append = value => {
+      const row = { ...value, sequence: ++sequence, previousHash };
+      row.signature = sign(null, canonical(row), key).toString("base64");
+      appendFileSync(counted.path, JSON.stringify(row) + "\n");
+      previousHash = createHash("sha256").update(canonical(row)).digest("hex");
+    };
+    for (let i = 1; i <= 3; i++) {
+      const id = String(i).repeat(32);
+      append({ type: "docker-intent", id, container: "jdy-erp-postgres", containerId: "a".repeat(64), containerStartedAt: "2026-10-04T00:00:00Z",
+        daemonId: "11111111-1111-4111-8111-111111111111", endpointFingerprint: "b".repeat(64), imageId: "sha256:" + "c".repeat(64),
+        tool: "psql", applicationName: "jdy_regression_" + id });
+      if (i < 3) append({ type: i === 1 ? "docker-completed" : "docker-aborted", id });
+    }
+    const summary = readRegressionDetachedSpawnLedger({ secretDir, reference: counted.reference }).safeSummary;
+    assert.deepEqual(summary.docker, { intent: 3, active: 2, completed: 1, aborted: 1, pending: 1,
+      tools: { psql: 3, "redis-cli": 0, pg_dump: 0, createdb: 0, dropdb: 0 } });
+    assert.equal(summary.sealed, false);
+    assert(!JSON.stringify(summary).includes("jdy_regression_"));
+    assert(!JSON.stringify(summary).includes("4".repeat(32)));
+    appendFileSync(counted.path, "{");
+    assert.equal(readRegressionDetachedSpawnLedger({ secretDir, reference: counted.reference }).safeSummary.partial, true);
+    appendFileSync(counted.path, Buffer.from([0xe4]));
+    const partial = readRegressionDetachedSpawnLedger({ secretDir, reference: counted.reference }).safeSummary;
+    const partialBytes = readFileSync(counted.path);
+    assert.equal(partial.bytes, partialBytes.length);
+    assert.equal(partial.sha256, createHash("sha256").update(partialBytes).digest("hex"));
+  } finally { closeCapability(counted); }
   const hardlink = path.join(secretDir, "ledger-hardlink");
   linkSync(sealed.path, hardlink);
   assert.throws(() => readOwnedLedger(sealed, {

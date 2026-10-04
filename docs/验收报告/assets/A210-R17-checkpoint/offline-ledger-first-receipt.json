@@ -1,0 +1,10 @@
+{
+  "command": [
+    "node",
+    "scripts/regression-detached-spawn-ledger-contract.mjs"
+  ],
+  "exitCode": 1,
+  "durationMs": 423,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "845665623f477530747f9cce770769ad74199329f4ef5cea2f48ce9732fda071"
+}

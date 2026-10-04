@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "taskId": "A210-R17",
+  "reviewKind": "incremental-direct-ledger-evidence-archive-and-current-handoff",
+  "generatedAt": "2026-10-04T04:33:10.034255+00:00",
+  "verdict": "PASS_FOR_UNACCEPTED_CHECKPOINT_HANDOFF",
+  "safeCheckpointHandoffAllowed": true,
+  "nextFormalPackage": "A211",
+  "r18Activated": false,
+  "r17Accepted": false,
+  "a210Completed": false,
+  "originalPackagesAccepted": 3,
+  "originalPackagesTotal": 18,
+  "sourceSha256": {
+    "scripts/helpers/regression-auth.mjs": "3784702accc65a4a9b86d9cc33e22ebbb85ee9986c82bb7b14216452a75144fa",
+    "scripts/helpers/regression-child-process-guard.mjs": "fea410eb869c42db685cc1ee65d705654fe8fcacfe9e22cc9317a0a7df7e1475",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "89e8f0cc25b394c2f330a69411db78bf1c47d56b7b88a955333ecc5293f74dbb",
+    "scripts/helpers/regression-detached-spawn-ledger.mjs": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77",
+    "scripts/run-regression-tier.mjs": "cad02e4c233e76922c3bcf2b55f65c4b89f84f0159fa33a1cc2fb9732a85dc00",
+    "scripts/a210-r17-cleanup-diagnostics-contract.mjs": "cdb053350615e91ba09b7d82afda76b3a829d0e63ce73a545da44c8ea812139e",
+    "scripts/regression-owned-account-set-fixture-contract.mjs": "9a4e3fe42a456c81a14ae01d6e1e8297a7d15c547d0546890126a654a3dd94db",
+    "scripts/regression-child-process-guard-contract.mjs": "e4987f0dc63cdfb457e0e5598a9fa5636821f04f769b8d421ddb109d2a1d2136",
+    "scripts/regression-detached-spawn-ledger-contract.mjs": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a",
+    "scripts/a141-formal-settlement-regression.mjs": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd"
+  },
+  "checks": [
+    {
+      "id": "D01",
+      "ok": true,
+      "detail": "新增唯一 ledger-summary-only 回执 exit 0 / 79 ms / 4 项 PASS；仅该增量入口。"
+    },
+    {
+      "id": "D02",
+      "ok": true,
+      "detail": "新增回执与实际 stdout / 空 stderr 字节摘要一致。"
+    },
+    {
+      "id": "D03",
+      "ok": true,
+      "detail": "实际执行合同、独立窄审与当前 local 合同统一绑定 cdb05335。"
+    },
+    {
+      "id": "D04",
+      "ok": true,
+      "detail": "新增 4 项输出绑定的 4 个实际生产源码当前字节一致。"
+    },
+    {
+      "id": "D05",
+      "ok": true,
+      "detail": "接受已完成 10 项独立窄审：原 16 body 不变、其余 8 个已审源码不变、旧 guard 两次运行在后续失败前已通过新增同步边界；不重做源码审查。"
+    },
+    {
+      "id": "D06",
+      "ok": true,
+      "detail": "handoff 冻结清单全部 10 个源码 SHA 与当前文件相同，A141 原样。"
+    },
+    {
+      "id": "A01",
+      "ok": true,
+      "detail": "归档 30 条索引、31 件实际文件；仅 index 自身未列入，无额外文件。"
+    },
+    {
+      "id": "A02",
+      "ok": true,
+      "detail": "索引全部 SHA256 与字节数逐项匹配。"
+    },
+    {
+      "id": "A03",
+      "ok": true,
+      "detail": "26 件公开副本逐字节匹配 verification 或原 /tmp 来源，覆盖全部成功/失败输出、回执、前次审查、collector 及治理。其余 4 件按索引和既有来源 pin 核对，不新增执行结论。"
+    },
+    {
+      "id": "A04",
+      "ok": true,
+      "detail": "初版 local 原字节保留且匹配初始冻结/窄审原 SHA，不以新版覆盖原 16 项证据。"
+    },
+    {
+      "id": "H01",
+      "ok": true,
+      "detail": "已存现场观察未匹配本轮 probe/watchdog/A141/collector；本次只读文件复核 canonical 锁及 actual-first 均不存在。未再次查询进程。"
+    },
+    {
+      "id": "H02",
+      "ok": true,
+      "detail": "两项 A207 身份状态文件字节 SHA 仍等于检查点记录；不推导新数据库审计。"
+    },
+    {
+      "id": "H03",
+      "ok": true,
+      "detail": "公开 index 明示未验收、A141 未执行、完整 guard/ledger 未通过。"
+    },
+    {
+      "id": "R01",
+      "ok": true,
+      "detail": "现行报告与 docs12 顶部排程一致：未验收检查点后 A211；保留 R15/未执行限制，R18 不激活。"
+    },
+    {
+      "id": "R02",
+      "ok": true,
+      "detail": "仅引用已执行治理回执：241 份报告及已记录清单 SHA；未重跑治理。"
+    }
+  ],
+  "blockingFindings": [],
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/direct-ledger-01/receipt.json",
+      "sha256": "bc3fb27d54ad4f7f541c8526812c0d992979eb07df1589e979e699feadab1c52",
+      "bytes": 510
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/direct-ledger-01/stdout.log",
+      "sha256": "f58a1ce694e42aba665cd36aeaf91a01e4c033e98cb67ed0ebc76b61bcb9263a",
+      "bytes": 1703
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/direct-ledger-01/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/tmp/a210-r17-ledger-summary-delta-review.json",
+      "sha256": "f88370c86568f56ae3cf5fd260fe9bdd564d76f0d0b94997d8b0364df2f8567d",
+      "bytes": 6594
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/handoff-live-processes.json",
+      "sha256": "133636f926acd5f36937aa91967c73986d91ce18c874222d46852fedbc8aa748",
+      "bytes": 472
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/checkpoint-environment.json",
+      "sha256": "830795401f1b56169d29f08105c285fb416dc25839774b12a0de8cc1c61fbb07",
+      "bytes": 827
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/assets/A210-R17-checkpoint/index.json",
+      "sha256": "d2a52c688e5dc96ee3bf61595a2114ea46cab67f5a11733613a862ec13e4d25d",
+      "bytes": 5087
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/assets/A210-R17-checkpoint/source-freeze-handoff.json",
+      "sha256": "46b3efe4775b2a8b8367bb3dd279df050ea7b61d54a1bd9f195a441167ccaa47",
+      "bytes": 2025
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/验收报告-A210-R17-清理诊断与合同阻断检查点-20261004.md",
+      "sha256": "13c29bebd4c4ec79676fee8d668bd3547444ea3cc0bf2f1c814b5dc04446dfbd",
+      "bytes": 5489
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md",
+      "sha256": "a35d9c1819284e235f498460e319cd77621a66b155e288ee6b68678ed8a5c427",
+      "bytes": 11197
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/09-交接清单.md",
+      "sha256": "cb532109f2ed0a765309bfa3226cbbc3ca99a08bba16df9fe4e780f63c4395b7",
+      "bytes": 59154
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/erp-delivery-remediation.md",
+      "sha256": "08f9a4b0b5786bf1fc57603753e5246d4cd5449b02c84b919a8805e6d3efd9be",
+      "bytes": 37615
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/docs-governance-01.json",
+      "sha256": "dd6f59f1a60f6db94aec86ef4b88b7f6220e96df1cc33264aaed0fbc8dfc50e0",
+      "bytes": 183
+    }
+  ],
+  "archive": {
+    "indexedFiles": 30,
+    "totalFiles": 31,
+    "originalSourceByteComparisons": 26,
+    "allIndexHashesAndSizesMatch": true
+  },
+  "retainedLimits": [
+    "完整 guard 首次 tracking failure、二次 12 秒 timeout、完整 ledger bootstrap failure 全部保留为 FAIL；本增量不变更或重试它们。",
+    "新增 4 项用真实 Ed25519/private files 和生产 initializer/reader；签名中的进程及命令事实为合成数据，不是真实 Docker/进程清理或旧事故根因证明。",
+    "原 16 / owned 42 按先前执行证据和未变 body/source 复用；未重新执行。前次 review 中即时 R18 路径属历史，现由 docs12 顶部纠偏覆盖。",
+    "A141 targeted / area / full 未启动，未取得新的 A141 截图、真实调用计数、423 业务断言或 cleanup 实证；R17 仍未验收，A210 未完成。",
+    "现场进程结论来自既有带时间的只读记录，身份文件 SHA 只证明文件身份不变；reviewer 未做新的进程、数据库、Redis 或业务查询。",
+    "仅允许按现行排程保存未验收本地检查点后转 A211，不增加发布授权，不减少待验收义务。"
+  ],
+  "reviewerActions": "Read-only file/JSON/hash/size comparisons and this /tmp review write only; no tests, contracts, syntax checks, DB/API/Redis/Docker/services/browser or repo edits."
+}

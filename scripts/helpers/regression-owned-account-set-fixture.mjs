@@ -3,6 +3,23 @@ import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
+// Keep this controller free of auth module initialization and credential access.
+// Re-project every field even when the actor supplied a pre-sanitized closure.
+function sanitizeOwnedCleanupDiagnostic(value) {
+  const field = key => { try { return Object.getOwnPropertyDescriptor(value, key)?.value; } catch { return undefined; } };
+  const pick = (key, values) => values.includes(field(key)) ? field(key) : "UNKNOWN";
+  const integer = (key, maximum) => Number.isSafeInteger(field(key)) && field(key) >= 0 && field(key) <= maximum ? field(key) : null;
+  return {
+    stage: pick("stage", ["COMMAND", "QUARANTINE", "REDIS", "OPERATION_LOG", "IDENTITY_DELETE", "RETAINED_IDENTITY", "REQUEST_FENCE", "HARD_DISABLE", "LOGOUT", "INITIAL", "CLOSURE", "UNKNOWN"]),
+    tool: pick("tool", ["PSQL", "REDIS", "HTTP", "UNKNOWN"]),
+    category: pick("category", ["GUARD_REJECTED", "INTENT_LIMIT", "SUBPROCESS_EXIT", "PROCESS_START", "TRANSPORT", "REQUEST_FENCE", "LOGOUT", "UNKNOWN"]),
+    code: pick("code", ["REGRESSION_CHILD_PROCESS_GUARD_REJECTED", "REGRESSION_DOCKER_INTENT_LIMIT_REACHED", "REGRESSION_REQUEST_FENCE_HTTP_ERROR", "REGRESSION_REQUEST_FENCE_GENERATION_RECOVERY_FAILED", "REGRESSION_LOGOUT_FAILED", "REGRESSION_REDIS_SESSION_NOT_FOUND", "REGRESSION_REDIS_SESSION_AMBIGUOUS", "REGRESSION_REDIS_INVARIANT_CAPTURE_RACE", "ENOENT", "EACCES", "EPERM", "EAGAIN", "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN", "ABORT_ERR", "ERR_STREAM_PREMATURE_CLOSE", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_ABORTED", "UNKNOWN"]),
+    signal: ["SIGTERM", "SIGKILL", "SIGINT", "SIGABRT", "SIGPIPE", "SIGHUP", "SIGSEGV"].includes(field("signal")) ? field("signal") : null,
+    status: integer("status", 599), elapsedMs: integer("elapsedMs", 86_400_000),
+    admittedCount: integer("admittedCount", 4096), limit: field("limit") === 1024 ? 1024 : null
+  };
+}
+
 const defaults = Object.freeze({
   md_product_category: ["FINISHED", "PACK", "RAW", "SEMI"],
   md_unit: ["KGS", "PCS", "个", "条", "箱"],
@@ -235,7 +252,8 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
         }
         // Keep closure facts without propagating arbitrary SQL/auth error text.
         diagnostics.push({ userId: actor.userId, username: actor.username, state,
-          reportedErrorCount: Array.isArray(closure.errors) ? closure.errors.length : null });
+          reportedErrorCount: Number.isSafeInteger(closure.errorCount) && closure.errorCount >= 0 && closure.errorCount <= 4096 ? closure.errorCount : null,
+          stages: Array.isArray(closure.diagnostics) ? closure.diagnostics.slice(0, 4096).map(sanitizeOwnedCleanupDiagnostic) : [] });
       }
     }
     facts.identitiesClosed = closed.size === actors.size;

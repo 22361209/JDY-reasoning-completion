@@ -1,0 +1,52 @@
+{
+  "taskId": "A210-R17",
+  "frozenAt": "2026-10-04T04:03:46.527525+00:00",
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "3784702accc65a4a9b86d9cc33e22ebbb85ee9986c82bb7b14216452a75144fa"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "fea410eb869c42db685cc1ee65d705654fe8fcacfe9e22cc9317a0a7df7e1475"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "89e8f0cc25b394c2f330a69411db78bf1c47d56b7b88a955333ecc5293f74dbb"
+    },
+    {
+      "path": "scripts/helpers/regression-detached-spawn-ledger.mjs",
+      "sha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77"
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "cad02e4c233e76922c3bcf2b55f65c4b89f84f0159fa33a1cc2fb9732a85dc00"
+    },
+    {
+      "path": "scripts/a210-r17-cleanup-diagnostics-contract.mjs",
+      "sha256": "9901acf030913a4eea035fa66f924e560a553e28511d8328e758fb6f69a83408"
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "9a4e3fe42a456c81a14ae01d6e1e8297a7d15c547d0546890126a654a3dd94db"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "e4987f0dc63cdfb457e0e5598a9fa5636821f04f769b8d421ddb109d2a1d2136"
+    },
+    {
+      "path": "scripts/regression-detached-spawn-ledger-contract.mjs",
+      "sha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a"
+    },
+    {
+      "path": "scripts/a141-formal-settlement-regression.mjs",
+      "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd"
+    }
+  ],
+  "collector": {
+    "path": "/tmp/a210-r17-run.py",
+    "sha256": "0a0d01c805b0d8fd3683a742b928b6e3f4ab5af96ba26ee7d01b2853797aabcd"
+  },
+  "contractsExecuted": false,
+  "actualA141Executed": false
+}

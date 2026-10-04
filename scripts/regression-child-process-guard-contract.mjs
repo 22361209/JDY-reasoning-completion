@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chmodSync, closeSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -31,6 +31,38 @@ const probePath = path.join(rootDir, "scripts/helpers/regression-child-guard-pro
 const regressionAuthPath = path.join(rootDir, "scripts/helpers/regression-auth.mjs");
 const guardSource = readFileSync(guardPath, "utf8");
 const regressionAuthSource = readFileSync(regressionAuthPath, "utf8");
+// Execute the real admission check and signed append with only external I/O
+// modeled. No Docker invocation (or 1024-call loop) is needed for this boundary.
+const limitFunctions = ["fail", "canonicalSignedPayload", "canonicalRecord", "appendDetachedSpawnLedgerRecord", "prepareRegressionDockerInvocation"].map(name => {
+  const matches = [...guardSource.matchAll(new RegExp(`^function ${name}\\([\\s\\S]*?^\\}$`, "gm"))];
+  assert.equal(matches.length, 1); return matches[0][0];
+}).join("\n");
+const limitIO = { writes: 0, endpoint: 0 };
+const limitVM = runInNewContext(`${limitFunctions}\n({ prepare: prepareRegressionDockerInvocation })`, {
+  TrustedError: Error, maximumDockerIntents: 1024,
+  regressionDockerOwnership: { containers: { "jdy-erp-postgres": { id: "1".repeat(64) } }, runId: "2".repeat(32), guardToken: "private-limit-contract" },
+  regressionDockerPostgresContainer: "jdy-erp-postgres", regressionDockerExecutable: "/private/docker",
+  regressionDockerHostArgument: "unix:///private/socket", dockerTargetWrapperScript: "private-wrapper",
+  assertCanonicalRegressionDockerEndpointSync: () => { limitIO.endpoint++; }, assertControlDescriptorProof: () => {},
+  trustedRandomBytes: n => Buffer.alloc(n, 1), trustedBufferToString: (b, encoding) => b.toString(encoding),
+  trustedObjectEntries: Object.entries, trustedObjectFromEntries: Object.fromEntries,
+  trustedArrayPush: (a, v) => a.push(v), trustedArraySort: Array.prototype.sort,
+  trustedBufferFrom: Buffer.from, trustedJsonStringify: JSON.stringify, trustedCreateHash: createHash,
+  trustedSign: sign, trustedLedgerWriteSync: (_fd, _payload, _offset, length) => { limitIO.writes++; return length; },
+  trustedLedgerFsyncSync: () => {}
+});
+const limitSigner = { dockerIntentCount: 1023, sequence: 0, previousHash: "0".repeat(64), privateKey: generateKeyPairSync("ed25519").privateKey };
+const limitPolicy = { container: "jdy-erp-postgres", tool: "psql", toolPath: "/usr/bin/psql", toolArguments: [] };
+limitVM.prepare(limitPolicy, {}, limitSigner);
+assert.equal(limitSigner.dockerIntentCount, 1024); assert.equal(limitIO.writes, 1); assert.equal(limitIO.endpoint, 1);
+for (const signer of [limitSigner, { ...limitSigner, dockerIntentCount: 1024 }]) {
+  const before = { ...limitIO }, sequence = signer.sequence;
+  assert.throws(() => limitVM.prepare(limitPolicy, {}, signer), error => {
+    assert(error instanceof Error); assert.equal(error.code, "REGRESSION_DOCKER_INTENT_LIMIT_REACHED");
+    assert.equal(error.admittedCount, 1024); assert.equal(error.limit, 1024); assert.equal(error.beforeLaunch, true); return true;
+  });
+  assert.deepEqual(limitIO, before); assert.equal(signer.sequence, sequence);
+}
 assert.doesNotMatch(guardSource, /\btrustedProcessKill\b/,
   "watchdog initialization cleanup must not call a removed signal primitive");
 assert.match(guardSource,

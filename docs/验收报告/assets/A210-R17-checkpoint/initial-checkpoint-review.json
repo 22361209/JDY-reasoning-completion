@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R17",
+  "reviewKind": "Narrow independent evidence review for unaccepted checkpoint",
+  "reviewedAt": "2026-10-04T04:18:38.873234+00:00",
+  "verdict": "PASS_FOR_UNACCEPTED_CHECKPOINT",
+  "taskComplete": false,
+  "actualA141Executed": false,
+  "readyForActualA141": false,
+  "checks": {
+    "tenFrozenSourcesCurrentlyUnchanged": true,
+    "bothOfflineReceiptsBindSameTenSources": true,
+    "sourceReviewBindsFrozenSources": true,
+    "sourceReviewReceiptHashes": true,
+    "captureReviewAndCollectorFrozen": true,
+    "offline01AllStreamHashes": true,
+    "offline01RetainsFailure": true,
+    "offline02AllStreamHashes": true,
+    "offline02RetainsFailure": true,
+    "ledgerStreamHashes": true,
+    "local16ExecutedPass": true,
+    "owned42ExecutedPass": true,
+    "passedContractsReusedNotRerun": true,
+    "guardFirstTrackingRejection": true,
+    "guardSecondTimeout": true,
+    "ledgerBootstrapDescriptorRefusal": true,
+    "previousFailureReceiptPinned": true,
+    "currentOfflineAggregateStillFalse": true,
+    "recordedCommandsOnlyLocalContracts": true,
+    "noActualFirstDirectory": true,
+    "checkpointSaysNoBusinessStarted": true,
+    "runtimeApplicationBytePinsStillMatch": true
+  },
+  "failedReviewChecks": [],
+  "passedEvidence": {
+    "localDiagnosticContract": {
+      "cases": 16,
+      "exitCode": 0,
+      "durationMs": 58
+    },
+    "ownedControllerContract": {
+      "cases": 42,
+      "exitCode": 0,
+      "durationMs": 105
+    },
+    "reuse": "Both passes originate only from offline-01; offline-02 reuses their same receipts, not two extra executions.",
+    "sourceReview": "PASS static review only",
+    "collectorReview": "PASS static review only"
+  },
+  "retainedFailedEvidence": [
+    {
+      "attempt": "offline-01 guard",
+      "exitCode": 1,
+      "durationMs": 853,
+      "classification": "source-tracking baseline rejection",
+      "message": "regression execution source is not tracked in the baseline: scripts/a210-r17-cleanup-diagnostics-contract.mjs",
+      "correctionRecorded": "Root staged the same frozen local contract; no source-byte change."
+    },
+    {
+      "attempt": "offline-02 guard",
+      "exitCode": 1,
+      "durationMs": 12601,
+      "classification": "guard contract 12-second wait timeout",
+      "message": "guard contract timed out",
+      "boundary": "No successful full guard contract result. Timeout text does not establish a lower-level cause or authorize weakening the guard."
+    },
+    {
+      "attempt": "offline-ledger-first",
+      "exitCode": 1,
+      "durationMs": 423,
+      "classification": "guard bootstrap descriptor rejection",
+      "message": "control descriptor metadata is unavailable",
+      "code": "REGRESSION_CHILD_PROCESS_GUARD_REJECTED",
+      "boundary": "Failure occurs creating the signed-ledger fixture; full ledger contract has not passed."
+    }
+  ],
+  "sourceFreeze": {
+    "path": "verification/a210-r17/source-freeze.json",
+    "sha256": "56d2cec3f023a37c7d8f15c1e027cf7906d0eeb354384405a8e65e7be5151484",
+    "sourceCount": 10,
+    "sourceHashesCurrentlyMatch": true,
+    "historicalFlags": "contractsExecuted:false and actualA141Executed:false describe freeze time before offline-01; later receipts prove the offline executions, so freeze flags are not a current global result."
+  },
+  "evidencePins": [
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/source-freeze.json",
+      "bytes": 1915,
+      "sha256": "56d2cec3f023a37c7d8f15c1e027cf7906d0eeb354384405a8e65e7be5151484"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-01/01.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-01/01.stdout.log",
+      "bytes": 2720,
+      "sha256": "aa832aa090b1781de1a0490687040f988363764d43dde8bc99413b5c06e78788"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-01/02.stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-01/02.stdout.log",
+      "bytes": 4592,
+      "sha256": "6a31419ee717691c44ae0d436a47f21af86943a431a4942088c360a265dd97b0"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-01/03.stderr.log",
+      "bytes": 1956,
+      "sha256": "e620294fdd1673e8d42b41c6778a9a34b621226a38a4b3e3fbea5a00d7b6dfe0"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-01/03.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-01/receipt.json",
+      "bytes": 3452,
+      "sha256": "abb05bfc77c684b43310c1ff94dc82e7fe8ac6111040b0cae9941b87989bb79a"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-02/01.stderr.log",
+      "bytes": 535,
+      "sha256": "77229e12340ac7c631094fad19c88ca08260067777129178135fd726e28bab75"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-02/01.stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-02/receipt.json",
+      "bytes": 3849,
+      "sha256": "c6cfb6fb143c2d9cedc47c9a4e6eca846bca0a9f55e4c12218bf86b83d5bb512"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-ledger-first/receipt.json",
+      "bytes": 305,
+      "sha256": "15f2697ac512605937459267ad4dc95fd9d00ddf8e5f0477a63ab1fd0c86920c"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-ledger-first/stderr.log",
+      "bytes": 1927,
+      "sha256": "845665623f477530747f9cce770769ad74199329f4ef5cea2f48ce9732fda071"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-ledger-first/stdout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/offline-contracts.json",
+      "bytes": 3849,
+      "sha256": "c6cfb6fb143c2d9cedc47c9a4e6eca846bca0a9f55e4c12218bf86b83d5bb512"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r17/checkpoint-environment.json",
+      "bytes": 827,
+      "sha256": "830795401f1b56169d29f08105c285fb416dc25839774b12a0de8cc1c61fbb07"
+    },
+    {
+      "path": "/tmp/a210-r17-source-review.json",
+      "bytes": 10124,
+      "sha256": "abde399294efb23dc4485438e03d9dbbe9ec7cb4048632e97c4ee37518805e22"
+    },
+    {
+      "path": "/tmp/a210-r17-capture-review.json",
+      "bytes": 5650,
+      "sha256": "0a41c4dcf0c1f18e33da334e9e3873507681bcd40cc907fcd393717a27c32ee5"
+    }
+  ],
+  "execution": {
+    "reviewerRanTestsServicesSQLAPIOrBusiness": false,
+    "reviewerModifiedRepository": false,
+    "onlyOutput": "/tmp/a210-r17-checkpoint-review.json"
+  },
+  "limits": [
+    "Full guard and signed-ledger contracts remain failed. Offline actual-source models are not real PostgreSQL/Redis/A141 business acceptance.",
+    "The recorded guard contract includes local child-process/browser probes; no claim that offline stages were wholly process-free.",
+    "No new A141 targeted command/result exists in this R17 checkpoint; actual-first is absent and offline-contracts.ok remains false, which blocks the reviewed collector precondition.",
+    "This review checks file evidence, source SHA equality and recorded commands; it does not make a new live process/DB residue claim.",
+    "The ledger-first receipt binds its command and stdout/stderr, but has no embedded source list. Current source equality and adjacent frozen receipts are retained; no stronger per-instant provenance is invented.",
+    "Original R15 failure and missing old guard ledger remain unchanged. No new evidence establishes its 1024-call cause."
+  ],
+  "nextDependency": "Root may record A210-R18 as a separate contract compatibility dependency. R17 remains an unaccepted checkpoint until required contracts and the once-only actual A141 acceptance are completed.",
+  "conclusion": "已通过16项局部诊断和42项owned离线合同；三次失败原件各自保留，冻结源码未变，A141真实targeted未启动。可归档未验收检查点，不得判R17完成。"
+}

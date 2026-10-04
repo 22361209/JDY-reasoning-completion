@@ -1,0 +1,98 @@
+{
+  "taskId": "A210-R17",
+  "startedAt": "2026-10-04T04:11:06.831733+00:00",
+  "finishedAt": "2026-10-04T04:12:03.779823+00:00",
+  "scope": "Offline contracts; does not certify A141 business acceptance",
+  "ok": false,
+  "sourcesUnchanged": true,
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "fea410eb869c42db685cc1ee65d705654fe8fcacfe9e22cc9317a0a7df7e1475"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "3784702accc65a4a9b86d9cc33e22ebbb85ee9986c82bb7b14216452a75144fa"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "89e8f0cc25b394c2f330a69411db78bf1c47d56b7b88a955333ecc5293f74dbb"
+    },
+    {
+      "path": "scripts/helpers/regression-detached-spawn-ledger.mjs",
+      "sha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77"
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "cad02e4c233e76922c3bcf2b55f65c4b89f84f0159fa33a1cc2fb9732a85dc00"
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "9a4e3fe42a456c81a14ae01d6e1e8297a7d15c547d0546890126a654a3dd94db"
+    },
+    {
+      "path": "scripts/regression-child-process-guard-contract.mjs",
+      "sha256": "e4987f0dc63cdfb457e0e5598a9fa5636821f04f769b8d421ddb109d2a1d2136"
+    },
+    {
+      "path": "scripts/regression-detached-spawn-ledger-contract.mjs",
+      "sha256": "fd0bd4db0410965c8468c8f8b6b7d1fb02a24c320ad324d1492644a66a13039a"
+    },
+    {
+      "path": "scripts/a210-r17-cleanup-diagnostics-contract.mjs",
+      "sha256": "9901acf030913a4eea035fa66f924e560a553e28511d8328e758fb6f69a83408"
+    },
+    {
+      "path": "scripts/a141-formal-settlement-regression.mjs",
+      "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd"
+    }
+  ],
+  "results": [
+    {
+      "command": [
+        "node",
+        "scripts/a210-r17-cleanup-diagnostics-contract.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 58,
+      "stdoutPath": "verification/a210-r17/offline-01/01.stdout.log",
+      "stdoutSha256": "aa832aa090b1781de1a0490687040f988363764d43dde8bc99413b5c06e78788",
+      "stderrPath": "verification/a210-r17/offline-01/01.stderr.log",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/regression-owned-account-set-fixture-contract.mjs"
+      ],
+      "exitCode": 0,
+      "durationMs": 105,
+      "stdoutPath": "verification/a210-r17/offline-01/02.stdout.log",
+      "stdoutSha256": "6a31419ee717691c44ae0d436a47f21af86943a431a4942088c360a265dd97b0",
+      "stderrPath": "verification/a210-r17/offline-01/02.stderr.log",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "exitCode": 1,
+      "durationMs": 12601,
+      "stdoutPath": "verification/a210-r17/offline-02/01.stdout.log",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrPath": "verification/a210-r17/offline-02/01.stderr.log",
+      "stderrSha256": "77229e12340ac7c631094fad19c88ca08260067777129178135fd726e28bab75"
+    }
+  ],
+  "sourceReviewSha256": "abde399294efb23dc4485438e03d9dbbe9ec7cb4048632e97c4ee37518805e22",
+  "previousAttempts": [
+    {
+      "receiptPath": "verification/a210-r17/offline-01/receipt.json",
+      "sha256": "abb05bfc77c684b43310c1ff94dc82e7fe8ac6111040b0cae9941b87989bb79a",
+      "failure": "guard rejected new contract absent from tracked source baseline",
+      "correction": "root staged the frozen new local contract; no source change",
+      "reusedPassedContracts": 2
+    }
+  ]
+}

@@ -367,8 +367,16 @@ const playwrightDefaultChromiumArguments = Object.freeze([
   "--no-sandbox"
 ]);
 
-function fail(message) {
-  throw new TrustedError(`regression child process guard rejected execution: ${message}`);
+function fail(message, admittedCount = null) {
+  const error = new TrustedError(`regression child process guard rejected execution: ${message}`);
+  error.code = "REGRESSION_CHILD_PROCESS_GUARD_REJECTED";
+  if (admittedCount !== null) {
+    error.code = "REGRESSION_DOCKER_INTENT_LIMIT_REACHED";
+    error.admittedCount = admittedCount;
+    error.limit = maximumDockerIntents;
+    error.beforeLaunch = true;
+  }
+  throw error;
 }
 
 function childGuardTokenDigest(token) {
@@ -1818,7 +1826,7 @@ function installSuiteLockFilesystemBoundary() {
 function prepareRegressionDockerInvocation(policy, descriptorProof, signer) {
   if (!regressionDockerOwnership) fail("Docker lease ownership is unavailable");
   if (signer.dockerIntentCount >= maximumDockerIntents) {
-    fail("Docker lease intent limit was reached before launch");
+    fail("Docker lease intent limit was reached before launch", signer.dockerIntentCount);
   }
   assertCanonicalRegressionDockerEndpointSync(regressionDockerOwnership.endpoint);
   const leaseId = trustedBufferToString(trustedRandomBytes(16), "hex");

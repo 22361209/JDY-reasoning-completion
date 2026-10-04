@@ -1,0 +1,9 @@
+file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/regression-child-process-guard-contract.mjs:956
+    throw new Error("guard contract timed out");
+          ^
+
+Error: guard contract timed out
+    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/regression-child-process-guard-contract.mjs:956:11
+    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/regression-child-process-guard-contract.mjs:958:3
+
+Node.js v26.5.1

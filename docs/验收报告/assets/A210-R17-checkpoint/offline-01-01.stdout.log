@@ -1,0 +1,79 @@
+{
+  "ok": true,
+  "count": 16,
+  "cases": [
+    {
+      "name": "three real wrappers retain only bounded code/status and never raw output",
+      "ok": true
+    },
+    {
+      "name": "actual wrapper → QUARANTINE → owned journal, all actors still attempted",
+      "ok": true
+    },
+    {
+      "name": "actual wrapper → REDIS → owned journal, all actors still attempted",
+      "ok": true
+    },
+    {
+      "name": "actual wrapper → OPERATION_LOG → owned journal, all actors still attempted",
+      "ok": true
+    },
+    {
+      "name": "actual wrapper → IDENTITY_DELETE → owned journal, all actors still attempted",
+      "ok": true
+    },
+    {
+      "name": "duplicate initial messages count two actual failures",
+      "ok": true
+    },
+    {
+      "name": "final ownership lookup fails immediately while preserving all three prior command stages",
+      "ok": true
+    },
+    {
+      "name": "normal cleanup reports zero errors and unchanged successful closure",
+      "ok": true
+    },
+    {
+      "name": "actual actor request-fence plus hard-disable failures keep both stages",
+      "ok": true
+    },
+    {
+      "name": "actual actor logout failures flow through closure without skipping a cookie",
+      "ok": true
+    },
+    {
+      "name": "both projections reject arbitrary diagnostics, getters and integer coercion",
+      "ok": true
+    },
+    {
+      "name": "existing actual logout wrapper retains only its safe status and elapsed scalars",
+      "ok": true
+    },
+    {
+      "name": "parent final failure preserves evidence before entry construction: ACK_FAILURE",
+      "ok": true
+    },
+    {
+      "name": "parent final failure preserves evidence before entry construction: AUXILIARY_FAILURE",
+      "ok": true
+    },
+    {
+      "name": "parent final failure preserves evidence before entry construction: UNVERIFIED",
+      "ok": true
+    },
+    {
+      "name": "parent final failure preserves evidence before entry construction: MISSING_REFERENCE",
+      "ok": true
+    }
+  ],
+  "sourceSha256": {
+    "scripts/helpers/regression-auth.mjs": "3784702accc65a4a9b86d9cc33e22ebbb85ee9986c82bb7b14216452a75144fa",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "89e8f0cc25b394c2f330a69411db78bf1c47d56b7b88a955333ecc5293f74dbb",
+    "scripts/run-regression-tier.mjs": "cad02e4c233e76922c3bcf2b55f65c4b89f84f0159fa33a1cc2fb9732a85dc00"
+  },
+  "limits": [
+    "Actual source functions execute with explicit external I/O models; no PostgreSQL, Redis, HTTP, Docker or full runner executes here.",
+    "The separate existing guard and ledger contracts cover the actual admission/signature boundaries; this contract does not establish a real cleanup failure cause."
+  ]
+}

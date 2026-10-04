@@ -1,0 +1,164 @@
+{
+  "taskId": "A210-R17",
+  "verdict": "unaccepted-checkpoint",
+  "directValidation": "local16, owned42 and signed-ledger4 PASS; guard admission boundary reached before later full-contract failures",
+  "a141Executed": false,
+  "fullGuardLedgerPassed": false,
+  "files": [
+    {
+      "file": "checkpoint-environment.json",
+      "sha256": "830795401f1b56169d29f08105c285fb416dc25839774b12a0de8cc1c61fbb07",
+      "bytes": 827
+    },
+    {
+      "file": "collector-review.json",
+      "sha256": "0a41c4dcf0c1f18e33da334e9e3873507681bcd40cc907fcd393717a27c32ee5",
+      "bytes": 5650
+    },
+    {
+      "file": "collector-unexecuted.py",
+      "sha256": "0a0d01c805b0d8fd3683a742b928b6e3f4ab5af96ba26ee7d01b2853797aabcd",
+      "bytes": 8998
+    },
+    {
+      "file": "direct-ledger-01-receipt.json",
+      "sha256": "bc3fb27d54ad4f7f541c8526812c0d992979eb07df1589e979e699feadab1c52",
+      "bytes": 510
+    },
+    {
+      "file": "direct-ledger-01-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "direct-ledger-01-stdout.log",
+      "sha256": "f58a1ce694e42aba665cd36aeaf91a01e4c033e98cb67ed0ebc76b61bcb9263a",
+      "bytes": 1703
+    },
+    {
+      "file": "docs-governance.json",
+      "sha256": "dd6f59f1a60f6db94aec86ef4b88b7f6220e96df1cc33264aaed0fbc8dfc50e0",
+      "bytes": 183
+    },
+    {
+      "file": "handoff-live-processes.json",
+      "sha256": "133636f926acd5f36937aa91967c73986d91ce18c874222d46852fedbc8aa748",
+      "bytes": 472
+    },
+    {
+      "file": "handoff-review.json",
+      "sha256": "294d4e4d734c74d4d49c3b84b01545f33c2bbd2c360fbc49ad5494bd8884b18b",
+      "bytes": 8689
+    },
+    {
+      "file": "initial-checkpoint-review.json",
+      "sha256": "4c8b97a5f8c68f0c209a1df60a5b235d19edd43c20fc159c11ee29394e427a38",
+      "bytes": 8846
+    },
+    {
+      "file": "initial-source-review.json",
+      "sha256": "abde399294efb23dc4485438e03d9dbbe9ec7cb4048632e97c4ee37518805e22",
+      "bytes": 10124
+    },
+    {
+      "file": "ledger-summary-delta-review.json",
+      "sha256": "f88370c86568f56ae3cf5fd260fe9bdd564d76f0d0b94997d8b0364df2f8567d",
+      "bytes": 6594
+    },
+    {
+      "file": "local-contract-initial.mjs",
+      "sha256": "9901acf030913a4eea035fa66f924e560a553e28511d8328e758fb6f69a83408",
+      "bytes": 14896
+    },
+    {
+      "file": "offline-01-01.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "offline-01-01.stdout.log",
+      "sha256": "aa832aa090b1781de1a0490687040f988363764d43dde8bc99413b5c06e78788",
+      "bytes": 2720
+    },
+    {
+      "file": "offline-01-02.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "offline-01-02.stdout.log",
+      "sha256": "6a31419ee717691c44ae0d436a47f21af86943a431a4942088c360a265dd97b0",
+      "bytes": 4592
+    },
+    {
+      "file": "offline-01-03.stderr.log",
+      "sha256": "e620294fdd1673e8d42b41c6778a9a34b621226a38a4b3e3fbea5a00d7b6dfe0",
+      "bytes": 1956
+    },
+    {
+      "file": "offline-01-03.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "offline-01-receipt.json",
+      "sha256": "abb05bfc77c684b43310c1ff94dc82e7fe8ac6111040b0cae9941b87989bb79a",
+      "bytes": 3452
+    },
+    {
+      "file": "offline-02-01.stderr.log",
+      "sha256": "77229e12340ac7c631094fad19c88ca08260067777129178135fd726e28bab75",
+      "bytes": 535
+    },
+    {
+      "file": "offline-02-01.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "offline-02-receipt.json",
+      "sha256": "c6cfb6fb143c2d9cedc47c9a4e6eca846bca0a9f55e4c12218bf86b83d5bb512",
+      "bytes": 3849
+    },
+    {
+      "file": "offline-latest-failed.json",
+      "sha256": "c6cfb6fb143c2d9cedc47c9a4e6eca846bca0a9f55e4c12218bf86b83d5bb512",
+      "bytes": 3849
+    },
+    {
+      "file": "offline-ledger-first-receipt.json",
+      "sha256": "15f2697ac512605937459267ad4dc95fd9d00ddf8e5f0477a63ab1fd0c86920c",
+      "bytes": 305
+    },
+    {
+      "file": "offline-ledger-first-stderr.log",
+      "sha256": "845665623f477530747f9cce770769ad74199329f4ef5cea2f48ce9732fda071",
+      "bytes": 1927
+    },
+    {
+      "file": "offline-ledger-first-stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "file": "offline-runner-initial.py",
+      "sha256": "e49b4e76c6fe8d6819fc956bee5905f16fd31acc1f9046942be82aef9eccb0c7",
+      "bytes": 3182
+    },
+    {
+      "file": "r18-readonly-not-activated.json",
+      "sha256": "8c932f863aad1afd8b5fba31776f042966ddf2e170c224bd0d6066da2a005c73",
+      "bytes": 2751
+    },
+    {
+      "file": "source-freeze-handoff.json",
+      "sha256": "46b3efe4775b2a8b8367bb3dd279df050ea7b61d54a1bd9f195a441167ccaa47",
+      "bytes": 2025
+    },
+    {
+      "file": "source-freeze-initial.json",
+      "sha256": "56d2cec3f023a37c7d8f15c1e027cf7906d0eeb354384405a8e65e7be5151484",
+      "bytes": 1915
+    }
+  ]
+}

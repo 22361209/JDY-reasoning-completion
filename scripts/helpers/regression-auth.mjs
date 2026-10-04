@@ -519,9 +519,72 @@ function sqlIdentifier(value) {
   return `"${identifier}"`;
 }
 
+const cleanupDiagnosticStages = new Set(["COMMAND", "QUARANTINE", "REDIS", "OPERATION_LOG", "IDENTITY_DELETE", "RETAINED_IDENTITY", "REQUEST_FENCE", "HARD_DISABLE", "LOGOUT", "INITIAL", "CLOSURE", "UNKNOWN"]);
+const cleanupDiagnosticTools = new Set(["PSQL", "REDIS", "HTTP", "UNKNOWN"]);
+const cleanupDiagnosticCategories = new Set(["GUARD_REJECTED", "INTENT_LIMIT", "SUBPROCESS_EXIT", "PROCESS_START", "TRANSPORT", "REQUEST_FENCE", "LOGOUT", "UNKNOWN"]);
+const cleanupDiagnosticCodes = new Set(["REGRESSION_CHILD_PROCESS_GUARD_REJECTED", "REGRESSION_DOCKER_INTENT_LIMIT_REACHED",
+  "REGRESSION_REQUEST_FENCE_HTTP_ERROR", "REGRESSION_REQUEST_FENCE_GENERATION_RECOVERY_FAILED", "REGRESSION_LOGOUT_FAILED",
+  "REGRESSION_REDIS_SESSION_NOT_FOUND", "REGRESSION_REDIS_SESSION_AMBIGUOUS", "REGRESSION_REDIS_INVARIANT_CAPTURE_RACE",
+  "ENOENT", "EACCES", "EPERM", "EAGAIN", "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "EPIPE", "ENOTFOUND", "EAI_AGAIN", "ABORT_ERR",
+  "ERR_STREAM_PREMATURE_CLOSE", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT", "UND_ERR_BODY_TIMEOUT", "UND_ERR_SOCKET", "UND_ERR_ABORTED", "UNKNOWN"]);
+const cleanupDiagnosticSignals = new Set(["SIGTERM", "SIGKILL", "SIGINT", "SIGABRT", "SIGPIPE", "SIGHUP", "SIGSEGV"]);
+const commandCleanupDiagnostics = new WeakMap();
+function cleanupDiagnosticField(value, key) {
+  try { return Object.getOwnPropertyDescriptor(value, key)?.value; } catch { return undefined; }
+}
+function cleanupDiagnosticInteger(value, maximum) {
+  return Number.isSafeInteger(value) && value >= 0 && value <= maximum ? value : null;
+}
+export function sanitizeRegressionCleanupDiagnostic(value) {
+  const pick = (key, allowed) => {
+    const v = cleanupDiagnosticField(value, key);
+    return allowed.has(v) ? v : "UNKNOWN";
+  };
+  return {
+    stage: pick("stage", cleanupDiagnosticStages), tool: pick("tool", cleanupDiagnosticTools),
+    category: pick("category", cleanupDiagnosticCategories), code: pick("code", cleanupDiagnosticCodes),
+    signal: cleanupDiagnosticSignals.has(cleanupDiagnosticField(value, "signal")) ? cleanupDiagnosticField(value, "signal") : null,
+    status: cleanupDiagnosticInteger(cleanupDiagnosticField(value, "status"), 599),
+    elapsedMs: cleanupDiagnosticInteger(cleanupDiagnosticField(value, "elapsedMs"), 86_400_000),
+    admittedCount: cleanupDiagnosticInteger(cleanupDiagnosticField(value, "admittedCount"), 4096),
+    limit: cleanupDiagnosticField(value, "limit") === 1024 ? 1024 : null
+  };
+}
+function cleanupDiagnostic(error, stage, tool = "UNKNOWN", elapsedMs = null) {
+  const known = commandCleanupDiagnostics.get(error);
+  if (known) return sanitizeRegressionCleanupDiagnostic({ ...known, stage });
+  const code = cleanupDiagnosticField(error, "code");
+  let status = cleanupDiagnosticField(error, "status");
+  // The existing logout wrapper already emits these two bounded scalar facts.
+  // Never copy its diagnostic object, cause chain, message or response payload.
+  if (code === "REGRESSION_LOGOUT_FAILED") {
+    const logout = cleanupDiagnosticField(error, "diagnostic");
+    status = cleanupDiagnosticField(logout, "status");
+    elapsedMs = cleanupDiagnosticField(logout, "elapsedMs");
+  }
+  let category = "UNKNOWN";
+  if (code === "REGRESSION_DOCKER_INTENT_LIMIT_REACHED") category = "INTENT_LIMIT";
+  else if (code === "REGRESSION_CHILD_PROCESS_GUARD_REJECTED") category = "GUARD_REJECTED";
+  else if (["REGRESSION_REQUEST_FENCE_HTTP_ERROR", "REGRESSION_REQUEST_FENCE_GENERATION_RECOVERY_FAILED"].includes(code)) category = "REQUEST_FENCE";
+  else if (code === "REGRESSION_LOGOUT_FAILED") category = "LOGOUT";
+  else if (cleanupDiagnosticInteger(status, 255) !== null && status !== 0) category = "SUBPROCESS_EXIT";
+  else if (["ENOENT", "EACCES", "EPERM", "EAGAIN"].includes(code)) category = "PROCESS_START";
+  else if (cleanupDiagnosticCodes.has(code) && code !== "UNKNOWN") category = "TRANSPORT";
+  return sanitizeRegressionCleanupDiagnostic({ stage, tool, category, code, status, elapsedMs,
+    signal: cleanupDiagnosticField(error, "signal"), admittedCount: cleanupDiagnosticField(error, "admittedCount"), limit: cleanupDiagnosticField(error, "limit") });
+}
+function commandCleanupFailure(message, error, tool, startedAt) {
+  const failure = new Error(message);
+  const diagnostic = cleanupDiagnostic(error, "COMMAND", tool, Date.now() - startedAt);
+  commandCleanupDiagnostics.set(failure, diagnostic);
+  failure.cleanupDiagnostic = diagnostic;
+  return failure;
+}
+
 function runPsql(sql, label) {
   const postgresUser = process.env.JDY_POSTGRES_USER || process.env.JDY_DATABASE_USER || "jdy";
   const postgresDatabase = process.env.JDY_POSTGRES_DATABASE || "jdy_erp";
+  const startedAt = Date.now();
   try {
     return execFileSync(
       "docker",
@@ -532,8 +595,8 @@ function runPsql(sql, label) {
       ],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
     ).trim();
-  } catch {
-    throw new Error(`${label} failed`);
+  } catch (error) {
+    throw commandCleanupFailure(`${label} failed`, error, "PSQL", startedAt);
   }
 }
 
@@ -579,6 +642,7 @@ export function assertMainRegressionRedisTarget(environment = process.env) {
 
 function redisCommand(...args) {
   const target = resolveRegressionRedisTarget();
+  const startedAt = Date.now();
   try {
     return execFileSync(
       "docker",
@@ -588,14 +652,15 @@ function redisCommand(...args) {
       ],
       { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }
     ).trim();
-  } catch {
+  } catch (error) {
     const command = /^[A-Z]+$/i.test(String(args[0] ?? "")) ? String(args[0]).toUpperCase() : "UNKNOWN";
-    throw new Error(`regression Redis command failed: ${command}`);
+    throw commandCleanupFailure(`regression Redis command failed: ${command}`, error, "REDIS", startedAt);
   }
 }
 
 function redisCommandBuffer(...args) {
   const target = resolveRegressionRedisTarget();
+  const startedAt = Date.now();
   try {
     const output = execFileSync(
       "docker",
@@ -609,9 +674,9 @@ function redisCommandBuffer(...args) {
     if (end > 0 && output[end - 1] === 0x0a) end -= 1;
     if (end > 0 && output[end - 1] === 0x0d) end -= 1;
     return output.subarray(0, end);
-  } catch {
+  } catch (error) {
     const command = /^[A-Z]+$/i.test(String(args[0] ?? "")) ? String(args[0]).toUpperCase() : "UNKNOWN";
-    throw new Error(`regression Redis command failed: ${command}`);
+    throw commandCleanupFailure(`regression Redis command failed: ${command}`, error, "REDIS", startedAt);
   }
 }
 
@@ -1759,10 +1824,16 @@ function cleanupFixtureClosure({
   allowForcedRedisRelease = false,
   retainQuarantinedIdentity = false,
   initialErrors = [],
+  initialDiagnostics = [],
   faults = {},
   sensitiveValues = null
 }) {
   const errors = [...initialErrors];
+  const diagnostics = initialErrors.map((_, index) => sanitizeRegressionCleanupDiagnostic(initialDiagnostics[index] ?? { stage: "INITIAL" }));
+  const recordError = (message, error, stage) => {
+    errors.push(message);
+    diagnostics.push(cleanupDiagnostic(error, stage));
+  };
   let resolvedUserId = userId;
   let quarantined = false;
   let identityAbsent = false;
@@ -1780,13 +1851,13 @@ function cleanupFixtureClosure({
     identityAbsent = !quarantine.exists;
     if (quarantine.actualUsername) redisUsernames.add(quarantine.actualUsername);
     if (quarantine.metadataMatches === false) {
-      errors.push("isolated regression identity metadata drifted before cleanup");
+      recordError("isolated regression identity metadata drifted before cleanup", null, "QUARANTINE");
     }
     if (quarantine.ownershipMatches === false) {
-      errors.push("isolated regression identity ownership sentinel drifted before cleanup");
+      recordError("isolated regression identity ownership sentinel drifted before cleanup", null, "QUARANTINE");
     }
   } catch (error) {
-    errors.push(error instanceof Error ? error.message : String(error));
+    recordError(error instanceof Error ? error.message : String(error), error, "QUARANTINE");
   }
   try {
     if (faults.redis) throw new Error("isolated regression injected Redis cleanup failure");
@@ -1796,7 +1867,7 @@ function cleanupFixtureClosure({
       forcedRedisSessionCount += released.primaryHashes.length;
     }
     if (!allowForcedRedisRelease && forcedRedisSessionCount > 0) {
-      errors.push("isolated regression cleanup required forced Redis release");
+      recordError("isolated regression cleanup required forced Redis release", null, "REDIS");
     }
     for (const redisUsername of redisUsernames) {
       const first = redisOwnedByUsername(redisUsername);
@@ -1808,7 +1879,7 @@ function cleanupFixtureClosure({
     }
     redisCleared = true;
   } catch (error) {
-    errors.push(error instanceof Error ? error.message : String(error));
+    recordError(error instanceof Error ? error.message : String(error), error, "REDIS");
   }
   if (resolvedUserId && uuidPattern.test(resolvedUserId) && (quarantined || identityAbsent)) {
     try {
@@ -1820,7 +1891,7 @@ function cleanupFixtureClosure({
       operationLogSchemaCount = operationLogResult.schemaCount;
       operationLogsCleared = true;
     } catch (error) {
-      errors.push(error instanceof Error ? error.message : String(error));
+      recordError(error instanceof Error ? error.message : String(error), error, "OPERATION_LOG");
     }
     if (identityAbsent) {
       identityDeleted = true;
@@ -1836,15 +1907,26 @@ function cleanupFixtureClosure({
         });
         identityDeleted = true;
       } catch (error) {
-        errors.push(error instanceof Error ? error.message : String(error));
+        recordError(error instanceof Error ? error.message : String(error), error, "IDENTITY_DELETE");
       }
     }
   } else if (!resolvedUserId) {
     identityDeleted = true;
     operationLogsCleared = true;
   } else if (!quarantined) {
-    const missing = resolveFixtureIdentity({ username, userId: resolvedUserId, displayName });
-    identityDeleted = missing === null;
+    try {
+      const missing = resolveFixtureIdentity({ username, userId: resolvedUserId, displayName });
+      identityDeleted = missing === null;
+    } catch (error) {
+      // Preserve this existing immediate failure boundary, including prior
+      // failures, instead of losing their diagnostics during the final lookup.
+      recordError(error instanceof Error ? error.message : String(error), error, "QUARANTINE");
+      const failure = error instanceof Error ? error : new Error(String(error));
+      failure.cleanup = { cleaned: false, runtimeAccessCleaned: false, closed: false,
+        principalDeleted: false, retainedDisabled: false, forcedRedisSessionCount,
+        operationLogSchemaCount, errorCount: errors.length, diagnostics };
+      throw failure;
+    }
   }
 
   let retainedDisabled = false;
@@ -1865,14 +1947,14 @@ function cleanupFixtureClosure({
         && Number(state?.grantCount) === 0
         && Number(state?.scopeCount) === 0
         && redisCleared;
-      if (!retainedDisabled) errors.push("isolated regression retained identity is not safely quarantined");
+      if (!retainedDisabled) recordError("isolated regression retained identity is not safely quarantined", null, "RETAINED_IDENTITY");
     } catch (error) {
-      errors.push(error instanceof Error ? error.message : String(error));
+      recordError(error instanceof Error ? error.message : String(error), error, "RETAINED_IDENTITY");
     }
   }
   const runtimeAccessCleaned = redisCleared && operationLogsCleared && (identityDeleted || retainedDisabled);
   if (!identityDeleted && retainedDisabled && !retainQuarantinedIdentity) {
-    errors.push("isolated regression identity retained in disabled quarantine");
+    recordError("isolated regression identity retained in disabled quarantine", null, "RETAINED_IDENTITY");
   }
   const result = {
     mode: retainQuarantinedIdentity ? "suite-tombstone-admin" : "run-unique-admin",
@@ -1883,9 +1965,15 @@ function cleanupFixtureClosure({
     retainedDisabled,
     reusableTombstone: retainQuarantinedIdentity && retainedDisabled,
     forcedRedisSessionCount,
-    operationLogSchemaCount
+    operationLogSchemaCount,
+    errorCount: errors.length,
+    diagnostics
   };
   if (errors.length > 0 || !result.closed) {
+    if (errors.length === 0) {
+      result.errorCount = 1;
+      diagnostics.push(cleanupDiagnostic(null, "CLOSURE"));
+    }
     const error = new Error(sortedUnique(errors.length ? errors : ["isolated regression cleanup did not reach zero residue"]).join("; "));
     error.cleanup = result;
     throw error;
@@ -2435,12 +2523,13 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
 
   async function cleanup(cleanupOptions = {}) {
     if (cleaned) return { mode: "run-unique-admin", cleaned: true, retainedDisabled: false };
-    const errors = [];
+    const errors = [], diagnostics = [];
     if (requestFenceOpened && !requestFenceClosed) {
       try {
         await closeAndDrainRequestFence();
       } catch (error) {
         const fenceError = error instanceof Error ? error.message : String(error);
+        diagnostics.push(cleanupDiagnostic(error, "REQUEST_FENCE", "HTTP"));
         let hardDisabled = false;
         let hardDisableError = "";
         try {
@@ -2453,12 +2542,16 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
             && Number(state?.enabledCount) === 0
             && Number(state?.activeSessionCount) === 0
             && Number(state?.ownedTombstoneCount) === 1;
-          if (!hardDisabled) hardDisableError = "request-fence failure hard-disable did not close runtime authentication";
+          if (!hardDisabled) {
+            hardDisableError = "request-fence failure hard-disable did not close runtime authentication";
+            diagnostics.push(cleanupDiagnostic(null, "HARD_DISABLE"));
+          }
           else if (fixtureLedgerWriter && fixtureRegistrationId) {
             appendRegressionFixtureState(fixtureLedgerWriter, fixtureRegistrationId, "HARD_DISABLED");
           }
         } catch (quarantineFailure) {
           hardDisableError = quarantineFailure instanceof Error ? quarantineFailure.message : String(quarantineFailure);
+          diagnostics.push(cleanupDiagnostic(quarantineFailure, "HARD_DISABLE"));
         }
         const failure = new Error(sortedUnique([
           fenceError,
@@ -2475,7 +2568,9 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
           reusableTombstone: false,
           requestFenceClosed: false,
           forcedRedisSessionCount: 0,
-          operationLogSchemaCount: 0
+          operationLogSchemaCount: 0,
+          errorCount: diagnostics.length,
+          diagnostics
         };
         throw failure;
       }
@@ -2487,6 +2582,7 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
           await logout(cookie);
         } catch (error) {
           errors.push(error instanceof Error ? error.message : String(error));
+          diagnostics.push(cleanupDiagnostic(error, "LOGOUT", "HTTP"));
         }
       }
     }
@@ -2509,6 +2605,7 @@ export function createIsolatedRoleSessionFixture(apiBase, options = {}) {
       allowForcedRedisRelease: cleanupOptions.allowForcedRedisRelease === true || options.allowForcedRedisRelease === true,
       retainQuarantinedIdentity: options.retainQuarantinedIdentity === true,
       initialErrors: errors,
+      initialDiagnostics: diagnostics,
       faults,
       sensitiveValues
     });
