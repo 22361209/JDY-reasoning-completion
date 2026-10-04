@@ -1,0 +1,76 @@
+{
+  "ok": true,
+  "kind": "root-independent-actual-result-review",
+  "checkedAt": "2026-10-04T20:04:14.802919+00:00",
+  "parentRunId": "4f8ddb6bbbac4622955b1ec0250584b1",
+  "parentSha256": "2a087d7e5f66ba3526c73cf0c61fc0f488f2694d63a52b758687c4015673b07f",
+  "childBatch": "20261004195231",
+  "childSha256": "6e8ac3291bd02a46c61b7e567d0a3ab38c7e80292d60ff1bfff05e151bebd04e",
+  "sameRunBindings": {
+    "scriptAndExit": true,
+    "generatedWithinChildInterval": true,
+    "parentStdoutTailEqualsCapturedTail": true,
+    "sourcePinsUnchanged": true,
+    "runtimeStatePinsUnchanged": true,
+    "captureErrors": 0,
+    "stableHistoricalChildRestored": true
+  },
+  "closureFlags": {
+    "postflight": true,
+    "auxiliary": true,
+    "process": true,
+    "docker": true,
+    "integrity": true,
+    "lock": true,
+    "identity": true,
+    "secrets": true
+  },
+  "dockerInvocationEvidence": {
+    "runId": "4f8ddb6bbbac4622955b1ec0250584b1",
+    "childScript": "scripts/a135-public-security-boundary-regression.mjs",
+    "available": true,
+    "bytes": 78415,
+    "sha256": "549af28ac6abb769f81a810a2092eadbf8f600d8742e738dfb434bdc6847de29",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 79,
+      "active": 79,
+      "completed": 79,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 25,
+        "redis-cli": 54,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "browserReview": {
+    "actualImages": 2,
+    "dimensions": [
+      1366,
+      768
+    ],
+    "visuallyInspectedByRoot": true,
+    "loginPasswordBlank": true,
+    "warehouseMenuContainsOnlyBldTest": true,
+    "visibleClippingOrCredentialDisclosure": false
+  },
+  "durationSeconds": 377.19,
+  "businessPassed": true,
+  "childCleanupPassed": true,
+  "limitations": [
+    "Root is independent of the implementation writer; no business test was rerun during this result review.",
+    "All seven R2 cases and35 unchanged R4 diagnostic cases retain their separately identified execution/source evidence.",
+    "The original A214 full remains FAIL; this closes the missing targeted necessary coverage only."
+  ]
+}

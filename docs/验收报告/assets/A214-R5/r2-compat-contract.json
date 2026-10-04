@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "offlineOnly": true,
+  "realRedisExecuted": false,
+  "cases": 7,
+  "checks": [
+    "guard accepts only the exact bounded owner script on Redis DB 0",
+    "guard rejects malformed counts, primary keys, digests and arbitrary Lua",
+    "prior single-key Lua contracts and the 1024 intent cap remain",
+    "owner digests preserve all three binary encodings and the submitted key order",
+    "invalid batches are rejected before transport and malformed masks fail closed",
+    "unrelated sessions cost one batch per 64 keys, with a fresh scan each time",
+    "an ownership read does not replace the atomic deletion owner check"
+  ]
+}

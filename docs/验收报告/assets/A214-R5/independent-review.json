@@ -1,0 +1,72 @@
+{
+  "kind": "A214-R5-independent-source-and-contract-review",
+  "reviewedAt": "2026-10-04T19:50:52.005931+00:00",
+  "baseCommit": "e327880a6a52a0b6704dd36f9240323ac499e9e8",
+  "ok": true,
+  "findings": [],
+  "sourcePins": [
+    {
+      "path": "scripts/helpers/regression-redis-lua.mjs",
+      "sha256": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "0fc9758fb153b4e642cfb1c1fc3ec271a0bb4ae1b43b34fe414edcefe43c022c"
+    },
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76"
+    },
+    {
+      "path": "scripts/a214-r2-redis-batch-contract.mjs",
+      "sha256": "3ebd1e01a58842bb5501440936ab745e0ee649f6354e470f67bcfe93368de608"
+    },
+    {
+      "path": "scripts/a214-r5-redis-snapshot-contract.mjs",
+      "sha256": "6409b460af9e56ef3aecaa827cc52c88394e70e1b528c9a85ebd494f27460224"
+    }
+  ],
+  "checks": {
+    "lua": "Only fixed GET/PTTL per explicit KEYS[1..64], zero ARGV, no dynamic code/command or writes. Missing counter is cjson.null, rows remain positional, strings over32 bytes produce fixed error instead of truncation; old three Lua source prefix byte-identical.",
+    "caller": "Registered prefix and exact registered key membership required; Array.from snapshots batch positions then an indexed loop rejects sparse/undefined, duplicate, mixed-run/prefix and oversized input before spawn. Every accepted batch uses only the fixed Lua and no ARGV.",
+    "guard": "Exact Lua bytes, DB0, canonical 1..64 count and exact argv length; strict-end regex permits only six A135 suffixes and global/source/account shapes, identical batch prefix and no duplicates. Uses captured trustedRegExpExec/Number; original Docker guard, leases/ledger and1024 cap byte-identical. The guard proves shape/same prefix; the caller supplies actual run membership.",
+    "decoder": "Exact top array length and two own-field row object; string or null counter, safe-integer numeric TTL; original redisInteger enforces counter lexical form/1000 and TTL positivity/900000. Null, disappeared key, wrong type, malformed/partial response all fail without returning earlier partial mappings.",
+    "transport": "From startedAt through promise/events/error wrapping, original asynchronous body is byte-identical: 10000ms deadline,32768 combined output bytes, at most one stop request and resolve/reject only after close except pre-spawn failure. Sequential batches retain fresh SCAN and actual elapsed time.",
+    "newContract": "Actual A135 helpers and guard classifiers extracted into VM, with explicit child/clock models; all modeled calls pass actual guard classifier. Covers requested counts0/1/12/53/64/65/102/104, run/shape refusal, malformed/null/expiry/second-batch responses, close-before-settle fault families, captured-intrinsic resistance and safe error projections. Lua is inspected as source, not executed by the model."
+  },
+  "byteIdentityProof": {
+    "a135OnlyNewImportAndTwoReaderFunctions": true,
+    "r4NineHelpers": true,
+    "r4HelpersSha256": "5f264742478c75d5de873d24bd84dc1910e281732826b59266c71a0b8f0a3067",
+    "r4SourceBlockSha256": "dd6d81b9a0fefa095c47d77c09d43491c82aa613bdeacbaf94611d6f4194d7bc",
+    "entireRunPasswordResetIsolationUnchanged": true,
+    "entireRunPasswordResetIsolationSha256": "1c8aafee090028ece0bc10a5589f332105dfe8b7f7cd7de44eb19ce277dd1873",
+    "guardOnlyImportAndNewEvalBranch": true,
+    "oldR2CasesUnchangedOnlyLuaAndTrustedExecBindingsAdded": true
+  },
+  "evidence": {
+    "snapshotContract": {
+      "path": "verification/a214-r5/snapshot-contract.json",
+      "sha256": "8640a0df248c41557d0a284ccb10b6c75a7479927fbaa3af8d935ac4cf93c79d",
+      "ok": true,
+      "count": 64,
+      "unhandledRejections": 0
+    },
+    "r2Compatibility": {
+      "path": "verification/a214-r5/r2-compat-stdout.json",
+      "sha256": "3e9e05673b32c143404b232889739fab4fc3d42a65dbe5c9b951b54e07f5b2fc",
+      "executionPath": "verification/a214-r5/r2-compat-execution.json",
+      "ok": true,
+      "count": 7,
+      "exitCode": 0
+    },
+    "origin": "Contracts executed once by root; reviewer only read source/results and performed textual/hash comparisons."
+  },
+  "limitations": [
+    "No test, Lua/Redis, business/API/DB/process/runtime execution by reviewer. Actual Redis Lua execution and business/cleanup acceptance remain the planned standard A135 run.",
+    "SCAN plus multiple batches is not globally atomic; natural expiry remains possible and still fails the original assertions. The bounded cost model does not prove all historical failure causes.",
+    "R4 exact helpers/block can carry forward its35 prior cases by source applicability, retaining original execution SHA; no claim those tests reran on the new whole-file SHA.",
+    "A135/A214 remain unaccepted until the actual business run and all child/parent cleanup complete; original R4 FAIL and full FAIL remain unchanged."
+  ],
+  "conclusion": "PASS: no source or offline-contract review blocker. All five frozen pins checked; original business assertions,167-response flow,capped proof/retries and database/resource cleanup remain byte-identical."
+}

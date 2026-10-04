@@ -1,0 +1,85 @@
+{
+  "kind": "A214-R5-evidence-index",
+  "createdAt": "2026-10-04T20:04:14.806906+00:00",
+  "entries": [
+    {
+      "path": "snapshot-contract.json",
+      "bytes": 5976,
+      "sha256": "8640a0df248c41557d0a284ccb10b6c75a7479927fbaa3af8d935ac4cf93c79d"
+    },
+    {
+      "path": "snapshot-contract-execution.json",
+      "bytes": 293,
+      "sha256": "29f057b2476f58b0892af6bc54732302dfd9cce6e881ac3d8a32bd36021c57f0"
+    },
+    {
+      "path": "r2-compat-contract.json",
+      "bytes": 647,
+      "sha256": "3e9e05673b32c143404b232889739fab4fc3d42a65dbe5c9b951b54e07f5b2fc"
+    },
+    {
+      "path": "r2-compat-execution.json",
+      "bytes": 747,
+      "sha256": "2cefc867a67ef40b899baa4eeaba4ea0793776e921430695ca66b4e51f3155db"
+    },
+    {
+      "path": "source-applicability.json",
+      "bytes": 1050,
+      "sha256": "b7229aa5bc17ab0c2433d5d2d83f92760ab3fbaf9615eda599235cc471a9ff81"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 5272,
+      "sha256": "afd550e0d29be03906710f3babc734e44c0c3b37073d69b232b46611c2c5735d"
+    },
+    {
+      "path": "implementation-ready.json",
+      "bytes": 1418,
+      "sha256": "80f165c74ef1cc5c9ce00198df878842536dc89d99920ac528ed910eaee4fbf9"
+    },
+    {
+      "path": "coverage52.json",
+      "bytes": 4809,
+      "sha256": "1e5a1930aff8292f25fe12954c4c2badc3470bf5131d9972b87e3b69811ced02"
+    },
+    {
+      "path": "actual-01/parent-summary.json",
+      "bytes": 20721,
+      "sha256": "2a087d7e5f66ba3526c73cf0c61fc0f488f2694d63a52b758687c4015673b07f"
+    },
+    {
+      "path": "actual-01/completion.json",
+      "bytes": 5530,
+      "sha256": "1ab5310ac9c34303617ebc13a0161907833a1f2eb366b96fca8d5878ca0d141f"
+    },
+    {
+      "path": "actual-01/captured-child-index.json",
+      "bytes": 3811,
+      "sha256": "1cf7d6f96becd0d2ae8a3ec66ea772cf73a6184510215225c67b6b636c3554fd"
+    },
+    {
+      "path": "actual-01/safe-child-result.json",
+      "bytes": 3007,
+      "sha256": "f16d1810739f066b72e9426b7982085f6bd77821fd55d77d7ee3728e9469cdd2"
+    },
+    {
+      "path": "actual-01/root-result-review.json",
+      "bytes": 2252,
+      "sha256": "86af2032f415c07257668cd792239f32ae03c933aafff62b1c83d795c89b23ec"
+    },
+    {
+      "path": "screenshots/a135-public-login-20261004195231.png",
+      "bytes": 35590,
+      "sha256": "9a2821fa2c1424114b1087764a0ef833f08717ffb61bfe56ebb7b43b085b6fa7"
+    },
+    {
+      "path": "screenshots/a135-warehouse-authorized-account-sets-20261004195231.png",
+      "bytes": 104942,
+      "sha256": "c9ad3d16e9d84c7448e44889f7af9cf39002deb0310b783610746f24a7266321"
+    }
+  ],
+  "limitations": [
+    "Raw private logs and full child result excluded; safe projection is hash-bound to retained private original.",
+    "Actual two screenshots retained unchanged; original R4/full failures unchanged."
+  ]
+}

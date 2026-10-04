@@ -8,6 +8,7 @@ import path from "node:path";
 
 import { chromium } from "playwright";
 import { loginApi, logout, postPublicPasswordResetRequest } from "./helpers/regression-auth.mjs";
+import { regressionRedisRateSnapshotLua } from "./helpers/regression-redis-lua.mjs";
 import {
   registerRegressionProcessTree,
   regressionProcessTreeIsAlive,
@@ -544,8 +545,20 @@ function redisKeys(prefix) {
 
 async function redisReadCommand(prefix, command, key = null) {
   const allowed = redisPrefixContracts.get(prefix);
-  assert(allowed && (command === "--scan" && key === null || ["GET", "PTTL"].includes(command) && allowed.has(key)), "Redis read outside registered contract");
-  const argumentsList = command === "--scan" ? [command, "--pattern", `${prefix}:*`] : [command, key];
+  const batchKeys = command === "EVAL" && Array.isArray(key) && key.length >= 1 && key.length <= 64 ? Array.from(key) : null;
+  let batchAllowed = allowed && batchKeys !== null && batchKeys.length >= 1 && batchKeys.length <= 64;
+  if (batchAllowed) {
+    const seen = new Set();
+    for (let index = 0; index < batchKeys.length; index += 1) {
+      const value = batchKeys[index];
+      if (typeof value !== "string" || !allowed.has(value) || seen.has(value)) { batchAllowed = false; break; }
+      seen.add(value);
+    }
+  }
+  assert(allowed && (command === "--scan" && key === null || ["GET", "PTTL"].includes(command) && allowed.has(key)
+    || command === "EVAL" && batchAllowed), "Redis read outside registered contract");
+  const argumentsList = command === "--scan" ? [command, "--pattern", `${prefix}:*`]
+    : command === "EVAL" ? [command, regressionRedisRateSnapshotLua, String(batchKeys.length), ...batchKeys] : [command, key];
   const startedAt = performance.now();
   try {
     return await new Promise((resolve, reject) => {
@@ -605,16 +618,28 @@ async function redisSnapshot(prefix, maximumKeys) {
   const keys = validateRedisKeys(prefix, await redisReadCommand(prefix, "--scan"), maximumKeys);
   const values = {}, ttlMs = {};
   const globalKey = `${prefix}:global`, sourceKey = `${prefix}:source:${sha256("127.0.0.1")}`;
-  // Read the 60-second global key before longer-lived account keys. This
-  // preserves real TTLs; snapshots remain sequential, not atomic Redis reads.
+  // Measure the 60-second global key in the first bounded batch. The scan and
+  // multiple batches are sequential; the complete snapshot is not atomic.
   const priority = key => key === globalKey ? 0 : key === sourceKey ? 1 : 2;
   const measurementKeys = [...keys].sort((left, right) => priority(left) - priority(right) || left.localeCompare(right));
-  for (const key of measurementKeys) {
+  for (let offset = 0; offset < measurementKeys.length; offset += 64) {
+    const batchKeys = measurementKeys.slice(offset, offset + 64);
+    let key = null;
     try {
-      values[key] = redisInteger(await redisReadCommand(prefix, "GET", key), 1000, "counter");
-      ttlMs[key] = redisInteger(await redisReadCommand(prefix, "PTTL", key), 900_000, "TTL");
+      const rows = JSON.parse(await redisReadCommand(prefix, "EVAL", batchKeys));
+      assert(Array.isArray(rows) && rows.length === batchKeys.length, "Redis snapshot row count failed");
+      for (let index = 0; index < batchKeys.length; index += 1) {
+        key = batchKeys[index];
+        const row = rows[index];
+        assert(row && typeof row === "object" && !Array.isArray(row) && Object.keys(row).length === 2
+          && Object.hasOwn(row, "counter") && Object.hasOwn(row, "ttlMs"), "Redis snapshot row shape failed");
+        assert(row.counter === null || typeof row.counter === "string", "Redis snapshot counter type failed");
+        assert(Number.isSafeInteger(row.ttlMs), "Redis snapshot TTL type failed");
+        values[key] = redisInteger(row.counter === null ? "" : row.counter, 1000, "counter");
+        ttlMs[key] = redisInteger(String(row.ttlMs), 900_000, "TTL");
+      }
     } catch (error) {
-      if (error?.code === "A135_REDIS_VALUE_INVALID") error.redisKeyKind = key === globalKey ? "global" : key === sourceKey ? "source" : "account";
+      if (error?.code === "A135_REDIS_VALUE_INVALID" && key !== null) error.redisKeyKind = key === globalKey ? "global" : key === sourceKey ? "source" : "account";
       throw transportFailure("redis-read", startedAt, error);
     }
   }

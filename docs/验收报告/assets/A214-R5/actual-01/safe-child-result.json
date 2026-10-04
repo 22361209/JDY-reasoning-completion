@@ -1,0 +1,124 @@
+{
+  "kind": "safe-current-child-projection",
+  "parentRunId": "4f8ddb6bbbac4622955b1ec0250584b1",
+  "batch": "20261004195231",
+  "rawChildSha256": "6e8ac3291bd02a46c61b7e567d0a3ab38c7e80292d60ff1bfff05e151bebd04e",
+  "ok": true,
+  "isolationOk": true,
+  "source": {
+    "requests": 11,
+    "snapshotElapsedMs": {
+      "before": 4927,
+      "after": 4976
+    },
+    "applicationDefaultLimitsUsed": true,
+    "forwardedForVaried": true,
+    "globalCount": 10,
+    "sourceCount": 10,
+    "accountKeyCount": 10,
+    "rejectedAccountKeyCreated": false,
+    "redisKeyCount": 12,
+    "databaseUnchanged": true
+  },
+  "sourceTtlRangeMs": {
+    "min": 42174,
+    "max": 889686
+  },
+  "global": {
+    "requests": 101,
+    "snapshotElapsedMs": {
+      "before": 7418,
+      "after": 7504
+    },
+    "globalCount": 100,
+    "sourceCount": 100,
+    "accountKeyCount": 100,
+    "rejectedAccountKeyCreated": false,
+    "databaseUnchanged": true
+  },
+  "responseContract": {
+    "responsesCompared": 167,
+    "status": 200,
+    "body": {
+      "ok": true,
+      "message": "已提交找回申请，请联系管理员完成身份核验和密码重置。"
+    },
+    "exactKeys": [
+      "message",
+      "ok"
+    ],
+    "retryAfterAbsent": true,
+    "forbiddenExistenceKeysAbsent": true
+  },
+  "knownFinalState": {
+    "done": 1,
+    "roles": 52,
+    "users": 52,
+    "grants": 52,
+    "outbox": 0,
+    "pending": 50,
+    "requests": 51,
+    "requestLogs": 51
+  },
+  "knownFinalRedis": {
+    "finalRedisKeyCount": 53,
+    "finalRedisGlobalCount": 51,
+    "finalRedisSourceCount": 51
+  },
+  "cleanup": {
+    "fixtureResidue": {
+      "done": 0,
+      "roles": 0,
+      "users": 0,
+      "grants": 0,
+      "outbox": 0,
+      "pending": 0,
+      "requests": 0,
+      "requestLogs": 0
+    },
+    "fixtureRequestResidue": 0,
+    "fingerprintRestored": true,
+    "errors": [],
+    "forcedProcessKills": [],
+    "exitLastResortKills": []
+  },
+  "redisDeletedCounts": [
+    12,
+    102,
+    3,
+    3,
+    0,
+    53,
+    0,
+    0,
+    0,
+    0
+  ],
+  "topLevelCleanup": {
+    "apiSessions": {
+      "ADMIN": 200,
+      "WAREHOUSE": 200,
+      "FINANCE": 200
+    },
+    "browserSession": 200,
+    "errors": []
+  },
+  "actualScreenshots": [
+    {
+      "source": "verification/playwright/a135-public-login-20261004195231.png",
+      "bytes": 35590,
+      "sha256": "9a2821fa2c1424114b1087764a0ef833f08717ffb61bfe56ebb7b43b085b6fa7"
+    },
+    {
+      "source": "verification/playwright/a135-warehouse-authorized-account-sets-20261004195231.png",
+      "bytes": 104942,
+      "sha256": "c9ad3d16e9d84c7448e44889f7af9cf39002deb0310b783610746f24a7266321"
+    }
+  ],
+  "browserConsoleErrors": 0,
+  "browserFailedResponses": 0,
+  "limitations": [
+    "Private raw logs, original database fingerprint values, Redis key maps and fixture contact notes are excluded.",
+    "Complete current child was captured before parent restored the previous stable result; this projection is bound by hash, timing and matching parent stdout tail."
+  ]
+}

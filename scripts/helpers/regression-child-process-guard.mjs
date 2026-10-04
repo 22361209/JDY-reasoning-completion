@@ -29,6 +29,7 @@ import {
 import {
   regressionRedisDeleteOwnedPrimaryLua,
   regressionRedisPrimaryOwnerBatchLua,
+  regressionRedisRateSnapshotLua,
   regressionRedisValueDigestLua
 } from "./regression-redis-lua.mjs";
 import {
@@ -867,6 +868,23 @@ function normalizedRedisArguments(argv) {
       }
       for (let index = count + 3; index < remaining.length; index += 1) {
         if (!trustedRegExpTest(/^[0-9a-f]{40}(?![\s\S])/, remaining[index])) return null;
+      }
+      return ["-n", "0", "--raw", ...remaining];
+    }
+    if (script === regressionRedisRateSnapshotLua) {
+      if (!trustedRegExpExec(/^(?:[1-9]|[1-5][0-9]|6[0-4])(?![\s\S])/, keyCount)) return null;
+      const count = trustedNumber(keyCount);
+      if (remaining.length !== count + 3) return null;
+      let prefix = null;
+      for (let index = 3; index < count + 3; index += 1) {
+        const key = remaining[index];
+        if (typeof key !== "string") return null;
+        const match = trustedRegExpExec(/^(jdy:a135:\{[0-9a-f]{12}-(?:source|main|bad|guard-default|guard-production|guard-local-production)\}):(?:global|(?:source|account):[0-9a-f]{64})(?![\s\S])/, key);
+        if (!match || (prefix !== null && match[1] !== prefix)) return null;
+        prefix = match[1];
+        for (let prior = 3; prior < index; prior += 1) {
+          if (remaining[prior] === key) return null;
+        }
       }
       return ["-n", "0", "--raw", ...remaining];
     }

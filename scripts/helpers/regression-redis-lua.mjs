@@ -49,3 +49,19 @@ export const regressionRedisValueDigestLua = `
     local dumped = redis.call('DUMP', KEYS[1])
     return redis.sha1hex(value_type .. ':' .. dumped)
   `;
+
+export const regressionRedisRateSnapshotLua = `
+    if #KEYS < 1 or #KEYS > 64 or #ARGV ~= 0 then
+      return redis.error_reply('invalid regression Redis rate snapshot')
+    end
+    local rows = {}
+    for index = 1, #KEYS do
+      local counter = redis.call('GET', KEYS[index])
+      if counter and string.len(counter) > 32 then
+        return redis.error_reply('invalid regression Redis counter size')
+      end
+      local ttl = redis.call('PTTL', KEYS[index])
+      rows[index] = {counter = counter or cjson.null, ttlMs = ttl}
+    end
+    return cjson.encode(rows)
+  `;

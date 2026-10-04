@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "kind": "source-applicability-not-a-test-rerun",
+  "checkedAt": "2026-10-04T19:48:58.802752+00:00",
+  "baselineCommit": "e327880a6a52a0b6704dd36f9240323ac499e9e8",
+  "currentSourceSha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76",
+  "priorSourceSha256": "d403f951dde65cc36ee860658d8f914c84f4ee40e6e467f6f1d0fcec0928f25f",
+  "r4PriorEvidencePath": "docs/验收报告/assets/A214-R4/offline-contract.json",
+  "r4PriorCaseCount": 35,
+  "extractedFunctionsSha256": "5f264742478c75d5de873d24bd84dc1910e281732826b59266c71a0b8f0a3067",
+  "sourceAssertionBlockSha256": "dd6d81b9a0fefa095c47d77c09d43491c82aa613bdeacbaf94611d6f4194d7bc",
+  "reverseOnlyReadFunctionsAndImportEqualsOriginal": true,
+  "unchangedFunctions": [
+    "proveCappedRequest",
+    "postAlreadyRateLimitedPasswordReset",
+    "runPasswordResetIsolation"
+  ],
+  "limitations": [
+    "Original R4 execution keeps its original whole-file SHA; it was not rerun or relabeled.",
+    "This static comparison does not establish a real A135 PASS."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-10-04T20:04:35.571663+00:00",
+  "integrity": true,
+  "fileCount": 15,
+  "bytes": 196065,
+  "textFiles": 13,
+  "pngs": [
+    {
+      "path": "screenshots/a135-public-login-20261004195231.png",
+      "width": 1366,
+      "height": 768
+    },
+    {
+      "path": "screenshots/a135-warehouse-authorized-account-sets-20261004195231.png",
+      "width": 1366,
+      "height": 768
+    }
+  ],
+  "credentialPatternReview": true,
+  "issues": [],
+  "scope": "One merged archive review; original private recovery snapshots and raw logs excluded. PNG dimensions/signatures checked; published page evidence retains original screenshots."
+}

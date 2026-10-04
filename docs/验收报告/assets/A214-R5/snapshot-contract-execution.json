@@ -1,0 +1,10 @@
+{
+  "command": [
+    "node",
+    "scripts/a214-r5-redis-snapshot-contract.mjs"
+  ],
+  "startedAt": "2026-10-04T19:48:19.159498+00:00",
+  "finishedAt": "2026-10-04T19:48:19.268672+00:00",
+  "exitCode": 0,
+  "contractSha256": "6409b460af9e56ef3aecaa827cc52c88394e70e1b528c9a85ebd494f27460224"
+}

@@ -1,0 +1,107 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a135-public-security-boundary-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T19:51:49.273600+00:00",
+  "head": "e327880a6a52a0b6704dd36f9240323ac499e9e8",
+  "sourcePins": [
+    {
+      "path": "scripts/helpers/regression-redis-lua.mjs",
+      "sha256": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "0fc9758fb153b4e642cfb1c1fc3ec271a0bb4ae1b43b34fe414edcefe43c022c"
+    },
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76"
+    },
+    {
+      "path": "scripts/a214-r2-redis-batch-contract.mjs",
+      "sha256": "3ebd1e01a58842bb5501440936ab745e0ee649f6354e470f67bcfe93368de608"
+    },
+    {
+      "path": "scripts/a214-r5-redis-snapshot-contract.mjs",
+      "sha256": "6409b460af9e56ef3aecaa827cc52c88394e70e1b528c9a85ebd494f27460224"
+    }
+  ],
+  "fullRerun": false,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0",
+  "parentPath": "verification/regression-tier-area-system-only-a135-public-security-boundary-regression-latest.json",
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T19:58:08.434804+00:00",
+  "capturedChildren": [
+    {
+      "observedAt": "2026-10-04T19:57:50.608771+00:00",
+      "batch": "20261004195231",
+      "ok": true,
+      "sha256": "6e8ac3291bd02a46c61b7e567d0a3ab38c7e80292d60ff1bfff05e151bebd04e",
+      "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/captured-child-6e8ac3291bd02a46c61b7e567d0a3ab38c7e80292d60ff1bfff05e151bebd04e.json",
+      "generatedAt": "2026-10-04T19:52:31.135Z",
+      "files": [
+        {
+          "source": "verification/a135-password-reset-isolation/bad-redis-1243e3b595e5-20261004195231.log",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/a135-password-reset-isolation/bad-redis-1243e3b595e5-20261004195231.log",
+          "bytes": 32582,
+          "sha256": "b3fadfcb3abf07dc3ccc91ea0e898eda20dde9dc6de5e4f296ec6cd7860c6cef"
+        },
+        {
+          "source": "verification/a135-password-reset-isolation/main-1243e3b595e5-20261004195231.log",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/a135-password-reset-isolation/main-1243e3b595e5-20261004195231.log",
+          "bytes": 9388,
+          "sha256": "a0d35de88a6211ca90f09c9bd66dd314ede81168b47f33f3af7d08241789f5a0"
+        },
+        {
+          "source": "verification/a135-password-reset-isolation/profile-guard-default-1243e3b595e5-20261004195231.log",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/a135-password-reset-isolation/profile-guard-default-1243e3b595e5-20261004195231.log",
+          "bytes": 10669,
+          "sha256": "0b23058a23fa4459f76bf63171ab4dd578aedeee2161dec0c8d2d74c57a17404"
+        },
+        {
+          "source": "verification/a135-password-reset-isolation/profile-guard-local-production-1243e3b595e5-20261004195231.log",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/a135-password-reset-isolation/profile-guard-local-production-1243e3b595e5-20261004195231.log",
+          "bytes": 10693,
+          "sha256": "0879543a85b2b5c159f34841caa39fd47de792e9cf94cb521b078d6d33e6048d"
+        },
+        {
+          "source": "verification/a135-password-reset-isolation/profile-guard-production-1243e3b595e5-20261004195231.log",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/a135-password-reset-isolation/profile-guard-production-1243e3b595e5-20261004195231.log",
+          "bytes": 10669,
+          "sha256": "fe3f73af1daa93c5f7003b15a941f7132e102ea2b35b2f1d7a82e6055c219c5a"
+        },
+        {
+          "source": "verification/a135-password-reset-isolation/source-1243e3b595e5-20261004195231.log",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/a135-password-reset-isolation/source-1243e3b595e5-20261004195231.log",
+          "bytes": 9411,
+          "sha256": "953298d6a94baf520594a2bde9273bf614a4dbb88809f38dedbf80658885f2b0"
+        },
+        {
+          "source": "verification/playwright/a135-public-login-20261004195231.png",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/playwright/a135-public-login-20261004195231.png",
+          "bytes": 35590,
+          "sha256": "9a2821fa2c1424114b1087764a0ef833f08717ffb61bfe56ebb7b43b085b6fa7"
+        },
+        {
+          "source": "verification/playwright/a135-warehouse-authorized-account-sets-20261004195231.png",
+          "privatePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r5-actual-q4ljuki0/observed-files/playwright/a135-warehouse-authorized-account-sets-20261004195231.png",
+          "bytes": 104942,
+          "sha256": "c9ad3d16e9d84c7448e44889f7af9cf39002deb0310b783610746f24a7266321"
+        }
+      ]
+    }
+  ],
+  "captureErrors": [],
+  "parent": {
+    "runId": "4f8ddb6bbbac4622955b1ec0250584b1",
+    "ok": true,
+    "total": 1,
+    "expectedTotal": 1,
+    "badCount": 0,
+    "skipped": 0
+  }
+}

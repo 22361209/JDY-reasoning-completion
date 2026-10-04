@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "scripts/a214-r2-redis-batch-contract.mjs"
+  ],
+  "startedAt": "2026-10-04T19:47:18.669796+00:00",
+  "finishedAt": "2026-10-04T19:47:18.730908+00:00",
+  "exitCode": 0,
+  "sourcePins": {
+    "scripts/helpers/regression-redis-lua.mjs": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3",
+    "scripts/helpers/regression-child-process-guard.mjs": "0fc9758fb153b4e642cfb1c1fc3ec271a0bb4ae1b43b34fe414edcefe43c022c",
+    "scripts/a135-public-security-boundary-regression.mjs": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76",
+    "scripts/a214-r2-redis-batch-contract.mjs": "3ebd1e01a58842bb5501440936ab745e0ee649f6354e470f67bcfe93368de608"
+  },
+  "historicalOutputUntouched": true
+}

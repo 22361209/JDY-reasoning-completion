@@ -9,6 +9,7 @@ import { runInNewContext } from "node:vm";
 import {
   regressionRedisDeleteOwnedPrimaryLua,
   regressionRedisPrimaryOwnerBatchLua,
+  regressionRedisRateSnapshotLua,
   regressionRedisValueDigestLua
 } from "./helpers/regression-redis-lua.mjs";
 
@@ -27,6 +28,7 @@ function extract(source, name) {
 const luaBindings = {
   regressionRedisDeleteOwnedPrimaryLua,
   regressionRedisPrimaryOwnerBatchLua,
+  regressionRedisRateSnapshotLua,
   regressionRedisValueDigestLua
 };
 const allowedCommands = guardSource.match(/^const allowedRedisCommands = new Set\([\s\S]*?^\]\);/m)?.[0];
@@ -39,6 +41,7 @@ const classifiers = runInNewContext(`${allowedCommands}\n${[
   ...luaBindings,
   trustedArraySlice: Function.call.bind(Array.prototype.slice),
   trustedRegExpTest: Function.call.bind(RegExp.prototype.test),
+  trustedRegExpExec: Function.call.bind(RegExp.prototype.exec),
   trustedStringSlice: Function.call.bind(String.prototype.slice),
   trustedSetHas: Function.call.bind(Set.prototype.has),
   trustedNumber: Number,

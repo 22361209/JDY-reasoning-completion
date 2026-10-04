@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-10-04T19:51:49.194377+00:00",
+  "independentReviewPassed": true,
+  "offlinePassed": true,
+  "offlineCases": 64,
+  "r2CompatibilityCases": 7,
+  "sourcePins": [
+    {
+      "path": "scripts/helpers/regression-redis-lua.mjs",
+      "sha256": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "0fc9758fb153b4e642cfb1c1fc3ec271a0bb4ae1b43b34fe414edcefe43c022c"
+    },
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76"
+    },
+    {
+      "path": "scripts/a214-r2-redis-batch-contract.mjs",
+      "sha256": "3ebd1e01a58842bb5501440936ab745e0ee649f6354e470f67bcfe93368de608"
+    },
+    {
+      "path": "scripts/a214-r5-redis-snapshot-contract.mjs",
+      "sha256": "6409b460af9e56ef3aecaa827cc52c88394e70e1b528c9a85ebd494f27460224"
+    }
+  ],
+  "runtimeStatePins": {
+    "verification/a207/isolated-runtime-state.json": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+    "verification/a207/application-state.json": "aa969a7fcf4cbd5768cce45a2d409933d3555ad08a0d07e5816412224cecf832"
+  },
+  "reviewPath": "verification/a214-r5/independent-review.json",
+  "applicabilityPath": "verification/a214-r5/source-applicability.json",
+  "actualRunNotYetStarted": true
+}
