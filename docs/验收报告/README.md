@@ -1,6 +1,6 @@
 ---
-reportCount: 239
-reportFileListSha256: 782a9ae7150935f694af65cfbf4a496701b54236e6a479a4c13ea5fbc06e5ae5
+reportCount: 240
+reportFileListSha256: f0856e6d04e0f783f82777b18aebf8b38aec201279353be72f210bb707ae8be2
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 782a9ae7150935f694af65cfbf4a496701b54236e6a479a4c13ea5fbc0
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R16 A141测试账套与权限精确恢复](验收报告-A210-R16-A141测试账套与权限精确恢复-20261004.md)：真实回滚、唯一提交和43项最终审查通过；测试资源恢复，原失败与证据限制保留，继续R17。
 
 - [A210-R15 响应体读取与区域中断检查点](验收报告-A210-R15-响应体读取与区域中断检查点-20261004.md)：未验收；25函数合同/构建通过，area 26过2失败14未执行，A196未执行，优先精确恢复A141自有资源。
 

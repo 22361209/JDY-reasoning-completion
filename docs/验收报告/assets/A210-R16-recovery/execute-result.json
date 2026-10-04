@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "mode": "exact-recovery",
+  "parentRunId": "ea47e536f18543758493592dca89044f",
+  "childRunId": "20261004020758-24268763",
+  "rollbackVerified": true,
+  "commitAcknowledged": true,
+  "commitReplayed": false,
+  "afterVerified": true,
+  "runtimeUnchanged": true,
+  "deletionCounts": {
+    "accounts": 1,
+    "grants": 1,
+    "permissions": 1,
+    "roles": 1,
+    "schemas": 1,
+    "tenantTables": 92
+  },
+  "redis": {
+    "usernameCount": 9,
+    "ownedPrimaryCount": 0,
+    "historicalExactKeyMemberProof": false
+  },
+  "limits": [
+    "Four historical financial bills lack captured header UUIDs. Only known anchors are checked; no public business rows are deleted.",
+    "No historical session key/member proof exists for the eight actors. Current username-owned primary absence does not prove absence of orphan expiration keys or members.",
+    "Only the specified 92 tenant tables/schema and four exact public rows are mutated. This is not a whole-database snapshot or an A141 business rerun.",
+    "Original R15 failures and unavailable child guard ledger remain unchanged; no 1024-call cause is established."
+  ],
+  "privateDirectory": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e",
+  "suiteClaimReleased": true
+}

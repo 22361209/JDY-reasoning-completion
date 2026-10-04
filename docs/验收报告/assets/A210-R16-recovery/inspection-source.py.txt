@@ -1,0 +1,515 @@
+#!/usr/bin/env python3
+"""One fixed A141 incident: bounded PostgreSQL observation, never recovery.
+
+No command-line options, API, Redis, login, service or lock operations.
+Only the root executor may run this after independent source review.
+"""
+import datetime
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import uuid
+
+ROOT = Path('/Users/linzhenyue/Projects/JDY 推理补完')
+PRIVATE = Path('/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e')
+DESIGN = Path('/tmp/a210-r16-inspection-design.json')
+DESIGN_SHA = 'a00b78fd6cdcec3b9cf6f03cdea1dddcfbfda56ae8db552736e46774a8fb3635'
+RUNTIME_SHA = '38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d'
+APPLICATION_SHA = '66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0'
+PARENT = 'ea47e536f18543758493592dca89044f'
+CHILD = '20261004020758-24268763'
+DOCKER = Path('/Applications/Docker.app/Contents/Resources/bin/docker')
+SOCKET = Path('/Users/linzhenyue/.docker/run/docker.sock')
+UUID = re.compile(r'[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z')
+OUTPUT = None
+
+
+def require(condition, category):
+    if not condition:
+        raise RuntimeError(category)
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def encoded(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()
+
+
+def stat_identity(s):
+    return (s.st_dev, s.st_ino, s.st_mode, s.st_uid, s.st_nlink,
+            s.st_size, s.st_mtime_ns, s.st_ctime_ns)
+
+
+def private_directory(path):
+    s = path.lstat()
+    require(stat.S_ISDIR(s.st_mode) and not path.is_symlink()
+            and s.st_uid == os.getuid() and stat.S_IMODE(s.st_mode) == 0o700,
+            'PRIVATE_DIRECTORY_INVALID')
+
+
+def read_file(path, digest, private=True, size=None):
+    path = Path(path)
+    before = path.lstat()
+    require(stat.S_ISREG(before.st_mode) and before.st_nlink == 1
+            and not path.is_symlink() and before.st_uid == os.getuid(), 'FILE_IDENTITY_INVALID')
+    if private:
+        require(stat.S_IMODE(before.st_mode) == 0o600, 'FILE_PERMISSIONS_INVALID')
+    require(before.st_size <= 32 * 1024 * 1024, 'FILE_SIZE_INVALID')
+    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), 'rb') as f:
+        require(stat_identity(os.fstat(f.fileno())) == stat_identity(before), 'FILE_OPEN_RACE')
+        raw = f.read()
+        require(stat_identity(os.fstat(f.fileno())) == stat_identity(before), 'FILE_READ_RACE')
+    require(stat_identity(path.lstat()) == stat_identity(before), 'FILE_PATH_RACE')
+    require(sha(raw) == digest and (size is None or len(raw) == size), 'FILE_SHA_MISMATCH')
+    return raw
+
+
+def save(name, value, raw=False):
+    require(OUTPUT is not None and re.fullmatch(r'[a-z0-9-]+\.(json|sql|txt)', name), 'OUTPUT_PATH_INVALID')
+    data = value if raw else json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False).encode() + b'\n'
+    with os.fdopen(os.open(OUTPUT / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), 'wb') as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    return {'path': str(OUTPUT / name), 'sha256': sha(data), 'bytes': len(data)}
+
+
+def lit(value):
+    require(isinstance(value, str) and '\0' not in value, 'SQL_LITERAL_INVALID')
+    return "'" + value.replace("'", "''") + "'"
+
+
+def ident(value):
+    require(re.fullmatch(r'[a-z][a-z0-9_]{0,62}', value) is not None, 'SQL_IDENTIFIER_INVALID')
+    return '"' + value + '"'
+
+
+def in_values(values, kind='text'):
+    values = sorted(set(values))
+    require(kind in ('text', 'uuid'), 'SQL_TYPE_INVALID')
+    if kind == 'uuid':
+        require(all(UUID.fullmatch(x) for x in values), 'SQL_UUID_INVALID')
+    return ','.join(lit(x) + ('::uuid' if kind == 'uuid' else '') for x in values) or ('NULL::' + kind)
+
+
+def rows(table, where='TRUE', alias='r'):
+    return ("(SELECT COALESCE(jsonb_agg(to_jsonb(" + alias + ") ORDER BY to_jsonb(" + alias
+            + ")::text),'[]'::jsonb) FROM " + table + ' ' + alias + ' WHERE ' + where + ')')
+
+
+def json_object(expressions):
+    return '(SELECT jsonb_object_agg(k,v) FROM (VALUES ' + ','.join(
+        '(' + lit(k) + ',(' + v + ')::jsonb)' for k, v in expressions.items()) + ') objects(k,v))'
+
+
+def load_evidence():
+    private_directory(PRIVATE)
+    private_directory(PRIVATE / 'a141-failure')
+    private_directory(PRIVATE / 'a141-controller')
+    design = json.loads(read_file(DESIGN, DESIGN_SHA))
+    inputs = {}
+    for item in design['pins']:
+        inputs[item['path']] = json.loads(read_file(item['path'], item['sha256'], size=item['bytes']))
+    controllers = {}
+    for item in design['controllerPins']:
+        value = json.loads(read_file(item['privateObject'], item['sha256'], size=item['bytes']))
+        require(value['runId'] == CHILD, 'CONTROLLER_RUN_MISMATCH')
+        controllers[Path(item['source']).name] = value
+    sources = {}
+    for item in design['sourcePins']:
+        sources[item['path']] = read_file(ROOT / item['path'], item['sha256'], private=False).decode()
+    runner = inputs[str(PRIVATE / 'runner.json')]
+    baseline = inputs[str(PRIVATE / 'execution-baseline.json')]
+    require(runner['runId'] == baseline['runId'] == PARENT, 'PARENT_RUN_MISMATCH')
+    require(runner['executionIntegrity']['rootDigest'] == baseline['baseline']['rootDigest'], 'BASELINE_MISMATCH')
+    require(runner['auxiliaryFixtures']['closed'] and runner['dockerLeaseClosure']['complete']
+            and runner['processOwnership']['complete'] and runner['executionIntegrity']['complete']
+            and runner['secretScan']['ok'] and runner['secretScan']['residueFree']
+            and runner['suiteIdentity']['cleanup']['closed'] and runner['suiteLock']['releaseCommitted'],
+            'PARENT_CLOSURE_MISMATCH')
+    require(runner['postflight']['ok'] is False, 'ORIGINAL_FAILURE_CHANGED')
+    child = inputs[str(PRIVATE / 'a141-failure/663964edd7e6ad61bd073a1cbd59cd34349d74d2c4a5f38dc5ac1d746884aa7d')]
+    business = inputs[str(PRIVATE / 'a141-failure/be7d575f95015160db97a5fcc290ba44ecf2b371320964fb600a267e7eca0088')]
+    require(child['runId'] == business['runId'] == CHILD and child['ok'] is False, 'CHILD_BINDING_INVALID')
+    main = controllers['a141_main-025230af1e23ee62-001-owned.json']
+    fault = controllers['a141_fault-3460df3b2b548eb6-001-owned.json']
+    numbering = controllers['a141_main-025230af1e23ee62-008-numbering.json']['row']
+    require(main['account']['id'] == design['incident']['accountId'] and len(main['initial']['tables']) == 92,
+            'INCIDENT_IDENTITY_INVALID')
+    require(len(business['identities']) == 8, 'ACTOR_SET_INVALID')
+    return design, sources, runner, child, business, main, fault, numbering
+
+
+def state_files():
+    runtime = json.loads(read_file(ROOT / 'verification/a207/isolated-runtime-state.json', RUNTIME_SHA))
+    application = json.loads(read_file(ROOT / 'verification/a207/application-state.json', APPLICATION_SHA))
+    require(runtime['phase'] == 'ready' and application['phase'] == 'active'
+            and runtime['runId'] == application['runId'] == '7463523f02fc4b7dbffcb2f2c59a71a4'
+            and runtime['workspace'] == application['workspace'] == str(ROOT), 'RUNTIME_STATE_INVALID')
+    return runtime
+
+
+def command(argv, name, timeout=20):
+    env = {'PATH': '/Applications/Docker.app/Contents/Resources/bin:/usr/bin:/bin',
+           'HOME': '/Users/linzhenyue', 'LANG': 'en_US.UTF-8', 'LC_ALL': 'en_US.UTF-8'}
+    try:
+        result = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, env=env, timeout=timeout, shell=False, check=False)
+    except subprocess.TimeoutExpired as error:
+        save(name + '-timeout.json', {'stdout': (error.stdout or b'').decode(errors='replace'),
+                                     'stderr': (error.stderr or b'').decode(errors='replace')})
+        raise RuntimeError('READ_PROCESS_TIMEOUT') from None
+    save(name + '-receipt.json', {'status': result.returncode, 'stdoutSha256': sha(result.stdout),
+                                 'stderrSha256': sha(result.stderr)})
+    if result.returncode != 0:
+        save(name + '-failure.json', {'stdout': result.stdout.decode(errors='replace'),
+                                     'stderr': result.stderr.decode(errors='replace')})
+        raise RuntimeError('READ_PROCESS_FAILED')
+    require(len(result.stdout) <= 16 * 1024 * 1024, 'READ_RESULT_TOO_LARGE')
+    return result.stdout
+
+
+def prove_target(runtime, stage):
+    target = runtime['containers']['postgres']
+    executable = DOCKER.resolve(strict=True)
+    st = executable.stat()
+    require([st.st_dev, st.st_ino, st.st_size, sha(executable.read_bytes())] == runtime['docker']['executable'],
+            'DOCKER_EXECUTABLE_CHANGED')
+    sock = SOCKET.stat()
+    require(stat.S_ISSOCK(sock.st_mode) and [sock.st_dev, sock.st_ino] == runtime['docker']['socket'],
+            'DOCKER_SOCKET_CHANGED')
+    prefix = [str(DOCKER), '--host', 'unix://' + str(SOCKET)]
+    daemon = command(prefix + ['info', '--format', '{{.ID}}'], stage + '-daemon').decode().strip()
+    require(daemon == runtime['docker']['daemonId'], 'DOCKER_DAEMON_CHANGED')
+    observed = json.loads(command(prefix + ['inspect', target['id']], stage + '-container'))
+    require(len(observed) == 1, 'CONTAINER_IDENTITY_AMBIGUOUS')
+    c = observed[0]
+    require(c['Id'] == target['id'] and c['Image'] == target['imageId']
+            and c['Name'] == '/' + target['name'] and c['State']['Running']
+            and c['State']['StartedAt'] == target['startedAt'], 'POSTGRES_CONTAINER_CHANGED')
+    labels = c['Config']['Labels'] or {}
+    require(labels.get('jdy.erp.isolated.owner') == 'A207'
+            and labels.get('jdy.erp.isolated.run') == runtime['runId'], 'POSTGRES_OWNER_CHANGED')
+    volumes = [m for m in c['Mounts'] if m['Destination'] == '/var/lib/postgresql/data']
+    require(len(volumes) == 1 and volumes[0]['Type'] == 'volume'
+            and volumes[0]['Name'] == runtime['volumes']['postgres']['name'], 'POSTGRES_VOLUME_CHANGED')
+    save(stage + '-target.json', {'id': c['Id'], 'imageId': c['Image'], 'startedAt': c['State']['StartedAt'],
+                                 'volume': volumes[0]['Name'], 'daemonId': daemon})
+
+
+def extract_sql(source, pattern):
+    matches = re.findall(pattern, source, re.S)
+    require(len(matches) == 1, 'SQL_SOURCE_BOUNDARY_CHANGED')
+    return matches[0]
+
+
+def walk(value):
+    if isinstance(value, dict):
+        yield value
+        for v in value.values():
+            yield from walk(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from walk(v)
+
+
+def build_sql(sources, child, business, owned, fault, numbering, admin_grant):
+    schema = owned['plan']['schemaName']
+    owner_source = sources['scripts/helpers/regression-owned-account-set-fixture.mjs']
+    auth_source = sources['scripts/helpers/regression-auth.mjs']
+    meta = extract_sql(owner_source, r'function metadataSql\(schema\) \{\s*return `(.+?)`;\s*\}')
+    meta = meta.replace('${literal(schema)}', lit(schema))
+    admin_sql = extract_sql(auth_source, r'function captureUserSessionInvariantOnce\(username\) \{.*?const row = dbJson\(`(.+?)`, "regression shared user session invariant"\)')
+    admin_sql = admin_sql.replace('${sqlLiteral(username)}', "'admin'")
+    admin_digest = extract_sql(owner_source, r'const adminDigest = \(\) => scalar\("admin", `(.+?)`\);')
+    needle = 'FROM public.sys_user_account_set g WHERE user_id=u.id'
+    require(admin_digest.count(needle) == 1, 'ADMIN_DIGEST_SOURCE_CHANGED')
+    admin_normalized = admin_digest.replace(needle, needle + ' AND g.id<>' + lit(admin_grant['id']) + '::uuid')
+    require('${' not in meta + admin_sql + admin_digest + admin_normalized, 'UNRESOLVED_SQL_SOURCE')
+    actors = business['identities']
+    actor_ids = in_values([a['userId'] for a in actors], 'uuid')
+    actor_names = in_values([a['username'] for a in actors])
+    accounts = in_values([owned['account']['id'], fault['account']['id']], 'uuid')
+    role = business['reportRoleSnapshot']['role']
+    role_id = lit(role['id']) + '::uuid'
+    report_permission_ids = in_values([x['id'] for x in business['reportRoleSnapshot']['permissions']], 'uuid')
+    original_grants = in_values([g['id'] for g in owned['grants']], 'uuid')
+    expressions = {
+        'database': "SELECT jsonb_build_object('database',current_database(),'startedAt',pg_postmaster_start_time(),'databaseOid',(SELECT oid FROM pg_database WHERE datname=current_database()))",
+        'transaction': "SELECT jsonb_build_object('readOnly',current_setting('transaction_read_only'),'isolation',current_setting('transaction_isolation'),'observedAt',clock_timestamp(),'user',current_user)",
+        'accounts': rows('public.sys_account_set'),
+        'namespaces': rows('pg_namespace', 'r.nspname IN (' + in_values([schema, fault['plan']['schemaName']]) + ') OR r.oid IN (' + str(int(owned['initial']['metadata']['oid'])) + ',' + str(int(fault['initial']['metadata']['oid'])) + ')'),
+        'metadata': meta,
+        'tables': "SELECT COALESCE(jsonb_agg(tablename ORDER BY tablename),'[]'::jsonb) FROM pg_tables WHERE schemaname=" + lit(schema),
+        'numbering': "SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY document_type),'[]'::jsonb) FROM " + ident(schema) + '.document_number_sequence s',
+        'grants': rows('public.sys_user_account_set', 'r.account_set_id IN (' + accounts + ') OR r.id IN (' + original_grants + ') OR r.user_id IN (' + actor_ids + ') OR r.role_code=' + lit(role['code'])),
+        'role': rows('public.sys_role', 'r.id=' + role_id + ' OR r.code=' + lit(role['code'])),
+        'permissions': rows('public.sys_permission', 'r.role_id=' + role_id + ' OR r.id IN (' + report_permission_ids + ')'),
+        'roleUsers': rows('public.sys_user_role', 'r.role_id=' + role_id),
+        'actors': rows('public.sys_user', 'r.id IN (' + actor_ids + ') OR r.username IN (' + actor_names + ')'),
+        'actorRoles': rows('public.sys_user_role', 'r.user_id IN (' + actor_ids + ')'),
+        'actorScopes': rows('public.sys_session_account_scope', 'r.user_id IN (' + actor_ids + ')'),
+        'admin': admin_sql,
+        'adminRaw': "SELECT jsonb_build_object('user',to_jsonb(u),'roles',(SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY role_id),'[]'::jsonb) FROM public.sys_user_role r WHERE user_id=u.id),'grants',(SELECT COALESCE(jsonb_agg(to_jsonb(g) ORDER BY id),'[]'::jsonb) FROM public.sys_user_account_set g WHERE user_id=u.id),'scopes',(SELECT COALESCE(jsonb_agg(to_jsonb(s) ORDER BY session_token),'[]'::jsonb) FROM public.sys_session_account_scope s WHERE user_id=u.id)) FROM public.sys_user u WHERE username='admin'",
+        'adminDigest': 'SELECT to_jsonb(q.value) FROM (' + admin_digest + ') q(value)',
+        'adminDigestWithoutOwnedGrant': 'SELECT to_jsonb(q.value) FROM (' + admin_normalized + ') q(value)',
+    }
+    summaries = {}
+    for table in owned['initial']['tables']:
+        summaries[table] = "SELECT jsonb_build_object('count',count(*),'sha256',encode(public.digest(COALESCE(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),''),'sha256'),'hex')) FROM " + ident(schema) + '.' + ident(table) + ' r'
+    expressions['data'] = json_object(summaries)
+    expressions['numberingExpectedSummary'] = "SELECT jsonb_build_object('count',count(*),'sha256',encode(public.digest(COALESCE(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),''),'sha256'),'hex')) FROM jsonb_populate_recordset(NULL::" + ident(schema) + '.document_number_sequence,' + lit(json.dumps([numbering], ensure_ascii=False)) + '::jsonb) r'
+    references = {}
+    for table, column in [('sys_user', 'default_account_set_id'), ('sys_session_account_scope', 'account_set_id'), ('sys_account_set_backup', 'account_set_id'), ('document_number_sequence', 'account_set_id'), ('inv_stock_balance', 'account_set_id'), ('inv_stock_opening', 'account_set_id'), ('inv_stock_txn', 'account_set_id')]:
+        references[table] = rows('public.' + table, 'r.' + column + ' IN (' + accounts + ')')
+    expressions['accountReferences'] = json_object(references)
+    expressions['roleCodeReferences'] = json_object({
+        scope + '.' + table: rows(ident(scope) + '.' + table, 'r.role_code=' + lit(role['code']))
+        for scope in ('public', schema) for table in ('sys_list_filter_preset', 'sys_print_template')})
+    expressions['catalog'] = """SELECT jsonb_build_object(
+      'incomingForeignKeys',(SELECT COALESCE(jsonb_agg(to_jsonb(c)||jsonb_build_object('sourceSchema',sn.nspname,'sourceTable',sc.relname,'targetSchema',tn.nspname,'targetTable',tc.relname,'definition',pg_get_constraintdef(c.oid)) ORDER BY c.oid),'[]'::jsonb)
+        FROM pg_constraint c JOIN pg_class sc ON sc.oid=c.conrelid JOIN pg_namespace sn ON sn.oid=sc.relnamespace
+        JOIN pg_class tc ON tc.oid=c.confrelid JOIN pg_namespace tn ON tn.oid=tc.relnamespace
+        WHERE c.contype='f' AND (tn.nspname=SCHEMA_LITERAL OR (tn.nspname='public' AND tc.relname IN ('sys_account_set','sys_user_account_set','sys_role','sys_permission','sys_user')))),
+      'relations',(SELECT COALESCE(jsonb_agg(jsonb_build_object('oid',c.oid,'schema',n.nspname,'name',c.relname,'kind',c.relkind,'owner',c.relowner,'acl',c.relacl,'rls',c.relrowsecurity,'forceRls',c.relforcerowsecurity,'parents',(SELECT COALESCE(jsonb_agg(to_jsonb(i)),'[]'::jsonb) FROM pg_inherits i WHERE i.inhrelid=c.oid OR i.inhparent=c.oid),'triggers',(SELECT COALESCE(jsonb_agg(to_jsonb(t)||jsonb_build_object('definition',pg_get_triggerdef(t.oid)) ORDER BY t.oid),'[]'::jsonb) FROM pg_trigger t WHERE t.tgrelid=c.oid AND NOT t.tgisinternal),'rules',(SELECT COALESCE(jsonb_agg(to_jsonb(r)||jsonb_build_object('definition',pg_get_ruledef(r.oid)) ORDER BY r.oid),'[]'::jsonb) FROM pg_rewrite r WHERE r.ev_class=c.oid)) ORDER BY c.oid),'[]'::jsonb)
+        FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname=SCHEMA_LITERAL OR (n.nspname='public' AND c.relname IN ('sys_account_set','sys_user_account_set','sys_role','sys_permission','sys_user'))),
+      'eventTriggers',(SELECT COALESCE(jsonb_agg(to_jsonb(e) ORDER BY e.oid),'[]'::jsonb) FROM pg_event_trigger e))""".replace('SCHEMA_LITERAL', lit(schema))
+    balance = business['chainStockBaseline']['balance']
+    balance_predicate = 'b.id=' + lit(balance['id']) + '::uuid OR (' + ' AND '.join('b.' + k + '=' + lit(balance[k]) + '::uuid' for k in ('account_set_id', 'product_id', 'warehouse_id')) + ')'
+    expressions['balance'] = "SELECT COALESCE(jsonb_agg(to_jsonb(b)||jsonb_build_object('qty_on_hand',b.qty_on_hand::text,'qty_available',b.qty_available::text,'qty_reserved',b.qty_reserved::text,'unit_cost',b.unit_cost::text,'amount',b.amount::text,'version',b.version::text) ORDER BY b.id),'[]'::jsonb) FROM public.inv_stock_balance b WHERE " + balance_predicate
+    chain_map = {'salesOrders': 'sales_order', 'deliveryNotices': 'delivery_notice', 'salesOuts': 'sales_out', 'purchaseOrders': 'purchase_order', 'purchaseIns': 'purchase_in', 'purchaseReturns': 'purchase_return'}
+    bill_tables = {table: set(business['chainArtifacts'][key]) for key, table in chain_map.items()}
+    bill_tables.update({'ar_receipt': set(), 'ap_payment': set()})
+    for section in ('lifecycle', 'concurrency', 'legacy', 'tenantIsolation'):
+        def values(value):
+            if isinstance(value, str):
+                yield value
+            elif isinstance(value, dict):
+                for v in value.values():
+                    yield from values(v)
+            elif isinstance(value, list):
+                for v in value:
+                    yield from values(v)
+        for value in values(child[section]):
+            if re.fullmatch(r'SKD[0-9]+', value) or value == business['codes']['legacyReceipt']:
+                bill_tables['ar_receipt'].add(value)
+            if re.fullmatch(r'FKD[0-9]+', value) or value == business['codes']['legacyPayment']:
+                bill_tables['ap_payment'].add(value)
+    document_ids = {table: set() for table in bill_tables}
+    child_ids = {table + suffix: set() for table in ('ar_receipt', 'ap_payment')
+                 for suffix in ('_fund_line', '_allocation')}
+    child_sources = set()
+    missing = []
+    all_nodes = list(walk(child))
+    for table, numbers in bill_tables.items():
+        for number in numbers:
+            headers = [x for x in all_nodes if x.get('billNo', x.get('bill_no')) == number
+                       and isinstance(x.get('id'), str) and UUID.fullmatch(x['id'])]
+            found = {x['id'] for x in headers}
+            document_ids[table].update(found)
+            if table in ('ar_receipt', 'ap_payment'):
+                for header in headers:
+                    for field, suffix in (('fundLines', '_fund_line'), ('allocations', '_allocation')):
+                        for line in header.get(field, []):
+                            if isinstance(line, dict) and isinstance(line.get('id'), str) and UUID.fullmatch(line['id']):
+                                child_table = table + suffix
+                                child_ids[child_table].add(line['id'])
+                                child_sources.add((child_table, table, header['id'], number, field, line['id']))
+            if not found:
+                missing.append({'table': table, 'billNo': number})
+    all_bill_numbers = set().union(*bill_tables.values())
+    all_doc_ids = set().union(*document_ids.values())
+    expressions['transactions'] = rows('public.inv_stock_txn', 'r.source_bill_no IN (' + in_values(all_bill_numbers) + ') OR r.source_bill_id IN (' + in_values(all_doc_ids, 'uuid') + ')')
+    business_rows = {}
+    for selected_schema in ('public', schema):
+        selected_ids = business['ids']['public' if selected_schema == 'public' else 'replay']
+        all_seed_ids = in_values(selected_ids.values(), 'uuid')
+        for table, code_column in [('md_customer', 'code'), ('md_supplier', 'code'), ('md_financial_account', 'code'), ('ar_receivable', 'bill_no'), ('ap_payable', 'bill_no')]:
+            predicate = 'r.id IN (' + all_seed_ids + ') OR r.' + code_column + ' LIKE ' + lit(business['fixturePrefix'] + '%')
+            if table in ('ar_receivable', 'ap_payable'):
+                predicate += ' OR r.source_bill_no IN (' + in_values(all_bill_numbers) + ') OR r.source_bill_no LIKE ' + lit(business['fixturePrefix'] + '%')
+            business_rows[selected_schema + '.' + table] = rows(ident(selected_schema) + '.' + table, predicate)
+        for table, numbers in bill_tables.items():
+            if selected_schema != 'public' and table not in ('ar_receipt', 'ap_payment'):
+                continue
+            ids = in_values(document_ids[table], 'uuid')
+            table_sql = ident(selected_schema) + '.' + table
+            predicate = 'r.id IN (' + ids + ') OR r.bill_no IN (' + in_values(numbers) + ') OR r.remark LIKE ' + lit(business['fixturePrefix'] + '%')
+            business_rows[selected_schema + '.' + table] = rows(table_sql, predicate)
+            children = [(table + '_line', 'order_id' if table in ('sales_order', 'purchase_order') else 'bill_id')]
+            if table in ('ar_receipt', 'ap_payment'):
+                key = 'receipt_id' if table == 'ar_receipt' else 'payment_id'
+                children = [(table + '_fund_line', key), (table + '_allocation', key)]
+            for child_table, key in children:
+                business_rows[selected_schema + '.' + child_table] = rows(ident(selected_schema) + '.' + child_table,
+                    'r.id IN (' + in_values(child_ids.get(child_table, set()), 'uuid') + ') OR r.' + key
+                    + ' IN (' + ids + ') OR r.' + key + ' IN (SELECT id FROM ' + table_sql + ' r WHERE ' + predicate + ')')
+        business_rows[selected_schema + '.sys_operation_log'] = rows(ident(selected_schema) + '.sys_operation_log',
+            'r.operated_by IN (' + actor_ids + ') OR r.actor_username IN (' + actor_names + ') OR r.target_no IN (' + in_values(all_bill_numbers) + ') OR r.target_no LIKE ' + lit(business['fixturePrefix'] + '%'))
+        business_rows[selected_schema + '.doc_edit_lock'] = rows(ident(selected_schema) + '.doc_edit_lock',
+            'r.holder_user_id IN (' + actor_ids + ') OR r.holder_username IN (' + actor_names + ') OR r.bill_no IN (' + in_values(all_bill_numbers) + ')')
+    expressions['business'] = json_object(business_rows)
+    statement = "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout='45s'; SET LOCAL lock_timeout='3s'; SELECT " + json_object(expressions) + '; COMMIT;'
+    require(len(statement.encode()) < 120 * 1024, 'SQL_BYTE_BOUND_EXCEEDED')
+    return statement, missing, {
+        'documentIds': {table: sorted(values) for table, values in document_ids.items()},
+        'childIds': {table: sorted(values) for table, values in child_ids.items()},
+        'childSourceBindings': [dict(zip(('childTable', 'headerTable', 'headerId', 'billNo', 'sourceField', 'childId'), item))
+                                for item in sorted(child_sources)],
+        'uncapturedChainLineTables': sorted(table + '_line' for table in chain_map.values())}
+
+
+def admin_invariant(row, grants=None):
+    digest = lambda value: None if value is None else sha(str(value).encode())
+    grants = row['grants'] if grants is None else grants
+    return {'userIdDigest': sha(row['userId'].encode()), 'enabled': row['enabled'] is True,
+            'passwordHashDigest': digest(row['passwordHash']), 'failedLoginCount': int(row['failedLoginCount']),
+            'lockedUntilDigest': digest(row['lockedUntil']), 'lastLoginAtDigest': digest(row['lastLoginAt']),
+            'defaultAccountSetIdDigest': digest(row['defaultAccountSetId']), 'activeSessionTokenDigest': digest(row['activeSessionToken']),
+            'activeSessionStartedAtDigest': digest(row['activeSessionStartedAt']), 'lastSessionReplacedAtDigest': digest(row['lastSessionReplacedAt']),
+            'sessionGeneration': int(row['sessionGeneration']), 'roleCount': len(row['roles']), 'roleDigest': sha(encoded(row['roles'])),
+            'grantCount': len(grants), 'grantDigest': sha(encoded(grants)), 'scopeCount': len(row['scopes']), 'scopeDigest': sha(encoded(row['scopes']))}
+
+
+def compare(snapshot, runner, business, owned, fault, numbering, grant, missing):
+    checks = {}
+    check = lambda name, actual, expected: checks.update({name: actual == expected})
+    check('databaseIdentity', snapshot['database'], owned['baseline']['database'])
+    check('readOnly', snapshot['transaction']['readOnly'], 'on')
+    check('repeatableRead', snapshot['transaction']['isolation'], 'repeatable read')
+    check('databaseUser', snapshot['transaction']['user'], 'jdy')
+    check('accountRows', sorted(snapshot['accounts'], key=lambda x: x['id']), sorted(owned['baseline']['accounts'] + [owned['account']], key=lambda x: x['id']))
+    check('mainNamespace', [(str(x['oid']), x['nspname']) for x in snapshot['namespaces']], [(owned['initial']['metadata']['oid'], owned['plan']['schemaName'])])
+    check('schemaMetadata', snapshot['metadata'], owned['initial']['metadata'])
+    check('tableSet', snapshot['tables'], owned['initial']['tables'])
+    check('numberingFullRow', snapshot['numbering'], [numbering])
+    expected_data = dict(owned['initial']['data'])
+    expected_data['document_number_sequence'] = snapshot['numberingExpectedSummary']
+    check('all92TableData', snapshot['data'], expected_data)
+    check('roleFullRow', snapshot['role'], [business['reportRoleSnapshot']['role']])
+    check('permissionsFullRows', snapshot['permissions'], business['reportRoleSnapshot']['permissions'])
+    check('roleReferencesEmpty', snapshot['roleUsers'], [])
+    check('nonForeignKeyRoleReferencesEmpty', all(not x for x in snapshot['roleCodeReferences'].values()), True)
+    check('accountReferencesEmpty', all(not x for x in snapshot['accountReferences'].values()), True)
+    known_grants = {x['id']: x for x in owned['grants']}
+    check('grantsHaveExactInitialOrigin', all(x['id'] in known_grants and x == known_grants[x['id']] for x in snapshot['grants']), True)
+    check('exactAdminGrant', [x for x in snapshot['grants'] if x['id'] == grant['id']], [grant])
+    check('sharedFullBalance', snapshot['balance'], [business['chainStockBaseline']['balance']])
+    check('incidentTransactionsEmpty', snapshot['transactions'], [])
+    check('businessAnchorsEmpty', all(not x for x in snapshot['business'].values()), True)
+    check('completeCapturedHeaderIds', missing, [])
+    actor_facts = []
+    for actor in business['identities']:
+        found = [x for x in snapshot['actors'] if x['id'] == actor['userId'] or x['username'] == actor['username']]
+        roles = [x for x in snapshot['actorRoles'] if x['user_id'] == actor['userId']]
+        grants = [x for x in snapshot['grants'] if x['user_id'] == actor['userId']]
+        scopes = [x for x in snapshot['actorScopes'] if x['user_id'] == actor['userId']]
+        fact = {'actorIndex': len(actor_facts), 'absent': not found, 'rowCount': len(found), 'roles': len(roles), 'grants': len(grants), 'scopes': len(scopes)}
+        fact['capturedLogOrLockReferences'] = sum(
+            1 for values in snapshot['business'].values() for row in values
+            if row.get('operated_by') == actor['userId'] or row.get('holder_user_id') == actor['userId']
+            or row.get('actor_username') == actor['username'] or row.get('holder_username') == actor['username'])
+        if len(found) == 1:
+            u = found[0]
+            fact.update({'identityMatches': u['id'] == actor['userId'] and u['username'] == actor['username'],
+                         'enabled': u['enabled'], 'credentialDisabled': u['password_hash'] == '{disabled}',
+                         'activeSessionPresent': u['active_session_token'] is not None,
+                         'selfOwned': u['created_by'] == u['id'] and u['updated_by'] == u['id']})
+        fact['databaseClosedShape'] = (
+            (not found or (len(found) == 1 and fact['identityMatches'] and not fact['enabled']
+                          and fact['credentialDisabled'] and not fact['activeSessionPresent'] and fact['selfOwned']))
+            and not roles and not grants and not scopes)
+        actor_facts.append(fact)
+    check('eightActorDatabaseClosedShapes', all(x['databaseClosedShape'] for x in actor_facts), True)
+    require(isinstance(snapshot['admin'], dict), 'ADMIN_IDENTITY_MISSING')
+    current = admin_invariant(snapshot['admin'])
+    projected_grants = [x for x in snapshot['admin']['grants'] if x['grantId'] != grant['id']]
+    normalized = admin_invariant(snapshot['admin'], projected_grants)
+    before = runner['preflight']['sharedAdminSessionInvariant']['database']
+    check('adminAfterExactGrantProjection', normalized, before)
+    check('adminWholeRowsAfterExactGrantProjection', snapshot['adminDigestWithoutOwnedGrant'], owned['baseline']['adminDigest'])
+    catalog_unreviewed = [
+        {'sourceSchema': x['sourceSchema'], 'sourceTable': x['sourceTable'],
+         'targetSchema': x['targetSchema'], 'targetTable': x['targetTable']}
+        for x in snapshot['catalog']['incomingForeignKeys']
+        if x['targetSchema'] == owned['plan']['schemaName'] and x['sourceSchema'] != owned['plan']['schemaName']]
+    check('noExternalOwnedSchemaForeignKeys', catalog_unreviewed, [])
+    return {'checks': checks, 'differences': [k for k, v in checks.items() if not v], 'actors': actor_facts,
+            'adminRawDifferenceFields': [k for k in before if current.get(k) != before[k]],
+            'adminNormalizedDifferenceFields': [k for k in before if normalized.get(k) != before[k]],
+            'businessResidueCounts': {k: len(v) for k, v in snapshot['business'].items() if v},
+            'accountReferenceCounts': {k: len(v) for k, v in snapshot['accountReferences'].items()},
+            'roleCodeReferenceCounts': {k: len(v) for k, v in snapshot['roleCodeReferences'].items()},
+            'observedGrantCount': len(snapshot['grants']), 'incomingForeignKeyCount': len(snapshot['catalog']['incomingForeignKeys']),
+            'externalOwnedSchemaReferences': catalog_unreviewed,
+            'catalogReviewedForDeletion': False, 'redisObserved': False,
+            'proofLimits': ['No Redis observation or server fence call; databaseClosedShape is not a complete current session-release proof.',
+                           'Catalog captured for a separately reviewed future recovery; no deletion authorization.',
+                           'Captured fund/allocation UUIDs remain anchored after parent-key changes; chain line UUIDs are not captured by this observer, so chain child/stock lookup relies on fixed header UUIDs and source bill numbers.',
+                           'Missing historical guard ledger: cleanup cause and 1024-call cap remain unproven.']}
+
+
+def main():
+    global OUTPUT
+    require(len(sys.argv) == 1, 'NO_OPTIONS_SUPPORTED')
+    os.umask(0o077)
+    design, sources, runner, child, business, owned, fault, numbering = load_evidence()
+    OUTPUT = Path('/tmp') / ('a210-r16-inspection-' + uuid.uuid4().hex)
+    OUTPUT.mkdir(mode=0o700)
+    private_directory(OUTPUT)
+    save('input-provenance.json', {'parentRunId': PARENT, 'childRunId': CHILD, 'designSha256': DESIGN_SHA,
+         'sources': design['sourcePins'], 'pins': design['pins'], 'controllerPins': design['controllerPins'],
+         'scriptSha256': sha(Path(__file__).read_bytes()), 'readOnly': True})
+    runtime = state_files()
+    digest = runner['preflight']['sharedAdminSessionInvariant']['database']['userIdDigest']
+    grants = [x for x in owned['grants'] if sha(x['user_id'].encode()) == digest]
+    require(len(grants) == 1, 'SHARED_ADMIN_GRANT_SOURCE_INVALID')
+    statement, missing, anchors = build_sql(sources, child, business, owned, fault, numbering, grants[0])
+    sql_proof = save('observation.sql', statement.encode(), raw=True)
+    save('anchor-provenance.json', {**anchors, 'missingHeaderIds': missing})
+    prove_target(runtime, 'before')
+    argv = [str(DOCKER), '--host', 'unix://' + str(SOCKET), 'exec', runtime['containers']['postgres']['id'],
+            '/usr/bin/psql', '-X', '-qAt', '-w', '-v', 'ON_ERROR_STOP=1', '-h', '/var/run/postgresql',
+            '-p', '5432', '-U', 'jdy', '-d', 'jdy_erp', '-c', statement]
+    raw = command(argv, 'postgres-read', timeout=55)
+    raw_proof = save('snapshot-raw.json', raw, raw=True)
+    snapshot = json.loads(raw)
+    snapshot_proof = save('snapshot.json', snapshot)
+    prove_target(runtime, 'after')
+    require(state_files() == runtime, 'RUNTIME_CHANGED_DURING_OBSERVATION')
+    for item in design['sourcePins']:
+        read_file(ROOT / item['path'], item['sha256'], private=False)
+    comparison = compare(snapshot, runner, business, owned, fault, numbering, grants[0], missing)
+    comparison_proof = save('comparison.json', comparison)
+    result = {'ok': not comparison['differences'], 'observationCompleted': True, 'readOnly': True,
+              'recoveryExecuted': False, 'causeEstablished': False, 'redisObserved': False,
+              'parentRunId': PARENT, 'childRunId': CHILD, 'observedAt': snapshot['transaction']['observedAt'],
+              **comparison, 'privateEvidence': [sql_proof, raw_proof, snapshot_proof, comparison_proof]}
+    save('result.json', result)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result['ok'] else 2
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except Exception as error:
+        diagnostic = {'ok': False, 'observationCompleted': False, 'readOnly': True,
+                      'recoveryExecuted': False, 'redisObserved': False, 'parentRunId': PARENT,
+                      'childRunId': CHILD, 'error': 'READ_ONLY_INSPECTION_REFUSED_OR_INCOMPLETE',
+                      'privateDirectory': str(OUTPUT) if OUTPUT else None}
+        if OUTPUT:
+            try:
+                save('failure-private.json', {'type': type(error).__name__, 'message': str(error)})
+                save('failure-public.json', diagnostic)
+            except Exception:
+                diagnostic['diagnosticPersistenceFailed'] = True
+        print(json.dumps(diagnostic, ensure_ascii=False, indent=2))
+        sys.exit(1)

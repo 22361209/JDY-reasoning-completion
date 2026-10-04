@@ -1,0 +1,176 @@
+{
+  "ok": false,
+  "observationCompleted": true,
+  "readOnly": true,
+  "recoveryExecuted": false,
+  "causeEstablished": false,
+  "redisObserved": false,
+  "parentRunId": "ea47e536f18543758493592dca89044f",
+  "childRunId": "20261004020758-24268763",
+  "observedAt": "2026-10-04T03:02:00.365755+00:00",
+  "checks": {
+    "databaseIdentity": true,
+    "readOnly": true,
+    "repeatableRead": true,
+    "databaseUser": true,
+    "accountRows": true,
+    "mainNamespace": true,
+    "schemaMetadata": true,
+    "tableSet": true,
+    "numberingFullRow": true,
+    "all92TableData": true,
+    "roleFullRow": true,
+    "permissionsFullRows": true,
+    "roleReferencesEmpty": true,
+    "nonForeignKeyRoleReferencesEmpty": true,
+    "accountReferencesEmpty": true,
+    "grantsHaveExactInitialOrigin": true,
+    "exactAdminGrant": true,
+    "sharedFullBalance": true,
+    "incidentTransactionsEmpty": true,
+    "businessAnchorsEmpty": true,
+    "completeCapturedHeaderIds": false,
+    "eightActorDatabaseClosedShapes": true,
+    "adminAfterExactGrantProjection": true,
+    "adminWholeRowsAfterExactGrantProjection": true,
+    "noExternalOwnedSchemaForeignKeys": true
+  },
+  "differences": [
+    "completeCapturedHeaderIds"
+  ],
+  "actors": [
+    {
+      "actorIndex": 0,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    },
+    {
+      "actorIndex": 1,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    },
+    {
+      "actorIndex": 2,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    },
+    {
+      "actorIndex": 3,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    },
+    {
+      "actorIndex": 4,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    },
+    {
+      "actorIndex": 5,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    },
+    {
+      "actorIndex": 6,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    },
+    {
+      "actorIndex": 7,
+      "absent": true,
+      "rowCount": 0,
+      "roles": 0,
+      "grants": 0,
+      "scopes": 0,
+      "capturedLogOrLockReferences": 0,
+      "databaseClosedShape": true
+    }
+  ],
+  "adminRawDifferenceFields": [
+    "grantCount",
+    "grantDigest"
+  ],
+  "adminNormalizedDifferenceFields": [],
+  "businessResidueCounts": {},
+  "accountReferenceCounts": {
+    "sys_user": 0,
+    "inv_stock_txn": 0,
+    "inv_stock_balance": 0,
+    "inv_stock_opening": 0,
+    "sys_account_set_backup": 0,
+    "document_number_sequence": 0,
+    "sys_session_account_scope": 0
+  },
+  "roleCodeReferenceCounts": {
+    "public.sys_print_template": 0,
+    "public.sys_list_filter_preset": 0,
+    "tenant_r6_a141_main_025230af1e23ee62.sys_print_template": 0,
+    "tenant_r6_a141_main_025230af1e23ee62.sys_list_filter_preset": 0
+  },
+  "observedGrantCount": 1,
+  "incomingForeignKeyCount": 229,
+  "externalOwnedSchemaReferences": [],
+  "catalogReviewedForDeletion": false,
+  "proofLimits": [
+    "No Redis observation or server fence call; databaseClosedShape is not a complete current session-release proof.",
+    "Catalog captured for a separately reviewed future recovery; no deletion authorization.",
+    "Captured fund/allocation UUIDs remain anchored after parent-key changes; chain line UUIDs are not captured by this observer, so chain child/stock lookup relies on fixed header UUIDs and source bill numbers.",
+    "Missing historical guard ledger: cleanup cause and 1024-call cap remain unproven."
+  ],
+  "privateEvidence": [
+    {
+      "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/observation.sql",
+      "sha256": "f6d59721e4f2dca06052075e839a9fbc718630ef03e42081199df1a9e5ac9cad",
+      "bytes": 84445
+    },
+    {
+      "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/snapshot-raw.json",
+      "sha256": "e0bb62ad2be4357cbbec69d050138811f5fd603870bd82a7a6fff6d1bca96d40",
+      "bytes": 322755
+    },
+    {
+      "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/snapshot.json",
+      "sha256": "f68949dc72041269fa9473b3c68c7153f8477a1b010cb0016fda972d6ba00bfc",
+      "bytes": 456837
+    },
+    {
+      "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/comparison.json",
+      "sha256": "4a1fc7ca834f71f4c061071440455c088007cf0742e5effd1cd5d568ee3d7c9f",
+      "bytes": 3941
+    }
+  ]
+}

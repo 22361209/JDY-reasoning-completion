@@ -1,0 +1,93 @@
+{
+  "taskId": "A210-R16",
+  "verdict": "accepted-exact-recovery",
+  "source": "current-incident-evidence",
+  "privateRawSnapshotsExcluded": true,
+  "files": [
+    {
+      "file": "commit-acknowledged.json",
+      "sha256": "a483966f812e4d303dd9230aa7d204c93ae79a2b7771d2e711db6d4d942808b5",
+      "bytes": 158
+    },
+    {
+      "file": "commit-intent.json",
+      "sha256": "b90218d10b04ccc9fe654773a17579e85ec94b3a6b0ee66b88889c07fa97c73d",
+      "bytes": 142
+    },
+    {
+      "file": "docs-governance.json",
+      "sha256": "44580bbf368a3744b90fd2c9c9cb9f3f040e120b5a910703dd0f5d8f9fc6b9f4",
+      "bytes": 183
+    },
+    {
+      "file": "evidence-reconciliation.json",
+      "sha256": "2123b989e4cd06f91114301b19b115b28359975a3646d691a12f09df5a7c97a5",
+      "bytes": 1726
+    },
+    {
+      "file": "execute-result.json",
+      "sha256": "141e113e874b946e61ac4d32623cce60fc051ed1b5353953d5a33ac6504e944e",
+      "bytes": 1246
+    },
+    {
+      "file": "final-evidence-review.json",
+      "sha256": "9fd47cfd32e3cf473d5de29f33542bce44aaeb8b78006dae7abf21149c6da77e",
+      "bytes": 10188
+    },
+    {
+      "file": "inspection-evidence-review.json",
+      "sha256": "26273d833d31cd3483933c7c35a97edb9eee1203dbeecd6fbb69ed25100433d2",
+      "bytes": 17764
+    },
+    {
+      "file": "inspection-result.json",
+      "sha256": "02b46ef1647b093ddf819e52a29eef5a29510c92001cdfd1ba8f5a8c119b9787",
+      "bytes": 5078
+    },
+    {
+      "file": "inspection-source-review.json",
+      "sha256": "d10c72dda0fd5ad8ff5c166970eff3ae91cf5cf5dd5e172bc124a701f75c14f1",
+      "bytes": 8838
+    },
+    {
+      "file": "inspection-source.py.txt",
+      "sha256": "977bcfb6fd3d66f442600402d95e2dbe3ab247f56a7ab15cbc86e1f3839fca90",
+      "bytes": 36231
+    },
+    {
+      "file": "plan-evidence-review.json",
+      "sha256": "bbd1e8c92283bbee9673ac5985ca63058c4f9b2f0db7e0b7dfe941e8dccb90b3",
+      "bytes": 6745
+    },
+    {
+      "file": "plan-result.json",
+      "sha256": "100ba7d0ce2f61ccf81b9e5541d409ae7faf8357737c8c65237edb1904e7b180",
+      "bytes": 1000
+    },
+    {
+      "file": "recovery-source-review.json",
+      "sha256": "54af8e7342ff1ef6dfd68534fee5cc862cf5d4ab6686c89c765de0e14c58f50f",
+      "bytes": 7916
+    },
+    {
+      "file": "recovery-source.py.txt",
+      "sha256": "5ba3074ce2775c7728a29e1cc15b53d6933e1abfb39b693d42c2d1b56d73fccc",
+      "bytes": 38969
+    },
+    {
+      "file": "rollback-proof.json",
+      "sha256": "ed3c139c021b9c52fbebbc87d3f963070cbf4f0457682fd6f8b22187209fa329",
+      "bytes": 119
+    },
+    {
+      "file": "rollback-receipt.json",
+      "sha256": "754746ed156ee09a1ad691a10fc04a5cf1fe890c6db34478d59d9cee7cd4e02d",
+      "bytes": 298
+    },
+    {
+      "file": "runtime-markers-and-lock.json",
+      "sha256": "d75a16e2ca5c8a2b1366ad38b36677d8c251615444ece44e8c4f8abe8b0e34d3",
+      "bytes": 221
+    }
+  ]
+}

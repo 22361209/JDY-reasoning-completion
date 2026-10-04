@@ -1,0 +1,55 @@
+{
+  "taskId": "A210-R16",
+  "kind": "offline-evidence-reconciliation",
+  "planSha256": "ad96d068b41f0fde32a4b07152525f2aee4609d51d5c894e165b5ab6b678de49",
+  "checks": {
+    "rollbackFullBeforeEqual": true,
+    "adminSeventeenFieldsRestored": true,
+    "adminFullDigestRestored": true,
+    "fullStockBalanceUnchanged": true,
+    "otherAccountRowsUnchanged": true,
+    "targetRowsAndNamespacesAbsent": true,
+    "actorsAndRelationsAbsent": true,
+    "knownPublicBusinessAnchorsEmpty": true,
+    "accountLogsEmpty": true,
+    "noUnknownExecutionReceipts": true,
+    "oneCommitIntent": true,
+    "noResolveOrRetry": true
+  },
+  "adminInvariantFields": 17,
+  "publicAnchorSets": 25,
+  "knownHeaderIdsComplete": false,
+  "historicalExactRedisKeysAvailable": false,
+  "rawEvidence": [
+    {
+      "file": "plan-before-raw.json",
+      "sha256": "f195a0137ee0844e652b8ea6bd61984806e62cddbce8f1d6bd3ad7e00474013b",
+      "bytes": 322622
+    },
+    {
+      "file": "rollback-independent-before-raw.json",
+      "sha256": "f195a0137ee0844e652b8ea6bd61984806e62cddbce8f1d6bd3ad7e00474013b",
+      "bytes": 322622
+    },
+    {
+      "file": "commit-independent-after-raw.json",
+      "sha256": "67e49a10d6201f4071b9a0b6b62d082686acda40babf732ba124a9155582d01c",
+      "bytes": 5525
+    },
+    {
+      "file": "plan.json",
+      "sha256": "ad96d068b41f0fde32a4b07152525f2aee4609d51d5c894e165b5ab6b678de49",
+      "bytes": 1438331
+    },
+    {
+      "file": "rollback.sql",
+      "sha256": "3f94e7d7f2486e04c083dbab9cede8095a06c207eebf0358433e2203e7867952",
+      "bytes": 1933637
+    },
+    {
+      "file": "commit.sql",
+      "sha256": "d4886f2c2773ada1e2a7fb7245cbbd765a4b8fd65bea91c530e5e820c5503e59",
+      "bytes": 1933633
+    }
+  ]
+}

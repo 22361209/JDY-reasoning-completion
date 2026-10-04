@@ -1,0 +1,377 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R16",
+  "reviewKind": "Independent read-only review of captured live observation and narrow recovery facts",
+  "reviewedAt": "2026-10-04T03:11:17.441992+00:00",
+  "verdict": "PASS_FOR_SCOPED_RECOVERY_FREEZE_WITH_ONE_REQUIRED_REFERENCE_CHECK",
+  "parentRunId": "ea47e536f18543758493592dca89044f",
+  "childRunId": "20261004020758-24268763",
+  "scriptSha256": "977bcfb6fd3d66f442600402d95e2dbe3ab247f56a7ab15cbc86e1f3839fca90",
+  "snapshotSha256": "f68949dc72041269fa9473b3c68c7153f8477a1b010cb0016fda972d6ba00bfc",
+  "execution": {
+    "reviewerExecutedBusinessIO": false,
+    "reviewerExecutedInspectorOrTests": false,
+    "repositoryModified": false,
+    "onlyOutputWritten": "/tmp/a210-r16-live-review.json",
+    "originalObservationOk": false,
+    "originalChecksPassed": 24,
+    "originalChecksTotal": 25,
+    "originalFailedChecks": [
+      "completeCapturedHeaderIds"
+    ],
+    "recoveryExecuted": false
+  },
+  "sourceBinding": {
+    "allInputPinsMatch": true,
+    "inputPinCount": 31,
+    "inputPins": [
+      {
+        "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "e44d65d1d04571845573e9b9faf3f66361f96e20091cd9c9d632b72b69e24423",
+        "bytes": 24772,
+        "matches": true
+      },
+      {
+        "path": "scripts/a141-formal-settlement-regression.mjs",
+        "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+        "bytes": 135734,
+        "matches": true
+      },
+      {
+        "path": "scripts/helpers/regression-auth.mjs",
+        "sha256": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+        "bytes": 106503,
+        "matches": true
+      },
+      {
+        "path": "scripts/helpers/regression-preflight.mjs",
+        "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f",
+        "bytes": 107462,
+        "matches": true
+      },
+      {
+        "path": "scripts/helpers/a119-owned-account-snapshot.mjs",
+        "sha256": "60600e3a901860a280a0179a18bced79456942c3f3c6b34960fab9822b1df89f",
+        "bytes": 10070,
+        "matches": true
+      },
+      {
+        "path": "scripts/a210-r2-admin-invariant.mjs",
+        "sha256": "339abf2595c8684fea537eb0420733a3781403f51c3a46461d4e519a2ab3109f",
+        "bytes": 6328,
+        "matches": true
+      },
+      {
+        "path": "scripts/prepare-isolated-capability-fixtures.py",
+        "sha256": "e4f5bcf58db0e5ea93a594ccef59ebd56ff0e109fce3da79c8924a5d8ff00ae8",
+        "bytes": 34226,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/runner.json",
+        "sha256": "e0f229cf1b5f734ec385e8d59ea31c266fe29ca30b41bfa9fe6520b509fe3bae",
+        "bytes": 75774,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/execution-baseline.json",
+        "sha256": "925b64982ff3a35e45aed46b93007e15523b611b89325ebc7a7f7027c583944d",
+        "bytes": 712986,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/inventory.json",
+        "sha256": "7c7255442fe91139c0f9c380df481e830c09aff072f279dd89971a0fe90c03bf",
+        "bytes": 1503,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/663964edd7e6ad61bd073a1cbd59cd34349d74d2c4a5f38dc5ac1d746884aa7d",
+        "sha256": "663964edd7e6ad61bd073a1cbd59cd34349d74d2c4a5f38dc5ac1d746884aa7d",
+        "bytes": 561728,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-failure/be7d575f95015160db97a5fcc290ba44ecf2b371320964fb600a267e7eca0088",
+        "sha256": "be7d575f95015160db97a5fcc290ba44ecf2b371320964fb600a267e7eca0088",
+        "bytes": 8420,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/inventory.json",
+        "sha256": "dc2dd49463e79738ec71a2b655e9487cbe3db13d17c1600dc01d00bd22869198",
+        "bytes": 4639,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-a141-failure-review.json",
+        "sha256": "c253a1154b5257e787d367ff510e25a80eb83b2ca19bb7b7ae4206caebba081a",
+        "bytes": 26384,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/f15a1f665dc9cef1f195aa7861b958818ef7d13365e71492114a5692f6342538",
+        "sha256": "f15a1f665dc9cef1f195aa7861b958818ef7d13365e71492114a5692f6342538",
+        "bytes": 1456,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/8da0b720868556f8299a55ed75605ea5aed10adbfd5031e7b0c1bab437d0c93e",
+        "sha256": "8da0b720868556f8299a55ed75605ea5aed10adbfd5031e7b0c1bab437d0c93e",
+        "bytes": 20497,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/4a751798362dcff6c11bd7e948806f07c14fb6e41761a4e63bcb50912bdb535a",
+        "sha256": "4a751798362dcff6c11bd7e948806f07c14fb6e41761a4e63bcb50912bdb535a",
+        "bytes": 574,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/a5db0dff8f3d3292ad62872e23630c25b3be155f7ccc5be615ba197ae9311001",
+        "sha256": "a5db0dff8f3d3292ad62872e23630c25b3be155f7ccc5be615ba197ae9311001",
+        "bytes": 576,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/b0177fd543b4b0f1c4864913fa5efcfcf5a6ed5b19a8f977e3faca4668a9ef67",
+        "sha256": "b0177fd543b4b0f1c4864913fa5efcfcf5a6ed5b19a8f977e3faca4668a9ef67",
+        "bytes": 580,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/6846791168ba858280620e307e0488afad0b300b261a9e4c1d039df12c1d7f7b",
+        "sha256": "6846791168ba858280620e307e0488afad0b300b261a9e4c1d039df12c1d7f7b",
+        "bytes": 582,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/9c35b229fd6d1a21f06680b47527876dc6c8b20fecfe18c966c6608e600b2172",
+        "sha256": "9c35b229fd6d1a21f06680b47527876dc6c8b20fecfe18c966c6608e600b2172",
+        "bytes": 578,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/4ae7ac5052b62b7413fb30b24ceff68b32053149d6f59d1735a3090732ab8633",
+        "sha256": "4ae7ac5052b62b7413fb30b24ceff68b32053149d6f59d1735a3090732ab8633",
+        "bytes": 575,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/6dcdd1e92f868b5acdc9ad7baf6e0d567b96029ea127ff792f108d458833eff6",
+        "sha256": "6dcdd1e92f868b5acdc9ad7baf6e0d567b96029ea127ff792f108d458833eff6",
+        "bytes": 855,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/3852ed20d31cb38c5da1f93cee3c4c172d107091567faa249713d67daac5e2e2",
+        "sha256": "3852ed20d31cb38c5da1f93cee3c4c172d107091567faa249713d67daac5e2e2",
+        "bytes": 2617,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/a844ec32d8cab0882ccaa3333c8a700accb7eba30946f6385132c356bfee26af",
+        "sha256": "a844ec32d8cab0882ccaa3333c8a700accb7eba30946f6385132c356bfee26af",
+        "bytes": 2825,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/d4912b132b5756191f50ab22436694dd3e66ff21bb6baae1ff8a4cf8cfce6a40",
+        "sha256": "d4912b132b5756191f50ab22436694dd3e66ff21bb6baae1ff8a4cf8cfce6a40",
+        "bytes": 1463,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/f3b5a626ea7f98391cd620a6f5dfd63d7e0b37567686d831d243ae690c914b37",
+        "sha256": "f3b5a626ea7f98391cd620a6f5dfd63d7e0b37567686d831d243ae690c914b37",
+        "bytes": 20519,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/c56f6f3fefd9cfdde7ed3e4e3761b710cf0373b0d8df3fc9a4f155d5815e9e30",
+        "sha256": "c56f6f3fefd9cfdde7ed3e4e3761b710cf0373b0d8df3fc9a4f155d5815e9e30",
+        "bytes": 1426,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/f63a2b61a41ab9b08ea87f485910d163e1d76ab8025f357deb8f085b1d2e8d2f",
+        "sha256": "f63a2b61a41ab9b08ea87f485910d163e1d76ab8025f357deb8f085b1d2e8d2f",
+        "bytes": 1289,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/67ac4a550b1111769684d365c2f6164008aa945871cb8cca182013fbded59ea0",
+        "sha256": "67ac4a550b1111769684d365c2f6164008aa945871cb8cca182013fbded59ea0",
+        "bytes": 32312,
+        "matches": true
+      },
+      {
+        "path": "/tmp/a210-r15-preserved-cfd94c4f82ff4f7ca4c5550fa4789e9e/a141-controller/5e89f24e3a8fa911109345387b36072adf648d587ab213d4dddc756fb3040e6b",
+        "sha256": "5e89f24e3a8fa911109345387b36072adf648d587ab213d4dddc756fb3040e6b",
+        "bytes": 1279,
+        "matches": true
+      }
+    ],
+    "evidencePins": [
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/snapshot.json",
+        "sha256": "f68949dc72041269fa9473b3c68c7153f8477a1b010cb0016fda972d6ba00bfc",
+        "bytes": 456837
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/snapshot-raw.json",
+        "sha256": "e0bb62ad2be4357cbbec69d050138811f5fd603870bd82a7a6fff6d1bca96d40",
+        "bytes": 322755
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/input-provenance.json",
+        "sha256": "ed8a71b1bf4c1abd46d3db396e132e8345a579c534470b2ea879fcf31a041953",
+        "bytes": 9231
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/anchor-provenance.json",
+        "sha256": "2308fd31454e6bc471fed783f7e89f736e3e0be24826cf297b812d97c2e82083",
+        "bytes": 9638
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/comparison.json",
+        "sha256": "4a1fc7ca834f71f4c061071440455c088007cf0742e5effd1cd5d568ee3d7c9f",
+        "bytes": 3941
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/result.json",
+        "sha256": "02b46ef1647b093ddf819e52a29eef5a29510c92001cdfd1ba8f5a8c119b9787",
+        "bytes": 5078
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/observation.sql",
+        "sha256": "f6d59721e4f2dca06052075e839a9fbc718630ef03e42081199df1a9e5ac9cad",
+        "bytes": 84445
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/postgres-read-receipt.json",
+        "sha256": "fd932a431b7a812828cffa8ec02d4cedb4c9f70d03c382c4c7f3db0b4c278f9d",
+        "bytes": 190
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/before-target.json",
+        "sha256": "33f79022d136ed7465616cc42a3f3db1f1fe51c4b4b8ea8b1368eccf1b58f81e",
+        "bytes": 336
+      },
+      {
+        "path": "/tmp/a210-r16-inspection-40701a3c0d9d4ee3aec8d5a4b9d9003a/after-target.json",
+        "sha256": "33f79022d136ed7465616cc42a3f3db1f1fe51c4b4b8ea8b1368eccf1b58f81e",
+        "bytes": 336
+      }
+    ],
+    "rawJsonEqualsParsedSnapshot": true,
+    "publicResultEqualsPrivateResult": true,
+    "allComparisonFieldsAgree": true,
+    "rawSnapshotBoundToSuccessfulReadReceipt": true,
+    "targetBeforeAfterExact": true,
+    "directory0700Files0600Regular": true
+  },
+  "independentlyComparedFacts": {
+    "readOnlyRepeatableRead": true,
+    "accountAndSchemaFullRowsEqualOriginal": true,
+    "schemaMetadataAnd92TableSetEqualOriginal": true,
+    "all92TableSummariesEqual22InitialRowsPlusOneNumberingRow": true,
+    "numberingFullRowEqualOriginal008": true,
+    "reportRoleAndSinglePermissionFullRowsEqualBusinessRecovery": true,
+    "singleGrantFullRowInOriginalOwnedGrantSet": true,
+    "sharedBalanceFullRowEqualOriginal": true,
+    "actorsAbsent": true,
+    "actorRolesAndScopesEmpty": true,
+    "allCapturedBusinessAnchorsEmpty": true,
+    "incidentTransactionsEmpty": true,
+    "adminRawDifferenceFields": [
+      "grantCount",
+      "grantDigest"
+    ],
+    "adminProjected17FieldsEqualOriginal": true,
+    "adminProjectedWholeRowsDigestEqualOriginal": true
+  },
+  "missingHeaderIds": {
+    "items": [
+      {
+        "table": "ar_receipt",
+        "billNo": "SKD000075"
+      },
+      {
+        "table": "ar_receipt",
+        "billNo": "SKD000074"
+      },
+      {
+        "table": "ap_payment",
+        "billNo": "FKD000031"
+      },
+      {
+        "table": "ap_payment",
+        "billNo": "FKD000030"
+      }
+    ],
+    "exactOrigins": [
+      "lifecycle.salesCurrencyChains[0].receiptBill = SKD000074",
+      "lifecycle.salesCurrencyChains[1].receiptBill = SKD000075",
+      "lifecycle.purchaseCurrencyChain.payments[0] = FKD000030",
+      "lifecycle.purchaseCurrencyChain.payments[1] = FKD000031"
+    ],
+    "sourceLimitation": "Original child retains these bill numbers and operation-log targetNo values but no paired full header id; operationLogs have no targetId. Inspector requires billNo/bill_no plus id and honestly records these four missing IDs. No IDs were reconstructed.",
+    "scopeImpact": "Does not block deleting the separately proven owned tenant, role, permission and exact grant. All 92 tenant table summaries match the complete original baseline plus the known numbering row, independently of document-ID coverage. No public business deletion is permitted.",
+    "remainingClaimLimit": "Known bill-number, captured-ID and fixture anchors are empty; this is not proof that every detached or renamed public orphan is absent. Six chain-line tables likewise have no independently captured line IDs. Preserve original false."
+  },
+  "catalog": {
+    "incomingForeignKeys": 229,
+    "capturedRelations": 458,
+    "eventTriggers": 0,
+    "accountIncomingSources": [
+      "sys_user",
+      "document_number_sequence",
+      "inv_stock_balance",
+      "inv_stock_txn",
+      "inv_stock_opening",
+      "sys_user_account_set",
+      "sys_account_set_backup",
+      "sys_session_account_scope"
+    ],
+    "roleIncomingSources": [
+      "sys_user_role",
+      "sys_permission"
+    ],
+    "permissionIncomingCount": 0,
+    "grantIncomingCount": 0,
+    "externalForeignKeysIntoOwnedSchema": 0,
+    "allActualIncomingRowsCovered": "Seven account references empty; exact single grant separately pinned. Role membership empty and single permission separately pinned. No additional incoming-FK relation query is needed for the currently captured topology.",
+    "mutationTargetsSideEffects": "Four public delete tables and owned tenant relations have no custom triggers, rules, RLS or inheritance. Only public.sys_user has the existing secure-password trigger, and sys_user is outside mutation scope. Event triggers are empty.",
+    "dependencyBoundary": "pg_depend is not exhaustively captured. Joint DROP TABLE RESTRICT and DROP SCHEMA RESTRICT must fail the whole transaction on any unexpected dependency; no CASCADE or dependency adoption. Recheck relevant catalog under recovery locks."
+  },
+  "requiredBeforeMutation": [
+    {
+      "id": "ACCOUNT_OPERATION_LOG_REFERENCE",
+      "reason": "Existing owned-account helper also protects the account UUID/code operation-log reference. Current business log query only checks actors and document/fixture target numbers; current accountReferences omits sys_operation_log.",
+      "boundedRead": "public.sys_operation_log WHERE target_id = original account UUID OR account_set_code = original account code",
+      "expected": "Capture full matching rows and require zero under the same locked-before CAS; a nonzero set blocks the frozen deletion and must not be silently deleted.",
+      "source": "scripts/helpers/regression-owned-account-set-fixture.mjs:277"
+    }
+  ],
+  "minimumFrozenMutationSet": {
+    "permissions": 1,
+    "roles": 1,
+    "sharedAdminGrants": 1,
+    "ownedTables": 92,
+    "ownedSchemas": 1,
+    "accountRegistryRows": 1,
+    "publicBusinessRows": 0,
+    "userRows": 0,
+    "sessionRows": 0,
+    "inventoryRows": 0
+  },
+  "reuseAndLimits": [
+    "Use existing SuiteClaim with R16 kind before publication, runtime_binding/sql_execute and A207 runtime flock; never run old R5 script. Detailed implementation belongs to subsequent code review.",
+    "No actor cleanup replay: eight actors are absent in this snapshot; parent compensation remains historical evidence.",
+    "No Redis or server-fence observation in this snapshot; do not upgrade database closure into current session-release proof.",
+    "No restored/fabricated historical ledger and no 1024-limit root-cause claim.",
+    "Scope freeze is not permission to reuse a stale snapshot: locked full-before CAS, one rollback, one commit and read-only unknown-outcome confirmation remain required."
+  ],
+  "conclusion": "Current live facts support only the explicitly frozen owned resources. Preserve the 24/25 observation result and public-orphan coverage limitation. Add the single account-log reference predicate before mutation; all current incoming-FK reference shapes are already covered."
+}

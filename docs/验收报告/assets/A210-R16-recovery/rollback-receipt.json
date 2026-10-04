@@ -1,0 +1,1 @@
+{"ok":true,"raw":{"bytes":103,"path":"/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/rollback-raw.json","sha256":"87262f266abd5a9199ff392eadf1910ea0b2540c2994c72cf865ee86cca2c47a"},"value":{"operationId":"b2422eaa2cb5433580bbf6f2f002939e","statementCompleted":true,"terminal":"ROLLBACK"}}

@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "mode": "plan",
+  "plan": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan.json",
+  "planSha256": "ad96d068b41f0fde32a4b07152525f2aee4609d51d5c894e165b5ab6b678de49",
+  "mutationExecuted": false,
+  "deletionCounts": {
+    "permissions": 1,
+    "roles": 1,
+    "grants": 1,
+    "accounts": 1,
+    "tenantTables": 92,
+    "schemas": 1
+  },
+  "limits": [
+    "Four historical financial bills lack captured header UUIDs. Only known anchors are checked; no public business rows are deleted.",
+    "No historical session key/member proof exists for the eight actors. Current username-owned primary absence does not prove absence of orphan expiration keys or members.",
+    "Only the specified 92 tenant tables/schema and four exact public rows are mutated. This is not a whole-database snapshot or an A141 business rerun.",
+    "Original R15 failures and unavailable child guard ledger remain unchanged; no 1024-call cause is established."
+  ],
+  "suiteClaimReleased": true
+}

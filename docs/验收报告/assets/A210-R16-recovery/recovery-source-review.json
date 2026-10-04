@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R16",
+  "reviewKind": "independent-static-recovery-source-review",
+  "reviewedAt": "2026-10-04T03:24:51.526565+00:00",
+  "verdict": "PASS_FOR_PLAN_AND_STATIC_RECOVERY_CONTRACT",
+  "source": {
+    "path": "/tmp/a210-r16-recover.py",
+    "sha256": "5ba3074ce2775c7728a29e1cc15b53d6933e1abfb39b693d42c2d1b56d73fccc",
+    "initialSha256": "f682d54ab0cfe5b6edc7e2bdd601be01ad4f214f2da352a97f3cf90a00f139fa"
+  },
+  "modeVerdicts": {
+    "plan": "PASS: ready for the root-executed read-only plan",
+    "execute": "PASS_STATIC: actual plan/supplement/SQL hashes require freezing and review before mutation",
+    "resolve": "PASS_STATIC: read-only exact before/after classification with no replay"
+  },
+  "checks": [
+    {
+      "id": "sourceAndSyntax",
+      "status": "PASS",
+      "evidence": "Final frozen source SHA checked; AST parses without importing/evaluating recovery code."
+    },
+    {
+      "id": "fixedInputs",
+      "status": "PASS",
+      "evidence": "Observer/safety/runtime modules, original inspection snapshot and query are SHA pinned; incident before is rebuilt from the original controller/child sources."
+    },
+    {
+      "id": "historicalFailure",
+      "status": "PASS",
+      "evidence": "Four missing historical header UUIDs remain an explicit false observation; original R15/A141 failure and unavailable guard ledger are preserved."
+    },
+    {
+      "id": "planReadOnly",
+      "status": "PASS",
+      "evidence": "plan performs only three READ ONLY SELECT transactions and Redis SCAN/HGET; generated rollback/commit SQL is written privately, never executed by plan."
+    },
+    {
+      "id": "planFileWrites",
+      "status": "PASS",
+      "evidence": "Only approved private evidence/plan files, runtime flock and SuiteClaim lifecycle are written; no API, login, service or business mutation."
+    },
+    {
+      "id": "runtimeBinding",
+      "status": "PASS",
+      "evidence": "Pinned Runtime.verify/runtime_binding bind workspace/run/daemon/executable/socket/containers/images/start/volumes; fixed state bytes and runtime lock identity checked."
+    },
+    {
+      "id": "suiteClaim",
+      "status": "PASS",
+      "evidence": "Existing exclusive SuiteClaim is recorded; claim.keep becomes true before first mutation. Unknown execution retains the exact owned claim."
+    },
+    {
+      "id": "privateEvidence",
+      "status": "PASS",
+      "evidence": "0700 output directory and exclusive no-follow 0600 records protect full rows, password hashes, SQL and diagnostics; public summaries contain only safe bounded facts."
+    },
+    {
+      "id": "publicProjection",
+      "status": "PASS",
+      "evidence": "Independent after query avoids vanished tenant types/relations; five public seed/fact groups and account UUID/account-code operation-log query are present."
+    },
+    {
+      "id": "fixedAnchors",
+      "status": "PASS",
+      "evidence": "Historical header/subitem UUIDs and bill numbers remain independent of surviving headers; captured subitem IDs are OR anchors."
+    },
+    {
+      "id": "incomingTopology",
+      "status": "PASS",
+      "evidence": "Known public incoming FK source/target/column topology checked; tenant-external FK topology refuses; related zero-reference sets compared."
+    },
+    {
+      "id": "catalogCAS",
+      "status": "PASS",
+      "evidence": "Delete-table side effects, namespace objects, event triggers and targeted dependencies captured in plan and compared under transaction locks."
+    },
+    {
+      "id": "exactToast",
+      "status": "PASS",
+      "evidence": "Internal TOAST permitted only for deptype i, double pg_class, zero subobjects and exact owned-table oid/reltoastrelid pair."
+    },
+    {
+      "id": "lockedFullCAS",
+      "status": "PASS",
+      "evidence": "ACCESS EXCLUSIVE locks cover observed public relations and all 92 tenant tables before full before-image, supplement and public protection CAS."
+    },
+    {
+      "id": "exactFourRows",
+      "status": "PASS",
+      "evidence": "Only one original permission, role, grant and account row deleted by fixed UUID plus full-row equality; each requires affected count exactly one."
+    },
+    {
+      "id": "restrictDrop",
+      "status": "PASS",
+      "evidence": "All 92 pinned tenant tables dropped as one RESTRICT group, then schema RESTRICT; no CASCADE/public-business/stock write."
+    },
+    {
+      "id": "afterImage",
+      "status": "PASS",
+      "evidence": "Same transaction checks independent exact after-image and protected admin/business/balance state."
+    },
+    {
+      "id": "rollbackThenCommit",
+      "status": "PASS",
+      "evidence": "Real ROLLBACK terminal receipt followed by independent full before/runtime checks; fresh Redis read before unique commit-intent and single COMMIT; independent after/runtime/Redis proof."
+    },
+    {
+      "id": "noReplay",
+      "status": "PASS",
+      "evidence": "Exclusive execute-intent prevents another execute; unknown resolution never replays mutations."
+    },
+    {
+      "id": "resolutionBeforeAfter",
+      "status": "PASS",
+      "evidence": "Original executor and tagged DB connection must be absent. Exact after means committed; exact public before additionally requires full before+supplement equality. Mixed state refuses."
+    },
+    {
+      "id": "resolutionReceipts",
+      "status": "PASS",
+      "evidence": "Read-only retries have UUID labels. Existing resolved proof does not bypass full revalidation; it must exactly equal the new proof and is never overwritten."
+    },
+    {
+      "id": "redisReadErrors",
+      "status": "PASS",
+      "evidence": "Bounded SCAN/HGET on full runtime Redis ID/DB0, binary raw/JSON/Java username candidates; redis-cli -e rejects server errors instead of treating them as absence."
+    },
+    {
+      "id": "finalClaimOrder",
+      "status": "PASS",
+      "evidence": "Complete final verify_runtime remains before claim release while runtime flock is held; duplicate post-release verification removed."
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "R16-R1",
+      "description": "Exact internal TOAST exception replaces blanket rejection."
+    },
+    {
+      "id": "R16-R2",
+      "description": "Unknown before-state resolution and unique read-only attempt labels implemented."
+    },
+    {
+      "id": "R16-R3",
+      "description": "Final runtime verification now precedes SuiteClaim release."
+    },
+    {
+      "id": "R16-R4",
+      "description": "Redis protocol errors now return nonzero through redis-cli -e."
+    },
+    {
+      "id": "R16-R5",
+      "description": "Existing resolved proof allows full read-only revalidation and exact proof reuse, never overwrite or mutation replay."
+    }
+  ],
+  "blockingFindings": [],
+  "execution": {
+    "scriptExecuted": false,
+    "databaseAccess": false,
+    "redisOrApiAccess": false,
+    "testsRun": false,
+    "repositoryModified": false,
+    "syntaxOnly": "ast.parse; no import/evaluation"
+  },
+  "limits": [
+    "Static review proves no actual PostgreSQL locks, rollback, commit or runtime closure. Root must bind/review the generated plan before mutation.",
+    "Four historical financial header UUIDs are unavailable; known anchors do not prove all public orphan absence, and public business data is never deleted.",
+    "Eight actors have no historical session key/member receipts. Current primary absence plus historical closure does not prove all orphan expiry/member release.",
+    "Scope is exact incident ownership and protected before/after facts, not a whole-database snapshot or generic concurrent recovery platform.",
+    "Original guard ledger is unavailable; no 1024-call-cause inference."
+  ],
+  "conclusion": "No unresolved blocking source finding. Root may perform the single read-only plan; recovery acceptance still requires the actual plan, rollback proof, unique commit, independent after proof and successful claim closure."
+}

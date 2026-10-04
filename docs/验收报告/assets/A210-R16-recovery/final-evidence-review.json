@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R16",
+  "reviewedAt": "2026-10-04T03:34:09.618853+00:00",
+  "reviewKind": "Independent final evidence acceptance; no business I/O",
+  "verdict": "PASS",
+  "parentRunId": "ea47e536f18543758493592dca89044f",
+  "childRunId": "20261004020758-24268763",
+  "operationId": "b2422eaa2cb5433580bbf6f2f002939e",
+  "planSha256": "ad96d068b41f0fde32a4b07152525f2aee4609d51d5c894e165b5ab6b678de49",
+  "sourceSha256": "5ba3074ce2775c7728a29e1cc15b53d6933e1abfb39b693d42c2d1b56d73fccc",
+  "checks": {
+    "frozenPlanSha": true,
+    "priorPlanReviewSha": true,
+    "priorSourceReviewSha": true,
+    "allSixSourcePinsUnchanged": true,
+    "execute-beforeReceiptBindsRawAndValue": true,
+    "rollbackReceiptBindsRawAndValue": true,
+    "rollback-independent-beforeReceiptBindsRawAndValue": true,
+    "commitReceiptBindsRawAndValue": true,
+    "commit-independent-afterReceiptBindsRawAndValue": true,
+    "executeBeforeExactOriginalBefore": true,
+    "rollbackIndependentBeforeExactOriginalBefore": true,
+    "rollbackSqlExactFrozenPlan": true,
+    "rollbackTerminalReceipt": true,
+    "commitSqlExactFrozenPlan": true,
+    "commitTerminalReceipt": true,
+    "rollbackProofExact": true,
+    "singleExecuteIntent": true,
+    "singleCommitIntentAttemptOne": true,
+    "commitAcknowledgedNoReplay": true,
+    "noFailureOrResolutionArtifacts": true,
+    "independentAfterEqualsExactExpectedProjection": true,
+    "targetAccountAbsent": true,
+    "schemaRolePermissionGrantAbsent": true,
+    "eightActorsAndRoleScopeReferencesRemainAbsent": true,
+    "public25KnownAnchorsEmpty": true,
+    "accountLogsAndAllOtherReferencesEmpty": true,
+    "inventoryFullRowUnchanged": true,
+    "incidentStockTransactionsEmpty": true,
+    "databaseIdentityUnchanged": true,
+    "sharedAdminOriginal17FieldsEqual": true,
+    "sharedAdminFullRowsDigestOriginalBaseline": true,
+    "remainingAccountsEqualOriginalBaseline": true,
+    "runtimeFileShaUnchanged": true,
+    "applicationFileShaUnchanged": true,
+    "execute-beforeRedis9CurrentPrimaryAbsent": true,
+    "commit-beforeRedis9CurrentPrimaryAbsent": true,
+    "commit-afterRedis9CurrentPrimaryAbsent": true,
+    "stdoutEqualsCompletedPlusClaimRelease": true,
+    "successFlags": true,
+    "suiteClaimReleasedAndPathAbsent": true,
+    "allPrivateFilesRegular0600Directory0700": true,
+    "originalLimitsRetained": true,
+    "executionStderrEmpty": true
+  },
+  "checkCount": 43,
+  "failedChecks": [],
+  "execution": {
+    "reviewerRanSQLRedisAPIServicesTests": false,
+    "reviewerModifiedRepository": false,
+    "onlyReviewFileWritten": "/tmp/a210-r16-final-review.json",
+    "rollbackAcknowledged": true,
+    "rollbackIndependentBeforeUnchanged": true,
+    "commitAttempt": 1,
+    "commitAcknowledged": true,
+    "commitReplayed": false,
+    "unknownResolutionNeeded": false,
+    "suiteClaimReleased": true
+  },
+  "acceptedFacts": {
+    "exactDeleted": {
+      "accounts": 1,
+      "grants": 1,
+      "permissions": 1,
+      "roles": 1,
+      "schemas": 1,
+      "tenantTables": 92
+    },
+    "schemaAbsenceProvesOwned92TablesRemoved": true,
+    "sharedAdmin17FieldsEqualOriginal": true,
+    "sharedAdminWholeRowsDigestEqualOriginal": true,
+    "originalPublicStockFullRowPreserved": true,
+    "publicKnownBusinessAnchors": 25,
+    "incidentActorsStillAbsent": 8,
+    "currentRedisUsernamePrimaryMatches": 0,
+    "currentRedisUsernameCount": 9
+  },
+  "evidencePins": [
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-acknowledged.json",
+      "sha256": "a483966f812e4d303dd9230aa7d204c93ae79a2b7771d2e711db6d4d942808b5",
+      "bytes": 158
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-after-redis-3-receipt.json",
+      "sha256": "e093e0b6d97b7398bb771d48b7b3e022136b92e51d595f5752bfe9f98461d00d",
+      "bytes": 190
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-after-redis-private.json",
+      "sha256": "6119e09832a9762d0395f4f9943ec64cef81b524c2e9fac2858ad86ef0e744a8",
+      "bytes": 396
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-before-redis-2-receipt.json",
+      "sha256": "e093e0b6d97b7398bb771d48b7b3e022136b92e51d595f5752bfe9f98461d00d",
+      "bytes": 190
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-before-redis-private.json",
+      "sha256": "6119e09832a9762d0395f4f9943ec64cef81b524c2e9fac2858ad86ef0e744a8",
+      "bytes": 396
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-independent-after-raw.json",
+      "sha256": "67e49a10d6201f4071b9a0b6b62d082686acda40babf732ba124a9155582d01c",
+      "bytes": 5525
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-independent-after-receipt.json",
+      "sha256": "c250309db61c02d4d8f6bed36f3403d35e3f80a258cc3cda3b7f175b7710edd6",
+      "bytes": 5434
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-intent.json",
+      "sha256": "b90218d10b04ccc9fe654773a17579e85ec94b3a6b0ee66b88889c07fa97c73d",
+      "bytes": 142
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-raw.json",
+      "sha256": "751d8b4f5544c1dbe7143701f1d8b60a35360cfb8b3465a1d221a3f0057e2d42",
+      "bytes": 101
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit-receipt.json",
+      "sha256": "a8a428b9d5820fe3cccb20c0aa1dee9e5326e0f19cb76471de40561c8cedc2fb",
+      "bytes": 294
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/completed.json",
+      "sha256": "6257e49b81e7197cb97f97a4ef4a078c760641402fa5f71105ddcb8c88e76c6c",
+      "bytes": 1080
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/execute-before-raw.json",
+      "sha256": "f195a0137ee0844e652b8ea6bd61984806e62cddbce8f1d6bd3ad7e00474013b",
+      "bytes": 322622
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/execute-before-receipt.json",
+      "sha256": "574ef3143c253cc81b22c73cd355f6c29e1317c742663d1221e6b6b6554aa725",
+      "bytes": 297472
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/execute-before-redis-1-receipt.json",
+      "sha256": "e093e0b6d97b7398bb771d48b7b3e022136b92e51d595f5752bfe9f98461d00d",
+      "bytes": 190
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/execute-before-redis-private.json",
+      "sha256": "6119e09832a9762d0395f4f9943ec64cef81b524c2e9fac2858ad86ef0e744a8",
+      "bytes": 396
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/execute-claim.json",
+      "sha256": "2178ca514967d24b916f0bd17fa21a411fb9758e8d56079cc41d42ba0129acb1",
+      "bytes": 320
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/execute-intent.json",
+      "sha256": "04aa57010cdf1fa83166aec6691b19c78b9e965b25faa89ce2a215fc69e4b906",
+      "bytes": 156
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan.json",
+      "sha256": "ad96d068b41f0fde32a4b07152525f2aee4609d51d5c894e165b5ab6b678de49",
+      "bytes": 1438331
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/rollback-independent-before-raw.json",
+      "sha256": "f195a0137ee0844e652b8ea6bd61984806e62cddbce8f1d6bd3ad7e00474013b",
+      "bytes": 322622
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/rollback-independent-before-receipt.json",
+      "sha256": "dc714953b3cda4e04dcca2857530fdf5d7fd56a454bca759768cadeffe26f0ed",
+      "bytes": 297485
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/rollback-proof.json",
+      "sha256": "ed3c139c021b9c52fbebbc87d3f963070cbf4f0457682fd6f8b22187209fa329",
+      "bytes": 119
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/rollback-raw.json",
+      "sha256": "87262f266abd5a9199ff392eadf1910ea0b2540c2994c72cf865ee86cca2c47a",
+      "bytes": 103
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/rollback-receipt.json",
+      "sha256": "754746ed156ee09a1ad691a10fc04a5cf1fe890c6db34478d59d9cee7cd4e02d",
+      "bytes": 298
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r16/execute-01.stdout.json",
+      "sha256": "141e113e874b946e61ac4d32623cce60fc051ed1b5353953d5a33ac6504e944e",
+      "bytes": 1246
+    }
+  ],
+  "limits": [
+    "Four historical financial bills lack captured header UUIDs. Only known anchors are checked; no public business rows are deleted.",
+    "No historical session key/member proof exists for the eight actors. Current username-owned primary absence does not prove absence of orphan expiration keys or members.",
+    "Only the specified 92 tenant tables/schema and four exact public rows are mutated. This is not a whole-database snapshot or an A141 business rerun.",
+    "Original R15 failures and unavailable child guard ledger remain unchanged; no 1024-call cause is established.",
+    "Single-commit conclusion is bounded to the frozen executor, one exclusive intent/attempt and matching acknowledged records; reviewer made no live database query.",
+    "Runtime unchanged is supported by frozen verify_runtime completion path, recorded success and unchanged runtime/application byte pins; no independent new Docker/service verification was run.",
+    "Four missing header UUIDs remain unfilled; public data were protected by observed anchors, not asserted exhaustively orphan-free.",
+    "R15 remains 26 PASS / 2 failed scripts / 14 unrun, with original postflight failure. R16 recovery does not create new A141 business acceptance or A196 results."
+  ],
+  "conclusion": "本次精确恢复验收通过：实际ROLLBACK后独立before不变；唯一COMMIT已确认；独立after等于预期，四个公共目标行及自有schema消失，管理员原17字段和完整摘要恢复，库存及25公共锚保持。无需重跑业务门禁。"
+}

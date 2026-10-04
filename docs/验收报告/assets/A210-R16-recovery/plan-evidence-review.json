@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R16",
+  "reviewKind": "Actual frozen plan evidence review; prior independent source review reused",
+  "reviewedAt": "2026-10-04T03:29:37.668970+00:00",
+  "verdict": "PASS_FOR_EXACT_ROLLBACK_AND_SINGLE_COMMIT",
+  "planPath": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan.json",
+  "planSha256": "ad96d068b41f0fde32a4b07152525f2aee4609d51d5c894e165b5ab6b678de49",
+  "sourceSha256": "5ba3074ce2775c7728a29e1cc15b53d6933e1abfb39b693d42c2d1b56d73fccc",
+  "snapshotSha256": "f68949dc72041269fa9473b3c68c7153f8477a1b010cb0016fda972d6ba00bfc",
+  "sourceReviewSha256": "54af8e7342ff1ef6dfd68534fee5cc862cf5d4ab6686c89c765de0e14c58f50f",
+  "parentRunId": "ea47e536f18543758493592dca89044f",
+  "childRunId": "20261004020758-24268763",
+  "operationId": "b2422eaa2cb5433580bbf6f2f002939e",
+  "checks": {
+    "planShaMatchesFrozen": true,
+    "publicPlanReceipt": true,
+    "sourceReviewPin": true,
+    "allSixSourcePins": true,
+    "fullBeforeEqualsPriorSnapshotExceptTransaction": true,
+    "publicBeforeProjectionExact": true,
+    "requiredAccountLogReferenceNowZero": true,
+    "beforeReceiptBindsRawAndValue": true,
+    "publicReceiptBindsRawAndValue": true,
+    "catalogReceiptBindsRawAndValue": true,
+    "supplementMatchesActualCatalog": true,
+    "fourDeleteTableSideEffectsAbsent": true,
+    "eventTriggersAndSchemaFunctionsAbsent": true,
+    "external83DependenciesAreExactInternalToasts": true,
+    "noExtensionMembership": true,
+    "sqlPinsMatch": true,
+    "onlyTerminalAndReceiptLabelDiffer": true,
+    "exact92TableGroupRestrict": true,
+    "schemaRestrict": true,
+    "fourExactWholeRowDeleteStatements": true,
+    "redisNineNamesZeroWithExactEmptyScanReceipt": true,
+    "redisHistoricalLimitPreserved": true,
+    "claimReleasedReceiptAndPathAbsent": true,
+    "private0700AndFiles0600": true,
+    "stderrEmpty": true
+  },
+  "failures": [],
+  "conditionsComplete": true,
+  "priorLiveReviewRequiredReferenceClosed": {
+    "predicate": "public.sys_operation_log target_id = original account UUID OR account_set_code = original code",
+    "actualCount": 0,
+    "lockedBeforeAndAfterProjectionIncluded": true
+  },
+  "facts": {
+    "deletionCounts": {
+      "accounts": 1,
+      "grants": 1,
+      "permissions": 1,
+      "roles": 1,
+      "schemas": 1,
+      "tenantTables": 92
+    },
+    "beforeSnapshotFullyUnchanged": true,
+    "catalogDependencies": 2748,
+    "ownedTables": 92,
+    "ownedIndexes": 361,
+    "ownCompositeAndArrayTypes": 184,
+    "internalToastDependencies": 83,
+    "redisObservedNames": 9,
+    "redisPrimaryMatches": 0,
+    "redisCalls": 1
+  },
+  "evidencePins": [
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan.json",
+      "sha256": "ad96d068b41f0fde32a4b07152525f2aee4609d51d5c894e165b5ab6b678de49",
+      "bytes": 1438331
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-before-raw.json",
+      "sha256": "f195a0137ee0844e652b8ea6bd61984806e62cddbce8f1d6bd3ad7e00474013b",
+      "bytes": 322622
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-before-receipt.json",
+      "sha256": "7283acb8d23e7de8d418b0fc219528407c710e77a5220b70e8376765732819db",
+      "bytes": 297469
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-public-raw.json",
+      "sha256": "229a47139fa74567a5a0b145345f195e2bdd095fffa01f32d8792afc8fbd21ea",
+      "bytes": 7718
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-public-receipt.json",
+      "sha256": "81d04fa8eb4b7b8fc7675dfe4437e3a77a077b69d2ec166b30a25daccd15a929",
+      "bytes": 7496
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-catalog-raw.json",
+      "sha256": "1584e12b741b9bb8899966fbab66f4ab9da1e85b7cc8f9485af17f8360cb4775",
+      "bytes": 1529824
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-catalog-receipt.json",
+      "sha256": "d605f8bd35ab9b566e679f4d05965aa775feef03eb1188e85ecbbdaf94c882f8",
+      "bytes": 1436152
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-redis-private.json",
+      "sha256": "6119e09832a9762d0395f4f9943ec64cef81b524c2e9fac2858ad86ef0e744a8",
+      "bytes": 396
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-redis-1-receipt.json",
+      "sha256": "e093e0b6d97b7398bb771d48b7b3e022136b92e51d595f5752bfe9f98461d00d",
+      "bytes": 190
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/rollback.sql",
+      "sha256": "3f94e7d7f2486e04c083dbab9cede8095a06c207eebf0358433e2203e7867952",
+      "bytes": 1933637
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/commit.sql",
+      "sha256": "d4886f2c2773ada1e2a7fb7245cbbd765a4b8fd65bea91c530e5e820c5503e59",
+      "bytes": 1933633
+    },
+    {
+      "path": "/tmp/a210-r16-recovery-b2422eaa2cb5433580bbf6f2f002939e/plan-claim.json",
+      "sha256": "144a90661fadb2bfb86130f33157f49b8f550da3f5637c14940bf244b844045c",
+      "bytes": 320
+    }
+  ],
+  "limits": [
+    "Four historical financial bills lack captured header UUIDs. Only known anchors are checked; no public business rows are deleted.",
+    "No historical session key/member proof exists for the eight actors. Current username-owned primary absence does not prove absence of orphan expiration keys or members.",
+    "Only the specified 92 tenant tables/schema and four exact public rows are mutated. This is not a whole-database snapshot or an A141 business rerun.",
+    "Original R15 failures and unavailable child guard ledger remain unchanged; no 1024-call cause is established.",
+    "This review did not run SQL, Redis, services, scripts or tests. Only the plan has executed; rollback/commit remain unexecuted at review time.",
+    "Execution must reacquire the existing locks and enforce full before/catalog/public CAS using this exact plan SHA; unknown commit outcome permits only read-only resolution, never replay.",
+    "Two SQL variants differ in the terminal statement and matching post-statement terminal receipt string; all mutation and CAS body bytes are identical.",
+    "Generated SQL contains CAS literals describing existing FK ON DELETE CASCADE metadata. Actual DROP statements are RESTRICT; no executable DROP CASCADE is authorized."
+  ],
+  "conclusion": "原快照与四整行/92表恢复集合均保持，唯一新增account log前置已补齐，当前Redis无primary事实来源相符。本计划条件齐全，可按冻结源码执行一次ROLLBACK及唯一COMMIT；不升级历史缺ID/缺会话键证明或R15结论。"
+}

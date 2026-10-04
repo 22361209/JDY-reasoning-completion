@@ -1,0 +1,167 @@
+{
+  "schemaVersion": 1,
+  "task": "A210-R16",
+  "reviewKind": "independent-static-source-review",
+  "reviewedAt": "2026-10-04T03:01:33.523531+00:00",
+  "verdict": "PASS_FOR_READ_ONLY_OBSERVATION",
+  "source": {
+    "path": "/tmp/a210-r16-inspect.py",
+    "sha256": "977bcfb6fd3d66f442600402d95e2dbe3ab247f56a7ab15cbc86e1f3839fca90",
+    "initialReviewedSha256": "0977f36af598614e501cf175705fcd579ff17762478c133bc42d07f6bc267116"
+  },
+  "design": {
+    "path": "/tmp/a210-r16-inspection-design.json",
+    "sha256": "a00b78fd6cdcec3b9cf6f03cdea1dddcfbfda56ae8db552736e46774a8fb3635"
+  },
+  "execution": {
+    "observerExecuted": false,
+    "databaseAccess": false,
+    "apiOrRedisAccess": false,
+    "testsRun": false,
+    "repositoryModified": false,
+    "syntaxOnly": "ast.parse; no import or evaluation"
+  },
+  "checks": [
+    {
+      "id": "frozenSource",
+      "status": "PASS",
+      "evidence": "Final source SHA is 977bcfb6fd3d66f442600402d95e2dbe3ab247f56a7ab15cbc86e1f3839fca90; narrow F1 revision was read and AST parsed without importing/evaluating observer."
+    },
+    {
+      "id": "fixedIncidentInputs",
+      "status": "PASS",
+      "evidence": "Fixed design SHA binds 24 preserved incident JSON receipts and seven current source files; prior read-only byte/SHA/size checks retained, no broad revalidation."
+    },
+    {
+      "id": "privateInputIdentity",
+      "status": "PASS",
+      "evidence": "Private input directories require current owner 0700; files require current owner, regular/no symlink/nlink 1/0600, stable lstat/fstat and pinned SHA."
+    },
+    {
+      "id": "historicalState",
+      "status": "PASS",
+      "evidence": "Original parent postflight false and other seven closure categories are preserved; child failure remains fixed. Historical latest is not used."
+    },
+    {
+      "id": "noAdminOrApi",
+      "status": "PASS",
+      "evidence": "No fixture construction, login/logout, API, Redis command, browser, service launch or recovery option."
+    },
+    {
+      "id": "currentRuntimeBinding",
+      "status": "PASS",
+      "evidence": "Fixed A207 application/runtime bytes, phase, workspace and run identity are checked before and after observation."
+    },
+    {
+      "id": "exactDockerIdentity",
+      "status": "PASS",
+      "evidence": "Docker executable inode/hash, socket identity, daemon, exact PostgreSQL container ID/image/start/owner labels and data-volume name are checked before/after."
+    },
+    {
+      "id": "boundedReadTransport",
+      "status": "PASS",
+      "evidence": "Minimal environment, shell false, stdin DEVNULL, fixed local psql socket/user/database, one -c, less than 120 KiB UTF-8, statement/lock/process time bounds."
+    },
+    {
+      "id": "readOnlyTransaction",
+      "status": "PASS",
+      "evidence": "One BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY transaction and a batched SELECT; no explicit row/advisory locks, DDL, write statements or nextval."
+    },
+    {
+      "id": "pinnedIdentifiers",
+      "status": "PASS",
+      "evidence": "SQL literals/identifiers and UUID anchors derive only from pinned inputs and are validated/quoted."
+    },
+    {
+      "id": "helperReadReuse",
+      "status": "PASS",
+      "evidence": "Unique-boundary extraction of real owned metadataSql/adminDigest and real auth captureUserSessionInvariant SQL; side-effecting helper factory is not executed."
+    },
+    {
+      "id": "schemaBaseline",
+      "status": "PASS",
+      "evidence": "Namespace OID plus original metadata digest, 92 table list/data digests and exact recorded numbering row; initial 22 default rows are covered by full summaries."
+    },
+    {
+      "id": "registryAndRole",
+      "status": "PASS",
+      "evidence": "Complete account rows, exact original grants, report role/permission rows, role memberships and role-code references are read and compared."
+    },
+    {
+      "id": "eightActors",
+      "status": "PASS",
+      "evidence": "Fixed actor UUID/name anchors survive missing user rows; absent versus disabled self-owned database shapes are separate, and no Redis/fence closure is claimed."
+    },
+    {
+      "id": "adminProjection",
+      "status": "PASS",
+      "evidence": "Actual 17-field projection and ordering are retained; normalization removes only the exact original admin grant ID and exact full grant equality is independently checked. Whole-row adminDigest also compares."
+    },
+    {
+      "id": "stockBaseline",
+      "status": "PASS",
+      "evidence": "Original full normalized balance is anchored by ID OR exact coordinate; transaction search is independent of surviving headers."
+    },
+    {
+      "id": "publicHeaderAnchors",
+      "status": "PASS",
+      "evidence": "Fixed original bill IDs/numbers and read-only prefix collision detection are used; missing captured header IDs are explicitly reported."
+    },
+    {
+      "id": "catalogObservation",
+      "status": "PASS",
+      "evidence": "Incoming FK definitions, relation/RLS/inheritance/rules/triggers and event triggers are captured privately, explicitly not reviewed as deletion authorization."
+    },
+    {
+      "id": "privateOutputs",
+      "status": "PASS",
+      "evidence": "Fresh 0700 output directory; exclusive no-follow 0600 files for SQL, raw snapshot, full user/hash/session/role/grant rows and original command failure diagnostics."
+    },
+    {
+      "id": "safePublicProjection",
+      "status": "PASS",
+      "evidence": "Public result contains only booleans/counts/difference names, safe catalog identifiers, source/evidence hashes and paths; original rows, hashes, sessions and raw errors are not printed."
+    },
+    {
+      "id": "resultSemantics",
+      "status": "PASS",
+      "evidence": "observationCompleted, readOnly, recoveryExecuted false, causeEstablished false and redisObserved false prevent observation from being reported as recovery or full session proof."
+    },
+    {
+      "id": "scopeControl",
+      "status": "PASS",
+      "evidence": "No repository mutation, observer execution, DB/API/Redis/service/test operation was performed during this review."
+    },
+    {
+      "id": "fixedSubitemAnchors",
+      "status": "PASS",
+      "evidence": "Actual lines 305-324 collect valid fundLines/allocation IDs only from fixed historical bill/header nodes, deduplicate per child table, and preserve source bindings. Lines 353-355 OR r.id anchors with original fixed/current-parent detection. Private anchor provenance includes independent IDs; public proofLimits explicitly states unavailable chain-line UUID coverage."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R16-F1",
+      "status": "RESOLVED",
+      "severity": "observation-completeness",
+      "lines": [
+        305,
+        316,
+        337,
+        339
+      ],
+      "issue": "Captured fund-line/allocation IDs are not used by child-table queries; only parent IDs are anchored. A captured subitem reparented elsewhere can be omitted while businessAnchorsEmpty reports true. This affects the promised read-only observation, not future deletion authority.",
+      "sourceEvidence": "Preserved child includes billNo-bearing header objects with independent fundLines/allocations IDs (33 and 40 occurrences before deduplication).",
+      "minimumFix": "Collect only subitem UUIDs from already matched fixed historical bill/header nodes; add child r.id IN(...) alongside parent predicates. Add exact stock source_bill_line_id anchors when captured; report unavailable chain line provenance rather than inventing it.",
+      "resolvedInSha256": "977bcfb6fd3d66f442600402d95e2dbe3ab247f56a7ab15cbc86e1f3839fca90",
+      "resolution": "Captured fund/allocation UUIDs are queried independently of parent linkage, with private provenance. Fixed parent/bill predicates remain. No historical chain line UUID was invented or derived from current DB; limitation is explicit."
+    }
+  ],
+  "limits": [
+    "If the main namespace or a statically referenced table/type is absent, the fixed statement fails closed as observationCompleted=false instead of producing a partial absence comparison. This is an explicit observation limitation, not a request for a dynamic-query recovery framework.",
+    "Catalog is observed for a future separately authorized recovery; this review does not require or certify deletion CAS, complete arbitrary future dependency discovery, RESTRICT cleanup or Redis release.",
+    "Historical guard ledger remains unavailable; no inference that the 1024-call cap caused the original cleanup failure.",
+    "A read-only snapshot may become stale and cannot authorize later mutation without a new before-state proof."
+  ],
+  "openFindings": 0,
+  "conclusion": "Ready for the root executor to perform the single authorized READ ONLY observation. This is source readiness, not current-state equality, complete session release or recovery acceptance."
+}
