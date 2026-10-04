@@ -1,0 +1,73 @@
+{
+  "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+  "parentSourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+  "child": {
+    "script": "scripts/a186-permission-masterdata-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:51:00.930Z",
+    "finishedAt": "2026-10-04T17:51:14.810Z",
+    "durationMs": 13880,
+    "invocationEvidence": {
+      "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+      "childScript": "scripts/a186-permission-masterdata-regression.mjs",
+      "available": true,
+      "bytes": 1624,
+      "sha256": "a8b47b303d720320134d73a9159cbbaa3bfe2cfda65bdcf1ef399601b3d0fac4",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 0,
+        "active": 0,
+        "completed": 0,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 0,
+          "redis-cli": 0,
+          "pg_dump": 0,
+          "createdb": 0,
+          "dropdb": 0
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "evidenceKind": "parent-stdout-summary",
+  "reportedSummary": {
+    "ok": true,
+    "resultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a186-permission-masterdata-regression.json",
+    "runId": "6eda34c4-7099-49da-aba3-c61dde6f002f",
+    "checks": {
+      "minimalRoleCreate": true,
+      "createRefreshDoesNotCloneAdmin": true,
+      "userFieldsVisibleAndFocused": true,
+      "currentAccountSetDefaulted": true,
+      "twentyTabOverflowHasNoGhost": true,
+      "retryAfterFreeingTabOpensMasterRecord": true,
+      "supplierSelectorMinimalColumns": {
+        "columnFields": [
+          "selection",
+          "code",
+          "name"
+        ],
+        "businessColumnFields": [
+          "code",
+          "name"
+        ],
+        "headerText": "供应商编码 供应商编码过滤 供应商名称 供应商名称过滤"
+      }
+    }
+  },
+  "fullOriginalResultArchived": false,
+  "limitations": [
+    "Only this parent row's parsed stdout is archived. No independent per-run full result is selected or claimed; fixed latest result is not used.",
+    "Parent PASS and final closure are retained; unreported details are not reconstructed."
+  ]
+}

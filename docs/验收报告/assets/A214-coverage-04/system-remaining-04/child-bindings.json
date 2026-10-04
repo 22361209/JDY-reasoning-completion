@@ -1,0 +1,277 @@
+{
+  "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+  "parentSourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+  "startedAt": "2026-10-04T17:24:39.203Z",
+  "finishedAt": "2026-10-04T17:33:42.492Z",
+  "parentOk": false,
+  "expectedTotal": 10,
+  "executed": 6,
+  "passed": 5,
+  "failed": 1,
+  "skipped": 4,
+  "parentEightClosureChecks": {
+    "suiteIdentityClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "auxiliaryFixturesClosed": true,
+    "secretScanOkAndResidueFree": true,
+    "suiteLockReleaseCommitted": true,
+    "postflightOk": true
+  },
+  "children": [
+    {
+      "script": "scripts/a142-sales-return-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:25:17.161Z",
+      "finishedAt": "2026-10-04T17:27:51.015Z",
+      "durationMs": 153854,
+      "invocationEvidence": {
+        "runId": "374086b83fc34bdb99ec54adfc58b18c",
+        "childScript": "scripts/a142-sales-return-migration-regression.mjs",
+        "available": true,
+        "bytes": 66529,
+        "sha256": "5dd0dc3e4d2a7eb40b7b548a4996ffd6002b813c39a4d37e3445573ef0e30d2b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 65,
+          "active": 65,
+          "completed": 65,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 55,
+            "redis-cli": 6,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:27:51.227Z",
+      "finishedAt": "2026-10-04T17:29:30.347Z",
+      "durationMs": 99120,
+      "invocationEvidence": {
+        "runId": "374086b83fc34bdb99ec54adfc58b18c",
+        "childScript": "scripts/a143-master-data-import-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "4e761e287418ba3609f11294f209801cdc25675ec931152ebe10285cdefdc6d5",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:29:30.556Z",
+      "finishedAt": "2026-10-04T17:31:44.432Z",
+      "durationMs": 133876,
+      "invocationEvidence": {
+        "runId": "374086b83fc34bdb99ec54adfc58b18c",
+        "childScript": "scripts/a143-master-data-import-migration-regression.mjs",
+        "available": true,
+        "bytes": 61515,
+        "sha256": "d12ece06dc096438c179e03ed4e16969d6b78d3b2891385a7b0d681c85a164b8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 60,
+          "active": 60,
+          "completed": 60,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 50,
+            "redis-cli": 6,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:31:44.644Z",
+      "finishedAt": "2026-10-04T17:31:47.407Z",
+      "durationMs": 2763,
+      "invocationEvidence": {
+        "runId": "374086b83fc34bdb99ec54adfc58b18c",
+        "childScript": "scripts/a146-numbering-rule-closure-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "0572a1e68c1ffee29fac1248fb38439727dc170d2f8bdd6bbf442f8f25ac5313",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:31:47.617Z",
+      "finishedAt": "2026-10-04T17:33:22.947Z",
+      "durationMs": 95330,
+      "invocationEvidence": {
+        "runId": "374086b83fc34bdb99ec54adfc58b18c",
+        "childScript": "scripts/a146-numbering-rule-migration-regression.mjs",
+        "available": true,
+        "bytes": 42544,
+        "sha256": "8e6e1192cc7977787557c75f2ac2025b71e4ce16e77c2ea918036a8a55b5d8fc",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 41,
+          "active": 41,
+          "completed": 41,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 31,
+            "redis-cli": 4,
+            "pg_dump": 0,
+            "createdb": 3,
+            "dropdb": 3
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "startedAt": "2026-10-04T17:33:23.153Z",
+      "finishedAt": "2026-10-04T17:33:26.471Z",
+      "durationMs": 3318,
+      "invocationEvidence": {
+        "runId": "374086b83fc34bdb99ec54adfc58b18c",
+        "childScript": "scripts/a153-6e-closure-regression.mjs",
+        "available": true,
+        "bytes": 1613,
+        "sha256": "7df61ce89feccfee208c2884f3131641a29323d9f54b1f9d5b52e9f950ca6065",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ],
+  "failure": {
+    "script": "scripts/a153-6e-closure-regression.mjs",
+    "stage": "current execution identity capture / source roster guard",
+    "message": "regression child process guard rejected execution: A208 current execution inputs must all be tracked",
+    "recoveryReceipt": "system-remaining-04/roster-recovery.json",
+    "originalFailurePreserved": true
+  },
+  "unexecutedScripts": [
+    "scripts/a135-public-security-boundary-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a141-settlement-migration-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs",
+    "scripts/a153-6e-closure-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "unexecutedScriptsNote": "The linked coverage snapshot lists all nine outstanding required items after system-04, including requirements outside this ten-script selection. The four selected but unexecuted scripts are listed separately.",
+  "selectedButUnexecutedScripts": [
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "limitations": [
+    "Parent stdout summaries are not full child result preservation.",
+    "No later suite evidence is included.",
+    "This archive selection performs no final integrity review or secret scan."
+  ]
+}

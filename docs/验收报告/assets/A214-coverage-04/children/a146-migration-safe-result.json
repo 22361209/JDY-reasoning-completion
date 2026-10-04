@@ -1,0 +1,112 @@
+{
+  "evidenceKind": "safe-result-projection",
+  "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+  "parentSourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+  "child": {
+    "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:31:47.617Z",
+    "finishedAt": "2026-10-04T17:33:22.947Z",
+    "durationMs": 95330,
+    "invocationEvidence": {
+      "runId": "374086b83fc34bdb99ec54adfc58b18c",
+      "childScript": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "available": true,
+      "bytes": 42544,
+      "sha256": "8e6e1192cc7977787557c75f2ac2025b71e4ce16e77c2ea918036a8a55b5d8fc",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 41,
+        "active": 41,
+        "completed": 41,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 31,
+          "redis-cli": 4,
+          "pg_dump": 0,
+          "createdb": 3,
+          "dropdb": 3
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "reportedSummary": {
+    "ok": true,
+    "resultPath": "verification/a146-migration-isolation/a146-migration-96d66f3cd66d-result.json",
+    "cleanup": {
+      "databases": {
+        "jdy_a146_mig_96d66f3cd66d": true,
+        "jdy_a146_fresh_96d66f3cd66d": true,
+        "jdy_a146_invalid_96d66f3cd66d": true
+      },
+      "residue": [],
+      "errors": [],
+      "processResidue": [],
+      "forcedProcessKills": [],
+      "redisKeysDeleted": 0,
+      "redisKeysRemaining": 0,
+      "processesClosed": true
+    }
+  },
+  "fullOriginalChildResultArchived": false,
+  "sourceResultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a146-migration-isolation/a146-migration-96d66f3cd66d-result.json",
+  "sourceResultSha256": "82a8db9f76b81f7b61e8b0ea024f086280e853f7f387a38f8cd20d6f59109059",
+  "token": "96d66f3cd66d",
+  "generatedAt": "2026-10-04T17:31:48.808Z",
+  "resultOk": true,
+  "failure": null,
+  "cleanupDatabaseBooleanSemantics": "databases[name] records successful drop; true means drop succeeded; residue=[] separately confirms absence.",
+  "selectionChecks": {
+    "parentStdoutNamesExactUniqueResult": true,
+    "tokenMatchesFilenameAndOwnedDatabases": true,
+    "generatedAtWithinChildWindow": true,
+    "cleanupMatchesParentStdout": true
+  },
+  "limitations": [
+    "This is an explicit safe projection, not the full original child JSON. Raw process/Flyway logs and embedded business snapshots are excluded."
+  ],
+  "additionalResultProjection": {
+    "assertionCount": 133,
+    "upgradeHead": {
+      "version": "128",
+      "versionNumber": 128,
+      "script": "V128__account_set_inventory_activation.sql"
+    },
+    "repeatSyncCounts": [
+      92,
+      92
+    ],
+    "restoreMode": "data-only structural copy; real AccountSetMaintenanceService backup/restore is covered by NumberingServiceReliabilityIntegrationTest",
+    "freshHead": {
+      "version": "128",
+      "versionNumber": 128,
+      "script": "V128__account_set_inventory_activation.sql"
+    },
+    "freshExactSourceHistory": true,
+    "failClosed": {
+      "status": 1,
+      "messageIdentifiesObject": true,
+      "maxVersion": "104"
+    },
+    "ownedDatabases": [
+      "jdy_a146_mig_96d66f3cd66d",
+      "jdy_a146_fresh_96d66f3cd66d",
+      "jdy_a146_invalid_96d66f3cd66d"
+    ],
+    "createdDatabases": [
+      "jdy_a146_mig_96d66f3cd66d",
+      "jdy_a146_fresh_96d66f3cd66d",
+      "jdy_a146_invalid_96d66f3cd66d"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a153-6e-closure-regression.mjs",
+    "--only",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "--only",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "--only",
+    "scripts/a200-material-return-regression.mjs",
+    "--only",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T17:37:07.218813+00:00",
+  "head": "d6a1b323d4a38a0802a7b917e7926acd6ff70207",
+  "requiredNewCoverage": 5,
+  "selected": [
+    "scripts/a153-6e-closure-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "selectionSha256": "6a58e1382f83eb5584d7be95b509586846d011019f305bcf085dd0d64227af70",
+  "resultPath": "verification/regression-tier-area-system-selected-5-72843232c3760079-latest.json",
+  "fullRerun": false,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9",
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T17:54:20.854894+00:00",
+  "parent": {
+    "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+    "ok": true,
+    "total": 5,
+    "expectedTotal": 5,
+    "badCount": 0,
+    "skipped": 0
+  }
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 249
-reportFileListSha256: b285c55755d05b5609d7d563cf31e0cc46c05fd85cfb5c4580b36338d97d9a1c
+reportCount: 250
+reportFileListSha256: 9b5b930ec08c94e01b9e68b1d0211662c7c20e6ce51a3e1f59768c208a8d9a6c
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: b285c55755d05b5609d7d563cf31e0cc46c05fd85cfb5c4580b36338d9
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A214 必要覆盖补验检查点](验收报告-A214-必要覆盖补验检查点-20261005.md)：49/52、库存32/32；A119会话兼容34/34、A141业务425断言/两图/八收尾通过；原采集失败与A167 pending9解释保留，整体未验收。
 
 - [A214-R2 A142恢复与Redis归属批读](验收报告-A214-R2-A142恢复与Redis归属批读-20261005.md)：依赖验收通过；精确恢复、7+22离线合同、真实Redis、标准A142及八收尾通过；合法并发分支395断言，collector固定399的原拒绝保留。
 

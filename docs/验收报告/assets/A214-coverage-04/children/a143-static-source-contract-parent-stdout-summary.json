@@ -1,0 +1,71 @@
+{
+  "evidenceKind": "parent-stdout-summary",
+  "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+  "parentSourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+  "child": {
+    "script": "scripts/a143-master-data-import-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:27:51.227Z",
+    "finishedAt": "2026-10-04T17:29:30.347Z",
+    "durationMs": 99120,
+    "invocationEvidence": {
+      "runId": "374086b83fc34bdb99ec54adfc58b18c",
+      "childScript": "scripts/a143-master-data-import-regression.mjs",
+      "available": true,
+      "bytes": 1621,
+      "sha256": "4e761e287418ba3609f11294f209801cdc25675ec931152ebe10285cdefdc6d5",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 0,
+        "active": 0,
+        "completed": 0,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 0,
+          "redis-cli": 0,
+          "pg_dump": 0,
+          "createdb": 0,
+          "dropdb": 0
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "reportedSummary": {
+    "ok": true,
+    "taskId": "A143",
+    "scope": "static-source-contract",
+    "assertions": 567,
+    "importTypes": [
+      "productName",
+      "productCategory",
+      "unit",
+      "customer",
+      "supplier",
+      "warehouse",
+      "employee",
+      "financialAccount",
+      "product"
+    ],
+    "dynamicCoverage": false,
+    "note": "该门禁只证明源码和仓库配置保留关键合同，不替代 API、并发、tenant、事务回滚、浏览器或安全文件动态验收。",
+    "resultPath": "verification/a143-master-data-import-regression.json"
+  },
+  "fullOriginalChildResultArchived": false,
+  "scope": "static-source-contract",
+  "dynamicCoverage": false,
+  "uniqueChildToken": null,
+  "limitations": [
+    "No independent per-run result is selected or claimed. The fixed result path is not used as a provenance source. Binding is the exact parent runId, child script, execution window, sealed invocation summary and parsed stdout.",
+    "This static source contract pass does not substitute for API, tenant, concurrency, database integration or browser acceptance."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "projection": true,
+  "omittedRawRemainsPrivate": true,
+  "provenance": {
+    "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/business-recovery.json",
+    "sourceSha256": "8344ebc12b7adfc34775ac23ec1a7df91bb6d4d4092f1d609489dd45d7be78e1",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/8344ebc12b7adfc34775ac23ec1a7df91bb6d4d4092f1d609489dd45d7be78e1"
+  },
+  "runId": "20261004175647-ca2231e5",
+  "observedVersions": 75,
+  "finalOwnedAccountEqualsFinalChild": true,
+  "replayTenantMatchesChild": true,
+  "recoveryAttempted": true,
+  "recoveryErrors": [],
+  "stock": {
+    "finalEqualsBaselineAndSavedRecoveryState": true,
+    "baselineStateSha256": "1040b3df7936308f047d00637901dee0fb4c0a8eab37bab37910904c898482b4",
+    "finalStateSha256": "1040b3df7936308f047d00637901dee0fb4c0a8eab37bab37910904c898482b4",
+    "afterApiRecoveryEqualsExpected": true,
+    "balanceRestored": true,
+    "transactionsRestored": true
+  },
+  "remaining": {
+    "public": {
+      "customers": 0,
+      "suppliers": 0,
+      "accounts": 0,
+      "receivables": 0,
+      "payables": 0,
+      "receipts": 0,
+      "payments": 0,
+      "logs": 0,
+      "chainBusiness": 0,
+      "chainFinance": 0,
+      "chainTransactions": 0,
+      "chainStockBalance": 0
+    },
+    "replay": {
+      "customers": 0,
+      "suppliers": 0,
+      "accounts": 0,
+      "receivables": 0,
+      "payables": 0,
+      "receipts": 0,
+      "payments": 0,
+      "logs": 0,
+      "chainBusiness": 0,
+      "chainFinance": 0,
+      "chainTransactions": 0,
+      "chainStockBalance": 0
+    },
+    "users": 0,
+    "roles": 0,
+    "grants": 0
+  }
+}

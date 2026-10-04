@@ -1,0 +1,56 @@
+{
+  "sourcePath": "verification/a137-c8b1c8e5d9-result.json",
+  "sourceSha256": "cdcd875bc58c747506c36d0cebd07f9a418fd151f96d9927fb5565e7581917b4",
+  "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+  "token": "c8b1c8e5d9",
+  "generatedAt": "2026-10-04T17:17:06.349Z",
+  "finishedAt": "2026-10-04T17:17:51.824Z",
+  "database": "jdy_erp",
+  "ok": true,
+  "cleanup": {
+    "invalidCheckRows": 0,
+    "temporarySchemas": 0,
+    "temporaryCustomers": 0,
+    "temporaryAccountSets": 0,
+    "invalidForeignKeyRows": 0
+  },
+  "runOwnedCleanup": {
+    "remaining": 0,
+    "synchronousSqlOnly": true
+  },
+  "originalTenantInventoryUnchanged": true,
+  "ownership": {
+    "path": "verification/a137-c8b1c8e5d9-ownership.json",
+    "sha256": "e5150221215978fe284efaefa02e916602f95251bbbc56234033b2b0c0d3e633"
+  },
+  "enforcement": {
+    "invalidCheckRejected": true,
+    "invalidUniqueKeyRejected": true,
+    "invalidForeignKeyRejected": true,
+    "crossTenantSameCodeAllowed": true,
+    "sameTenantDuplicateRejected": true
+  },
+  "topologyChecks": {
+    "orphan": true,
+    "typeDrift": true,
+    "missingTable": true,
+    "unsafeSchema": true,
+    "missingSchema": true,
+    "freshProvision": true,
+    "extraConstraint": true,
+    "repeatFalseSync": true,
+    "repairedTopology": true,
+    "unknownExtraColumn": true,
+    "unregisteredSchema": true,
+    "repeatCreateMissing": true,
+    "spoofedExemptionName": true,
+    "duplicateSchemaRegistration": true
+  },
+  "errorFieldPresence": {
+    "error": false,
+    "cleanupError": false,
+    "runOwnedCleanupError": false,
+    "registeredTenantVerificationError": false
+  },
+  "projectionNote": "Minimal completed-result and closure projection; original tenant topology/data snapshots and logs excluded."
+}

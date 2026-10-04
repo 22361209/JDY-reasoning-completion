@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "reviewedAt": "2026-10-04T16:49:46.397318+00:00",
+  "runId": "d23b5b041c6545269eb1f8e874414d4d",
+  "parentSha256": "012c6ffe63e0a122ce2c451851ed7a149d2b8f50ebe28da4ab4c7516a869d241",
+  "actualScripts": 9,
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "publication": {
+    "source": "verification/a214/c340541852b56f96/result.json",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last9-ss44_2wp/c340541852b56f96-result.json",
+    "sha256": "44d7a5f609fc134fe9a9247883cffc967a4b6d315647112d720e6a8f8afbfd4a",
+    "ok": true,
+    "assertions": 15,
+    "survivesParent": true
+  },
+  "originalParentFailurePreserved": true,
+  "scriptResults": [
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "ok": true,
+      "durationMs": 173608
+    },
+    {
+      "script": "scripts/a148-inventory-movement-report-regression.mjs",
+      "ok": true,
+      "durationMs": 2617
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "ok": true,
+      "durationMs": 2263
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": true,
+      "durationMs": 10753
+    },
+    {
+      "script": "scripts/a186-production-output-regression.mjs",
+      "ok": true,
+      "durationMs": 8101
+    },
+    {
+      "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "ok": true,
+      "durationMs": 7961
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "durationMs": 72023
+    },
+    {
+      "script": "scripts/a211-product-master-usability-regression.mjs",
+      "ok": true,
+      "durationMs": 142729
+    },
+    {
+      "script": "scripts/a214-opening-activation-regression.mjs",
+      "ok": true,
+      "durationMs": 376872
+    }
+  ]
+}

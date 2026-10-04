@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "at": "2026-10-04T16:27:45.272412+00:00",
+  "runId": "683ab39fc5db4bf8b6720b9662a2a345",
+  "cause": "root appended collector delegation paragraph after suite baseline capture",
+  "restoredExactBaseline": true,
+  "preservedInode": true,
+  "beforeSha256": "725cfdd45ca29a89ba14b074dd8c8899012d889c8d9b0acc8ffc0fe4dcc59643",
+  "afterSha256": "bad1440dbbbdef481b93fc45c60f88c6ce8f483e53326c867418a77ae1efba62",
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-doc-drift-preserved-_dvrmlqp",
+  "originalClosure": {
+    "suiteCleanupClosed": true,
+    "suiteCleanupOk": true,
+    "childProcessGroupClosed": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": false,
+    "secretResidueFree": true,
+    "secretScanOk": true,
+    "secretScanError": "",
+    "secretScanChangedFiles": 6,
+    "secretScanResidueCount": 0,
+    "postflightOk": true,
+    "postflightError": "",
+    "setupError": "tracked execution file drifted: /Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md; tracked execution integrity failed: tracked execution file drifted: /Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md",
+    "terminationSignal": null
+  },
+  "noLockMutation": true
+}

@@ -1,0 +1,37 @@
+{
+  "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+  "script": "scripts/a140-employee-financial-account-regression.mjs",
+  "startedAt": "2026-10-04T17:17:53.536Z",
+  "finishedAt": "2026-10-04T17:19:31.136Z",
+  "runIdDerivedFromAllScreenshotNames": "20261004171754-0133b118",
+  "sourceParentSummarySha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+  "sourceStdoutTailSha256": "3a42228c7029511f0820dc1575b14ee346b0b4b2c8b97d22e46e3a8686ffb6c5",
+  "emittedSummary": {
+    "ok": true,
+    "resultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a140-employee-financial-account-regression.json",
+    "screenshots": [
+      "verification/playwright/a140-employee-1366x768-20261004171754-0133b118.jpg",
+      "verification/playwright/a140-financialAccount-1920x1080-20261004171754-0133b118.jpg",
+      "verification/playwright/a140-employee-link-1920x1080-20261004171754-0133b118.jpg",
+      "verification/playwright/a140-permission-master-1366x768-20261004171754-0133b118.jpg",
+      "verification/playwright/a140-permission-finance-1366x768-20261004171754-0133b118.jpg",
+      "verification/playwright/a140-permission-warehouse-1366x768-20261004171754-0133b118.jpg"
+    ],
+    "cleanup": {
+      "users": 0,
+      "roles": 0,
+      "grants": 0,
+      "employees": 0,
+      "accounts": 0,
+      "logs": 0,
+      "replayEmployees": 0,
+      "replayAccounts": 0,
+      "replayLogs": 0,
+      "customRoles": 0,
+      "customRolePermissions": 0,
+      "replayAccountSets": 0,
+      "replaySchemas": 0
+    }
+  },
+  "evidenceLimit": "This is the actual JSON emitted by the child inside its parent row, not a preserved full child result. The mutable result file was restored to historical contents by parent cleanup. Screenshot paths are references only; no screenshot bytes are archived by this staging task. Root explicitly accepted this existing unchanged integration evidence; no rerun."
+}

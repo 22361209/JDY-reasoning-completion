@@ -1,0 +1,145 @@
+{
+  "evidenceKind": "safe-result-projection",
+  "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+  "parentSourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+  "child": {
+    "script": "scripts/a142-sales-return-migration-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:25:17.161Z",
+    "finishedAt": "2026-10-04T17:27:51.015Z",
+    "durationMs": 153854,
+    "invocationEvidence": {
+      "runId": "374086b83fc34bdb99ec54adfc58b18c",
+      "childScript": "scripts/a142-sales-return-migration-regression.mjs",
+      "available": true,
+      "bytes": 66529,
+      "sha256": "5dd0dc3e4d2a7eb40b7b548a4996ffd6002b813c39a4d37e3445573ef0e30d2b",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 65,
+        "active": 65,
+        "completed": 65,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 55,
+          "redis-cli": 6,
+          "pg_dump": 0,
+          "createdb": 2,
+          "dropdb": 2
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "reportedSummary": {
+    "ok": true,
+    "result": "verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-result.json",
+    "upgrade": {
+      "historicalVersion": "104",
+      "latestVersion": "128",
+      "managedCount": 82
+    },
+    "repeat": [
+      92,
+      92
+    ],
+    "restoreApi": {
+      "backupStatus": 200,
+      "restoreStatus": 200,
+      "exactSemanticRestore": true,
+      "digest": "56e6be6a3f1cfbf63f6c2acf647c9a78fa076614182d00b60e6d94fd0ddc3e78"
+    },
+    "fresh": {
+      "maxVersion": "128",
+      "metrics": {
+        "returnRows": 0,
+        "offsetColumn": 1,
+        "returnTables": 3,
+        "managedChecks": 130,
+        "managedTables": 92,
+        "importBatchTables": 1,
+        "numberingVersionType": "bigint"
+      }
+    },
+    "cleanup": {
+      "databases": {
+        "jdy_a142_mig_25a22ddd4d33": false,
+        "jdy_a142_fresh_25a22ddd4d33": false,
+        "residue": []
+      },
+      "redisKeysDeleted": 0,
+      "redisKeysRemaining": 0,
+      "processResidue": [],
+      "forcedProcessKills": [],
+      "errors": [],
+      "processStates": [
+        {
+          "name": "a142-migration-25a22ddd4d33-flyway-1",
+          "pid": 27905,
+          "log": "verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-flyway-1.log",
+          "status": "closed"
+        },
+        {
+          "name": "a142-migration-25a22ddd4d33-flyway-2",
+          "pid": 34185,
+          "log": "verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-flyway-2.log",
+          "status": "closed"
+        },
+        {
+          "name": "a142-migration-25a22ddd4d33-restore-3",
+          "pid": 42439,
+          "log": "verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-restore-3.log",
+          "status": "closed"
+        },
+        {
+          "name": "a142-migration-25a22ddd4d33-flyway-4",
+          "pid": 50340,
+          "log": "verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-flyway-4.log",
+          "status": "closed"
+        }
+      ],
+      "unprovenProcesses": [],
+      "processesClosed": true,
+      "createdDatabases": [
+        "jdy_a142_mig_25a22ddd4d33",
+        "jdy_a142_fresh_25a22ddd4d33"
+      ]
+    }
+  },
+  "fullOriginalChildResultArchived": false,
+  "sourceResultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-result.json",
+  "sourceResultSha256": "1447d27950e0e54ee5a341794077e3a89526d552b0adc92ed5e8f22f987b30ea",
+  "token": "25a22ddd4d33",
+  "generatedAt": "2026-10-04T17:25:18.866Z",
+  "resultOk": true,
+  "failure": null,
+  "cleanupDatabaseBooleanSemantics": "databases[name] is the residue-exists flag; false means absent.",
+  "selectionChecks": {
+    "parentStdoutNamesExactUniqueResult": true,
+    "tokenMatchesFilenameAndOwnedDatabases": true,
+    "generatedAtWithinChildWindow": true,
+    "cleanupMatchesParentStdout": true
+  },
+  "limitations": [
+    "This is an explicit safe projection, not the full original child JSON. Raw process/Flyway logs and embedded business snapshots are excluded."
+  ],
+  "additionalResultProjection": {
+    "negativeAndZeroReceivablesPreserved": true,
+    "exactSemanticBackup": true,
+    "exactSemanticRestore": true,
+    "logoutStatus": 200,
+    "createdDatabases": [
+      "jdy_a142_mig_25a22ddd4d33",
+      "jdy_a142_fresh_25a22ddd4d33"
+    ]
+  }
+}

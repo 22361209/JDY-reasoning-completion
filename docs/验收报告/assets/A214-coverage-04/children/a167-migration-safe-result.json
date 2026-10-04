@@ -1,0 +1,97 @@
+{
+  "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+  "parentSourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+  "child": {
+    "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:43:18.021Z",
+    "finishedAt": "2026-10-04T17:51:00.714Z",
+    "durationMs": 462693,
+    "invocationEvidence": {
+      "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+      "childScript": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "available": true,
+      "bytes": 439719,
+      "sha256": "cb61c7e25f6d46d6a44871d1c75ebafee15bd94b07eca92faccba46757355645",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 439,
+        "active": 439,
+        "completed": 430,
+        "aborted": 0,
+        "pending": 9,
+        "tools": {
+          "psql": 431,
+          "redis-cli": 4,
+          "pg_dump": 0,
+          "createdb": 2,
+          "dropdb": 2
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "evidenceKind": "safe-result-projection",
+  "originalResultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a167-migration-isolation/a167-migration-fcc3a99570e3-result.json",
+  "preservedSourcePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a167-result.json",
+  "preservedSourceSha256": "6dd4ecf143438d13463386f49a560a13b1617ca8a19aaf8ecde2495581fc9992",
+  "token": "fcc3a99570e3",
+  "generatedAt": "2026-10-04T17:43:19.637Z",
+  "ok": true,
+  "assertionCount": 945,
+  "upgradeLatestVersion": "128",
+  "freshLatestVersion": 128,
+  "cleanup": {
+    "databases": {
+      "jdy_a167_mig_fcc3a99570e3": true,
+      "jdy_a167_fresh_fcc3a99570e3": true
+    },
+    "residue": [],
+    "errors": [],
+    "processResidue": [],
+    "forcedProcessKills": [],
+    "redisKeysDeleted": 0,
+    "redisKeysRemaining": 0,
+    "processesClosed": true
+  },
+  "cleanupDatabaseBooleanSemantics": "databases[name]=true records successful drop; residue=[] separately confirms absence.",
+  "ownedDatabases": [
+    "jdy_a167_mig_fcc3a99570e3",
+    "jdy_a167_fresh_fcc3a99570e3"
+  ],
+  "createdDatabases": [
+    "jdy_a167_mig_fcc3a99570e3",
+    "jdy_a167_fresh_fcc3a99570e3"
+  ],
+  "failure": null,
+  "reportedSummary": {
+    "ok": true,
+    "resultPath": "verification/a167-migration-isolation/a167-migration-fcc3a99570e3-result.json",
+    "cleanup": {
+      "databases": {
+        "jdy_a167_mig_fcc3a99570e3": true,
+        "jdy_a167_fresh_fcc3a99570e3": true
+      },
+      "residue": [],
+      "errors": [],
+      "processResidue": [],
+      "forcedProcessKills": [],
+      "redisKeysDeleted": 0,
+      "redisKeysRemaining": 0,
+      "processesClosed": true
+    }
+  },
+  "fullOriginalResultArchived": false,
+  "invocationObservation": "Original parent reports dockerLeaseClosure.complete=true while A167 invocationEvidence.docker.pending=9. Both facts are retained without normalization; this archival task does not interpret raw-ledger terminal semantics or make a new runtime judgment.",
+  "limitations": [
+    "Minimal safe projection retains 945 assertion count and every cleanup field; raw Flyway output, business snapshots and assertion details are excluded."
+  ]
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "source": "verification/a214/inventory-remaining-02/command.json",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/command.json",
+    "sha256": "ed7d5005f62f1965c63d7561a3740d6602d9a51d02c2861cbefee34fd38e1db7",
+    "bytes": 1954
+  },
+  {
+    "source": "verification/a214/inventory-remaining-02/completion.json",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/completion.json",
+    "sha256": "efc3bce995511b8637dcd76c7821748c0406bf32c4916f54bea8a5c69701022c",
+    "bytes": 2044
+  },
+  {
+    "source": "verification/a214/inventory-remaining-02/doc-baseline-restoration.json",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/doc-baseline-restoration.json",
+    "sha256": "3bbdf35e0db39325cc57586dbc3b2b14bacb0b6689abf2984c14191e63c48276",
+    "bytes": 1356
+  },
+  {
+    "source": "verification/a214/inventory-remaining-02/migration-recovery-completed.json",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/migration-recovery-completed.json",
+    "sha256": "655708ed5466fd12060936c4b9811126edea6b34cefd1c24ec74f2e832269df6",
+    "bytes": 1155
+  },
+  {
+    "source": "verification/a214/inventory-remaining-02/migration-recovery-inspection.json",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/migration-recovery-inspection.json",
+    "sha256": "e01aeefef5fbdc854590accac44f47bb7b4473e4ce2060a59f88d770fbe4e906",
+    "bytes": 2276
+  },
+  {
+    "source": "/tmp/a214-trace-evidence-review.json",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/a214-trace-evidence-review.json",
+    "sha256": "e8f3fc226169570f7ad0549ca160541e36786d8e2ac33d69661039b80915b01a",
+    "bytes": 95084
+  },
+  {
+    "source": "/tmp/a214-a147-finish-cleanup.py",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/a214-a147-finish-cleanup.py",
+    "sha256": "922ec808767dd318890b022c296aa70c92ff82fea80d80fff31ce0af2e59cd4c",
+    "bytes": 4017
+  },
+  {
+    "source": "/tmp/a214-a147-cleanup-plan.md",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/a214-a147-cleanup-plan.md",
+    "sha256": "0cf71cfb6b6b7731365d602b5967bef4fe5e802eeede40089fef4e54c6b2f2c5",
+    "bytes": 7895
+  },
+  {
+    "source": "/tmp/a214-inventory-last10.py",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/a214-inventory-last10.py",
+    "sha256": "882c058a5ff8b7835c518d791ac9b0acc80cdd144ce369dadf1ca21323e63a6c",
+    "bytes": 3968
+  },
+  {
+    "source": "/tmp/a214-inventory-last9.py",
+    "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/a214-inventory-last9.py",
+    "sha256": "367f3310d620c2133b9a841fdbfbf2a830c7c50c360fdb105853ee17f21af31f",
+    "bytes": 4226
+  }
+]

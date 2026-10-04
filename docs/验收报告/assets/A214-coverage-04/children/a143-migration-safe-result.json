@@ -1,0 +1,118 @@
+{
+  "evidenceKind": "safe-result-projection",
+  "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+  "parentSourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+  "child": {
+    "script": "scripts/a143-master-data-import-migration-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:29:30.556Z",
+    "finishedAt": "2026-10-04T17:31:44.432Z",
+    "durationMs": 133876,
+    "invocationEvidence": {
+      "runId": "374086b83fc34bdb99ec54adfc58b18c",
+      "childScript": "scripts/a143-master-data-import-migration-regression.mjs",
+      "available": true,
+      "bytes": 61515,
+      "sha256": "d12ece06dc096438c179e03ed4e16969d6b78d3b2891385a7b0d681c85a164b8",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 60,
+        "active": 60,
+        "completed": 60,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 50,
+          "redis-cli": 6,
+          "pg_dump": 0,
+          "createdb": 2,
+          "dropdb": 2
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "reportedSummary": {
+    "ok": true,
+    "taskId": "A143",
+    "result": "verification/a143-master-data-import-migration-isolation/a143-migration-d847ca7d4a8a-result.json",
+    "assertions": 199,
+    "upgrade": {
+      "historicalVersion": "104",
+      "latestVersion": "128",
+      "managedCount": 82,
+      "topologyDigest": "42e981d9c5d81cc16785034415d1efd5c812058bf6216546c67af48a388aa901"
+    },
+    "repeat": [
+      92,
+      92,
+      92
+    ],
+    "restoreApi": {
+      "backupStatus": 200,
+      "restoreStatus": 200,
+      "unsubmittedExpired": [
+        "VALIDATED",
+        "INVALID",
+        "STALE",
+        "FAILED"
+      ],
+      "committedPreserved": true,
+      "restoredDigest": "5d850a160069cdf67709ca777f0e0b1f2a98c325f8ebf4693bb7d94d2d597fe6"
+    },
+    "tenantIsolation": true,
+    "fresh": {
+      "maxVersion": "128",
+      "syncCounts": [
+        92,
+        92
+      ],
+      "topologyDigest": "d17c970eac01d8da7a65b0434e210ccf5afac8eb41feaee6f408ee7d46d192c4"
+    },
+    "cleanup": {
+      "databases": {
+        "jdy_a143_mig_d847ca7d4a8a": false,
+        "jdy_a143_fresh_d847ca7d4a8a": false,
+        "residue": []
+      },
+      "redisKeysDeleted": 0,
+      "redisKeysRemaining": 0,
+      "processResidue": [],
+      "forcedProcessKills": [],
+      "errors": []
+    }
+  },
+  "fullOriginalChildResultArchived": false,
+  "sourceResultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a143-master-data-import-migration-isolation/a143-migration-d847ca7d4a8a-result.json",
+  "sourceResultSha256": "d46aea81c03d786447c2961bd76b9868b580ec9037641913b62e28e624b48858",
+  "token": "d847ca7d4a8a",
+  "generatedAt": "2026-10-04T17:29:31.830Z",
+  "resultOk": true,
+  "failure": null,
+  "cleanupDatabaseBooleanSemantics": "databases[name] is the residue-exists flag; false means absent.",
+  "selectionChecks": {
+    "parentStdoutNamesExactUniqueResult": true,
+    "tokenMatchesFilenameAndOwnedDatabases": true,
+    "generatedAtWithinChildWindow": true,
+    "cleanupMatchesParentStdout": true
+  },
+  "limitations": [
+    "This is an explicit safe projection, not the full original child JSON. Raw process/Flyway logs and embedded business snapshots are excluded."
+  ],
+  "additionalResultProjection": {
+    "assertionCount": 199,
+    "initializationPreservedData": true,
+    "committedPreserved": true,
+    "expiredPreserved": true,
+    "tenantIsolated": true,
+    "logoutStatus": 200
+  }
+}

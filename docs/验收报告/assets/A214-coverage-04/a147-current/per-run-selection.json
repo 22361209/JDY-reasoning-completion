@@ -1,0 +1,69 @@
+{
+  "selectionOnly": true,
+  "parentSource": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/parent-summary.json",
+  "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+  "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+  "scriptWindow": {
+    "startedAt": "2026-10-04T16:35:18.100Z",
+    "finishedAt": "2026-10-04T16:38:11.708Z",
+    "ok": true,
+    "status": 0,
+    "durationMs": 173608
+  },
+  "selectionRule": "唯一per-run generatedAt在对应script startedAt/finishedAt闭区间内；未使用mtime或latest别名",
+  "candidates": [
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-38c01bc27603-result.json",
+      "generatedAt": "2026-10-03T02:40:28.851Z",
+      "insideWindow": false
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-41c5bdd5037d-result.json",
+      "generatedAt": "2026-10-04T16:35:19.823Z",
+      "insideWindow": true
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-d6706e0bb672-result.json",
+      "generatedAt": "2026-10-04T07:55:23.719Z",
+      "insideWindow": false
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-ecdac9bb0471-result.json",
+      "generatedAt": "2026-10-03T19:05:26.951Z",
+      "insideWindow": false
+    }
+  ],
+  "selectedSource": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-41c5bdd5037d-result.json",
+  "selectedGeneratedAt": "2026-10-04T16:35:19.823Z",
+  "selectedToken": "41c5bdd5037d",
+  "resultOk": true,
+  "failure": null,
+  "createdDatabases": [
+    "jdy_a147_mig_41c5bdd5037d",
+    "jdy_a147_fresh_41c5bdd5037d"
+  ],
+  "ownedDatabases": [
+    "jdy_a147_mig_41c5bdd5037d",
+    "jdy_a147_fresh_41c5bdd5037d"
+  ],
+  "cleanup": {
+    "databases": {
+      "jdy_a147_mig_41c5bdd5037d": true,
+      "jdy_a147_fresh_41c5bdd5037d": true
+    },
+    "residue": [],
+    "errors": [],
+    "processResidue": [],
+    "forcedProcessKills": [],
+    "redisKeysDeleted": 0,
+    "redisKeysRemaining": 0,
+    "processesClosed": true
+  },
+  "originalFailedResult": {
+    "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-result.json",
+    "ok": false,
+    "sha256": "6afba72ad199e2323e881cd318bdf2be033f40b8a4e430b297c51556cb785841",
+    "preserved": true
+  },
+  "noGateOrRuntimeCalls": true
+}

@@ -1,0 +1,73 @@
+{
+  "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+  "parentSourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+  "child": {
+    "script": "scripts/a153-6e-closure-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:37:47.287Z",
+    "finishedAt": "2026-10-04T17:43:17.812Z",
+    "durationMs": 330525,
+    "invocationEvidence": {
+      "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+      "childScript": "scripts/a153-6e-closure-regression.mjs",
+      "available": true,
+      "bytes": 143827,
+      "sha256": "521f4a83fadc631eeff0171901feded21d380054514a73de8bf01ad625ef55b8",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 142,
+        "active": 142,
+        "completed": 142,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 132,
+          "redis-cli": 6,
+          "pg_dump": 0,
+          "createdb": 2,
+          "dropdb": 2
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "evidenceKind": "existing-bundle-candidate-reference",
+  "reportedSummary": {
+    "taskId": "A208",
+    "entry": "A153",
+    "mode": "STRICT_CURRENT_BUNDLE",
+    "ok": true,
+    "runId": "f24c4ddb9d86c8889bd6d84a07bfb0ce",
+    "evidenceDirectory": "verification/a208/f24c4ddb9d86c8889bd6d84a07bfb0ce",
+    "identity": {
+      "gitHead": "d6a1b323d4a38a0802a7b917e7926acd6ff70207",
+      "sourceSha256": "60d1e75e4a913d769ecb027cef8d52ae54994c7a16d07406158c1b59cc4896df",
+      "sourceFileCount": 994,
+      "backendFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+      "runnerSha256": "9581f973863d32dad9a2f2d7e05d69af2b95b1c6c18471421dbf03b92788ca55"
+    },
+    "routes": 22,
+    "monetaryRuns": 28,
+    "screenshotCount": 22,
+    "bundleSha256": "3220a71184cc6ba8afd1890b1d37fc77efabd6019444bc4e30bf4c0d936272e3",
+    "faultRecovery": true,
+    "historicalEvidenceModified": false
+  },
+  "existingCandidateDirectory": "/tmp/a214-a153-archive-staging",
+  "existingSelectionPath": "/tmp/a214-a153-archive-selection.json",
+  "existingSelectionSha256": "b9a443974ea6f3ab2bb6bfcc2d9bb218a2a10655de72816e04ce9cd099a54a80",
+  "commitSha256": "2c6bfe4a5252a8db7111fa6db6e597fc459789e00ee3e827c64da5d9de9effd3",
+  "bundleFileCount": 25,
+  "pngCount": 22,
+  "bundleFilesRecopied": false,
+  "parentAcceptanceCompleteNow": true,
+  "chronologyNote": "Existing A153 selection correctly recorded the parent as running when prepared. This final system-05 parent now provides completed parent acceptance; that earlier selection is preserved unchanged."
+}

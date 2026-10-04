@@ -1,0 +1,97 @@
+{
+  "sourcePath": "verification/a136-operation-log-actor-isolation/a136-a731a60d034c-result.json",
+  "sourceSha256": "eaf6e2ba1566bf3eec412ef0a31e789b39fbbe219916a89744c4b154f1a7a86a",
+  "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+  "tokenDerivedFromFileFixtureAndDatabase": "a731a60d034c",
+  "batch": "20261004171329",
+  "fixtureKey": "A136_ACTOR_20261004171329_a731a60d034c",
+  "generatedAt": "2026-10-04T17:13:29.170Z",
+  "startedAt": "2026-10-04 17:14:32.721091+00",
+  "completedAt": "2026-10-04T17:17:02.791Z",
+  "ok": true,
+  "migrationSemantics": {
+    "ok": true,
+    "originalFieldsAndIdsUnchanged": true,
+    "historicalDisplayNamesNotInferred": true
+  },
+  "migrationRepeat": {
+    "unchanged": true,
+    "historySha256": "dbee4df8e956c51e5e02b0d62a1262e0a870c779fe4aecce3946f62c12478cbf"
+  },
+  "historicalContractStatus": "not_replayed",
+  "scopeMatrix": {
+    "count": 42,
+    "allExpectedStatuses": true
+  },
+  "sessionCleanup": {
+    "count": 7,
+    "allExpectedStatuses": true
+  },
+  "parityCheckSummaries": [
+    {
+      "label": "historical full legacy blank-account completeness",
+      "scope": "historical",
+      "rowCount": 1005,
+      "baselineRowCount": 1005,
+      "pageCount": 2,
+      "baselineAllAccessible": true,
+      "listCsvExactIdParity": true
+    },
+    {
+      "label": "platform USER fixture parity",
+      "scope": "platform",
+      "rowCount": 8
+    },
+    {
+      "label": "platform ANONYMOUS parity",
+      "scope": "platform",
+      "rowCount": 1
+    },
+    {
+      "label": "platform SYSTEM parity",
+      "scope": "platform",
+      "rowCount": 1
+    },
+    {
+      "label": "historical-unassigned parity",
+      "scope": "historical",
+      "rowCount": 1
+    },
+    {
+      "label": "current tenant failure parity",
+      "scope": "current",
+      "rowCount": 1
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "errors": [],
+    "processesClosed": true,
+    "processResidue": [],
+    "unprovenProcesses": [],
+    "processStateStatuses": [
+      "closed",
+      "closed"
+    ],
+    "forcedProcessKillCount": 0,
+    "database": "jdy_a136_mig_a731a60d034c",
+    "databaseOwned": true,
+    "databasePresent": false,
+    "databaseResidue": [],
+    "redisNamespaceClaimed": true,
+    "redisKeysRemaining": 0,
+    "business": {
+      "ok": true,
+      "users": 0,
+      "backups": 0,
+      "restoreLogs": 0,
+      "lifecycleLogs": 0,
+      "notifications": 0,
+      "lifecycleObjects": 0,
+      "publicFixtureLogs": 0,
+      "systemNotificationLogs": 0
+    }
+  },
+  "errorFieldPresent": false,
+  "projectionNote": "Minimal completed-result and closure projection; fixtureManifest, raw actor/session data and logs excluded. databasePresent=false means successfully absent, not failed drop."
+}

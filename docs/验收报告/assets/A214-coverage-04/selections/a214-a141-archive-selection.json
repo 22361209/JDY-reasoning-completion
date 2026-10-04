@@ -1,0 +1,152 @@
+{
+  "preparedAt": "2026-10-04T18:15:46.096300+00:00",
+  "status": "candidate-awaiting-root-formal-archive",
+  "stagingRoot": "/tmp/a214-a141-archive-staging",
+  "parentRunId": "be920636ef1541cb9aac6824972798c0",
+  "childRunId": "20261004175647-ca2231e5",
+  "fileCount": 12,
+  "files": [
+    {
+      "stagedRelativePath": "parent-summary.json",
+      "kind": "byte-copy",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/observed-parent-summary.json",
+      "bytes": 18394,
+      "sha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+      "reason": "本次标准父1/1 PASS原发布副本，已与latest、BASE副本及原completion SHA绑定"
+    },
+    {
+      "stagedRelativePath": "collector-original-completion.FAIL.json",
+      "kind": "byte-copy",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/completion.json",
+      "bytes": 708,
+      "sha256": "856ffd54f7dd7c6cba47d520f0eb8cbd73a097ed15c132fe866153874ee8e85c",
+      "reason": "原采集校验FAIL原样保留，不以复核覆盖"
+    },
+    {
+      "stagedRelativePath": "review/root-offline-review-result.json",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-review-result.json",
+      "bytes": 2749,
+      "sha256": "7730cc2bc31c2a27124d0c1c041ab507e43d2cbbe684b2eb70d79902977884d8",
+      "reason": "root仅修schema字段映射后的原离线复核结果"
+    },
+    {
+      "stagedRelativePath": "review/independent-review.json",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-independent-review.json",
+      "bytes": 10911,
+      "sha256": "0d190462b9409afda77487c41d84ea649a2d144e4c9b50b1fffb7f389766b969",
+      "reason": "独立核对字段事实、38项合同、当前版本及全部99捕获对象；明确runtime证明来源"
+    },
+    {
+      "stagedRelativePath": "review/offline-review-original.py",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-review-original.py",
+      "bytes": 17451,
+      "sha256": "1ac98e1ad61203da4ac6cb1c4ad47253158ca5519c0a150849603094e2c1a055",
+      "reason": "保留原提取验证代码以审查映射修正范围；本次未执行其顶层"
+    },
+    {
+      "stagedRelativePath": "review/offline-review-corrected.py",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-review-corrected.py",
+      "bytes": 17635,
+      "sha256": "cc13d51fd35e041a1c4cac2e68a5b512fd87540c63d7bd5f1521deb571702b68",
+      "reason": "仅schema字段映射修正及输出行，与原文件逐字节差异受核对；本次仅在内存执行验证body"
+    },
+    {
+      "stagedRelativePath": "business/child-result.safe.json",
+      "kind": "safe-projection",
+      "source": [
+        {
+          "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/result.json",
+          "sourceSha256": "e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573",
+          "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573"
+        }
+      ],
+      "bytes": 3929,
+      "sha256": "84ebfb6537400e0458680847be9b6e9ad3f0da9dfa3f06977aaa41ab8bd7ee60",
+      "reason": "白名单保留425断言计数、17coverage、业务/故障收尾、零残留与页面绑定，不复制原业务snapshot"
+    },
+    {
+      "stagedRelativePath": "business/business-recovery.safe.json",
+      "kind": "safe-projection",
+      "source": [
+        {
+          "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/business-recovery.json",
+          "sourceSha256": "8344ebc12b7adfc34775ac23ec1a7df91bb6d4d4092f1d609489dd45d7be78e1",
+          "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/8344ebc12b7adfc34775ac23ec1a7df91bb6d4d4092f1d609489dd45d7be78e1"
+        },
+        {
+          "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/result.json",
+          "sourceSha256": "e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573",
+          "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573"
+        }
+      ],
+      "bytes": 1683,
+      "sha256": "2509bcc9beb75274f22bea3b39fc45d34c8de0732e065988fa1f72a99200628b",
+      "reason": "只保留恢复条件与结果、原始来源SHA及选定库存状态摘要，排除角色快照/整行余额/完整身份集合"
+    },
+    {
+      "stagedRelativePath": "business/owned-controllers.safe.json",
+      "kind": "safe-projection",
+      "source": [
+        {
+          "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/capture-journal.json",
+          "sha256": "2ec6d05a05c39bbb73972ecd20349ebdc901795d7273570bc863dd40fc3244c5"
+        }
+      ],
+      "bytes": 7849,
+      "sha256": "2f5abf0ce432e0d620e4c034f5a5fce9a554c6246fffa3888a45cf60824382d9",
+      "reason": "仅两controller身份/连续阶段/收尾布尔、创建映射及每阶段源SHA，不复制owner凭据、initial或baseline"
+    },
+    {
+      "stagedRelativePath": "business/capture-journal.safe.json",
+      "kind": "safe-projection",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/capture-journal.json",
+      "bytes": 34085,
+      "sha256": "776114934de462ab4069ea0fe0633b87cd3e449f7189ead72239cfe3aa937a59",
+      "reason": "完整99条捕获身份/摘要索引，去除statIdentity及raw对象内容"
+    },
+    {
+      "stagedRelativePath": "screenshots/a141-receipt-1366x768-20261004175647-ca2231e5.png",
+      "kind": "byte-copy",
+      "source": {
+        "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/screenshots/a141-receipt-1366x768-20261004175647-ca2231e5.png",
+        "sourceSha256": "b94fac781ed8e2d73b85bcfa108cdcf414e9d11adf7c616e6a4c66c7627b844f",
+        "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/b94fac781ed8e2d73b85bcfa108cdcf414e9d11adf7c616e6a4c66c7627b844f"
+      },
+      "bytes": 146583,
+      "sha256": "b94fac781ed8e2d73b85bcfa108cdcf414e9d11adf7c616e6a4c66c7627b844f",
+      "reason": "本次真实截图；SHA、PNG边界、尺寸与child/browser声明一致"
+    },
+    {
+      "stagedRelativePath": "screenshots/a141-payment-1920x1080-20261004175647-ca2231e5.png",
+      "kind": "byte-copy",
+      "source": {
+        "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/screenshots/a141-payment-1920x1080-20261004175647-ca2231e5.png",
+        "sourceSha256": "e03d5093e26d017b3b77ef98356da53d93119ea2e287fc10eecb8d3e1a8b2f70",
+        "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/e03d5093e26d017b3b77ef98356da53d93119ea2e287fc10eecb8d3e1a8b2f70"
+      },
+      "bytes": 154818,
+      "sha256": "e03d5093e26d017b3b77ef98356da53d93119ea2e287fc10eecb8d3e1a8b2f70",
+      "reason": "本次真实截图；SHA、PNG边界、尺寸与child/browser声明一致"
+    }
+  ],
+  "rawPrivateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn",
+  "excluded": [
+    "raw child result and business-recovery snapshots",
+    "raw owned controllers including owner/initial/baseline/grants/audit",
+    "runtime/application-state raw records and nonces",
+    "execution-baseline raw record",
+    "raw runner log and private owner transitions",
+    "raw capabilities and private signed ledgers",
+    "previous unrelated latest result"
+  ],
+  "originalCollectorFailurePreserved": true,
+  "sourceDigestsBound": true,
+  "businessGateRerun": false,
+  "repositoryModified": false,
+  "finalMergedArchiveIntegrityScanPerformed": false,
+  "finalSensitiveScanPerformed": false
+}

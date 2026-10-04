@@ -1,0 +1,19 @@
+{
+  "evidenceKind": "private-runner-stdout-excerpt",
+  "originalParentRunId": "683ab39fc5db4bf8b6720b9662a2a345",
+  "formalPublishedParent": false,
+  "rawPrivateSource": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log",
+  "rawSourceSha256": "e72b9889b46b7e46e407ae007abfa4157969e7804700303d97d67108fee278ff",
+  "rawCopiedToStaging": false,
+  "sourceLine": 2,
+  "stdoutScriptEvent": {
+    "tier": "area:inventory",
+    "script": "scripts/a147-inventory-source-trace-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "durationMs": 2819,
+    "continueOnFailure": false
+  },
+  "acceptance": "仅独立partial脚本PASS；原parent保持FAIL，不推导后续migration清理",
+  "applicabilityReview": "a147-recovery/a214-trace-evidence-review.json"
+}

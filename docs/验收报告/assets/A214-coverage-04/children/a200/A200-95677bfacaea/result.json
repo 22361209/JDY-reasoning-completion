@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "run": "A200-95677bfacaea",
+  "startedAt": "2026-10-04T17:51:16.336Z",
+  "assertions": [
+    "匿名退料详情拒绝",
+    "财务角色拒绝 /api/production/material-returns/draft: 403",
+    "财务角色拒绝 /api/production/material-returns/missing/audit: 403",
+    "财务角色拒绝 /api/production/material-returns/missing/reverse: 403",
+    "财务角色拒绝 /api/production/material-returns/missing: 403",
+    "财务角色拒绝 /api/lists/material-return-form-list: 403",
+    "财务角色拒绝 /api/lists/material-return-source-selector: 403",
+    "财务角色拒绝 /api/documents/material-return/missing/export.csv: 403",
+    "实际领料审核扣库10并回写任务",
+    "正式表单固定来源物料和原仓",
+    "页面保存退料草稿不动账",
+    "页面审核退3：库存43、材料净已领7、任务3.5套、流水1",
+    "HTTP重复审核不重复过账: 200",
+    "详情保留来源UUID、单号及剩余7",
+    "库存收发明细可精确定位退料单及分录",
+    "退料CSV输出包含实际材料",
+    "退料PDF输出有效",
+    "页面审核后可退数量刷新为7",
+    "来源行追溯打开原生产领料单",
+    "正式列表显示已审核退料",
+    "页面反审核恢复库存、净已领及套数，保留正反流水",
+    "保存、审核、反审核均记录真实操作员审计日志",
+    "独占业务夹具已清理",
+    "本轮全部主记录、单据分录、库存流水/余额与编辑锁零残留"
+  ],
+  "cleanup": true,
+  "runResultPath": "verification/a200/A200-95677bfacaea/result.json",
+  "fixtureRecovery": {
+    "path": "verification/a200/A200-95677bfacaea/fixture-recovery.json",
+    "sha256": "006e49bf9e1fb6a4eddc4300278126ae9b806b4403b27c235884273f62a4032d"
+  },
+  "issueOwnership": {
+    "path": "verification/a200/A200-95677bfacaea/issue-ownership.json",
+    "sha256": "83606e3a2e8d7dda9bdcfb86e95865faff163ed73093ab512606158cfef73a4f"
+  },
+  "returnOwnership": {
+    "path": "verification/a200/A200-95677bfacaea/return-ownership.json",
+    "sha256": "8e11a7af0e3eafa8ad6f91316db7193612548bdfb116eedecd3228507d5db40b"
+  },
+  "clientsClosed": true,
+  "requestsDrained": true,
+  "cleanupSnapshot": {
+    "path": "verification/a200/A200-95677bfacaea/business-before-cleanup.json",
+    "sha256": "c8f7d8769731e43f84f69882f78c668640faabec86defafec7f6dade63d5bc3c"
+  },
+  "businessRestored": true,
+  "seedAttempted": true,
+  "recoveryRetained": true,
+  "recoveryRequired": false,
+  "completedAt": "2026-10-04T17:52:39.871Z"
+}

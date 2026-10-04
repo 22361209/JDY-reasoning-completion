@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "startedAt": "2026-10-04T16:34:01.945018+00:00",
+  "originalRunId": "683ab39fc5db4bf8b6720b9662a2a345",
+  "token": "cbc89002aea4",
+  "originalResultSha256": "6afba72ad199e2323e881cd318bdf2be033f40b8a4e430b297c51556cb785841",
+  "databases": [
+    {
+      "oid": "971363",
+      "name": "jdy_a147_fresh_cbc89002aea4",
+      "owner": "jdy",
+      "template": false,
+      "connections": 0,
+      "allowConnections": true
+    },
+    {
+      "oid": "962700",
+      "name": "jdy_a147_mig_cbc89002aea4",
+      "owner": "jdy",
+      "template": false,
+      "connections": 0,
+      "allowConnections": true
+    }
+  ],
+  "deleted": [
+    {
+      "name": "jdy_a147_mig_cbc89002aea4",
+      "oid": "962700"
+    },
+    {
+      "name": "jdy_a147_fresh_cbc89002aea4",
+      "oid": "971363"
+    }
+  ],
+  "redisWrites": 0,
+  "forceDrop": false,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh",
+  "finishedAt": "2026-10-04T16:34:02.788942+00:00",
+  "databaseResidue": 0,
+  "redisOwnedKeys": 0,
+  "otherDatabaseMetadataUnchanged": true,
+  "originalResultPreserved": true,
+  "oldLockUnmodified": true
+}

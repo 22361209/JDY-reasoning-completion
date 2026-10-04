@@ -1,0 +1,256 @@
+{
+  "preparedAt": "2026-10-04T16:59:11.265249+00:00",
+  "status": "staging-candidate-only-awaiting-root-review-and-formal-archive",
+  "stagingRoot": "/tmp/a214-inventory-archive-staging",
+  "fileCount": 23,
+  "files": [
+    {
+      "stagedRelativePath": "inventory-remaining-02/command.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/command.json",
+      "kind": "byte-copy",
+      "bytes": 1954,
+      "sourceBytesSha256": "ed7d5005f62f1965c63d7561a3740d6602d9a51d02c2861cbefee34fd38e1db7",
+      "reason": "保留原中断、原位基线恢复与精确恢复事实，不将旧父运行改记PASS"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-02/completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/completion.json",
+      "kind": "byte-copy",
+      "bytes": 2044,
+      "sourceBytesSha256": "efc3bce995511b8637dcd76c7821748c0406bf32c4916f54bea8a5c69701022c",
+      "reason": "保留原中断、原位基线恢复与精确恢复事实，不将旧父运行改记PASS"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-02/doc-baseline-restoration.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/doc-baseline-restoration.json",
+      "kind": "byte-copy",
+      "bytes": 1356,
+      "sourceBytesSha256": "3bbdf35e0db39325cc57586dbc3b2b14bacb0b6689abf2984c14191e63c48276",
+      "reason": "保留原中断、原位基线恢复与精确恢复事实，不将旧父运行改记PASS"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-02/migration-recovery-inspection.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/migration-recovery-inspection.json",
+      "kind": "byte-copy",
+      "bytes": 2276,
+      "sourceBytesSha256": "e01aeefef5fbdc854590accac44f47bb7b4473e4ce2060a59f88d770fbe4e906",
+      "reason": "保留原中断、原位基线恢复与精确恢复事实，不将旧父运行改记PASS"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-02/migration-recovery-completed.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/migration-recovery-completed.json",
+      "kind": "byte-copy",
+      "bytes": 1155,
+      "sourceBytesSha256": "655708ed5466fd12060936c4b9811126edea6b34cefd1c24ec74f2e832269df6",
+      "reason": "保留原中断、原位基线恢复与精确恢复事实，不将旧父运行改记PASS"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-03/command.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/command.json",
+      "kind": "byte-copy",
+      "bytes": 1822,
+      "sourceBytesSha256": "98d6b0047a8ebe449b90fe09b795497e20cfc9bd3c00ec333d5615246fbe65a6",
+      "reason": "本次d23正式父运行9/9及八项收尾、调用选择和新结果副本留存证据"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-03/completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/completion.json",
+      "kind": "byte-copy",
+      "bytes": 2442,
+      "sourceBytesSha256": "269d842f8eaa6fbd9ea5d6ec3fbc00ee1eba19b12cb429118fe142e8a7b699d4",
+      "reason": "本次d23正式父运行9/9及八项收尾、调用选择和新结果副本留存证据"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-03/parent-summary.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/parent-summary.json",
+      "kind": "byte-copy",
+      "bytes": 51610,
+      "sourceBytesSha256": "012c6ffe63e0a122ce2c451851ed7a149d2b8f50ebe28da4ab4c7516a869d241",
+      "reason": "本次d23正式父运行9/9及八项收尾、调用选择和新结果副本留存证据"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-03/acceptance-review.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/acceptance-review.json",
+      "kind": "byte-copy",
+      "bytes": 1990,
+      "sourceBytesSha256": "6eb269cb3e8d7535596733784ddd2e573e2260a86268f9ec03b8fa61c15679c6",
+      "reason": "本次d23正式父运行9/9及八项收尾、调用选择和新结果副本留存证据"
+    },
+    {
+      "stagedRelativePath": "coverage-after-inventory.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/coverage-after-inventory.json",
+      "kind": "byte-copy",
+      "bytes": 3465,
+      "sourceBytesSha256": "f87768c9962c868504a48dd73e79fb2a3a3d2cd79790fc951e9e7f1e7d66105c",
+      "reason": "原52必要合同不缩减；库存32/32、跨运行33/52，额外A214 publication不重复计数"
+    },
+    {
+      "stagedRelativePath": "a214-c340541852b56f96/result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/result.json",
+      "kind": "byte-copy",
+      "bytes": 16814,
+      "sourceBytesSha256": "44d7a5f609fc134fe9a9247883cffc967a4b6d315647112d720e6a8f8afbfd4a",
+      "reason": "A214本run完整结果副本；15断言、两自有账套清理，SHA绑定父发布复核"
+    },
+    {
+      "stagedRelativePath": "a214-c340541852b56f96/opening-open-100.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/opening-open-100.png",
+      "kind": "byte-copy",
+      "bytes": 89109,
+      "sourceBytesSha256": "385719af098d1188741e7b232adb83c9b8496b04cd6460a6f276599277de21d7",
+      "reason": "A214本run result明确引用的三张真实页面PNG之一"
+    },
+    {
+      "stagedRelativePath": "a214-c340541852b56f96/account-manual-locked.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/account-manual-locked.png",
+      "kind": "byte-copy",
+      "bytes": 256719,
+      "sourceBytesSha256": "5cb0a781d6d95cbc6c5ca246b0237c02284fb7b011c7c6d43d558abef7b9447f",
+      "reason": "A214本run result明确引用的三张真实页面PNG之一"
+    },
+    {
+      "stagedRelativePath": "a214-c340541852b56f96/stale-opening-remark-rejected.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/stale-opening-remark-rejected.png",
+      "kind": "byte-copy",
+      "bytes": 105601,
+      "sourceBytesSha256": "be407e7a04a7db3f67c7aa09d87925b973cac72b552c9c6fbaccb091fabe2bb2",
+      "reason": "A214本run result明确引用的三张真实页面PNG之一"
+    },
+    {
+      "stagedRelativePath": "a147-recovery/root-evidence-index.json",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence-index.json",
+      "kind": "byte-copy",
+      "bytes": 3170,
+      "sourceBytesSha256": "494586d0c9e9fdd457c2de704e7b4d6a9b3bc0c22456e1baae6fbd5ef4375fc1",
+      "reason": "保留root私有证据原索引；索引含未选择的私有源，不表示所有源均进入归档"
+    },
+    {
+      "stagedRelativePath": "a147-recovery/a147-migration-cbc89002aea4-result.json",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-result.json",
+      "kind": "byte-copy",
+      "bytes": 110225,
+      "sourceBytesSha256": "6afba72ad199e2323e881cd318bdf2be033f40b8a4e430b297c51556cb785841",
+      "reason": "保留cbc原子FAIL及四条清理错误；与恢复回执中的原始SHA严格绑定，不能用后续恢复覆盖"
+    },
+    {
+      "stagedRelativePath": "a147-recovery/a214-trace-evidence-review.json",
+      "source": "/tmp/a214-trace-evidence-review.json",
+      "kind": "byte-copy",
+      "bytes": 95084,
+      "sourceBytesSha256": "e8f3fc226169570f7ad0549ca160541e36786d8e2ac33d69661039b80915b01a",
+      "reason": "保留已采用的只读trace适用性审查或root精确恢复方案/实际执行脚本；本次未运行"
+    },
+    {
+      "stagedRelativePath": "a147-recovery/a214-a147-cleanup-plan.md",
+      "source": "/tmp/a214-a147-cleanup-plan.md",
+      "kind": "byte-copy",
+      "bytes": 7895,
+      "sourceBytesSha256": "0cf71cfb6b6b7731365d602b5967bef4fe5e802eeede40089fef4e54c6b2f2c5",
+      "reason": "保留已采用的只读trace适用性审查或root精确恢复方案/实际执行脚本；本次未运行"
+    },
+    {
+      "stagedRelativePath": "a147-recovery/a214-a147-finish-cleanup.py",
+      "source": "/tmp/a214-a147-finish-cleanup.py",
+      "kind": "byte-copy",
+      "bytes": 4017,
+      "sourceBytesSha256": "922ec808767dd318890b022c296aa70c92ff82fea80d80fff31ce0af2e59cd4c",
+      "reason": "保留已采用的只读trace适用性审查或root精确恢复方案/实际执行脚本；本次未运行"
+    },
+    {
+      "stagedRelativePath": "a147-current/a147-migration-41c5bdd5037d-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-41c5bdd5037d-result.json",
+      "kind": "byte-copy",
+      "bytes": 104626,
+      "sourceBytesSha256": "9faa5a070436870f74f017d405cff82a2b9dd9dbe01ce1ad1849a323565e30e2",
+      "reason": "唯一generatedAt落于d23该script起止窗口的本次per-run结果，ok/零清理错误/两库删除/Redis与进程零残留均由已有JSON确认"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-02/runner-compact-summary.partial.json",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log",
+      "kind": "derived-selection-evidence",
+      "bytes": 2405,
+      "generatedBytesSha256": "a59f249617eadaa7cd4150f1a1a7bb981bada719c0d08377c93f3d9f406088b6",
+      "reason": "只抽取原compact summary并标注非正式父结果与未登记migration语义；raw日志仍仅在私有目录"
+    },
+    {
+      "stagedRelativePath": "inventory-remaining-02/a147-trace-independent-pass.partial.json",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log",
+      "kind": "derived-selection-evidence",
+      "bytes": 795,
+      "generatedBytesSha256": "42a5d1cb853f9f705f7d28d8ffd1eb744abb43ecc720bc29a039b1f7a6aa5c0e",
+      "reason": "只抽A147纯源码trace独立PASS行，配合已采纳适用性复核，不重跑"
+    },
+    {
+      "stagedRelativePath": "a147-current/per-run-selection.json",
+      "source": [
+        "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/parent-summary.json",
+        "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-41c5bdd5037d-result.json"
+      ],
+      "kind": "derived-selection-evidence",
+      "bytes": 2618,
+      "generatedBytesSha256": "0b16d7ebb59a3fb11e96367d220e73f665b95b7b96917739b09118ba196a2e08",
+      "reason": "记录当前A147 migration唯一时间窗绑定与既有cleanup选择依据，避免按mtime误取旧PASS"
+    }
+  ],
+  "excluded": [
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-flyway-1.log",
+      "reason": "按授权不复制五个backend/flyway/restore日志；原件继续私有保留"
+    },
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-flyway-2.log",
+      "reason": "按授权不复制五个backend/flyway/restore日志；原件继续私有保留"
+    },
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-flyway-3.log",
+      "reason": "按授权不复制五个backend/flyway/restore日志；原件继续私有保留"
+    },
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-flyway-4.log",
+      "reason": "按授权不复制五个backend/flyway/restore日志；原件继续私有保留"
+    },
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-restore-5.log",
+      "reason": "按授权不复制五个backend/flyway/restore日志；原件继续私有保留"
+    },
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log",
+      "reason": "raw已redacted但仍保持私有，仅归档两个明确标注的安全stdout片段"
+    },
+    {
+      "source": "raw owner capabilities / private signed ledger / old recovery DB snapshots",
+      "reason": "明确禁止复制，未读取或选择"
+    },
+    {
+      "source": "verification/a214/c340541852b56f96/*-dom.txt",
+      "reason": "本次指定result与3PNG，DOM不纳入候选"
+    },
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/a214-inventory-last10.py",
+      "reason": "索引保留此私有对象的出处，本次明确指定源清单未包含该collector副本"
+    },
+    {
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence/a214-inventory-last9.py",
+      "reason": "索引保留此私有对象的出处，本次明确指定源清单未包含该collector副本"
+    }
+  ],
+  "selectionChecks": {
+    "currentA147UniqueGeneratedAtWindow": true,
+    "currentA147OkAndCleanup": true,
+    "oldAtomicFailurePreserved": true,
+    "a214PublicationShaMatchesExistingReview": true,
+    "a214ScreenshotsSelectedFromResult": 3,
+    "coverageClaimFromExistingEvidence": "33/52; inventory32/32",
+    "originalParent683RemainsFail": true,
+    "oldRawRunnerLogKeptPrivate": true
+  },
+  "limits": {
+    "repositoryWrites": false,
+    "runtimeApiDbRedisOrBusinessTests": false,
+    "finalArchiveIntegrityScanPerformed": false,
+    "sensitiveScanPerformed": false,
+    "rootMustPerformOneFinalScanAfterMerge": true,
+    "sourceHashesPurpose": "仅冻结所选输入/生成片段的身份与选择依据，不代表正式归档完整性或敏感扫描已通过",
+    "existingArchivesOverwritten": false
+  }
+}

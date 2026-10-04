@@ -1,0 +1,392 @@
+{
+  "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+  "parentSourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+  "startedAt": "2026-10-04T17:37:08.586Z",
+  "finishedAt": "2026-10-04T17:54:20.217Z",
+  "parentOk": true,
+  "expectedTotal": 5,
+  "executed": 5,
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "parentEightClosureChecks": {
+    "suiteIdentityClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "auxiliaryFixturesClosed": true,
+    "secretScanOkAndResidueFree": true,
+    "suiteLockReleaseCommitted": true,
+    "postflightOk": true
+  },
+  "children": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:37:47.287Z",
+      "finishedAt": "2026-10-04T17:43:17.812Z",
+      "durationMs": 330525,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a153-6e-closure-regression.mjs",
+        "available": true,
+        "bytes": 143827,
+        "sha256": "521f4a83fadc631eeff0171901feded21d380054514a73de8bf01ad625ef55b8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 142,
+          "active": 142,
+          "completed": 142,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 132,
+            "redis-cli": 6,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:43:18.021Z",
+      "finishedAt": "2026-10-04T17:51:00.714Z",
+      "durationMs": 462693,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "available": true,
+        "bytes": 439719,
+        "sha256": "cb61c7e25f6d46d6a44871d1c75ebafee15bd94b07eca92faccba46757355645",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 439,
+          "active": 439,
+          "completed": 430,
+          "aborted": 0,
+          "pending": 9,
+          "tools": {
+            "psql": 431,
+            "redis-cli": 4,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:51:00.930Z",
+      "finishedAt": "2026-10-04T17:51:14.810Z",
+      "durationMs": 13880,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a186-permission-masterdata-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "a8b47b303d720320134d73a9159cbbaa3bfe2cfda65bdcf1ef399601b3d0fac4",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:51:15.020Z",
+      "finishedAt": "2026-10-04T17:52:43.544Z",
+      "durationMs": 88524,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a200-material-return-regression.mjs",
+        "available": true,
+        "bytes": 90575,
+        "sha256": "a79a979f8d1426c6dc60a4143c86137f362ef1f370008061af2b543373ff0372",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 90,
+          "active": 90,
+          "completed": 90,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 61,
+            "redis-cli": 29,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "startedAt": "2026-10-04T17:52:43.754Z",
+      "finishedAt": "2026-10-04T17:54:03.471Z",
+      "durationMs": 79717,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a202-backup-location-regression.mjs",
+        "available": true,
+        "bytes": 75470,
+        "sha256": "cc4223b1d60da85ff2e906996839161dd72d26d142b820b371d84715999ec4d1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 75,
+          "active": 75,
+          "completed": 75,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 45,
+            "redis-cli": 30,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ],
+  "a200A202MinimalClosureEvidence": [
+    {
+      "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+      "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+      "parentSourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "child": {
+        "script": "scripts/a200-material-return-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "startedAt": "2026-10-04T17:51:15.020Z",
+        "finishedAt": "2026-10-04T17:52:43.544Z",
+        "durationMs": 88524,
+        "invocationEvidence": {
+          "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+          "childScript": "scripts/a200-material-return-regression.mjs",
+          "available": true,
+          "bytes": 90575,
+          "sha256": "a79a979f8d1426c6dc60a4143c86137f362ef1f370008061af2b543373ff0372",
+          "sealed": true,
+          "partial": false,
+          "docker": {
+            "intent": 90,
+            "active": 90,
+            "completed": 90,
+            "aborted": 0,
+            "pending": 0,
+            "tools": {
+              "psql": 61,
+              "redis-cli": 29,
+              "pg_dump": 0,
+              "createdb": 0,
+              "dropdb": 0
+            }
+          },
+          "spawn": {
+            "intent": 1,
+            "spawned": 1,
+            "failed": 0,
+            "pending": 0
+          }
+        }
+      },
+      "childRunId": "A200-95677bfacaea",
+      "sourceResultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-95677bfacaea/result.json",
+      "sourceResultSha256": "ad53d822e90e2f7a5c90036518070de4eb3da6e697c82ba4e8cdc5776869fe3e",
+      "resultEqualsParentStdout": true,
+      "resultTimeWithinChildWindow": true,
+      "assertionCount": 24,
+      "closure": {
+        "cleanup": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "businessRestored": true
+      },
+      "recoveryRequired": false,
+      "referencedEvidence": [
+        {
+          "field": "fixtureRecovery",
+          "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-95677bfacaea/fixture-recovery.json",
+          "sha256": "006e49bf9e1fb6a4eddc4300278126ae9b806b4403b27c235884273f62a4032d",
+          "bytes": 899,
+          "hashMatchedResultReference": true,
+          "payloadArchived": false,
+          "omissionReason": "Only final result flags and matching reference SHA are retained; no original state, business snapshot or ownership payload copied.",
+          "runIdMatches": true,
+          "createdAtWithinChildResultWindow": true
+        },
+        {
+          "field": "issueOwnership",
+          "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-95677bfacaea/issue-ownership.json",
+          "sha256": "83606e3a2e8d7dda9bdcfb86e95865faff163ed73093ab512606158cfef73a4f",
+          "bytes": 77,
+          "hashMatchedResultReference": true,
+          "payloadArchived": false,
+          "omissionReason": "Only final result flags and matching reference SHA are retained; no original state, business snapshot or ownership payload copied."
+        },
+        {
+          "field": "returnOwnership",
+          "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-95677bfacaea/return-ownership.json",
+          "sha256": "8e11a7af0e3eafa8ad6f91316db7193612548bdfb116eedecd3228507d5db40b",
+          "bytes": 77,
+          "hashMatchedResultReference": true,
+          "payloadArchived": false,
+          "omissionReason": "Only final result flags and matching reference SHA are retained; no original state, business snapshot or ownership payload copied."
+        },
+        {
+          "field": "cleanupSnapshot",
+          "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-95677bfacaea/business-before-cleanup.json",
+          "sha256": "c8f7d8769731e43f84f69882f78c668640faabec86defafec7f6dade63d5bc3c",
+          "bytes": 13219,
+          "hashMatchedResultReference": true,
+          "payloadArchived": false,
+          "omissionReason": "Only final result flags and matching reference SHA are retained; no original state, business snapshot or ownership payload copied."
+        }
+      ]
+    },
+    {
+      "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+      "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+      "parentSourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "child": {
+        "script": "scripts/a202-backup-location-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "startedAt": "2026-10-04T17:52:43.754Z",
+        "finishedAt": "2026-10-04T17:54:03.471Z",
+        "durationMs": 79717,
+        "invocationEvidence": {
+          "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+          "childScript": "scripts/a202-backup-location-regression.mjs",
+          "available": true,
+          "bytes": 75470,
+          "sha256": "cc4223b1d60da85ff2e906996839161dd72d26d142b820b371d84715999ec4d1",
+          "sealed": true,
+          "partial": false,
+          "docker": {
+            "intent": 75,
+            "active": 75,
+            "completed": 75,
+            "aborted": 0,
+            "pending": 0,
+            "tools": {
+              "psql": 45,
+              "redis-cli": 30,
+              "pg_dump": 0,
+              "createdb": 0,
+              "dropdb": 0
+            }
+          },
+          "spawn": {
+            "intent": 1,
+            "spawned": 1,
+            "failed": 0,
+            "pending": 0
+          }
+        }
+      },
+      "childRunId": "A202-7ced602aa5ce",
+      "sourceResultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a202/A202-7ced602aa5ce/result.json",
+      "sourceResultSha256": "0541c3f464aa04f7dc7d90df6690fd14a3e7261f636f1120ad25f2eb08f37908",
+      "resultEqualsParentStdout": true,
+      "resultTimeWithinChildWindow": true,
+      "assertionCount": 11,
+      "closure": {
+        "cleanup": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "settingRestored": true,
+        "directoryRemoved": true
+      },
+      "recoveryRequired": false,
+      "referencedEvidence": [
+        {
+          "field": "settingRecovery",
+          "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a202/A202-7ced602aa5ce/setting-recovery.json",
+          "sha256": "862a13b9ca7f22969628d88c40f96b5f694e9ae49fe3888164d800a08bce6909",
+          "bytes": 504,
+          "hashMatchedResultReference": true,
+          "payloadArchived": false,
+          "omissionReason": "Only final result flags and matching reference SHA are retained; no original state, business snapshot or ownership payload copied.",
+          "runIdMatches": true,
+          "createdAtWithinChildResultWindow": true
+        }
+      ]
+    }
+  ],
+  "invocationObservation": "Original parent reports dockerLeaseClosure.complete=true while A167 invocationEvidence.docker.pending=9. Both facts are retained without normalization; this archival task does not interpret raw-ledger terminal semantics or make a new runtime judgment.",
+  "coverageAtThisRun": {
+    "covered": 48,
+    "required": 52,
+    "remaining": [
+      "scripts/a135-public-security-boundary-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a141-settlement-migration-regression.mjs",
+      "scripts/a151-material-scrap-migration-regression.mjs"
+    ]
+  },
+  "limitations": [
+    "Hash matching and recorded closure flags are archival selection evidence, not fresh runtime verification.",
+    "Recovery payloads, raw signed ledgers, owner capabilities, raw logs and duplicate screenshots are excluded.",
+    "No later suite evidence is included."
+  ]
+}

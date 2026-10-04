@@ -1,0 +1,20 @@
+{
+  "token": "c8b1c8e5d9",
+  "database": "jdy_erp",
+  "fixtures": [
+    {
+      "id": "d698db6d-abd4-441f-bb5f-2dc4b0e19c74",
+      "accountSetCode": "A137-OPS-C8B1C8E5D9",
+      "schema": "tenant_a137_ops_c8b1c8e5d9",
+      "enabled": true,
+      "initialized": false
+    },
+    {
+      "id": "1afbadf6-3789-44da-8596-bb3fa80005ce",
+      "accountSetCode": "A137-UI-C8B1C8E5D9",
+      "schema": "tenant_a137_ui_c8b1c8e5d9",
+      "enabled": true,
+      "initialized": true
+    }
+  ]
+}

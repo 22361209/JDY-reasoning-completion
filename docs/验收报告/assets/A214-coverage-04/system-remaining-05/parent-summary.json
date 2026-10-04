@@ -1,0 +1,807 @@
+{
+  "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+  "generatedAt": "2026-10-04T17:54:20.217Z",
+  "tier": "area:system",
+  "resultTier": "area:system-selected-5-72843232c3760079",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs"
+    ]
+  },
+  "ok": true,
+  "total": 5,
+  "expectedTotal": 5,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-04T17:37:08.586Z",
+  "finishedAt": "2026-10-04T17:54:20.217Z",
+  "resultPath": "verification/regression-tier-area-system-selected-5-72843232c3760079-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "availableAreas": [
+    "finance",
+    "inventory",
+    "lifecycle",
+    "master-data",
+    "print",
+    "production",
+    "purchase",
+    "reports",
+    "sales",
+    "security",
+    "system",
+    "table"
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T17:37:46.379Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "tier": "area:system",
+    "apiBase": "http://127.0.0.1:8080",
+    "frontendBase": "http://127.0.0.1:5173",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "frontendRequired": true,
+    "expectedBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "directBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "frontendBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "inventoryFixtureCapability": true,
+    "sharedAdminLoginGuard": true,
+    "tenant": {
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    },
+    "user": {
+      "mode": "suite-tombstone-admin",
+      "roleCode": "ADMIN",
+      "fixtureUserId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "fixtureRequestFenceGeneration": 922
+    },
+    "fixtureControl": {
+      "fixtureLedgerWriter": {},
+      "fixtureLedgerRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+      "autoManageRequestFence": true
+    },
+    "sessionIsolation": {
+      "mode": "suite-tombstone-admin",
+      "cleanupVerified": true
+    },
+    "requiredAdminPermissions": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "permissionCatalogCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "adminPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "sessionPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "redisTarget": {
+      "container": "jdy-erp-redis",
+      "database": 0
+    },
+    "sharedAdminSessionInvariant": {
+      "database": {
+        "userIdDigest": "bb8c349ab82771676f71a1869d24d26cfcfbbb92b9420467d4982cfd51cfdf67",
+        "enabled": true,
+        "passwordHashDigest": "a9f5503627902b4b8faedfb58c52ed63b070446288df0862477d15eab27a9c1e",
+        "failedLoginCount": 0,
+        "lockedUntilDigest": null,
+        "lastLoginAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "defaultAccountSetIdDigest": "7ac1b8d7010bb6cd3a3e84e7f90136b880bbc899e428ece49333372911ab9052",
+        "activeSessionTokenDigest": "130504cbb26508765dba7c8ec10c257c0921c3434f2ed6db1dcc12ee18f3a77f",
+        "activeSessionStartedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "lastSessionReplacedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "sessionGeneration": 0,
+        "roleCount": 1,
+        "roleDigest": "735d724bec47db0dd5b14836529eb58469b40eb21cfb544555cecb268db0a306",
+        "grantCount": 1,
+        "grantDigest": "22f0ea17fc85135424d74f438771467b934c47eb2e6ea7b36eb3e5ae70a05d38",
+        "scopeCount": 1,
+        "scopeDigest": "45d974f0ca3209d77b5c2821e6fce9f18c3319391f09d25da4443044a91b0fd3"
+      },
+      "redis": {
+        "target": {
+          "container": "jdy-erp-redis",
+          "database": 0
+        },
+        "capturedAtEpochMs": 1791135466374,
+        "primarySessions": [],
+        "relatedKeys": [],
+        "expirationMembers": []
+      }
+    },
+    "adminCredentialContract": {
+      "scannedScripts": 5,
+      "spawnedBackendExclusions": [
+        "scripts/a153-6e-closure-regression.mjs"
+      ],
+      "mainCredentialScripts": [
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a202-backup-location-regression.mjs"
+      ],
+      "violations": [],
+      "auditedLocalDependencies": 20
+    },
+    "roleMutationScripts": [],
+    "directSqlRoleMutationScripts": [],
+    "securityMutationScripts": [],
+    "sharedStateMutationScripts": [],
+    "cleanWorktree": null
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a153-6e-closure-regression.mjs",
+        "available": true,
+        "bytes": 143827,
+        "sha256": "521f4a83fadc631eeff0171901feded21d380054514a73de8bf01ad625ef55b8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 142,
+          "active": 142,
+          "completed": 142,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 132,
+            "redis-cli": 6,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "available": true,
+        "bytes": 439719,
+        "sha256": "cb61c7e25f6d46d6a44871d1c75ebafee15bd94b07eca92faccba46757355645",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 439,
+          "active": 439,
+          "completed": 430,
+          "aborted": 0,
+          "pending": 9,
+          "tools": {
+            "psql": 431,
+            "redis-cli": 4,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a186-permission-masterdata-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "a8b47b303d720320134d73a9159cbbaa3bfe2cfda65bdcf1ef399601b3d0fac4",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a200-material-return-regression.mjs",
+        "available": true,
+        "bytes": 90575,
+        "sha256": "a79a979f8d1426c6dc60a4143c86137f362ef1f370008061af2b543373ff0372",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 90,
+          "active": 90,
+          "completed": 90,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 61,
+            "redis-cli": 29,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a202-backup-location-regression.mjs",
+        "available": true,
+        "bytes": 75470,
+        "sha256": "cc4223b1d60da85ff2e906996839161dd72d26d142b820b371d84715999ec4d1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 75,
+          "active": 75,
+          "completed": 75,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 45,
+            "redis-cli": 30,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "191adb62cbf39676d9b3bce066c02cf6a50eb8b5a07ec548bbcfce07c2e3f84f",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 1,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0,
+      "diagnostics": []
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 48,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "terminationSignal": null,
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T17:54:12.801Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 330525,
+      "startedAt": "2026-10-04T17:37:47.287Z",
+      "finishedAt": "2026-10-04T17:43:17.812Z",
+      "stdoutTail": "{\"taskId\":\"A208\",\"entry\":\"A153\",\"mode\":\"STRICT_CURRENT_BUNDLE\",\"ok\":true,\"runId\":\"f24c4ddb9d86c8889bd6d84a07bfb0ce\",\"evidenceDirectory\":\"verification/a208/f24c4ddb9d86c8889bd6d84a07bfb0ce\",\"identity\":{\"gitHead\":\"d6a1b323d4a38a0802a7b917e7926acd6ff70207\",\"sourceSha256\":\"60d1e75e4a913d769ecb027cef8d52ae54994c7a16d07406158c1b59cc4896df\",\"sourceFileCount\":994,\"backendFingerprint\":\"52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4\",\"runnerSha256\":\"9581f973863d32dad9a2f2d7e05d69af2b95b1c6c18471421dbf03b92788ca55\"},\"routes\":22,\"monetaryRuns\":28,\"screenshotCount\":22,\"bundleSha256\":\"3220a71184cc6ba8afd1890b1d37fc77efabd6019444bc4e30bf4c0d936272e3\",\"faultRecovery\":true,\"historicalEvidenceModified\":false}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a153-6e-closure-regression.mjs",
+        "available": true,
+        "bytes": 143827,
+        "sha256": "521f4a83fadc631eeff0171901feded21d380054514a73de8bf01ad625ef55b8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 142,
+          "active": 142,
+          "completed": 142,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 132,
+            "redis-cli": 6,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 462693,
+      "startedAt": "2026-10-04T17:43:18.021Z",
+      "finishedAt": "2026-10-04T17:51:00.714Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"resultPath\": \"verification/a167-migration-isolation/a167-migration-fcc3a99570e3-result.json\",\n  \"cleanup\": {\n    \"databases\": {\n      \"jdy_a167_mig_fcc3a99570e3\": true,\n      \"jdy_a167_fresh_fcc3a99570e3\": true\n    },\n    \"residue\": [],\n    \"errors\": [],\n    \"processResidue\": [],\n    \"forcedProcessKills\": [],\n    \"redisKeysDeleted\": 0,\n    \"redisKeysRemaining\": 0,\n    \"processesClosed\": true\n  }\n}\n",
+      "stderrTail": "eady exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_source_status\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_status_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_workshop_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_stock_in\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_status_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "available": true,
+        "bytes": 439719,
+        "sha256": "cb61c7e25f6d46d6a44871d1c75ebafee15bd94b07eca92faccba46757355645",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 439,
+          "active": 439,
+          "completed": 430,
+          "aborted": 0,
+          "pending": 9,
+          "tools": {
+            "psql": 431,
+            "redis-cli": 4,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13880,
+      "startedAt": "2026-10-04T17:51:00.930Z",
+      "finishedAt": "2026-10-04T17:51:14.810Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"resultPath\": \"/Users/linzhenyue/Projects/JDY 推理补完/verification/a186-permission-masterdata-regression.json\",\n  \"runId\": \"6eda34c4-7099-49da-aba3-c61dde6f002f\",\n  \"checks\": {\n    \"minimalRoleCreate\": true,\n    \"createRefreshDoesNotCloneAdmin\": true,\n    \"userFieldsVisibleAndFocused\": true,\n    \"currentAccountSetDefaulted\": true,\n    \"twentyTabOverflowHasNoGhost\": true,\n    \"retryAfterFreeingTabOpensMasterRecord\": true,\n    \"supplierSelectorMinimalColumns\": {\n      \"columnFields\": [\n        \"selection\",\n        \"code\",\n        \"name\"\n      ],\n      \"businessColumnFields\": [\n        \"code\",\n        \"name\"\n      ],\n      \"headerText\": \"供应商编码 供应商编码过滤 供应商名称 供应商名称过滤\"\n    }\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a186-permission-masterdata-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "a8b47b303d720320134d73a9159cbbaa3bfe2cfda65bdcf1ef399601b3d0fac4",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 88524,
+      "startedAt": "2026-10-04T17:51:15.020Z",
+      "finishedAt": "2026-10-04T17:52:43.544Z",
+      "stdoutTail": "{\"ok\":true,\"run\":\"A200-95677bfacaea\",\"startedAt\":\"2026-10-04T17:51:16.336Z\",\"assertions\":[\"匿名退料详情拒绝\",\"财务角色拒绝 /api/production/material-returns/draft: 403\",\"财务角色拒绝 /api/production/material-returns/missing/audit: 403\",\"财务角色拒绝 /api/production/material-returns/missing/reverse: 403\",\"财务角色拒绝 /api/production/material-returns/missing: 403\",\"财务角色拒绝 /api/lists/material-return-form-list: 403\",\"财务角色拒绝 /api/lists/material-return-source-selector: 403\",\"财务角色拒绝 /api/documents/material-return/missing/export.csv: 403\",\"实际领料审核扣库10并回写任务\",\"正式表单固定来源物料和原仓\",\"页面保存退料草稿不动账\",\"页面审核退3：库存43、材料净已领7、任务3.5套、流水1\",\"HTTP重复审核不重复过账: 200\",\"详情保留来源UUID、单号及剩余7\",\"库存收发明细可精确定位退料单及分录\",\"退料CSV输出包含实际材料\",\"退料PDF输出有效\",\"页面审核后可退数量刷新为7\",\"来源行追溯打开原生产领料单\",\"正式列表显示已审核退料\",\"页面反审核恢复库存、净已领及套数，保留正反流水\",\"保存、审核、反审核均记录真实操作员审计日志\",\"独占业务夹具已清理\",\"本轮全部主记录、单据分录、库存流水/余额与编辑锁零残留\"],\"cleanup\":true,\"runResultPath\":\"verification/a200/A200-95677bfacaea/result.json\",\"fixtureRecovery\":{\"path\":\"verification/a200/A200-95677bfacaea/fixture-recovery.json\",\"sha256\":\"006e49bf9e1fb6a4eddc4300278126ae9b806b4403b27c235884273f62a4032d\"},\"issueOwnership\":{\"path\":\"verification/a200/A200-95677bfacaea/issue-ownership.json\",\"sha256\":\"83606e3a2e8d7dda9bdcfb86e95865faff163ed73093ab512606158cfef73a4f\"},\"returnOwnership\":{\"path\":\"verification/a200/A200-95677bfacaea/return-ownership.json\",\"sha256\":\"8e11a7af0e3eafa8ad6f91316db7193612548bdfb116eedecd3228507d5db40b\"},\"clientsClosed\":true,\"requestsDrained\":true,\"cleanupSnapshot\":{\"path\":\"verification/a200/A200-95677bfacaea/business-before-cleanup.json\",\"sha256\":\"c8f7d8769731e43f84f69882f78c668640faabec86defafec7f6dade63d5bc3c\"},\"businessRestored\":true,\"seedAttempted\":true,\"recoveryRetained\":true,\"recoveryRequired\":false,\"completedAt\":\"2026-10-04T17:52:39.871Z\"}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a200-material-return-regression.mjs",
+        "available": true,
+        "bytes": 90575,
+        "sha256": "a79a979f8d1426c6dc60a4143c86137f362ef1f370008061af2b543373ff0372",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 90,
+          "active": 90,
+          "completed": 90,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 61,
+            "redis-cli": 29,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 79717,
+      "startedAt": "2026-10-04T17:52:43.754Z",
+      "finishedAt": "2026-10-04T17:54:03.471Z",
+      "stdoutTail": "{\"ok\":true,\"run\":\"A202-7ced602aa5ce\",\"startedAt\":\"2026-10-04T17:52:45.626Z\",\"assertions\":[\"匿名读取位置拒绝\",\"匿名修改位置拒绝\",\"仓库角色读取位置拒绝\",\"仓库角色修改位置拒绝\",\"无效目录显示错误且不改变设置\",\"页面保存到持久平台设置\",\"位置变更记录真实操作员和目录\",\"刷新页面后回读默认位置\",\"重新加载恢复已保存值\",\"备份位置原设置整行或原始无行状态精确还原\",\"测试设置归还且无测试身份引用\"],\"cleanup\":true,\"runResultPath\":\"verification/a202/A202-7ced602aa5ce/result.json\",\"settingRecovery\":{\"path\":\"verification/a202/A202-7ced602aa5ce/setting-recovery.json\",\"sha256\":\"862a13b9ca7f22969628d88c40f96b5f694e9ae49fe3888164d800a08bce6909\"},\"clientsClosed\":true,\"requestsDrained\":true,\"settingRestored\":true,\"directoryRemoved\":true,\"settingWriteAttempted\":true,\"recoveryRetained\":true,\"recoveryRequired\":false,\"completedAt\":\"2026-10-04T17:53:59.853Z\"}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "childScript": "scripts/a202-backup-location-regression.mjs",
+        "available": true,
+        "bytes": 75470,
+        "sha256": "cc4223b1d60da85ff2e906996839161dd72d26d142b820b371d84715999ec4d1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 75,
+          "active": 75,
+          "completed": 75,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 45,
+            "redis-cli": 30,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:inventory",
+    "--only",
+    "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "--only",
+    "scripts/a148-inventory-movement-report-regression.mjs",
+    "--only",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "--only",
+    "scripts/a186-selector-bom-regression.mjs",
+    "--only",
+    "scripts/a186-production-output-regression.mjs",
+    "--only",
+    "scripts/a187-standard-document-header-remark-regression.mjs",
+    "--only",
+    "scripts/a198-database-pagination-regression.mjs",
+    "--only",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "--only",
+    "scripts/a214-opening-activation-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T16:34:33.322815+00:00",
+  "head": "d6a1b323d4a38a0802a7b917e7926acd6ff70207",
+  "requiredNewCoverage": 8,
+  "additionalPublicationCheck": "scripts/a214-opening-activation-regression.mjs",
+  "selected": [
+    "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "scripts/a148-inventory-movement-report-regression.mjs",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a187-standard-document-header-remark-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "scripts/a214-opening-activation-regression.mjs"
+  ],
+  "selectionSha256": "6a58e1382f83eb5584d7be95b509586846d011019f305bcf085dd0d64227af70",
+  "resultPath": "verification/regression-tier-area-inventory-selected-9-a749f293d3ffa854-latest.json",
+  "fullRerun": false,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last9-ss44_2wp",
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T16:48:54.628315+00:00",
+  "parent": {
+    "runId": "d23b5b041c6545269eb1f8e874414d4d",
+    "ok": true,
+    "total": 9,
+    "expectedTotal": 9,
+    "badCount": 0,
+    "skipped": 0
+  },
+  "publication": [
+    {
+      "source": "verification/a214/c340541852b56f96/result.json",
+      "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last9-ss44_2wp/c340541852b56f96-result.json",
+      "sha256": "44d7a5f609fc134fe9a9247883cffc967a4b6d315647112d720e6a8f8afbfd4a",
+      "ok": true,
+      "assertions": 15,
+      "survivesParent": true
+    }
+  ]
+}

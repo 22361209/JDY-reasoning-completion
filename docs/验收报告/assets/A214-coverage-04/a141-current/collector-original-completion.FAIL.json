@@ -1,0 +1,22 @@
+{
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T18:05:21.738289+00:00",
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn",
+  "captureCount": 99,
+  "captureBytes": 1560587,
+  "captureLimitHit": false,
+  "rawLedgerCopied": false,
+  "ownerCapabilitiesCopied": false,
+  "captureComplete": false,
+  "businessPassed": false,
+  "invocationPassed": false,
+  "runtimeUnchanged": true,
+  "parentRawSha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+  "runId": "be920636ef1541cb9aac6824972798c0",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "captureValidationFailed": true,
+  "validationPhase": "owned-controllers"
+}

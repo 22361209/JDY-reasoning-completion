@@ -1,0 +1,90 @@
+{
+  "ok": true,
+  "observedAt": "2026-10-04T16:29:42.833166+00:00",
+  "token": "cbc89002aea4",
+  "postgresId": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+  "redisId": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+  "databases": [
+    {
+      "oid": "971363",
+      "name": "jdy_a147_fresh_cbc89002aea4",
+      "owner": "jdy",
+      "template": false,
+      "connections": 0,
+      "allowConnections": true
+    },
+    {
+      "oid": "962700",
+      "name": "jdy_a147_mig_cbc89002aea4",
+      "owner": "jdy",
+      "template": false,
+      "connections": 0,
+      "allowConnections": true
+    }
+  ],
+  "redisOwnedKeyCount": 0,
+  "processes": [
+    {
+      "pid": 16906,
+      "absent": true
+    },
+    {
+      "pid": 19556,
+      "absent": true
+    },
+    {
+      "pid": 22920,
+      "absent": true
+    },
+    {
+      "pid": 36903,
+      "absent": true
+    },
+    {
+      "pid": 45048,
+      "absent": true
+    },
+    {
+      "pid": 51875,
+      "absent": true
+    },
+    {
+      "pid": 57084,
+      "absent": true
+    }
+  ],
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh",
+  "evidence": [
+    {
+      "file": "a147-migration-cbc89002aea4-flyway-1.log",
+      "sha256": "512572df78d237d764b0d91deb8d52580ccddef6232caed05d667f6d803e4e58",
+      "bytes": 76077
+    },
+    {
+      "file": "a147-migration-cbc89002aea4-flyway-2.log",
+      "sha256": "ee7eb305ef5199e1362a7e12dc1626974aca8f199b3dbe21c8adb4cb76376848",
+      "bytes": 9429
+    },
+    {
+      "file": "a147-migration-cbc89002aea4-flyway-3.log",
+      "sha256": "caa21fc3a130f26a3341300cadf8c3922b1b96cd8de4c7670e3c37d26d159b26",
+      "bytes": 47128
+    },
+    {
+      "file": "a147-migration-cbc89002aea4-flyway-4.log",
+      "sha256": "1c2bbc4ebfa810624bf71da001c0172f74d011c89a4670d4897a47c4286d7307",
+      "bytes": 9431
+    },
+    {
+      "file": "a147-migration-cbc89002aea4-restore-5.log",
+      "sha256": "6c5ac586464103f046cf58a0cacdb70cbece0c700400d82fcf1689521f41e110",
+      "bytes": 9430
+    },
+    {
+      "file": "a147-migration-cbc89002aea4-result.json",
+      "sha256": "6afba72ad199e2323e881cd318bdf2be033f40b8a4e430b297c51556cb785841",
+      "bytes": 110225
+    }
+  ],
+  "writesPerformed": false
+}

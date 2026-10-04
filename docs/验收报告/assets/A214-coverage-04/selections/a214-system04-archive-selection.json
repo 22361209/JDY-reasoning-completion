@@ -1,0 +1,137 @@
+{
+  "preparedAt": "2026-10-04T17:42:49.971792+00:00",
+  "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+  "stagingDirectory": "/tmp/a214-system04-archive-staging",
+  "scope": "Only completed system-04 evidence: five PASS children, the original A153 guard rejection, closure, root roster recovery and coverage snapshot.",
+  "files": [
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/system-remaining-04/parent-summary.json",
+      "archiveRelativePath": "system-remaining-04/parent-summary.json",
+      "sha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "bytes": 45540,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+      "sourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact closed system-04 run evidence; preserves the original A153 rejection and closure outcome."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/system-remaining-04/command.json",
+      "archiveRelativePath": "system-remaining-04/command.json",
+      "sha256": "e15a2010c8e77d276aa065b1cd3165699fb44e384835fb7f5c40cfdd40cf1488",
+      "bytes": 1837,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/command.json",
+      "sourceSha256": "e15a2010c8e77d276aa065b1cd3165699fb44e384835fb7f5c40cfdd40cf1488",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact closed system-04 run evidence; preserves the original A153 rejection and closure outcome."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/system-remaining-04/completion.json",
+      "archiveRelativePath": "system-remaining-04/completion.json",
+      "sha256": "7e3752070ce250873fb446e545acfe1469c3fb2fee3321eaeca1b133254fb3b0",
+      "bytes": 2068,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/completion.json",
+      "sourceSha256": "7e3752070ce250873fb446e545acfe1469c3fb2fee3321eaeca1b133254fb3b0",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact closed system-04 run evidence; preserves the original A153 rejection and closure outcome."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/system-remaining-04/roster-recovery.json",
+      "archiveRelativePath": "system-remaining-04/roster-recovery.json",
+      "sha256": "47a03892449ceadf74cd5d18d10ffe82d0a802dd465bd8102d30122211381b56",
+      "bytes": 763,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/roster-recovery.json",
+      "sourceSha256": "47a03892449ceadf74cd5d18d10ffe82d0a802dd465bd8102d30122211381b56",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact root-recorded recovery receipt for the rejected untracked bytecode; the bytecode itself is excluded."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/coverage-after-system-04.json",
+      "archiveRelativePath": "coverage-after-system-04.json",
+      "sha256": "40a1fbcb6dafb509d9198d06621e2dd58cffff2fb018d87d17d813fdd9fb9768",
+      "bytes": 3660,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/coverage-after-system-04.json",
+      "sourceSha256": "40a1fbcb6dafb509d9198d06621e2dd58cffff2fb018d87d17d813fdd9fb9768",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Coverage snapshot immediately after system-04 only; no subsequent run is incorporated."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/children/a142-migration-safe-result.json",
+      "archiveRelativePath": "children/a142-migration-safe-result.json",
+      "sha256": "caa6e98d5f5b897e0850cf5bcef9738b8b7d546d5d881dd2c5db943f2b45a29b",
+      "bytes": 4747,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-result.json",
+      "sourceSha256": "1447d27950e0e54ee5a341794077e3a89526d552b0adc92ed5e8f22f987b30ea",
+      "kind": "safe-projection",
+      "selectionReason": "Unique token result named by this exact parent child stdout, generated inside its execution window, with matching cleanup; only selected safe fields are archived."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/children/a143-static-source-contract-parent-stdout-summary.json",
+      "archiveRelativePath": "children/a143-static-source-contract-parent-stdout-summary.json",
+      "sha256": "59556313b45f39f3a7aa1be5282e8de043ac65b145859ff8c262273cf3cf7aeb",
+      "bytes": 2398,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+      "sourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "kind": "safe-projection",
+      "selectionReason": "Exact JSON stdout of the selected parent row; no historical fixed result selected, and no complete independent child artifact claimed."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/children/a143-migration-safe-result.json",
+      "archiveRelativePath": "children/a143-migration-safe-result.json",
+      "sha256": "cc7b85701a4d31aca884b231cef3c205e79ef47223be1f885cb52768cf6e5fb0",
+      "bytes": 3726,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a143-master-data-import-migration-isolation/a143-migration-d847ca7d4a8a-result.json",
+      "sourceSha256": "d46aea81c03d786447c2961bd76b9868b580ec9037641913b62e28e624b48858",
+      "kind": "safe-projection",
+      "selectionReason": "Unique token result named by this exact parent child stdout, generated inside its execution window, with matching cleanup; only selected safe fields are archived."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/children/a146-static-source-closure-parent-stdout-summary.json",
+      "archiveRelativePath": "children/a146-static-source-closure-parent-stdout-summary.json",
+      "sha256": "3f6dcae69e33d00d62b94382a02c0e9209eeb49633422ecbeca7a07243422342",
+      "bytes": 1877,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+      "sourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "kind": "safe-projection",
+      "selectionReason": "Exact JSON stdout of the selected parent row; no historical fixed result selected, and no complete independent child artifact claimed."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/children/a146-migration-safe-result.json",
+      "archiveRelativePath": "children/a146-migration-safe-result.json",
+      "sha256": "fc24f106e68087c02ceac5340e8d217a1e31a9368c66035586c5561bf87f5798",
+      "bytes": 3719,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a146-migration-isolation/a146-migration-96d66f3cd66d-result.json",
+      "sourceSha256": "82a8db9f76b81f7b61e8b0ea024f086280e853f7f387a38f8cd20d6f59109059",
+      "kind": "safe-projection",
+      "selectionReason": "Unique token result named by this exact parent child stdout, generated inside its execution window, with matching cleanup; only selected safe fields are archived."
+    },
+    {
+      "candidatePath": "/tmp/a214-system04-archive-staging/system-remaining-04/child-bindings.json",
+      "archiveRelativePath": "system-remaining-04/child-bindings.json",
+      "sha256": "d628df6fded3883b485fc416cc1dbee2b3ef0c5342a46ba5e8240c9a9a72b936",
+      "bytes": 8635,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+      "sourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "kind": "safe-projection",
+      "selectionReason": "Compact exact-run binding and closure summary; explicitly retains A153 pre-identity guard failure and distinguishes four selected unexecuted scripts from the nine-item coverage remainder."
+    }
+  ],
+  "count": 11,
+  "excluded": [
+    "Raw logs",
+    "Owner capabilities",
+    "Raw signed invocation ledgers",
+    "Python bytecode",
+    "Raw Surefire XML/TXT",
+    "Unbound fixed latest child results",
+    "Later running suite evidence"
+  ],
+  "limitations": [
+    "Three migration children are archived as safe projections from uniquely bound result JSONs, not complete originals.",
+    "A143 functional-named gate and A146 closure gate are static source contracts; their parsed parent stdout is preserved without a claimed per-run complete result.",
+    "Final merged archive integrity and secret scans remain the root reviewer responsibility."
+  ],
+  "finalIntegrityReviewPerformed": false,
+  "finalSecretScanPerformed": false,
+  "repositoryModified": false,
+  "laterScriptsPolled": false
+}

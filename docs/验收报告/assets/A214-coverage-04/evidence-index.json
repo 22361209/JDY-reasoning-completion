@@ -1,0 +1,875 @@
+{
+  "status": "accepted-checkpoint-evidence-not-final-package-acceptance",
+  "entries": [
+    {
+      "path": "inventory-remaining-02/command.json",
+      "bytes": 1954,
+      "sha256": "ed7d5005f62f1965c63d7561a3740d6602d9a51d02c2861cbefee34fd38e1db7",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/command.json"
+    },
+    {
+      "path": "inventory-remaining-02/completion.json",
+      "bytes": 2044,
+      "sha256": "efc3bce995511b8637dcd76c7821748c0406bf32c4916f54bea8a5c69701022c",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/completion.json"
+    },
+    {
+      "path": "inventory-remaining-02/doc-baseline-restoration.json",
+      "bytes": 1356,
+      "sha256": "3bbdf35e0db39325cc57586dbc3b2b14bacb0b6689abf2984c14191e63c48276",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/doc-baseline-restoration.json"
+    },
+    {
+      "path": "inventory-remaining-02/migration-recovery-inspection.json",
+      "bytes": 2276,
+      "sha256": "e01aeefef5fbdc854590accac44f47bb7b4473e4ce2060a59f88d770fbe4e906",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/migration-recovery-inspection.json"
+    },
+    {
+      "path": "inventory-remaining-02/migration-recovery-completed.json",
+      "bytes": 1155,
+      "sha256": "655708ed5466fd12060936c4b9811126edea6b34cefd1c24ec74f2e832269df6",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-02/migration-recovery-completed.json"
+    },
+    {
+      "path": "inventory-remaining-03/command.json",
+      "bytes": 1822,
+      "sha256": "98d6b0047a8ebe449b90fe09b795497e20cfc9bd3c00ec333d5615246fbe65a6",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/command.json"
+    },
+    {
+      "path": "inventory-remaining-03/completion.json",
+      "bytes": 2442,
+      "sha256": "269d842f8eaa6fbd9ea5d6ec3fbc00ee1eba19b12cb429118fe142e8a7b699d4",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/completion.json"
+    },
+    {
+      "path": "inventory-remaining-03/parent-summary.json",
+      "bytes": 51610,
+      "sha256": "012c6ffe63e0a122ce2c451851ed7a149d2b8f50ebe28da4ab4c7516a869d241",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/parent-summary.json"
+    },
+    {
+      "path": "inventory-remaining-03/acceptance-review.json",
+      "bytes": 1990,
+      "sha256": "6eb269cb3e8d7535596733784ddd2e573e2260a86268f9ec03b8fa61c15679c6",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/acceptance-review.json"
+    },
+    {
+      "path": "coverage-after-inventory.json",
+      "bytes": 3465,
+      "sha256": "f87768c9962c868504a48dd73e79fb2a3a3d2cd79790fc951e9e7f1e7d66105c",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/coverage-after-inventory.json"
+    },
+    {
+      "path": "a214-c340541852b56f96/result.json",
+      "bytes": 16814,
+      "sha256": "44d7a5f609fc134fe9a9247883cffc967a4b6d315647112d720e6a8f8afbfd4a",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/result.json"
+    },
+    {
+      "path": "a214-c340541852b56f96/opening-open-100.png",
+      "bytes": 89109,
+      "sha256": "385719af098d1188741e7b232adb83c9b8496b04cd6460a6f276599277de21d7",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/opening-open-100.png"
+    },
+    {
+      "path": "a214-c340541852b56f96/account-manual-locked.png",
+      "bytes": 256719,
+      "sha256": "5cb0a781d6d95cbc6c5ca246b0237c02284fb7b011c7c6d43d558abef7b9447f",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/account-manual-locked.png"
+    },
+    {
+      "path": "a214-c340541852b56f96/stale-opening-remark-rejected.png",
+      "bytes": 105601,
+      "sha256": "be407e7a04a7db3f67c7aa09d87925b973cac72b552c9c6fbaccb091fabe2bb2",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/c340541852b56f96/stale-opening-remark-rejected.png"
+    },
+    {
+      "path": "a147-recovery/root-evidence-index.json",
+      "bytes": 3170,
+      "sha256": "494586d0c9e9fdd457c2de704e7b4d6a9b3bc0c22456e1baae6fbd5ef4375fc1",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/root-evidence-index.json"
+    },
+    {
+      "path": "a147-recovery/a147-migration-cbc89002aea4-result.json",
+      "bytes": 110225,
+      "sha256": "6afba72ad199e2323e881cd318bdf2be033f40b8a4e430b297c51556cb785841",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a147-recovery-ez4j0bqh/a147-migration-cbc89002aea4-result.json"
+    },
+    {
+      "path": "a147-recovery/a214-trace-evidence-review.json",
+      "bytes": 95084,
+      "sha256": "e8f3fc226169570f7ad0549ca160541e36786d8e2ac33d69661039b80915b01a",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/tmp/a214-trace-evidence-review.json"
+    },
+    {
+      "path": "a147-recovery/a214-a147-cleanup-plan.md",
+      "bytes": 7895,
+      "sha256": "0cf71cfb6b6b7731365d602b5967bef4fe5e802eeede40089fef4e54c6b2f2c5",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/tmp/a214-a147-cleanup-plan.md"
+    },
+    {
+      "path": "a147-recovery/a214-a147-finish-cleanup.py",
+      "bytes": 4017,
+      "sha256": "922ec808767dd318890b022c296aa70c92ff82fea80d80fff31ce0af2e59cd4c",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/tmp/a214-a147-finish-cleanup.py"
+    },
+    {
+      "path": "a147-current/a147-migration-41c5bdd5037d-result.json",
+      "bytes": 104626,
+      "sha256": "9faa5a070436870f74f017d405cff82a2b9dd9dbe01ce1ad1849a323565e30e2",
+      "kind": "byte-copy",
+      "selection": "inventory",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-41c5bdd5037d-result.json"
+    },
+    {
+      "path": "inventory-remaining-02/runner-compact-summary.partial.json",
+      "bytes": 2405,
+      "sha256": "a59f249617eadaa7cd4150f1a1a7bb981bada719c0d08377c93f3d9f406088b6",
+      "kind": "derived-selection-evidence",
+      "selection": "inventory",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log"
+    },
+    {
+      "path": "inventory-remaining-02/a147-trace-independent-pass.partial.json",
+      "bytes": 795,
+      "sha256": "42a5d1cb853f9f705f7d28d8ffd1eb744abb43ecc720bc29a039b1f7a6aa5c0e",
+      "kind": "derived-selection-evidence",
+      "selection": "inventory",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log"
+    },
+    {
+      "path": "a147-current/per-run-selection.json",
+      "bytes": 2618,
+      "sha256": "0b16d7ebb59a3fb11e96367d220e73f665b95b7b96917739b09118ba196a2e08",
+      "kind": "derived-selection-evidence",
+      "selection": "inventory",
+      "source": [
+        "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/inventory-remaining-03/parent-summary.json",
+        "/Users/linzhenyue/Projects/JDY 推理补完/verification/a147-migration-isolation/a147-migration-41c5bdd5037d-result.json"
+      ]
+    },
+    {
+      "path": "selections/a214-inventory-archive-selection.json",
+      "bytes": 14132,
+      "sha256": "c9eaf258b03227b3a1de800517f1d3a4946169cd7ae828a3e086f5cee0bfb352",
+      "kind": "selection-manifest",
+      "source": "/tmp/a214-inventory-archive-selection.json"
+    },
+    {
+      "path": "system-remaining-03/a119-backend-summary.json",
+      "bytes": 13101,
+      "sha256": "62d49bad2cb342d27f57719c8be4d2d8111914c534ad934dcddee7b9ba186c89",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system16-ex5ie3uv/a119-backend/summary.json"
+    },
+    {
+      "path": "system-remaining-03/a136-result-summary.json",
+      "bytes": 2735,
+      "sha256": "7350525a399cf869f350ea4089a8fbf0490517a69b2d5306b0854cd2f8c3f0a6",
+      "kind": "safe-projection",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a136-operation-log-actor-isolation/a136-a731a60d034c-result.json"
+    },
+    {
+      "path": "system-remaining-03/a137-result-summary.json",
+      "bytes": 1747,
+      "sha256": "6fb737ff9639366c887fce9bd4b8315a8b40095311d532cca333e62b83824b08",
+      "kind": "safe-projection",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a137-c8b1c8e5d9-result.json"
+    },
+    {
+      "path": "system-remaining-03/a137-ownership.json",
+      "bytes": 486,
+      "sha256": "e5150221215978fe284efaefa02e916602f95251bbbc56234033b2b0c0d3e633",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a137-c8b1c8e5d9-ownership.json"
+    },
+    {
+      "path": "system-remaining-03/a140-emitted-summary.json",
+      "bytes": 1928,
+      "sha256": "6e83368e9ea695b813488aec816bd6b3ad9f5273855b4386eb9c982b4c572e5a",
+      "kind": "safe-projection",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/parent-summary.json"
+    },
+    {
+      "path": "system-remaining-03/a141-migration-failure-summary.json",
+      "bytes": 2086,
+      "sha256": "aef3b81b83a2ff507187dc1917848c30593d2a3879b8ffb080203346b20e42b2",
+      "kind": "safe-projection",
+      "selection": "system",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system16-ex5ie3uv/failed-a141-migration-result.json"
+    },
+    {
+      "path": "system-remaining-03/completed-child-bindings.json",
+      "bytes": 6418,
+      "sha256": "4603a1fc33bd149e62e9c6611988e7daf0703ef766d2410a599dc0ecce90300f",
+      "kind": "safe-projection",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/parent-summary.json"
+    },
+    {
+      "path": "system-remaining-03/command.json",
+      "bytes": 2607,
+      "sha256": "472819aac293056ab3265899d64923a68b64213ac840e2aacff229d5beba47a0",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/command.json"
+    },
+    {
+      "path": "system-remaining-03/parent-summary.json",
+      "bytes": 50810,
+      "sha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/parent-summary.json"
+    },
+    {
+      "path": "system-remaining-03/completion.json",
+      "bytes": 2839,
+      "sha256": "bc5c2256452ead4b984a1d920ffc41ff887f4db5d39eeb7846c35fb9819e533f",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/completion.json"
+    },
+    {
+      "path": "system-remaining-01/failure-review.json",
+      "bytes": 1092,
+      "sha256": "3fb137e0fca912669e079bbf064cdc77456c20456767a85919ba22c701fad86d",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/failure-review.json"
+    },
+    {
+      "path": "system-remaining-01/a119-surefire-evidence.json",
+      "bytes": 17852,
+      "sha256": "e79d78bc1fc11cd98f90abfef01668e51d627a56dbd4ac53040cc9ba6ef9eeb0",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/a119-surefire-evidence.json"
+    },
+    {
+      "path": "system-remaining-01/a119-failure-diagnosis.md",
+      "bytes": 6960,
+      "sha256": "8699e31075ec12e299daa0111078985aa42b362351f58272849d4872031a96e0",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/a119-failure-diagnosis.md"
+    },
+    {
+      "path": "system-remaining-01/a119-session-review.json",
+      "bytes": 1146,
+      "sha256": "16aae27ce61b82c55e80f5a07d60a93c0002994685d67474b84ec5e1cd0bdf10",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/a119-session-review.json"
+    },
+    {
+      "path": "system-remaining-02/preflight-failure.json",
+      "bytes": 445,
+      "sha256": "4466f7ecfafc0ce5e9133c7f788e22c99e7aa2476b20a3c2e437a3257b1ad14d",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-02/preflight-failure.json"
+    },
+    {
+      "path": "runtime-session-rebuild/result.json",
+      "bytes": 2530,
+      "sha256": "d38d5d774ca9d24598ea1990559a1f43f6904883eaa02c061116a1fe7de17851",
+      "kind": "exact-safe-copy",
+      "selection": "system",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/runtime-session-rebuild/result.json"
+    },
+    {
+      "path": "selections/a214-system-archive-selection.json",
+      "bytes": 12084,
+      "sha256": "c225acc1d3ba70a9948a4b8c434a7ccff489aff253ab246f94b012d1a0e8a663",
+      "kind": "selection-manifest",
+      "source": "/tmp/a214-system-archive-selection.json"
+    },
+    {
+      "path": "system-remaining-04/parent-summary.json",
+      "bytes": 45540,
+      "sha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "kind": "exact-safe-copy",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json"
+    },
+    {
+      "path": "system-remaining-04/command.json",
+      "bytes": 1837,
+      "sha256": "e15a2010c8e77d276aa065b1cd3165699fb44e384835fb7f5c40cfdd40cf1488",
+      "kind": "exact-safe-copy",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/command.json"
+    },
+    {
+      "path": "system-remaining-04/completion.json",
+      "bytes": 2068,
+      "sha256": "7e3752070ce250873fb446e545acfe1469c3fb2fee3321eaeca1b133254fb3b0",
+      "kind": "exact-safe-copy",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/completion.json"
+    },
+    {
+      "path": "system-remaining-04/roster-recovery.json",
+      "bytes": 763,
+      "sha256": "47a03892449ceadf74cd5d18d10ffe82d0a802dd465bd8102d30122211381b56",
+      "kind": "exact-safe-copy",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/roster-recovery.json"
+    },
+    {
+      "path": "coverage-after-system-04.json",
+      "bytes": 3660,
+      "sha256": "40a1fbcb6dafb509d9198d06621e2dd58cffff2fb018d87d17d813fdd9fb9768",
+      "kind": "exact-safe-copy",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/coverage-after-system-04.json"
+    },
+    {
+      "path": "children/a142-migration-safe-result.json",
+      "bytes": 4747,
+      "sha256": "caa6e98d5f5b897e0850cf5bcef9738b8b7d546d5d881dd2c5db943f2b45a29b",
+      "kind": "safe-projection",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a142-sales-return-migration-isolation/a142-migration-25a22ddd4d33-result.json"
+    },
+    {
+      "path": "children/a143-static-source-contract-parent-stdout-summary.json",
+      "bytes": 2398,
+      "sha256": "59556313b45f39f3a7aa1be5282e8de043ac65b145859ff8c262273cf3cf7aeb",
+      "kind": "safe-projection",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json"
+    },
+    {
+      "path": "children/a143-migration-safe-result.json",
+      "bytes": 3726,
+      "sha256": "cc7b85701a4d31aca884b231cef3c205e79ef47223be1f885cb52768cf6e5fb0",
+      "kind": "safe-projection",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a143-master-data-import-migration-isolation/a143-migration-d847ca7d4a8a-result.json"
+    },
+    {
+      "path": "children/a146-static-source-closure-parent-stdout-summary.json",
+      "bytes": 1877,
+      "sha256": "3f6dcae69e33d00d62b94382a02c0e9209eeb49633422ecbeca7a07243422342",
+      "kind": "safe-projection",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json"
+    },
+    {
+      "path": "children/a146-migration-safe-result.json",
+      "bytes": 3719,
+      "sha256": "fc24f106e68087c02ceac5340e8d217a1e31a9368c66035586c5561bf87f5798",
+      "kind": "safe-projection",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a146-migration-isolation/a146-migration-96d66f3cd66d-result.json"
+    },
+    {
+      "path": "system-remaining-04/child-bindings.json",
+      "bytes": 8635,
+      "sha256": "d628df6fded3883b485fc416cc1dbee2b3ef0c5342a46ba5e8240c9a9a72b936",
+      "kind": "safe-projection",
+      "selection": "system04",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json"
+    },
+    {
+      "path": "selections/a214-system04-archive-selection.json",
+      "bytes": 8923,
+      "sha256": "58a593d69d0bfe3ab27d90829794b8f14b369139ab54968859f0df68968741af",
+      "kind": "selection-manifest",
+      "source": "/tmp/a214-system04-archive-selection.json"
+    },
+    {
+      "path": "a153-current/commit.json",
+      "bytes": 6379,
+      "sha256": "2c6bfe4a5252a8db7111fa6db6e597fc459789e00ee3e827c64da5d9de9effd3",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/commit.json"
+    },
+    {
+      "path": "a153-current/fault.json",
+      "bytes": 753894,
+      "sha256": "8ca916dd64d23dd3430d641b8ee15a67a343443fcf20c60bc04f239bc5be349e",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/fault.json"
+    },
+    {
+      "path": "a153-current/formal.json",
+      "bytes": 3218999,
+      "sha256": "4c3b416e9a4c0cb34c8219eafeb8b77d58641aea9271a0942c30dfa085fa2ce0",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/formal.json"
+    },
+    {
+      "path": "a153-current/screenshots/inventory-movement-detail-1366x768.png",
+      "bytes": 157971,
+      "sha256": "51a1b6ed47f01e06c31c94803ec25532cc310da3b288111e4f4c3d424aab6252",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/inventory-movement-detail-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/inventory-movement-detail-1920x1080.png",
+      "bytes": 410295,
+      "sha256": "03e40b531ed9e5479b38be741e45cc2164a5c0520a3434f134c40760dfa50122",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/inventory-movement-detail-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/material-scrap-form-1366x768.png",
+      "bytes": 187294,
+      "sha256": "fcf93206782a15a9fb214918b5127bc66d488e6ef229e6cedcce656194885fd5",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/material-scrap-form-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/material-scrap-form-1920x1080.png",
+      "bytes": 354412,
+      "sha256": "e961452e1e2a40500effa763cde4354bdddf81b0d5817a5ab7695292a460f3f8",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/material-scrap-form-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/material-scrap-summary-1366x768.png",
+      "bytes": 166692,
+      "sha256": "b67d35a9e9e31d1977971baa05f2d229957a6050cf2d9afe2e22ba1f0c7cec72",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/material-scrap-summary-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/material-scrap-summary-1920x1080.png",
+      "bytes": 241928,
+      "sha256": "87c959f712961f00c28fa63bc7f2a47d0e5e8326b721331860cf53e41dfebc16",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/material-scrap-summary-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/numbering-rule-settings-1366x768.png",
+      "bytes": 171129,
+      "sha256": "579817fb1b92d604758404eaaae943fd5dac0e9ee307ddba3d705132d00ca891",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/numbering-rule-settings-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/numbering-rule-settings-1920x1080.png",
+      "bytes": 254351,
+      "sha256": "e7e005276549a9572249c58892be7cf0b151db76cbe3c5a65c3e8bf4b6117e3f",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/numbering-rule-settings-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/payable-detail-1366x768.png",
+      "bytes": 169527,
+      "sha256": "fb6be06fcc4c316f776dbdcce2981a91a7c1c50fd97bc3bbb57f313248c8e0ad",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/payable-detail-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/payable-detail-1920x1080.png",
+      "bytes": 248389,
+      "sha256": "439c58d01a349422b72a1871178aadf2a668296386cc2060e197e4e8479fbae9",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/payable-detail-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/payable-summary-1366x768.png",
+      "bytes": 166259,
+      "sha256": "7c260aa4a43fe1d136a797425b65247aafeeddc4573be7d3d74ee320f7d64ac7",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/payable-summary-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/payable-summary-1920x1080.png",
+      "bytes": 233251,
+      "sha256": "2d5cf558cadd2a72f5251f620c9e9fa113e1aad7b0ee89815169410df7d4be8a",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/payable-summary-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/receivable-detail-1366x768.png",
+      "bytes": 179606,
+      "sha256": "77d6fef2e86b055f763f9784aa402d57c7e046a6387eb28fa1fe8325056e6116",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/receivable-detail-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/receivable-detail-1920x1080.png",
+      "bytes": 257936,
+      "sha256": "f6157185c23069e0d2f45933e0cd3084a794edf25416647bd91fb4bd05063777",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/receivable-detail-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/receivable-summary-1366x768.png",
+      "bytes": 179949,
+      "sha256": "3ea9e173be362d812e9c1682e89f607a7d8e07172de4c75f8a7d575c9164eac0",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/receivable-summary-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/receivable-summary-1920x1080.png",
+      "bytes": 239814,
+      "sha256": "a72e449b6132c64d2b58053c95971edc07a69f6276337d1ef2c04671c2a6512f",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/receivable-summary-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/sales-detail-1366x768.png",
+      "bytes": 159553,
+      "sha256": "9db98187a17a09584ab80d995591ebb7dbc52da869c7a67a4438ed9ddca531b5",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/sales-detail-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/sales-detail-1920x1080.png",
+      "bytes": 302889,
+      "sha256": "420ff34831392af020a70d901fddcad51e5ade9ea0d7a04d25dc6be7db69e9f7",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/sales-detail-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/sales-order-tracking-1366x768.png",
+      "bytes": 163451,
+      "sha256": "1a5efaa60c91b1e518bc2a9867e4dd65d5bd7834190efe792e834c7eda48d88a",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/sales-order-tracking-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/sales-order-tracking-1920x1080.png",
+      "bytes": 269428,
+      "sha256": "1f147dc9f0ce941023fd9de73e4a378a46ba558d1d906ad4764faed3cc630ade",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/sales-order-tracking-1920x1080.png"
+    },
+    {
+      "path": "a153-current/screenshots/sales-summary-1366x768.png",
+      "bytes": 141214,
+      "sha256": "ac3b057dc73115448e5128af9658b44a965dcfaaf29289b1ee3e97296c0de3ee",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/sales-summary-1366x768.png"
+    },
+    {
+      "path": "a153-current/screenshots/sales-summary-1920x1080.png",
+      "bytes": 237208,
+      "sha256": "1633f4bca577c34c0eb60e3310173e01017be9eaf2eaf9de38899885c39d55e8",
+      "kind": "exact-preserved-bundle-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/screenshots/sales-summary-1920x1080.png"
+    },
+    {
+      "path": "a153-current/preservation.json",
+      "bytes": 4887,
+      "sha256": "410ba7a8048465f58be71a68f4280f2f56018783bc6f9a45700cd35e995609d5",
+      "kind": "exact-preservation-index-copy",
+      "selection": "a153",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a153-bundle/preservation.json"
+    },
+    {
+      "path": "selections/a214-a153-archive-selection.json",
+      "bytes": 22465,
+      "sha256": "b9a443974ea6f3ab2bb6bfcc2d9bb218a2a10655de72816e04ce9cd099a54a80",
+      "kind": "selection-manifest",
+      "source": "/tmp/a214-a153-archive-selection.json"
+    },
+    {
+      "path": "system-remaining-05/parent-summary.json",
+      "bytes": 34120,
+      "sha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "kind": "exact-safe-copy",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json"
+    },
+    {
+      "path": "system-remaining-05/command.json",
+      "bytes": 1176,
+      "sha256": "a88beda72a1c91605c29ffe5ee1d3b3e53dd879759670a20feaf2d7f6f32d169",
+      "kind": "exact-safe-copy",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/command.json"
+    },
+    {
+      "path": "system-remaining-05/completion.json",
+      "bytes": 1405,
+      "sha256": "12cbfd9db216170c914acbff22d34a79b0159e18439f57392c97cff2a15eb9bf",
+      "kind": "exact-safe-copy",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/completion.json"
+    },
+    {
+      "path": "system-remaining-05/acceptance-review.json",
+      "bytes": 748,
+      "sha256": "413ca5deea42abdd850bb2e9881ec9100a8f9a83bfa166f263d974a2fcd20374",
+      "kind": "exact-safe-copy",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/acceptance-review.json"
+    },
+    {
+      "path": "coverage-after-system-05.json",
+      "bytes": 3725,
+      "sha256": "b74022458294dc971a58fa2733e36d3e6a62f95a77e33937c07eb42591280b27",
+      "kind": "exact-safe-copy",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/coverage-after-system-05.json"
+    },
+    {
+      "path": "children/a153-bundle-reference.json",
+      "bytes": 2802,
+      "sha256": "93c802a3ab961706d62c0b2c1fd95f2bbce0b933df11e6efa065e6884febfe09",
+      "kind": "safe-projection",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json"
+    },
+    {
+      "path": "children/a167-migration-safe-result.json",
+      "bytes": 3473,
+      "sha256": "4a51e18e3fd907d57d8ecca15eb958ec4df1efbacfe2e4fc5247bef3bd9624b1",
+      "kind": "safe-projection",
+      "selection": "system05",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a167-result.json"
+    },
+    {
+      "path": "children/a186-parent-stdout-summary.json",
+      "bytes": 2410,
+      "sha256": "1177e8ef7682a78dcce13e0ce6364499b8ccc946c2d319f1d87692e489ede62c",
+      "kind": "safe-projection",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json"
+    },
+    {
+      "path": "children/a200/A200-95677bfacaea/result.json",
+      "bytes": 2537,
+      "sha256": "ad53d822e90e2f7a5c90036518070de4eb3da6e697c82ba4e8cdc5776869fe3e",
+      "kind": "exact-safe-copy",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-95677bfacaea/result.json"
+    },
+    {
+      "path": "children/a202/A202-7ced602aa5ce/result.json",
+      "bytes": 1103,
+      "sha256": "0541c3f464aa04f7dc7d90df6690fd14a3e7261f636f1120ad25f2eb08f37908",
+      "kind": "exact-safe-copy",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a202/A202-7ced602aa5ce/result.json"
+    },
+    {
+      "path": "system-remaining-05/child-bindings.json",
+      "bytes": 13826,
+      "sha256": "9a7e3d4a9f0a77ac20b27883272ec381e82c99e78008e9e483384d800297535d",
+      "kind": "safe-projection",
+      "selection": "system05",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json"
+    },
+    {
+      "path": "selections/a214-system05-archive-selection.json",
+      "bytes": 8803,
+      "sha256": "dea04501f211b3d5f63b66856d3babe4ceaa5fef9695b3e711d1adf49e9ebc19",
+      "kind": "selection-manifest",
+      "source": "/tmp/a214-system05-archive-selection.json"
+    },
+    {
+      "path": "system-remaining-05/a167-pending-review.md",
+      "bytes": 6770,
+      "sha256": "ef1f30fb14f2ff863520d5219f4520ca97f91ba996fd505ce2b1e008b8a9162a",
+      "kind": "independent-source-and-original-evidence-review",
+      "source": "/tmp/a214-a167-pending-review.md"
+    },
+    {
+      "path": "coverage-after-a141.json",
+      "bytes": 4148,
+      "sha256": "0d6d05d058c6bc96fce1577f86ea7002a66579439d6a9e750a9205587b497486",
+      "kind": "cross-run-coverage-snapshot",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/coverage-after-a141.json"
+    },
+    {
+      "path": "a141-current/parent-summary.json",
+      "bytes": 18394,
+      "sha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+      "kind": "byte-copy",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/observed-parent-summary.json"
+    },
+    {
+      "path": "a141-current/collector-original-completion.FAIL.json",
+      "bytes": 708,
+      "sha256": "856ffd54f7dd7c6cba47d520f0eb8cbd73a097ed15c132fe866153874ee8e85c",
+      "kind": "byte-copy",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/completion.json"
+    },
+    {
+      "path": "a141-current/review/root-offline-review-result.json",
+      "bytes": 2749,
+      "sha256": "7730cc2bc31c2a27124d0c1c041ab507e43d2cbbe684b2eb70d79902977884d8",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-review-result.json"
+    },
+    {
+      "path": "a141-current/review/independent-review.json",
+      "bytes": 10911,
+      "sha256": "0d190462b9409afda77487c41d84ea649a2d144e4c9b50b1fffb7f389766b969",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-independent-review.json"
+    },
+    {
+      "path": "a141-current/review/offline-review-original.py",
+      "bytes": 17451,
+      "sha256": "1ac98e1ad61203da4ac6cb1c4ad47253158ca5519c0a150849603094e2c1a055",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-review-original.py"
+    },
+    {
+      "path": "a141-current/review/offline-review-corrected.py",
+      "bytes": 17635,
+      "sha256": "cc13d51fd35e041a1c4cac2e68a5b512fd87540c63d7bd5f1521deb571702b68",
+      "kind": "byte-copy",
+      "source": "/tmp/a214-a141-offline-review-corrected.py"
+    },
+    {
+      "path": "a141-current/business/child-result.safe.json",
+      "bytes": 3929,
+      "sha256": "84ebfb6537400e0458680847be9b6e9ad3f0da9dfa3f06977aaa41ab8bd7ee60",
+      "kind": "safe-projection",
+      "source": [
+        {
+          "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/result.json",
+          "sourceSha256": "e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573",
+          "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573"
+        }
+      ]
+    },
+    {
+      "path": "a141-current/business/business-recovery.safe.json",
+      "bytes": 1683,
+      "sha256": "2509bcc9beb75274f22bea3b39fc45d34c8de0732e065988fa1f72a99200628b",
+      "kind": "safe-projection",
+      "source": [
+        {
+          "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/business-recovery.json",
+          "sourceSha256": "8344ebc12b7adfc34775ac23ec1a7df91bb6d4d4092f1d609489dd45d7be78e1",
+          "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/8344ebc12b7adfc34775ac23ec1a7df91bb6d4d4092f1d609489dd45d7be78e1"
+        },
+        {
+          "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/result.json",
+          "sourceSha256": "e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573",
+          "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/e8bd96b3a5bd40f7f2c0b81974a3bdc7230fe651057713cbebb5a232613aa573"
+        }
+      ]
+    },
+    {
+      "path": "a141-current/business/owned-controllers.safe.json",
+      "bytes": 7849,
+      "sha256": "2f5abf0ce432e0d620e4c034f5a5fce9a554c6246fffa3888a45cf60824382d9",
+      "kind": "safe-projection",
+      "source": [
+        {
+          "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/capture-journal.json",
+          "sha256": "2ec6d05a05c39bbb73972ecd20349ebdc901795d7273570bc863dd40fc3244c5"
+        }
+      ]
+    },
+    {
+      "path": "a141-current/business/capture-journal.safe.json",
+      "bytes": 34085,
+      "sha256": "776114934de462ab4069ea0fe0633b87cd3e449f7189ead72239cfe3aa937a59",
+      "kind": "safe-projection",
+      "source": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/capture-journal.json"
+    },
+    {
+      "path": "a141-current/screenshots/a141-receipt-1366x768-20261004175647-ca2231e5.png",
+      "bytes": 146583,
+      "sha256": "b94fac781ed8e2d73b85bcfa108cdcf414e9d11adf7c616e6a4c66c7627b844f",
+      "kind": "byte-copy",
+      "source": {
+        "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/screenshots/a141-receipt-1366x768-20261004175647-ca2231e5.png",
+        "sourceSha256": "b94fac781ed8e2d73b85bcfa108cdcf414e9d11adf7c616e6a4c66c7627b844f",
+        "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/b94fac781ed8e2d73b85bcfa108cdcf414e9d11adf7c616e6a4c66c7627b844f"
+      }
+    },
+    {
+      "path": "a141-current/screenshots/a141-payment-1920x1080-20261004175647-ca2231e5.png",
+      "bytes": 154818,
+      "sha256": "e03d5093e26d017b3b77ef98356da53d93119ea2e287fc10eecb8d3e1a8b2f70",
+      "kind": "byte-copy",
+      "source": {
+        "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/screenshots/a141-payment-1920x1080-20261004175647-ca2231e5.png",
+        "sourceSha256": "e03d5093e26d017b3b77ef98356da53d93119ea2e287fc10eecb8d3e1a8b2f70",
+        "privateObject": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/objects/e03d5093e26d017b3b77ef98356da53d93119ea2e287fc10eecb8d3e1a8b2f70"
+      }
+    },
+    {
+      "path": "selections/a214-a141-archive-selection.json",
+      "bytes": 7922,
+      "sha256": "507527cc2869a8b71a90627a8880abf5a2c3ac95771ed4fbd1b3202361af999d",
+      "kind": "selection-manifest",
+      "source": "/tmp/a214-a141-archive-selection.json"
+    }
+  ],
+  "review": "archive-review.json"
+}

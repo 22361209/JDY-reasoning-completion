@@ -1,0 +1,81 @@
+{
+  "startedAt": "2026-10-04T17:11:16.211077+00:00",
+  "runId": "7463523f02fc4b7dbffcb2f2c59a71a4",
+  "runtimeBeforeSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "oldApplicationSha256": "0af5fdf57dd84ce092dc24f89c946e2b42cf254a5e2401ffc5199a2cb65ff64c",
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-runtime-rebuild-vm_r6i3_",
+  "commands": [
+    {
+      "argv": [
+        "bash",
+        "scripts/dev-down.sh",
+        "--isolated"
+      ],
+      "exitCode": 0,
+      "outputSha256": "2a1722acb4e09015ef5a5039ba946d1515cd776ab52da521fd7cbd47992f8dda"
+    },
+    {
+      "argv": [
+        "bash",
+        "scripts/dev-up.sh",
+        "--isolated"
+      ],
+      "exitCode": 0,
+      "outputSha256": "5bfcba55c3be27aac35bf6a1b10f4d9314329655982ac23151068e42a5123c73"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/isolated-app-process.py",
+        "verify",
+        "backend"
+      ],
+      "exitCode": 0,
+      "outputSha256": "fa43c63ea96f14f3a70a38fee12cfcc84a8757cd3310fac190c81f3b61b996c2"
+    },
+    {
+      "argv": [
+        "python3",
+        "scripts/isolated-app-process.py",
+        "verify",
+        "frontend"
+      ],
+      "exitCode": 0,
+      "outputSha256": "6f79bda5bfabc24390bdd776abd0f4cffed66397ec4de67fd8bef4d479f5f041"
+    }
+  ],
+  "ok": true,
+  "finishedAt": "2026-10-04T17:11:42.997795+00:00",
+  "runtimeUnchanged": true,
+  "applicationSha256": "aa969a7fcf4cbd5768cce45a2d409933d3555ad08a0d07e5816412224cecf832",
+  "health": {
+    "service": "jdy-erp",
+    "regressionSharedAdminLoginActiveCount": 0,
+    "testInventoryAdjustmentApi": true,
+    "devBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "status": "UP",
+    "time": "2026-10-05T01:11:42.903070+08:00",
+    "regressionSharedAdminLoginGuard": false
+  },
+  "actuator": {
+    "status": "UP",
+    "groups": [
+      "liveness",
+      "readiness"
+    ]
+  },
+  "frontendHttpStatus": 200,
+  "containers": {
+    "postgres": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+    "redis": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189"
+  },
+  "frontendProxyHealth": {
+    "service": "jdy-erp",
+    "regressionSharedAdminLoginActiveCount": 0,
+    "testInventoryAdjustmentApi": true,
+    "devBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "status": "UP",
+    "time": "2026-10-05T01:12:03.498622+08:00",
+    "regressionSharedAdminLoginGuard": false
+  }
+}

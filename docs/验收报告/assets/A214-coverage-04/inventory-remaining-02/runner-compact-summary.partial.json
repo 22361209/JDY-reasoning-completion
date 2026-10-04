@@ -1,0 +1,48 @@
+{
+  "evidenceKind": "private-runner-stdout-excerpt",
+  "originalParentRunId": "683ab39fc5db4bf8b6720b9662a2a345",
+  "formalPublishedParent": false,
+  "rawPrivateSource": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log",
+  "rawSourceSha256": "e72b9889b46b7e46e407ae007abfa4157969e7804700303d97d67108fee278ff",
+  "rawCopiedToStaging": false,
+  "sourceStartLine": 4,
+  "stdoutCompactSummary": {
+    "ok": false,
+    "tier": "area:inventory",
+    "resultTier": "area:inventory-selected-10-fd215498c8258104",
+    "continueOnFailure": false,
+    "scriptSelection": {
+      "mode": "selected",
+      "requestedScripts": [
+        "scripts/a147-inventory-source-trace-regression.mjs",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "scripts/a148-inventory-movement-report-regression.mjs",
+        "scripts/a151-material-scrap-backend-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a186-production-output-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs"
+      ],
+      "scripts": [
+        "scripts/a147-inventory-source-trace-regression.mjs",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "scripts/a148-inventory-movement-report-regression.mjs",
+        "scripts/a151-material-scrap-backend-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a186-production-output-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs"
+      ]
+    },
+    "total": 1,
+    "expectedTotal": 10,
+    "badCount": 3,
+    "skipped": 9,
+    "resultPath": "verification/regression-tier-area-inventory-selected-10-fd215498c8258104-latest.json"
+  },
+  "interpretation": "原stdout compact摘要，不是正式parent结果；旧parent维持FAIL。total=1/skipped=9反映push前完整性异常后的已登记数组，不能据此认定migration未启动；cbc子已执行并遗留两DB，后续精确恢复单独证明。"
+}

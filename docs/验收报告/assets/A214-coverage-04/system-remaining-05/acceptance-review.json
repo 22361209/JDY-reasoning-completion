@@ -1,0 +1,25 @@
+{
+  "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+  "parentSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+  "closures": {
+    "postflight": true,
+    "auxiliary": true,
+    "process": true,
+    "docker": true,
+    "integrity": true,
+    "lock": true,
+    "identity": true,
+    "secretScan": true
+  },
+  "passed": 5,
+  "covered": 48,
+  "required": 52,
+  "remaining": [
+    "scripts/a135-public-security-boundary-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a141-settlement-migration-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "a153CurrentBundle": "verification/a208/f24c4ddb9d86c8889bd6d84a07bfb0ce",
+  "a153BundlePrivatelyPreserved": true
+}

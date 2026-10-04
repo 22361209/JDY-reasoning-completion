@@ -1,0 +1,207 @@
+{
+  "projection": true,
+  "omittedRawRemainsPrivate": true,
+  "runId": "20261004175647-ca2231e5",
+  "controllers": [
+    {
+      "label": "a141_main",
+      "accountId": "7e3f0b52-225b-4bfc-b4d5-aa95e3d26a10",
+      "schemaOid": "1330143",
+      "schemaName": "tenant_r6_a141_main_5248e67671f09b9e",
+      "lastRecoveryPath": "verification/a209-r6/a141_main-5248e67671f09b9e-012-closed.json",
+      "closureFlags": {
+        "attempted": true,
+        "ownershipVerified": true,
+        "ownershipRecheckPassed": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true
+      },
+      "actors": {
+        "registeredActors": 7,
+        "drainedActors": 7,
+        "closedActors": 7
+      },
+      "ownerBindingVerified": true,
+      "planAndOwnerStableAcrossJournal": true,
+      "continuousSequence": true,
+      "records": [
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-000-intent.json",
+          "sha256": "e9acc8bc9ef069631252da9b2e4a9629d791cd46f633a8f5094350cc2b03c7c9",
+          "sequence": 0,
+          "stage": "intent"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-001-owned.json",
+          "sha256": "4d1b2b5c727b061cb27f71de706d21f35964d2ed204945d36b4c9be25f97d126",
+          "sequence": 1,
+          "stage": "owned"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-002-actor.json",
+          "sha256": "3beaef227d45f02b848f8d0f45a5e27421274b649c4b666bbd6b04af4b138e01",
+          "sequence": 2,
+          "stage": "actor"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-003-actor.json",
+          "sha256": "31bd7f934720f74d2652fd554b370927824a3b7d2d3765fbd60df3e092dd9ee4",
+          "sequence": 3,
+          "stage": "actor"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-004-actor.json",
+          "sha256": "67b2faa4b45f333529c505819e3a40d0ff2c6609689c95c757276cdce4d20fea",
+          "sequence": 4,
+          "stage": "actor"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-005-actor.json",
+          "sha256": "3542f72b376cd37ab9952dd21edda20fa62c6f4884a0c5051a6f7276bd035740",
+          "sequence": 5,
+          "stage": "actor"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-006-actor.json",
+          "sha256": "a6b90517051780a7e8d96130b0f584d2fcfa5062021ecf7892ddcc5815cd4594",
+          "sequence": 6,
+          "stage": "actor"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-007-actor.json",
+          "sha256": "67fc273b4e0d063bb08cdd49fd515f638684be46651762ed28eda6b6be15e6e9",
+          "sequence": 7,
+          "stage": "actor"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-008-numbering.json",
+          "sha256": "91abc96e18e661397676174cbe66fe4dd94fc787a26228c99f7ae34ce9d7c935",
+          "sequence": 8,
+          "stage": "numbering"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-009-drained.json",
+          "sha256": "02584d46f1690d50a6e1c888d1c10b54f935fda155e8a1509bfe6a6d56fc73ab",
+          "sequence": 9,
+          "stage": "drained"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-010-identities.json",
+          "sha256": "a153378a70d9f01e9d44abf1f94d6b25a327b7253860992fc724e78802c87b3d",
+          "sequence": 10,
+          "stage": "identities"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-011-before-drop.json",
+          "sha256": "f8bcf67ea84229dcc6807c07db83c87be89db54e79c92e5e217aa406737135d7",
+          "sequence": 11,
+          "stage": "before-drop"
+        },
+        {
+          "source": "verification/a209-r6/a141_main-5248e67671f09b9e-012-closed.json",
+          "sha256": "8d5e22dd99b803c919390deb59f24be2832a272850cfbdb9c10eecfaa8a60cad",
+          "sequence": 12,
+          "stage": "closed"
+        }
+      ]
+    },
+    {
+      "label": "a141_fault",
+      "accountId": "a885f5df-1ea6-43ec-9358-d1dcdae11938",
+      "schemaOid": "1327426",
+      "schemaName": "tenant_r6_a141_fault_02942ffe37bc45a6",
+      "lastRecoveryPath": "verification/a209-r6/a141_fault-02942ffe37bc45a6-005-closed.json",
+      "closureFlags": {
+        "attempted": true,
+        "ownershipVerified": true,
+        "ownershipRecheckPassed": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true
+      },
+      "actors": {
+        "registeredActors": 1,
+        "drainedActors": 1,
+        "closedActors": 1
+      },
+      "ownerBindingVerified": true,
+      "planAndOwnerStableAcrossJournal": true,
+      "continuousSequence": true,
+      "records": [
+        {
+          "source": "verification/a209-r6/a141_fault-02942ffe37bc45a6-000-intent.json",
+          "sha256": "d779754f26e4d06e5b466b9125b35d264dcff66c9b36facd64485534ecc2d1c6",
+          "sequence": 0,
+          "stage": "intent"
+        },
+        {
+          "source": "verification/a209-r6/a141_fault-02942ffe37bc45a6-001-owned.json",
+          "sha256": "39aaa6cf3c3fe59bd8bb863d10da119e160f7a962e4c8e85ae1a1f3ad7d5472d",
+          "sequence": 1,
+          "stage": "owned"
+        },
+        {
+          "source": "verification/a209-r6/a141_fault-02942ffe37bc45a6-002-drained.json",
+          "sha256": "c6119fe80e6976ebba0a91b78a55dd22369208d89d3458d8653f322c4b9472b7",
+          "sequence": 2,
+          "stage": "drained"
+        },
+        {
+          "source": "verification/a209-r6/a141_fault-02942ffe37bc45a6-003-identities.json",
+          "sha256": "5d93ff1e8e46de3b0c688239e547d69fdcd0c6488ead7f562bdc020e743ad922",
+          "sequence": 3,
+          "stage": "identities"
+        },
+        {
+          "source": "verification/a209-r6/a141_fault-02942ffe37bc45a6-004-before-drop.json",
+          "sha256": "5c60aaf4a968cc2846cae93e36880d000d385a34683c46ba921688a966a950cf",
+          "sequence": 4,
+          "stage": "before-drop"
+        },
+        {
+          "source": "verification/a209-r6/a141_fault-02942ffe37bc45a6-005-closed.json",
+          "sha256": "031c3e7a29430a3111604a14ed2680dbf76d2420f55632984a821c12ccf94b57",
+          "sequence": 5,
+          "stage": "closed"
+        }
+      ]
+    }
+  ],
+  "mappingFacts": [
+    {
+      "label": "a141_main",
+      "createdSource": "verification/a209-r6/a141_main-5248e67671f09b9e-001-owned.json",
+      "createdSourceSha256": "4d1b2b5c727b061cb27f71de706d21f35964d2ed204945d36b4c9be25f97d126",
+      "rawAccountField": "schema_name",
+      "rawAccountCamelCaseFieldPresent": false,
+      "planField": "schemaName",
+      "rawSchemaName": "tenant_r6_a141_main_5248e67671f09b9e",
+      "planSchemaName": "tenant_r6_a141_main_5248e67671f09b9e",
+      "accountIdMatches": true,
+      "codeAndNameMatch": true,
+      "schemaOidMatches": true
+    },
+    {
+      "label": "a141_fault",
+      "createdSource": "verification/a209-r6/a141_fault-02942ffe37bc45a6-001-owned.json",
+      "createdSourceSha256": "39aaa6cf3c3fe59bd8bb863d10da119e160f7a962e4c8e85ae1a1f3ad7d5472d",
+      "rawAccountField": "schema_name",
+      "rawAccountCamelCaseFieldPresent": false,
+      "planField": "schemaName",
+      "rawSchemaName": "tenant_r6_a141_fault_02942ffe37bc45a6",
+      "planSchemaName": "tenant_r6_a141_fault_02942ffe37bc45a6",
+      "accountIdMatches": true,
+      "codeAndNameMatch": true,
+      "schemaOidMatches": true
+    }
+  ]
+}

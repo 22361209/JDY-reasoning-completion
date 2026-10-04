@@ -1,0 +1,841 @@
+{
+  "runId": "c13abd6b413b485e85cabf6fb2192700",
+  "generatedAt": "2026-10-04T17:21:24.600Z",
+  "tier": "area:system",
+  "resultTier": "area:system-selected-16-703226c64b670918",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a119-full-isolation-regression.mjs",
+      "scripts/a136-operation-log-actor-regression.mjs",
+      "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a141-settlement-migration-regression.mjs",
+      "scripts/a142-sales-return-migration-regression.mjs",
+      "scripts/a143-master-data-import-regression.mjs",
+      "scripts/a143-master-data-import-migration-regression.mjs",
+      "scripts/a146-numbering-rule-closure-regression.mjs",
+      "scripts/a146-numbering-rule-migration-regression.mjs",
+      "scripts/a151-material-scrap-migration-regression.mjs",
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a119-full-isolation-regression.mjs",
+      "scripts/a136-operation-log-actor-regression.mjs",
+      "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a141-settlement-migration-regression.mjs",
+      "scripts/a142-sales-return-migration-regression.mjs",
+      "scripts/a143-master-data-import-regression.mjs",
+      "scripts/a143-master-data-import-migration-regression.mjs",
+      "scripts/a146-numbering-rule-closure-regression.mjs",
+      "scripts/a146-numbering-rule-migration-regression.mjs",
+      "scripts/a151-material-scrap-migration-regression.mjs",
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs"
+    ]
+  },
+  "ok": false,
+  "total": 5,
+  "expectedTotal": 16,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 11,
+  "startedAt": "2026-10-04T17:12:04.645Z",
+  "finishedAt": "2026-10-04T17:21:24.600Z",
+  "resultPath": "verification/regression-tier-area-system-selected-16-703226c64b670918-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "availableAreas": [
+    "finance",
+    "inventory",
+    "lifecycle",
+    "master-data",
+    "print",
+    "production",
+    "purchase",
+    "reports",
+    "sales",
+    "security",
+    "system",
+    "table"
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T17:12:41.841Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "tier": "area:system",
+    "apiBase": "http://127.0.0.1:8080",
+    "frontendBase": "http://127.0.0.1:5173",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "frontendRequired": true,
+    "expectedBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "directBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "frontendBuildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "inventoryFixtureCapability": true,
+    "sharedAdminLoginGuard": true,
+    "tenant": {
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    },
+    "user": {
+      "mode": "suite-tombstone-admin",
+      "roleCode": "ADMIN",
+      "fixtureUserId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "fixtureRequestFenceGeneration": 912
+    },
+    "fixtureControl": {
+      "fixtureLedgerWriter": {},
+      "fixtureLedgerRunId": "c13abd6b413b485e85cabf6fb2192700",
+      "autoManageRequestFence": true
+    },
+    "sessionIsolation": {
+      "mode": "suite-tombstone-admin",
+      "cleanupVerified": true
+    },
+    "requiredAdminPermissions": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "permissionCatalogCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "adminPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "sessionPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "redisTarget": {
+      "container": "jdy-erp-redis",
+      "database": 0
+    },
+    "sharedAdminSessionInvariant": {
+      "database": {
+        "userIdDigest": "bb8c349ab82771676f71a1869d24d26cfcfbbb92b9420467d4982cfd51cfdf67",
+        "enabled": true,
+        "passwordHashDigest": "a9f5503627902b4b8faedfb58c52ed63b070446288df0862477d15eab27a9c1e",
+        "failedLoginCount": 0,
+        "lockedUntilDigest": null,
+        "lastLoginAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "defaultAccountSetIdDigest": "7ac1b8d7010bb6cd3a3e84e7f90136b880bbc899e428ece49333372911ab9052",
+        "activeSessionTokenDigest": "130504cbb26508765dba7c8ec10c257c0921c3434f2ed6db1dcc12ee18f3a77f",
+        "activeSessionStartedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "lastSessionReplacedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "sessionGeneration": 0,
+        "roleCount": 1,
+        "roleDigest": "735d724bec47db0dd5b14836529eb58469b40eb21cfb544555cecb268db0a306",
+        "grantCount": 1,
+        "grantDigest": "22f0ea17fc85135424d74f438771467b934c47eb2e6ea7b36eb3e5ae70a05d38",
+        "scopeCount": 1,
+        "scopeDigest": "45d974f0ca3209d77b5c2821e6fce9f18c3319391f09d25da4443044a91b0fd3"
+      },
+      "redis": {
+        "target": {
+          "container": "jdy-erp-redis",
+          "database": 0
+        },
+        "capturedAtEpochMs": 1791133961835,
+        "primarySessions": [],
+        "relatedKeys": [],
+        "expirationMembers": []
+      }
+    },
+    "adminCredentialContract": {
+      "scannedScripts": 16,
+      "spawnedBackendExclusions": [
+        "scripts/a136-operation-log-actor-regression.mjs",
+        "scripts/a141-settlement-migration-regression.mjs",
+        "scripts/a142-sales-return-migration-regression.mjs",
+        "scripts/a143-master-data-import-migration-regression.mjs",
+        "scripts/a151-material-scrap-migration-regression.mjs",
+        "scripts/a153-6e-closure-regression.mjs"
+      ],
+      "mainCredentialScripts": [
+        "scripts/a140-employee-financial-account-regression.mjs",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a202-backup-location-regression.mjs"
+      ],
+      "violations": [],
+      "auditedLocalDependencies": 20
+    },
+    "roleMutationScripts": [
+      "scripts/a140-employee-financial-account-regression.mjs"
+    ],
+    "directSqlRoleMutationScripts": [
+      "scripts/a140-employee-financial-account-regression.mjs"
+    ],
+    "securityMutationScripts": [],
+    "sharedStateMutationScripts": [
+      "scripts/a140-employee-financial-account-regression.mjs"
+    ],
+    "cleanWorktree": null
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a119-full-isolation-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "e50ac3180e88abb5cd1e4795ad6e91874c797e3411070b5309d357dcb6c968a9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a136-operation-log-actor-regression.mjs",
+        "available": true,
+        "bytes": 91575,
+        "sha256": "71e5263cc9d5a84dbfb3034f1411ad594e4229e077e09ba8dd51332cd52eb100",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 90,
+          "active": 90,
+          "completed": 90,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 81,
+            "redis-cli": 7,
+            "pg_dump": 0,
+            "createdb": 1,
+            "dropdb": 1
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a137-tenant-schema-constraint-regression.mjs",
+        "available": true,
+        "bytes": 50785,
+        "sha256": "77c73194cc878706be43f2f6c8a7ef60fffd418a4bfffb0879d886cdd5c4c576",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 49,
+          "active": 49,
+          "completed": 49,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 29,
+            "redis-cli": 0,
+            "pg_dump": 20,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a140-employee-financial-account-regression.mjs",
+        "available": true,
+        "bytes": 83319,
+        "sha256": "3facba1a04124dea64ef696b689201394ede19758c7d0f56aa8d254bd360bb62",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 82,
+          "active": 82,
+          "completed": 82,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 70,
+            "redis-cli": 12,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a141-settlement-migration-regression.mjs",
+        "available": true,
+        "bytes": 53649,
+        "sha256": "5641ff40e9ca7c6d43bc14754377aff58df46d34650e939fa0af9bb7c4cf61c9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 52,
+          "active": 52,
+          "completed": 52,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 48,
+            "redis-cli": 2,
+            "pg_dump": 0,
+            "createdb": 1,
+            "dropdb": 1
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "1aecbf12a19ef92a8615d221a02b6dc3a14011e77179705418bd173ca7c37fb4",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0,
+      "diagnostics": []
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 15,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "terminationSignal": null,
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T17:21:15.799Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 44620,
+      "startedAt": "2026-10-04T17:12:42.720Z",
+      "finishedAt": "2026-10-04T17:13:27.340Z",
+      "stdoutTail": "    main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A186PRB-E1D5F7BB - Shutdown completed.\n2026-10-05T01:13:19.552+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A186PRA-A90773B5 - Shutdown initiated...\n2026-10-05T01:13:19.552+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A186PRA-A90773B5 - Shutdown completed.\n2026-10-05T01:13:20.651+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTA-A7B49323 - Starting...\n2026-10-05T01:13:20.656+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTA-A7B49323 - Start completed.\n2026-10-05T01:13:20.745+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTB-9D37FD6E - Starting...\n2026-10-05T01:13:20.749+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTB-9D37FD6E - Start completed.\n2026-10-05T01:13:20.871+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTB-9D37FD6E - Shutdown initiated...\n2026-10-05T01:13:20.872+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTB-9D37FD6E - Shutdown completed.\n2026-10-05T01:13:20.872+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTA-A7B49323 - Shutdown initiated...\n2026-10-05T01:13:20.872+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A212ATTA-A7B49323 - Shutdown completed.\n2026-10-05T01:13:21.016+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.jdy.erp.system.application.AccountSetManagementServiceTest]: AccountSetManagementServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.\n2026-10-05T01:13:21.035+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.jdy.erp.JdyErpApplication for test class com.jdy.erp.system.application.AccountSetManagementServiceTest\n2026-10-05T01:13:23.550+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A119A-C5AD14CE - Starting...\n2026-10-05T01:13:23.555+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A119A-C5AD14CE - Start completed.\n2026-10-05T01:13:23.763+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A119A-C5AD14CE - Shutdown initiated...\n2026-10-05T01:13:23.764+08:00  INFO 77303 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A119A-C5AD14CE - Shutdown completed.\n{\n  \"ok\": true,\n  \"resultPath\": \"verification/a119-full-isolation-regression.json\",\n  \"totalSuites\": 8,\n  \"durationMs\": 41488\n}\n",
+      "stderrTail": "Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3\nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended\nWARNING: A Java agent has been loaded dynamically (/Users/linzhenyue/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)\nWARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning\nWARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information\nWARNING: Dynamic loading of agents will be disallowed by default in a future release\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a119-full-isolation-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "e50ac3180e88abb5cd1e4795ad6e91874c797e3411070b5309d357dcb6c968a9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 216972,
+      "startedAt": "2026-10-04T17:13:27.548Z",
+      "finishedAt": "2026-10-04T17:17:04.520Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"result\": \"verification/a136-operation-log-actor-isolation/a136-a731a60d034c-result.json\",\n  \"cleanup\": {\n    \"ok\": true,\n    \"errors\": [],\n    \"processResidue\": [],\n    \"unprovenProcesses\": [],\n    \"databases\": {\n      \"jdy_a136_mig_a731a60d034c\": false,\n      \"residue\": [],\n      \"owned\": true\n    },\n    \"redisKeysRemaining\": 0,\n    \"processStates\": [\n      {\n        \"name\": \"a136-actor-a731a60d034c-1\",\n        \"pid\": 93706,\n        \"log\": \"verification/a136-operation-log-actor-isolation/a136-actor-a731a60d034c-1.log\",\n        \"status\": \"closed\"\n      },\n      {\n        \"name\": \"a136-actor-a731a60d034c-2\",\n        \"pid\": 1426,\n        \"log\": \"verification/a136-operation-log-actor-isolation/a136-actor-a731a60d034c-2.log\",\n        \"status\": \"closed\"\n      }\n    ],\n    \"forcedProcessKills\": [],\n    \"processesClosed\": true,\n    \"business\": {\n      \"ok\": true,\n      \"users\": 0,\n      \"backups\": 0,\n      \"restoreLogs\": 0,\n      \"lifecycleLogs\": 0,\n      \"notifications\": 0,\n      \"lifecycleObjects\": 0,\n      \"publicFixtureLogs\": 0,\n      \"systemNotificationLogs\": 0,\n      \"droppedBackupSchemas\": [\n        \"bk_a136_tenant_a731a60d034c_20261005011613\"\n      ]\n    },\n    \"redisKeysDeleted\": 1\n  }\n}\n",
+      "stderrTail": "enant_a731a60d034c_20261005011613.purchase_order_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_in\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_in_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_return\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_return_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.prod_bom\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.prod_bom_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_plan\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_plan_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_task\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_task_material_snapshot\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_material_issue\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_material_issue_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_material_scrap\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_material_scrap_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_material_return\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_material_return_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_completion\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.production_completion_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_requisition\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_requisition_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_plan\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.purchase_plan_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_work_order\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_work_order_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_work_order_component\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_material_issue\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_material_issue_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_receipt\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_receipt_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_return\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_return_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_scrap\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_scrap_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.outsourcing_surface_process\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ar_receivable\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.sales_return_finance_allocation\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ar_receipt\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ar_receipt_fund_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ar_receipt_allocation\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ap_payable\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ap_payment\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ap_payment_fund_line\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.ap_payment_allocation\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.cash_transfer\ndrop cascades to table bk_a136_tenant_a731a60d034c_20261005011613.cash_transfer_fact\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a136-operation-log-actor-regression.mjs",
+        "available": true,
+        "bytes": 91575,
+        "sha256": "71e5263cc9d5a84dbfb3034f1411ad594e4229e077e09ba8dd51332cd52eb100",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 90,
+          "active": 90,
+          "completed": 90,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 81,
+            "redis-cli": 7,
+            "pg_dump": 0,
+            "createdb": 1,
+            "dropdb": 1
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 48594,
+      "startedAt": "2026-10-04T17:17:04.736Z",
+      "finishedAt": "2026-10-04T17:17:53.330Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"resultPath\": \"verification/a137-c8b1c8e5d9-result.json\",\n  \"registeredSchemas\": [\n    \"tenant_a137_ops_c8b1c8e5d9\",\n    \"tenant_a137_ui_c8b1c8e5d9\"\n  ],\n  \"readOnlySchemas\": [],\n  \"writableFixtureSchemas\": [\n    \"tenant_a137_ops_c8b1c8e5d9\",\n    \"tenant_a137_ui_c8b1c8e5d9\"\n  ],\n  \"topologyChecks\": 14,\n  \"cleanup\": {\n    \"invalidCheckRows\": 0,\n    \"temporarySchemas\": 0,\n    \"temporaryCustomers\": 0,\n    \"temporaryAccountSets\": 0,\n    \"invalidForeignKeyRows\": 0\n  },\n  \"runOwnedCleanup\": {\n    \"remaining\": 0,\n    \"synchronousSqlOnly\": true\n  },\n  \"originalTenantInventoryUnchanged\": true\n}\n",
+      "stderrTail": "eady exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_source_status\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_status_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_workshop_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_stock_in\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_status_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a137-tenant-schema-constraint-regression.mjs",
+        "available": true,
+        "bytes": 50785,
+        "sha256": "77c73194cc878706be43f2f6c8a7ef60fffd418a4bfffb0879d886cdd5c4c576",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 49,
+          "active": 49,
+          "completed": 49,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 29,
+            "redis-cli": 0,
+            "pg_dump": 20,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 97600,
+      "startedAt": "2026-10-04T17:17:53.536Z",
+      "finishedAt": "2026-10-04T17:19:31.136Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"resultPath\": \"/Users/linzhenyue/Projects/JDY 推理补完/verification/a140-employee-financial-account-regression.json\",\n  \"screenshots\": [\n    \"verification/playwright/a140-employee-1366x768-20261004171754-0133b118.jpg\",\n    \"verification/playwright/a140-financialAccount-1920x1080-20261004171754-0133b118.jpg\",\n    \"verification/playwright/a140-employee-link-1920x1080-20261004171754-0133b118.jpg\",\n    \"verification/playwright/a140-permission-master-1366x768-20261004171754-0133b118.jpg\",\n    \"verification/playwright/a140-permission-finance-1366x768-20261004171754-0133b118.jpg\",\n    \"verification/playwright/a140-permission-warehouse-1366x768-20261004171754-0133b118.jpg\"\n  ],\n  \"cleanup\": {\n    \"users\": 0,\n    \"roles\": 0,\n    \"grants\": 0,\n    \"employees\": 0,\n    \"accounts\": 0,\n    \"logs\": 0,\n    \"replayEmployees\": 0,\n    \"replayAccounts\": 0,\n    \"replayLogs\": 0,\n    \"customRoles\": 0,\n    \"customRolePermissions\": 0,\n    \"replayAccountSets\": 0,\n    \"replaySchemas\": 0\n  }\n}\n",
+      "stderrTail": "ascades to table a140_202610041717540133b118.sales_quote_line\ndrop cascades to table a140_202610041717540133b118.sales_order\ndrop cascades to table a140_202610041717540133b118.sales_order_line\ndrop cascades to table a140_202610041717540133b118.delivery_notice\ndrop cascades to table a140_202610041717540133b118.delivery_notice_line\ndrop cascades to table a140_202610041717540133b118.sales_out\ndrop cascades to table a140_202610041717540133b118.sales_out_line\ndrop cascades to table a140_202610041717540133b118.sales_return\ndrop cascades to table a140_202610041717540133b118.sales_return_line\ndrop cascades to table a140_202610041717540133b118.purchase_order\ndrop cascades to table a140_202610041717540133b118.purchase_order_line\ndrop cascades to table a140_202610041717540133b118.purchase_in\ndrop cascades to table a140_202610041717540133b118.purchase_in_line\ndrop cascades to table a140_202610041717540133b118.purchase_return\ndrop cascades to table a140_202610041717540133b118.purchase_return_line\ndrop cascades to table a140_202610041717540133b118.prod_bom\ndrop cascades to table a140_202610041717540133b118.prod_bom_line\ndrop cascades to table a140_202610041717540133b118.production_plan\ndrop cascades to table a140_202610041717540133b118.production_plan_line\ndrop cascades to table a140_202610041717540133b118.production_task\ndrop cascades to table a140_202610041717540133b118.production_task_material_snapshot\ndrop cascades to table a140_202610041717540133b118.production_material_issue\ndrop cascades to table a140_202610041717540133b118.production_material_issue_line\ndrop cascades to table a140_202610041717540133b118.production_material_scrap\ndrop cascades to table a140_202610041717540133b118.production_material_scrap_line\ndrop cascades to table a140_202610041717540133b118.production_material_return\ndrop cascades to table a140_202610041717540133b118.production_material_return_line\ndrop cascades to table a140_202610041717540133b118.production_completion\ndrop cascades to table a140_202610041717540133b118.production_completion_line\ndrop cascades to table a140_202610041717540133b118.purchase_requisition\ndrop cascades to table a140_202610041717540133b118.purchase_requisition_line\ndrop cascades to table a140_202610041717540133b118.purchase_plan\ndrop cascades to table a140_202610041717540133b118.purchase_plan_line\ndrop cascades to table a140_202610041717540133b118.outsourcing_work_order\ndrop cascades to table a140_202610041717540133b118.outsourcing_work_order_line\ndrop cascades to table a140_202610041717540133b118.outsourcing_work_order_component\ndrop cascades to table a140_202610041717540133b118.outsourcing_material_issue\ndrop cascades to table a140_202610041717540133b118.outsourcing_material_issue_line\ndrop cascades to table a140_202610041717540133b118.outsourcing_receipt\ndrop cascades to table a140_202610041717540133b118.outsourcing_receipt_line\ndrop cascades to table a140_202610041717540133b118.outsourcing_return\ndrop cascades to table a140_202610041717540133b118.outsourcing_return_line\ndrop cascades to table a140_202610041717540133b118.outsourcing_scrap\ndrop cascades to table a140_202610041717540133b118.outsourcing_scrap_line\ndrop cascades to table a140_202610041717540133b118.outsourcing_surface_process\ndrop cascades to table a140_202610041717540133b118.ar_receivable\ndrop cascades to table a140_202610041717540133b118.sales_return_finance_allocation\ndrop cascades to table a140_202610041717540133b118.ar_receipt\ndrop cascades to table a140_202610041717540133b118.ar_receipt_fund_line\ndrop cascades to table a140_202610041717540133b118.ar_receipt_allocation\ndrop cascades to table a140_202610041717540133b118.ap_payable\ndrop cascades to table a140_202610041717540133b118.ap_payment\ndrop cascades to table a140_202610041717540133b118.ap_payment_fund_line\ndrop cascades to table a140_202610041717540133b118.ap_payment_allocation\ndrop cascades to table a140_202610041717540133b118.cash_transfer\ndrop cascades to table a140_202610041717540133b118.cash_transfer_fact\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a140-employee-financial-account-regression.mjs",
+        "available": true,
+        "bytes": 83319,
+        "sha256": "3facba1a04124dea64ef696b689201394ede19758c7d0f56aa8d254bd360bb62",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 82,
+          "active": 82,
+          "completed": 82,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 70,
+            "redis-cli": 12,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 95432,
+      "startedAt": "2026-10-04T17:19:31.345Z",
+      "finishedAt": "2026-10-04T17:21:06.777Z",
+      "stdoutTail": "",
+      "stderrTail": "ion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_source_status\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_status_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_workshop_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_stock_in\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_status_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\nAssertionError [ERR_ASSERTION]: only the reviewed V126 current head is supported\n\n'128' !== '126'\n\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:239:10)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:262:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a141-settlement-migration-regression.mjs:1214:33\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "childScript": "scripts/a141-settlement-migration-regression.mjs",
+        "available": true,
+        "bytes": 53649,
+        "sha256": "5641ff40e9ca7c6d43bc14754377aff58df46d34650e939fa0af9bb7c4cf61c9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 52,
+          "active": 52,
+          "completed": 52,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 48,
+            "redis-cli": 2,
+            "pg_dump": 0,
+            "createdb": 1,
+            "dropdb": 1
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ]
+}

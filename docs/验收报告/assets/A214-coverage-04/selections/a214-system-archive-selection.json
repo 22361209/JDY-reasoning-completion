@@ -1,0 +1,184 @@
+{
+  "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+  "createdAt": "2026-10-04T17:28:09.050452+00:00",
+  "stagingDirectory": "/tmp/a214-system-archive-staging",
+  "scope": "Requested four completed PASS children, A141 migration FAIL, parent outcome and permitted supporting failure/rebuild evidence",
+  "files": [
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/a119-backend-summary.json",
+      "archiveRelativePath": "system-remaining-03/a119-backend-summary.json",
+      "sha256": "62d49bad2cb342d27f57719c8be4d2d8111914c534ad934dcddee7b9ba186c89",
+      "bytes": 13101,
+      "sourcePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system16-ex5ie3uv/a119-backend/summary.json",
+      "sourceSha256": "62d49bad2cb342d27f57719c8be4d2d8111914c534ad934dcddee7b9ba186c89",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Root-preserved current-run summary: 8 suites / 34 methods PASS; all 16 report timestamps are inside the A119 parent child window; raw XML/TXT excluded."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/a136-result-summary.json",
+      "archiveRelativePath": "system-remaining-03/a136-result-summary.json",
+      "sha256": "7350525a399cf869f350ea4089a8fbf0490517a69b2d5306b0854cd2f8c3f0a6",
+      "bytes": 2735,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a136-operation-log-actor-isolation/a136-a731a60d034c-result.json",
+      "sourceSha256": "eaf6e2ba1566bf3eec412ef0a31e789b39fbbe219916a89744c4b154f1a7a86a",
+      "kind": "safe-projection",
+      "selectionReason": "Script-reported unique token path and parent child time window; business/DB/Redis/process closure plus historical not_replayed boundary retained."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/a137-result-summary.json",
+      "archiveRelativePath": "system-remaining-03/a137-result-summary.json",
+      "sha256": "6fb737ff9639366c887fce9bd4b8315a8b40095311d532cca333e62b83824b08",
+      "bytes": 1747,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a137-c8b1c8e5d9-result.json",
+      "sourceSha256": "cdcd875bc58c747506c36d0cebd07f9a418fd151f96d9927fb5565e7581917b4",
+      "kind": "safe-projection",
+      "selectionReason": "Script-reported unique token path and parent child time window; all topology/enforcement outcomes and run-owned zero residue retained."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/a137-ownership.json",
+      "archiveRelativePath": "system-remaining-03/a137-ownership.json",
+      "sha256": "e5150221215978fe284efaefa02e916602f95251bbbc56234033b2b0c0d3e633",
+      "bytes": 486,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a137-c8b1c8e5d9-ownership.json",
+      "sourceSha256": "e5150221215978fe284efaefa02e916602f95251bbbc56234033b2b0c0d3e633",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact ownership file referenced and SHA-bound by current A137 token result; only fixture UUID/code/schema metadata."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/a140-emitted-summary.json",
+      "archiveRelativePath": "system-remaining-03/a140-emitted-summary.json",
+      "sha256": "6e83368e9ea695b813488aec816bd6b3ad9f5273855b4386eb9c982b4c572e5a",
+      "bytes": 1928,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/parent-summary.json",
+      "sourceSha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+      "kind": "safe-projection",
+      "selectionReason": "Actual current-run script output, exact child time interval and unique runId shared by six screenshot references; 13 cleanup counters are zero."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/a141-migration-failure-summary.json",
+      "archiveRelativePath": "system-remaining-03/a141-migration-failure-summary.json",
+      "sha256": "aef3b81b83a2ff507187dc1917848c30593d2a3879b8ffb080203346b20e42b2",
+      "bytes": 2086,
+      "sourcePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system16-ex5ie3uv/failed-a141-migration-result.json",
+      "sourceSha256": "9673ff33f2366d1e0c7e5ed0ad87350b2750b78a00fbbfd0197b60ae1ff6b5f7",
+      "kind": "safe-projection",
+      "selectionReason": "Pinned unique failed token and actual V128-versus-reviewed-V126 assertion; exact created database list and closed process/database cleanup retained."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/completed-child-bindings.json",
+      "archiveRelativePath": "system-remaining-03/completed-child-bindings.json",
+      "sha256": "4603a1fc33bd149e62e9c6611988e7daf0703ef766d2410a599dc0ecce90300f",
+      "bytes": 6418,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/parent-summary.json",
+      "sourceSha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+      "kind": "safe-projection",
+      "selectionReason": "Exact completed parent rows: runId, script-emitted path where available, timestamps/status and sealed aggregate invocation closure."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/command.json",
+      "archiveRelativePath": "system-remaining-03/command.json",
+      "sha256": "472819aac293056ab3265899d64923a68b64213ac840e2aacff229d5beba47a0",
+      "bytes": 2607,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/command.json",
+      "sourceSha256": "472819aac293056ab3265899d64923a68b64213ac840e2aacff229d5beba47a0",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Root-requested original frozen selection and completed parent outcome: 4 PASS / 1 FAIL / 11 not run; original failure retained."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/parent-summary.json",
+      "archiveRelativePath": "system-remaining-03/parent-summary.json",
+      "sha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+      "bytes": 50810,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/parent-summary.json",
+      "sourceSha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Root-requested original frozen selection and completed parent outcome: 4 PASS / 1 FAIL / 11 not run; original failure retained."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-03/completion.json",
+      "archiveRelativePath": "system-remaining-03/completion.json",
+      "sha256": "bc5c2256452ead4b984a1d920ffc41ff887f4db5d39eeb7846c35fb9819e533f",
+      "bytes": 2839,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-03/completion.json",
+      "sourceSha256": "bc5c2256452ead4b984a1d920ffc41ff887f4db5d39eeb7846c35fb9819e533f",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Root-requested original frozen selection and completed parent outcome: 4 PASS / 1 FAIL / 11 not run; original failure retained."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-01/failure-review.json",
+      "archiveRelativePath": "system-remaining-01/failure-review.json",
+      "sha256": "3fb137e0fca912669e079bbf064cdc77456c20456767a85919ba22c701fad86d",
+      "bytes": 1092,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/failure-review.json",
+      "sourceSha256": "3fb137e0fca912669e079bbf064cdc77456c20456767a85919ba22c701fad86d",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Preserve original A119 32-pass/2-fail outcome, cleanup review, diagnosis and reviewed session-only fix; raw XML/TXT excluded."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-01/a119-surefire-evidence.json",
+      "archiveRelativePath": "system-remaining-01/a119-surefire-evidence.json",
+      "sha256": "e79d78bc1fc11cd98f90abfef01668e51d627a56dbd4ac53040cc9ba6ef9eeb0",
+      "bytes": 17852,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/a119-surefire-evidence.json",
+      "sourceSha256": "e79d78bc1fc11cd98f90abfef01668e51d627a56dbd4ac53040cc9ba6ef9eeb0",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Preserve original A119 32-pass/2-fail outcome, cleanup review, diagnosis and reviewed session-only fix; raw XML/TXT excluded."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-01/a119-failure-diagnosis.md",
+      "archiveRelativePath": "system-remaining-01/a119-failure-diagnosis.md",
+      "sha256": "8699e31075ec12e299daa0111078985aa42b362351f58272849d4872031a96e0",
+      "bytes": 6960,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/a119-failure-diagnosis.md",
+      "sourceSha256": "8699e31075ec12e299daa0111078985aa42b362351f58272849d4872031a96e0",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Preserve original A119 32-pass/2-fail outcome, cleanup review, diagnosis and reviewed session-only fix; raw XML/TXT excluded."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-01/a119-session-review.json",
+      "archiveRelativePath": "system-remaining-01/a119-session-review.json",
+      "sha256": "16aae27ce61b82c55e80f5a07d60a93c0002994685d67474b84ec5e1cd0bdf10",
+      "bytes": 1146,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-01/a119-session-review.json",
+      "sourceSha256": "16aae27ce61b82c55e80f5a07d60a93c0002994685d67474b84ec5e1cd0bdf10",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Preserve original A119 32-pass/2-fail outcome, cleanup review, diagnosis and reviewed session-only fix; raw XML/TXT excluded."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/system-remaining-02/preflight-failure.json",
+      "archiveRelativePath": "system-remaining-02/preflight-failure.json",
+      "sha256": "4466f7ecfafc0ce5e9133c7f788e22c99e7aa2476b20a3c2e437a3257b1ad14d",
+      "bytes": 445,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-02/preflight-failure.json",
+      "sourceSha256": "4466f7ecfafc0ce5e9133c7f788e22c99e7aa2476b20a3c2e437a3257b1ad14d",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Preserve fingerprint rejection before business execution; raw preflight log excluded."
+    },
+    {
+      "candidatePath": "/tmp/a214-system-archive-staging/runtime-session-rebuild/result.json",
+      "archiveRelativePath": "runtime-session-rebuild/result.json",
+      "sha256": "d38d5d774ca9d24598ea1990559a1f43f6904883eaa02c061116a1fe7de17851",
+      "bytes": 2530,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/runtime-session-rebuild/result.json",
+      "sourceSha256": "d38d5d774ca9d24598ea1990559a1f43f6904883eaa02c061116a1fe7de17851",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Completed owned application restart: same runtime/containers, current direct/proxy fingerprints and successful readiness; command output hashes only."
+    }
+  ],
+  "fileCount": 16,
+  "excluded": [
+    "raw XML/TXT",
+    "standalone runner/backend logs",
+    "owner capabilities",
+    "raw signed ledger",
+    "historical mutable A119/A136/A137/A140 result files",
+    "screenshots bytes",
+    "11 unexecuted scripts"
+  ],
+  "a140FullResultPreserved": false,
+  "a140Evidence": "actual parent-row emitted JSON only, explicitly accepted by root; no rerun",
+  "finalIntegrityReviewPerformed": false,
+  "finalSecretScanPerformed": false,
+  "repositoryModified": false,
+  "laterScriptsPolled": false
+}

@@ -8,6 +8,7 @@ import static com.jdy.erp.testsupport.InventoryTraceAssertions.reversal;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -87,6 +88,7 @@ class TenantOutsourcingChainIsolationTest {
     private final List<String> createdCodes = new ArrayList<>();
     private final List<String> createdSchemas = new ArrayList<>();
     private IsolatedAdminFixture.Identity fixture;
+    private Map<String, Object> authenticatedSessionAttributes = Map.of();
 
     @BeforeEach
     void bindRequest() {
@@ -411,6 +413,15 @@ class TenantOutsourcingChainIsolationTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new MockHttpServletRequest()));
         currentSessionService.login(fixture.username(), IsolatedAdminFixture.PASSWORD, code);
         TenantContext.setTenant(currentSessionService.currentAccountSet());
+        var session = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes())
+            .getRequest().getSession(false);
+        var attributes = new HashMap<String, Object>();
+        var names = session.getAttributeNames();
+        while (names.hasMoreElements()) {
+            var name = names.nextElement();
+            attributes.put(name, session.getAttribute(name));
+        }
+        authenticatedSessionAttributes = Map.copyOf(attributes);
     }
 
     private void createOutsourcingSetup(String parentName, String componentName, String supplierName) {
@@ -822,9 +833,12 @@ class TenantOutsourcingChainIsolationTest {
     private <T> T withTenant(Map<String, Object> accountSet, Supplier<T> action) {
         try {
             var servletRequest = new MockHttpServletRequest();
-            servletRequest.getSession(true).setAttribute(CurrentSessionService.SESSION_USERNAME, fixture.username());
+            // Concurrent requests share the established login, without replacing its active token.
+            authenticatedSessionAttributes.forEach(servletRequest.getSession(true)::setAttribute);
             RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(servletRequest));
             TenantContext.setTenant(accountSet);
+            assertThat(currentSessionService.currentUsername()).isEqualTo(fixture.username());
+            assertThat(currentSessionService.currentAccountSetId()).isEqualTo(String.valueOf(accountSet.get("id")));
             return action.get();
         } finally {
             TenantContext.clear();

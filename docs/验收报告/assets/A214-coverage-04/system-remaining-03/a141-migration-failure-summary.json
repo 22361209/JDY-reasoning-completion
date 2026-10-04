@@ -1,0 +1,42 @@
+{
+  "sourcePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system16-ex5ie3uv/failed-a141-migration-result.json",
+  "sourceSha256": "9673ff33f2366d1e0c7e5ed0ad87350b2750b78a00fbbfd0197b60ae1ff6b5f7",
+  "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+  "script": "scripts/a141-settlement-migration-regression.mjs",
+  "childStartedAt": "2026-10-04T17:19:31.345Z",
+  "childFinishedAt": "2026-10-04T17:21:06.777Z",
+  "ok": false,
+  "generatedAt": "2026-10-04T17:19:33.040Z",
+  "token": "766f872a8e7f",
+  "runtime": {
+    "postgresContainer": "jdy-erp-postgres",
+    "redisContainer": "jdy-erp-redis",
+    "flywayVersion": "11.7.2",
+    "upgradeDatabase": "jdy_a141_mig_766f872a8e7f",
+    "freshDatabase": "jdy_a141_fresh_766f872a8e7f",
+    "tenantSchema": "tenant_a141_mig_766f872a8e7f",
+    "backupSchema": "bk_a141_mig_766f872a8e7f"
+  },
+  "error": "AssertionError [ERR_ASSERTION]: only the reviewed V126 current head is supported\n\n'128' !== '126'\n\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:239:10)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:262:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a141-settlement-migration-regression.mjs:1214:33",
+  "cleanup": {
+    "errors": [],
+    "databases": {
+      "jdy_a141_mig_766f872a8e7f": false,
+      "jdy_a141_fresh_766f872a8e7f": false,
+      "residue": []
+    },
+    "redisKeysDeleted": 0,
+    "processResidue": [],
+    "createdDatabases": [
+      "jdy_a141_mig_766f872a8e7f"
+    ],
+    "unprovenProcesses": [],
+    "processesClosed": true
+  },
+  "processStateStatuses": [
+    "closed",
+    "closed"
+  ],
+  "forcedProcessKillCount": 0,
+  "evidenceLimit": "Original failure preserved. No completedAt exists in this child schema; parent interval binds completion. Raw migration data and backend logs excluded."
+}

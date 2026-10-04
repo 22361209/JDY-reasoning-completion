@@ -1,0 +1,1931 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-10-04T16:32:46.135220+00:00",
+  "reviewer": "a214_remaining_coverage",
+  "reviewKind": "read-only-source-input-applicability",
+  "runId": "683ab39fc5db4bf8b6720b9662a2a345",
+  "script": "scripts/a147-inventory-source-trace-regression.mjs",
+  "decision": {
+    "reuseIndependentScriptPass": true,
+    "coverageBefore": 24,
+    "coverageAfter": 25,
+    "coverageRequired": 52,
+    "parentRunPassed": false,
+    "parentFailurePreserved": true,
+    "laterMigrationResultAccepted": false,
+    "laterMigrationResourceClosureEstablishedByThisReview": false,
+    "reason": "The prior trace script PASS is a distinct accepted per-script event. The script reads source files only, and every read input plus the script itself still exactly matches its original lock baseline. Later migration execution and cleanup remain separate failed/unaccepted facts."
+  },
+  "originalPassEvidence": {
+    "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-inventory-last10-ggcnqqg7/runner.log",
+    "sha256": "e72b9889b46b7e46e407ae007abfa4157969e7804700303d97d67108fee278ff",
+    "lineNumber": 2,
+    "event": {
+      "tier": "area:inventory",
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2819,
+      "continueOnFailure": false
+    }
+  },
+  "originalBaseline": {
+    "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-erp-regression-suite.lock/execution-baseline.json",
+    "sha256": "7fd33ac4d694318fc377d25b82b0a822d516a390e64c40c74547625043ebabf8",
+    "referenceSha256Matches": true,
+    "head": "d6a1b323d4a38a0802a7b917e7926acd6ff70207",
+    "rootDigest": "9f61e8ede3e3319312886ebd70faea6c03060ac9b9c3cca9b6609a8bd1b17f2c",
+    "strictClean": false
+  },
+  "sourceReadScope": {
+    "method": "Manual review of the complete 655-line script; static extraction of literal text() paths, formalPostingFiles and lifecycleMatrixContracts; filesystem enumeration equivalent to javaSources() without following symlinks. No A147 assertions were executed.",
+    "imports": [
+      "node:assert/strict",
+      "node:fs/promises",
+      "node:path"
+    ],
+    "readFileCallSites": 2,
+    "readdirCallSites": 1,
+    "literalTextReadCalls": 15,
+    "formalPostingFiles": 13,
+    "lifecycleMatrixFiles": 7,
+    "recursiveJavaFileCount": 253,
+    "recursiveJavaRosterMatchesBaseline": true,
+    "distinctReadInputCount": 264,
+    "checkedIncludingScript": 265,
+    "allReadInputsMatchOriginalBaseline": true,
+    "scriptWritesFiles": false,
+    "scriptUsesNetworkOrBusinessIo": false,
+    "soleOutputSideEffect": "console.log of the final PASS message"
+  },
+  "boundaries": {
+    "testRerun": false,
+    "apiAccess": false,
+    "databaseAccess": false,
+    "redisAccess": false,
+    "repositoryWrites": false,
+    "writtenFiles": [
+      "/tmp/a214-trace-evidence-review.json"
+    ],
+    "fullExecutionBaselineRevalidatedHere": false,
+    "rootReportedRestoredFullBaselineValidation": true,
+    "correction": "The later A147 migration did start; parent results length 1 does not mean no second child ran. Parent closure flags do not prove closure of unregistered migration databases or Redis resources."
+  },
+  "inputs": [
+    {
+      "path": "scripts/a147-inventory-source-trace-regression.mjs",
+      "baselineSha256": "3a2fd926486228e47fb4bc0876d639e58394b787d950607a37196401caa3d30e",
+      "currentSha256": "3a2fd926486228e47fb4bc0876d639e58394b787d950607a37196401caa3d30e",
+      "identityAndBytesMatch": true,
+      "size": 36907
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/JdyErpApplication.java",
+      "baselineSha256": "627c5e6fd5ce01c02067e5b5e68dca965327d3fa393026377c1c1df9785a91d9",
+      "currentSha256": "627c5e6fd5ce01c02067e5b5e68dca965327d3fa393026377c1c1df9785a91d9",
+      "identityAndBytesMatch": true,
+      "size": 389
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/config/SecurityConfig.java",
+      "baselineSha256": "bb66c319d6c00d619e82a19c2e297c8b3db8abf46b48ffb35a00889dd37b15ba",
+      "currentSha256": "bb66c319d6c00d619e82a19c2e297c8b3db8abf46b48ffb35a00889dd37b15ba",
+      "identityAndBytesMatch": true,
+      "size": 1207
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/api/CashTransferController.java",
+      "baselineSha256": "07a146571b50e27d65f0e723f6f41085110934c79cbbd502184c421daba84291",
+      "currentSha256": "07a146571b50e27d65f0e723f6f41085110934c79cbbd502184c421daba84291",
+      "identityAndBytesMatch": true,
+      "size": 2282
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/api/FinanceSettlementController.java",
+      "baselineSha256": "771d1d043d053b504f8f9f95582d71909d2c4be9cd3e45853b83fb760638f6fd",
+      "currentSha256": "771d1d043d053b504f8f9f95582d71909d2c4be9cd3e45853b83fb760638f6fd",
+      "identityAndBytesMatch": true,
+      "size": 5955
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/api/package-info.java",
+      "baselineSha256": "aa49305d1e30a3dd2e290efaaf97323a3f09f2ab67f81a87ca6bef512a48c179",
+      "currentSha256": "aa49305d1e30a3dd2e290efaaf97323a3f09f2ab67f81a87ca6bef512a48c179",
+      "identityAndBytesMatch": true,
+      "size": 33
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/application/CashTransferAppService.java",
+      "baselineSha256": "198318de42bceb749ab7cb7f29309ec5ad3448753a41e6af3156a71777a59142",
+      "currentSha256": "198318de42bceb749ab7cb7f29309ec5ad3448753a41e6af3156a71777a59142",
+      "identityAndBytesMatch": true,
+      "size": 11233
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/application/FinancePostingService.java",
+      "baselineSha256": "d5980359c6940af9b37808480f9dfadebb738205ee7c8e0ecf3dc9f797c9a6c6",
+      "currentSha256": "d5980359c6940af9b37808480f9dfadebb738205ee7c8e0ecf3dc9f797c9a6c6",
+      "identityAndBytesMatch": true,
+      "size": 10121
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/application/FinanceReportQuerySpec.java",
+      "baselineSha256": "20a32cd7153f07fef4461f328c14a83c72db45eaa2fce0213b0b27b41122d23f",
+      "currentSha256": "20a32cd7153f07fef4461f328c14a83c72db45eaa2fce0213b0b27b41122d23f",
+      "identityAndBytesMatch": true,
+      "size": 17006
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/application/FinanceSettlementAppService.java",
+      "baselineSha256": "ea2b60bd591b66f047c8dd40c9b8c481c1ef6d299c24d78dbeb14ab7013805ea",
+      "currentSha256": "ea2b60bd591b66f047c8dd40c9b8c481c1ef6d299c24d78dbeb14ab7013805ea",
+      "identityAndBytesMatch": true,
+      "size": 52229
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/application/SalesReturnFinanceAppService.java",
+      "baselineSha256": "2e8731245f60b7256bea401e2555538fc684e8e66fd0fae49505aa5f1f8313aa",
+      "currentSha256": "2e8731245f60b7256bea401e2555538fc684e8e66fd0fae49505aa5f1f8313aa",
+      "identityAndBytesMatch": true,
+      "size": 19095
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/application/package-info.java",
+      "baselineSha256": "b1033a561a5d1a4aa1f86797d538f376a155f7f5322fbd2921ebb2128c8320a0",
+      "currentSha256": "b1033a561a5d1a4aa1f86797d538f376a155f7f5322fbd2921ebb2128c8320a0",
+      "identityAndBytesMatch": true,
+      "size": 41
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/controller/package-info.java",
+      "baselineSha256": "33ed70e3fb229858198292b888028338eaac4a356bd299609f3b8760fef0541f",
+      "currentSha256": "33ed70e3fb229858198292b888028338eaac4a356bd299609f3b8760fef0541f",
+      "identityAndBytesMatch": true,
+      "size": 40
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/domain/package-info.java",
+      "baselineSha256": "0a470d5ddbac3417509c44a648f75946daf13006f47a0929e27334a89c911919",
+      "currentSha256": "0a470d5ddbac3417509c44a648f75946daf13006f47a0929e27334a89c911919",
+      "identityAndBytesMatch": true,
+      "size": 36
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/infrastructure/package-info.java",
+      "baselineSha256": "fe5159590e77f02598412ecc9ba908293add3bd3cf4ff93a0455e6f57da7c8c8",
+      "currentSha256": "fe5159590e77f02598412ecc9ba908293add3bd3cf4ff93a0455e6f57da7c8c8",
+      "identityAndBytesMatch": true,
+      "size": 44
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/package-info.java",
+      "baselineSha256": "e9151eac4d85b637dcce4e2b7d4fd17016831b74abbd753a6165179c9508574e",
+      "currentSha256": "e9151eac4d85b637dcce4e2b7d4fd17016831b74abbd753a6165179c9508574e",
+      "identityAndBytesMatch": true,
+      "size": 102
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/repository/package-info.java",
+      "baselineSha256": "de3d0ae9ae32df5c24eadbe7e9b30eb70205c38fe602ba3bb829f9bb9a9beedc",
+      "currentSha256": "de3d0ae9ae32df5c24eadbe7e9b30eb70205c38fe602ba3bb829f9bb9a9beedc",
+      "identityAndBytesMatch": true,
+      "size": 40
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/InventoryAdjustmentController.java",
+      "baselineSha256": "143ba8e7c9eb5d32ec773cf413fe7e44f0e8863a5dec40339507e8c625db6eaa",
+      "currentSha256": "143ba8e7c9eb5d32ec773cf413fe7e44f0e8863a5dec40339507e8c625db6eaa",
+      "identityAndBytesMatch": true,
+      "size": 3173
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/OpeningStockController.java",
+      "baselineSha256": "6294dbbe4f2319aefce1d6cdbd14fbcee27a4886c922ea4517c983cbeb0a172e",
+      "currentSha256": "6294dbbe4f2319aefce1d6cdbd14fbcee27a4886c922ea4517c983cbeb0a172e",
+      "identityAndBytesMatch": true,
+      "size": 1689
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/OtherStockInController.java",
+      "baselineSha256": "c9ee71a13deadc2411d9cb6792c0ff0721ad7fcd731727326c000909251fab50",
+      "currentSha256": "c9ee71a13deadc2411d9cb6792c0ff0721ad7fcd731727326c000909251fab50",
+      "identityAndBytesMatch": true,
+      "size": 2573
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/OtherStockOutController.java",
+      "baselineSha256": "ffdb2ec278726f54fbf7b68d205da0eaa002e00858866eddb1d2f5327e793c6b",
+      "currentSha256": "ffdb2ec278726f54fbf7b68d205da0eaa002e00858866eddb1d2f5327e793c6b",
+      "identityAndBytesMatch": true,
+      "size": 2588
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockAlertSettingController.java",
+      "baselineSha256": "178508b3752778f93f103253446b3a7343beee60ecb07a79090c7444d973bee8",
+      "currentSha256": "178508b3752778f93f103253446b3a7343beee60ecb07a79090c7444d973bee8",
+      "identityAndBytesMatch": true,
+      "size": 4791
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java",
+      "baselineSha256": "42d8a6b7865f6c7e27956159b282c113d242ac1794c2b7169106561007ead9d8",
+      "currentSha256": "42d8a6b7865f6c7e27956159b282c113d242ac1794c2b7169106561007ead9d8",
+      "identityAndBytesMatch": true,
+      "size": 2987
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java",
+      "baselineSha256": "90544374a395361baf9b5dfa8f47c1d50218dd3c3990c5629b3629383506400c",
+      "currentSha256": "90544374a395361baf9b5dfa8f47c1d50218dd3c3990c5629b3629383506400c",
+      "identityAndBytesMatch": true,
+      "size": 2603
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java",
+      "baselineSha256": "354aeef19b0e836edc6f6b78d75433d32384e9054c8225fc8c1d9335d07a99ae",
+      "currentSha256": "354aeef19b0e836edc6f6b78d75433d32384e9054c8225fc8c1d9335d07a99ae",
+      "identityAndBytesMatch": true,
+      "size": 2604
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockTransferController.java",
+      "baselineSha256": "6b8f3e4bb3c0628f1f2657af8cdf1af9a4a2665b65a311d5c3019ce021257649",
+      "currentSha256": "6b8f3e4bb3c0628f1f2657af8cdf1af9a4a2665b65a311d5c3019ce021257649",
+      "identityAndBytesMatch": true,
+      "size": 2583
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/package-info.java",
+      "baselineSha256": "7f659664b3d6035ac120ef2cfd0da570cb5467f73b511ef31615abfaab43cd72",
+      "currentSha256": "7f659664b3d6035ac120ef2cfd0da570cb5467f73b511ef31615abfaab43cd72",
+      "identityAndBytesMatch": true,
+      "size": 35
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryMovementReportQuerySpec.java",
+      "baselineSha256": "982b91196610f8156a879e1063caa5cb10069cbe1cf6786b53a20e171608f3c5",
+      "currentSha256": "982b91196610f8156a879e1063caa5cb10069cbe1cf6786b53a20e171608f3c5",
+      "identityAndBytesMatch": true,
+      "size": 19419
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingCommand.java",
+      "baselineSha256": "1239d19f53c5d7662f2149ddc6cc403ec5d8aec85dcce8e2085f1f0075147079",
+      "currentSha256": "1239d19f53c5d7662f2149ddc6cc403ec5d8aec85dcce8e2085f1f0075147079",
+      "identityAndBytesMatch": true,
+      "size": 3231
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java",
+      "baselineSha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+      "currentSha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+      "identityAndBytesMatch": true,
+      "size": 25335
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTestAdjustmentAccessPolicy.java",
+      "baselineSha256": "7cc661e787378f385fe751f5eaa77e1bbc1e2a1db537f4419b8ed42d893cc986",
+      "currentSha256": "7cc661e787378f385fe751f5eaa77e1bbc1e2a1db537f4419b8ed42d893cc986",
+      "identityAndBytesMatch": true,
+      "size": 2023
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTraceLifecycleService.java",
+      "baselineSha256": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a",
+      "currentSha256": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a",
+      "identityAndBytesMatch": true,
+      "size": 2187
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/OpeningStockService.java",
+      "baselineSha256": "bebd480b8042f69eaae68f4daf0b85fe6bdb5232b9eda86e7d3d5b46acdb010c",
+      "currentSha256": "bebd480b8042f69eaae68f4daf0b85fe6bdb5232b9eda86e7d3d5b46acdb010c",
+      "identityAndBytesMatch": true,
+      "size": 9110
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockInAppService.java",
+      "baselineSha256": "c2a7aecb5cf1d209f5e676425155e1ecfa4a25c0516058edd160bd8101c88145",
+      "currentSha256": "c2a7aecb5cf1d209f5e676425155e1ecfa4a25c0516058edd160bd8101c88145",
+      "identityAndBytesMatch": true,
+      "size": 12743
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockOutAppService.java",
+      "baselineSha256": "1b78bb162aa7245676a7207dcf81f5488bab7b645f62d7ddfd1b115bdfb69923",
+      "currentSha256": "1b78bb162aa7245676a7207dcf81f5488bab7b645f62d7ddfd1b115bdfb69923",
+      "identityAndBytesMatch": true,
+      "size": 12159
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+      "baselineSha256": "072687dec248d17d1d74d095c729286b3d7e837cb92ff2e62c4be64f0b1c6f59",
+      "currentSha256": "072687dec248d17d1d74d095c729286b3d7e837cb92ff2e62c4be64f0b1c6f59",
+      "identityAndBytesMatch": true,
+      "size": 11496
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+      "baselineSha256": "14b039de95e45f2e82a6dded810e128d17f897d9436c1f6dbcd1a7ce0b1a862e",
+      "currentSha256": "14b039de95e45f2e82a6dded810e128d17f897d9436c1f6dbcd1a7ce0b1a862e",
+      "identityAndBytesMatch": true,
+      "size": 12203
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+      "baselineSha256": "e1363af5f7a974a6b585b17a63de0e9e28a504ed1e0904722eebf27e6a2d25ab",
+      "currentSha256": "e1363af5f7a974a6b585b17a63de0e9e28a504ed1e0904722eebf27e6a2d25ab",
+      "identityAndBytesMatch": true,
+      "size": 12203
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockTransferAppService.java",
+      "baselineSha256": "8d5b40b56a7e0107b24969b75fe4d980d98c34fab443812da58e2708a3490d1c",
+      "currentSha256": "8d5b40b56a7e0107b24969b75fe4d980d98c34fab443812da58e2708a3490d1c",
+      "identityAndBytesMatch": true,
+      "size": 13053
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/package-info.java",
+      "baselineSha256": "00b1bd9c4c5d9cd04fd208f5542b05c72310fb7601da46bf689055aa3cfab71c",
+      "currentSha256": "00b1bd9c4c5d9cd04fd208f5542b05c72310fb7601da46bf689055aa3cfab71c",
+      "identityAndBytesMatch": true,
+      "size": 43
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/config/InventoryTestAdjustmentProperties.java",
+      "baselineSha256": "d90a2a271615a2d097b9d498e49fac420bdfda19b0843fd15ee4cb4128acc4ff",
+      "currentSha256": "d90a2a271615a2d097b9d498e49fac420bdfda19b0843fd15ee4cb4128acc4ff",
+      "identityAndBytesMatch": true,
+      "size": 1039
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/controller/package-info.java",
+      "baselineSha256": "3f5867d0b0bc9d260421af18851308da5f302126634a0fd5621c1f154ead86c3",
+      "currentSha256": "3f5867d0b0bc9d260421af18851308da5f302126634a0fd5621c1f154ead86c3",
+      "identityAndBytesMatch": true,
+      "size": 42
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/domain/package-info.java",
+      "baselineSha256": "1f483084d19163304f14df00cd6e9be1ae5f1572ee57fc43d83713ee8cad3b78",
+      "currentSha256": "1f483084d19163304f14df00cd6e9be1ae5f1572ee57fc43d83713ee8cad3b78",
+      "identityAndBytesMatch": true,
+      "size": 38
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/infrastructure/package-info.java",
+      "baselineSha256": "787637a86c83f13b4aedace8efa5e58f290432f11d2b916de8c8cda52c4a450f",
+      "currentSha256": "787637a86c83f13b4aedace8efa5e58f290432f11d2b916de8c8cda52c4a450f",
+      "identityAndBytesMatch": true,
+      "size": 46
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/package-info.java",
+      "baselineSha256": "9a09c82fe383989ca30a07c2ac7ab99f20f7daf1da541cca92c93ad08771cf93",
+      "currentSha256": "9a09c82fe383989ca30a07c2ac7ab99f20f7daf1da541cca92c93ad08771cf93",
+      "identityAndBytesMatch": true,
+      "size": 106
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/repository/package-info.java",
+      "baselineSha256": "5cb6f5bb31b5ef9a265c26c1464de192b6c79e42ff2b863c78ae903ddae05835",
+      "currentSha256": "5cb6f5bb31b5ef9a265c26c1464de192b6c79e42ff2b863c78ae903ddae05835",
+      "identityAndBytesMatch": true,
+      "size": 42
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java",
+      "baselineSha256": "adc5cbc4b5bf945024919c5d10cb8820116405efa7108bd93dde3df13f62f9b2",
+      "currentSha256": "adc5cbc4b5bf945024919c5d10cb8820116405efa7108bd93dde3df13f62f9b2",
+      "identityAndBytesMatch": true,
+      "size": 29074
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportController.java",
+      "baselineSha256": "525f75f273bac0c990b5a80e21600eb951be62e788cf562c18d4ad64384f2b74",
+      "currentSha256": "525f75f273bac0c990b5a80e21600eb951be62e788cf562c18d4ad64384f2b74",
+      "identityAndBytesMatch": true,
+      "size": 4941
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataImportExceptionHandler.java",
+      "baselineSha256": "7ed0d20381c22487259cfa3a8733b4135b7bc10d2e640e0ed35deca90105de7c",
+      "currentSha256": "7ed0d20381c22487259cfa3a8733b4135b7bc10d2e640e0ed35deca90105de7c",
+      "identityAndBytesMatch": true,
+      "size": 1827
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/api/ProductAttachmentController.java",
+      "baselineSha256": "608951824c1e689b77be906db76bda929035e7f1d622a791d4eaa9c72e8d3277",
+      "currentSha256": "608951824c1e689b77be906db76bda929035e7f1d622a791d4eaa9c72e8d3277",
+      "identityAndBytesMatch": true,
+      "size": 1601
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/api/package-info.java",
+      "baselineSha256": "720aaedef650320a3f8e88d29f20c17c2a0c2268369e02410d581ec5dab455ae",
+      "currentSha256": "720aaedef650320a3f8e88d29f20c17c2a0c2268369e02410d581ec5dab455ae",
+      "identityAndBytesMatch": true,
+      "size": 36
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java",
+      "baselineSha256": "6b9658de797eb8974bf9ac50ee8f3a61ff8da384131af762a20b89432f94c09f",
+      "currentSha256": "6b9658de797eb8974bf9ac50ee8f3a61ff8da384131af762a20b89432f94c09f",
+      "identityAndBytesMatch": true,
+      "size": 40119
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java",
+      "baselineSha256": "9725c356dd2092b0c3096e932780b82c697d56aac0f18a2dba56e815fea5679f",
+      "currentSha256": "9725c356dd2092b0c3096e932780b82c697d56aac0f18a2dba56e815fea5679f",
+      "identityAndBytesMatch": true,
+      "size": 12587
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java",
+      "baselineSha256": "cef0a89256987aa66caf299a67130c1b03029a3bbb7b67e217e2a37d2d3a0f54",
+      "currentSha256": "cef0a89256987aa66caf299a67130c1b03029a3bbb7b67e217e2a37d2d3a0f54",
+      "identityAndBytesMatch": true,
+      "size": 46724
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportWorkbookService.java",
+      "baselineSha256": "926ea26b00d74f2ec3ffab5c72ce6af1e2104773f7fb4c9d2febbec670c657db",
+      "currentSha256": "926ea26b00d74f2ec3ffab5c72ce6af1e2104773f7fb4c9d2febbec670c657db",
+      "identityAndBytesMatch": true,
+      "size": 45595
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java",
+      "baselineSha256": "4eebab3c0c1eff8903be1892cd307275574aca499a65009670d51ef3a64e6529",
+      "currentSha256": "4eebab3c0c1eff8903be1892cd307275574aca499a65009670d51ef3a64e6529",
+      "identityAndBytesMatch": true,
+      "size": 41015
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentService.java",
+      "baselineSha256": "9e1ba5cacbff69d1302c114e5b3a96609dfba22cff168e96d4514413bb82a2c7",
+      "currentSha256": "9e1ba5cacbff69d1302c114e5b3a96609dfba22cff168e96d4514413bb82a2c7",
+      "identityAndBytesMatch": true,
+      "size": 3890
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentValidator.java",
+      "baselineSha256": "efc84523779f169f47d764f2478d2f8be29050eeb96230971a66924ce66c5e48",
+      "currentSha256": "efc84523779f169f47d764f2478d2f8be29050eeb96230971a66924ce66c5e48",
+      "identityAndBytesMatch": true,
+      "size": 13154
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/ProductReferencePrice.java",
+      "baselineSha256": "5f78236b09b562c2c10094ad6c9db21f68e1f7a56abf340da2c6b6723ef58a19",
+      "currentSha256": "5f78236b09b562c2c10094ad6c9db21f68e1f7a56abf340da2c6b6723ef58a19",
+      "identityAndBytesMatch": true,
+      "size": 1151
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/package-info.java",
+      "baselineSha256": "18fb93c60fdf5910a22be5442775f8e322923256d978df336e69869ea51d5e28",
+      "currentSha256": "18fb93c60fdf5910a22be5442775f8e322923256d978df336e69869ea51d5e28",
+      "identityAndBytesMatch": true,
+      "size": 44
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/controller/package-info.java",
+      "baselineSha256": "4c39082c83978ba54bd50e485336c5a8b520bb2e8247dadabc22ff43136ef32b",
+      "currentSha256": "4c39082c83978ba54bd50e485336c5a8b520bb2e8247dadabc22ff43136ef32b",
+      "identityAndBytesMatch": true,
+      "size": 43
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/domain/package-info.java",
+      "baselineSha256": "d31cd1735f6a0971bd0ba5df65653a54a98002439ab552601c9c8f8ae082d8eb",
+      "currentSha256": "d31cd1735f6a0971bd0ba5df65653a54a98002439ab552601c9c8f8ae082d8eb",
+      "identityAndBytesMatch": true,
+      "size": 39
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/infrastructure/package-info.java",
+      "baselineSha256": "7c2c8e667389840f680808500c51a6390935832decef626c7d403f9b20fa1162",
+      "currentSha256": "7c2c8e667389840f680808500c51a6390935832decef626c7d403f9b20fa1162",
+      "identityAndBytesMatch": true,
+      "size": 47
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/package-info.java",
+      "baselineSha256": "5c258dcd2d39beb13e962e4e37169aac025172ebcf49f2849447ec69a5367038",
+      "currentSha256": "5c258dcd2d39beb13e962e4e37169aac025172ebcf49f2849447ec69a5367038",
+      "identityAndBytesMatch": true,
+      "size": 109
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/repository/package-info.java",
+      "baselineSha256": "a4b53114e64ba69d9afc778d8685e0c2015fb5b320034d0f697e4a4dbcee6a1f",
+      "currentSha256": "a4b53114e64ba69d9afc778d8685e0c2015fb5b320034d0f697e4a4dbcee6a1f",
+      "identityAndBytesMatch": true,
+      "size": 43
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/api/OutsourcingController.java",
+      "baselineSha256": "5392d455fd9f9846ee5e50c20953bae159866c9f9146850930985decbc1b8ee1",
+      "currentSha256": "5392d455fd9f9846ee5e50c20953bae159866c9f9146850930985decbc1b8ee1",
+      "identityAndBytesMatch": true,
+      "size": 7773
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/api/package-info.java",
+      "baselineSha256": "f540e2ff8c3f68e09bd5a0690390b1da5faaad693d38dd790c5f193295319fca",
+      "currentSha256": "f540e2ff8c3f68e09bd5a0690390b1da5faaad693d38dd790c5f193295319fca",
+      "identityAndBytesMatch": true,
+      "size": 37
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+      "baselineSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+      "currentSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+      "identityAndBytesMatch": true,
+      "size": 52640
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingSurfaceAppService.java",
+      "baselineSha256": "1412ef07c3debd5b6fa89b10ecef5cacc99601283d3114368046c7d201f65612",
+      "currentSha256": "1412ef07c3debd5b6fa89b10ecef5cacc99601283d3114368046c7d201f65612",
+      "identityAndBytesMatch": true,
+      "size": 1093
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/application/package-info.java",
+      "baselineSha256": "9e379355b670450d9742a3300398b82b5a779bcc4ec9b53a7747c137e394e0fa",
+      "currentSha256": "9e379355b670450d9742a3300398b82b5a779bcc4ec9b53a7747c137e394e0fa",
+      "identityAndBytesMatch": true,
+      "size": 45
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/controller/package-info.java",
+      "baselineSha256": "4e96a001fc0ad17cff57e897cf3c491a8d74fd64710827edf3138066a25fe049",
+      "currentSha256": "4e96a001fc0ad17cff57e897cf3c491a8d74fd64710827edf3138066a25fe049",
+      "identityAndBytesMatch": true,
+      "size": 44
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/domain/package-info.java",
+      "baselineSha256": "c612c3388959b993c3570f7cc655a89782ab9d970b778f18f6349a31dcf73e56",
+      "currentSha256": "c612c3388959b993c3570f7cc655a89782ab9d970b778f18f6349a31dcf73e56",
+      "identityAndBytesMatch": true,
+      "size": 40
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/infrastructure/package-info.java",
+      "baselineSha256": "f384ea67c11e37c7af50d75d84b43dfd4781f37101348d0301d7ebe34c7a962c",
+      "currentSha256": "f384ea67c11e37c7af50d75d84b43dfd4781f37101348d0301d7ebe34c7a962c",
+      "identityAndBytesMatch": true,
+      "size": 48
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/package-info.java",
+      "baselineSha256": "9cf1166b5f636ff83431a3723e7ece813009b3589fbc26e4776b713ba5f186a4",
+      "currentSha256": "9cf1166b5f636ff83431a3723e7ece813009b3589fbc26e4776b713ba5f186a4",
+      "identityAndBytesMatch": true,
+      "size": 110
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/outsourcing/repository/package-info.java",
+      "baselineSha256": "9065f92b8eb52e6137f358c6ff22a50449352e490d334cd28328f562099b3b01",
+      "currentSha256": "9065f92b8eb52e6137f358c6ff22a50449352e490d334cd28328f562099b3b01",
+      "identityAndBytesMatch": true,
+      "size": 44
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/api/MaterialReturnController.java",
+      "baselineSha256": "44dc3491321911c46c43897faa51548618a4ae18de1892c83392662989c7e469",
+      "currentSha256": "44dc3491321911c46c43897faa51548618a4ae18de1892c83392662989c7e469",
+      "identityAndBytesMatch": true,
+      "size": 1876
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/api/MaterialScrapController.java",
+      "baselineSha256": "f7ca115ace019c4718063c2f5bb35eacecc318fa742b45044b9e196f98b9d9f5",
+      "currentSha256": "f7ca115ace019c4718063c2f5bb35eacecc318fa742b45044b9e196f98b9d9f5",
+      "identityAndBytesMatch": true,
+      "size": 3633
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/api/ProductionController.java",
+      "baselineSha256": "018535363fcf45c5d8baf7cdbe44ea8f481da662531191732689047488306ded",
+      "currentSha256": "018535363fcf45c5d8baf7cdbe44ea8f481da662531191732689047488306ded",
+      "identityAndBytesMatch": true,
+      "size": 10521
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/api/package-info.java",
+      "baselineSha256": "5337e4d3df50c7c54ff19bab3834fb8bec66ecf3c5c4ec91b4573c4388a6120b",
+      "currentSha256": "5337e4d3df50c7c54ff19bab3834fb8bec66ecf3c5c4ec91b4573c4388a6120b",
+      "identityAndBytesMatch": true,
+      "size": 36
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+      "baselineSha256": "95339b598dc28ea974364f5dc9f8fdf4ef82f7637b772f444ab372838833515c",
+      "currentSha256": "95339b598dc28ea974364f5dc9f8fdf4ef82f7637b772f444ab372838833515c",
+      "identityAndBytesMatch": true,
+      "size": 50810
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java",
+      "baselineSha256": "e27aa6551063c70231561617e3afb4b73348536d7e539110a790839e69f1662b",
+      "currentSha256": "e27aa6551063c70231561617e3afb4b73348536d7e539110a790839e69f1662b",
+      "identityAndBytesMatch": true,
+      "size": 21551
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapAppService.java",
+      "baselineSha256": "617c19e5e1e64366256a3b33efcb7b524bc6f91452cf2c5cb1d1299b416f91a0",
+      "currentSha256": "617c19e5e1e64366256a3b33efcb7b524bc6f91452cf2c5cb1d1299b416f91a0",
+      "identityAndBytesMatch": true,
+      "size": 38954
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapReportQuerySpec.java",
+      "baselineSha256": "3e5c3c99b7fc80cd702f84030ce94e2e305cf36a71809ca02b76a9bf648f6417",
+      "currentSha256": "3e5c3c99b7fc80cd702f84030ce94e2e305cf36a71809ca02b76a9bf648f6417",
+      "identityAndBytesMatch": true,
+      "size": 5219
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/ProductInAppService.java",
+      "baselineSha256": "fd2e42ae92fc1ca865b50a7f52275ad9d9f25880a01bbd822090c690fef593d1",
+      "currentSha256": "fd2e42ae92fc1ca865b50a7f52275ad9d9f25880a01bbd822090c690fef593d1",
+      "identityAndBytesMatch": true,
+      "size": 48951
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionKitQuery.java",
+      "baselineSha256": "7cab471bffc931c1e5be69ec6e35edd96aded6d65906c969af33468565a46942",
+      "currentSha256": "7cab471bffc931c1e5be69ec6e35edd96aded6d65906c969af33468565a46942",
+      "identityAndBytesMatch": true,
+      "size": 4857
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java",
+      "baselineSha256": "4b7ff515e3a41b07949c5a0a957a822601e6eee1f26710784b0891644f13a13b",
+      "currentSha256": "4b7ff515e3a41b07949c5a0a957a822601e6eee1f26710784b0891644f13a13b",
+      "identityAndBytesMatch": true,
+      "size": 113103
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/package-info.java",
+      "baselineSha256": "e4a380853742c79c00719c4d9523bac226e72e90f88224292ea7a14856a2ec09",
+      "currentSha256": "e4a380853742c79c00719c4d9523bac226e72e90f88224292ea7a14856a2ec09",
+      "identityAndBytesMatch": true,
+      "size": 44
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/controller/package-info.java",
+      "baselineSha256": "f0066bac8708d7b2f562424e9b53d4a56473f11328b21a058e98acbe63d665cb",
+      "currentSha256": "f0066bac8708d7b2f562424e9b53d4a56473f11328b21a058e98acbe63d665cb",
+      "identityAndBytesMatch": true,
+      "size": 43
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/domain/package-info.java",
+      "baselineSha256": "ca63cd760b54a005bed1e04fb96bb4cd40228cc905f200b5359b4ac7fb7044f1",
+      "currentSha256": "ca63cd760b54a005bed1e04fb96bb4cd40228cc905f200b5359b4ac7fb7044f1",
+      "identityAndBytesMatch": true,
+      "size": 39
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/infrastructure/package-info.java",
+      "baselineSha256": "4ac78bc0d39e7b3959043154a5b1c54bf93aff24248924676c7a89cf9bef1edd",
+      "currentSha256": "4ac78bc0d39e7b3959043154a5b1c54bf93aff24248924676c7a89cf9bef1edd",
+      "identityAndBytesMatch": true,
+      "size": 47
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/package-info.java",
+      "baselineSha256": "bdca63a3fbbbf75db2893986f863da4a05f692dd2c02adadafc6345015645b0c",
+      "currentSha256": "bdca63a3fbbbf75db2893986f863da4a05f692dd2c02adadafc6345015645b0c",
+      "identityAndBytesMatch": true,
+      "size": 108
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/repository/package-info.java",
+      "baselineSha256": "4c3f6e2e668441ffac028f8877217f43f3726e3ebf4ce9e6c71c5900fb697bd8",
+      "currentSha256": "4c3f6e2e668441ffac028f8877217f43f3726e3ebf4ce9e6c71c5900fb697bd8",
+      "identityAndBytesMatch": true,
+      "size": 43
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java",
+      "baselineSha256": "214b92793a61533546e646bf0abfe2e9050f96ff58f57e7581c241c15e688b67",
+      "currentSha256": "214b92793a61533546e646bf0abfe2e9050f96ff58f57e7581c241c15e688b67",
+      "identityAndBytesMatch": true,
+      "size": 3132
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseOrderController.java",
+      "baselineSha256": "e98e40ac204ca9239c621fe97c46a24e37aaecde2cbc3d432a3c069d029a5119",
+      "currentSha256": "e98e40ac204ca9239c621fe97c46a24e37aaecde2cbc3d432a3c069d029a5119",
+      "identityAndBytesMatch": true,
+      "size": 2686
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchasePlanController.java",
+      "baselineSha256": "4bacac1fddf4b60a346373dc31b045ea6430f2177084e9a49ff621f0233a7dd9",
+      "currentSha256": "4bacac1fddf4b60a346373dc31b045ea6430f2177084e9a49ff621f0233a7dd9",
+      "identityAndBytesMatch": true,
+      "size": 1839
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseRequisitionController.java",
+      "baselineSha256": "2e8f4def9d65588eeee30aa59ae16feff798c3e28890ce877ffc0ff6f5ec2063",
+      "currentSha256": "2e8f4def9d65588eeee30aa59ae16feff798c3e28890ce877ffc0ff6f5ec2063",
+      "identityAndBytesMatch": true,
+      "size": 2170
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java",
+      "baselineSha256": "e3d5d0936772e4d8c7bcdad2cccfd06e444ec6e85d6db26ee83d2df2fdc6ebfb",
+      "currentSha256": "e3d5d0936772e4d8c7bcdad2cccfd06e444ec6e85d6db26ee83d2df2fdc6ebfb",
+      "identityAndBytesMatch": true,
+      "size": 3061
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/package-info.java",
+      "baselineSha256": "51b67d9002a1e312ecc2e2d2156fa2abdf6e90e20b4e853ed196a7266ffbd33c",
+      "currentSha256": "51b67d9002a1e312ecc2e2d2156fa2abdf6e90e20b4e853ed196a7266ffbd33c",
+      "identityAndBytesMatch": true,
+      "size": 34
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+      "baselineSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+      "currentSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+      "identityAndBytesMatch": true,
+      "size": 36203
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+      "baselineSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+      "currentSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+      "identityAndBytesMatch": true,
+      "size": 44763
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java",
+      "baselineSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+      "currentSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+      "identityAndBytesMatch": true,
+      "size": 19962
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java",
+      "baselineSha256": "438bdb2bf3ead7152cb5c2beb4f20cc343078d3f23e7584eac8652ff455bbaf1",
+      "currentSha256": "438bdb2bf3ead7152cb5c2beb4f20cc343078d3f23e7584eac8652ff455bbaf1",
+      "identityAndBytesMatch": true,
+      "size": 43677
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+      "baselineSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+      "currentSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+      "identityAndBytesMatch": true,
+      "size": 24492
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/package-info.java",
+      "baselineSha256": "26ac2c246cccb48dda647c8e328047d099020e6c1634bb9d5a83c7c8bbbba0e1",
+      "currentSha256": "26ac2c246cccb48dda647c8e328047d099020e6c1634bb9d5a83c7c8bbbba0e1",
+      "identityAndBytesMatch": true,
+      "size": 42
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/controller/package-info.java",
+      "baselineSha256": "c79a0f9fcb60ac73cd23d38ee586f77ff47522c98a79a7f5b82b20ee1d9bc871",
+      "currentSha256": "c79a0f9fcb60ac73cd23d38ee586f77ff47522c98a79a7f5b82b20ee1d9bc871",
+      "identityAndBytesMatch": true,
+      "size": 41
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/domain/package-info.java",
+      "baselineSha256": "0e6ab6edcced9534e56774091837b14171300a37759f9579f2a125c7086a9103",
+      "currentSha256": "0e6ab6edcced9534e56774091837b14171300a37759f9579f2a125c7086a9103",
+      "identityAndBytesMatch": true,
+      "size": 37
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/infrastructure/package-info.java",
+      "baselineSha256": "2b90cbd2e623ec91d1b6d84ce744b693bed95c4aa6dae0cc6ab923a4af35914e",
+      "currentSha256": "2b90cbd2e623ec91d1b6d84ce744b693bed95c4aa6dae0cc6ab923a4af35914e",
+      "identityAndBytesMatch": true,
+      "size": 45
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/package-info.java",
+      "baselineSha256": "5fe277693e044c947c8cb259ee2033b8f2aad0d0babab5db10b6fe2314a689fe",
+      "currentSha256": "5fe277693e044c947c8cb259ee2033b8f2aad0d0babab5db10b6fe2314a689fe",
+      "identityAndBytesMatch": true,
+      "size": 104
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/repository/package-info.java",
+      "baselineSha256": "1c7c000474940653886a87b1613a4f9bc01bef250508de106a17f7bc6ad11dbc",
+      "currentSha256": "1c7c000474940653886a87b1613a4f9bc01bef250508de106a17f7bc6ad11dbc",
+      "identityAndBytesMatch": true,
+      "size": 41
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java",
+      "baselineSha256": "d835a259b5602be778af9c92f7ba74e59a0de10d4c2388b54647facae8538f6f",
+      "currentSha256": "d835a259b5602be778af9c92f7ba74e59a0de10d4c2388b54647facae8538f6f",
+      "identityAndBytesMatch": true,
+      "size": 54280
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/api/ReportQueryController.java",
+      "baselineSha256": "7e43c4249d70e11e4ff6f956166e896e6051d779be7c74a9501c5660049768b8",
+      "currentSha256": "7e43c4249d70e11e4ff6f956166e896e6051d779be7c74a9501c5660049768b8",
+      "identityAndBytesMatch": true,
+      "size": 5435
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/api/package-info.java",
+      "baselineSha256": "d7da8010005251259e4cb3c83cf47e85be4ee2e4b7fda0519450d226e0a032a4",
+      "currentSha256": "d7da8010005251259e4cb3c83cf47e85be4ee2e4b7fda0519450d226e0a032a4",
+      "identityAndBytesMatch": true,
+      "size": 33
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/NormalizedReportQuery.java",
+      "baselineSha256": "a5440c48cd916f80fdc33bc044ff6215df9d7bb584ddf5253c5b2cba59f7d4d1",
+      "currentSha256": "a5440c48cd916f80fdc33bc044ff6215df9d7bb584ddf5253c5b2cba59f7d4d1",
+      "identityAndBytesMatch": true,
+      "size": 1452
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportCsvWriter.java",
+      "baselineSha256": "6f65837dc211174c6a38b86136f6a7a9a6e4dad6cdad55ae82ca9a9c7d16a802",
+      "currentSha256": "6f65837dc211174c6a38b86136f6a7a9a6e4dad6cdad55ae82ca9a9c7d16a802",
+      "identityAndBytesMatch": true,
+      "size": 6966
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportExportArtifact.java",
+      "baselineSha256": "87d4aa07bde3477a5537ca73229b545ea40ec7850ab66c08b82f385be18c209c",
+      "currentSha256": "87d4aa07bde3477a5537ca73229b545ea40ec7850ab66c08b82f385be18c209c",
+      "identityAndBytesMatch": true,
+      "size": 2181
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportExportCleanupManager.java",
+      "baselineSha256": "27035d7d6a6e9695b59a90e97e08eff524cc5bc83adbe435ee0047042f049a07",
+      "currentSha256": "27035d7d6a6e9695b59a90e97e08eff524cc5bc83adbe435ee0047042f049a07",
+      "identityAndBytesMatch": true,
+      "size": 13487
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryParser.java",
+      "baselineSha256": "ce3bcea449579721dfae37034cce405d1b3031ab39cd9e7f25d77c6d59c6c827",
+      "currentSha256": "ce3bcea449579721dfae37034cce405d1b3031ab39cd9e7f25d77c6d59c6c827",
+      "identityAndBytesMatch": true,
+      "size": 11217
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryPlan.java",
+      "baselineSha256": "00754a8b660f04a3bb28125e4ed827529553909efcf4c2ac16ef2ad711050438",
+      "currentSha256": "00754a8b660f04a3bb28125e4ed827529553909efcf4c2ac16ef2ad711050438",
+      "identityAndBytesMatch": true,
+      "size": 2980
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryPlanner.java",
+      "baselineSha256": "2e8f04655ddc6569eb8da5c1767eabda6b04af44e3519070a93395f8ef7ee8f0",
+      "currentSha256": "2e8f04655ddc6569eb8da5c1767eabda6b04af44e3519070a93395f8ef7ee8f0",
+      "identityAndBytesMatch": true,
+      "size": 6031
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryResponse.java",
+      "baselineSha256": "f7b7d6d2cbe94b6c620e5edf1ed440444f8fa385fc0f84d1aaccc777b4d9a323",
+      "currentSha256": "f7b7d6d2cbe94b6c620e5edf1ed440444f8fa385fc0f84d1aaccc777b4d9a323",
+      "identityAndBytesMatch": true,
+      "size": 2395
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportQueryService.java",
+      "baselineSha256": "bf889db438179e2c2f70a8d7d77095ac22a86f23ff4d716cc26c4b594f6fd764",
+      "currentSha256": "bf889db438179e2c2f70a8d7d77095ac22a86f23ff4d716cc26c4b594f6fd764",
+      "identityAndBytesMatch": true,
+      "size": 14811
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportQuerySpec.java",
+      "baselineSha256": "83b72c0298ff325c8f05ca90247d859faa7bb7364ae4cd065266c775929737fa",
+      "currentSha256": "83b72c0298ff325c8f05ca90247d859faa7bb7364ae4cd065266c775929737fa",
+      "identityAndBytesMatch": true,
+      "size": 44643
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/ReportQuerySpecRegistry.java",
+      "baselineSha256": "14fc88abd5cf90d39e57832fbceee62b8c9dc4b100563e7b48f1983da326fb55",
+      "currentSha256": "14fc88abd5cf90d39e57832fbceee62b8c9dc4b100563e7b48f1983da326fb55",
+      "identityAndBytesMatch": true,
+      "size": 1450
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/SqlReportQueryExecutor.java",
+      "baselineSha256": "bbcfffcb16081a4218c6d581dd33ba8d368ee6acaa7b7556cc40e527a7386e84",
+      "currentSha256": "bbcfffcb16081a4218c6d581dd33ba8d368ee6acaa7b7556cc40e527a7386e84",
+      "identityAndBytesMatch": true,
+      "size": 11116
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/application/package-info.java",
+      "baselineSha256": "50e5f76ea049fbe5f7a59fff383a2309c00e5d057d4d83c7bdb6f9657233643d",
+      "currentSha256": "50e5f76ea049fbe5f7a59fff383a2309c00e5d057d4d83c7bdb6f9657233643d",
+      "identityAndBytesMatch": true,
+      "size": 41
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/controller/package-info.java",
+      "baselineSha256": "5e6e2d15e5a297f1928f6db7aabbf813a8d1f85f2da10693b3aa0edaeeb36f7f",
+      "currentSha256": "5e6e2d15e5a297f1928f6db7aabbf813a8d1f85f2da10693b3aa0edaeeb36f7f",
+      "identityAndBytesMatch": true,
+      "size": 40
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/domain/package-info.java",
+      "baselineSha256": "d18a7a5fe56c084d5b26daffb639cb5f3824cdb419958316b54d68ae681baf40",
+      "currentSha256": "d18a7a5fe56c084d5b26daffb639cb5f3824cdb419958316b54d68ae681baf40",
+      "identityAndBytesMatch": true,
+      "size": 36
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/infrastructure/package-info.java",
+      "baselineSha256": "95c06730e2e0be5dc73692eade646daaa2901e320f19225eecc7c6eac56f63e2",
+      "currentSha256": "95c06730e2e0be5dc73692eade646daaa2901e320f19225eecc7c6eac56f63e2",
+      "identityAndBytesMatch": true,
+      "size": 44
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/package-info.java",
+      "baselineSha256": "1252b39dfbc9bf7f3b09152fff892f0e2499faaa81793132a87ba3015af205dd",
+      "currentSha256": "1252b39dfbc9bf7f3b09152fff892f0e2499faaa81793132a87ba3015af205dd",
+      "identityAndBytesMatch": true,
+      "size": 102
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/reports/repository/package-info.java",
+      "baselineSha256": "bd4f4b649cdc4feef140d6e9a274b33474bf0a5f5cfd1cab638eec7102bb4baf",
+      "currentSha256": "bd4f4b649cdc4feef140d6e9a274b33474bf0a5f5cfd1cab638eec7102bb4baf",
+      "identityAndBytesMatch": true,
+      "size": 40
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/api/DeliveryNoticeController.java",
+      "baselineSha256": "df1ad2207417a44e2eea944a63c819e1c8a2cdce743744752b064ac0b0127c95",
+      "currentSha256": "df1ad2207417a44e2eea944a63c819e1c8a2cdce743744752b064ac0b0127c95",
+      "identityAndBytesMatch": true,
+      "size": 2875
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/api/SalesOrderController.java",
+      "baselineSha256": "1c03681874e39c3967d646e401a7fa31ffed9e5c380438ea45f54f3ad92aa672",
+      "currentSha256": "1c03681874e39c3967d646e401a7fa31ffed9e5c380438ea45f54f3ad92aa672",
+      "identityAndBytesMatch": true,
+      "size": 2977
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/api/SalesOutController.java",
+      "baselineSha256": "69d265fe8fa9a2c4334f0e60ee00a32dbb08490828b696021f6daee81fc076ed",
+      "currentSha256": "69d265fe8fa9a2c4334f0e60ee00a32dbb08490828b696021f6daee81fc076ed",
+      "identityAndBytesMatch": true,
+      "size": 3172
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/api/SalesPriceController.java",
+      "baselineSha256": "94ee13ca32b7d81c29ae972dc5f26b52b585933a4e2ab9ee8ee26a2346b201b0",
+      "currentSha256": "94ee13ca32b7d81c29ae972dc5f26b52b585933a4e2ab9ee8ee26a2346b201b0",
+      "identityAndBytesMatch": true,
+      "size": 1124
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/api/SalesQuoteController.java",
+      "baselineSha256": "5a3d0bdaa60991038c2f2d15b15d0a131adf73674bb82040c75a486bba94cfb9",
+      "currentSha256": "5a3d0bdaa60991038c2f2d15b15d0a131adf73674bb82040c75a486bba94cfb9",
+      "identityAndBytesMatch": true,
+      "size": 2960
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/api/SalesReturnController.java",
+      "baselineSha256": "a97d14bfe9b9161f471ec0b94b7bb7ae2513f56dd9a07ea9ad96cddcd5514f2c",
+      "currentSha256": "a97d14bfe9b9161f471ec0b94b7bb7ae2513f56dd9a07ea9ad96cddcd5514f2c",
+      "identityAndBytesMatch": true,
+      "size": 2812
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/api/package-info.java",
+      "baselineSha256": "3322c9849d90a0b63694f61a7bb670d0e2cda8622d9b9844b30cd3ea5e6fa254",
+      "currentSha256": "3322c9849d90a0b63694f61a7bb670d0e2cda8622d9b9844b30cd3ea5e6fa254",
+      "identityAndBytesMatch": true,
+      "size": 31
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+      "baselineSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+      "currentSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+      "identityAndBytesMatch": true,
+      "size": 28448
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+      "baselineSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+      "currentSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+      "identityAndBytesMatch": true,
+      "size": 22379
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+      "baselineSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+      "currentSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+      "identityAndBytesMatch": true,
+      "size": 45101
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesPriceMemoryService.java",
+      "baselineSha256": "5f66be927a8979433d288bce4bf23f867e0bdd85b96536733ec76746cb35c765",
+      "currentSha256": "5f66be927a8979433d288bce4bf23f867e0bdd85b96536733ec76746cb35c765",
+      "identityAndBytesMatch": true,
+      "size": 11659
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java",
+      "baselineSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+      "currentSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+      "identityAndBytesMatch": true,
+      "size": 16073
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesReportQuerySpec.java",
+      "baselineSha256": "3c95af24b73958436130596f39571e23aaa1474112f3dcbfa9d42f85c1bc838c",
+      "currentSha256": "3c95af24b73958436130596f39571e23aaa1474112f3dcbfa9d42f85c1bc838c",
+      "identityAndBytesMatch": true,
+      "size": 22996
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesReturnAppService.java",
+      "baselineSha256": "aae2ff1deced95bef3e0a75806753fd09486ef815088251516a840897ed65a4b",
+      "currentSha256": "aae2ff1deced95bef3e0a75806753fd09486ef815088251516a840897ed65a4b",
+      "identityAndBytesMatch": true,
+      "size": 44325
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/application/package-info.java",
+      "baselineSha256": "149cb654c9bf550d6581fca3fd857048fa2cb9f29784f521cd5b4e0703bc63ea",
+      "currentSha256": "149cb654c9bf550d6581fca3fd857048fa2cb9f29784f521cd5b4e0703bc63ea",
+      "identityAndBytesMatch": true,
+      "size": 39
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/controller/package-info.java",
+      "baselineSha256": "908df04358690b090190dfe891d1c29c567bcd63165d4a073e1fdcb8d254a1e4",
+      "currentSha256": "908df04358690b090190dfe891d1c29c567bcd63165d4a073e1fdcb8d254a1e4",
+      "identityAndBytesMatch": true,
+      "size": 38
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/domain/package-info.java",
+      "baselineSha256": "7d71f0e98c69b646a5fced1d3d2779fba1bcdd3552eedfa08d064edc229a045f",
+      "currentSha256": "7d71f0e98c69b646a5fced1d3d2779fba1bcdd3552eedfa08d064edc229a045f",
+      "identityAndBytesMatch": true,
+      "size": 34
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/infrastructure/package-info.java",
+      "baselineSha256": "202fc69b9ebd086c8d57d8d6b6dbe6d79019b18b567957afac3a3428946c74f0",
+      "currentSha256": "202fc69b9ebd086c8d57d8d6b6dbe6d79019b18b567957afac3a3428946c74f0",
+      "identityAndBytesMatch": true,
+      "size": 42
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/package-info.java",
+      "baselineSha256": "040a41f6284d282e57bcef499e68086088dc310343c3d89226fd174dd9ac98d5",
+      "currentSha256": "040a41f6284d282e57bcef499e68086088dc310343c3d89226fd174dd9ac98d5",
+      "identityAndBytesMatch": true,
+      "size": 98
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/sales/repository/package-info.java",
+      "baselineSha256": "a3a27b7ffabddca08282795b00f0a104d3f9b7b4080446534047b1e1baffb293",
+      "currentSha256": "a3a27b7ffabddca08282795b00f0a104d3f9b7b4080446534047b1e1baffb293",
+      "identityAndBytesMatch": true,
+      "size": 38
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java",
+      "baselineSha256": "1bb1f0bbf8d4238efe1a3975f1a3990b6ed4bbaa0101c70c061739c49df97647",
+      "currentSha256": "1bb1f0bbf8d4238efe1a3975f1a3990b6ed4bbaa0101c70c061739c49df97647",
+      "identityAndBytesMatch": true,
+      "size": 7370
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java",
+      "baselineSha256": "b1b9a5ba471b83b6b1e28efd4a9e5b31c7c5181b47a01c8ab2a9ca6216e9b541",
+      "currentSha256": "b1b9a5ba471b83b6b1e28efd4a9e5b31c7c5181b47a01c8ab2a9ca6216e9b541",
+      "identityAndBytesMatch": true,
+      "size": 1909
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockGuardInterceptor.java",
+      "baselineSha256": "51cf9c6f099a24854741a58e5ed9ba4b3d80e57ed738dc55fd166ffc4e725c6b",
+      "currentSha256": "51cf9c6f099a24854741a58e5ed9ba4b3d80e57ed738dc55fd166ffc4e725c6b",
+      "identityAndBytesMatch": true,
+      "size": 3093
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/NumberingController.java",
+      "baselineSha256": "91a2a91740f5f395ac28b3552085cf553590e5321c3c190d7ddb623bccc105d6",
+      "currentSha256": "91a2a91740f5f395ac28b3552085cf553590e5321c3c190d7ddb623bccc105d6",
+      "identityAndBytesMatch": true,
+      "size": 2050
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/ResponseStatusExceptionHandler.java",
+      "baselineSha256": "f87745a8f5940774d145414d6c8444cef462334650921e849fb0ef15372398d4",
+      "currentSha256": "f87745a8f5940774d145414d6c8444cef462334650921e849fb0ef15372398d4",
+      "identityAndBytesMatch": true,
+      "size": 3740
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/package-info.java",
+      "baselineSha256": "e6acfca7cbd8d58e6f6aa4161d643cb6d71418c04711702e960656bc58f7ebea",
+      "currentSha256": "e6acfca7cbd8d58e6f6aa4161d643cb6d71418c04711702e960656bc58f7ebea",
+      "identityAndBytesMatch": true,
+      "size": 32
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+      "baselineSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+      "currentSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+      "identityAndBytesMatch": true,
+      "size": 3475
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+      "baselineSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+      "currentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+      "identityAndBytesMatch": true,
+      "size": 57099
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/ConversionService.java",
+      "baselineSha256": "672d504a301a8b262bfb969d66ca4a613c5db3f4e68efa39f6cffa830dc1b639",
+      "currentSha256": "672d504a301a8b262bfb969d66ca4a613c5db3f4e68efa39f6cffa830dc1b639",
+      "identityAndBytesMatch": true,
+      "size": 11773
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+      "baselineSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+      "currentSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+      "identityAndBytesMatch": true,
+      "size": 9626
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java",
+      "baselineSha256": "6319533819f8386c5565e5ec3dde4a85341cfa0e081255c72367943fcfbd15ba",
+      "currentSha256": "6319533819f8386c5565e5ec3dde4a85341cfa0e081255c72367943fcfbd15ba",
+      "identityAndBytesMatch": true,
+      "size": 2611
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/FinancePosting.java",
+      "baselineSha256": "d17535d8c2980b865823707248e7cb0da515b42e567b4d1e92c63d6f0bfb8167",
+      "currentSha256": "d17535d8c2980b865823707248e7cb0da515b42e567b4d1e92c63d6f0bfb8167",
+      "identityAndBytesMatch": true,
+      "size": 129
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/InventoryPostingHook.java",
+      "baselineSha256": "f71809a7fe9c0a2fdeff218c22ab45e0850dfdc0cf7a7e498177e6321be6d004",
+      "currentSha256": "f71809a7fe9c0a2fdeff218c22ab45e0850dfdc0cf7a7e498177e6321be6d004",
+      "identityAndBytesMatch": true,
+      "size": 1213
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/LookupService.java",
+      "baselineSha256": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8",
+      "currentSha256": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8",
+      "identityAndBytesMatch": true,
+      "size": 2169
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+      "baselineSha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+      "currentSha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+      "identityAndBytesMatch": true,
+      "size": 18855
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationActor.java",
+      "baselineSha256": "160abe58efb6291627f8ae6f35fad50f60329988b4c9095bf5c91840ce2b965e",
+      "currentSha256": "160abe58efb6291627f8ae6f35fad50f60329988b4c9095bf5c91840ce2b965e",
+      "identityAndBytesMatch": true,
+      "size": 1876
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationActorProvider.java",
+      "baselineSha256": "49b41d33dfbe3fcb5634419d366f6b42391b02f9879b74b1e1bd185f91dc9e3a",
+      "currentSha256": "49b41d33dfbe3fcb5634419d366f6b42391b02f9879b74b1e1bd185f91dc9e3a",
+      "identityAndBytesMatch": true,
+      "size": 4385
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogCommand.java",
+      "baselineSha256": "0df658e1d53d0cf775c04f6b7a20225e0abe6cca6ca25c6346969182556f8c6a",
+      "currentSha256": "0df658e1d53d0cf775c04f6b7a20225e0abe6cca6ca25c6346969182556f8c6a",
+      "identityAndBytesMatch": true,
+      "size": 8544
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogFailureService.java",
+      "baselineSha256": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e",
+      "currentSha256": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e",
+      "identityAndBytesMatch": true,
+      "size": 6398
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "baselineSha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "currentSha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "identityAndBytesMatch": true,
+      "size": 8048
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/PostingContext.java",
+      "baselineSha256": "6f4dab44c5f4eec121b6a9113ae662d4973f34eee937ad3274095ad30e4cf1b3",
+      "currentSha256": "6f4dab44c5f4eec121b6a9113ae662d4973f34eee937ad3274095ad30e4cf1b3",
+      "identityAndBytesMatch": true,
+      "size": 1969
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/PostingHook.java",
+      "baselineSha256": "f328d33a6325c5326dc59e8eab417beb49f188d96aeeaa3a6e5072422f94b454",
+      "currentSha256": "f328d33a6325c5326dc59e8eab417beb49f188d96aeeaa3a6e5072422f94b454",
+      "identityAndBytesMatch": true,
+      "size": 152
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/PostingPipeline.java",
+      "baselineSha256": "9897becc22fef867f19a638e00723b0b120b5d0971c20b0368b44716208ec355",
+      "currentSha256": "9897becc22fef867f19a638e00723b0b120b5d0971c20b0368b44716208ec355",
+      "identityAndBytesMatch": true,
+      "size": 772
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+      "baselineSha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+      "currentSha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+      "identityAndBytesMatch": true,
+      "size": 6866
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/RedReverseGuardService.java",
+      "baselineSha256": "a23b35a8ff193e59fa337bdf36c2597deec33a51f44571b0bece15d94f3a5000",
+      "currentSha256": "a23b35a8ff193e59fa337bdf36c2597deec33a51f44571b0bece15d94f3a5000",
+      "identityAndBytesMatch": true,
+      "size": 2906
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/TaxAmountCalculator.java",
+      "baselineSha256": "f0fdf2e4eba7bda95770d4865afe4a332d0842533a66f8c0e1f618fd974ec61b",
+      "currentSha256": "f0fdf2e4eba7bda95770d4865afe4a332d0842533a66f8c0e1f618fd974ec61b",
+      "identityAndBytesMatch": true,
+      "size": 1448
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+      "baselineSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+      "currentSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+      "identityAndBytesMatch": true,
+      "size": 1301
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/package-info.java",
+      "baselineSha256": "5246bf6a08ae1ef09b0b6d9c479b136e4a3f20a6b13806d2274b88ec26fd9c22",
+      "currentSha256": "5246bf6a08ae1ef09b0b6d9c479b136e4a3f20a6b13806d2274b88ec26fd9c22",
+      "identityAndBytesMatch": true,
+      "size": 40
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/domain/BillStatus.java",
+      "baselineSha256": "8a61a5e7b869bdd325d86ed64716da5e41c0f6fb74ec0fcff41096260e12d653",
+      "currentSha256": "8a61a5e7b869bdd325d86ed64716da5e41c0f6fb74ec0fcff41096260e12d653",
+      "identityAndBytesMatch": true,
+      "size": 128
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/domain/BusinessException.java",
+      "baselineSha256": "ad38d90d3664575e0733adbbd81835e3d909197955ef44d52f77c78f06258a65",
+      "currentSha256": "ad38d90d3664575e0733adbbd81835e3d909197955ef44d52f77c78f06258a65",
+      "identityAndBytesMatch": true,
+      "size": 173
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/domain/package-info.java",
+      "baselineSha256": "9b627f3eae6dbee41ead759e426d93a42bbe1f96fe7d072b7114404f8de6bbf1",
+      "currentSha256": "9b627f3eae6dbee41ead759e426d93a42bbe1f96fe7d072b7114404f8de6bbf1",
+      "identityAndBytesMatch": true,
+      "size": 90
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/AccountSetController.java",
+      "baselineSha256": "8a127fe2e1a46e0bb54cc5a1490547c995efdc90453aa73cbad07996b21969bd",
+      "currentSha256": "8a127fe2e1a46e0bb54cc5a1490547c995efdc90453aa73cbad07996b21969bd",
+      "identityAndBytesMatch": true,
+      "size": 5529
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/BackupLocationController.java",
+      "baselineSha256": "bc2a7dfd092b8bdd317168c55c0c125fcae14d7af6e4b99fd466c328748ae94b",
+      "currentSha256": "bc2a7dfd092b8bdd317168c55c0c125fcae14d7af6e4b99fd466c328748ae94b",
+      "identityAndBytesMatch": true,
+      "size": 1115
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/ListFilterPresetController.java",
+      "baselineSha256": "89177e58f6637a0f6db90b5879f82ff5a4c64ba562f49392374948d36fac40ef",
+      "currentSha256": "89177e58f6637a0f6db90b5879f82ff5a4c64ba562f49392374948d36fac40ef",
+      "identityAndBytesMatch": true,
+      "size": 11012
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/ListStubController.java",
+      "baselineSha256": "bad52ef2f6f9194434947aaba6056026b90896f6de8bf3694888cd86ee06e67e",
+      "currentSha256": "bad52ef2f6f9194434947aaba6056026b90896f6de8bf3694888cd86ee06e67e",
+      "identityAndBytesMatch": true,
+      "size": 12587
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/NotificationProviderSettingsController.java",
+      "baselineSha256": "3de3ada55510557f1b62c382d4abb798433720b940b52120c93e92da78115d32",
+      "currentSha256": "3de3ada55510557f1b62c382d4abb798433720b940b52120c93e92da78115d32",
+      "identityAndBytesMatch": true,
+      "size": 2591
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/RegressionFixtureController.java",
+      "baselineSha256": "1ff4a19a0784f591ca3b8405e192519bf3c3739b0e62d612b13f69a2a382e732",
+      "currentSha256": "1ff4a19a0784f591ca3b8405e192519bf3c3739b0e62d612b13f69a2a382e732",
+      "identityAndBytesMatch": true,
+      "size": 6924
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/RolePermissionController.java",
+      "baselineSha256": "5dbe826b2b2f7cab009f3f4d88326c9de44dbad6ebf77632d413a0905f7b471c",
+      "currentSha256": "5dbe826b2b2f7cab009f3f4d88326c9de44dbad6ebf77632d413a0905f7b471c",
+      "identityAndBytesMatch": true,
+      "size": 10280
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/SecuritySettingsController.java",
+      "baselineSha256": "e9ecb11e1a7ffdedfca5ed0e507e09e9a163710a0cde6008df274a5d6d159fee",
+      "currentSha256": "e9ecb11e1a7ffdedfca5ed0e507e09e9a163710a0cde6008df274a5d6d159fee",
+      "identityAndBytesMatch": true,
+      "size": 3433
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/SystemHealthController.java",
+      "baselineSha256": "5f1bfb2a9f5a76325dd66b3168ee2ca0cac210c3584944dca1d283b06f6813bb",
+      "currentSha256": "5f1bfb2a9f5a76325dd66b3168ee2ca0cac210c3584944dca1d283b06f6813bb",
+      "identityAndBytesMatch": true,
+      "size": 2042
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java",
+      "baselineSha256": "f0a2c0abd842f6c8f70a1efa9efa872011e5978a8ad0b2116ba09fcb9788c377",
+      "currentSha256": "f0a2c0abd842f6c8f70a1efa9efa872011e5978a8ad0b2116ba09fcb9788c377",
+      "identityAndBytesMatch": true,
+      "size": 5474
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java",
+      "baselineSha256": "aa07baba9a35bf51438562d9c60e7c0c3eb79177dd57cf52282e412cb81df43d",
+      "currentSha256": "aa07baba9a35bf51438562d9c60e7c0c3eb79177dd57cf52282e412cb81df43d",
+      "identityAndBytesMatch": true,
+      "size": 46353
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetInitializationService.java",
+      "baselineSha256": "c1f36a7fd7e48987949132ca67a643c600747505f882a763a5cfea3759b8809e",
+      "currentSha256": "c1f36a7fd7e48987949132ca67a643c600747505f882a763a5cfea3759b8809e",
+      "identityAndBytesMatch": true,
+      "size": 5957
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetInventoryActivationService.java",
+      "baselineSha256": "afec23e62f7bdf988afe817febf25d5a910fa30c46ff9ee09fc80d22993a973e",
+      "currentSha256": "afec23e62f7bdf988afe817febf25d5a910fa30c46ff9ee09fc80d22993a973e",
+      "identityAndBytesMatch": true,
+      "size": 12529
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetMaintenanceService.java",
+      "baselineSha256": "c1c92fea5bc7b855157e321c38e92938cd63661e47a80a0d8a5539326d80fc63",
+      "currentSha256": "c1c92fea5bc7b855157e321c38e92938cd63661e47a80a0d8a5539326d80fc63",
+      "identityAndBytesMatch": true,
+      "size": 19684
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetManagementService.java",
+      "baselineSha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+      "currentSha256": "b0152c6a97cebb1d21299d2d3b389b99f525837136a82f0d520cceab681e4163",
+      "identityAndBytesMatch": true,
+      "size": 12906
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/BackupLocationService.java",
+      "baselineSha256": "d8a8876698ff4825cc58f8503981e7cb4b089a9598c968b46d096a208dc4d871",
+      "currentSha256": "d8a8876698ff4825cc58f8503981e7cb4b089a9598c968b46d096a208dc4d871",
+      "identityAndBytesMatch": true,
+      "size": 5008
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/EmployeeAccountLinkService.java",
+      "baselineSha256": "7688b0e88553d06819c977aa193f787fe4ff22f2ba350b3d4d95b8b8dead459d",
+      "currentSha256": "7688b0e88553d06819c977aa193f787fe4ff22f2ba350b3d4d95b8b8dead459d",
+      "identityAndBytesMatch": true,
+      "size": 15645
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/ListFilterPresetAccessPolicy.java",
+      "baselineSha256": "528a5be31459f4599d6b00a1145513fffe6958d3dfb40deac8d1181e77c063ad",
+      "currentSha256": "528a5be31459f4599d6b00a1145513fffe6958d3dfb40deac8d1181e77c063ad",
+      "identityAndBytesMatch": true,
+      "size": 3258
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/NotificationProviderService.java",
+      "baselineSha256": "7ad63f7dbc12711c43536a88080df529007751404641f4b8528cebed89c22eb3",
+      "currentSha256": "7ad63f7dbc12711c43536a88080df529007751404641f4b8528cebed89c22eb3",
+      "identityAndBytesMatch": true,
+      "size": 6430
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/NotificationRetryService.java",
+      "baselineSha256": "bab1ad48efe5af463f698748825c4143b1a2182311469e8c9900edbd12eabbea",
+      "currentSha256": "bab1ad48efe5af463f698748825c4143b1a2182311469e8c9900edbd12eabbea",
+      "identityAndBytesMatch": true,
+      "size": 4201
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/PasswordResetRequestService.java",
+      "baselineSha256": "e0a2a0c44cbe940289c0c47664624c6211adbf159940b883b9c24340baa6b3b8",
+      "currentSha256": "e0a2a0c44cbe940289c0c47664624c6211adbf159940b883b9c24340baa6b3b8",
+      "identityAndBytesMatch": true,
+      "size": 6807
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/DefaultStubListQueryAdapter.java",
+      "baselineSha256": "5bf2bdb8d97990949725e113b20a6a631b0969a074616e51d22ca3f4ae18681a",
+      "currentSha256": "5bf2bdb8d97990949725e113b20a6a631b0969a074616e51d22ca3f4ae18681a",
+      "identityAndBytesMatch": true,
+      "size": 498
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListExportColumn.java",
+      "baselineSha256": "c88bcd8e7d2ec7e7148facbfdd4b5a49aa6ba4131b90b379b476e278477f6674",
+      "currentSha256": "c88bcd8e7d2ec7e7148facbfdd4b5a49aa6ba4131b90b379b476e278477f6674",
+      "identityAndBytesMatch": true,
+      "size": 108
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListExportColumnProvider.java",
+      "baselineSha256": "a728730df272793aa8eaecf5faa2ef1ecd6e37f7e45c8c85faf6547d362b48b8",
+      "currentSha256": "a728730df272793aa8eaecf5faa2ef1ecd6e37f7e45c8c85faf6547d362b48b8",
+      "identityAndBytesMatch": true,
+      "size": 4050
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryAdapter.java",
+      "baselineSha256": "95437cd3caef98aa8ad6a6d44c230dd342b4276ad5085cdd20ed81d00728911b",
+      "currentSha256": "95437cd3caef98aa8ad6a6d44c230dd342b4276ad5085cdd20ed81d00728911b",
+      "identityAndBytesMatch": true,
+      "size": 249
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContract.java",
+      "baselineSha256": "f54cef9df0371512168adae47ef50f6425d002f9bfb9f5929525729dd6dc8a1e",
+      "currentSha256": "f54cef9df0371512168adae47ef50f6425d002f9bfb9f5929525729dd6dc8a1e",
+      "identityAndBytesMatch": true,
+      "size": 400
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java",
+      "baselineSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+      "currentSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+      "identityAndBytesMatch": true,
+      "size": 12799
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryRequest.java",
+      "baselineSha256": "eaba9da18cad5c284e1151809276b15c0d1aa5a32520d11cdcee947d61ce039e",
+      "currentSha256": "eaba9da18cad5c284e1151809276b15c0d1aa5a32520d11cdcee947d61ce039e",
+      "identityAndBytesMatch": true,
+      "size": 1330
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryResult.java",
+      "baselineSha256": "67e289d6c8310f0c1193657cadf8a81dd5195b4817fba762bb1a36bdbf6aeff5",
+      "currentSha256": "67e289d6c8310f0c1193657cadf8a81dd5195b4817fba762bb1a36bdbf6aeff5",
+      "identityAndBytesMatch": true,
+      "size": 578
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryService.java",
+      "baselineSha256": "7e766f638c4ac1806a81cac32ef25a19d217b0561828a2cd66e8a52bd53bc362",
+      "currentSha256": "7e766f638c4ac1806a81cac32ef25a19d217b0561828a2cd66e8a52bd53bc362",
+      "identityAndBytesMatch": true,
+      "size": 1321
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQuerySupport.java",
+      "baselineSha256": "dcdebdfa433674794fc7f3004f49ddc271a77c4ada1c0b3c23e112844bf0a342",
+      "currentSha256": "dcdebdfa433674794fc7f3004f49ddc271a77c4ada1c0b3c23e112844bf0a342",
+      "identityAndBytesMatch": true,
+      "size": 4587
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListSeedRowsProvider.java",
+      "baselineSha256": "e17fdecbf66963a819df53dd7a7f95e56ef8eedb5b76bb9d60d7da90cc1b73dc",
+      "currentSha256": "e17fdecbf66963a819df53dd7a7f95e56ef8eedb5b76bb9d60d7da90cc1b73dc",
+      "identityAndBytesMatch": true,
+      "size": 457
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListSqlQuery.java",
+      "baselineSha256": "f462b79113fbb32f6d9d3a5d099f4ef00f068af0b58d71a5edefb87146cdee13",
+      "currentSha256": "f462b79113fbb32f6d9d3a5d099f4ef00f068af0b58d71a5edefb87146cdee13",
+      "identityAndBytesMatch": true,
+      "size": 8683
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java",
+      "baselineSha256": "8cd0fd2108e31e3089fffcf3af5df90e3466773d40e9212a82c4dd70b086aebb",
+      "currentSha256": "8cd0fd2108e31e3089fffcf3af5df90e3466773d40e9212a82c4dd70b086aebb",
+      "identityAndBytesMatch": true,
+      "size": 4941
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/MaterialReturnListQueryAdapter.java",
+      "baselineSha256": "16cf16391bd57e3e3591dfbe9350b29dbba07add5288d4caaa66d5f05e97244f",
+      "currentSha256": "16cf16391bd57e3e3591dfbe9350b29dbba07add5288d4caaa66d5f05e97244f",
+      "identityAndBytesMatch": true,
+      "size": 3499
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+      "baselineSha256": "2daf22523b56c173b840da97601f5be06fd55eb19c3239847e8e14d8e1a2345a",
+      "currentSha256": "2daf22523b56c173b840da97601f5be06fd55eb19c3239847e8e14d8e1a2345a",
+      "identityAndBytesMatch": true,
+      "size": 17719
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogListQueryAdapter.java",
+      "baselineSha256": "f4feba9e5ce1486d8985d2ed8ae122eea6804ed5ff7fa4dcf9d74b772e706972",
+      "currentSha256": "f4feba9e5ce1486d8985d2ed8ae122eea6804ed5ff7fa4dcf9d74b772e706972",
+      "identityAndBytesMatch": true,
+      "size": 18057
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/OperationLogRow.java",
+      "baselineSha256": "26964cd32dde90ba822b9da22cbc35907c49b4cea76f9dd71d1eae03a1651c8f",
+      "currentSha256": "26964cd32dde90ba822b9da22cbc35907c49b4cea76f9dd71d1eae03a1651c8f",
+      "identityAndBytesMatch": true,
+      "size": 1520
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/SalesOrderListQueryAdapter.java",
+      "baselineSha256": "44faadf6d460be5dccc31ab2703696303f9f908c07115b96b2538241ca1bf811",
+      "currentSha256": "44faadf6d460be5dccc31ab2703696303f9f908c07115b96b2538241ca1bf811",
+      "identityAndBytesMatch": true,
+      "size": 22138
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/SnapshotPagingListQueryAdapter.java",
+      "baselineSha256": "84a8db9165a9b10856bd9373288998680002f1d00c2be16ed6b6a4ba5a4f2bdf",
+      "currentSha256": "84a8db9165a9b10856bd9373288998680002f1d00c2be16ed6b6a4ba5a4f2bdf",
+      "identityAndBytesMatch": true,
+      "size": 5850
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java",
+      "baselineSha256": "8dd20a02c5d2e071c2f09e669708243836ea868006b633ce0dc4e7576ede60c6",
+      "currentSha256": "8dd20a02c5d2e071c2f09e669708243836ea868006b633ce0dc4e7576ede60c6",
+      "identityAndBytesMatch": true,
+      "size": 47670
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+      "baselineSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+      "currentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+      "identityAndBytesMatch": true,
+      "size": 115835
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/package-info.java",
+      "baselineSha256": "605102b693de4c2ac4a6612f3ba6bf2bce11557bd57801968c10305f1bfbd0d0",
+      "currentSha256": "605102b693de4c2ac4a6612f3ba6bf2bce11557bd57801968c10305f1bfbd0d0",
+      "identityAndBytesMatch": true,
+      "size": 40
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/controller/package-info.java",
+      "baselineSha256": "0314a77528b174109d7dd097e6bd8545ec454e3a2d65ab5f71f50924f03ce710",
+      "currentSha256": "0314a77528b174109d7dd097e6bd8545ec454e3a2d65ab5f71f50924f03ce710",
+      "identityAndBytesMatch": true,
+      "size": 39
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/domain/package-info.java",
+      "baselineSha256": "732a56b9db92de019442fa211dcf5d50418cc6fc6a5416220adee557fd2601dc",
+      "currentSha256": "732a56b9db92de019442fa211dcf5d50418cc6fc6a5416220adee557fd2601dc",
+      "identityAndBytesMatch": true,
+      "size": 35
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/infrastructure/package-info.java",
+      "baselineSha256": "7bd3bb6c4440e308664df6c14fd7361cb735f66373075f768848a0a80bf3f3c2",
+      "currentSha256": "7bd3bb6c4440e308664df6c14fd7361cb735f66373075f768848a0a80bf3f3c2",
+      "identityAndBytesMatch": true,
+      "size": 43
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/package-info.java",
+      "baselineSha256": "f311eddd566746904a6427515e9cc40f8e94103228c04e38913fbfe0cedad505",
+      "currentSha256": "f311eddd566746904a6427515e9cc40f8e94103228c04e38913fbfe0cedad505",
+      "identityAndBytesMatch": true,
+      "size": 100
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/repository/package-info.java",
+      "baselineSha256": "7921705052c652b8d968a6a4aa539280c46f134d9279af5d596bb41b27eda03c",
+      "currentSha256": "7921705052c652b8d968a6a4aa539280c46f134d9279af5d596bb41b27eda03c",
+      "identityAndBytesMatch": true,
+      "size": 39
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/CurrentPermissionService.java",
+      "baselineSha256": "16e7eaa58c3cda3563a0874fe5982b7bc24273968d73736aa23d49c4085fafb5",
+      "currentSha256": "16e7eaa58c3cda3563a0874fe5982b7bc24273968d73736aa23d49c4085fafb5",
+      "identityAndBytesMatch": true,
+      "size": 1648
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java",
+      "baselineSha256": "7b805ef174b8efaf0e513cee29084c8a824f13fd1ce9a2057c5d2a1ebe53948f",
+      "currentSha256": "7b805ef174b8efaf0e513cee29084c8a824f13fd1ce9a2057c5d2a1ebe53948f",
+      "identityAndBytesMatch": true,
+      "size": 45691
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PasswordHashService.java",
+      "baselineSha256": "a0ae67198ece44a24cc97641d0723fa9e44bc424158dd0a965bdf38d0dba4597",
+      "currentSha256": "a0ae67198ece44a24cc97641d0723fa9e44bc424158dd0a965bdf38d0dba4597",
+      "identityAndBytesMatch": true,
+      "size": 1726
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PasswordPolicy.java",
+      "baselineSha256": "175539a898d8168ee99be836a14cf91fc6183b11dfb4af26c47ee057310ffd3c",
+      "currentSha256": "175539a898d8168ee99be836a14cf91fc6183b11dfb4af26c47ee057310ffd3c",
+      "identityAndBytesMatch": true,
+      "size": 7827
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PasswordResetRateLimiter.java",
+      "baselineSha256": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+      "currentSha256": "688448be293961cccbe933af954638f292c1791b100022f8e7ec727bfadbc852",
+      "identityAndBytesMatch": true,
+      "size": 6359
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PasswordResetRequestProperties.java",
+      "baselineSha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "currentSha256": "b247ef6c8c55549cb70a96f400e3f7dac5307decf193cd4a52c79a759d4942a9",
+      "identityAndBytesMatch": true,
+      "size": 4902
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PermissionGuardInterceptor.java",
+      "baselineSha256": "75e4c05c2b34b7d41d5b9299da82efc4eef1098edae709b1b15dacd9231472d1",
+      "currentSha256": "75e4c05c2b34b7d41d5b9299da82efc4eef1098edae709b1b15dacd9231472d1",
+      "identityAndBytesMatch": true,
+      "size": 5771
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PermissionWebConfig.java",
+      "baselineSha256": "2b547b4331cbb557698301d1b7ac6bf21a36d9c44362f65db45ccff7969598cd",
+      "currentSha256": "2b547b4331cbb557698301d1b7ac6bf21a36d9c44362f65db45ccff7969598cd",
+      "identityAndBytesMatch": true,
+      "size": 1717
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/RegressionActiveRequestTracker.java",
+      "baselineSha256": "9552a3af2d67a21d5374f5c6f4dc220094de4fddee7d8a1150a9c2c7300f6a7c",
+      "currentSha256": "9552a3af2d67a21d5374f5c6f4dc220094de4fddee7d8a1150a9c2c7300f6a7c",
+      "identityAndBytesMatch": true,
+      "size": 11286
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/RegressionRequestCompletionFilter.java",
+      "baselineSha256": "93a2dd95f7a4ec356a39e7d828c5d359d4272030c7c42748de11433705ce94f1",
+      "currentSha256": "93a2dd95f7a4ec356a39e7d828c5d359d4272030c7c42748de11433705ce94f1",
+      "identityAndBytesMatch": true,
+      "size": 2386
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/RegressionSharedAdminLoginGuard.java",
+      "baselineSha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "currentSha256": "030ad37f33d8c9d40d30b33bf0664bd05f7c227befe7dcb96a579dde98d15f5a",
+      "identityAndBytesMatch": true,
+      "size": 21961
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/RequireDocumentPermission.java",
+      "baselineSha256": "d60a57943811bd3b8460c4ffbba89f40685010a2b80edc0726316762ee11bcc9",
+      "currentSha256": "d60a57943811bd3b8460c4ffbba89f40685010a2b80edc0726316762ee11bcc9",
+      "identityAndBytesMatch": true,
+      "size": 332
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/RequirePermission.java",
+      "baselineSha256": "b9b9a02ed8f2b789efec8e0bfaed34f42f036191426c570643ac82eab5c3a192",
+      "currentSha256": "b9b9a02ed8f2b789efec8e0bfaed34f42f036191426c570643ac82eab5c3a192",
+      "identityAndBytesMatch": true,
+      "size": 344
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/SessionAuthInterceptor.java",
+      "baselineSha256": "7143ae86738f67ceb34e0b929b8556394509ce211fa857b8b634834c1f0df6f0",
+      "currentSha256": "7143ae86738f67ceb34e0b929b8556394509ce211fa857b8b634834c1f0df6f0",
+      "identityAndBytesMatch": true,
+      "size": 5562
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/WriteAccess.java",
+      "baselineSha256": "1ab52447d9ed65f935358548b3c87e140e78af77b61eb67ffaac39914abc5df4",
+      "currentSha256": "1ab52447d9ed65f935358548b3c87e140e78af77b61eb67ffaac39914abc5df4",
+      "identityAndBytesMatch": true,
+      "size": 2071
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/WriteAccessPolicyContract.java",
+      "baselineSha256": "2149e11f44c26906736d4ff9a3ae303d104ca5f77fe364e1b813bb4f592d7edb",
+      "currentSha256": "2149e11f44c26906736d4ff9a3ae303d104ca5f77fe364e1b813bb4f592d7edb",
+      "identityAndBytesMatch": true,
+      "size": 3555
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantContext.java",
+      "baselineSha256": "1e60cb2e50ddea2ae84d10e0a93181f12d9cf89dc445724cf2e4122546fdf275",
+      "currentSha256": "1e60cb2e50ddea2ae84d10e0a93181f12d9cf89dc445724cf2e4122546fdf275",
+      "identityAndBytesMatch": true,
+      "size": 3010
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantContextInterceptor.java",
+      "baselineSha256": "c209eed32bf274413887e8dce6b074fdd580398378cce43e5764545ed5128e96",
+      "currentSha256": "c209eed32bf274413887e8dce6b074fdd580398378cce43e5764545ed5128e96",
+      "identityAndBytesMatch": true,
+      "size": 2543
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataScopeService.java",
+      "baselineSha256": "9196bddb4f00b22cb2a758fb15eca735b880260f6b4c614fc50b5036f9b3daa6",
+      "currentSha256": "9196bddb4f00b22cb2a758fb15eca735b880260f6b4c614fc50b5036f9b3daa6",
+      "identityAndBytesMatch": true,
+      "size": 1345
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceConfig.java",
+      "baselineSha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+      "currentSha256": "8f36cc7c21c0af4756317e48832d1ef3fc8e392f7980c0ae7fe6c75d68f54922",
+      "identityAndBytesMatch": true,
+      "size": 2107
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantDataSourceRegistry.java",
+      "baselineSha256": "2f2389c2a78c69cd4e9d0a38476ee39e61aef93148c4f27d8c140cfa4b42589a",
+      "currentSha256": "2f2389c2a78c69cd4e9d0a38476ee39e61aef93148c4f27d8c140cfa4b42589a",
+      "identityAndBytesMatch": true,
+      "size": 2986
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantResourceLocator.java",
+      "baselineSha256": "709923ae1b3365081d91345483105b9c182972572272c73d61019d91a123762a",
+      "currentSha256": "709923ae1b3365081d91345483105b9c182972572272c73d61019d91a123762a",
+      "identityAndBytesMatch": true,
+      "size": 1498
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantRoutingDataSource.java",
+      "baselineSha256": "de7865e15a4759f12b69a38c7e267632b0e457d60805292efe33340ace86518e",
+      "currentSha256": "de7865e15a4759f12b69a38c7e267632b0e457d60805292efe33340ace86518e",
+      "identityAndBytesMatch": true,
+      "size": 1216
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/tenant/TenantSchemaProvisioner.java",
+      "baselineSha256": "6fe4e1bc74977102a9f5301d49e574fb243ac9e9f1e13b767191d1f3d5e4e476",
+      "currentSha256": "6fe4e1bc74977102a9f5301d49e574fb243ac9e9f1e13b767191d1f3d5e4e476",
+      "identityAndBytesMatch": true,
+      "size": 6736
+    },
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "baselineSha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "currentSha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "identityAndBytesMatch": true,
+      "size": 6459
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V106__inventory_source_trace.sql",
+      "baselineSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+      "currentSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+      "identityAndBytesMatch": true,
+      "size": 10028
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+      "baselineSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+      "currentSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+      "identityAndBytesMatch": true,
+      "size": 8558
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/inventory/application/InventoryFormalPostingTraceIntegrationTest.java",
+      "baselineSha256": "c51c46c4e0625a3b3f21c8fd1a2e41e9f340b6ce7d430c0a6d6a5ac230a27b7d",
+      "currentSha256": "c51c46c4e0625a3b3f21c8fd1a2e41e9f340b6ce7d430c0a6d6a5ac230a27b7d",
+      "identityAndBytesMatch": true,
+      "size": 75084
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/production/application/MaterialIssueInventoryTraceIntegrationTest.java",
+      "baselineSha256": "8646938501c1d08da3b026b7a10a5378306d6977395ed198e8636d711085c80c",
+      "currentSha256": "8646938501c1d08da3b026b7a10a5378306d6977395ed198e8636d711085c80c",
+      "identityAndBytesMatch": true,
+      "size": 24210
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/shared/application/RedReverseTransactionIntegrationTest.java",
+      "baselineSha256": "5bfef6118765f92f7a8fe1fc915b1070d2e9520e9ff05fd2089cfe9797947472",
+      "currentSha256": "5bfef6118765f92f7a8fe1fc915b1070d2e9520e9ff05fd2089cfe9797947472",
+      "identityAndBytesMatch": true,
+      "size": 28612
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+      "baselineSha256": "05e21e045b1a1a0e844b44f74e9d10322c75d2acb334fc64fea3f9bc5cfd421f",
+      "currentSha256": "05e21e045b1a1a0e844b44f74e9d10322c75d2acb334fc64fea3f9bc5cfd421f",
+      "identityAndBytesMatch": true,
+      "size": 41739
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+      "baselineSha256": "e914e605b4e071ad913a632e3f3d56b94bbe49de2aa7a57e54327044d3769ddb",
+      "currentSha256": "e914e605b4e071ad913a632e3f3d56b94bbe49de2aa7a57e54327044d3769ddb",
+      "identityAndBytesMatch": true,
+      "size": 89842
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+      "baselineSha256": "1e921c3219feb44945c51a1bb6132cfce0a5a51c94eea0652d46d27c4699e2c9",
+      "currentSha256": "1e921c3219feb44945c51a1bb6132cfce0a5a51c94eea0652d46d27c4699e2c9",
+      "identityAndBytesMatch": true,
+      "size": 30350
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+      "baselineSha256": "43d3ae736ab9f90ebe6972817a564da04689c1a60a88c39d622e9c1bf44dad5e",
+      "currentSha256": "43d3ae736ab9f90ebe6972817a564da04689c1a60a88c39d622e9c1bf44dad5e",
+      "identityAndBytesMatch": true,
+      "size": 36193
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/testsupport/InventoryTraceAssertions.java",
+      "baselineSha256": "12aca14e9266a2203e5446d44e5c2970dc2c4b3af493229d1e8345742e7b1db6",
+      "currentSha256": "12aca14e9266a2203e5446d44e5c2970dc2c4b3af493229d1e8345742e7b1db6",
+      "identityAndBytesMatch": true,
+      "size": 7213
+    },
+    {
+      "path": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "baselineSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "currentSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "identityAndBytesMatch": true,
+      "size": 43714
+    }
+  ]
+}

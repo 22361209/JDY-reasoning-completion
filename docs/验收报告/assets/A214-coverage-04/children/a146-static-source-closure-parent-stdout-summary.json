@@ -1,0 +1,55 @@
+{
+  "evidenceKind": "parent-stdout-summary",
+  "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+  "parentSourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-04/parent-summary.json",
+  "parentSourceSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+  "child": {
+    "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "startedAt": "2026-10-04T17:31:44.644Z",
+    "finishedAt": "2026-10-04T17:31:47.407Z",
+    "durationMs": 2763,
+    "invocationEvidence": {
+      "runId": "374086b83fc34bdb99ec54adfc58b18c",
+      "childScript": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "available": true,
+      "bytes": 1625,
+      "sha256": "0572a1e68c1ffee29fac1248fb38439727dc170d2f8bdd6bbf442f8f25ac5313",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 0,
+        "active": 0,
+        "completed": 0,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 0,
+          "redis-cli": 0,
+          "pg_dump": 0,
+          "createdb": 0,
+          "dropdb": 0
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    }
+  },
+  "reportedSummary": {
+    "ok": true,
+    "assertionCount": 117
+  },
+  "fullOriginalChildResultArchived": false,
+  "scope": "static-source-contract",
+  "dynamicCoverage": false,
+  "uniqueChildToken": null,
+  "limitations": [
+    "No independent per-run result is selected or claimed. The fixed result path is not used as a provenance source. Binding is the exact parent runId, child script, execution window, sealed invocation summary and parsed stdout.",
+    "This static source contract pass does not substitute for API, tenant, concurrency, database integration or browser acceptance."
+  ]
+}

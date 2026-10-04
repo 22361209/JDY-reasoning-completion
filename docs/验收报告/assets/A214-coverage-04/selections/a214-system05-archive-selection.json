@@ -1,0 +1,141 @@
+{
+  "preparedAt": "2026-10-04T18:02:08.503302+00:00",
+  "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+  "stagingDirectory": "/tmp/a214-system05-archive-staging",
+  "count": 11,
+  "files": [
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/system-remaining-05/parent-summary.json",
+      "archiveRelativePath": "system-remaining-05/parent-summary.json",
+      "sha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "bytes": 34120,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+      "sourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact evidence for the completed selected system-05 suite and its final acceptance review."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/system-remaining-05/command.json",
+      "archiveRelativePath": "system-remaining-05/command.json",
+      "sha256": "a88beda72a1c91605c29ffe5ee1d3b3e53dd879759670a20feaf2d7f6f32d169",
+      "bytes": 1176,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/command.json",
+      "sourceSha256": "a88beda72a1c91605c29ffe5ee1d3b3e53dd879759670a20feaf2d7f6f32d169",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact evidence for the completed selected system-05 suite and its final acceptance review."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/system-remaining-05/completion.json",
+      "archiveRelativePath": "system-remaining-05/completion.json",
+      "sha256": "12cbfd9db216170c914acbff22d34a79b0159e18439f57392c97cff2a15eb9bf",
+      "bytes": 1405,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/completion.json",
+      "sourceSha256": "12cbfd9db216170c914acbff22d34a79b0159e18439f57392c97cff2a15eb9bf",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact evidence for the completed selected system-05 suite and its final acceptance review."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/system-remaining-05/acceptance-review.json",
+      "archiveRelativePath": "system-remaining-05/acceptance-review.json",
+      "sha256": "413ca5deea42abdd850bb2e9881ec9100a8f9a83bfa166f263d974a2fcd20374",
+      "bytes": 748,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/acceptance-review.json",
+      "sourceSha256": "413ca5deea42abdd850bb2e9881ec9100a8f9a83bfa166f263d974a2fcd20374",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Exact evidence for the completed selected system-05 suite and its final acceptance review."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/coverage-after-system-05.json",
+      "archiveRelativePath": "coverage-after-system-05.json",
+      "sha256": "b74022458294dc971a58fa2733e36d3e6a62f95a77e33937c07eb42591280b27",
+      "bytes": 3725,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/coverage-after-system-05.json",
+      "sourceSha256": "b74022458294dc971a58fa2733e36d3e6a62f95a77e33937c07eb42591280b27",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Coverage snapshot after completed system-05: 48/52; no subsequent suite incorporated."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/children/a153-bundle-reference.json",
+      "archiveRelativePath": "children/a153-bundle-reference.json",
+      "sha256": "93c802a3ab961706d62c0b2c1fd95f2bbce0b933df11e6efa065e6884febfe09",
+      "bytes": 2802,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+      "sourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "kind": "safe-projection",
+      "selectionReason": "Binds the separately selected A153 bundle to the final successful parent without recopying its files."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/children/a167-migration-safe-result.json",
+      "archiveRelativePath": "children/a167-migration-safe-result.json",
+      "sha256": "4a51e18e3fd907d57d8ecca15eb958ec4df1efbacfe2e4fc5247bef3bd9624b1",
+      "bytes": 3473,
+      "sourcePath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system5-z1b6dqg9/a167-result.json",
+      "sourceSha256": "6dd4ecf143438d13463386f49a560a13b1617ca8a19aaf8ecde2495581fc9992",
+      "kind": "safe-projection",
+      "selectionReason": "Parent names the unique fcc3a99570e3 result; preserved source matches the supplied SHA and generatedAt lies in its child window."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/children/a186-parent-stdout-summary.json",
+      "archiveRelativePath": "children/a186-parent-stdout-summary.json",
+      "sha256": "1177e8ef7682a78dcce13e0ce6364499b8ccc946c2d319f1d87692e489ede62c",
+      "bytes": 2410,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+      "sourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "kind": "safe-projection",
+      "selectionReason": "Exact stdout summary bound by parent run, script, child UUID and execution window."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/children/a200/A200-95677bfacaea/result.json",
+      "archiveRelativePath": "children/a200/A200-95677bfacaea/result.json",
+      "sha256": "ad53d822e90e2f7a5c90036518070de4eb3da6e697c82ba4e8cdc5776869fe3e",
+      "bytes": 2537,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-95677bfacaea/result.json",
+      "sourceSha256": "ad53d822e90e2f7a5c90036518070de4eb3da6e697c82ba4e8cdc5776869fe3e",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Unique result equals parent stdout object exactly, with matching run/path, times inside the parent child window, and successful cleanup/request/client closure."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/children/a202/A202-7ced602aa5ce/result.json",
+      "archiveRelativePath": "children/a202/A202-7ced602aa5ce/result.json",
+      "sha256": "0541c3f464aa04f7dc7d90df6690fd14a3e7261f636f1120ad25f2eb08f37908",
+      "bytes": 1103,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a202/A202-7ced602aa5ce/result.json",
+      "sourceSha256": "0541c3f464aa04f7dc7d90df6690fd14a3e7261f636f1120ad25f2eb08f37908",
+      "kind": "exact-safe-copy",
+      "selectionReason": "Unique result equals parent stdout object exactly, with matching run/path, times inside the parent child window, and successful cleanup/request/client closure."
+    },
+    {
+      "candidatePath": "/tmp/a214-system05-archive-staging/system-remaining-05/child-bindings.json",
+      "archiveRelativePath": "system-remaining-05/child-bindings.json",
+      "sha256": "9a7e3d4a9f0a77ac20b27883272ec381e82c99e78008e9e483384d800297535d",
+      "bytes": 13826,
+      "sourcePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214/system-remaining-05/parent-summary.json",
+      "sourceSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "kind": "safe-projection",
+      "selectionReason": "Exact parent bindings and eight closures plus A200/A202 minimal cleanup evidence; referenced private-source hashes match without copying their payloads."
+    }
+  ],
+  "scope": "Completed system-05 only: 5/5 PASS, eight parent closures and 48/52 coverage snapshot.",
+  "invocationObservation": "Original parent reports dockerLeaseClosure.complete=true while A167 invocationEvidence.docker.pending=9. Both facts are retained without normalization; this archival task does not interpret raw-ledger terminal semantics or make a new runtime judgment.",
+  "excluded": [
+    "Raw logs",
+    "Raw signed invocation ledgers",
+    "Owner capabilities",
+    "Recovery payloads and original account/business snapshots",
+    "Duplicate screenshots",
+    "Duplicate A153 bundle files",
+    "Unbound fixed latest child results",
+    "Running A141 or later suite evidence"
+  ],
+  "limitations": [
+    "A167 is a safe projection retaining 945 assertion count and all cleanup fields, not original full JSON.",
+    "A186 is parent stdout only; no independent full result claimed.",
+    "A153 references its existing separately prepared candidate set.",
+    "Root performs final merged integrity review and secret scan once."
+  ],
+  "finalIntegrityReviewPerformed": false,
+  "finalSecretScanPerformed": false,
+  "repositoryModified": false,
+  "runtimeAccessed": false,
+  "laterScriptsPolled": false
+}

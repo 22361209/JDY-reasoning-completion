@@ -1,0 +1,255 @@
+{
+  "ok": true,
+  "reviewedAt": "2026-10-04T18:15:46.093211+00:00",
+  "reviewer": "/root/a214_remaining_coverage",
+  "decision": "accept actual A141 PASS for this parent and child; preserve original collector validation FAIL",
+  "parentRunId": "be920636ef1541cb9aac6824972798c0",
+  "childRunId": "20261004175647-ca2231e5",
+  "businessGateRerun": false,
+  "repositoryModified": false,
+  "method": "Read original sources; AST comparison of validation bodies; exact mapping-only corrected-file diff; validate all captured private objects; evaluate only inspected read-only helpers and corrected validation body in memory with save disabled and private pinned parent input. No script main/process/API/DB/Redis execution.",
+  "mappingFacts": [
+    {
+      "label": "a141_main",
+      "createdSource": "verification/a209-r6/a141_main-5248e67671f09b9e-001-owned.json",
+      "createdSourceSha256": "4d1b2b5c727b061cb27f71de706d21f35964d2ed204945d36b4c9be25f97d126",
+      "rawAccountField": "schema_name",
+      "rawAccountCamelCaseFieldPresent": false,
+      "planField": "schemaName",
+      "rawSchemaName": "tenant_r6_a141_main_5248e67671f09b9e",
+      "planSchemaName": "tenant_r6_a141_main_5248e67671f09b9e",
+      "accountIdMatches": true,
+      "codeAndNameMatch": true,
+      "schemaOidMatches": true
+    },
+    {
+      "label": "a141_fault",
+      "createdSource": "verification/a209-r6/a141_fault-02942ffe37bc45a6-001-owned.json",
+      "createdSourceSha256": "39aaa6cf3c3fe59bd8bb863d10da119e160f7a962e4c8e85ae1a1f3ad7d5472d",
+      "rawAccountField": "schema_name",
+      "rawAccountCamelCaseFieldPresent": false,
+      "planField": "schemaName",
+      "rawSchemaName": "tenant_r6_a141_fault_02942ffe37bc45a6",
+      "planSchemaName": "tenant_r6_a141_fault_02942ffe37bc45a6",
+      "accountIdMatches": true,
+      "codeAndNameMatch": true,
+      "schemaOidMatches": true
+    }
+  ],
+  "contractPreservation": {
+    "originalExtractedValidationBodyAstIdentical": true,
+    "helpersIdentical": [
+      "need",
+      "sha",
+      "stable",
+      "nested",
+      "instant",
+      "relative"
+    ],
+    "needContractCounts": [
+      38,
+      38,
+      38
+    ],
+    "correctedFullFileChanges": [
+      "account.schemaName lookup mapped to account.schema_name while retaining id/code/name/schemaOid equality",
+      "append offline result JSON write; not executed in independent evaluation"
+    ],
+    "allOtherValidationContractsUnchanged": true,
+    "independentValidationEqualsRootOfflineResult": true
+  },
+  "versionBinding": {
+    "headObservedByReadonlyGit": "d6a1b323d4a38a0802a7b917e7926acd6ff70207",
+    "headMatchesExecutionBaseline": true,
+    "sourcePins": [
+      {
+        "path": "scripts/a141-formal-settlement-regression.mjs",
+        "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "bd58797ab45934ae05286bf7e5710098f0409a49e0262f93c509b499e318bb49",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-auth.mjs",
+        "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-redis-lua.mjs",
+        "sha256": "435dae12be38ae2c53ebeddaa87ed08cc787d73b607c7f01048971898076864b",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-child-process-guard.mjs",
+        "sha256": "acfadbee81bebf74a00dcf6a4c1fcec5352159b15eb6d2506cbcb95eacae88d9",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/run-regression-tier.mjs",
+        "sha256": "f9489b56ef7e3b66631e0597264bd7061512748c6c771b9f8aa1a6783144a4fb",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-detached-spawn-ledger.mjs",
+        "sha256": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-fixture-ledger.mjs",
+        "sha256": "f54a4c4ac7e5a978920ff03a7b9346ee464aac88e890b221ff399ee33e6b5a26",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      },
+      {
+        "path": "scripts/helpers/regression-execution-integrity.mjs",
+        "sha256": "7f438b3d8c56a96f322f12e85074a8c43ab8c50458f0485d6506de12f6169da7",
+        "currentMatches": true,
+        "executionBaselineMatches": true
+      }
+    ],
+    "collectorSha256": "c8b30e40559eb904a1a67068a390cfd454e3ad330f7384d9760cf97924fc40b1",
+    "readySha256": "08d789d13968c307c25776a25289f3c5dee705fdb2b558a75ba4718d0ce95623",
+    "runtimeSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+    "applicationSha256": "aa969a7fcf4cbd5768cce45a2d409933d3555ad08a0d07e5816412224cecf832",
+    "buildFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+    "currentRuntimeAndApplicationMatchFixedConstantsIntentAndReady": true,
+    "originalCollectorRecordedRuntimeUnchanged": true,
+    "runtimeEvidenceLimit": "Offline setup current-vs-current runtimeUnchanged is not a new run-continuity proof. Acceptance uses original collector completion runtimeUnchanged=true plus independent current-byte SHA equality to original intent, collector constants and ready.",
+    "parentRawSha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+    "currentLatestAndSavedParentEqualPrivateObservedParent": true,
+    "executionBaselineRootDigest": "3b74a6ebd10d33acafd96aafc451d96383ec9fa3f5b7bee53746192c1af4179d"
+  },
+  "capture": {
+    "count": 99,
+    "bytes": 1560587,
+    "everyCapturedObjectDigestAndSizeVerified": true,
+    "jsonAndJsonlJournalIdentical": true,
+    "journalSequencesContiguous": true,
+    "allCapturedObjectsSameChild": true,
+    "allObservationTimesWithinCollectorWindow": true,
+    "captureLimitHit": false,
+    "resultVersions": 3,
+    "recoveryVersions": 75,
+    "finalRecoveryMatchesFinalChildOwnedAccount": true,
+    "controllerRecordCounts": {
+      "a141_main": 13,
+      "a141_fault": 6
+    },
+    "controllerSequencesContiguous": true,
+    "screenshots": [
+      {
+        "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/screenshots/a141-receipt-1366x768-20261004175647-ca2231e5.png",
+        "sha256": "b94fac781ed8e2d73b85bcfa108cdcf414e9d11adf7c616e6a4c66c7627b844f",
+        "bytes": 146583,
+        "width": 1366,
+        "height": 768,
+        "kind": "receipt"
+      },
+      {
+        "source": "verification/a141-formal-settlement/20261004175647-ca2231e5/screenshots/a141-payment-1920x1080-20261004175647-ca2231e5.png",
+        "sha256": "e03d5093e26d017b3b77ef98356da53d93119ea2e287fc10eecb8d3e1a8b2f70",
+        "bytes": 154818,
+        "width": 1920,
+        "height": 1080,
+        "kind": "payment"
+      }
+    ],
+    "continuityLimit": "Controller journals are contiguous. RecoveryVersions counts captured versions; no claim that every intermediate recovery-file write was observed."
+  },
+  "acceptance": {
+    "parentOk": true,
+    "total": 1,
+    "expectedTotal": 1,
+    "badCount": 0,
+    "assertions": 425,
+    "coverage": {
+      "permissions": true,
+      "retiredRoutes": true,
+      "zeroDraftNegativeCas": true,
+      "exactMoneyAndWideVersion": true,
+      "cnyUsdReceiptPayment": true,
+      "multiSourceMultiAccount": true,
+      "validationBoundaries": true,
+      "concurrentAudit": true,
+      "reverseAtomicity": true,
+      "legacy": true,
+      "listsAndSelectors": true,
+      "tenantIsolation": true,
+      "salesCurrencyChains": true,
+      "purchaseCurrencyChain": true,
+      "purchaseReturnGuards": true,
+      "browser": true,
+      "operationLogs": true
+    },
+    "cleanupComplete": true,
+    "invocationEvidence": {
+      "runId": "be920636ef1541cb9aac6824972798c0",
+      "childScript": "scripts/a141-formal-settlement-regression.mjs",
+      "available": true,
+      "bytes": 514495,
+      "sha256": "eb64a2f9fa934ea459dea0ce810d6585a6a4af37bb9511856f1501475bad4f76",
+      "sealed": true,
+      "partial": false,
+      "docker": {
+        "intent": 516,
+        "active": 516,
+        "completed": 516,
+        "aborted": 0,
+        "pending": 0,
+        "tools": {
+          "psql": 402,
+          "redis-cli": 114,
+          "pg_dump": 0,
+          "createdb": 0,
+          "dropdb": 0
+        }
+      },
+      "spawn": {
+        "intent": 1,
+        "spawned": 1,
+        "failed": 0,
+        "pending": 0
+      }
+    },
+    "closures": {
+      "postflight": true,
+      "source": true,
+      "process": true,
+      "docker": true,
+      "auxiliary": true,
+      "identity": true,
+      "secret": true,
+      "lock": true
+    }
+  },
+  "originalFailure": {
+    "completionSource": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/completion.json",
+    "sha256": "856ffd54f7dd7c6cba47d520f0eb8cbd73a097ed15c132fe866153874ee8e85c",
+    "captureComplete": false,
+    "captureValidationFailed": true,
+    "validationPhase": "owned-controllers",
+    "preservedUnchanged": true,
+    "doesNotChangeParentBusinessPass": true
+  },
+  "sourceEvidence": {
+    "/tmp/a214-a141-collect-after-rebuild.py": "c8b30e40559eb904a1a67068a390cfd454e3ad330f7384d9760cf97924fc40b1",
+    "/tmp/a214-a141-offline-review-original.py": "1ac98e1ad61203da4ac6cb1c4ad47253158ca5519c0a150849603094e2c1a055",
+    "/tmp/a214-a141-offline-review-corrected.py": "cc13d51fd35e041a1c4cac2e68a5b512fd87540c63d7bd5f1521deb571702b68",
+    "/tmp/a214-a141-offline-review-result.json": "7730cc2bc31c2a27124d0c1c041ab507e43d2cbbe684b2eb70d79902977884d8",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/intent.json": "bfa94cd01b312315cb9b33a24783ead7fabc269a22dc50f635211f4e85bb1274",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/capture-journal.json": "2ec6d05a05c39bbb73972ecd20349ebdc901795d7273570bc863dd40fc3244c5",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/execution-baseline.json": "48295091b1a0cbec17758e7895bec4afab0fbbd1422645ef6a7ebd657dcc2318",
+    "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn/observed-parent-summary.json": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576"
+  },
+  "archiveReviewBoundary": "No final merged-archive integrity or sensitive scan. Raw business recovery snapshots, controller baselines, runtime/application records and private ledgers are excluded from staging."
+}

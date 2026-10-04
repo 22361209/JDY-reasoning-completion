@@ -1,0 +1,102 @@
+{
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T18:05:21.738289+00:00",
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-a141-preserved-v9b5nlhn",
+  "captureCount": 99,
+  "captureBytes": 1560587,
+  "captureLimitHit": false,
+  "rawLedgerCopied": false,
+  "ownerCapabilitiesCopied": false,
+  "captureComplete": true,
+  "businessPassed": true,
+  "invocationPassed": true,
+  "runtimeUnchanged": true,
+  "parentRawSha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+  "runId": "be920636ef1541cb9aac6824972798c0",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "childRunId": "20261004175647-ca2231e5",
+  "childOk": true,
+  "assertions": 425,
+  "coverage": {
+    "permissions": true,
+    "retiredRoutes": true,
+    "zeroDraftNegativeCas": true,
+    "exactMoneyAndWideVersion": true,
+    "cnyUsdReceiptPayment": true,
+    "multiSourceMultiAccount": true,
+    "validationBoundaries": true,
+    "concurrentAudit": true,
+    "reverseAtomicity": true,
+    "legacy": true,
+    "listsAndSelectors": true,
+    "tenantIsolation": true,
+    "salesCurrencyChains": true,
+    "purchaseCurrencyChain": true,
+    "purchaseReturnGuards": true,
+    "browser": true,
+    "operationLogs": true
+  },
+  "ownedControllers": [
+    {
+      "label": "a141_main",
+      "accountId": "7e3f0b52-225b-4bfc-b4d5-aa95e3d26a10",
+      "schemaOid": "1330143",
+      "lastRecoveryPath": "verification/a209-r6/a141_main-5248e67671f09b9e-012-closed.json",
+      "records": 13,
+      "closed": true
+    },
+    {
+      "label": "a141_fault",
+      "accountId": "a885f5df-1ea6-43ec-9358-d1dcdae11938",
+      "schemaOid": "1327426",
+      "lastRecoveryPath": "verification/a209-r6/a141_fault-02942ffe37bc45a6-005-closed.json",
+      "records": 6,
+      "closed": true
+    }
+  ],
+  "screenshotCount": 2,
+  "resultVersions": 3,
+  "recoveryVersions": 75,
+  "invocationEvidence": {
+    "runId": "be920636ef1541cb9aac6824972798c0",
+    "childScript": "scripts/a141-formal-settlement-regression.mjs",
+    "available": true,
+    "bytes": 514495,
+    "sha256": "eb64a2f9fa934ea459dea0ce810d6585a6a4af37bb9511856f1501475bad4f76",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 516,
+      "active": 516,
+      "completed": 516,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 402,
+        "redis-cli": 114,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  }
+}

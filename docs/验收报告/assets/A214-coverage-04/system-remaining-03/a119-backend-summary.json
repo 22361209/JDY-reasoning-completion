@@ -1,0 +1,344 @@
+{
+  "runId": "c13abd6b413b485e85cabf6fb2192700",
+  "recordedAt": "2026-10-04T17:14:19.040798+00:00",
+  "suiteCount": 8,
+  "tests": 34,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "name": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "4.806",
+      "testcases": [
+        {
+          "name": "createAccountSetCreatesTenantSchemaSeedsAndAdminGrant",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.764"
+        },
+        {
+          "name": "createAccountSetRefusesASecondRegistrationForTheSameTenantSchema",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.571"
+        },
+        {
+          "name": "createAccountSetRefusesToAdoptAnExistingUnregisteredSchema",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.117"
+        },
+        {
+          "name": "initializeCurrentAccountSetClearsOnlyCurrentTenantSchema",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "1.418"
+        },
+        {
+          "name": "publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.304"
+        },
+        {
+          "name": "backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "1.609"
+        }
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "4.713",
+      "testcases": [
+        {
+          "name": "masterDataBomAndNumberingAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "1.309"
+        },
+        {
+          "name": "bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "0.73"
+        },
+        {
+          "name": "productReverseReferenceGuardUsesOnlyCurrentTenantSchema",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "1.359"
+        },
+        {
+          "name": "productAttachmentsRemainTenantAndVersionScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "1.312"
+        }
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "6.623",
+      "testcases": [
+        {
+          "name": "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+          "time": "1.896"
+        },
+        {
+          "name": "remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+          "time": "0.834"
+        },
+        {
+          "name": "transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+          "time": "0.724"
+        }
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "2.576",
+      "testcases": [
+        {
+          "name": "salesReturnUsesTheSameGeneratedNumberWithoutCrossTenantDetailOrListLeakage",
+          "classname": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+          "time": "1.315"
+        },
+        {
+          "name": "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+          "time": "1.258"
+        }
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "2.809",
+      "testcases": [
+        {
+          "name": "paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects",
+          "classname": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+          "time": "0.725"
+        },
+        {
+          "name": "purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+          "time": "0.689"
+        },
+        {
+          "name": "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+          "time": "1.391"
+        }
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "tests": 10,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "9.137",
+      "testcases": [
+        {
+          "name": "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.956"
+        },
+        {
+          "name": "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.827"
+        },
+        {
+          "name": "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.793"
+        },
+        {
+          "name": "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.803"
+        },
+        {
+          "name": "redReverseCreatesExplicitNullProductionLineRemarks",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.757"
+        },
+        {
+          "name": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "1.48"
+        },
+        {
+          "name": "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "1.28"
+        },
+        {
+          "name": "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.815"
+        },
+        {
+          "name": "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.714"
+        },
+        {
+          "name": "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.705"
+        }
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "5.858",
+      "testcases": [
+        {
+          "name": "outsourcingWorkOrderIssueReceiptAndAdjustmentsAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "1.576"
+        },
+        {
+          "name": "legacyOverallocatedReceiptCanBeRecoveredByExactReverse",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "0.734"
+        },
+        {
+          "name": "returnAndScrapShareOneAuditedReceiptCapacityAndReverseReleasesIt",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "0.706"
+        },
+        {
+          "name": "concurrentReturnAndScrapAuditsAllowExactlyOneSharedCapacityClaim",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "1.273"
+        },
+        {
+          "name": "receiptPushAndParentReverseSerializeInBothCommitOrders",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "1.561"
+        }
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "time": "2.485",
+      "testcases": [
+        {
+          "name": "reportsExportsPrintsAndTemplatesAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+          "time": "1.608"
+        }
+      ]
+    }
+  ],
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-system16-ex5ie3uv/a119-backend",
+  "files": [
+    {
+      "name": "TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "sha256": "21c4adfd717c8b1832d8030e1e1276d6a8117d03d0f10f43ab91601569e7c4d1",
+      "mtime": "2026-10-04T17:13:25.825585+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.application.AccountSetManagementServiceTest.txt",
+      "sha256": "ad9634ba5cb414fe3970e8fb388def8fb053242a6f2ce497b69f509d574a9dc3",
+      "mtime": "2026-10-04T17:13:25.823208+00:00"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "sha256": "89687a187675bbbdc7b2de823af7e9d2060ee3644096aada79f365defd89763b",
+      "mtime": "2026-10-04T17:13:21.019534+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.txt",
+      "sha256": "562052a2b04bac10541611b129071dfb6f8213a7628c7bff183e2bc828f0c85c",
+      "mtime": "2026-10-04T17:13:21.016654+00:00"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "sha256": "f6d79acbd8db7a04068071775e690ff7cb5256adee6f1acace2f42bec6e7abbc",
+      "mtime": "2026-10-04T17:12:53.444130+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest.txt",
+      "sha256": "e0cebd82eb5644b4651e8fb9a04d0a2604c70a2df734c9ba86cae35b04146c25",
+      "mtime": "2026-10-04T17:12:53.432212+00:00"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "sha256": "1e395618e54e8282b3c89e8e975735dc286c30e34af8a5628dd65c31fe28b27c",
+      "mtime": "2026-10-04T17:13:04.357787+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.txt",
+      "sha256": "fe1e793288ec9634fb04c314380fa77e99069d85ff5ee6d2a776227cb6cfc344",
+      "mtime": "2026-10-04T17:13:04.354852+00:00"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "sha256": "e7386ba27f861d23073025c4ad0b55fc666c4b3210c7c93c2bfd7a4cbed52fb2",
+      "mtime": "2026-10-04T17:13:07.167327+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.txt",
+      "sha256": "82118a597613d742a3a8e7ba540f07bec756b775d0761cd2c46af2c9b984f705",
+      "mtime": "2026-10-04T17:13:07.164224+00:00"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "sha256": "567da205afd846fdaca7cc6e19816dab4db1efdc1e3f8288edba3b821546b0de",
+      "mtime": "2026-10-04T17:13:16.305471+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.txt",
+      "sha256": "4911b04d357a9bc05c311dfaacac825cecac15807058fca09a724067482f095e",
+      "mtime": "2026-10-04T17:13:16.302161+00:00"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "sha256": "fe716aba632cecb62bae9a998ad539f1fb4e0d360eab3bf42e632ddee52ffe58",
+      "mtime": "2026-10-04T17:13:01.781212+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.txt",
+      "sha256": "3661f5acbfeb6a453565c3530aa545759a09180789d1f2ec56fa471e8d6460c5",
+      "mtime": "2026-10-04T17:13:01.777535+00:00"
+    },
+    {
+      "name": "TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "sha256": "41aadf9bcdc1fb2364e2a8efe361080d0748451cbcdf5bcafd9373b81e196b6a",
+      "mtime": "2026-10-04T17:12:55.924251+00:00"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantReportingIsolationTest.txt",
+      "sha256": "748d69cc0b2084ccc9eb5343caa5f5d6b6e17a66641a9903dd7ee9967b2769ac",
+      "mtime": "2026-10-04T17:12:55.918892+00:00"
+    }
+  ]
+}

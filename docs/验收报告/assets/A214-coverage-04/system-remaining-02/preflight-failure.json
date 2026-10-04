@@ -1,0 +1,10 @@
+{
+  "businessScriptsExecuted": 0,
+  "parentPublished": false,
+  "exitCode": 1,
+  "reason": "backend build fingerprint includes changed test sources",
+  "oldFingerprint": "32eb2da329bbd7a8ea521a7871a73aab49dd32de1fdee2ce8b535e9d33a0f4df",
+  "expectedFingerprint": "52a722a7776bca33bffeabbece24d6f46b214754d58d99b568469d4c1330dee4",
+  "suiteLockAbsent": true,
+  "rawLogSha256": "18b012c7801b545dd8ff2344f11e6602b819aac2fbe28516785bff0d85eb2f8d"
+}
