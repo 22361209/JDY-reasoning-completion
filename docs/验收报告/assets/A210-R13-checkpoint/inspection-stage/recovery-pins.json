@@ -1,0 +1,37 @@
+{
+  "inspectionRunner": {
+    "path": "/tmp/a210-r13-inspection-preserved-2d8bc43bc612469aa2e4ad791806025c/runner.json",
+    "sha256": "1ba168f45e5be2354e53adfa75c172f1c93c3edf8990a57e5dd8bf7afc162299",
+    "bytes": 18817
+  },
+  "inspectionChild": {
+    "path": "/tmp/a210-r13-inspection-preserved-2d8bc43bc612469aa2e4ad791806025c/current-child-result.json",
+    "sha256": "665930f53f39290293f57ec49825298e0a86746909f62357f418c2bf8b6cb8f4",
+    "bytes": 5659
+  },
+  "inspectionSnapshot": {
+    "path": "/tmp/jdy-a210-r13-inspect-2c562635b3e6a261/snapshot.json",
+    "sha256": "9b26822186e1a1098ad04045fa8289ceeccb2bc1d7427418e5afe9510a11adc7",
+    "bytes": 25981
+  },
+  "inspectionBinding": {
+    "path": "/tmp/a210-r13-inspection-preserved-2d8bc43bc612469aa2e4ad791806025c/review-binding.json",
+    "sha256": "38fb872c775de1f3e10e12e28e3ec85f1045ebb146366d5a6dc7d79fcf21c868",
+    "bytes": 3679
+  },
+  "quiescence": {
+    "path": "/tmp/a210-r13-quiescence-868a23cac1864732bb167e0ba1ff5c6c/receipt.json",
+    "sha256": "2f475fb63922a6e322e1d269172e3270e5f5b5534b26b7878daf39078b34b61c",
+    "bytes": 5419
+  },
+  "newApplicationState": {
+    "path": "/tmp/a210-r13-quiescence-868a23cac1864732bb167e0ba1ff5c6c/new-application-state.json",
+    "sha256": "98e69e1d12379942d09aa889ee32518311764a5dacef2294290e2232eb81f1a4",
+    "bytes": 1066
+  },
+  "runtimeState": {
+    "path": "/tmp/a210-r13-quiescence-868a23cac1864732bb167e0ba1ff5c6c/runtime-state.json",
+    "sha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+    "bytes": 21621
+  }
+}

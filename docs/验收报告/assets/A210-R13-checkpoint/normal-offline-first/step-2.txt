@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  Reflect.apply(method, nativeAssert, args)
+
+    at assertionCall (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:22:24)
+    at Object.apply (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:26:43)
+    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:2029:5
+    at async check (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:60:22)
+    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:2020:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.5.1

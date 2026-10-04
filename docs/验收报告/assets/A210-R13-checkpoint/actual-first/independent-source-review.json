@@ -1,0 +1,33 @@
+{
+  "taskId": "A210-R13",
+  "verdict": "PASS",
+  "reviewKind": "independent-static-source-review",
+  "reviewer": "/root/a208_identity_review/future_output_paths",
+  "sourcePath": "scripts/a196-password-security-regression.mjs",
+  "currentSHA": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486",
+  "findings": [],
+  "verified": [
+    {
+      "lines": "185-211, 642-661",
+      "conclusion": "Confirmed user, grant, operation-log and session-token UUIDs remain in the owned-ID CTE independently of live rows. The post-delete locked snapshot therefore retains fixed anchors for external foreign-key references; exact table and reference sets must be empty before identityRemoved is reported."
+    },
+    {
+      "lines": "28-40, 125-179, 219-224, 601-606",
+      "conclusion": "The only application trigger exception is the V124 sys_user password guard: exact name, event type 23, password_hash column, ordinary enabled state, no arguments/condition/transitions/constraint deferral, and the named public PL/pgSQL function with exact stored body and supported properties. The other four tables require no application triggers. Trigger/function OIDs and full definitions are captured and compared in metadata CAS; rules, inheritance and RLS remain rejected. The body and trigger declaration match backend/src/main/java/db/migration/V124__secure_user_passwords.java:100-117 after Java text-block incidental indentation removal."
+    },
+    {
+      "lines": "earlier-reviewed lifecycle and final frozen source",
+      "conclusion": "Ordinary API-created a196 users remain distinct from self-owned regression fixtures. Creation recovery requires completed callers plus the creator admin fence; normal browser change-password logout is recognized only for inactive successful logout. Exact prior log IDs/full rows, scope rows, mutation-specific user fields and version increments are checked. Unknown requests, client closure, Redis release, durable recovery or cleanup SQL outcomes prevent identity deletion."
+    },
+    {
+      "lines": "SQL wrapper, 511-560, 631-640, 664-717",
+      "conclusion": "Single bounded -c SQL with ignored stdin, controlled ownership-refusal classification, seven normal lifecycle logs, original password/UI/generation/session assertions, two masked artifact paths and the 33/3/30 helper-performance scope remain. Generic errors cannot acquire the reserved ownership-refusal code. Cleanup cannot turn an earlier business failure into PASS, and complete credentials/full-row recovery materials remain private."
+    }
+  ],
+  "limits": [
+    "Static source and migration comparison only. No syntax check, VM contract, runner, SQL, API, Docker or browser was executed by this reviewer.",
+    "PASS means no remaining source-review blocker for the frozen candidate; it does not establish runtime catalog compatibility, PostgreSQL lock behavior, Redis closure, live business assertions, screenshot pixels or targeted acceptance.",
+    "The local contract is reviewed separately. Actual source binding, current child evidence, complete parent closures and private/public artifact boundaries still require review after the authorized first run.",
+    "No claim of a server fixture fence for the ordinary account, an independent database re-query, area/full acceptance, or completion of R4/A210 is made."
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "phase": "preflight",
+  "childStarted": false,
+  "runnerPublished": false,
+  "privateEvidenceDirectory": "/tmp/a210-r13-preserved-cf41376ccb4e47acb76b5d49022a1e24",
+  "logSha256": "2f24556d17427caf9538560f47414b6869bf4d1faf9d3da1ed8a74251f297e24",
+  "cause": "A196 added captureUserSessionInvariant, whose restricted importer list permits A62 only",
+  "repairScope": [
+    "scripts/helpers/regression-preflight.mjs",
+    "scripts/regression-admin-credential-contract.mjs"
+  ],
+  "sourceUnchanged": true,
+  "lockObservedAbsent": true,
+  "observedAt": "2026-10-04T07:31:33.155257+08:00"
+}

@@ -1,0 +1,16 @@
+{
+  "task": "A210-R13-exact-identity-recovery",
+  "script": "scripts/a196-password-security-regression.mjs",
+  "scriptSha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+  "head": "fbba418fc1866475ae60311a42435787b30765b4",
+  "startedAt": "2026-10-04T00:50:37.900102+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a196-password-security-regression.mjs"
+  ],
+  "previousRunId": "18a1f9e84202490d9d67f5614b1abba2",
+  "privateEvidenceDirectory": "/tmp/a210-r13-recovery-preserved-b83df57a683647a2bdad2dfdf11b8743"
+}

@@ -1,0 +1,213 @@
+{
+  "kind": "A210-R13-normal-terminal-readonly-diagnosis",
+  "verdict": "INCONCLUSIVE_ROOT_CAUSE",
+  "scope": {
+    "repositoryWrites": false,
+    "testsRun": false,
+    "browserRun": false,
+    "apiCalls": false,
+    "sql": false,
+    "docker": false,
+    "archiveExecuted": false
+  },
+  "archiveDraft": {
+    "state": "stopped after parent instruction; existing archive.py not modified",
+    "fixedHistoricalCandidateManifest": "/tmp/a210-r13-archive-history-candidates.json",
+    "sha256": "dd9203eb5c82488e7869bcad61ac33bfd031c1de2dc5ce19eaf9cb569abead23",
+    "entries": 87,
+    "notReadyForPublication": true
+  },
+  "incident": {
+    "parentRunId": "1109736264e249ec8bea51c6cf5a8bbe",
+    "parentEntry": {
+      "startedAt": "2026-10-04T00:32:41.659Z",
+      "finishedAt": "2026-10-04T00:34:49.400Z",
+      "ok": false,
+      "status": 1
+    },
+    "childToken": "922450c2f473d5c2",
+    "candidateSource": "verification/a196/922450c2f473d5c2/result.json",
+    "privateObject": "/tmp/a210-r13-preserved-53b8a22b34fe4dc4b4ce9ec04dcc9b49/objects/962256e07baa68b0267aa6664142b0652c35e77b03a6ee88783ed216cffd262e",
+    "childSha256": "962256e07baa68b0267aa6664142b0652c35e77b03a6ee88783ed216cffd262e",
+    "bindingLimit": "Read captured unique-token result, exact SHA, journal source and generation inside parent entry; this diagnostic does not replace the root final parent-child acceptance binder.",
+    "generatedAt": "2026-10-04T00:34:47.277Z",
+    "outcome": {
+      "ok": false,
+      "cleanup": false,
+      "recoveryRequired": true,
+      "requestOutcomeUncertain": true,
+      "browserPhysicalClosed": true,
+      "clientsClosed": false
+    },
+    "requests": [
+      {
+        "id": 6,
+        "route": "password",
+        "method": "PUT",
+        "status": 200,
+        "requestedAt": "2026-10-04T00:32:57.501Z",
+        "headersAt": "2026-10-04T00:32:59.064Z",
+        "terminalSeen": false,
+        "bodyState": "pending",
+        "applied": false
+      },
+      {
+        "id": 7,
+        "route": "logout",
+        "method": "POST",
+        "status": 200,
+        "requestedAt": "2026-10-04T00:32:59.065Z",
+        "headersAt": "2026-10-04T00:32:59.071Z",
+        "terminalSeen": false,
+        "bodyState": "pending",
+        "applied": false
+      }
+    ],
+    "controlObservation": "Following GET account-sets completed at 00:32:59.074Z and body at .075Z, so the browser observer/event loop was not globally unable to receive completion events.",
+    "timeoutClassification": [
+      "Initial failure is A196_NETWORK_TERMINAL_TIMEOUT after a 30-second network drain.",
+      "The two mutation rows remain bodyState=pending: actual completeBrowserResponse awaits terminalPromise before calling response.text().",
+      "Cleanup BODY_DRAIN_TIMEOUT includes the entire completeBrowserResponse promises still waiting for terminal; it is not evidence that response.text itself started and hung.",
+      "Post-close missing terminal state is unresolved observer lifecycle evidence, not proof that the HTTP producer remains alive after physical browser closure."
+    ]
+  },
+  "verifiedCodeFacts": [
+    {
+      "path": "frontend/src/services/systemApi.ts",
+      "sha256": "14695208c6e049d1770bf122a5057ecb64f0aaf154a49b61af2f390f4d1819da",
+      "lines": [
+        461,
+        470
+      ],
+      "fact": "logoutSystemUser returns response.ok; changeSystemPassword reads error text only on non-ok and returns success from headers without reading success body."
+    },
+    {
+      "path": "frontend/src/modules/system/auth/useAuthForms.ts",
+      "sha256": "39c7cfd5721618818700f5c9ff0cfce593a2028ced47c3f996b94e41332b0776",
+      "lines": [
+        156,
+        165
+      ],
+      "fact": "Successful changeSystemPassword closes the dialog and invokes onChanged."
+    },
+    {
+      "path": "frontend/src/modules/shell/useShellSession.ts",
+      "sha256": "c8adc1822ca408237ad7cf1a766de09b445b98b885fb7112a2b1ce461309c111",
+      "lines": [
+        112,
+        186
+      ],
+      "fact": "handlePasswordChanged awaits header-only logout then clears local state; global fetch wrapper only observes 401 and returns the response without reading or canceling bodies."
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/SystemShellController.java",
+      "line": 111,
+      "fact": "Logout returns JSON Map.of(ok,true), not an intentionally empty HTTP body."
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/UserManagementController.java",
+      "line": 525,
+      "fact": "Password change returns JSON Map.of(ok,true), not an intentionally empty HTTP body."
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e",
+      "lines": [
+        523,
+        542,
+        603
+      ],
+      "fact": "Actual browser response processing waits for requestfinished/requestfailed first, then reads body; Node request() reads body immediately after headers. Missing terminal keeps cleanup unauthorized."
+    },
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "7635779b0a97a107a3373c692771113d8b27d641ad88b21992c02f0cb283041a",
+      "lines": [
+        214,
+        627
+      ],
+      "fact": "Its direct Node HTTP helpers consume response.text() before asserting status. This is not a Chrome/Vite reproduction or proof of the A196 browser cause."
+    },
+    {
+      "path": "node_modules/playwright-core/lib/coreBundle.js",
+      "sha256": "9393fa79e1c67c74edc26b610d65a4f7ed73d345a762465cc88340a33a2454ac",
+      "version": "1.62.1",
+      "lines": [
+        13544,
+        36152,
+        59640
+      ],
+      "fact": "Server internalBody waits _finishedPromise; Chromium Network.loadingFinished resolves response completion and reports requestfinished. Calling Playwright response.text earlier is not established as a mechanism to force the page's native fetch body consumption."
+    }
+  ],
+  "existingSyntheticProbe": {
+    "source": "verification/a210-r13/a210-r13-browser-body-probe.mjs",
+    "sourceSha256": "180ca65959926901d64b17549fc3426b1129427618dafd610dfa7b3aaae725d7",
+    "result": "verification/a210-r13/a210-r13-browser-body-probe.json",
+    "resultSha256": "caae615e3b843f01c71226b7b628ecfe7726a1fa20983b0139af4f7fd599527c",
+    "erpAccessed": false,
+    "cases": [
+      {
+        "mode": "unconsumed",
+        "bodyComplete": true,
+        "requestfinishedMs": [
+          88,
+          88
+        ],
+        "bodyCompleteMs": [
+          89,
+          89
+        ]
+      },
+      {
+        "mode": "consumed",
+        "bodyComplete": true,
+        "requestfinishedMs": [
+          10,
+          10
+        ],
+        "bodyCompleteMs": [
+          10,
+          10
+        ]
+      },
+      {
+        "mode": "clone-consumed",
+        "bodyComplete": true,
+        "requestfinishedMs": [
+          11,
+          11
+        ],
+        "bodyCompleteMs": [
+          11,
+          11
+        ]
+      }
+    ],
+    "conclusion": "The existing plain-local-server result is a counterexample to 'unconsumed success body necessarily prevents requestfinished'. Explicit page consumption correlated with faster completion in this one synthetic run, not a proven cause or repair.",
+    "limitations": [
+      "All three cases install a Playwright response.text observer immediately at response event; current A196 starts reading after terminal.",
+      "Local synthetic HTTP server, tiny complete JSON body and same-origin page; no ERP transaction, Vite proxy, session change or app Vue lifecycle.",
+      "No raw CDP loadingFinished/loadingFailed events, response framing details, server finish/close timeline or repeated controlled distribution were captured."
+    ]
+  },
+  "narrowNextDiagnosticDesign": {
+    "authorization": "Design only; not activated, implemented or executed here.",
+    "firstStage": "Extend only a separate local synthetic probe: same fixed small ok JSON and two endpoints, compare native page body unconsumed/text/clone.text crossed with Playwright observer immediate-text versus terminal-then-text. Pre-register raw CDP request/response/loadingFinished/loadingFailed, with method/path/status/timing/encoded-length only.",
+    "transportControl": "Compare local direct server against a local proxy matching the existing Vite proxy configuration; server records request end, response finish and socket close. Include one deliberate truncated body as a positive failure control. Do not use credentials, ERP endpoints or actual password writes.",
+    "discriminators": [
+      "CDP loadingFinished present but Playwright terminal absent isolates event mapping/observer delivery.",
+      "Server complete bytes/finish plus CDP no terminal only in the unconsumed page branch supports a browser consumption/backpressure hypothesis in that fixture.",
+      "Server incomplete response identifies transport/framing rather than absence of page consumption.",
+      "All synthetic branches finish means no reproduction; retain inconclusive diagnosis and collect only safe passive transport facts during any separately authorized future real attempt."
+    ],
+    "avoid": [
+      "Do not re-run the failed normal unchanged or recover/delete the retained account without exact new authorization and evidence.",
+      "Do not treat headers, UI success, browser.close or a consumed clone alone as proof of SQL mutation outcome.",
+      "Do not silently add an in-page fetch interceptor to the acceptance gate and call it unchanged product behavior.",
+      "Do not alter product systemApi success semantics solely on this unproven correlation; any allowed candidate must preserve error behavior and be separately reviewed."
+    ]
+  },
+  "conclusion": "Confirmed header-only success consumption and a missing browser terminal boundary; cause remains unproven. Unknown identity preservation is the correct current outcome. Existing probe contradicts a universal unconsumed-body explanation."
+}
+

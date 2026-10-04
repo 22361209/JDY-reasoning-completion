@@ -1,0 +1,30 @@
+{
+  "verdict": "PASS",
+  "reviewType": "independent static narrow-diff review; no tool executed",
+  "createdAt": "2026-10-04T00:50:02.014395+00:00",
+  "sourceSha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+  "contractSha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a",
+  "fileSHAs": {
+    "/tmp/a210-r13-recovery-second-offline.py": "21abe3c1fec29931dfdd97df9d5a30453a3cd85610b44a669cc2b0592652f616",
+    "/tmp/a210-r13-recover-second-run.py": "60e513f9aff1a5f13c10b6a75654f1a1072fcd7c70142d503e611b6dc20f118e",
+    "/tmp/a210-r13-bind-recovery-second.mjs": "2b6cb975aa8052308e223a63ee252d103efab01934808aaa58c0b6b180d05e28"
+  },
+  "comparisonBases": [
+    "/tmp/a210-r13-recovery-offline.py",
+    "/tmp/a210-r13-recover-run.py",
+    "/tmp/a210-r13-bind-recovery.mjs"
+  ],
+  "findings": [],
+  "reviewed": [
+    "Offline executor changes only stage/readiness/report names to recovery-second; both candidate digests are checked against readiness before the three planned syntax/VM commands.",
+    "Standard-runner wrapper changes only stage/offline-report names and the explicit second-incident recovery selector. Mixed ambient inspect/recovery selectors are rejected. Existing source-freeze, fresh private capture, suite-lock refusal, original owner/baseline/signed-ledger collection remain.",
+    "Binder changes only stage name, second incident run/token/user identity, fixed inspection snapshot path/SHA and exact CHANGE log UUID. These match the independently verified seven-pin document and snapshot.",
+    "Previously reviewed canonical full child bytes and actual last-4000-character stdout binding, unique result capture, parent eight closures, NOFOLLOW private file/dir identity and 0700/0600 permissions, three exact recovery records, pinned expected/observed complete rows, post-delete empty anchors, Redis evidence and signed original ledger/watchdog checks remain unchanged.",
+    "All assertions precede publication. The output classification still requires acknowledged commit, identityRemoved true and recoveryRequired false while preserving originalRunRemainsFailed and originalUnknownRetained."
+  ],
+  "limits": [
+    "No syntax check, VM, binder, runner, API, SQL, Redis, Docker, browser or service action was performed by this reviewer.",
+    "Static PASS is not a successful recovery execution. One planned standard recovery still has to meet its current provenance, Redis, full-row/full-set/metadata CAS and acknowledged-commit requirements.",
+    "The wrappers do not retry an uncertain deletion; historical normal FAIL and unknown flags remain unchanged."
+  ]
+}

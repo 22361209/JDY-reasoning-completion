@@ -1,0 +1,393 @@
+{
+  "ok": false,
+  "token": "922450c2f473d5c2",
+  "username": "a196_922450c2f473d5c2",
+  "displayName": "A196 密码验收 922450c2f473d5c2",
+  "startedAt": "2026-10-04T00:32:43.359Z",
+  "assertions": [
+    "ADMIN creates a normal account through the public API",
+    "committed create can be recovered before its response identity is consumed",
+    "API-created identity remains the exact owned user",
+    "API stores only the versioned random-salt hash",
+    "credential change replaces the stored hash",
+    "Unicode and surrounding spaces retain their exact password meaning",
+    "real password dialog rejects weak new passwords"
+  ],
+  "cleanup": false,
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "artifacts": {
+    "password-change": {
+      "path": "verification/a196/922450c2f473d5c2/password-change.png",
+      "sha256": "89413a9fed9820b6ce4a280d0cf354dd7f9532cb91db4cd883dfe6aff98fe633",
+      "capturedAt": "2026-10-04T00:32:57.478Z",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "token": "922450c2f473d5c2",
+      "username": "a196_922450c2f473d5c2",
+      "passwordInputsMasked": true
+    }
+  },
+  "cleanupEvidence": {
+    "browserPhysicalClosed": true,
+    "clientsClosed": false,
+    "ordinarySessionsReleased": true,
+    "adminSessionsReleased": true,
+    "adminDrained": true,
+    "adminClosed": true,
+    "creationAttempted": true,
+    "creationResponseSettled": true,
+    "createTransportSettled": true,
+    "createOutcomeUncertain": false,
+    "requestOutcomeUncertain": true,
+    "clientClosureFailed": false,
+    "cleanupSqlUncertain": false,
+    "recoveryFailed": false,
+    "ordinaryUsesServerFence": false
+  },
+  "browserDiagnostics": {
+    "phase": "cleanup",
+    "phases": [
+      {
+        "phase": "initialization",
+        "at": "2026-10-04T00:32:43.359Z"
+      },
+      {
+        "phase": "create",
+        "at": "2026-10-04T00:32:49.347Z"
+      },
+      {
+        "phase": "first-login",
+        "at": "2026-10-04T00:32:52.413Z"
+      },
+      {
+        "phase": "network-drain",
+        "at": "2026-10-04T00:32:53.772Z"
+      },
+      {
+        "phase": "body-drain",
+        "at": "2026-10-04T00:32:53.772Z"
+      },
+      {
+        "phase": "snapshot",
+        "at": "2026-10-04T00:32:53.772Z"
+      },
+      {
+        "phase": "password-dialog",
+        "at": "2026-10-04T00:32:57.345Z"
+      },
+      {
+        "phase": "password-submit",
+        "at": "2026-10-04T00:32:57.478Z"
+      },
+      {
+        "phase": "password-headers",
+        "at": "2026-10-04T00:32:57.501Z"
+      },
+      {
+        "phase": "password-ui-message",
+        "at": "2026-10-04T00:32:59.072Z"
+      },
+      {
+        "phase": "password-snapshot",
+        "at": "2026-10-04T00:32:59.073Z"
+      },
+      {
+        "phase": "network-drain",
+        "at": "2026-10-04T00:32:59.073Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:33:29.074Z"
+      },
+      {
+        "phase": "browser-close",
+        "at": "2026-10-04T00:33:29.074Z"
+      },
+      {
+        "phase": "post-close-drain",
+        "at": "2026-10-04T00:33:29.092Z"
+      },
+      {
+        "phase": "network-drain",
+        "at": "2026-10-04T00:33:29.092Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:33:59.092Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:34:29.093Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:34:29.095Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:34:29.833Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:34:33.489Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:34:33.499Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:34:33.500Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-04T00:34:47.276Z"
+      }
+    ],
+    "requests": [
+      {
+        "id": 1,
+        "origin": "frontend",
+        "route": "session",
+        "method": "GET",
+        "requestedAt": "2026-10-04T00:32:51.829Z",
+        "responseSeen": true,
+        "terminalSeen": true,
+        "bodyState": "complete",
+        "applied": true,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:51.843Z",
+        "terminalFailed": false,
+        "terminalAt": "2026-10-04T00:32:51.843Z",
+        "bodyStartedAt": "2026-10-04T00:32:51.843Z",
+        "bodyCompletedAt": "2026-10-04T00:32:51.844Z",
+        "appliedAt": "2026-10-04T00:32:51.844Z"
+      },
+      {
+        "id": 2,
+        "origin": "frontend",
+        "route": "account-sets",
+        "method": "GET",
+        "requestedAt": "2026-10-04T00:32:51.844Z",
+        "responseSeen": true,
+        "terminalSeen": true,
+        "bodyState": "complete",
+        "applied": true,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:51.848Z",
+        "terminalFailed": false,
+        "terminalAt": "2026-10-04T00:32:51.848Z",
+        "bodyStartedAt": "2026-10-04T00:32:51.848Z",
+        "bodyCompletedAt": "2026-10-04T00:32:51.849Z",
+        "appliedAt": "2026-10-04T00:32:51.849Z"
+      },
+      {
+        "id": 3,
+        "origin": "frontend",
+        "route": "login",
+        "method": "POST",
+        "requestedAt": "2026-10-04T00:32:52.459Z",
+        "responseSeen": true,
+        "terminalSeen": true,
+        "bodyState": "complete",
+        "applied": true,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:53.250Z",
+        "terminalFailed": false,
+        "terminalAt": "2026-10-04T00:32:53.250Z",
+        "bodyStartedAt": "2026-10-04T00:32:53.250Z",
+        "bodyCompletedAt": "2026-10-04T00:32:53.251Z",
+        "appliedAt": "2026-10-04T00:32:53.251Z"
+      },
+      {
+        "id": 4,
+        "origin": "frontend",
+        "route": "account-sets",
+        "method": "GET",
+        "requestedAt": "2026-10-04T00:32:53.251Z",
+        "responseSeen": true,
+        "terminalSeen": true,
+        "bodyState": "complete",
+        "applied": true,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:53.265Z",
+        "terminalFailed": false,
+        "terminalAt": "2026-10-04T00:32:53.266Z",
+        "bodyStartedAt": "2026-10-04T00:32:53.266Z",
+        "bodyCompletedAt": "2026-10-04T00:32:53.270Z",
+        "appliedAt": "2026-10-04T00:32:53.270Z"
+      },
+      {
+        "id": 5,
+        "origin": "frontend",
+        "route": "session",
+        "method": "GET",
+        "requestedAt": "2026-10-04T00:32:53.746Z",
+        "responseSeen": true,
+        "terminalSeen": true,
+        "bodyState": "complete",
+        "applied": true,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:53.768Z",
+        "terminalFailed": false,
+        "terminalAt": "2026-10-04T00:32:53.769Z",
+        "bodyStartedAt": "2026-10-04T00:32:53.769Z",
+        "bodyCompletedAt": "2026-10-04T00:32:53.770Z",
+        "appliedAt": "2026-10-04T00:32:53.770Z"
+      },
+      {
+        "id": 6,
+        "origin": "frontend",
+        "route": "password",
+        "method": "PUT",
+        "requestedAt": "2026-10-04T00:32:57.501Z",
+        "responseSeen": true,
+        "terminalSeen": false,
+        "bodyState": "pending",
+        "applied": false,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:59.064Z"
+      },
+      {
+        "id": 7,
+        "origin": "frontend",
+        "route": "logout",
+        "method": "POST",
+        "requestedAt": "2026-10-04T00:32:59.065Z",
+        "responseSeen": true,
+        "terminalSeen": false,
+        "bodyState": "pending",
+        "applied": false,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:59.071Z"
+      },
+      {
+        "id": 8,
+        "origin": "frontend",
+        "route": "account-sets",
+        "method": "GET",
+        "requestedAt": "2026-10-04T00:32:59.072Z",
+        "responseSeen": true,
+        "terminalSeen": true,
+        "bodyState": "complete",
+        "applied": true,
+        "failed": false,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:59.074Z",
+        "terminalFailed": false,
+        "terminalAt": "2026-10-04T00:32:59.074Z",
+        "bodyStartedAt": "2026-10-04T00:32:59.074Z",
+        "bodyCompletedAt": "2026-10-04T00:32:59.075Z",
+        "appliedAt": "2026-10-04T00:32:59.075Z"
+      }
+    ],
+    "observers": [
+      {
+        "event": "change",
+        "afterRequestId": 5,
+        "registeredAt": "2026-10-04T00:32:57.478Z",
+        "state": "headers",
+        "requestId": 6,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:59.065Z"
+      },
+      {
+        "event": "logout",
+        "afterRequestId": 5,
+        "registeredAt": "2026-10-04T00:32:57.478Z",
+        "state": "headers",
+        "requestId": 7,
+        "status": 200,
+        "headersAt": "2026-10-04T00:32:59.072Z"
+      }
+    ],
+    "failures": [
+      {
+        "capturedAt": "2026-10-04T00:33:29.073Z",
+        "phase": "network-drain",
+        "requestId": null,
+        "code": "A196_NETWORK_TERMINAL_TIMEOUT"
+      },
+      {
+        "capturedAt": "2026-10-04T00:33:29.073Z",
+        "phase": "network-drain",
+        "requestId": null,
+        "code": "A196_NETWORK_TERMINAL_TIMEOUT"
+      },
+      {
+        "capturedAt": "2026-10-04T00:33:59.091Z",
+        "phase": "network-drain",
+        "requestId": null,
+        "code": "A196_NETWORK_TERMINAL_TIMEOUT"
+      },
+      {
+        "capturedAt": "2026-10-04T00:33:59.091Z",
+        "phase": "network-drain",
+        "requestId": null,
+        "code": "A196_OPERATION_FAILED"
+      },
+      {
+        "capturedAt": "2026-10-04T00:34:29.093Z",
+        "phase": "cleanup",
+        "requestId": null,
+        "code": "A196_BODY_DRAIN_TIMEOUT"
+      },
+      {
+        "capturedAt": "2026-10-04T00:34:29.093Z",
+        "phase": "cleanup",
+        "requestId": null,
+        "code": "A196_BODY_DRAIN_TIMEOUT"
+      },
+      {
+        "capturedAt": "2026-10-04T00:34:33.499Z",
+        "phase": "cleanup",
+        "requestId": null,
+        "code": "A196_OPERATION_FAILED"
+      }
+    ],
+    "truncated": false,
+    "drainFailed": true
+  },
+  "recovery": {
+    "privateDirectory": "/tmp/jdy-a210-r13-922450c2f473d5c2",
+    "path": "/tmp/jdy-a210-r13-922450c2f473d5c2/0011-final-state.json",
+    "sha256": "687e4c048e8d6ab2cc18cfb005fc103d13d76eaea1f17714b80101eccbb1356f"
+  },
+  "failure": {
+    "kind": "Error",
+    "message": "A196 browser network completion timed out",
+    "code": "A196_NETWORK_TERMINAL_TIMEOUT"
+  },
+  "cleanupFailures": [
+    {
+      "phase": "browser closure",
+      "kind": "Error",
+      "message": "A196 operation failed; private recovery evidence retained"
+    },
+    {
+      "phase": "caller completion",
+      "kind": "Error",
+      "message": "A196 response body completion timed out",
+      "code": "A196_BODY_DRAIN_TIMEOUT"
+    },
+    {
+      "phase": "ordinary exact identity cleanup",
+      "kind": "Error",
+      "message": "A196 ordinary cleanup requires complete callers sessions admin fence and durable source"
+    }
+  ],
+  "recoveryRequired": true,
+  "generatedAt": "2026-10-04T00:34:47.277Z"
+}

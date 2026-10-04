@@ -1,0 +1,55 @@
+{
+  "mode": "failed-normal-password-lifecycle",
+  "ok": false,
+  "runId": "5336654d59ea4eb1a25a5997d6b522e2",
+  "sourceSha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486",
+  "childSha256": "9a80b69177ea27160b573bb2aa2a065daa2cc542e6b62dcd42e540119fb5c6c0",
+  "childToken": "67b5f90690b30244",
+  "startedAt": "2026-10-03T23:33:05.997Z",
+  "finishedAt": "2026-10-03T23:34:43.680Z",
+  "durationMs": 97683,
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "ledger": {
+    "originalSha256": "5da34feaf45ad27f57f127a6a2fe225fdde96cc03bc70c073a9dcad9053712d6",
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 38,
+    "dockerCompletedCount": 38,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 24,
+      "redis-cli": 14
+    }
+  },
+  "retainedIdentity": "a196_67b5f90690b30244",
+  "recoveryRequired": true,
+  "identityRemoved": false,
+  "privateRecovery": {
+    "source": "/tmp/jdy-a210-r13-67b5f90690b30244",
+    "privateCopy": "/tmp/a210-r13-preserved-2ee22c20bc4c47b9a27813b430a1b0d9/recovery",
+    "fileCount": 11,
+    "latestSourceSha256": "447fc341754779a997f6cf05d4d7ec131d7db2aa454fbc89feddf001c430f026",
+    "inventorySha256": "b69018775aca4bef9c6e264417e0277340a40654481af4cf3e700d14b4740226",
+    "modesAndOwnerChecked": true,
+    "containsPrivateCredentials": true,
+    "publication": "Raw credentials, rows and session snapshots remain private; only provenance metadata is public."
+  },
+  "screenshotCount": 1,
+  "normalBusinessAcceptance": false,
+  "inspectionPending": true,
+  "limits": [
+    "All eight parent closures passed, but the ordinary user was intentionally retained after an unknown browser request outcome.",
+    "The first screenshot proves only the masked password dialog before submission; reset/relogin and final ordinary identity cleanup did not pass.",
+    "The exact browser/body failure was not retained by the original safe error projection; its root cause remains unproven."
+  ]
+}

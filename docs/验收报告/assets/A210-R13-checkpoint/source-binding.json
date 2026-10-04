@@ -1,0 +1,138 @@
+{
+  "stages": {
+    "actual-first": {
+      "runId": "5336654d59ea4eb1a25a5997d6b522e2",
+      "rootDigest": "74d85fd4aca76b90ccaee2cd3e486e0d7ddd8fa7f4a980a06b2f8357e94c87e2",
+      "baselineSha256": "5e296b34fe528e95e88af6e2b03ab8a5ede02823164cb08e89f4d2aea4f899a7",
+      "sources": [
+        {
+          "path": "scripts/a196-password-security-regression.mjs",
+          "sha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486"
+        },
+        {
+          "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+          "sha256": "a744ddc90bee10439e37eff2bd2f2749ba505022c7c5c2a673afe43baf4213fb"
+        },
+        {
+          "path": "scripts/regression-admin-credential-contract.mjs",
+          "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+        },
+        {
+          "path": "scripts/helpers/regression-preflight.mjs",
+          "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+        }
+      ]
+    },
+    "inspection-stage": {
+      "runId": "774e731fa89640359bf9100a15f0b71a",
+      "rootDigest": "91a0efb1bd57321bb64f3c9e41a8cd7d6fd7466a484bd88062e4ed937ffbb5bd",
+      "baselineSha256": "e80f6f55053c61d69273406a9f224c92187524b7995c016fc8e2a4705a5efd19",
+      "sources": [
+        {
+          "path": "scripts/a196-password-security-regression.mjs",
+          "sha256": "90a28452ab5b63340e5604780df773dc8ef90152f8441002ba83eb5e60f73f76"
+        },
+        {
+          "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+          "sha256": "377ae5e1ee17a30789756dd556ab486013e397f3d818d395a1b76613d14143d0"
+        }
+      ]
+    },
+    "recovery-stage": {
+      "runId": "b0e569cb1d944f40a58157f51ab4c3ff",
+      "rootDigest": "297874e0b5de4ee09d625ac707cc3d695b070f81be362205ad3d6cc010e8546c",
+      "baselineSha256": "648ff3ce7e7ff3bcfa9f2e69b1003f58af30afc115732bca117a8ecd6542d0bf",
+      "sources": [
+        {
+          "path": "scripts/a196-password-security-regression.mjs",
+          "sha256": "a114e2b0028ef3ef33ed9dadc44fa70a95590c7154aa5c4dd9734470cecd425d"
+        },
+        {
+          "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+          "sha256": "55222f15598a4e6d5c86694f594a393eb665c13659febb9a74c7f5cccfb093f8"
+        }
+      ]
+    },
+    "actual-second": {
+      "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+      "rootDigest": "40d9fcf8664abc451dd9b978a94a66d8b842fb7379834b6238bf8a7901942d92",
+      "baselineSha256": "d23a94cc792111d50dda23feeebe0000c08f30969c8bd51b8c88b44293e6e0b6",
+      "sources": [
+        {
+          "path": "scripts/a196-password-security-regression.mjs",
+          "sha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e"
+        },
+        {
+          "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+          "sha256": "88f1a7784fe7150fbfeef381143ec5cbda422485e015f4767712bed44d11fd4d"
+        },
+        {
+          "path": "scripts/regression-admin-credential-contract.mjs",
+          "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+        },
+        {
+          "path": "scripts/helpers/regression-preflight.mjs",
+          "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+        }
+      ]
+    },
+    "inspection-second": {
+      "runId": "18a1f9e84202490d9d67f5614b1abba2",
+      "rootDigest": "0543d8b277f58797b6ca6bd5416783fa8c5f7fec525411a6a264b5bb45db6a79",
+      "baselineSha256": "9b24c6780ac04c38b6fb381ca134846a45178202265b187e8aab9001f9e5fba7",
+      "sources": [
+        {
+          "path": "scripts/a196-password-security-regression.mjs",
+          "sha256": "4ba7ead647753c65f57252b9ea59d203d3d7185ee8ad038280d086560dabcd17"
+        },
+        {
+          "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+          "sha256": "704f4cccc880d826b51b8910206c28f83085a0b38dcbe1af3b4178b91f751980"
+        }
+      ]
+    },
+    "recovery-second": {
+      "runId": "ffcd497b127c47589bb88e0ece34dafa",
+      "rootDigest": "4bd1b68ca83921ed933c222fcfd1d57ee9cdd1366bd63012d6a232605c3f30f8",
+      "baselineSha256": "4c0e49ea53deb082636ce9cc7cc219c3b06b23f0b820fb12a2e9ae7d9b8ece37",
+      "sources": [
+        {
+          "path": "scripts/a196-password-security-regression.mjs",
+          "sha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678"
+        },
+        {
+          "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+          "sha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a"
+        }
+      ]
+    }
+  },
+  "currentSourceMatchesLatestRecoveryBaseline": true,
+  "currentSources": [
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678"
+    },
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "sha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+    },
+    {
+      "path": "scripts/helpers/password-hash.mjs",
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+    },
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+    }
+  ],
+  "limitation": "Different stages intentionally used different source revisions; baseline equality is checked per execution, not claimed globally."
+}

@@ -1,0 +1,77 @@
+{
+  "taskId": "A210-R13",
+  "reviewer": "/root/r13_contract_final_review",
+  "reviewKind": "independent-read-only-inspection-source-and-contract-readiness",
+  "verdict": "PASS",
+  "sourceSha256": "90a28452ab5b63340e5604780df773dc8ef90152f8441002ba83eb5e60f73f76",
+  "contractSha256": "377ae5e1ee17a30789756dd556ab486013e397f3d818d395a1b76613d14143d0",
+  "executionPerformed": false,
+  "findings": [],
+  "resolvedDuringStaticReview": [
+    {
+      "issue": "Initial inspection source omitted the parent suite-identity closure check.",
+      "resolution": "The frozen source now requires suiteIdentity.cleanup.closed and runtimeAccessCleaned in addition to postflight, auxiliary, process, Docker, execution integrity, secret and lock closures. The contract independently rejects each historical closure defect before SQL."
+    },
+    {
+      "issue": "Initial capture validation was internally self-consistent but did not pin the original capture-file and inventory digests.",
+      "resolution": "The frozen source now pins the exact incident capture directory, run ID, token, user UUID, rootDigest and four original JSON SHA values. Those values match actual-first/incident-pins.json. The recovery inventory is itself pinned, then each of its eleven private records is verified against the frozen inventory."
+    }
+  ],
+  "reviewed": [
+    {
+      "topic": "explicit dispatch and unchanged normal default",
+      "evidence": "Presence of either inspection selector enters runRetainedIdentityInspection before normal run/cleanup; incomplete, malformed or nonincident selectors fail closed. With both selectors absent, the original normal try/catch/finally remains. The four generalized snapshot/lock functions preserve their prior values through default arguments. The source diff adds explicit target inputs without changing normal business calls."
+    },
+    {
+      "topic": "frozen incident provenance before the first SQL",
+      "evidence": "Capture directory/run, all four original JSON digests, exact failed parent/child/stdout, all eight closure classes, original runtime/tenant, baseline entries/rootDigest/frozen b567 source, original unknown child token and monotonic timestamps are checked. Eleven recovery files bind paths, stage/index, byte size, SHA, token, target, container/database/schema, credentials and confirmed snapshots. The target UUID, original grant, two confirmed logs and original scope token remain explicit SQL anchors."
+    },
+    {
+      "topic": "private file trust",
+      "evidence": "Existing capture/recovery directories require current owner, exact 0700 and no directory symlink. Inputs require regular file, current owner, 0600, one hard link, bounded size, O_RDONLY|O_NOFOLLOW, matching lstat/fstat identity before and after descriptor reads, and finally-close. Capture/recovery directory device/inode are rechecked before returning trusted evidence. The system /tmp alias is not treated as an untrusted incident-directory link."
+    },
+    {
+      "topic": "child inspection is logically read-only",
+      "evidence": "The inspection branch has no fixture creation, browser, authentication, password operation, logout, cleanupUserSql or Redis-helper calls. It executes the existing bounded single-c locked snapshot with original metadata CAS and a separate fixed SELECT over pg_stat_activity. No business/identity INSERT, UPDATE, DELETE, DROP or equivalent mutation is emitted by this branch. Table locks remain necessary and are accurately distinguished from a PostgreSQL READ ONLY transaction."
+    },
+    {
+      "topic": "honest private and public outputs",
+      "evidence": "Complete rows, current hashes, scopes and metadata go only to a new private 0700 directory with an exclusive 0600 snapshot file, then readback/SHA verification. Public output contains whitelisted state categories, counts, safe log facts and private evidence provenance. Independent output paths prevent overwriting the old normal result. It retains recoveryRequired=true, identityRemoved=false and no businessComplete/cleanup success. currentRedisStateVerified, ordinaryServerFenceProven, deletionAuthorized and activityDiagnostic.provesRequestCompletion are false. Unknown password origin can be reported as a diagnostic observation without claiming ownership, cleanup or normal PASS."
+    },
+    {
+      "topic": "actual-source inspection contract",
+      "evidence": "Normal VM compilation retains the full original state/functions. Inspection compilation replaces exactly the one inspectionIncident data declaration with generated synthetic trusted pins; round-trip equality proves no other state text is changed. The production pins are independently asserted against fixed expected constants. Actual functions, driver dispatch and SHA-256 algorithms/comparisons remain unchanged. The contract documents that it never validates the real private incident bytes."
+    },
+    {
+      "topic": "model failure and isolation coverage",
+      "evidence": "Inspection models reject any auth/admin/browser/Redis/performance/normal-wait call, require zero normal create/delete and closed file handles, permit writes only to separate diagnostic outputs, prohibit executable SQL mutation tokens, and require every captured record to be read before SQL. Tampering after pin creation exercises digest refusal; explicitly trusted malformed synthetic corpora separately reach provenance checks. Owner/mode/link/descriptor-drift/selector/parent/stdout/tenant/source/token/time/inventory/stage/closure failures must produce actual final FAIL before SQL. Catalog drift and named read/SQL/write failures must be reached and cannot become successful diagnostics. runTop continues to detect model assertions swallowed by source catches."
+    },
+    {
+      "topic": "normal contract retained",
+      "evidence": "Comparison against actual-first's frozen contract shows no deleted or relaxed original normal cases. The only removed original line is the old driverOffset calculation, replaced with explicit dispatch-marker support. The 136-case normal coverage remains alongside the added inspection cases; no new execution count is claimed in this review."
+    }
+  ],
+  "historicalEvidence": {
+    "runId": "5336654d59ea4eb1a25a5997d6b522e2",
+    "token": "67b5f90690b30244",
+    "userId": "ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a",
+    "normalResult": "FAIL; unknown ordinary request; identity retained",
+    "sourcesRead": [
+      "docs/12-当前批次验收清单.md",
+      "/tmp/a210-r13-recovery-design.json",
+      "verification/a210-r13/actual-first/current-child-result.json",
+      "verification/a210-r13/actual-first/runner.json",
+      "verification/a210-r13/actual-first/terminal.json",
+      "verification/a210-r13/actual-first/failed-review-binding.json",
+      "verification/a210-r13/actual-first/incident-pins.json"
+    ]
+  },
+  "limits": [
+    "This PASS is static readiness only. This reviewer ran no syntax or credential check, contract, VM, SQL, API, Docker, browser, service operation or regression gate.",
+    "The frozen contract still requires its authorized execution; its models do not prove real PostgreSQL syntax/locking/catalog values, filesystem security against an active same-UID attacker, current Redis state, screenshot pixels or actual incident bytes.",
+    "Successful inspection means a diagnostic snapshot was obtained. It cannot close the old normal failure, establish ordinary request completion, authorize deletion or count as normal password-business/R13 acceptance.",
+    "Parent runner bootstrap/setup/teardown is outside the child-level no-write model and must be reported separately.",
+    "No raw private incident credentials or recovery rows were read by this reviewer; original public capture evidence and pinned provenance were inspected. No repository file was modified."
+  ],
+  "reviewedAt": "2026-10-03T23:53:00Z"
+}

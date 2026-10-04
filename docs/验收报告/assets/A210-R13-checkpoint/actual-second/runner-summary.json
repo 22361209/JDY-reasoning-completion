@@ -1,0 +1,47 @@
+{
+  "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+  "ok": false,
+  "tier": "area:security",
+  "resultTier": "area:security-only-a196-password-security-regression",
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-04T00:32:12.645Z",
+  "finishedAt": "2026-10-04T00:35:02.098Z",
+  "entry": {
+    "script": "scripts/a196-password-security-regression.mjs",
+    "ok": false,
+    "status": 1,
+    "durationMs": 127741,
+    "startedAt": "2026-10-04T00:32:41.659Z",
+    "finishedAt": "2026-10-04T00:34:49.400Z",
+    "sharedStateInvariantError": null
+  },
+  "rootDigest": "40d9fcf8664abc451dd9b978a94a66d8b842fb7379834b6238bf8a7901942d92",
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "preflightOk": true,
+  "setupOk": true,
+  "terminationSignal": null,
+  "stdoutTailSha256": "d72f239b947cc058f0240726f72649deb05191d78e317499b3be5bc7b7087dfe",
+  "stderrTailSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "suiteIdentityCleanup": {
+    "cleaned": false,
+    "runtimeAccessCleaned": true,
+    "closed": true,
+    "principalDeleted": false,
+    "retainedDisabled": true,
+    "reusableTombstone": true
+  },
+  "rawOutputPublication": "Raw parent output, owner, signed ledger and runtime logs remain private."
+}

@@ -1,0 +1,246 @@
+{
+  "verdict": "PASS",
+  "runId": "ffcd497b127c47589bb88e0ece34dafa",
+  "checks": 96,
+  "parentSha256": "86a4faae3ef0da234336eea01962a36aad1f72d0db0b7edff42311797772e8ef",
+  "childSha256": "66d393159162b65127e0ea4ce292d6b4b601c0fd2a942e50d6cba580d697ff5b",
+  "bindingSha256": "f3e9948bec5cae4a9a381a5e18c0e9a395886d484da77424f0cbb5e0428b2279",
+  "rootDigest": "4bd1b68ca83921ed933c222fcfd1d57ee9cdd1366bd63012d6a232605c3f30f8",
+  "sources": {
+    "scripts/a196-password-security-regression.mjs": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+    "scripts/a210-r13-password-cleanup-contract.mjs": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a"
+  },
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  },
+  "privateStages": [
+    {
+      "path": "/tmp/jdy-a210-r13-recover-e98fec18fcba8d7a/0000-intent.json",
+      "sha256": "f6c17bcd7921e8a7d4015b0ec83df27e6a67ddb04130a570d5f602dc3d818104",
+      "bytes": 26731
+    },
+    {
+      "path": "/tmp/jdy-a210-r13-recover-e98fec18fcba8d7a/0001-before-delete.json",
+      "sha256": "0e308827ed5a07cf047c149d7027e02b750f4607bb52696a8470a92e33d0282c",
+      "bytes": 30734
+    },
+    {
+      "path": "/tmp/jdy-a210-r13-recover-e98fec18fcba8d7a/0002-final-state.json",
+      "sha256": "85f54bc6c34baab9b130047724d1afb6c0747fd1211cfb2c6e8ad36e2905a374",
+      "bytes": 32033
+    }
+  ],
+  "deletedFacts": {
+    "userIds": [
+      "2ba52fa4-df6f-4e91-afbb-4baa9aab8595"
+    ],
+    "grantIds": [
+      "1563c451-2b30-4097-a254-64ffd292d8a9"
+    ],
+    "roles": [
+      {
+        "role_id": "b0257eb6-2763-4685-a4fe-2267797eb3b7",
+        "user_id": "2ba52fa4-df6f-4e91-afbb-4baa9aab8595"
+      }
+    ],
+    "logIds": [
+      "34e4a379-93af-4fb2-9d05-2f8527c679bc",
+      "64926eb8-ce23-4efa-a0cc-b36a09511f96"
+    ],
+    "scopeCount": 0
+  },
+  "postFactCounts": {
+    "users": 0,
+    "roles": 0,
+    "grants": 0,
+    "scopes": 0,
+    "logs": 0
+  },
+  "postReferenceCounts": {
+    "public.sales_out": 0,
+    "public.sales_order": 0,
+    "public.sales_quote": 0,
+    "public.sys_setting": 0,
+    "public.doc_edit_lock": 0,
+    "public.delivery_notice": 0,
+    "public.inv_stock_opening": 0,
+    "public.sys_account_set_backup": 0,
+    "public.sys_list_filter_preset": 0,
+    "public.sys_notification_outbox": 0,
+    "public.sys_password_reset_request": 0
+  },
+  "oldAndNewAnchorCount": {
+    "logIds": 3,
+    "originalScopeTokens": 1
+  },
+  "redisBefore": {
+    "originalSessionProofsReleased": 1,
+    "currentOrdinaryRedisEmpty": true
+  },
+  "redisAfter": {
+    "originalSessionProofsReleased": 1
+  },
+  "ledger": {
+    "sha256": "69fdd51ee3e7fc16f8f58ba8f4a296c58d4be20236c088052b9ba00000bda28a",
+    "records": 20,
+    "intents": 8,
+    "completed": 8,
+    "aborted": 0,
+    "tools": {
+      "psql": 4,
+      "redis-cli": 4
+    },
+    "signatureChainVerified": true,
+    "capturedOwnerReferenceVerified": true,
+    "sealed": true
+  },
+  "reusedFacts": {
+    "path": "verification/a210-r13/recovery-second/independent-facts-review.json",
+    "sha256": "ffcdbd641b4d3962456adc99a1b62c45c18da55131fadb01ba142ef2fca6d012",
+    "count": 84,
+    "pinsSha256": "bbb9910380f11a210496ae33e46dc843b7efc82ba0ed1ccf485cd22d8efb2c4d"
+  },
+  "facts": [
+    "current run IDs",
+    "parent only targeted success",
+    "current entry success",
+    "full canonical child and exact stdout tail",
+    "private public parent-child byte identity",
+    "binder full child SHA",
+    "recovery success is explicit and historical failure retained",
+    "second incident exact identities",
+    "ordered parent-entry-child chronology",
+    "all eight closures plus setup/runtime identity",
+    "original baseline root digest",
+    "frozen source and execution baseline a196-password-security-regression.mjs",
+    "frozen source and execution baseline a210-r13-password-cleanup-contract.mjs",
+    "capture source verification/a196-password-recovery.json",
+    "unique captured original child bytes",
+    "capture source verification/a196-recovery/e98fec18fcba8d7a/result.json",
+    "unique captured original child bytes",
+    "seven pins equal child provenance and frozen configuration",
+    "pinned original inspectionRunner",
+    "pinned original inspectionChild",
+    "pinned original inspectionSnapshot",
+    "pinned original inspectionBinding",
+    "pinned original quiescence",
+    "pinned original newApplicationState",
+    "pinned original runtimeState",
+    "independent 84-fact applicability review reuse",
+    "original private stage owner mode 0",
+    "private stage original/copy SHA and bytes 0",
+    "private stage exact frozen target/full expected 0",
+    "original private stage owner mode 1",
+    "private stage original/copy SHA and bytes 1",
+    "private stage exact frozen target/full expected 1",
+    "original private stage owner mode 2",
+    "private stage original/copy SHA and bytes 2",
+    "private stage exact frozen target/full expected 2",
+    "exact three private stages and directory mode",
+    "durable pre-read pre-mutation intent",
+    "full before-delete locked readback before mutation",
+    "final stage acknowledged outcome",
+    "post-delete all five fact sets and all external reference anchors empty",
+    "eleven external-reference groups preserved in empty proof",
+    "exact deleted 1 user 1 role 1 grant 2 logs 0 scopes",
+    "readback target includes old CREATE LOGIN plus new CHANGE and original scope anchor",
+    "before full ordinary Redis and original saved proof; after saved proof only",
+    "original signed ledger bytes",
+    "captured owner ledger reference and observed inode identity",
+    "ledger signature 0",
+    "ledger signature 1",
+    "ledger signed hash/sequence 1",
+    "ledger signature 2",
+    "ledger signed hash/sequence 2",
+    "ledger signature 3",
+    "ledger signed hash/sequence 3",
+    "ledger signature 4",
+    "ledger signed hash/sequence 4",
+    "ledger signature 5",
+    "ledger signed hash/sequence 5",
+    "ledger signature 6",
+    "ledger signed hash/sequence 6",
+    "ledger signature 7",
+    "ledger signed hash/sequence 7",
+    "ledger signature 8",
+    "ledger signed hash/sequence 8",
+    "ledger signature 9",
+    "ledger signed hash/sequence 9",
+    "ledger signature 10",
+    "ledger signed hash/sequence 10",
+    "ledger signature 11",
+    "ledger signed hash/sequence 11",
+    "ledger signature 12",
+    "ledger signed hash/sequence 12",
+    "ledger signature 13",
+    "ledger signed hash/sequence 13",
+    "ledger signature 14",
+    "ledger signed hash/sequence 14",
+    "ledger signature 15",
+    "ledger signed hash/sequence 15",
+    "ledger signature 16",
+    "ledger signed hash/sequence 16",
+    "ledger signature 17",
+    "ledger signed hash/sequence 17",
+    "ledger signature 18",
+    "ledger signed hash/sequence 18",
+    "ledger signature 19",
+    "ledger signed hash/sequence 19",
+    "eight unique Docker intents all completed exactly once",
+    "completion follows exact intent",
+    "completion follows exact intent",
+    "completion follows exact intent",
+    "completion follows exact intent",
+    "completion follows exact intent",
+    "completion follows exact intent",
+    "completion follows exact intent",
+    "completion follows exact intent",
+    "four controlled SQL calls and four Redis calls",
+    "sealed ledger counts and exact one watchdog spawn"
+  ],
+  "reviewType": "independent read-only review of second incident recovery execution and preserved evidence",
+  "history": {
+    "actual-first": {
+      "path": "verification/a210-r13/actual-first/current-child-result.json",
+      "sha256": "9a80b69177ea27160b573bb2aa2a065daa2cc542e6b62dcd42e540119fb5c6c0",
+      "ok": false,
+      "mode": "normal",
+      "recoveryRequired": true,
+      "identityRemoved": null
+    },
+    "actual-second": {
+      "path": "verification/a210-r13/actual-second/current-child-result.json",
+      "sha256": "962256e07baa68b0267aa6664142b0652c35e77b03a6ee88783ed216cffd262e",
+      "ok": false,
+      "mode": "normal",
+      "recoveryRequired": true,
+      "identityRemoved": null
+    },
+    "recovery-stage": {
+      "path": "verification/a210-r13/recovery-stage/current-child-result.json",
+      "sha256": "c0b7e394d778bd896c8d41c4d3e6a35c4f052dcb4fed35948ae5435126772fcb",
+      "ok": true,
+      "mode": "retained-identity-recovery",
+      "recoveryRequired": false,
+      "identityRemoved": true
+    }
+  },
+  "businessAcceptance": "Both historical normal runs remain FAIL. First and second incident recoveries are separate; this review accepts only the second exact recovery, not normal password-business acceptance or full-suite closure.",
+  "blockers": [],
+  "limits": [
+    "No source, contract, binder or gate was executed; independent local-file hashing, signature verification and full-row comparison only. No SQL/API/Redis/Docker/browser or live process action occurred.",
+    "The seven pinned predecessor artifacts and the prior 84-fact review were matched by full original SHA and size. Their established process/quiescence and password-origin findings were reused rather than re-executed.",
+    "Private expected/observed full records were compared without publishing credentials, hashes, session values, raw rows, owner secrets or ledger contents.",
+    "All old and new SQL anchors are present in the frozen target and the acknowledged post-delete readback. This accepts the captured execution boundary; it is not an additional current database query.",
+    "Before deletion, current username-wide Redis emptiness and the original saved session proof were confirmed. After deletion, only the original saved session proof was checked; no new username-wide scan is claimed.",
+    "First recovery success is preserved as prior evidence and was not re-executed or fully re-reviewed here. Both normal failures and unknown request histories remain unchanged."
+  ]
+}
+

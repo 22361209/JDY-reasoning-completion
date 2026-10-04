@@ -1,0 +1,180 @@
+{
+  "verdict": "PASS",
+  "reviewType": "independent read-only checkpoint report claims review; archive exporter excluded",
+  "createdAt": "2026-10-04T01:01:29.186646+00:00",
+  "reportPath": "/Users/linzhenyue/Projects/JDY 推理补完/docs/验收报告/验收报告-A210-R13-普通账号密码验证与两次精确恢复检查点-20261004.md",
+  "reportSha256": "bac67e20a31dcec71b3ccb81a55a88132253f054f6f26384387fb9e06c1a714f",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "R1",
+      "issue": "Both inspection rows originally described two locked SQL reads, but only the full identity snapshot is locked; the second statement is an activity diagnostic.",
+      "resolution": "Both rows now say two read-only SQL statements, one locked full snapshot and one activity diagnostic."
+    },
+    {
+      "id": "R2",
+      "issue": "Ordinary identity cleanup originally said administrator closure, which could incorrectly imply the fixture cleanup happened before ordinary deletion.",
+      "resolution": "The report now states administrator sessions released and its request fence CLOSED/0. This matches the actual prerequisites; admin fixture cleanup follows ordinary identity cleanup."
+    },
+    {
+      "id": "R3",
+      "issue": "The introduction initially treated unknown request completion as a demonstrated unfinished request outcome; first-run safe errors do not identify exact terminal/body cause.",
+      "resolution": "The introduction now states that complete caller convergence could not be proved and unknown results were retained. The precise two-request diagnostics are correctly attributed only to the second normal run."
+    }
+  ],
+  "sixRunEvidence": [
+    {
+      "stage": "actual-first",
+      "runId": "5336654d59ea4eb1a25a5997d6b522e2",
+      "parentOk": false,
+      "childOk": false,
+      "mode": "normal",
+      "assertionCount": 7,
+      "runnerSha256": "dc93a09deefdf4f0193e735ebaab791f941c8c399b82a7930b74577bd05070b5",
+      "childSha256": "9a80b69177ea27160b573bb2aa2a065daa2cc542e6b62dcd42e540119fb5c6c0",
+      "bindingSha256": "1599cdbaf096d18e1e35d66bdbf76f6b37d8e092bdc802639523b91929427064",
+      "eightClosuresTrue": true,
+      "ledger": {
+        "intents": 38,
+        "completed": 38,
+        "aborted": 0,
+        "tools": {
+          "psql": 24,
+          "redis-cli": 14
+        }
+      }
+    },
+    {
+      "stage": "inspection-stage",
+      "runId": "774e731fa89640359bf9100a15f0b71a",
+      "parentOk": true,
+      "childOk": true,
+      "mode": "retained-identity-inspection",
+      "assertionCount": 0,
+      "runnerSha256": "1ba168f45e5be2354e53adfa75c172f1c93c3edf8990a57e5dd8bf7afc162299",
+      "childSha256": "665930f53f39290293f57ec49825298e0a86746909f62357f418c2bf8b6cb8f4",
+      "bindingSha256": "38fb872c775de1f3e10e12e28e3ec85f1045ebb146366d5a6dc7d79fcf21c868",
+      "eightClosuresTrue": true,
+      "ledger": {
+        "intents": 2,
+        "completed": 2,
+        "aborted": 0,
+        "tools": {
+          "psql": 2
+        }
+      }
+    },
+    {
+      "stage": "recovery-stage",
+      "runId": "b0e569cb1d944f40a58157f51ab4c3ff",
+      "parentOk": true,
+      "childOk": true,
+      "mode": "retained-identity-recovery",
+      "assertionCount": 0,
+      "runnerSha256": "b6242301f17c2cc1c9253e77607c64f916b4da90779d06638f9e01a65ea67e31",
+      "childSha256": "c0b7e394d778bd896c8d41c4d3e6a35c4f052dcb4fed35948ae5435126772fcb",
+      "bindingSha256": "0b30d5ad06d77946623eec289d1404ff94e205088eca2e291b48b09e279e23c8",
+      "eightClosuresTrue": true,
+      "ledger": {
+        "intents": 8,
+        "completed": 8,
+        "aborted": 0,
+        "tools": {
+          "psql": 4,
+          "redis-cli": 4
+        }
+      }
+    },
+    {
+      "stage": "actual-second",
+      "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+      "parentOk": false,
+      "childOk": false,
+      "mode": "normal",
+      "assertionCount": 7,
+      "runnerSha256": "5e6fafb1fb32b6639ace2d9a3a8353be48abcced2195475fd4f6a21a9f7517a9",
+      "childSha256": "962256e07baa68b0267aa6664142b0652c35e77b03a6ee88783ed216cffd262e",
+      "bindingSha256": "69539064b325dda7537d986bc4b784ed6c572051894c33a06ad87f1d59252a8f",
+      "eightClosuresTrue": true,
+      "ledger": {
+        "intents": 38,
+        "completed": 38,
+        "aborted": 0,
+        "tools": {
+          "psql": 24,
+          "redis-cli": 14
+        }
+      }
+    },
+    {
+      "stage": "inspection-second",
+      "runId": "18a1f9e84202490d9d67f5614b1abba2",
+      "parentOk": true,
+      "childOk": true,
+      "mode": "retained-identity-inspection",
+      "assertionCount": 0,
+      "runnerSha256": "df1087d1713337cf4e9e36b4276cbee9e5fe11c02cd8cf22a964a302508aec1e",
+      "childSha256": "f29c7ba1df34873644def6e76192d5bfa59f141fab6ecc9ddeb6870d2489473a",
+      "bindingSha256": "f9739a89b85742b506d933f9b4535fc9e28dc72877a8a0ecb8c9ef06986249db",
+      "eightClosuresTrue": true,
+      "ledger": {
+        "intents": 2,
+        "completed": 2,
+        "aborted": 0,
+        "tools": {
+          "psql": 2
+        }
+      }
+    },
+    {
+      "stage": "recovery-second",
+      "runId": "ffcd497b127c47589bb88e0ece34dafa",
+      "parentOk": true,
+      "childOk": true,
+      "mode": "retained-identity-recovery",
+      "assertionCount": 0,
+      "runnerSha256": "86a4faae3ef0da234336eea01962a36aad1f72d0db0b7edff42311797772e8ef",
+      "childSha256": "66d393159162b65127e0ea4ce292d6b4b601c0fd2a942e50d6cba580d697ff5b",
+      "bindingSha256": "f3e9948bec5cae4a9a381a5e18c0e9a395886d484da77424f0cbb5e0428b2279",
+      "eightClosuresTrue": true,
+      "ledger": {
+        "intents": 8,
+        "completed": 8,
+        "aborted": 0,
+        "tools": {
+          "psql": 4,
+          "redis-cli": 4
+        }
+      }
+    }
+  ],
+  "reviewedClaims": [
+    "The report clearly remains an unaccepted checkpoint. Both normal child and parent results are FAIL despite all eight framework closures, each with seven assertions and one pre-change screenshot. The requested full lifecycle, two stage screenshots and administrator reset remain incomplete.",
+    "Both separately pinned recoveries have acknowledged commit, exact reviewed expected/observed full snapshot, anchored post-delete emptiness and identityRemoved=true. This supports no remaining incident identities at the captured recovery boundaries and preserves both original failures and unknown history.",
+    "Six exact run IDs, mode distinctions, 38/2/8 signed call counts with 24+14 / 2+0 / 4+4 SQL+Redis tools, complete outcomes and zero aborted calls match the preserved binding evidence.",
+    "Inspection is one locked full identity SELECT plus an independent activity diagnostic. Old producer exit, snapshot state and request completion remain distinct; activity sampling is not described as a fence.",
+    "Pre-delete Redis evidence covers current ordinary username state plus the original proof; post-delete evidence covers the original proof only. The report explicitly avoids claiming a second username-wide post-delete scan.",
+    "The first and second incident snapshots both show the reviewed seven-field v3/gen1 inactive change, unchanged full role/grant rows, zero scopes and external references, preserved LOGIN and one exact CHANGE. The report does not recast transaction timestamps as commit times.",
+    "The second normal PUT/logout headers-without-terminal diagnostic and pending-before-body state agree with the actual child timeline. Its later BODY timeout is described as the overall pending operation rather than a proven response.text read timeout.",
+    "The two actual screenshot byte digests and PNG dimensions were independently compared, and one of the byte-identical images was visually inspected: three masked password inputs, only the pre-submit dialog. The report correctly refuses to count these as two different business stages.",
+    "Final source/contract digests and 306/303 counts, prior 295/292 and 305/302 counts, the three executed model expectation/timing failures, first preflight refusal and watchdog binding-only repair agree with preserved reports.",
+    "The anonymous probe section matches the independent 21-check review: two guarded fresh-context no-credential requests, aggregate ok:false retained, zero safety violations, contexts/browser closed, twenty identical before/after provenance entries. Times are case-relative. It states single sequential instrumented anonymous A/B limits and does not establish authenticated password root cause.",
+    "Direct and Vite synthetic probes have allRequestsCompletedBeforeClose=true and erpAccessed=false; their success is not used to erase the conflicting real anonymous observation.",
+    "Follow-up R14/R15 and the full A196/security-area work are future dependencies, not completed verification. The R13 checkpoint does not change overall package/full/push/release status.",
+    "The stated arithmetic is consistent: token delta 3,904,329; Goal-seconds delta 6,786; local wall time 07:04:32 to 08:57:37 is 1:53:05. This verifies arithmetic only, reusing the recorded goal-meter values."
+  ],
+  "screenshotSha256": "89413a9fed9820b6ce4a280d0cf354dd7f9532cb91db4cd883dfe6aff98fe633",
+  "supportingReviews": [
+    "/tmp/a210-r13-recovery-evidence-review.json",
+    "/tmp/a210-r13-second-failure-review.json",
+    "/tmp/a210-r13-second-recovery-facts-review.json",
+    "/tmp/a210-r13-second-recovery-evidence-review.json",
+    "/tmp/a210-r13-anonymous-probe-evidence-review.json"
+  ],
+  "limits": [
+    "No ERP request, SQL, Redis, Docker, browser operation, gate or script execution occurred. Existing private/public JSON, source and PNG bytes were read; one existing PNG was viewed.",
+    "This report review reuses prior independent signature/full-row recovery reviews and directly rechecks the preserved public result/binding consistency; it is not a fresh current database query.",
+    "Asset generation, whitelist exporter behavior, final secret scan and final index links are excluded and assigned to the separate exporter reviewer. Pending asset links are expected; archive-completion claims still need that separate result before final publication.",
+    "The PASS applies to the exact report digest above. It is neither R13 business acceptance nor overall ERP/full release closure."
+  ]
+}

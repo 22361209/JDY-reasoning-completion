@@ -1,0 +1,37 @@
+{
+  "ok": false,
+  "executions": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/a196-password-security-regression.mjs"
+      ],
+      "startedAt": "2026-10-04T00:26:45.313983+00:00",
+      "finishedAt": "2026-10-04T00:26:45.351114+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/step-0.txt"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-04T00:26:45.351425+00:00",
+      "finishedAt": "2026-10-04T00:26:45.386064+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/step-1.txt"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-04T00:26:45.386276+00:00",
+      "finishedAt": "2026-10-04T00:26:47.309320+00:00",
+      "exitCode": 1,
+      "output": "verification/a210-r13/step-2.txt"
+    }
+  ]
+}

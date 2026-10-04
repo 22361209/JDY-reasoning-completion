@@ -1,0 +1,103 @@
+{
+  "verdict": "PASS",
+  "reviewType": "independent acceptance of preserved failure binding, not normal-business acceptance",
+  "reviewedAt": "2026-10-04T00:37:33.811Z",
+  "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+  "sourceSha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e",
+  "contractSha256": "88f1a7784fe7150fbfeef381143ec5cbda422485e015f4767712bed44d11fd4d",
+  "executionOutcome": "FAIL",
+  "ordinaryIdentityOutcome": "retained; request outcome remains unknown; no ordinary deletion closure",
+  "findings": [],
+  "checks": {
+    "frozenSourceAndContract": true,
+    "runSourceIdentity": true,
+    "capturedParentFailed": true,
+    "parentEightClosuresOnly": true,
+    "baselineWholeRoot": true,
+    "baselineTestedCopies": true,
+    "publicPrivateParentChildSame": true,
+    "childDigestCanonicalTail": true,
+    "chronology": true,
+    "uniqueCurrentChildCapture": true,
+    "entireTokenResultBytes": true,
+    "failedNotBusinessAccepted": true,
+    "ordinaryNotRemovedOrCertain": true,
+    "onlyAdminAndKnownSessionsClosed": true,
+    "primaryFailureIsNetworkTerminal": true,
+    "twoCredentialHeaderOnlyRecords": true,
+    "exactCredentialMethods": true,
+    "observersHeadersOnly": true,
+    "stickyDrainDiagnostics": true,
+    "privateRecovery0": true,
+    "privateRecovery1": true,
+    "privateRecovery2": true,
+    "privateRecovery3": true,
+    "privateRecovery4": true,
+    "privateRecovery5": true,
+    "privateRecovery6": true,
+    "privateRecovery7": true,
+    "privateRecovery8": true,
+    "privateRecovery9": true,
+    "privateRecovery10": true,
+    "privateRecovery11": true,
+    "inventoryOriginalDigest": true,
+    "failurePrivateBeforeCleanup": true,
+    "finalIdentityNotAdoptedOrDeleted": true,
+    "finalDiagnosticsExact": true,
+    "originalKnownSessionReleasePersisted": true,
+    "onlyOnePreChangeScreenshot": true,
+    "screenshotOriginalBytes": true,
+    "ledgerOriginalOwnerReference": true,
+    "allLedgerSignaturesValid": true,
+    "ledgerHashSequence": true,
+    "signedDockerCompletionAndSeal": true,
+    "ledgerCapturedDigestAndIdentity": true,
+    "acceptedOfflineMatrixMatchesCopies": true
+  },
+  "diagnosis": {
+    "completedAssertions": 7,
+    "screenshots": 1,
+    "primaryFailure": "A196_NETWORK_TERMINAL_TIMEOUT",
+    "credentialRequests": [
+      {
+        "route": "password",
+        "method": "PUT",
+        "headersStatus": 200,
+        "terminalSeen": false,
+        "bodyState": "pending",
+        "applied": false
+      },
+      {
+        "route": "logout",
+        "method": "POST",
+        "headersStatus": 200,
+        "terminalSeen": false,
+        "bodyState": "pending",
+        "applied": false
+      }
+    ],
+    "laterBodyTimeoutMeaning": "The cleanup BODY_DRAIN_TIMEOUT is the generic pending-operation timeout. In this frozen source completeBrowserResponse waits for terminalPromise before calling response.text; both credential rows still have no terminal and bodyStartedAt is absent. Therefore this evidence shows tasks waiting for terminal, not an already-reading response body timeout.",
+    "frameworkClosures": 8,
+    "ordinaryClientsClosed": false,
+    "ordinaryRequestOutcomeUncertain": true,
+    "normalBusinessAccepted": false
+  },
+  "ledger": {
+    "signatureAndHashChainVerified": true,
+    "dockerIntentCount": 38,
+    "dockerCompletedCount": 38,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 24,
+      "redis-cli": 14
+    }
+  },
+  "limits": [
+    "All work was read-only comparison/signature verification of preserved local evidence. No regression, gate, VM, binder, SQL, API, browser, Redis, Docker or service action was executed.",
+    "PASS means the failure evidence and its binding are consistent. It does not mean business acceptance, ordinary account removal or recovery authority. Parent eight closures concern framework resources only.",
+    "200 headers and the UI confirmation do not establish observed request terminal, body validation or authoritative database outcome. No root cause beyond the captured event state is proven.",
+    "The raw private errors, credentials, stored hashes, cookies/session values and complete database rows are not reproduced.",
+    "The single PNG is byte/dimension-bound only here; it is not the two-image normal acceptance and no fresh pixel review was performed.",
+    "No current database or Redis state was read; the ordinary identity remains a required recovery/diagnostic obligation under the preserved unknown history."
+  ]
+}

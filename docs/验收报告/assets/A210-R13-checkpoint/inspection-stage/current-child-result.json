@@ -1,0 +1,177 @@
+{
+  "mode": "retained-identity-inspection",
+  "inspectionToken": "2c562635b3e6a261",
+  "startedAt": "2026-10-03T23:59:14.435Z",
+  "ok": true,
+  "recoveryRequired": true,
+  "identityRemoved": false,
+  "sourceToken": "67b5f90690b30244",
+  "sourceRunId": "5336654d59ea4eb1a25a5997d6b522e2",
+  "username": "a196_67b5f90690b30244",
+  "provenance": {
+    "sourceSha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486",
+    "baselineRootDigest": "74d85fd4aca76b90ccaee2cd3e486e0d7ddd8fa7f4a980a06b2f8357e94c87e2",
+    "files": {
+      "runner.json": {
+        "sha256": "dc93a09deefdf4f0193e735ebaab791f941c8c399b82a7930b74577bd05070b5",
+        "bytes": 17072
+      },
+      "current-child-result.json": {
+        "sha256": "9a80b69177ea27160b573bb2aa2a065daa2cc542e6b62dcd42e540119fb5c6c0",
+        "bytes": 2419
+      },
+      "execution-baseline.json": {
+        "sha256": "5e296b34fe528e95e88af6e2b03ab8a5ede02823164cb08e89f4d2aea4f899a7",
+        "bytes": 647722
+      },
+      "recovery-inventory.json": {
+        "sha256": "b69018775aca4bef9c6e264417e0277340a40654481af4cf3e700d14b4740226",
+        "bytes": 4253
+      }
+    },
+    "recovery": [
+      {
+        "stage": "intent-before-actor",
+        "sha256": "8963a895b4f85b074a0720c0dcc76053c99ff9bf4e197e02d81ae7fa867f3672",
+        "bytes": 1265,
+        "capturedAt": "2026-10-03T23:33:07.679Z"
+      },
+      {
+        "stage": "admin-created",
+        "sha256": "882cc80b7cbf2e99ff0e9407aa803679971b3166a4ee19e93c180ad5c3ff45f0",
+        "bytes": 1386,
+        "capturedAt": "2026-10-03T23:33:10.642Z"
+      },
+      {
+        "stage": "creation-intent",
+        "sha256": "4499130b3ca472d7fea11f44456f9bd14331774ee92e8938e178b414b924ab30",
+        "bytes": 19318,
+        "capturedAt": "2026-10-03T23:33:13.582Z"
+      },
+      {
+        "stage": "creation-attempt",
+        "sha256": "e68c8e7f740e40e0e1f2165f15f103f1788d9c855ff149f6bdffad8839878f89",
+        "bytes": 19318,
+        "capturedAt": "2026-10-03T23:33:13.582Z"
+      },
+      {
+        "stage": "creation-readback-observed",
+        "sha256": "cfb9e2ff8c4274563c96d18e8f600cc30b20243344971559e417b0529113d631",
+        "bytes": 22445,
+        "capturedAt": "2026-10-03T23:33:15.127Z"
+      },
+      {
+        "stage": "creation-source-confirmed",
+        "sha256": "e11fd16fb76dd90edb2119617317bdb34042dc78f65268e0914fcc763d28f618",
+        "bytes": 28534,
+        "capturedAt": "2026-10-03T23:33:15.178Z"
+      },
+      {
+        "stage": "first-login-observed",
+        "sha256": "0a61e186015f51ff3228b4499fab421996a23f085b728ad41cf18dc61b597387",
+        "bytes": 29884,
+        "capturedAt": "2026-10-03T23:33:18.716Z"
+      },
+      {
+        "stage": "first-login",
+        "sha256": "d348dc9ca8eedabde00bac51c5adea8a40396f298c7230ff0c4000e3f6b42420",
+        "bytes": 31164,
+        "capturedAt": "2026-10-03T23:33:18.767Z"
+      },
+      {
+        "stage": "first-session-proof",
+        "sha256": "13b802cd65a96156d9832089a544a16a751ca126067d9db6158e8d09510481b0",
+        "bytes": 31525,
+        "capturedAt": "2026-10-03T23:33:21.556Z"
+      },
+      {
+        "stage": "before-cleanup",
+        "sha256": "5f9cbd0e2588b1d931d49a98e26009f061edc07d82f2300ee0b276d7eeaa1dde",
+        "bytes": 31519,
+        "capturedAt": "2026-10-03T23:34:23.518Z"
+      },
+      {
+        "stage": "final-state",
+        "sha256": "447fc341754779a997f6cf05d4d7ec131d7db2aa454fbc89feddf001c430f026",
+        "bytes": 31971,
+        "capturedAt": "2026-10-03T23:34:41.541Z"
+      }
+    ]
+  },
+  "privateEvidence": {
+    "privateDirectory": "/tmp/jdy-a210-r13-inspect-2c562635b3e6a261",
+    "path": "/tmp/jdy-a210-r13-inspect-2c562635b3e6a261/snapshot.json",
+    "sha256": "9b26822186e1a1098ad04045fa8289ceeccb2bc1d7427418e5afe9510a11adc7",
+    "bytes": 25981
+  },
+  "summary": {
+    "metadataMatchesFrozenSource": true,
+    "exactTargetPresent": true,
+    "userCount": 1,
+    "version": 3,
+    "generation": 1,
+    "enabled": true,
+    "activeSession": false,
+    "passwordOrigin": {
+      "old": false,
+      "changed": true,
+      "reset": false,
+      "multiple": false,
+      "unknown": false,
+      "classification": "changed",
+      "exactOriginalHash": false
+    },
+    "roles": {
+      "count": 1,
+      "unchanged": true
+    },
+    "grants": {
+      "count": 1,
+      "unchanged": true
+    },
+    "scopes": {
+      "count": 0,
+      "originalRowsStillExact": false
+    },
+    "logs": {
+      "count": 2,
+      "originalIdsPresent": false,
+      "originalRowsUnchanged": false,
+      "newFacts": [
+        {
+          "id": "8edfeb55-af6e-4dc6-b483-3f193fc3041a",
+          "action": "CHANGE_OWN_PASSWORD",
+          "success": true,
+          "actor": "target",
+          "targetMatches": true,
+          "usernameMatches": true,
+          "operatedAt": "2026-10-03T23:33:21.732Z"
+        }
+      ]
+    },
+    "referenceCounts": {
+      "public.sales_out": 0,
+      "public.sales_order": 0,
+      "public.sales_quote": 0,
+      "public.sys_setting": 0,
+      "public.doc_edit_lock": 0,
+      "public.delivery_notice": 0,
+      "public.inv_stock_opening": 0,
+      "public.sys_account_set_backup": 0,
+      "public.sys_list_filter_preset": 0,
+      "public.sys_notification_outbox": 0,
+      "public.sys_password_reset_request": 0
+    },
+    "currentRedisStateVerified": false,
+    "ordinaryServerFenceProven": false,
+    "deletionAuthorized": false
+  },
+  "activityDiagnostic": {
+    "sampledAt": "2026-10-03T23:59:15.699Z",
+    "otherActiveConnections": 0,
+    "otherWaitingConnections": 2,
+    "otherOpenTransactions": 0,
+    "provesRequestCompletion": false
+  },
+  "generatedAt": "2026-10-03T23:59:16.163Z"
+}

@@ -868,10 +868,16 @@ assertA208Blocked("Manifest cannot access the private isolated-runtime proof", a
 
 const a208Helpers = ["a208-evidence-bundle", "a208-current-fixture", "a208-current-browser"];
 const a62SessionImport = 'import { captureUserSessionInvariant } from "./helpers/regression-auth.mjs";';
-assert.deepEqual(classify("scripts/a62-user-unlock-regression.mjs", a62SessionImport).violations, [],
-  "A62 may verify its exact managed user has no sessions before cleanup");
-for (const importer of ["scripts/a62-other-regression.mjs", "scripts/a196-password-security-regression.mjs", a208EntryScript]) {
-  assertA208Blocked("A62 session inspection has one exact importer", importer, a62SessionImport, "export");
+for (const importer of ["scripts/a62-user-unlock-regression.mjs", "scripts/a196-password-security-regression.mjs"]) {
+  assert.deepEqual(classify(importer, a62SessionImport).violations, [],
+    "Only the reviewed A62 and A196 entries may inspect their ordinary user sessions before cleanup");
+}
+const a196SessionEntry = "scripts/a196-password-security-regression.mjs";
+assert.deepEqual(classify(a196SessionEntry, await readFile(path.join(rootDir, a196SessionEntry), "utf8")).violations, [],
+  "The complete A196 source must preserve the reviewed credential boundary");
+for (const importer of ["scripts/a62-other-regression.mjs", "scripts/a196-other-regression.mjs",
+  "scripts/a196-password-security-regression-copy.mjs", "scripts/unknown-session-regression.mjs", a208EntryScript]) {
+  assertA208Blocked("Ordinary session inspection retains exact reviewed importers", importer, a62SessionImport, "export");
   adversarialCases += 1;
 }
 const a119SnapshotEntry = "scripts/a119-account-set-switch-ui-regression.mjs";

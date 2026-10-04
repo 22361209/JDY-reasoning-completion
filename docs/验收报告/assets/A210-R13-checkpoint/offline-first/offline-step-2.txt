@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /original Redis ownership snapshot/. Input:
+
+'[{"kind":"Error","message":"A196 operation failed; private recovery evidence retained","code":"REGRESSION_REDIS_SESSION_NOT_FOUND"},null,[{"phase":"ordinary sequential logout","kind":"Error","message":"A196 operation failed; private recovery evidence retained"},{"phase":"ordinary exact identity cleanup","kind":"Error","message":"A196 ordinary cleanup requires complete callers sessions admin fence and durable source"}]]'
+
+    at assertionCall (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:22:24)
+    at Proxy.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:29:55)
+    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:863:50
+    at async check (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:60:22)
+    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:859:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '[{"kind":"Error","message":"A196 operation failed; private recovery evidence retained","code":"REGRESSION_REDIS_SESSION_NOT_FOUND"},null,[{"phase":"ordinary sequential logout","kind":"Error","message":"A196 operation failed; private recovery evidence retained"},{"phase":"ordinary exact identity cleanup","kind":"Error","message":"A196 ordinary cleanup requires complete callers sessions admin fence and durable source"}]]',
+  expected: /original Redis ownership snapshot/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v26.5.1

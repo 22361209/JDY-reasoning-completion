@@ -1,6 +1,6 @@
 ---
-reportCount: 236
-reportFileListSha256: 42555ccc4b0890ff7576720ebe6d310a73079343297a7990c028d2b04c1ac616
+reportCount: 237
+reportFileListSha256: bfd6af36927e77de2d6eae314b098963020370608ef9877b6bf8f2a68bac8a13
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 42555ccc4b0890ff7576720ebe6d310a73079343297a7990c028d2b04c
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R13 普通账号密码验证与两次精确恢复检查点](验收报告-A210-R13-普通账号密码验证与两次精确恢复检查点-20261004.md)：未验收；两次normal失败保留，两次测试身份精确恢复，306离线项通过；继续R14→R15→R13。
 
 - [A210-R9 齐套验证受控SQL与精确夹具清理](验收报告-A210-R9-齐套验证受控SQL与精确夹具清理-20261004.md)：163实际源码合同、标准targeted1/1和八闭包通过，16/10/6页面证据齐备，12行精确清理。
 

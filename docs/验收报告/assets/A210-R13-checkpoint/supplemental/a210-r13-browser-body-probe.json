@@ -1,0 +1,157 @@
+{
+  "erpAccessed": false,
+  "origin": "http://127.0.0.1:65251",
+  "cases": [
+    {
+      "mode": "unconsumed",
+      "bodyComplete": true,
+      "events": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "elapsedMs": 35
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "elapsedMs": 36,
+          "status": 200
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "elapsedMs": 36
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "elapsedMs": 37,
+          "status": 200
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/password",
+          "elapsedMs": 88
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/logout",
+          "elapsedMs": 88
+        },
+        {
+          "event": "body",
+          "path": "/api/system/password",
+          "elapsedMs": 89,
+          "bytes": 11
+        },
+        {
+          "event": "body",
+          "path": "/api/system/logout",
+          "elapsedMs": 89,
+          "bytes": 11
+        }
+      ]
+    },
+    {
+      "mode": "consumed",
+      "bodyComplete": true,
+      "events": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "elapsedMs": 9
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "elapsedMs": 9,
+          "status": 200
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/password",
+          "elapsedMs": 10
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "elapsedMs": 10
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "elapsedMs": 10,
+          "status": 200
+        },
+        {
+          "event": "body",
+          "path": "/api/system/password",
+          "elapsedMs": 10,
+          "bytes": 11
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/logout",
+          "elapsedMs": 10
+        },
+        {
+          "event": "body",
+          "path": "/api/system/logout",
+          "elapsedMs": 10,
+          "bytes": 11
+        }
+      ]
+    },
+    {
+      "mode": "clone-consumed",
+      "bodyComplete": true,
+      "events": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "elapsedMs": 9
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "elapsedMs": 10,
+          "status": 200
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/password",
+          "elapsedMs": 11
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "elapsedMs": 11
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "elapsedMs": 11,
+          "status": 200
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/logout",
+          "elapsedMs": 11
+        },
+        {
+          "event": "body",
+          "path": "/api/system/password",
+          "elapsedMs": 11,
+          "bytes": 11
+        },
+        {
+          "event": "body",
+          "path": "/api/system/logout",
+          "elapsedMs": 11,
+          "bytes": 11
+        }
+      ]
+    }
+  ],
+  "finishedAt": "2026-10-03T23:40:28.686Z"
+}

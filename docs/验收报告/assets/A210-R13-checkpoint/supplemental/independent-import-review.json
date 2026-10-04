@@ -1,0 +1,40 @@
+{
+  "taskId": "A210-R13",
+  "reviewer": "/root/r13_contract_final_review",
+  "reviewKind": "independent-read-only-exact-importer-repair-review",
+  "verdict": "PASS",
+  "executionPerformed": false,
+  "findings": [],
+  "sources": {
+    "scripts/helpers/regression-preflight.mjs": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f",
+    "scripts/regression-admin-credential-contract.mjs": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3",
+    "scripts/a196-password-security-regression.mjs": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486"
+  },
+  "firstFailure": {
+    "readEvidence": "/tmp/a210-r13-preserved-cf41376ccb4e47acb76b5d49022a1e24/runner.log",
+    "script": "scripts/a196-password-security-regression.mjs",
+    "reason": "auth helper imports must use the reviewed manifest export set",
+    "interpretation": "The current A196 source directly imports captureUserSessionInvariant, while the previous restricted export map allowed only the exact A62 caller. This is a registration dependency introduced by the current source change. The log proves preflight refusal; no child execution or business PASS is claimed here.",
+    "archiveReportedByRoot": "verification/a210-r13/preflight-first"
+  },
+  "diffAssessment": [
+    "Read-only git diff shows exactly one hunk in regression-preflight.mjs: the existing restricted captureUserSessionInvariant Set gains only scripts/a196-password-security-regression.mjs. scripts/a62-user-unlock-regression.mjs remains allowed.",
+    "captureUserSessionInvariant remains absent from regressionAuthAllowedManifestExports. The existing exact Set.has(script) authorization path, named-import restrictions and all classifier logic remain unchanged.",
+    "Read-only git diff shows exactly one hunk in regression-admin-credential-contract.mjs around its existing session-inspection cases: two exact synthetic import positives, one full-current-A196-source positive and five neighboring/unregistered caller negatives.",
+    "The negative callers are scripts/a62-other-regression.mjs, scripts/a196-other-regression.mjs, scripts/a196-password-security-regression-copy.mjs, scripts/unknown-session-regression.mjs and the A153 entry. Each continues to require an export violation through the existing assertA208Blocked helper, with adversarial accounting retained.",
+    "The full-source A196 positive reads the actual current regression file through the established classifier, so the repair does not rely only on an isolated import fragment. Existing generic default/namespace/dynamic/raw-export/import-variant protections were not changed.",
+    "The current task declaration was observed permitting root to own these two exact files for this registration repair. It explicitly preserves the global export, helper function, fence, backend and other-caller boundaries."
+  ],
+  "designPositions": {
+    "restrictedAllowlist": "scripts/helpers/regression-preflight.mjs:152",
+    "existingContractCases": "scripts/regression-admin-credential-contract.mjs:869",
+    "exactImporterEnforcement": "scripts/helpers/regression-preflight.mjs:787"
+  },
+  "limits": [
+    "This PASS is static approval of the narrow registration repair. No syntax check, credential contract, VM, targeted regression, SQL, API or Docker command was executed by this reviewer.",
+    "The frozen A196 implementation SHA remains unchanged. This review does not widen or re-review its business or cleanup implementation.",
+    "The existing first preflight failure remains a failed attempt. The repaired credential contract and subsequent targeted execution are still required before any runtime PASS claim.",
+    "Only source/document/evidence reads, SHA-256 identification, read-only diff and this /tmp review artifact were performed; no repository files were modified."
+  ],
+  "reviewedAt": "2026-10-03T23:31:55Z"
+}

@@ -1,0 +1,29 @@
+{
+  "verdict": "PASS",
+  "reviewType": "static source review only; no check/VM/SQL/API/Docker execution",
+  "sourceSHA": "a114e2b0028ef3ef33ed9dadc44fa70a95590c7154aa5c4dd9734470cecd425d",
+  "reviewedAt": "2026-10-04T00:08:20.762098+00:00",
+  "findings": [],
+  "verified": [
+    "Exact single-incident recovery selector rejects blank/wrong/mixed inspect input before business or mutation I/O; absent recovery selector preserves inspection/normal dispatch.",
+    "Seven fixed evidence files are owner/mode/NOFOLLOW/fstat-lstat protected and pinned by exact SHA and byte length; original inspection source and parent closure, child tail, binding, provenance and chronology are checked.",
+    "Real pinned receipt fields exist with the implementation values: application active, runtime ready, equal runId, identical quiet newApplications, strictly ordered original/quiescence/inspection times and matching ledger/summary/private evidence shape.",
+    "Current application/runtime evidence is compared to the frozen quiescence hashes twice before mutation. Old-producer exit plus locked snapshot is the frozen incident authority; original request unknown remains unchanged.",
+    "Frozen raw snapshot proves exactly seven changed user fields, version3/generation1/inactive, unique changed credential match, unchanged role/grant rows, zero scopes/external references, original LOGIN full-row equality, one precise new CHANGE row and admin-explained original CREATE absence. Real 18-column CHANGE and platform account-set fields match the LOGIN-derived expected row.",
+    "Explicit target/metadata flows through existing SQL cleanup builder: locks then exact user full-row CAS then metadata CAS and complete anchored fact-set CAS before exact log/grant/role/user deletes; normal default arguments remain equivalent.",
+    "Current locked snapshot must equal the frozen expected snapshot and may not refresh it. Before-delete Redis checks original released proof and current ordinary-user invariant. Mutation is attempted once; thrown commit result stays unknown, fails, and never retries or interprets later absence as acknowledgement.",
+    "Acknowledged deletion is followed by anchored locked empty readback using original plus new log anchors, grant/user/session anchors, unchanged reference names, then original Redis proof verification.",
+    "Private 0700/0600 intent/before-delete/final-state records retain expected and observed raw evidence. Public output omits credential/session values and explicitly preserves original-run FAIL/unknown; persistence/output failures set failing result/exit."
+  ],
+  "nonBlockingNotes": [
+    {
+      "location": "scripts/a196-password-security-regression.mjs:1087",
+      "note": "deletedFacts.roles copies complete frozen role rows; actual pinned role schema has exactly user_id/role_id, so this currently publishes only the permitted composite keys. Explicit projection would express the summary boundary more clearly, but no extra data is present in this incident."
+    }
+  ],
+  "limits": [
+    "This PASS is static readiness of the frozen source only. Contract review and root-owned one-time execution are still pending.",
+    "Pinned historical evidence is not current live DB/Redis proof. The implementation retains current-state verification and locked exact CAS as runtime preconditions.",
+    "No normal-business PASS, removal, current-state freshness or framework full-gate completion is claimed."
+  ]
+}

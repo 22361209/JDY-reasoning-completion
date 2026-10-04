@@ -1,0 +1,25 @@
+{
+  "verdict": "PASS",
+  "reviewType": "read-only exact-message contract repair",
+  "reviewedAt": "2026-10-04T00:13:31.335629+00:00",
+  "sourceSha256": "a114e2b0028ef3ef33ed9dadc44fa70a95590c7154aa5c4dd9734470cecd425d",
+  "contractSha256": "55222f15598a4e6d5c86694f594a393eb665c13659febb9a74c7f5cccfb093f8",
+  "previousContractSha256": "b303c89d35ceaae826da94b093b529a8939ea96a4dfa5321c03774cfdf391989",
+  "preservedInitialReadiness": "verification/a210-r13/recovery-stage/offline-first/independent-readiness-review.json",
+  "preservedInitialContract": "verification/a210-r13/recovery-stage/offline-first/contract-source.mjs.txt",
+  "preservedFailure": "verification/a210-r13/recovery-stage/offline-first/step-2.txt",
+  "findings": [],
+  "firstExecution": "Root-owned source syntax and contract syntax passed; VM failed at the contract message assertion after actual source safely refused a wrong-owner evidence directory. Prior static PASS did not catch this message-pattern mismatch. It was not recovery-source or database failure.",
+  "diff": "Only the existing seven-case loop now carries expectedMessage per case and compares with assert.equal. Four file cases use the exact file-owner/permissions/size refusal; the directory case uses the exact directory-owner-or-permissions refusal; two current runtime cases use the exact runtime-identity refusal.",
+  "unchanged": [
+    "All seven mutations and scenarios remain.",
+    "Actual final FAIL, exitCode1, no deletion/no commit, mutationHit and zero SQL requirements remain.",
+    "Source a114e2b0 remains byte-identical.",
+    "No model, actual-source function, source selector, SQL/CAS or evidence acceptance was relaxed."
+  ],
+  "limits": [
+    "No syntax/VM, SQL, API, Docker or gate was executed by this reviewer.",
+    "This repair review supports the root-authorized contract-only syntax/VM repair stage. It does not claim the repair stage has executed or passed.",
+    "Original first-run failure/readiness artifacts are preserved, not overwritten by this current report."
+  ]
+}

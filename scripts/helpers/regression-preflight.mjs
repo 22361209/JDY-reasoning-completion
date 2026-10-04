@@ -150,7 +150,10 @@ const regressionAuthAllowedManifestExports = new Set([
   "verifyRedisSessionReleased"
 ]);
 const regressionAuthRestrictedManifestExports = new Map([
-  ["captureUserSessionInvariant", new Set(["scripts/a62-user-unlock-regression.mjs"])]
+  ["captureUserSessionInvariant", new Set([
+    "scripts/a62-user-unlock-regression.mjs",
+    "scripts/a196-password-security-regression.mjs"
+  ])]
 ]);
 const regressionAuthPasswordArgumentIndex = new Map([
   ["loginAs", 2],

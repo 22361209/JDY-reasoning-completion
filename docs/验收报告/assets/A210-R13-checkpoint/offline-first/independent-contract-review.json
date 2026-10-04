@@ -1,0 +1,56 @@
+{
+  "taskId": "A210-R13",
+  "reviewer": "/root/r13_contract_final_review",
+  "reviewKind": "independent-read-only-pre-execution-contract-review",
+  "verdict": "PASS",
+  "sourceSha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486",
+  "contractSha256": "c61f2eac82b4ad2cefdd5bbc7f4f49a317003faf020f984480144d84f9f2d751",
+  "sourcePath": "scripts/a196-password-security-regression.mjs",
+  "contractPath": "scripts/a210-r13-password-cleanup-contract.mjs",
+  "hashesReadAndVerified": true,
+  "executionPerformed": false,
+  "findings": [],
+  "reviewed": [
+    {
+      "topic": "actual source and final driver",
+      "evidence": "Contract lines 43-57 and 216-239 collect all actual top-level function declarations, extract their complete declarations, compile the unchanged state and functions, and separately wrap the actual final try/catch/finally source. runTop invokes that driver rather than a replacement lifecycle. This is static verification of the execution design; no VM was run in this review."
+    },
+    {
+      "topic": "I/O and ordinary identity model",
+      "evidence": "The ordinary account is a196_<16hex>, created once via the modeled public API with WAREHOUSE role, MEMBER grant, null created_by/updated_by and initial version 1. It is kept separate from the r_ helper admin and never modeled as having its own server fence. Node response bodies, browser request/response/finish events, both ERP origins, private recovery writes, sequential logout, Redis release and admin CLOSED/0 are connected to the actual source functions. The substantive creation/login/change/reset/logout increments were cross-read against UserManagementController and CurrentSessionService."
+    },
+    {
+      "topic": "normal lifecycle accounting",
+      "evidence": "Contract lines 716-754 require actual normal final ok/cleanup, one create/delete/probe, seven unique ordinary log IDs, three ordinary session logout attempts, one browser post-change logout, generation 2, final version 8 and exactly one admin cleanup. The eight versions are create 1, first login 2, own change 3, failed old-password login 4, changed-password login 5, admin reset 6, reset-password login 7 and final active-session logout 8."
+    },
+    {
+      "topic": "named faults and swallowed assertions",
+      "evidence": "recorder faults are one-shot and count occurrences. Every faultMatrix case requires injectionHit and actual report.ok false with exitCode 1. The aggregate check also requires every configured named fault to be reached. The assert proxy records modelInvariantError; executeSql additionally marks unexpected SQL/assertion failures; runTop checks that marker after the actual driver returns so a modeled I/O assertion caught by source cleanup cannot satisfy an expected lifecycle failure. Isolated SQL classifier cases assert actual thrown errors and rawFailureHit."
+    },
+    {
+      "topic": "SQL transport and exact refusal classification",
+      "evidence": "Boundary cases cover ASCII and multibyte UTF-8 below and at 120 KiB. The stub requires one final -c argument, ignored stdin and UTF-8 encoding. Correct primary ERROR ownership markers are accepted only when requested. Permission/syntax/transport failures, marker echoes in CONTEXT/LINE/stdout/native message, suffixes, invalid status and forged reserved native codes are rejected. The full wrong-hash probe also must preserve the complete observed identity and relations."
+    },
+    {
+      "topic": "V124 trigger and complete CAS operands",
+      "evidence": "modelMetadata derives prosrc from the frozen V124 Java text block independently of the source validator constant. The ordinary BEFORE INSERT OR UPDATE OF password_hash row trigger uses type 23 and the expected pg_catalog function configuration. Catalog mutation cases cover missing/extra/changed triggers and function changes. Cleanup SQL is inspected for frozen metadata, complete user/snapshot guards, exact UUID or composite-role deletion predicates, row-count checks and transaction lock/timeout envelope. Race cases assert refusal propagation with retained identity."
+    },
+    {
+      "topic": "lost creation and uncertain final cleanup",
+      "evidence": "Lost receipt cases require one creation attempt, creator drain before readback, exact full-row/credential provenance or locked emptiness, and preserve original FAIL. Foreign initial rows/grants/logs/scopes/references cannot be adopted. Browser/body/closure/logout/Redis/fence unknown states prohibit deletion. A failure after modeled SQL commit must retain cleanupSqlUncertain, recoveryRequired and absence of identityRemoved proof; final private recovery failure also forces final FAIL."
+    },
+    {
+      "topic": "honest evidence scope",
+      "evidence": "The limits array and synthetic image bytes explicitly distinguish offline models from PostgreSQL transactions/locking/concurrency, actual Redis release, server-fence implementation, true PBKDF2 performance and screenshot pixels. Business assertion labels are inspected and actual runBusiness is wired into the VM driver, but no live business or screenshot claim is supported by this review."
+    }
+  ],
+  "limits": [
+    "This PASS applies only to static readiness of the frozen contract for its first authorized execution. No contract/check script, VM, SQL, API, Docker, browser or regression gate was executed.",
+    "Only read-only source/document inspection, SHA-256 file identification and creation of this /tmp review artifact were performed; no repository files were changed.",
+    "The I/O model is deliberately reduced: metadata columns use synthetic types/OIDs, response bodies and log state payloads are projections, and timestamps are synthetic. In particular changeCredential does not advance last_session_replaced_at as the real backend does; that field is not a normal-path decision input in the reviewed source and is separately exercised as a forbidden unrelated-login drift. This is not a faithful database dump or a backend behavioral test.",
+    "The model inspects emitted SQL operands and models refusal but does not parse or execute PostgreSQL. The standard targeted runner remains required for real SQL syntax, real catalog values, transactional effects and Redis/helper integration.",
+    "DOM helpers and screenshot generation are modeled. Real page state, mask coverage, pixel dimensions, live artifacts and output-byte binding still require targeted evidence and independent evidence review.",
+    "No runtime assertion counts or executed fault-hit results are claimed in this artifact. Runtime PASS remains unverified."
+  ],
+  "reviewedAt": "2026-10-03T23:25:56Z"
+}

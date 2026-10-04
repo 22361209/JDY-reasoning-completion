@@ -1,0 +1,52 @@
+{
+  "task": "A210-R13",
+  "status": "read-only design and review; no service, SQL, API or gate executed by this reviewer",
+  "purpose": "End the two registered application producer groups once, preserve their evidence, restart the same isolated runtime and obtain current database facts through the separately approved inspect mode.",
+  "controller": {
+    "path": "scripts/isolated-app-process.py",
+    "sha256": "1bda9f6ccb7569063ba524727cc566c2289b959a7e9b5b464c631b73f5bb8bf9",
+    "stop": ["python3", "scripts/isolated-app-process.py", "stop"],
+    "startBackend": ["python3", "scripts/isolated-app-process.py", "start", "backend"],
+    "startFrontend": ["python3", "scripts/isolated-app-process.py", "start", "frontend"],
+    "verifyBackend": ["python3", "scripts/isolated-app-process.py", "verify", "backend"],
+    "verifyFrontend": ["python3", "scripts/isolated-app-process.py", "verify", "frontend"],
+    "workingDirectory": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "environment": {
+      "HOME": "existing invoking user value; do not override identity",
+      "PATH": "existing trusted Python/Node/Docker tool path; controller passes only its clean environment",
+      "JAVA_HOME": "/opt/homebrew/opt/openjdk@21",
+      "JDY_DEV_BUILD_FINGERPRINT": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0"
+    },
+    "existingHelpers": ["scripts/java-env.sh:ensure_project_java", "scripts/dev-process-identity.sh:jdy_backend_build_fingerprint", "scripts/isolated-app-process.py:Processes.identity/members/listeners", "scripts/isolated-app-process.py:Applications.load/owned_group/validate_all/stop/start/verify"],
+    "scope": "Stop always covers both recorded roles. Direct controller start/verify performs runtime verify only; no prepare/restore/Compose/volume operation is needed. Legacy PID files are not authoritative and direct controller commands do not refresh them."
+  },
+  "recordedBaselineNotLiveVerification": {
+    "runtimeRunId": "7463523f02fc4b7dbffcb2f2c59a71a4",
+    "runtimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+    "applicationStateSha256": "12653e046dcdfeb1166517bf6d673f3491fb18aa004af06c32c0d14660ec4bcb",
+    "backendPgid": 98922,
+    "frontendPgid": 99396,
+    "identityRequirements": "Revalidate full pid/pgid/lstart/cwd/command including controller path and nonce, all non-zombie members, and listener membership immediately before signals. Values here were read from the stored marker, not live process inspection."
+  },
+  "sequence": [
+    "Require completed offline review, unchanged frozen source digests, no active regression suite lock or gate, and exclusive root ownership of this application transition.",
+    "Create a new private 0700 directory; save original application-state and exact runtime-state bytes, full current member identities/listeners, both original logs and command receipts as 0600. Raw logs/process command lines stay private.",
+    "Use existing controller stop once. It validates every role before the first signal, uses SIGTERM then bounded verified-group escalation if needed, and removes its marker only after groups and listeners are absent. Do not manually kill arbitrary PIDs or remove a retained failure marker.",
+    "Independently record all original PGIDs empty, all original process identities absent, ports 8080/5173 free, application marker absent and runtime-state byte-for-byte unchanged. Persist this checkpoint before starting anything.",
+    "Save the final stopped backend/frontend logs before start, because Applications.start opens each log with O_TRUNC. Preserve both earlier and stopped copies with SHA and byte counts.",
+    "Start backend and frontend with the same trusted runtime and fingerprint. Verify each role, listener ownership/cwd, new nonces/PGIDs, backend health UP, frontend 200, exact build fingerprint and existing controlled fixture capability. Preserve the new marker and readiness receipts; require runtime-state exact bytes unchanged.",
+    "Run only the separately approved retained-identity inspect mode under the standard runner. Bind its new parent/child/source/diagnostic snapshot to this quiescence receipt and the original failed incident. Do not run normal password business again or delete the retained identity."
+  ],
+  "interpretation": {
+    "oldProducerExit": "Exact old application groups and descendants are absent at the recorded boundary.",
+    "databaseOutcome": "Process exit alone proves neither commit nor rollback. The subsequent locked full-row/fact snapshot determines the visible state at that read; activity counts are diagnostic and not an ordinary server fence.",
+    "redis": "No current Redis release conclusion follows from restart or DB inspect. Historical release evidence remains historical.",
+    "originalFailure": "The original normal run remains FAIL and requestOutcomeUncertain remains retained. Inspect success is not business acceptance, identity cleanup or authorization to delete.",
+    "failure": "Any controller, ownership, runtime byte, health or source mismatch stops progression and preserves private evidence and controller marker. No automatic prepare/restore or repeated restart is introduced."
+  },
+  "candidateReview": {
+    "path": "/tmp/a210-r13-quiescence.py",
+    "conclusion": "PASS by static review: uses existing ownership controller, preserves stopped log tails before truncation, checks old groups and ports, restores both roles, verifies health/fingerprint and runtime exact bytes, and explicitly keeps databaseOutcomeProven/deletionAuthorized false.",
+    "limitations": "No execution performed. Future root receipt and subsequent guarded inspect are required for actual completion. Fingerprint calculation and offline/source binding are supplied by root, and the wrapper enforces the stored expected value."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "outcome": "PREENTRY_REJECTED",
+  "error": "Regression preflight failed: Full regression contains shared-admin usages outside the run-scoped contract: [{\"script\":\"scripts/a196-password-security-regression.mjs\",\"reason\":\"auth helper imports must use the reviewed manifest export set\"}]",
+  "childStarted": false,
+  "rawLogPublished": false,
+  "rawSourceSha256": "2f24556d17427caf9538560f47414b6869bf4d1faf9d3da1ed8a74251f297e24"
+}

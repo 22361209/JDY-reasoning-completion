@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "executions": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/a196-password-security-regression.mjs"
+      ],
+      "startedAt": "2026-10-03T23:55:44.600127+00:00",
+      "finishedAt": "2026-10-03T23:55:44.633335+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/inspection-stage/step-0.txt"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-03T23:55:44.633611+00:00",
+      "finishedAt": "2026-10-03T23:55:44.666726+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/inspection-stage/step-1.txt"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-03T23:55:44.666959+00:00",
+      "finishedAt": "2026-10-03T23:55:45.574807+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/inspection-stage/cleanup-contract.json"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/regression-admin-credential-contract.mjs"
+      ],
+      "startedAt": "2026-10-03T23:55:45.574983+00:00",
+      "finishedAt": "2026-10-03T23:55:46.549594+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/inspection-stage/credential-contract.json"
+    }
+  ]
+}

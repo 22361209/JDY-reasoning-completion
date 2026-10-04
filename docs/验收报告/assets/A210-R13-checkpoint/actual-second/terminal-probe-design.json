@@ -1,0 +1,95 @@
+{
+  "task": "A210-R13 second normal failure terminal-event diagnosis",
+  "status": "DESIGN_AND_STANDALONE_DRAFT_ONLY_NOT_EXECUTED",
+  "realRun": "1109736264e249ec8bea51c6cf5a8bbe",
+  "childToken": "922450c2f473d5c2",
+  "sourceSha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e",
+  "observedFacts": {
+    "diagnosticSource": "/tmp/jdy-a210-r13-922450c2f473d5c2/0009-failure-before-cleanup.json",
+    "safeFieldsReadOnly": true,
+    "passwordRequest6": "PUT200 headers at00:32:59.064Z; no Playwright terminal at00:33:29.073Z; body pending and never started; not applied",
+    "logoutRequest7": "POST200 headers at00:32:59.071Z; no Playwright terminal at00:33:29.073Z; body pending and never started; not applied",
+    "controls": "GET1,2,4,5,8 and LOGIN3 completed terminal/body/application; late GET8 completed00:32:59.075Z",
+    "ui": "Exact password/logout header observers succeeded, password UI message wait succeeded, then30s network-drain timed out",
+    "safety": "requestOutcomeUncertain=true; expectedVersion2/generation0 correctly remain unapplied tracker expectations, not current database facts",
+    "rootSuppliedClosure": "Run ended FAIL with eight parent closures true and root failure binder PASS; ordinary identity retained"
+  },
+  "mechanism": [
+    {
+      "path": "node_modules/playwright-core/lib/coreBundle.js:36152",
+      "fact": "Chromium CRNetworkManager receives Network.loadingFinished, resolves server Response._requestFinished and emits reportRequestFinished. Response extra-info size calculation is asynchronous and is not awaited before that emit."
+    },
+    {
+      "path": "node_modules/playwright-core/lib/coreBundle.js:13544",
+      "fact": "Response.internalBody chains its body callback after _finishedPromise. Calling response.text eagerly therefore does not itself prove transport completion; missing terminal also explains downstream body waiting."
+    },
+    {
+      "path": "node_modules/playwright-core/lib/coreBundle.js:61939",
+      "fact": "The Playwright client receives requestFinished, emits context/page requestfinished and resolves the client response finished promise. Capture raw CDP plus public Playwright events to distinguish browser transport from event-bridge or request-identity loss."
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs:523",
+      "fact": "The frozen tracker does not start response.text until its terminalPromise resolves. This second failure is earlier than body reading; changing body validation or accepting headers as completion would weaken proof without identifying the cause."
+    },
+    {
+      "path": "frontend/src/services/systemApi.ts:461",
+      "fact": "The successful password and logout functions return after response.ok without consuming their bodies. useShellSession.handlePasswordChanged then clears the local session and causes a public account-set refresh."
+    }
+  ],
+  "notEstablished": [
+    "Public Playwright terminal absence does not yet prove the underlying CDP loadingFinished event was absent; raw CDP was not captured in the real run.",
+    "HTTP200 headers and a UI transition do not prove the full response stream or database commit completion.",
+    "Current source controllers return Map.of(ok,true) for both operations. Their actual wire body and Content-Length/Transfer-Encoding in this failed run were not captured. Empty/void response is a useful probe dimension, not an observed fact.",
+    "No current database or Redis state was read by this diagnosis. The retained identity must follow the separate explicit recovery proof path."
+  ],
+  "previousProbe": {
+    "source": "/tmp/a210-r13-browser-body-probe.mjs",
+    "sourceSha256": "180ca65959926901d64b17549fc3426b1129427618dafd610dfa7b3aaae725d7",
+    "resultSha256": "caae615e3b843f01c71226b7b628ecfe7726a1fa20983b0139af4f7fd599527c",
+    "result": "Direct Node HTTP,11-byte JSON, unconsumed/consumed/clone-consumed all finished and read body under100ms",
+    "limits": [
+      "Only one nonempty response form, no200 CL0, chunked empty or204 response.",
+      "Only eager Playwright response.text; no body-after-terminal observer comparison.",
+      "No server response-finish/end trace or raw CDP loadingFinished trace.",
+      "No late consumed GET after DOM switch; no Vite proxy, cookie invalidation or production response-header evidence.",
+      "It disproves a universal unconsumed-fetch-body hang for that setup; it does not establish the ERP failure cause."
+    ]
+  },
+  "minimalExecutableDraft": {
+    "path": "/tmp/a210-r13-terminal-probe.mjs",
+    "sha256": "59a16c66eec07d9f3221977d23dba7a40025e4f11458fede78ff633752b7dbcd",
+    "execution": "Root only, after review; this agent did not execute syntax or the draft",
+    "output": "/tmp/a210-r13-terminal-probe.json",
+    "outputPolicy": "Fresh wx0600 result; no overwrite of an existing probe result",
+    "environment": "Installed Playwright1.62.1 and its Chromium; one fresh127.0.0.1 ephemeral Node HTTP listener and fresh browser contexts. No ERP imports, API origins, credentials, database, Redis, Docker, existing profile or existing app server.",
+    "matrix": {
+      "responseForms": ["200 JSON11 explicit Content-Length11", "200 empty explicit Content-Length0", "200 chunked empty with flushHeaders then end", "204 no body"],
+      "observers": ["eager Playwright body read", "body read only after public requestfinished"],
+      "cases": 8,
+      "pageFlow": "Unconsumed PUT password JSON payload, unconsumed POST logout without body, local DOM change, then fully consumed GET JSON control",
+      "budget": "4s shared UI-header/terminal/body observation per case; close outcomes recorded separately. This is a synthetic diagnostic budget, not a change to the30s ERP gate."
+    },
+    "evidence": [
+      "Server request/end, response-end-called, response-finish/close and writableFinished.",
+      "CDP requestWillBeSent/responseReceived/loadingFinished/loadingFailed with exact requestId, method/path and relative timestamps.",
+      "Playwright request/response/requestfinished/requestfailed/body-start/body-complete and relative timestamps.",
+      "Only framing/content safe header whitelist, status/protocol/length; no session cookies or payload values.",
+      "Per-request pre-close snapshot versus post-close snapshot, so close-induced resolution cannot be counted as earlier success.",
+      "Playwright and Chromium version plus actual ephemeral origin in the result."
+    ]
+  },
+  "interpretation": [
+    { "observation": "Server response-finish absent", "implication": "Investigate response completion/framing in the synthetic server case; no browser completion claim." },
+    { "observation": "Server finish present, CDP terminal absent", "implication": "Narrow to delivery/framing/Chromium fetch path. Server finish only proves data handed to the local transport, not browser receipt." },
+    { "observation": "CDP terminal present, public Playwright terminal absent", "implication": "Investigate Playwright protocol dispatch or request mapping; do not loosen tracker." },
+    { "observation": "Public terminal present but source ledger terminal absent", "implication": "Investigate tracker request identity/event listener correlation; a future source-focused local model can isolate this." },
+    { "observation": "All8 direct cases complete", "implication": "Empty framing and observer order did not reproduce. Next smallest separately authorized probe uses the installed Vite proxy on a second ephemeral localhost port with only the same fake upstream, preserving the same matrix/timeline; still no ERP." },
+    { "observation": "Only empty unconsumed variants stall", "implication": "Add only the corresponding consumed-body control to test the causal dimension before proposing any product/helper change." }
+  ],
+  "unchangedBoundaries": [
+    "No repository edits or gate execution.",
+    "No automatic retry of normal ERP business or retained identity cleanup.",
+    "Unknown remains sticky; UI/header/browser-close success does not replace terminal/body proof.",
+    "A synthetic reproduction never proves real server commit or a fixture fence."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "captureDirectory": "/tmp/a210-r13-preserved-53b8a22b34fe4dc4b4ce9ec04dcc9b49",
+  "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+  "token": "922450c2f473d5c2",
+  "userId": "2ba52fa4-df6f-4e91-afbb-4baa9aab8595",
+  "rootDigest": "40d9fcf8664abc451dd9b978a94a66d8b842fb7379834b6238bf8a7901942d92",
+  "sourceSha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e",
+  "files": {
+    "runner.json": "5e6fafb1fb32b6639ace2d9a3a8353be48abcced2195475fd4f6a21a9f7517a9",
+    "current-child-result.json": "962256e07baa68b0267aa6664142b0652c35e77b03a6ee88783ed216cffd262e",
+    "execution-baseline.json": "d23a94cc792111d50dda23feeebe0000c08f30969c8bd51b8c88b44293e6e0b6",
+    "recovery-inventory.json": "e8c473a39ead6c1a820da961024c4a160a43fee1ef2ad1b96de4752bd1168314"
+  },
+  "recoveryStages": [
+    "intent-before-actor",
+    "admin-created",
+    "creation-intent",
+    "creation-attempt",
+    "creation-readback-observed",
+    "creation-source-confirmed",
+    "first-login-observed",
+    "first-login",
+    "first-session-proof",
+    "failure-before-cleanup",
+    "before-cleanup",
+    "final-state"
+  ]
+}

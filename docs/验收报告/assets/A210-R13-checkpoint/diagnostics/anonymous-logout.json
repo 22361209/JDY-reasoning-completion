@@ -1,0 +1,183 @@
+{
+  "mode": "anonymous-real-logout-transport",
+  "token": "eb1f27c9c7706e94",
+  "startedAt": "2026-10-04T00:52:33.994Z",
+  "generatedAt": "2026-10-04T00:52:38.374Z",
+  "ok": false,
+  "origin": "http://127.0.0.1:5173",
+  "syntheticDocument": true,
+  "realUIAcceptance": false,
+  "observationBudgetMs": 4000,
+  "playwrightVersion": "1.62.1",
+  "limitations": [
+    "Only anonymous no-cookie logout is allowed. The no-business-persistence conclusion follows the pinned source and no-session preconditions; no DB or Redis query is performed.",
+    "Route interception fulfills the document and guards the real POST. Chromium Fetch interception can affect timing; non-reproduction does not exclude the original un-intercepted path.",
+    "Health fingerprint is bound to the preserved quiescence receipt, not a new health request. Runtime/source bytes must match before and after.",
+    "This probe does not inspect the retained user, prove its database outcome, or authorize recovery. Browser close never counts as earlier transport completion."
+  ],
+  "cases": [
+    {
+      "consumption": "unconsumed",
+      "startedAt": "2026-10-04T00:52:34.200Z",
+      "finishedAt": "2026-10-04T00:52:38.315Z",
+      "closed": true,
+      "initialCookieCount": 0,
+      "beforePostCookieCount": 0,
+      "finalCookieCount": 0,
+      "postsAllowed": 1,
+      "documentsFulfilled": 1,
+      "safetyViolations": [],
+      "completedBeforeClose": false,
+      "closeStartedMs": 4111,
+      "beforeClose": {
+        "responseSeen": true,
+        "status": 200,
+        "terminal": null,
+        "bodyState": "pending",
+        "bodyBytes": null,
+        "safeExpectedOk": false
+      },
+      "afterClose": {
+        "responseSeen": true,
+        "status": 200,
+        "terminal": null,
+        "bodyState": "pending",
+        "bodyBytes": null,
+        "safeExpectedOk": false
+      },
+      "ui": {
+        "status": 200,
+        "ok": true,
+        "bodyConsumed": false
+      },
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "elapsedMs": 123
+        },
+        {
+          "event": "response",
+          "elapsedMs": 133,
+          "status": 200
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "elapsedMs": 123
+        },
+        {
+          "event": "requestWillBeSentExtraInfo",
+          "elapsedMs": 127
+        },
+        {
+          "event": "responseReceived",
+          "elapsedMs": 133,
+          "status": 200,
+          "protocol": "http/1.1"
+        }
+      ]
+    },
+    {
+      "consumption": "consumed",
+      "startedAt": "2026-10-04T00:52:38.315Z",
+      "finishedAt": "2026-10-04T00:52:38.359Z",
+      "closed": true,
+      "initialCookieCount": 0,
+      "beforePostCookieCount": 0,
+      "finalCookieCount": 0,
+      "postsAllowed": 1,
+      "documentsFulfilled": 1,
+      "safetyViolations": [],
+      "completedBeforeClose": true,
+      "closeStartedMs": 43,
+      "beforeClose": {
+        "responseSeen": true,
+        "status": 200,
+        "terminal": "finished",
+        "bodyState": "complete",
+        "bodyBytes": 11,
+        "safeExpectedOk": true
+      },
+      "afterClose": {
+        "responseSeen": true,
+        "status": 200,
+        "terminal": "finished",
+        "bodyState": "complete",
+        "bodyBytes": 11,
+        "safeExpectedOk": true
+      },
+      "ui": {
+        "status": 200,
+        "ok": true,
+        "bodyBytes": 11,
+        "safeExpectedOk": true
+      },
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "elapsedMs": 41,
+          "status": 200
+        },
+        {
+          "event": "finished",
+          "elapsedMs": 41
+        },
+        {
+          "event": "body-start",
+          "elapsedMs": 41
+        },
+        {
+          "event": "body-complete",
+          "elapsedMs": 43,
+          "bytes": 11,
+          "safeExpectedOk": true
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "elapsedMs": 37
+        },
+        {
+          "event": "requestWillBeSentExtraInfo",
+          "elapsedMs": 39
+        },
+        {
+          "event": "responseReceived",
+          "elapsedMs": 41,
+          "status": 200,
+          "protocol": "http/1.1"
+        },
+        {
+          "event": "loadingFinished",
+          "elapsedMs": 42,
+          "encodedDataLength": 392
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "browserClosed": true
+  },
+  "provenanceBytesAndIdentityUnchanged": true,
+  "provenance": {
+    "provenanceBefore": {
+      "applicationSha": "66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0",
+      "runtimeSha": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+      "healthFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+      "currentHealthRequested": false
+    },
+    "provenanceAfter": {
+      "applicationSha": "66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0",
+      "runtimeSha": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+      "healthFingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+      "currentHealthRequested": false
+    }
+  },
+  "conclusion": "Anonymous transport contrast only. This does not complete the password business acceptance or prove either prior mutation outcome."
+}

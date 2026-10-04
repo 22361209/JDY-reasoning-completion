@@ -1,0 +1,35 @@
+{
+  "taskId": "A210-R13",
+  "reviewer": "/root/a214_readonly_design",
+  "kind": "independent-static-recovery-binder-review",
+  "status": "PASS",
+  "reviewedFile": "/tmp/a210-r13-bind-recovery.mjs",
+  "reviewedSha256": "f83315f0a434579a47645d1f78945d8597ff66ea0286a73ce4cdcdabfedec325",
+  "previousReviewedSha256": "02312f27e22f92ef2cbb604cf205de525ad0f7f9996053c70de2493ed8ac5efb",
+  "executed": "Source and existing helper reads only. The binder, source, contracts, SQL, Redis, API, UI and Docker were not executed. No repository files were edited.",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "priority": "P2",
+      "resolution": "At binder lines 35 and 38, expectedTarget now derives from the fixed pinned snapshot with the exact additional CHANGE UUID, and all three private stages require deep equality with that complete target. This independently binds metadata, grants, original scopes and every original/new log anchor. Static re-read confirms the sole finding is closed.",
+      "scope": "Recovery-specific private-stage target binding",
+      "issue": "The three private stages check only target.userId and target.username, then the receipt asserts anchoredPostDeleteEmpty. It does not bind metadata, original grant IDs, original scope tokens or the union of original CREATE_USER/LOGIN and new CHANGE_OWN_PASSWORD log IDs to the reviewed fixed snapshot. A missing old anchor could therefore pass this independent evidence projection despite an empty after object.",
+      "currentSourceLimit": "The frozen A196 recovery implementation builds the correct target. This finding concerns the new binder's independent proof and its public assertion, not a demonstrated unsafe deletion in that source.",
+      "minimalFix": "Build expectedTarget from fixed.value.target with logIds equal to its original logIds plus fixed CHANGE UUID 8edfeb55-af6e-4dc6-b483-3f193fc3041a, preserving order through Set as the source does. deepEqual each stage's complete v.target to expectedTarget before asserting the anchored post-delete result."
+    }
+  ],
+  "passedStaticChecks": [
+    "New run/script/current source binding, exact canonical child bytes, unique token result and stdout tail/time binding remain intact.",
+    "Successful recovery mode is distinguished from normal business acceptance; original incident IDs and failed/unknown history flags are fixed.",
+    "Reviewed snapshot SHA is fixed; all expected snapshots and both observed snapshots equal its complete rows. The initial observed value is null; all post-delete table and external-reference sets must be empty.",
+    "The exact three stage names, paths, private owner/mode/no-symlink/nlink checks, handle/path stat stability and saved SHA/bytes match the actual source's persistence ordering.",
+    "Before/after Redis summaries, exact deleted fact lists, commit acknowledgement and final identity removal are cross-bound to the private final stage.",
+    "Three direct SQL calls plus the helper's bounded one-to-three invariant-capture attempts justify psql count 4..6. No assumption of exactly three SQL calls is retained.",
+    "Docker tools are limited to psql and redis-cli; all intents must complete with no aborts, bounded by 1024. Exactly one declared/spawned watchdog is required.",
+    "Existing owner-ledger header references, Ed25519 record signatures, sequence/hash chain, final seal, observed ledger digest and original device/inode linkage are preserved. This is not a replacement for parent process/Docker closure."
+  ],
+  "limits": [
+    "Static readiness only. No actual recovery result, PostgreSQL transaction, Redis state or binder execution was verified in this review.",
+    "No unrelated broad rewrite of the previously reviewed inspection binder is requested."
+  ]
+}

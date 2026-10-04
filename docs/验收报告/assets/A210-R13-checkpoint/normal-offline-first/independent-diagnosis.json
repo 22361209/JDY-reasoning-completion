@@ -1,0 +1,69 @@
+{
+  "scope": "A210-R13 normal offline first failure; static inspection only",
+  "verdict": "CONTRACT_TIMER_MODEL_DEFECT",
+  "sourceChangeRecommended": false,
+  "sourceSha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e",
+  "contractSha256": "a7f6601f95ae51a672da45c8f5a6dc4eae644f601f4855fb08a50050a422791e",
+  "failedOutputSha256": "728746401bb19c11d1cd7d3df47b9265c6c7ef733ef17025f0521f2261196641",
+  "provenance": {
+    "archive": "verification/a210-r13/normal-offline-first",
+    "currentAndArchivedSourceHashesEqual": true,
+    "currentAndArchivedContractHashesEqual": true,
+    "observedFailure": "step-2.txt reports assertion at contract line 2029: browserDiagnostics.failures lacks A196_BODY_DRAIN_TIMEOUT",
+    "executionReceipt": "offline-execution.json records both syntax checks passed and the first VM run failed",
+    "noDiagnosticLedgerInFailureOutput": true
+  },
+  "staticEvidence": [
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "lines": "530-545",
+      "fact": "The held password response emits response and requestfinished synchronously. Its wire.terminalSent is true while response.text remains blocked on bodyGate. This fixture intentionally has no unfinished network terminal."
+    },
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "lines": "569-582",
+      "fact": "The VM injects host Promise, and the modeled setTimeout queues its callback as a microtask for every timer whenever any wire bodyGate is unreleased. It does not distinguish network-drain from body-drain."
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "lines": "603-620",
+      "fact": "settleBrowserRequests first registers the network terminal timer. The network async IIFE has no await when all ledger rows already have terminalSeen=true. Only after that race resolves does source enter body-drain and call settlePendingRequests."
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "lines": "523-540",
+      "fact": "The real body Promise remains tracked until it resolves or rejects. Network terminal cannot stand in for body completion. The source emits the body timeout category from settlePendingRequests, separately from the network category."
+    }
+  ],
+  "causalAnalysis": {
+    "confirmedModelDefect": "A held response body schedules a synthetic timeout on the earlier network timer although every request already has terminal evidence.",
+    "whyTheMicrotaskCanWin": "An async IIFE compiled inside vm returns its realm-intrinsic Promise. The injected host Promise.race must assimilate that cross-realm thenable. The mock timer callback was already enqueued while constructing the race operands; it can reject the timer operand before that assimilation finishes. Real setTimeout is a later timer task, not an immediate microtask, and would let the already-completed network branch settle and clear its timer.",
+    "failurePathInference": "The fake network timeout latches drainFailed and requestOutcomeUncertain. Cleanup skips another pre-close drain, browser.close releases the held body, and post-close drain has no held gate to trigger a body timeout. This explains retained FAIL and closeBodyReleaseHit succeeding while line 2029 finds no BODY category.",
+    "evidenceLimit": "The archived failing output contains only the final assertion stack, not the per-case ledger. Therefore NETWORK as the actual recorded category is a static causal conclusion, not a separately observed runtime log. No script was executed to obtain additional observations."
+  },
+  "minimalFix": {
+    "allowedWriter": "/root/a209_acceptance_design",
+    "file": "scripts/a210-r13-password-cleanup-contract.mjs",
+    "change": "Keep forceTimeout behavior for existing explicit timeout cases. Gate timeoutWhileBodyHeld injection on the actual source state browserDiagnostics.phase being body-drain, in addition to an unreleased bodyGate. Do not arm the network timer for that body-specific injection.",
+    "injectionEvidence": [
+      "Before firing, assert that every active browser request has terminalSeen=true.",
+      "Assert the held password wire has terminalSent=true and bodyRead=true, with bodyCompleted=false and bodyReleased=false.",
+      "Record a distinct bodyTimeoutHit and the source phase at injection; assert them in both close-release and close-reject cases."
+    ],
+    "preserveAssertions": [
+      "Line 2029 must still require exactly A196_BODY_DRAIN_TIMEOUT; do not accept any timeout code.",
+      "The body-only cases should not report A196_NETWORK_TERMINAL_TIMEOUT.",
+      "Keep the independent unfinished-terminal forceTimeout case requiring NETWORK_TERMINAL_TIMEOUT.",
+      "Keep retained FAIL, no delete, one password request, close releases or rejects the body, admin cleanup attempted and unknown sticky.",
+      "Keep all prior 279 cases and the body/order/header/GET distinctions."
+    ],
+    "sourceInvariant": "No source patch, timeout extension, unknown reset, body bypass, or cleanup gate relaxation is justified by this failure."
+  },
+  "actionsTaken": {
+    "repositoryWrites": false,
+    "syntaxOrContractExecution": false,
+    "businessIO": false,
+    "reads": "current and archived source/contract, archived failure output/execution receipt, file SHA-256",
+    "writtenReport": "/tmp/a210-r13-normal-offline-diagnosis.json"
+  }
+}

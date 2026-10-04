@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "executions": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-03T23:29:43.891692+00:00",
+      "finishedAt": "2026-10-03T23:29:43.929480+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/offline-step-0.txt"
+    },
+    {
+      "command": [
+        "node",
+        "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-03T23:29:43.929513+00:00",
+      "finishedAt": "2026-10-03T23:29:44.747147+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/cleanup-contract.json"
+    }
+  ]
+}

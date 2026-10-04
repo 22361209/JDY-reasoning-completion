@@ -1,0 +1,27 @@
+{
+  "verdict": "PASS",
+  "reviewType": "independent static review of held-body timeout model repair",
+  "reviewedAt": "2026-10-04T00:31:52.908009+00:00",
+  "sourceSha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e",
+  "contractSha256": "88f1a7784fe7150fbfeef381143ec5cbda422485e015f4767712bed44d11fd4d",
+  "previousContractSha256": "a7f6601f95ae51a672da45c8f5a6dc4eae644f601f4855fb08a50050a422791e",
+  "substantiveReadinessReview": "/tmp/a210-r13-normal-readiness-review.json",
+  "preservedFirstReadiness": "verification/a210-r13/normal-offline-first/independent-readiness-review.json",
+  "preservedFirstContract": "verification/a210-r13/normal-offline-first/a210-r13-password-cleanup-contract.mjs",
+  "preservedFirstFailure": "verification/a210-r13/normal-offline-first/step-2.txt",
+  "findings": [],
+  "firstFailure": "The preserved first VM failure is the BODY_DRAIN_TIMEOUT presence assertion in the close-only held-body scenario. Earlier assertions in that case had already confirmed final FAIL, retained identity, timeout hit, close-triggered body release and sticky unknown. The original timer model scheduled a held-body timeout in both network and body phases; static review had not identified that scheduler mismatch.",
+  "verifiedRepair": [
+    "Only the normal fixture setTimeout model and the two existing close-only held-body cases changed. Source remains byte-identical at75eaa04d.",
+    "Held-body timeout injection now requires phase body-drain and at least one unreleased modeled body. It can no longer inject that fault into the network-drain timer.",
+    "Before scheduling, model assertions require every pending browser row to have terminal evidence and each held body to remain tracked with terminalSeen and bodyState reading. Assertions remain subject to the existing modelInvariantError anti-swallow mechanism.",
+    "bodyTimeoutHit becomes true only when the uncancelled selected timer callback actually runs. Both existing close-only cases now explicitly require this marker.",
+    "forceTimeout is unchanged and remains an independent injection path for the network-terminal timeout scenario.",
+    "The original timer bound1..30000ms, all295 intended cases, retained/no-delete/unknown checks and expected BODY_DRAIN_TIMEOUT classification remain; no production source or failure expectation was weakened."
+  ],
+  "limits": [
+    "No syntax, contract/VM, binder, browser, API, SQL, Redis, Docker or other gate was executed by this reviewer.",
+    "The earlier substantive source/contract readiness conclusions remain applicable except for this corrected synthetic timing scheduler. This report does not claim the repaired VM has executed or passed.",
+    "This is a model-timing repair, not evidence of the historical real normal failure cause. Original normal FAIL/unknown and independently accepted incident recovery remain distinct."
+  ]
+}

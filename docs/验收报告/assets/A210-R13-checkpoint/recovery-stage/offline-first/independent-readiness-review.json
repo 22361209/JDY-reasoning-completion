@@ -1,0 +1,28 @@
+{
+  "verdict": "PASS",
+  "sourceSha256": "a114e2b0028ef3ef33ed9dadc44fa70a95590c7154aa5c4dd9734470cecd425d",
+  "contractSha256": "b303c89d35ceaae826da94b093b529a8939ea96a4dfa5321c03774cfdf391989",
+  "reviewType": "independent static joint recovery readiness",
+  "reviewedAt": "2026-10-04T00:12:05.884998+00:00",
+  "findings": [],
+  "factReview": "/tmp/a210-r13-recovery-facts-review.json",
+  "sourceReview": "/tmp/a210-r13-recovery-source-review.json",
+  "readiness": {
+    "frozenScope": "Only the explicitly frozen incident recovery, under current docs12; no normal rerun or business PASS is implied.",
+    "source": "Exact selector, immutable original and inspection pins, real receipt shape, quiescence/runtime identity, fixed seven-field transition and complete eighteen-field logs, current locked comparison and Redis prerequisites, explicit-target full CAS and exact deletion, single unknown-outcome attempt, anchored empty readback and private evidence are consistent.",
+    "contract": "Actual declarations are extracted complete; actual top-level dispatch executes. Exactly two trusted configuration declarations are reversibly replaced for the synthetic evidence corpora, while actual constants independently match the frozen pins. No executable source function, SQL builder or digest algorithm is substituted.",
+    "normalAndInspect": "Existing normal and inspection scenario bodies remain. Recovery file-system allowances are conditional on recoveryMode; normal/inspect dispatch and original refusal expectations remain in the suite.",
+    "successfulRecoveryModel": "Requires one delete attempt and acknowledged commit, two locked reads, original Redis proof before and after, one current username invariant before delete, three private stages, identical public result files/stdout and original unknown/failure preservation. SQL model verifies all old/new anchors, metadata and whole-user/full-collection expected values, exact IDs/composite keys and row-count clauses.",
+    "negativeCoverage": "Fixed input SHA changes, private-file owner/mode/symlink/hardlink, current runtime drift, parent closures, stdout tail, binding/source/ledger, quiescence identities and time, immutable user/full log/role/grant/scope/reference changes, original admin/session proof, current and intra-transaction CAS drift, Redis residues, lost commit acknowledgement, post-delete anchors and output persistence each require actual final FAIL with no second deletion.",
+    "assertionIntegrity": "Native model assertions are recorded on activeModel and checked after the actual driver so source catches cannot convert a broken model assertion into passing fault coverage. Named faults must be reached; mutation cases explicitly require their mutation flag or refusal marker. Independent recovery failure assertion includes persistenceFailure.",
+    "lastFreezeChanges": "Reviewed the final characters wording and the additional source-receipt-read/private-directory-creation named faults. Both entry I/O failure cases require zero deletion."
+  },
+  "limits": [
+    "This is static readiness, not a run result. This reviewer did not execute syntax checks, VM/contracts, SQL, API, Docker, service commands or gates.",
+    "The VM corpus is synthetic and uses modeled PBKDF2/I/O. It proves source control-flow expectations if it passes; it cannot prove real PostgreSQL locking or commit/rollback, actual Redis, old OS producer death, browser screenshots or product acceptance.",
+    "Real incident facts were independently compared from the existing pinned private artifacts without exposing raw passwords, stored hashes, sessions or raw rows. No unexplained historical fact delta was found.",
+    "Post-delete Redis validation checks the original saved session proof; username-wide Redis emptiness is established before delete only. This matches the frozen recovery stage and is stated in contract limits.",
+    "Original normal run remains FAIL with requestOutcomeUncertain=true. Recovery uses independent old-producer-exit plus locked-snapshot authority and must not clear or rewrite that history.",
+    "Root-owned one-time offline and standard-runner execution still must supply actual results. R13 and full acceptance are not closed by this review."
+  ]
+}

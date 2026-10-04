@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "executions": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-04T00:13:42.265777+00:00",
+      "finishedAt": "2026-10-04T00:13:42.302675+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/recovery-stage/repair-step-0.txt"
+    },
+    {
+      "command": [
+        "node",
+        "scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-04T00:13:42.303085+00:00",
+      "finishedAt": "2026-10-04T00:13:43.988043+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/recovery-stage/cleanup-contract.json"
+    }
+  ],
+  "sourceSyntaxReuse": {
+    "receipt": "verification/a210-r13/recovery-stage/offline-first/offline-execution.json",
+    "sha256": "3a6e3d20d045ef3f0588aecc46d32f11294dbba9d330bef52a05a64b4679bc30",
+    "sourceSha256": "a114e2b0028ef3ef33ed9dadc44fa70a95590c7154aa5c4dd9734470cecd425d",
+    "originalFirstCommandExitCode": 0
+  }
+}

@@ -1,0 +1,501 @@
+{
+  "ok": true,
+  "sources": [
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486"
+    },
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "sha256": "a744ddc90bee10439e37eff2bd2f2749ba505022c7c5c2a673afe43baf4213fb"
+    },
+    {
+      "path": "scripts/helpers/password-hash.mjs",
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+    },
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "verification/a210-r13/cleanup-contract.json",
+      "sha256": "eb8ce5f0bfe6b57f17f047176e2ec46e504e62e2afe2c3ea9149b69f70255aef"
+    },
+    {
+      "path": "verification/a210-r13/offline-execution.json",
+      "sha256": "b4b495d85e8b8d66f63423407a49a6a87e08a18f783eb339c106cc496a9663fd"
+    },
+    {
+      "path": "verification/a210-r13/independent-source-review.json",
+      "sha256": "517ddfdb57729a3024b24e878e1cb6780cf54a90c660b564f39aa11c6a365883"
+    },
+    {
+      "path": "verification/a210-r13/independent-contract-review.json",
+      "sha256": "9bceb0bf65215ee041f5d2731b20251baea286aefa9dffa1062ff15b691449dd"
+    },
+    {
+      "path": "verification/a210-r13/independent-import-review.json",
+      "sha256": "f3b0cbd5e207f89c5af8ef91e278dce12026c32e92833cf4df1683857613b84b"
+    },
+    {
+      "path": "verification/a210-r13/credential-contract.json",
+      "sha256": "c002217077df2bbe2ffbfb905e20bc56edd383ac74d5d45036baa2ba96440fc1"
+    },
+    {
+      "path": "verification/a210-r13/credential-execution.json",
+      "sha256": "b20b390e3544e3bf9cb342cdaef3b55a35e66bc48781ff310dc513dce6a44b6b"
+    }
+  ],
+  "contractSummary": {
+    "ok": true,
+    "count": 136,
+    "sourceSha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486",
+    "sources": {
+      "regression": {
+        "path": "scripts/a196-password-security-regression.mjs",
+        "sha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486"
+      },
+      "passwordHelper": {
+        "path": "scripts/helpers/password-hash.mjs",
+        "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+      },
+      "passwordMigration": {
+        "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+        "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+      },
+      "contract": {
+        "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+        "sha256": "a744ddc90bee10439e37eff2bd2f2749ba505022c7c5c2a673afe43baf4213fb"
+      }
+    },
+    "actualFunctions": [
+      "requireCondition",
+      "check",
+      "literal",
+      "identifier",
+      "uuidList",
+      "canonical",
+      "same",
+      "sanitized",
+      "safeError",
+      "sql",
+      "jsonSql",
+      "persistRecovery",
+      "metadataSnapshotSql",
+      "validateMetadata",
+      "dependencySql",
+      "identitySnapshotSql",
+      "lockTablesSql",
+      "metadataCasSql",
+      "lockedSnapshot",
+      "passwordMatches",
+      "expectedReferenceKeys",
+      "validateReferences",
+      "emptySnapshot",
+      "recordResponse",
+      "validateLogs",
+      "validateCreation",
+      "validateIdentityOwnership",
+      "capturePhase",
+      "resolveCreation",
+      "verifyStored",
+      "trackOperation",
+      "settlePendingRequests",
+      "assertResponseSafe",
+      "request",
+      "browserEvent",
+      "trackBrowserContext",
+      "settleBrowserRequests",
+      "rememberBrowserCookies",
+      "initializeFixtures",
+      "createUser",
+      "saveMaskedScreenshot",
+      "performanceProbe",
+      "runBusiness",
+      "closeBrowserClients",
+      "logoutOrdinarySessions",
+      "logoutAdminSessions",
+      "cleanupUserSql",
+      "requireCleanupPrerequisites",
+      "verifyOrdinaryRedisEmpty",
+      "negativeOwnershipProbe",
+      "cleanupIdentity",
+      "cleanup",
+      "run"
+    ],
+    "actualTopLevelFinally": true,
+    "actualRunBusinessExecuted": true,
+    "models": 135,
+    "faults": [
+      {
+        "name": "sql:raw",
+        "case": "actual SQL error projection excludes SQL argv, output and unapproved native fields",
+        "hit": true
+      },
+      {
+        "name": "mkdir:private",
+        "case": "actual driver retains FAIL for reached native fault mkdir:private #1",
+        "hit": true
+      },
+      {
+        "name": "persist:intent-before-actor",
+        "case": "actual driver retains FAIL for reached native fault persist:intent-before-actor #1",
+        "hit": true
+      },
+      {
+        "name": "mkdir:artifacts",
+        "case": "actual driver retains FAIL for reached native fault mkdir:artifacts #1",
+        "hit": true
+      },
+      {
+        "name": "admin:create",
+        "case": "actual driver retains FAIL for reached native fault admin:create #1",
+        "hit": true
+      },
+      {
+        "name": "persist:admin-created",
+        "case": "actual driver retains FAIL for reached native fault persist:admin-created #1",
+        "hit": true
+      },
+      {
+        "name": "admin:login",
+        "case": "actual driver retains FAIL for reached native fault admin:login #1",
+        "hit": true
+      },
+      {
+        "name": "admin:open",
+        "case": "actual driver retains FAIL for reached native fault admin:open #1",
+        "hit": true
+      },
+      {
+        "name": "sql:metadata",
+        "case": "actual driver retains FAIL for reached native fault sql:metadata #1",
+        "hit": true
+      },
+      {
+        "name": "sql:dependencies",
+        "case": "actual driver retains FAIL for reached native fault sql:dependencies #1",
+        "hit": true
+      },
+      {
+        "name": "sql:locked-read",
+        "case": "actual driver retains FAIL for reached native fault sql:locked-read #1",
+        "hit": true
+      },
+      {
+        "name": "persist:creation-intent",
+        "case": "actual driver retains FAIL for reached native fault persist:creation-intent #1",
+        "hit": true
+      },
+      {
+        "name": "persist:creation-attempt",
+        "case": "actual driver retains FAIL for reached native fault persist:creation-attempt #1",
+        "hit": true
+      },
+      {
+        "name": "api:create-before",
+        "case": "actual driver retains FAIL for reached native fault api:create-before #1",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "actual driver retains FAIL for reached native fault api:create-committed #1",
+        "hit": true
+      },
+      {
+        "name": "api:create-body",
+        "case": "actual driver retains FAIL for reached native fault api:create-body #1",
+        "hit": true
+      },
+      {
+        "name": "persist:creation-readback-observed",
+        "case": "actual driver retains FAIL for reached native fault persist:creation-readback-observed #1",
+        "hit": true
+      },
+      {
+        "name": "persist:creation-source-confirmed",
+        "case": "actual driver retains FAIL for reached native fault persist:creation-source-confirmed #1",
+        "hit": true
+      },
+      {
+        "name": "browser:launch",
+        "case": "actual driver retains FAIL for reached native fault browser:launch #1",
+        "hit": true
+      },
+      {
+        "name": "browser:context",
+        "case": "actual driver retains FAIL for reached native fault browser:context #1",
+        "hit": true
+      },
+      {
+        "name": "browser:page",
+        "case": "actual driver retains FAIL for reached native fault browser:page #1",
+        "hit": true
+      },
+      {
+        "name": "browser:goto",
+        "case": "actual driver retains FAIL for reached native fault browser:goto #1",
+        "hit": true
+      },
+      {
+        "name": "ui:login",
+        "case": "actual driver retains FAIL for reached native fault ui:login #1",
+        "hit": true
+      },
+      {
+        "name": "browser:body",
+        "case": "actual driver retains FAIL for reached native fault browser:body #1",
+        "hit": true
+      },
+      {
+        "name": "redis:capture",
+        "case": "actual driver retains FAIL for reached native fault redis:capture #1",
+        "hit": true
+      },
+      {
+        "name": "persist:first-session-proof",
+        "case": "actual driver retains FAIL for reached native fault persist:first-session-proof #1",
+        "hit": true
+      },
+      {
+        "name": "ui:open-password",
+        "case": "actual driver retains FAIL for reached native fault ui:open-password #1",
+        "hit": true
+      },
+      {
+        "name": "browser:screenshot",
+        "case": "actual driver retains FAIL for reached native fault browser:screenshot #1",
+        "hit": true
+      },
+      {
+        "name": "read:screenshot",
+        "case": "actual driver retains FAIL for reached native fault read:screenshot #1",
+        "hit": true
+      },
+      {
+        "name": "api:old-session-body",
+        "case": "actual driver retains FAIL for reached native fault api:old-session-body #1",
+        "hit": true
+      },
+      {
+        "name": "api:login-body",
+        "case": "actual driver retains FAIL for reached native fault api:login-body #1",
+        "hit": true
+      },
+      {
+        "name": "api:reset-body",
+        "case": "actual driver retains FAIL for reached native fault api:reset-body #1",
+        "hit": true
+      },
+      {
+        "name": "browser:reload",
+        "case": "actual driver retains FAIL for reached native fault browser:reload #1",
+        "hit": true
+      },
+      {
+        "name": "browser:close",
+        "case": "actual driver retains FAIL for reached native fault browser:close #1",
+        "hit": true
+      },
+      {
+        "name": "ordinary:logout",
+        "case": "actual driver retains FAIL for reached native fault ordinary:logout #1",
+        "hit": true
+      },
+      {
+        "name": "ordinary:logout-completed",
+        "case": "actual driver retains FAIL for reached native fault ordinary:logout-completed #1",
+        "hit": true
+      },
+      {
+        "name": "redis:verify",
+        "case": "actual driver retains FAIL for reached native fault redis:verify #1",
+        "hit": true
+      },
+      {
+        "name": "admin:logout",
+        "case": "actual driver retains FAIL for reached native fault admin:logout #1",
+        "hit": true
+      },
+      {
+        "name": "admin:drain",
+        "case": "actual driver retains FAIL for reached native fault admin:drain #1",
+        "hit": true
+      },
+      {
+        "name": "redis:invariant",
+        "case": "actual driver retains FAIL for reached native fault redis:invariant #1",
+        "hit": true
+      },
+      {
+        "name": "persist:before-negative-probe-and-removal",
+        "case": "actual driver retains FAIL for reached native fault persist:before-negative-probe-and-removal #1",
+        "hit": true
+      },
+      {
+        "name": "sql:probe",
+        "case": "actual driver retains FAIL for reached native fault sql:probe #1",
+        "hit": true
+      },
+      {
+        "name": "sql:delete-before",
+        "case": "actual driver retains FAIL for reached native fault sql:delete-before #1",
+        "hit": true
+      },
+      {
+        "name": "sql:delete-committed",
+        "case": "actual driver retains FAIL for reached native fault sql:delete-committed #1",
+        "hit": true
+      },
+      {
+        "name": "persist:ordinary-identity-removed",
+        "case": "actual driver retains FAIL for reached native fault persist:ordinary-identity-removed #1",
+        "hit": true
+      },
+      {
+        "name": "admin:cleanup",
+        "case": "actual driver retains FAIL for reached native fault admin:cleanup #1",
+        "hit": true
+      },
+      {
+        "name": "persist:final-state",
+        "case": "actual driver retains FAIL for reached native fault persist:final-state #1",
+        "hit": true
+      },
+      {
+        "name": "write:unique-result",
+        "case": "actual driver retains FAIL for reached native fault write:unique-result #1",
+        "hit": true
+      },
+      {
+        "name": "write:fixed-result",
+        "case": "actual driver retains FAIL for reached native fault write:fixed-result #1",
+        "hit": true
+      },
+      {
+        "name": "api:create-before",
+        "case": "lost creation receipt api:create-before resolves exact initial full row or locked empty set without retry",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost creation receipt api:create-committed resolves exact initial full row or locked empty set without retry",
+        "hit": true
+      },
+      {
+        "name": "api:create-body",
+        "case": "lost creation receipt api:create-body resolves exact initial full row or locked empty set without retry",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "creation readback exception never clears an unrelated unknown request",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt wrong initial hash",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt changed password appears before any change",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt self-owned helper identity substituted",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt same-size role replacement",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt same-size grant mapping replacement",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt grant role changed to WAREHOUSE",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt unknown initial scope",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt create log actor replaced",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt unknown log added",
+        "hit": true
+      },
+      {
+        "name": "api:create-committed",
+        "case": "lost create response cannot adopt initial external dependency",
+        "hit": true
+      },
+      {
+        "name": "browser:close",
+        "case": "unknown caller/session state forbids identity DELETE {\"fail\":\"browser:close\"}",
+        "hit": true
+      },
+      {
+        "name": "ordinary:logout",
+        "case": "unknown caller/session state forbids identity DELETE {\"fail\":\"ordinary:logout\"}",
+        "hit": true
+      },
+      {
+        "name": "admin:logout",
+        "case": "unknown caller/session state forbids identity DELETE {\"fail\":\"admin:logout\"}",
+        "hit": true
+      },
+      {
+        "name": "admin:drain",
+        "case": "unknown caller/session state forbids identity DELETE {\"fail\":\"admin:drain\"}",
+        "hit": true
+      }
+    ],
+    "maximumModeledLogoutConcurrency": 1,
+    "modeledNormalAssertions": 27,
+    "modeledOrdinaryLogCount": 7,
+    "generatedAt": "2026-10-03T23:29:44.735Z"
+  },
+  "limits": [
+    "The actual A196 lifecycle, request, ownership and cleanup functions and its top-level catch/finally execute in a VM. External I/O is modeled; no live regression/helper module, browser, SQL, Redis or server is invoked.",
+    "The ordinary API-created a196 account remains distinct from the isolated helper admin. Only the admin fence is modeled; ordinary-user caller/session closure is not represented as a server fence.",
+    "Emitted SQL, complete snapshot operands, exact deletion predicates and refusal propagation are inspected. The memory model does not prove PostgreSQL transactions, locking, triggers, concurrent writes or actual Redis release.",
+    "Any modeled cryptography/benchmark and browser pixels are explicitly synthetic. Real password derivation performance and the two masked screenshots belong to the standard targeted runner.",
+    "Every named lifecycle fault must be reached and produce an actual failed final result; isolated SQL transport/classifier cases assert the actual thrown error instead. Unknown state and retained evidence do not count as successful cleanup."
+  ],
+  "credentialContract": {
+    "ok": true,
+    "scannedScripts": 162,
+    "mainCredentialScripts": 131,
+    "isolatedBackendExclusions": 7,
+    "adversarialCases": 193,
+    "a136AdversarialCases": 48,
+    "auditedLocalDependencies": 20
+  },
+  "firstFailureEvidence": [
+    "verification/a210-r13/offline-first",
+    "verification/a210-r13/preflight-first"
+  ]
+}

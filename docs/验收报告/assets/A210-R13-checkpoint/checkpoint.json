@@ -1,0 +1,83 @@
+{
+  "task": "A210-R13",
+  "state": "UNACCEPTED_CHECKPOINT",
+  "stages": [
+    {
+      "stage": "actual-first",
+      "runId": "5336654d59ea4eb1a25a5997d6b522e2",
+      "mode": "normal",
+      "ok": false,
+      "actualAssertionCount": 7,
+      "identityRemoved": null,
+      "recoveryRequiredAtThatStage": true
+    },
+    {
+      "stage": "inspection-stage",
+      "runId": "774e731fa89640359bf9100a15f0b71a",
+      "mode": "retained-identity-inspection",
+      "ok": true,
+      "actualAssertionCount": 0,
+      "identityRemoved": false,
+      "recoveryRequiredAtThatStage": true
+    },
+    {
+      "stage": "recovery-stage",
+      "runId": "b0e569cb1d944f40a58157f51ab4c3ff",
+      "mode": "retained-identity-recovery",
+      "ok": true,
+      "actualAssertionCount": 0,
+      "identityRemoved": true,
+      "recoveryRequiredAtThatStage": false
+    },
+    {
+      "stage": "actual-second",
+      "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+      "mode": "normal",
+      "ok": false,
+      "actualAssertionCount": 7,
+      "identityRemoved": null,
+      "recoveryRequiredAtThatStage": true
+    },
+    {
+      "stage": "inspection-second",
+      "runId": "18a1f9e84202490d9d67f5614b1abba2",
+      "mode": "retained-identity-inspection",
+      "ok": true,
+      "actualAssertionCount": 0,
+      "identityRemoved": false,
+      "recoveryRequiredAtThatStage": true
+    },
+    {
+      "stage": "recovery-second",
+      "runId": "ffcd497b127c47589bb88e0ece34dafa",
+      "mode": "retained-identity-recovery",
+      "ok": true,
+      "actualAssertionCount": 0,
+      "identityRemoved": true,
+      "recoveryRequiredAtThatStage": false
+    }
+  ],
+  "normalBusinessPassed": false,
+  "normalAssertionContract": 27,
+  "normalAssertionContractCompleted": false,
+  "normalRequiredImages": [
+    "password-change",
+    "password-relogin"
+  ],
+  "completeNormalImagePairAvailable": false,
+  "retainedPreChangeImages": 2,
+  "preChangeImagesAreSeparateIncidentEvidence": true,
+  "normalFailuresPreserved": 2,
+  "incidentRecoveriesCompleted": 2,
+  "inspectionPassesAreDiagnosticOnly": true,
+  "fullRerun": false,
+  "original18Completed": 3,
+  "A210OrR4Closed": false,
+  "nextDependency": "A210-R14 migration validation, then A210-R15 product response-body consumption, then A210-R13 final acceptance; none implemented by this archive.",
+  "offlineFailuresRetained": [
+    "offline-first",
+    "recovery-stage/offline-first",
+    "normal-offline-first"
+  ],
+  "preflightFailureRetained": "preflight-first"
+}

@@ -1,0 +1,28 @@
+{
+  "verdict": "PASS",
+  "reviewType": "independent static second-incident recovery readiness",
+  "createdAt": "2026-10-04T00:50:02.014395+00:00",
+  "sourceSha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+  "contractSha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a",
+  "factsReview": "/tmp/a210-r13-second-recovery-facts-review.json",
+  "toolsReview": "/tmp/a210-r13-recovery-second-tools-review.json",
+  "pinDocumentSha256": "bbb9910380f11a210496ae33e46dc843b7efc82ba0ed1ccf485cd22d8efb2c4d",
+  "sourceComparison": "verification/a210-r13/inspection-second/source/a196-password-security-regression.mjs",
+  "contractComparison": "verification/a210-r13/inspection-second/source/a210-r13-password-cleanup-contract.mjs",
+  "findings": [],
+  "reviewed": [
+    "Source differs only in the recoveryIncident constant. Removing that single declaration yields byte-identical source. All existing functions, dispatch, normal and inspect behavior, Redis checks, frozen snapshot comparison, table locks/CAS, single delete attempt and unknown-commit refusal are unchanged.",
+    "Independently parsed source recoveryIncident and contract expectedRecoveryIncident constants exactly match every field of the new seven-pin document. The 84-check evidence review supports reusing validateRecoverySnapshot unchanged for this incident.",
+    "The two actual-configuration cases preserve their failed/no-SQL/no-Redis/no-delete outcomes: the old selector now fails at the exact-selector guard; the current selector reaches its exact missing fixed directory in the virtual filesystem and fails ENOENT, without reading files. These cases use actual unreplaced constants.",
+    "A separately added modeled mismatch mutates only the trusted recovery run ID and matching recovery selector before VM construction. The unchanged leading authority guard must reject before lstat/read/SQL/Redis/delete; injection reach and exact safe message are asserted.",
+    "All prior 305 scenarios remain, with only the two configuration-dependent failure expectations updated. Original 279 and 295 boundaries remain, the 305 boundary precedes the single new guard case, and final count is 306.",
+    "The synthetic recovery configuration is mutable before context creation; the new mismatch reaches the actual guard rather than failing on an immutable object assignment. Source functions and actual top-level dispatch remain unmodified in the model.",
+    "The frozen docs12 second-incident recovery stage now authorizes this configuration update only. Both prior normal failures remain historical FAIL; this does not broaden product code or original business-data scope."
+  ],
+  "limits": [
+    "No source/contract syntax check, VM, gate, standard runner, binder, SQL, API, Redis, Docker, browser or service operation was performed by this reviewer.",
+    "306 is the intended statically reviewed scenario count; current candidate VM execution is still pending.",
+    "Evidence review establishes preserved facts and local current marker/runtime byte consistency, not fresh database or Redis state. Planned recovery must revalidate them and compare the fixed complete expected snapshot under existing locks/CAS.",
+    "Do not refresh expected facts after drift, clear historical unknown state, or retry any uncertain commit. A recovery PASS will not make either normal business run PASS."
+  ]
+}

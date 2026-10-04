@@ -1,0 +1,10 @@
+{
+  "runId": "5336654d59ea4eb1a25a5997d6b522e2",
+  "token": "67b5f90690b30244",
+  "userId": "ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a",
+  "runnerSha256": "dc93a09deefdf4f0193e735ebaab791f941c8c399b82a7930b74577bd05070b5",
+  "childSha256": "9a80b69177ea27160b573bb2aa2a065daa2cc542e6b62dcd42e540119fb5c6c0",
+  "baselineSha256": "5e296b34fe528e95e88af6e2b03ab8a5ede02823164cb08e89f4d2aea4f899a7",
+  "inventorySha256": "b69018775aca4bef9c6e264417e0277340a40654481af4cf3e700d14b4740226",
+  "rootDigest": "74d85fd4aca76b90ccaee2cd3e486e0d7ddd8fa7f4a980a06b2f8357e94c87e2"
+}

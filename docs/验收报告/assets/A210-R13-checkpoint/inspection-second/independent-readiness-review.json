@@ -1,0 +1,35 @@
+{
+  "task": "A210-R13 second incident explicit read-only inspection",
+  "verdict": "PASS",
+  "reviewType": "independent static readiness after narrow fixes; no gates executed",
+  "generatedAt": "2026-10-04T00:43:57.807522+00:00",
+  "sourceSha256": "4ba7ead647753c65f57252b9ea59d203d3d7185ee8ad038280d086560dabcd17",
+  "contractSha256": "704f4cccc880d826b51b8910206c28f83085a0b38dcbe1af3b4178b91f751980",
+  "sourceComparison": "verification/a210-r13/actual-second/source/a196-password-security-regression.mjs",
+  "contractComparison": "verification/a210-r13/actual-second/source/a210-r13-password-cleanup-contract.mjs",
+  "toolsReview": "/tmp/a210-r13-second-inspection-tools-review.json",
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "C1",
+      "problem": "The first candidate placed ten new cases before the preserved 279-prefix assertion, making that assertion inevitably fail.",
+      "resolution": "The entire new 1+7+2 block was moved after all original 295 cases. The original 279 boundary remains, and explicit 295-before / 305-after boundaries now surround the ten additions. No original case or assertion was removed."
+    }
+  ],
+  "reviewed": [
+    "Only inspectionIncident, loadInspectionEvidence, and the first fail-closed condition of loadRecoveryEvidence differ in the source. Removing exactly those authorized differences produces byte-identical remaining source; normal flow, SQL cleanup, and existing recovery implementation/pins are unchanged.",
+    "Independently read the four pinned original second-incident files and all twelve private recovery copies. All whole-file SHA-256 and byte counts match; run, token, exact UUID, stage order, final-child reference, directory/file ownership and 0700/0600 modes match. No credential or row values are included in this report.",
+    "The original complete child is canonical JSON plus newline, longer than 4000 characters, and its actual suffix matches the parent stdoutTail. Baseline source digest is 75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e and the independently pinned rootDigest matches the original execution integrity receipt.",
+    "Inspection requires the exact twelve-stage inventory, including failure-before-cleanup at index 9; per-record digest, identity, path, timestamp and stage validation remain. Stage-name lookup replaces the obsolete eleven-record fixed final index.",
+    "Current real inspection selects the second incident while recovery pins retain the first incident. The new leading authority equality guard refuses recovery before evidence reads, SQL, Redis or delete. No second-incident recovery authority is added.",
+    "The contract retains the previous 295 cases and adds one long-canonical-child/twelve-stage positive, seven precise malformed-input refusals, and two unmodified-real-configuration recovery denials. Each negative verifies its mutation reached the model and actual failed result; recovery denial asserts no reads, SQL, Redis or mutation.",
+    "Configuration-only synthetic replacements remain explicit and independently pinned. Actual functions, top-level mode dispatch, hashing, protected I/O comparisons and SQL builders execute in the modeled contract; real private files are not read by the VM model."
+  ],
+  "limits": [
+    "No source or contract syntax check, model VM, gate, binder, SQL, API, Redis, Docker, browser or service action was executed by this reviewer.",
+    "The previous 295-case execution evidence is reused only as historical evidence; the current 305-case candidate still requires its first authorized offline execution.",
+    "The four original receipt digests and twelve private records were independently read and compared; static consistency is not current database or Redis proof.",
+    "Inspection retains identityRemoved=false, recoveryRequired=true, currentRedisStateVerified=false and deletionAuthorized=false. Parent framework closure and process exit are not ordinary identity cleanup or normal business PASS.",
+    "Both original failed normal runs and their sticky unknown histories remain unchanged."
+  ]
+}

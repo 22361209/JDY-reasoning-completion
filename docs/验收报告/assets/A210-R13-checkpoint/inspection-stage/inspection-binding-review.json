@@ -1,0 +1,63 @@
+{
+  "taskId": "A210-R13",
+  "reviewer": "/root/r13_contract_final_review",
+  "reviewKind": "independent-read-only-inspection-result-binder-review",
+  "verdict": "PASS",
+  "binderPath": "/tmp/a210-r13-bind-inspection.mjs",
+  "binderSha256": "970f102c6d4829e3ab23429bd396c1b8ab0666c89c46214b8797a23e551fc500",
+  "sourceSha256": "90a28452ab5b63340e5604780df773dc8ef90152f8441002ba83eb5e60f73f76",
+  "contractSha256": "377ae5e1ee17a30789756dd556ab486013e397f3d818d395a1b76613d14143d0",
+  "executionPerformed": false,
+  "findings": [],
+  "reviewRevision": {
+    "previousReviewedBinderSha256": "af8d2ceedca32fd2546991f3e56940e1399081696c45779eb2941093ce9ebf6e",
+    "failedIntermediateBinderSha256": "840b1ea0bfffdeac181dad2f457eb96cd4d37b87c3e920e44ca1b88cbe3f4dec",
+    "preservedFailure": "verification/a210-r13/inspection-stage/binder-first-failure.json",
+    "preservedFailedSource": "verification/a210-r13/inspection-stage/binder-first-source.mjs.txt",
+    "correction": "The earlier recommendation of zero total spawn intents omitted the existing guard-owned regression-docker-lease-watchdog. The intermediate binder failed on that over-restrictive added assertion. The preserved failure records that no artifact writes or business/database operations occurred. This does not invalidate or rerun the original inspection.",
+    "reviewedDiff": "One assertion-line hunk changes zero total spawn expectations to exactly one matching watchdog intent/spawn pair. All byte, time, token, private snapshot, signed-chain and delayed-publication assertions remain unchanged.",
+    "runtimeInspectionReportedByRoot": "774e731fa89640359bf9100a15f0b71a PASS with eight closures; two SQL calls completed and none aborted. This reviewer did not execute or independently rerun that inspection."
+  },
+  "resolvedDuringReview": [
+    "The original binder compared a reserialized object's stdout tail without first proving canonical original bytes. The reviewed version requires raw bytes to equal the complete pretty JSON plus newline, then compares the actual raw UTF-8 tail to runner stdoutTail.",
+    "Writes of current-child artifacts and the private snapshot copy originally preceded later provenance and ledger checks. In the reviewed version all those writes follow every validation assertion.",
+    "Private snapshot access now uses exact 0700/0600 including special mode bits, one-link regular files, O_RDONLY|O_NOFOLLOW, matching descriptor/path stat identities before and after read, directory identity recheck and guaranteed descriptor closure."
+  ],
+  "reviewed": [
+    {
+      "topic": "current run and frozen entry",
+      "evidence": "Requested run ID matches runner, execution-baseline and terminal receipts and differs from intent.previousRunId. The single result script matches intent, current source bytes match intent.scriptSha256, execution rootDigest matches the captured baseline reference and sharedStateInvariantError is null. The terminal's exact eight closure keys are all true and match parent receipt fields."
+    },
+    {
+      "topic": "4000-character stdout and complete artifact binding",
+      "evidence": "Candidates come only from the fixed inspection-result capture source. Each original byte buffer must match its journal SHA and the complete canonical pretty JSON. Its generated time is inside the single result interval, and its actual UTF-8 last 4000 characters equal stdoutTail. Exactly one full digest may survive. The inspection token selects the unique result directory; every matching unique capture must equal the entire original buffer, and that unique path may have only one captured digest. This proves the captured full artifacts and available stdout tail; it does not invent an unavailable stdout prefix."
+    },
+    {
+      "topic": "inspection semantics and private snapshot",
+      "evidence": "Parent, entry and child must report success in retained-identity-inspection mode, while identityRemoved remains false and recoveryRequired remains true. Original source run/token, target username, exact private directory/path and target UUID are pinned. Private bytes match reported size/SHA, inspection/source tokens, source run, provenance and capture-time interval. Complete raw snapshot bytes are copied only to the private preserved directory; public summary contains no raw rows."
+    },
+    {
+      "topic": "original signed ledger reference chain",
+      "evidence": "The captured owner reference binds runId, childScript, guardToken and signing public key to the ledger header. The binder uses the guard's same top-level canonical signature payload and canonical full-record hash algorithms, verifies every signature, sequential index and previousHash link, requires one final seal, and reconciles unique Docker intents/completions/aborts. Captured ledger observation SHA and original device/inode match the owner reference. The repaired binder additionally requires exactly two psql intents/completions, zero aborts and exactly one intent/spawn pair with identical IDs and the exact root/scripts/helpers/regression-docker-lease-watchdog.mjs executable path. Raw ledger/owner material stays private."
+    }
+  ],
+  "watchdogScopeAssessment": [
+    "The existing guard's watchdog launch path first enforces watchdogPath === expectedDockerWatchdogPath, then appends an intent record and a spawned record with the same intentId and watchdogPath. The new binder shape matches that existing infrastructure behavior.",
+    "Exactly one actual intent and one actual spawned record are required in addition to matching seal counts; the executable and IDs must match. Other or extra spawn records remain rejected, so this is an exact existing-watchdog allowance rather than a general relaxation.",
+    "The original intermediate binder failure remains FAIL. Only the repaired offline binder needs execution; no true inspection, VM or service rerun is implied by this review."
+  ],
+  "futureExactCleanupDesignOnly": [
+    "Current cleanupUserSql(snapshot) cannot be directly reused with an inspection snapshot: lockTablesSql(), metadataCasSql() and identitySnapshotSql() still read normal-run globals. In inspect mode those globals identify the fresh inspection token, not the retained target. A separately frozen implementation would need an explicit validated targetIdentity/expectedMetadata threaded through all three calls while retaining identical defaults for normal mode.",
+    "Do not reset or hydrate the old requestOutcomeUncertain flag to make requireCleanupPrerequisites pass. Preserve the old failure and use a distinct recovery contract bound to the reviewed private snapshot SHA, original incident pins and an independently established caller-quiescence boundary.",
+    "Before any authorized recovery DELETE, classify the observed full row and every additional log against the finite reached execution prefix, verify immutable fields/role/grant identity and empty external references, and separately prove current ordinary Redis/session closure. The current inspection explicitly does not prove current Redis release or authorize deletion.",
+    "Under the original metadata and table-lock envelope, recompare the exact reviewed complete user/relation/log/dependency snapshot before deleting only approved log IDs, exact scope tokens, original grant ID, role composite key and user UUID, with the existing row-count checks. Unknown facts or CAS drift must abort without refreshing the expected snapshot.",
+    "After an authorized commit, use an independently locked readback retaining all fixed historical anchors plus current Redis proof. A lost commit receipt must remain unknown and must not trigger an automatic retry. This is a proposal only; no recovery deletion is authorized, implemented or executed by this review."
+  ],
+  "limits": [
+    "This PASS is static review of binder code at the recorded SHA. This reviewer did not execute the binder, any gate, SQL/API/Docker operation or service control, and does not claim a real inspection-binding result.",
+    "The binder relies on the root-preserved original parent/intent/journal/owner/observation corpus. It independently verifies the consumed ledger signature chain, but does not recreate parent runtime closure checks or independently authenticate capture history outside that trusted corpus.",
+    "Read-only inspection success is not normal password-business PASS, identity cleanup, an ordinary request fence or permission to delete.",
+    "No repository files were modified. Only this /tmp review artifact was written."
+  ],
+  "reviewedAt": "2026-10-04T00:00:41Z"
+}

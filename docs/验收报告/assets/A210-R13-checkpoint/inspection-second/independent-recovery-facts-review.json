@@ -1,0 +1,205 @@
+{
+  "verdict": "PASS",
+  "reviewType": "independent read-only preserved evidence and recovery algorithm applicability",
+  "createdAt": "2026-10-04T00:48:38.496Z",
+  "sourceRunId": "1109736264e249ec8bea51c6cf5a8bbe",
+  "inspectionRunId": "18a1f9e84202490d9d67f5614b1abba2",
+  "inspectionSourceSha256": "4ba7ead647753c65f57252b9ea59d203d3d7185ee8ad038280d086560dabcd17",
+  "inspectionContractSha256": "704f4cccc880d826b51b8910206c28f83085a0b38dcbe1af3b4178b91f751980",
+  "pinDocumentSha256": "bbb9910380f11a210496ae33e46dc843b7efc82ba0ed1ccf485cd22d8efb2c4d",
+  "checks": {
+    "count": 84,
+    "allPassed": true,
+    "failures": []
+  },
+  "filePins": {
+    "inspectionRunner": {
+      "path": "/tmp/a210-r13-inspection-preserved-4e9f9a2b953b4d10a348dcaf8a568295/runner.json",
+      "sha256": "df1087d1713337cf4e9e36b4276cbee9e5fe11c02cd8cf22a964a302508aec1e",
+      "bytes": 18817
+    },
+    "inspectionChild": {
+      "path": "/tmp/a210-r13-inspection-preserved-4e9f9a2b953b4d10a348dcaf8a568295/current-child-result.json",
+      "sha256": "f29c7ba1df34873644def6e76192d5bfa59f141fab6ecc9ddeb6870d2489473a",
+      "bytes": 5879
+    },
+    "inspectionSnapshot": {
+      "path": "/tmp/jdy-a210-r13-inspect-6dc46615b3c1f79a/snapshot.json",
+      "sha256": "c39864f148165caf36e02322f36609f3b380cf8af7e744135fbcdbc8641d4843",
+      "bytes": 26200
+    },
+    "inspectionBinding": {
+      "path": "/tmp/a210-r13-inspection-preserved-4e9f9a2b953b4d10a348dcaf8a568295/review-binding.json",
+      "sha256": "f9739a89b85742b506d933f9b4535fc9e28dc72877a8a0ecb8c9ef06986249db",
+      "bytes": 3679
+    },
+    "quiescence": {
+      "path": "/tmp/a210-r13-quiescence-6ec79d6b677445b0ad126aa1f3a03aef/receipt.json",
+      "sha256": "f7f5d7194ab859eb0fe0de15cca42d1469698bd5b17eb71c4801c228d40d9179",
+      "bytes": 5415
+    },
+    "newApplicationState": {
+      "path": "/tmp/a210-r13-quiescence-6ec79d6b677445b0ad126aa1f3a03aef/new-application-state.json",
+      "sha256": "66d449a1ef32c5f6eab77ce6f32813a36e477a66fdd269f094a303a9a40a4dc0",
+      "bytes": 1066
+    },
+    "runtimeState": {
+      "path": "/tmp/a210-r13-quiescence-6ec79d6b677445b0ad126aa1f3a03aef/runtime-state.json",
+      "sha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+      "bytes": 21621
+    }
+  },
+  "ledgers": {
+    "origin": {
+      "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+      "sha256": "932de8315079c026dcb5c3a9110b1fd3145648f28f4e603d61ce5e6dc956694b",
+      "records": 80,
+      "intents": 38,
+      "completed": 38,
+      "aborted": 0,
+      "tools": {
+        "psql": 24,
+        "redis-cli": 14
+      }
+    },
+    "inspection": {
+      "runId": "18a1f9e84202490d9d67f5614b1abba2",
+      "sha256": "e0c9785c7ee7a1274ba27484384acfd94879972209a669b091609f2773d0c9ed",
+      "records": 8,
+      "intents": 2,
+      "completed": 2,
+      "aborted": 0,
+      "tools": {
+        "psql": 2
+      }
+    }
+  },
+  "sourceBaseline": {
+    "scripts/helpers/regression-auth.mjs": {
+      "sha256": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+      "matchesOriginalExecutionBaseline": true
+    },
+    "scripts/helpers/password-hash.mjs": {
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+      "matchesOriginalExecutionBaseline": true
+    },
+    "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java": {
+      "sha256": "7b805ef174b8efaf0e513cee29084c8a824f13fd1ce9a2057c5d2a1ebe53948f",
+      "matchesOriginalExecutionBaseline": true
+    },
+    "backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java": {
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "matchesOriginalExecutionBaseline": true
+    },
+    "backend/src/main/java/com/jdy/erp/system/security/PasswordHashService.java": {
+      "sha256": "a0ae67198ece44a24cc97641d0723fa9e44bc424158dd0a965bdf38d0dba4597",
+      "matchesOriginalExecutionBaseline": true
+    }
+  },
+  "facts": {
+    "changedUserFields": [
+      "active_session_started_at",
+      "active_session_token",
+      "last_session_replaced_at",
+      "password_hash",
+      "session_generation",
+      "updated_at",
+      "version"
+    ],
+    "version": [
+      2,
+      3
+    ],
+    "generation": [
+      0,
+      1
+    ],
+    "inactive": true,
+    "passwordMatchBooleans": {
+      "oldPassword": false,
+      "changedPassword": true,
+      "resetPassword": false
+    },
+    "roles": {
+      "count": 1,
+      "fullRowUnchanged": true
+    },
+    "grants": {
+      "count": 1,
+      "fullRowUnchanged": true
+    },
+    "scopeCount": 0,
+    "referenceCounts": {
+      "public.sales_out": 0,
+      "public.sales_order": 0,
+      "public.sales_quote": 0,
+      "public.sys_setting": 0,
+      "public.doc_edit_lock": 0,
+      "public.delivery_notice": 0,
+      "public.inv_stock_opening": 0,
+      "public.sys_account_set_backup": 0,
+      "public.sys_list_filter_preset": 0,
+      "public.sys_notification_outbox": 0,
+      "public.sys_password_reset_request": 0
+    },
+    "logs": {
+      "count": 2,
+      "loginWholeRowRetained": true,
+      "changeWhole18FieldsMatch": true,
+      "changeFieldNames": [
+        "account_set_code",
+        "account_set_id",
+        "account_set_name",
+        "action_code",
+        "actor_display_name",
+        "actor_type",
+        "actor_username",
+        "after_state",
+        "before_state",
+        "failure_reason",
+        "id",
+        "module_code",
+        "operated_at",
+        "operated_by",
+        "success",
+        "target_id",
+        "target_no",
+        "target_type"
+      ],
+      "createAbsentAndExactClosedAdminCleanupAttributed": true,
+      "platformAccountSet": {
+        "idNull": true,
+        "code": "platform",
+        "name": "平台"
+      }
+    },
+    "timeWindow": {
+      "firstProofCapturedAt": "2026-10-04T00:32:57.344Z",
+      "changeTransactionAt": "2026-10-04T00:32:57.518683+00:00",
+      "originalFinalCapturedAt": "2026-10-04T00:34:47.276Z",
+      "inspectionCapturedAt": "2026-10-04T00:45:26.871Z"
+    },
+    "currentMarkerAndRuntimeBytesMatch": true,
+    "originalRequestOutcomeUncertainPreserved": true
+  },
+  "algorithmAssessment": {
+    "canReuseExistingValidateRecoverySnapshotWithOnlyFrozenConfigurationUpdate": true,
+    "reason": "The second independently bound snapshot satisfies the same exact seven-field transition, v3/gen1 inactive state, unique submitted password origin, unchanged complete role/grant rows, no scope/external references, exact retained LOGIN, exact 18-field CHANGE, and original closed-admin CREATE_USER retirement. Only this incident-specific recovery configuration needs new seven pins, run IDs, inspection token/source digest and exact changeLogId; the algorithm and SQL CAS do not require relaxation.",
+    "currentRealRecoveryGuardStillRefusesMixedIncidents": true,
+    "executionAuthorization": false,
+    "unknownCommitRetryAuthorized": false
+  },
+  "blockers": [],
+  "requiredNextStageConditions": [
+    "Root must freeze the second incident recovery stage before the sole writer updates its frozen configuration. Current first-incident recovery pins are ineligible.",
+    "A later authorized recovery must revalidate pinned provenance and current runtime identity, prove current username-wide Redis absence and original session release, and compare the complete fixed snapshot and metadata under the existing transaction locks/CAS.",
+    "Do not refresh expected rows after drift, clear historical unknown flags, or retry an unknown commit. After acknowledged commit, require anchored empty readback and the original Redis release proof."
+  ],
+  "limits": [
+    "No source/contract/binder/controller script, gate, API, SQL, Redis, Docker, browser or service operation was executed. Independent computations only read preserved/current local files, verify signatures and compare credentials offline as booleans.",
+    "Old producer death is established by the preserved successful existing controller receipts and identity observations; no new live process probe was performed by this reviewer.",
+    "The database row/log timestamps are transaction timestamps, not evidence of HTTP completion or commit time. Activity sampling is not a fence.",
+    "Inspection PASS is neither ordinary business PASS nor recovery/deletion completion; both historical normal FAIL and original request unknown remain unchanged.",
+    "No password, stored credential hash, cookie, session value or raw user/log row is published in this review."
+  ]
+}

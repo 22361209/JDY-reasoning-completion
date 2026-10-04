@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "kind": "evidence-binder-assertion",
+  "scriptSha256": "840b1ea0bfffdeac181dad2f457eb96cd4d37b87c3e920e44ca1b88cbe3f4dec",
+  "expected": {
+    "spawnIntentCount": 0
+  },
+  "actual": {
+    "spawnIntentCount": 1,
+    "executable": "scripts/helpers/regression-docker-lease-watchdog.mjs"
+  },
+  "impact": "No business/DB operation; delayed artifact writes did not occur. Required existing guard watchdog was omitted from shape expectation.",
+  "generatedAt": "2026-10-04T00:00:28.630505+00:00"
+}

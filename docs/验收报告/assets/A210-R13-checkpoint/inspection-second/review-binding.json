@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "runId": "18a1f9e84202490d9d67f5614b1abba2",
+  "script": "scripts/a196-password-security-regression.mjs",
+  "scriptSha256": "4ba7ead647753c65f57252b9ea59d203d3d7185ee8ad038280d086560dabcd17",
+  "rootDigest": "0543d8b277f58797b6ca6bd5416783fa8c5f7fec525411a6a264b5bb45db6a79",
+  "childSource": "verification/a196-password-inspection.json",
+  "childOriginalSha256": "f29c7ba1df34873644def6e76192d5bfa59f141fab6ecc9ddeb6870d2489473a",
+  "childToken": "6dc46615b3c1f79a",
+  "childUsername": "a196_922450c2f473d5c2",
+  "uniqueResultSource": "verification/a196-inspection/6dc46615b3c1f79a/result.json",
+  "uniqueResultBytesMatch": true,
+  "binding": "actual full JSON stdout tail plus entry time, unique token, fixed-path capture source and original SHA; old restored candidates excluded",
+  "childOk": true,
+  "mode": "retained-identity-inspection",
+  "identityRemoved": false,
+  "recoveryRequired": true,
+  "summary": {
+    "metadataMatchesFrozenSource": true,
+    "exactTargetPresent": true,
+    "userCount": 1,
+    "version": 3,
+    "generation": 1,
+    "enabled": true,
+    "activeSession": false,
+    "passwordOrigin": {
+      "old": false,
+      "changed": true,
+      "reset": false,
+      "multiple": false,
+      "unknown": false,
+      "classification": "changed",
+      "exactOriginalHash": false
+    },
+    "roles": {
+      "count": 1,
+      "unchanged": true
+    },
+    "grants": {
+      "count": 1,
+      "unchanged": true
+    },
+    "scopes": {
+      "count": 0,
+      "originalRowsStillExact": false
+    },
+    "logs": {
+      "count": 2,
+      "originalIdsPresent": false,
+      "originalRowsUnchanged": false,
+      "newFacts": [
+        {
+          "id": "34e4a379-93af-4fb2-9d05-2f8527c679bc",
+          "action": "CHANGE_OWN_PASSWORD",
+          "success": true,
+          "actor": "target",
+          "targetMatches": true,
+          "usernameMatches": true,
+          "operatedAt": "2026-10-04T00:32:57.518Z"
+        }
+      ]
+    },
+    "referenceCounts": {
+      "public.sales_out": 0,
+      "public.sales_order": 0,
+      "public.sales_quote": 0,
+      "public.sys_setting": 0,
+      "public.doc_edit_lock": 0,
+      "public.delivery_notice": 0,
+      "public.inv_stock_opening": 0,
+      "public.sys_account_set_backup": 0,
+      "public.sys_list_filter_preset": 0,
+      "public.sys_notification_outbox": 0,
+      "public.sys_password_reset_request": 0
+    },
+    "currentRedisStateVerified": false,
+    "ordinaryServerFenceProven": false,
+    "deletionAuthorized": false
+  },
+  "activityDiagnostic": {
+    "sampledAt": "2026-10-04T00:45:26.550Z",
+    "otherActiveConnections": 0,
+    "otherWaitingConnections": 2,
+    "otherOpenTransactions": 0,
+    "provesRequestCompletion": false
+  },
+  "inspectionPrivate": {
+    "privateDirectory": "/tmp/jdy-a210-r13-inspect-6dc46615b3c1f79a",
+    "path": "/tmp/jdy-a210-r13-inspect-6dc46615b3c1f79a/snapshot.json",
+    "sha256": "c39864f148165caf36e02322f36609f3b380cf8af7e744135fbcdbc8641d4843",
+    "bytes": 26200
+  },
+  "ledger": {
+    "originalSha256": "e0c9785c7ee7a1274ba27484384acfd94879972209a669b091609f2773d0c9ed",
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 2,
+    "dockerCompletedCount": 2,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 2
+    }
+  },
+  "limitations": [
+    "Signature/count verification consumes captured original bytes and observed owner reference; parent runner independently proved process and Docker closure. Raw ledger and owner remain private.",
+    "Read-only inspection PASS is neither normal password-business PASS nor identity cleanup authorization."
+  ]
+}

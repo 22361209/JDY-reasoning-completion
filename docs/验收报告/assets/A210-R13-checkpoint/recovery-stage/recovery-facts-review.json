@@ -1,0 +1,182 @@
+{
+  "verdict": "PASS",
+  "reviewType": "read-only historical recovery facts consistency; not execution authorization or recovery completion",
+  "createdAt": "2026-10-04T00:06:53.956961+00:00",
+  "sourceRunId": "5336654d59ea4eb1a25a5997d6b522e2",
+  "inspectionRunId": "774e731fa89640359bf9100a15f0b71a",
+  "originalRequestOutcomeUncertainPreserved": true,
+  "filePins": {
+    "inspectionRunner": {
+      "sha256": "1ba168f45e5be2354e53adfa75c172f1c93c3edf8990a57e5dd8bf7afc162299",
+      "bytes": 18817,
+      "matches": true
+    },
+    "inspectionChild": {
+      "sha256": "665930f53f39290293f57ec49825298e0a86746909f62357f418c2bf8b6cb8f4",
+      "bytes": 5659,
+      "matches": true
+    },
+    "inspectionSnapshot": {
+      "sha256": "9b26822186e1a1098ad04045fa8289ceeccb2bc1d7427418e5afe9510a11adc7",
+      "bytes": 25981,
+      "matches": true
+    },
+    "inspectionBinding": {
+      "sha256": "38fb872c775de1f3e10e12e28e3ec85f1045ebb146366d5a6dc7d79fcf21c868",
+      "bytes": 3679,
+      "matches": true
+    },
+    "quiescence": {
+      "sha256": "2f475fb63922a6e322e1d269172e3270e5f5b5534b26b7878daf39078b34b61c",
+      "bytes": 5419,
+      "matches": true
+    },
+    "newApplicationState": {
+      "sha256": "98e69e1d12379942d09aa889ee32518311764a5dacef2294290e2232eb81f1a4",
+      "bytes": 1066,
+      "matches": true
+    },
+    "runtimeState": {
+      "sha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+      "bytes": 21621,
+      "matches": true
+    }
+  },
+  "originalRecoveryCopies": {
+    "count": 11,
+    "allSha256AndBytesMatch": true
+  },
+  "sourceBaseline": {
+    "backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java": {
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+      "matchesOriginalExecutionBaseline": true
+    },
+    "backend/src/main/java/com/jdy/erp/system/security/CurrentSessionService.java": {
+      "sha256": "7b805ef174b8efaf0e513cee29084c8a824f13fd1ce9a2057c5d2a1ebe53948f",
+      "matchesOriginalExecutionBaseline": true
+    },
+    "backend/src/main/java/com/jdy/erp/system/security/PasswordHashService.java": {
+      "sha256": "a0ae67198ece44a24cc97641d0723fa9e44bc424158dd0a965bdf38d0dba4597",
+      "matchesOriginalExecutionBaseline": true
+    },
+    "scripts/helpers/regression-auth.mjs": {
+      "sha256": "4fb5f0b181f59025c76c2a3e9d34a9bf2a524fde6e0321bb29a1bb260eb983b7",
+      "matchesOriginalExecutionBaseline": true
+    }
+  },
+  "findings": {
+    "identitySnapshot": {
+      "userCount": 1,
+      "changedUserFields": [
+        "active_session_started_at",
+        "active_session_token",
+        "last_session_replaced_at",
+        "password_hash",
+        "session_generation",
+        "updated_at",
+        "version"
+      ],
+      "exactSevenAllowedFields": true,
+      "version": [
+        2,
+        3
+      ],
+      "generation": [
+        0,
+        1
+      ],
+      "activeTokenAndStartedAtNull": true,
+      "passwordMatchBooleans": {
+        "oldPassword": false,
+        "changedPassword": true,
+        "resetPassword": false
+      },
+      "roleCount": 1,
+      "roleRowsUnchanged": true,
+      "grantCount": 1,
+      "grantRowsUnchanged": true,
+      "scopeCount": 0,
+      "referenceNamesUnchanged": true,
+      "referenceCounts": {
+        "public.sales_out": 0,
+        "public.sales_order": 0,
+        "public.sales_quote": 0,
+        "public.sys_setting": 0,
+        "public.doc_edit_lock": 0,
+        "public.delivery_notice": 0,
+        "public.inv_stock_opening": 0,
+        "public.sys_account_set_backup": 0,
+        "public.sys_list_filter_preset": 0,
+        "public.sys_notification_outbox": 0,
+        "public.sys_password_reset_request": 0
+      },
+      "privateSnapshot0600OwnerRegularSingleLink": true,
+      "privateSnapshotDirectory0700OwnerDirectory": true
+    },
+    "originalStages": {
+      "firstLoginAndProofLatestEqual": true,
+      "firstLoginAndFinalLatestEqual": true,
+      "credentialsUnchangedAcrossStages": true,
+      "finalAdminClosed": true,
+      "finalOrdinarySessionsReleased": true,
+      "finalSessionCount": 1
+    },
+    "operationLogs": {
+      "currentCount": 2,
+      "loginWholeRowRetained": true,
+      "createUserAbsent": true,
+      "createUserMatchesExactAdminActorCleanupPredicate": true,
+      "loginDoesNotMatchAdminActorCleanupPredicate": true,
+      "uniqueNewChangeLog": true,
+      "changeAll18FieldsMatchExpected": true,
+      "changeFieldNames": [
+        "account_set_code",
+        "account_set_id",
+        "account_set_name",
+        "action_code",
+        "actor_display_name",
+        "actor_type",
+        "actor_username",
+        "after_state",
+        "before_state",
+        "failure_reason",
+        "id",
+        "module_code",
+        "operated_at",
+        "operated_by",
+        "success",
+        "target_id",
+        "target_no",
+        "target_type"
+      ],
+      "platformAccountSetProjection": {
+        "idNull": true,
+        "code": "platform",
+        "name": "平台"
+      },
+      "explanation": "Original helper deleteFixtureOperationLogs deletes rows by exact USER/admin userId/admin username, regardless of target. cleanupFixtureClosure.closed requires operationLogsCleared. Original normal cleanup only records adminClosed after closed=true. Therefore the CREATE_USER absence has explicit original-source and receipt support while ordinary LOGIN remains."
+    },
+    "timeWindow": {
+      "firstProofCapturedAt": "2026-10-03T23:33:21.556Z",
+      "changeTransactionAt": "2026-10-03T23:33:21.732981+00:00",
+      "originalFinalCapturedAt": "2026-10-03T23:34:41.541Z",
+      "inspectionCapturedAt": "2026-10-03T23:59:16.012Z",
+      "strictlyAfterProofBeforeOriginalFinal": true,
+      "changeAndUserTimestampEqual": true,
+      "meaning": "Database now() timestamps describe the transaction timestamp; they do not prove the HTTP response or commit time."
+    },
+    "authority": "Per the frozen docs12 recovery stage, the pinned successful old-producer exit plus subsequent locked full snapshot supplies independent incident-recovery authority. The earlier ordinary request remains unknown and normal business acceptance remains FAIL."
+  },
+  "blockers": [],
+  "requiredExecutionPreconditions": [
+    "Historical files alone do not prove present DB or Redis state. The already authorized explicit recovery must revalidate current runtime/quiescence bindings and Redis absence, then compare against this frozen full snapshot under table locks and metadata/full-row/full-set CAS.",
+    "Delete only the exact frozen ordinary-user rows and row identifiers permitted by docs12; no refreshed expected snapshot, no clearing the old unknown flags, no retry after uncertain commit.",
+    "After a confirmed commit, require anchored locked empty readback and Redis absence; historical inspection PASS is not deletion or recovery PASS."
+  ],
+  "limits": [
+    "No syntax check, contract/VM, SQL, API, Docker, service action or gate was run by this reviewer. All computations were local file hashes/comparisons and offline credential-match booleans.",
+    "No password, stored credential hash, session value or raw user/log row is included in this report.",
+    "Role and grant rows are one each and unchanged, not empty; scopes and external reference arrays are empty.",
+    "No unexplained historical identity/log delta was found. This review does not authorize a direct ad hoc delete or claim current-state freshness."
+  ]
+}

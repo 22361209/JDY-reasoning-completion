@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "mode": "retained-identity-recovery",
+  "normalBusinessRun": false,
+  "sources": [
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678"
+    },
+    {
+      "path": "scripts/a210-r13-password-cleanup-contract.mjs",
+      "sha256": "ca75cac25a4f0ca23ac42422934e2afd3d5944f1556ba12358a93eb489641a9a"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "a53a8506f52ff8d23c432d813b91745e5dbaca6ee40cfd880e44fe0b5f40b42f"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "23ea87ea5759659ebebf4cc7d40668ef3b6528b46f688206dc3b3a061bf04cf3"
+    },
+    {
+      "path": "scripts/helpers/password-hash.mjs",
+      "sha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+    },
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "sha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "verification/a210-r13/recovery-second/independent-readiness-review.json",
+      "sha256": "1683a5ae32cec44d4a8c0180fc8e3a4f6fedf89014efe4a9af5dc3c7abfa7d50"
+    },
+    {
+      "path": "verification/a210-r13/recovery-second/cleanup-contract.json",
+      "sha256": "305c1e9ad31852827af0c057f9149eac098fc1eb20e0a2c750513b8069f1403c"
+    },
+    {
+      "path": "verification/a210-r13/recovery-second/offline-execution.json",
+      "sha256": "e3bd9f11fae7fdce811d7ee554805e8ef9614f8745bc2c787d8949dc57225e27"
+    }
+  ]
+}

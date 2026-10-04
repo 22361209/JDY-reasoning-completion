@@ -1,0 +1,88 @@
+{
+  "ok": true,
+  "runId": "b0e569cb1d944f40a58157f51ab4c3ff",
+  "script": "scripts/a196-password-security-regression.mjs",
+  "scriptSha256": "a114e2b0028ef3ef33ed9dadc44fa70a95590c7154aa5c4dd9734470cecd425d",
+  "rootDigest": "297874e0b5de4ee09d625ac707cc3d695b070f81be362205ad3d6cc010e8546c",
+  "childSource": "verification/a196-password-recovery.json",
+  "childOriginalSha256": "c0b7e394d778bd896c8d41c4d3e6a35c4f052dcb4fed35948ae5435126772fcb",
+  "childToken": "200f1ba71effe0e2",
+  "childUsername": "a196_67b5f90690b30244",
+  "uniqueResultSource": "verification/a196-recovery/200f1ba71effe0e2/result.json",
+  "uniqueResultBytesMatch": true,
+  "binding": "actual full JSON stdout tail plus entry time, unique token, fixed-path capture source and original SHA; old restored candidates excluded",
+  "childOk": true,
+  "mode": "retained-identity-recovery",
+  "identityRemoved": true,
+  "recoveryRequired": false,
+  "originalRunRemainsFailed": true,
+  "originalUnknownRetained": true,
+  "commitOutcome": "acknowledged",
+  "privateRecoverySummary": {
+    "directory": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2",
+    "stages": [
+      {
+        "path": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2/0000-intent.json",
+        "sha256": "8833d2e1b7561e5a342333f305d8707039d49ed18a352443dacea7d12356ec95",
+        "bytes": 26731
+      },
+      {
+        "path": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2/0001-before-delete.json",
+        "sha256": "9ae3d95f274c2129d3b243013f017adbe07b985ab504ee94a299fabea2a93e30",
+        "bytes": 30734
+      },
+      {
+        "path": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2/0002-final-state.json",
+        "sha256": "152dc5eb32c73dea5b1f7895ecb9b323e0edd44834cbf2c6ffa4cd860f91c0d4",
+        "bytes": 32033
+      }
+    ],
+    "exactReviewedSnapshotSha256": "9b26822186e1a1098ad04045fa8289ceeccb2bc1d7427418e5afe9510a11adc7",
+    "allExpectedAndObservedFullRowsMatch": true,
+    "anchoredPostDeleteEmpty": true,
+    "originalPrivateModesVerified": true
+  },
+  "deletedFacts": {
+    "userIds": [
+      "ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a"
+    ],
+    "grantIds": [
+      "23f7dd3f-fcb4-4681-a2f9-15c29cbed252"
+    ],
+    "roles": [
+      {
+        "role_id": "b0257eb6-2763-4685-a4fe-2267797eb3b7",
+        "user_id": "ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a"
+      }
+    ],
+    "logIds": [
+      "4f1c9f06-b60a-43f1-ab90-a150ae76462b",
+      "8edfeb55-af6e-4dc6-b483-3f193fc3041a"
+    ],
+    "scopeCount": 0
+  },
+  "redisBefore": {
+    "originalSessionProofsReleased": 1,
+    "currentOrdinaryRedisEmpty": true
+  },
+  "redisAfter": {
+    "originalSessionProofsReleased": 1
+  },
+  "ledger": {
+    "originalSha256": "bdcfd30243b540690315d8e0efd556a1bcf64e0f63c90add148e4cc59a457207",
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 8,
+    "dockerCompletedCount": 8,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 4,
+      "redis-cli": 4
+    }
+  },
+  "limitations": [
+    "Signature/count verification consumes captured original bytes and observed owner reference; parent runner independently proved process and Docker closure. Raw ledger and owner remain private.",
+    "This PASS binds only the explicitly authorized original incident recovery, never normal password-business acceptance. Original failure and unknown request history remain unchanged."
+  ]
+}

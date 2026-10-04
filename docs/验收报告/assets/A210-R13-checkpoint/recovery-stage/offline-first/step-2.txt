@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /owner permissions|runtime identity changed/. Input:
+
+'A196 inspection directory owner or permissions invalid'
+
+    at assertionCall (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:22:24)
+    at Proxy.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:29:55)
+    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:1720:12
+    at async check (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:60:22)
+    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a210-r13-password-cleanup-contract.mjs:1717:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'A196 inspection directory owner or permissions invalid',
+  expected: /owner permissions|runtime identity changed/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v26.5.1

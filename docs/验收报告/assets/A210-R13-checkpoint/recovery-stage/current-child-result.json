@@ -1,0 +1,102 @@
+{
+  "mode": "retained-identity-recovery",
+  "recoveryToken": "200f1ba71effe0e2",
+  "startedAt": "2026-10-04T00:14:25.781Z",
+  "ok": true,
+  "identityRemoved": true,
+  "recoveryRequired": false,
+  "originalRunRemainsFailed": true,
+  "originalUnknownRetained": true,
+  "deleteAttempted": true,
+  "commitOutcome": "acknowledged",
+  "privateEvidence": {
+    "privateDirectory": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2",
+    "stages": [
+      {
+        "path": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2/0000-intent.json",
+        "sha256": "8833d2e1b7561e5a342333f305d8707039d49ed18a352443dacea7d12356ec95",
+        "bytes": 26731
+      },
+      {
+        "path": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2/0001-before-delete.json",
+        "sha256": "9ae3d95f274c2129d3b243013f017adbe07b985ab504ee94a299fabea2a93e30",
+        "bytes": 30734
+      },
+      {
+        "path": "/tmp/jdy-a210-r13-recover-200f1ba71effe0e2/0002-final-state.json",
+        "sha256": "152dc5eb32c73dea5b1f7895ecb9b323e0edd44834cbf2c6ffa4cd860f91c0d4",
+        "bytes": 32033
+      }
+    ]
+  },
+  "sourceRunId": "5336654d59ea4eb1a25a5997d6b522e2",
+  "sourceToken": "67b5f90690b30244",
+  "inspectionRunId": "774e731fa89640359bf9100a15f0b71a",
+  "inspectionToken": "2c562635b3e6a261",
+  "username": "a196_67b5f90690b30244",
+  "userId": "ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a",
+  "provenance": {
+    "inspectionRunner": {
+      "path": "/tmp/a210-r13-inspection-preserved-2d8bc43bc612469aa2e4ad791806025c/runner.json",
+      "sha256": "1ba168f45e5be2354e53adfa75c172f1c93c3edf8990a57e5dd8bf7afc162299",
+      "bytes": 18817
+    },
+    "inspectionChild": {
+      "path": "/tmp/a210-r13-inspection-preserved-2d8bc43bc612469aa2e4ad791806025c/current-child-result.json",
+      "sha256": "665930f53f39290293f57ec49825298e0a86746909f62357f418c2bf8b6cb8f4",
+      "bytes": 5659
+    },
+    "inspectionSnapshot": {
+      "path": "/tmp/jdy-a210-r13-inspect-2c562635b3e6a261/snapshot.json",
+      "sha256": "9b26822186e1a1098ad04045fa8289ceeccb2bc1d7427418e5afe9510a11adc7",
+      "bytes": 25981
+    },
+    "inspectionBinding": {
+      "path": "/tmp/a210-r13-inspection-preserved-2d8bc43bc612469aa2e4ad791806025c/review-binding.json",
+      "sha256": "38fb872c775de1f3e10e12e28e3ec85f1045ebb146366d5a6dc7d79fcf21c868",
+      "bytes": 3679
+    },
+    "quiescence": {
+      "path": "/tmp/a210-r13-quiescence-868a23cac1864732bb167e0ba1ff5c6c/receipt.json",
+      "sha256": "2f475fb63922a6e322e1d269172e3270e5f5b5534b26b7878daf39078b34b61c",
+      "bytes": 5419
+    },
+    "newApplicationState": {
+      "path": "/tmp/a210-r13-quiescence-868a23cac1864732bb167e0ba1ff5c6c/new-application-state.json",
+      "sha256": "98e69e1d12379942d09aa889ee32518311764a5dacef2294290e2232eb81f1a4",
+      "bytes": 1066
+    },
+    "runtimeState": {
+      "path": "/tmp/a210-r13-quiescence-868a23cac1864732bb167e0ba1ff5c6c/runtime-state.json",
+      "sha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+      "bytes": 21621
+    }
+  },
+  "redisBefore": {
+    "originalSessionProofsReleased": 1,
+    "currentOrdinaryRedisEmpty": true
+  },
+  "redisAfter": {
+    "originalSessionProofsReleased": 1
+  },
+  "deletedFacts": {
+    "userIds": [
+      "ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a"
+    ],
+    "grantIds": [
+      "23f7dd3f-fcb4-4681-a2f9-15c29cbed252"
+    ],
+    "roles": [
+      {
+        "role_id": "b0257eb6-2763-4685-a4fe-2267797eb3b7",
+        "user_id": "ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a"
+      }
+    ],
+    "logIds": [
+      "4f1c9f06-b60a-43f1-ab90-a150ae76462b",
+      "8edfeb55-af6e-4dc6-b483-3f193fc3041a"
+    ],
+    "scopeCount": 0
+  },
+  "generatedAt": "2026-10-04T00:14:31.979Z"
+}

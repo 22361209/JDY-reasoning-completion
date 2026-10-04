@@ -1,0 +1,53 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {createHash,createPublicKey,verify} from 'node:crypto';
+const root=process.cwd(),base=path.join(root,'verification/a210-r13/inspection-stage');
+const privateDir=JSON.parse(fs.readFileSync(path.join(base,'preservation.json'),'utf8')).privateDirectory;
+const read=p=>JSON.parse(fs.readFileSync(p,'utf8')),sha=b=>createHash('sha256').update(b).digest('hex');
+const r=read(path.join(privateDir,'runner.json')),b=read(path.join(privateDir,'execution-baseline.json')),intent=read(path.join(privateDir,'intent.json'));
+assert.match(process.argv[2] ?? "", /^[0-9a-f]{32}$/);assert.equal(r.runId,process.argv[2]);assert.equal(r.runId,b.runId);assert.equal(r.runId,read(path.join(base,'terminal.json')).runId);assert.notEqual(r.runId,intent.previousRunId);
+assert.equal(r.executionIntegrity.rootDigest,b.baseline.rootDigest);assert.equal(r.results.length,1);const e=r.results[0];assert.equal(e.script,intent.script);
+assert.equal(sha(fs.readFileSync(path.join(root,e.script))),intent.scriptSha256);assert.equal(e.sharedStateInvariantError,null);
+assert(r.preflight.ok&&r.setup.ok);const closures=read(path.join(base,"terminal.json")).closures;assert.deepEqual(Object.keys(closures).sort(),["postflight","source","process","docker","auxiliary","identity","secret","lock"].sort());for(const v of Object.values(closures))assert.equal(v,true);
+const parentClosures={postflight:r.postflight.ok,source:r.executionIntegrity.complete,process:r.processOwnership.complete,docker:r.dockerLeaseClosure.complete,auxiliary:r.auxiliaryFixtures.closed,identity:r.suiteIdentity.cleanup.closed,secret:r.secretScan.residueFree,lock:r.suiteLock.releaseCommitted};assert.deepEqual(closures,parentClosures);
+const journal=read(path.join(privateDir,'capture-journal.json')),current=[];
+for(const x of journal.filter(x=>x.source==='verification/a196-password-inspection.json')){
+ const raw=fs.readFileSync(x.privateObject),c=JSON.parse(raw);assert.equal(sha(raw),x.sha256);assert(raw.equals(Buffer.from(JSON.stringify(c,null,2)+'\n')));
+ if(Date.parse(c.generatedAt)>=Date.parse(e.startedAt)&&Date.parse(c.generatedAt)<=Date.parse(e.finishedAt)&&
+  raw.toString('utf8').slice(-4000)===e.stdoutTail)current.push({x,raw,c});
+}
+const candidates=[...new Map(current.map(x=>[x.x.sha256,x])).values()];assert.equal(candidates.length,1);const {x,raw,c}=candidates[0];
+assert.match(c.inspectionToken,/^[0-9a-f]{16}$/);assert.equal(c.username,`a196_${c.sourceToken}`);
+const uniqueResultSource=`verification/a196-inspection/${c.inspectionToken}/result.json`;const uniqueResults=journal.filter(item=>item.source===uniqueResultSource&&item.sha256===x.sha256);assert(uniqueResults.length>0);for(const item of uniqueResults)assert(fs.readFileSync(item.privateObject).equals(raw));assert.equal(new Set(journal.filter(item=>item.source===uniqueResultSource).map(item=>item.sha256)).size,1);
+assert(r.ok&&e.ok&&c.ok);assert(Date.parse(c.startedAt)>=Date.parse(e.startedAt)&&Date.parse(c.startedAt)<=Date.parse(c.generatedAt));
+
+const inspectionPrivate=c.privateEvidence;assert.equal(c.mode,'retained-identity-inspection');assert.equal(c.identityRemoved,false);assert.equal(c.recoveryRequired,true);
+assert.equal(c.sourceRunId,'5336654d59ea4eb1a25a5997d6b522e2');assert.equal(c.sourceToken,'67b5f90690b30244');
+assert.equal(inspectionPrivate.privateDirectory,`/tmp/jdy-a210-r13-inspect-${c.inspectionToken}`);assert.equal(inspectionPrivate.path,path.join(inspectionPrivate.privateDirectory,'snapshot.json'));
+const pd=fs.lstatSync(inspectionPrivate.privateDirectory),ps=fs.lstatSync(inspectionPrivate.path);assert(pd.isDirectory()&&!pd.isSymbolicLink());assert(ps.isFile()&&!ps.isSymbolicLink());assert.equal(pd.uid,process.getuid());assert.equal(ps.uid,process.getuid());assert.equal(pd.mode&0o7777,0o700);assert.equal(ps.mode&0o7777,0o600);assert.equal(ps.nlink,1);
+const fd=fs.openSync(inspectionPrivate.path,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW);let privateBytes;const identity=stat=>[stat.dev,stat.ino,stat.size,stat.mtimeMs,stat.ctimeMs,stat.uid,stat.mode,stat.nlink];try{assert.deepEqual(identity(fs.fstatSync(fd)),identity(ps));privateBytes=fs.readFileSync(fd);assert.deepEqual(identity(fs.fstatSync(fd)),identity(ps));assert.deepEqual(identity(fs.lstatSync(inspectionPrivate.path)),identity(ps));assert.deepEqual(identity(fs.lstatSync(inspectionPrivate.privateDirectory)),identity(pd));}finally{fs.closeSync(fd);}assert.equal(privateBytes.length,inspectionPrivate.bytes);assert.equal(sha(privateBytes),inspectionPrivate.sha256);const snapshot=JSON.parse(privateBytes);assert.equal(snapshot.sourceRunId,c.sourceRunId);assert.equal(snapshot.sourceToken,c.sourceToken);assert.equal(snapshot.inspectionToken,c.inspectionToken);assert.deepEqual(snapshot.provenance,c.provenance);assert(snapshot.snapshot&&snapshot.activity);assert.equal(snapshot.target.userId,'ee32e43d-2a29-4bd0-aeb8-95b6b7003b9a');assert(Date.parse(snapshot.capturedAt)>=Date.parse(c.startedAt)&&Date.parse(snapshot.capturedAt)<=Date.parse(c.generatedAt));
+
+const owner=read(path.join(privateDir,'owner-with-child.json')),ref=owner.childDetachedSpawnLedger,ledgerPath=path.join(privateDir,ref.file),ledgerRaw=fs.readFileSync(ledgerPath,'utf8');
+assert.equal(owner.runId,r.runId);assert(ledgerRaw.endsWith('\n'));const records=ledgerRaw.trimEnd().split('\n').map(JSON.parse),header=records[0];
+for(const k of ['runId','childScript','guardToken','signingPublicKey'])assert.equal(header[k],ref[k]);assert.equal(header.runId,r.runId);assert.equal(header.childScript,e.script);
+const canonical=obj=>JSON.stringify(Object.fromEntries(Object.entries(obj).sort(([a],[b])=>a<b?-1:a>b?1:0)));
+const key=createPublicKey({key:Buffer.from(ref.signingPublicKey,'base64'),format:'der',type:'spki'});
+let previous=null;const docker=new Map(),completed=new Set(),aborted=new Set();
+for(let i=0;i<records.length;i++){
+ const record=records[i];assert(verify(null,Buffer.from(canonical(Object.fromEntries(Object.entries(record).filter(([k])=>k!=='signature')))),key,Buffer.from(record.signature,'base64')));
+ if(i>0){assert.equal(record.sequence,i);assert.equal(record.previousHash,previous);}previous=sha(canonical(record));
+ if(record.type==='docker-intent'){assert(!docker.has(record.id));docker.set(record.id,record);}
+ if(record.type==='docker-completed'){assert(docker.has(record.id)&&!completed.has(record.id)&&!aborted.has(record.id));completed.add(record.id);}
+ if(record.type==='docker-aborted'){assert(docker.has(record.id)&&!completed.has(record.id)&&!aborted.has(record.id));aborted.add(record.id);}
+}
+assert.equal(records.filter(x=>x.type==='seal').length,1);const seal=records.at(-1);assert.equal(seal.type,'seal');assert.equal(seal.dockerIntentCount,docker.size);assert.equal(seal.dockerCompletedCount,completed.size);assert.equal(seal.dockerAbortedCount,aborted.size);assert.equal(docker.size,completed.size+aborted.size);assert.equal(docker.size,2);assert.equal(completed.size,2);assert.equal(aborted.size,0);assert([...docker.values()].every(row=>row.tool==='psql'));assert.equal(seal.intentCount,0);assert.equal(seal.spawnedCount,0);assert.equal(seal.failedCount,0);
+const observation=read(path.join(privateDir,'ledger-observation.json'));assert.equal(observation.sha256,sha(ledgerRaw));assert.equal(String(ref.device),observation.statIdentity[0]);assert.equal(String(ref.inode),observation.statIdentity[1]);
+const summary={ok:r.ok,runId:r.runId,script:e.script,scriptSha256:intent.scriptSha256,rootDigest:b.baseline.rootDigest,childSource:x.source,childOriginalSha256:x.sha256,childToken:c.inspectionToken,childUsername:c.username,uniqueResultSource,uniqueResultBytesMatch:true,
+ binding:'actual full JSON stdout tail plus entry time, unique token, fixed-path capture source and original SHA; old restored candidates excluded',
+ childOk:c.ok,mode:c.mode,identityRemoved:c.identityRemoved,recoveryRequired:c.recoveryRequired,summary:c.summary,activityDiagnostic:c.activityDiagnostic,inspectionPrivate,ledger:{originalSha256:sha(ledgerRaw),signatureChainVerified:true,ownerReferenceAndCaptureIdentityMatched:true,sealed:true,dockerIntentCount:docker.size,dockerCompletedCount:completed.size,dockerAbortedCount:aborted.size,
+ tools:Object.fromEntries([...new Set([...docker.values()].map(x=>x.tool))].map(tool=>[tool,[...docker.values()].filter(x=>x.tool===tool).length]))},
+ limitations:['Signature/count verification consumes captured original bytes and observed owner reference; parent runner independently proved process and Docker closure. Raw ledger and owner remain private.','Read-only inspection PASS is neither normal password-business PASS nor identity cleanup authorization.']};
+fs.writeFileSync(path.join(privateDir,'current-child-result.json'),raw,{mode:0o600});fs.writeFileSync(path.join(base,'current-child-result.json'),raw);fs.writeFileSync(path.join(privateDir,'inspection-snapshot.json'),privateBytes,{mode:0o600});
+fs.writeFileSync(path.join(base,'review-binding.json'),JSON.stringify(summary,null,2)+'\n');fs.writeFileSync(path.join(privateDir,'review-binding.json'),JSON.stringify(summary,null,2)+'\n',{mode:0o600});
+console.log(JSON.stringify({ok:summary.ok,runId:r.runId,childOk:c.ok,sourceSha256:intent.scriptSha256,summary:c.summary,ledger:summary.ledger},null,2));

@@ -1,0 +1,189 @@
+{
+  "task": "A210-R13",
+  "operation": "isolated-application-quiescence",
+  "startedAt": "2026-10-03T23:58:28.440122+00:00",
+  "privateDirectory": "/tmp/a210-r13-quiescence-868a23cac1864732bb167e0ba1ff5c6c",
+  "steps": [
+    {
+      "command": [
+        "/Users/linzhenyue/.local/bin/python3",
+        "scripts/isolated-app-process.py",
+        "stop"
+      ],
+      "exitCode": 0,
+      "receipt": {
+        "name": "00-command.json",
+        "sha256": "8bbdaccd3797396357c59dff83245eb3b79ac7d4bfc3a6e4912075d47b5a11b0",
+        "bytes": 344
+      }
+    },
+    {
+      "command": [
+        "/Users/linzhenyue/.local/bin/python3",
+        "scripts/isolated-app-process.py",
+        "start",
+        "backend"
+      ],
+      "exitCode": 0,
+      "receipt": {
+        "name": "01-command.json",
+        "sha256": "9126eb75b0e0ac25ea46975b529c3165e6f6aa672e895610bfd5f644e4511fbe",
+        "bytes": 416
+      }
+    },
+    {
+      "command": [
+        "/Users/linzhenyue/.local/bin/python3",
+        "scripts/isolated-app-process.py",
+        "start",
+        "frontend"
+      ],
+      "exitCode": 0,
+      "receipt": {
+        "name": "02-command.json",
+        "sha256": "efb73f11515a56bf977a954b99d94d8a2faf63a303bb4da76a241a414ad86221",
+        "bytes": 418
+      }
+    },
+    {
+      "command": [
+        "/Users/linzhenyue/.local/bin/python3",
+        "scripts/isolated-app-process.py",
+        "verify",
+        "backend"
+      ],
+      "exitCode": 0,
+      "receipt": {
+        "name": "03-command.json",
+        "sha256": "bdc4eeb1cf43cb0ad0a1362d76acca76ba68f50c961c0eda3d97a822372a723a",
+        "bytes": 382
+      }
+    },
+    {
+      "command": [
+        "/Users/linzhenyue/.local/bin/python3",
+        "scripts/isolated-app-process.py",
+        "verify",
+        "frontend"
+      ],
+      "exitCode": 0,
+      "receipt": {
+        "name": "04-command.json",
+        "sha256": "38bfec42e9437ffde8c04224d97da66f498a1af68e74b41bcd771a36010f53e5",
+        "bytes": 384
+      }
+    }
+  ],
+  "ok": true,
+  "databaseOutcomeProven": false,
+  "deletionAuthorized": false,
+  "preserved": [
+    {
+      "name": "old-application-state.json",
+      "sha256": "12653e046dcdfeb1166517bf6d673f3491fb18aa004af06c32c0d14660ec4bcb",
+      "bytes": 1066
+    },
+    {
+      "name": "runtime-state.json",
+      "sha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+      "bytes": 21621
+    },
+    {
+      "name": "old-processes.json",
+      "sha256": "ac08f8620a806afe1763802c85438cf5c222b92ac964b9df63931be8661c8546",
+      "bytes": 13653
+    },
+    {
+      "name": "old-backend.log",
+      "sha256": "421adb29517e794a13f2292f1545707ffcc06ec96fa1813ae332cd38d06d1e39",
+      "bytes": 12785
+    },
+    {
+      "name": "old-frontend.log",
+      "sha256": "8a8e90bfda5708bf4e4a88d2c4bc894dc42a78f109bef7fae6161043da05497f",
+      "bytes": 3355
+    },
+    {
+      "name": "stopped-backend.log",
+      "sha256": "95e43e117fa6b8718f489c0a20854f5456c5c90927c5039f5c937794e790526d",
+      "bytes": 18654
+    },
+    {
+      "name": "stopped-frontend.log",
+      "sha256": "8a8e90bfda5708bf4e4a88d2c4bc894dc42a78f109bef7fae6161043da05497f",
+      "bytes": 3355
+    },
+    {
+      "name": "new-application-state.json",
+      "sha256": "98e69e1d12379942d09aa889ee32518311764a5dacef2294290e2232eb81f1a4",
+      "bytes": 1066
+    }
+  ],
+  "oldApplications": {
+    "backend": {
+      "pid": 98922,
+      "pgid": 98922,
+      "nonce": "1e2db5d0aa5441179c848f27491a850d",
+      "members": [
+        98922,
+        98927,
+        99068
+      ],
+      "listeners": [
+        99068
+      ]
+    },
+    "frontend": {
+      "pid": 99396,
+      "pgid": 99396,
+      "nonce": "29b64bf24e1b4b3da9ddd417ab3724f0",
+      "members": [
+        99396,
+        99401,
+        99426,
+        99429
+      ],
+      "listeners": [
+        99426
+      ]
+    }
+  },
+  "oldProducerExit": {
+    "verifiedAt": "2026-10-03T23:58:29.596650+00:00",
+    "allRegisteredGroupsAbsent": true,
+    "allOriginalPidsAbsent": true,
+    "ports8080And5173Free": true,
+    "oldMarkerAbsent": true
+  },
+  "runtimeStateBytesUnchanged": true,
+  "runtimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "newApplications": {
+    "backend": {
+      "identity": {
+        "command": "/Users/linzhenyue/.local/bin/python3 /Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/scripts/isolated-app-process.py _supervise backend f4902223f43d49d5927b6602b07670f5",
+        "cwd": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/backend",
+        "pgid": 31231,
+        "pid": 31231,
+        "startedAt": "Sun Oct  4 07:58:31 2026"
+      },
+      "nonce": "f4902223f43d49d5927b6602b07670f5"
+    },
+    "frontend": {
+      "identity": {
+        "command": "/Users/linzhenyue/.local/bin/python3 /Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/scripts/isolated-app-process.py _supervise frontend 7159ae7e1a954684845132655f648ca8",
+        "cwd": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/frontend",
+        "pgid": 31458,
+        "pid": 31458,
+        "startedAt": "Sun Oct  4 07:58:32 2026"
+      },
+      "nonce": "7159ae7e1a954684845132655f648ca8"
+    }
+  },
+  "health": {
+    "backend": "UP",
+    "frontendStatus": 200,
+    "fingerprint": "0b98eb545e89dc98f9c7a8b82775a9aca093d7bf3c5f7782c5cc7cba9d8d79a0",
+    "testInventoryAdjustmentApi": true
+  },
+  "finishedAt": "2026-10-03T23:58:39.103700+00:00"
+}

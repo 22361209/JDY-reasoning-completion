@@ -1,0 +1,37 @@
+{
+  "ok": false,
+  "executions": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/scripts/a196-password-security-regression.mjs"
+      ],
+      "startedAt": "2026-10-03T23:28:06.722071+00:00",
+      "finishedAt": "2026-10-03T23:28:06.759726+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/offline-step-0.txt"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-03T23:28:06.759759+00:00",
+      "finishedAt": "2026-10-03T23:28:06.792697+00:00",
+      "exitCode": 0,
+      "output": "verification/a210-r13/offline-step-1.txt"
+    },
+    {
+      "command": [
+        "node",
+        "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/scripts/a210-r13-password-cleanup-contract.mjs"
+      ],
+      "startedAt": "2026-10-03T23:28:06.792724+00:00",
+      "finishedAt": "2026-10-03T23:28:07.302913+00:00",
+      "exitCode": 1,
+      "output": "verification/a210-r13/offline-step-2.txt"
+    }
+  ]
+}

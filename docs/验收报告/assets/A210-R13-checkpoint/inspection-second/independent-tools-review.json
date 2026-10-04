@@ -1,0 +1,41 @@
+{
+  "task": "A210-R13 second incident explicit read-only inspection tools",
+  "verdict": "PASS",
+  "reviewType": "independent static narrow-diff review; no reviewed tool executed",
+  "generatedAt": "2026-10-04T00:43:57.807522+00:00",
+  "sourceSha256": "4ba7ead647753c65f57252b9ea59d203d3d7185ee8ad038280d086560dabcd17",
+  "contractSha256": "704f4cccc880d826b51b8910206c28f83085a0b38dcbe1af3b4178b91f751980",
+  "fileSHAs": {
+    "/tmp/a210-r13-inspection-second-offline.py": "e59d37fa85c0e8ab2278339fe2919f179e050894c49845656518e02d1a17a8fd",
+    "/tmp/a210-r13-quiescence-second.py": "6c12a87ce131a66be3d77c46d03cf708086e2ebca97a0eaae3ec088bb8d94cda",
+    "/tmp/a210-r13-inspect-second-run.py": "c9466f39e2b083708419850e30837baeeabb3db54babd635defe16f55c55864c",
+    "/tmp/a210-r13-bind-inspection-second.mjs": "edbb410bafde7bab1310ccdb36835b220c7c2f53f8e562ed7f3f4f2206f69e2b"
+  },
+  "comparisonBases": [
+    "/tmp/a210-r13-inspection-offline.py",
+    "/tmp/a210-r13-quiescence.py",
+    "/tmp/a210-r13-inspect-run.py",
+    "/tmp/a210-r13-bind-inspection.mjs"
+  ],
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "Q1",
+      "problem": "Second quiescence checked runtime checksum and before/after equality but did not independently pin the full runtime file digest.",
+      "resolution": "Exact whole-file SHA-256 38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d is now required before controller operations; checksum, run-id and unchanged-byte assertions remain."
+    }
+  ],
+  "reviewed": [
+    "All public phase outputs use inspection-second; first inspection and both original failures are retained. Fresh private directories remain separate.",
+    "Offline tool binds both reviewed source digests before running the three planned syntax/model commands; unchanged credential contract is not redundantly executed.",
+    "Quiescence pins the prior new application-state file digest 98e69e1d12379942d09aa889ee32518311764a5dacef2294290e2232eb81f1a4 and full runtime bytes before both-role controller stop/start. It retains old listener/cwd/PID/PGID/nonce and logs, checks all original groups/PIDs absent and ports free, then verifies new nonces, health and unchanged runtime bytes.",
+    "Inspect runner fixes only second capture and run selectors, rejects a recovery selector, uses the standard runner, and preserves signed ledger and original execution baseline.",
+    "Binder fixes the second run/token/user UUID and retains canonical full child byte checks, actual last-4000-character stdout binding, complete token-directory inventory, private snapshot NOFOLLOW/fd/path/dir identity and exact 0700/0600 permissions, signed original ledger linkage, two completed psql calls and the one exact watchdog spawn. All validation precedes output publication."
+  ],
+  "limits": [
+    "No syntax check, VM, binder, controller, service request, SQL, Redis, Docker or browser action was executed by this reviewer.",
+    "PASS approves the reviewed static implementation only; real producer exit, successful inspection and framework closures still require the planned execution evidence.",
+    "Root must preserve the offline -> successful quiescence -> explicit inspection sequence; the runner is not itself a quiescence-receipt verifier.",
+    "Producer exit does not prove database outcome or authorize deletion. Inspection does not turn either prior normal FAIL or sticky unknown into PASS."
+  ]
+}

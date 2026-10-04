@@ -1,0 +1,41 @@
+{
+  "taskId": "A210-R13",
+  "reviewer": "/root/r13_contract_final_review",
+  "reviewKind": "independent-read-only-narrow-contract-repair-review",
+  "verdict": "PASS",
+  "sourceSha256": "b567eff66ae632db6b0c1599f322f4931225a828a992293e5cdb8fe5c7975486",
+  "previousContractSha256": "c61f2eac82b4ad2cefdd5bbc7f4f49a317003faf020f984480144d84f9f2d751",
+  "contractSha256": "a744ddc90bee10439e37eff2bd2f2749ba505022c7c5c2a673afe43baf4213fb",
+  "findings": [],
+  "executionPerformed": false,
+  "diffEvidence": {
+    "before": "verification/a210-r13/offline-first/contract-source.mjs.txt",
+    "after": "scripts/a210-r13-password-cleanup-contract.mjs",
+    "method": "read-only unified diff",
+    "hunks": 1,
+    "oldRange": "860-866",
+    "newRange": "860-883",
+    "scope": "Only redisCaptureAbsent assertion branch changed; common runTop/retained checks, other cases, model implementation and regression source remain unchanged."
+  },
+  "firstFailure": {
+    "evidence": "verification/a210-r13/offline-step-2.txt",
+    "oldAssertion": "sourceFailureText must match /original Redis ownership snapshot/",
+    "actualPublicFailureCode": "REGRESSION_REDIS_SESSION_NOT_FOUND",
+    "actualPublicFailureMessage": "A196 operation failed; private recovery evidence retained",
+    "classification": "Contract incorrectly required a nested AggregateError diagnostic to survive the intentional safe public projection. The earlier common retained(h) checks had already passed before the failing regex assertion: actual final FAIL, exitCode 1, zero identity delete attempts, no identityRemoved proof and recoveryRequired. This first VM failure remains a failed historical execution."
+  },
+  "repairAssessment": [
+    "The replacement requires the exact safe missing-session error code and exactly one Redis capture event, establishing the intended negative path rather than accepting any unrelated failure.",
+    "It directly inspects the actual source state: one remembered cookie with redis=null, token=null and released=false. It requires zero ordinary logout and zero Redis release-verification events, plus absence of ordinarySessionsReleased proof.",
+    "It requires the modeled user and active scope to remain, all modeled Redis primary/related/member facts to remain, and both ordinary sequential logout and ordinary exact identity cleanup to be recorded as failed phases.",
+    "The unchanged retained(h) check continues to require the actual top-level final FAIL, exitCode 1, zero delete attempts, recoveryRequired and no identityRemoved success. The source safety projection has not been relaxed.",
+    "noPublishedSecret(h) adds an explicit public-report secret check. The repair strengthens state-based refusal evidence instead of exposing or depending on private nested diagnostics."
+  ],
+  "limits": [
+    "This is a static review of the narrow repair, not a rerun result. No syntax check, contract, VM, SQL, API, Docker or real regression was executed by this reviewer.",
+    "The prior static PASS did not establish runtime PASS and does not override the recorded first VM failure. The repaired frozen contract still requires its authorized execution.",
+    "The original offline-model limits continue to apply: no proof of PostgreSQL execution/locking/concurrency, actual Redis release, real browser pixels or live evidence binding.",
+    "Only source/evidence reads, checksums, read-only diff and this /tmp JSON artifact were performed; no repository file was modified."
+  ],
+  "reviewedAt": "2026-10-03T23:28:58Z"
+}

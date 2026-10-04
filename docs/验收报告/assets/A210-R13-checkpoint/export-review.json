@@ -1,0 +1,123 @@
+{
+  "kind": "A210-R13-checkpoint-export-static-review",
+  "generatedAt": "2026-10-04T01:01:02.617308+00:00",
+  "status": "PASS_STATIC_REVIEW",
+  "reviewedSource": {
+    "path": "/tmp/a210-r13-checkpoint-archive.py",
+    "sha256": "85a88299117f9679605ed7e80f5fa2e34a37bf546048c6b544fff984ad071dce"
+  },
+  "fixedManifest": {
+    "path": "/tmp/a210-r13-checkpoint-candidates.json",
+    "sha256": "92c47f3f47b6e0235a84cc9601f1586c1f2c47fe05d3fd6e47687839fc09b425",
+    "entries": 164
+  },
+  "scope": {
+    "onlyReadSourceAndExistingEvidence": true,
+    "exporterExecuted": false,
+    "exporterImported": false,
+    "archivePublished": false,
+    "repositoryFilesWritten": false,
+    "testsGatesServicesApiSqlBrowserExecuted": false
+  },
+  "blockingFindings": [],
+  "observedFacts": {
+    "parentProjections": 6,
+    "copyCandidates": 156,
+    "projectionCandidates": 8,
+    "normalStages": [
+      {
+        "stage": "actual-first",
+        "ok": false,
+        "assertions": 7,
+        "artifactKeys": [
+          "password-change"
+        ],
+        "cleanup": false,
+        "recoveryRequired": true
+      },
+      {
+        "stage": "actual-second",
+        "ok": false,
+        "assertions": 7,
+        "artifactKeys": [
+          "password-change"
+        ],
+        "cleanup": false,
+        "recoveryRequired": true
+      }
+    ],
+    "inspectionStages": [
+      {
+        "stage": "inspection-stage",
+        "ok": true,
+        "identityRemoved": false,
+        "recoveryRequired": true
+      },
+      {
+        "stage": "inspection-second",
+        "ok": true,
+        "identityRemoved": false,
+        "recoveryRequired": true
+      }
+    ],
+    "recoveryStages": [
+      {
+        "stage": "recovery-stage",
+        "ok": true,
+        "identityRemoved": true,
+        "recoveryRequired": false
+      },
+      {
+        "stage": "recovery-second",
+        "ok": true,
+        "identityRemoved": true,
+        "recoveryRequired": false
+      }
+    ],
+    "copiedBindingLedgerFields": "Only digest/verification/count/tool summaries were observed; no raw owner or signed-ledger record collection is copied.",
+    "privateInspection": "Read JSON key structure and value types/lengths within the six explicit private captures without printing credential, password-hash or cookie values."
+  },
+  "sourceChecks": [
+    {
+      "lines": "54-82,207-239",
+      "finding": "The fixed manifest SHA, each original byte SHA/size, unique destination paths and the exact existing historical stage roster are checked. Copying uses the fixed list; no dynamically discovered file is published."
+    },
+    {
+      "lines": "85-114",
+      "finding": "Six parent runners are projected through explicit fields. Raw stdout/stderr are replaced by SHA values; owner, signed-ledger records and raw runtime data are absent from the projection. Run IDs, outcomes, targeted cardinality and all eight safety closure groups are required."
+    },
+    {
+      "lines": "117-149",
+      "finding": "The anonymous transport diagnostic is separately projected, retaining its observed contrast and explicit realUIAcceptance=false/limitations rather than claiming normal acceptance."
+    },
+    {
+      "lines": "152-203,303-317",
+      "finding": "Secret values are gathered in memory from the six fixed owner-restricted captures and scanned against every publication candidate byte sequence, including generated JSON and PNG bytes, before creating staging. Exact, Unicode JSON escaped and ASCII JSON escaped forms are covered; fixed labels prevent logging the matched value."
+    },
+    {
+      "lines": "243-290",
+      "finding": "Public/private captured runner and child bytes must match, the child canonical JSON must bind to the JavaScript UTF-16 stdout tail, complete baseline entries rebuild the parent rootDigest, and archived stage/current sources bind to their executed baseline."
+    },
+    {
+      "lines": "252-285,294-302",
+      "finding": "The two failed normal runs retain cleanup=false and unknown history; inspection and recovery retain distinct meanings. Current-source and observed child evidence do not imply a completed 27-assertion/two-image normal acceptance. The reviewed nextDependency order is R14 then R15 then R13."
+    },
+    {
+      "lines": "207,318-325",
+      "finding": "Existing destination or staging refuses publication, files are created exclusively and reread, and publication follows all validation via directory rename. This exporter has no subprocess, API, SQL or service mutation path."
+    }
+  ],
+  "nonblockingObservations": [
+    {
+      "location": "/tmp/a210-r13-checkpoint-archive.py:314",
+      "code": "INDEX_SELF_EXCLUSION_LABEL",
+      "detail": "index.json files is computed before adding the index, so it is 167 and its entries omit self; the final archive has 168 files (164 candidates plus four derived files). This is no observed missing candidate, but the field should ideally say indexedFiles or explicitly document self exclusion/totalFiles to avoid a consumer treating it as an incomplete export."
+    }
+  ],
+  "limits": [
+    "This is static review and safe read-only evidence inspection, not an exporter run or proof that publication succeeded.",
+    "The actual all-candidate secret scan is intentionally left to the authorized exporter execution; no secret value or raw private recovery record is included in this review.",
+    "Byte scanning cannot establish pixel masking; the archive preserves earlier image hashes and independent masked-image review evidence.",
+    "No live runtime, PostgreSQL, Redis, UI or network operation was performed; historical normal failures remain failures."
+  ]
+}

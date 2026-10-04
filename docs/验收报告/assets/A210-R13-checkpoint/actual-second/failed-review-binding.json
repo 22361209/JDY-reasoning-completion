@@ -1,0 +1,64 @@
+{
+  "ok": false,
+  "runId": "1109736264e249ec8bea51c6cf5a8bbe",
+  "script": "scripts/a196-password-security-regression.mjs",
+  "scriptSha256": "75eaa04dae847ce0f719b1b65c4b1db35ed09986a0230978e20673e24934193e",
+  "rootDigest": "40d9fcf8664abc451dd9b978a94a66d8b842fb7379834b6238bf8a7901942d92",
+  "childSource": "verification/a196-password-security-regression.json",
+  "childOriginalSha256": "962256e07baa68b0267aa6664142b0652c35e77b03a6ee88783ed216cffd262e",
+  "childToken": "922450c2f473d5c2",
+  "childUsername": "a196_922450c2f473d5c2",
+  "uniqueResultSource": "verification/a196/922450c2f473d5c2/result.json",
+  "uniqueResultBytesMatch": true,
+  "binding": "actual full JSON stdout tail plus entry time, unique token, fixed-path capture source and original SHA; old restored candidates excluded",
+  "childOk": false,
+  "cleanup": false,
+  "screenshots": [
+    {
+      "source": "verification/a196/922450c2f473d5c2/password-change.png",
+      "sha256": "89413a9fed9820b6ce4a280d0cf354dd7f9532cb91db4cd883dfe6aff98fe633",
+      "bytes": 120249,
+      "privatePath": "/tmp/a210-r13-preserved-53b8a22b34fe4dc4b4ce9ec04dcc9b49/verified-screenshots/password-change.png",
+      "capturedAt": "2026-10-04T00:32:57.478Z",
+      "token": "922450c2f473d5c2",
+      "username": "a196_922450c2f473d5c2",
+      "width": 1440,
+      "height": 900,
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "passwordInputsMasked": true,
+      "fullPage": true
+    }
+  ],
+  "missingScreenshots": [],
+  "domArtifacts": [],
+  "privateRecovery": {
+    "source": "/tmp/jdy-a210-r13-922450c2f473d5c2",
+    "privateCopy": "/tmp/a210-r13-preserved-53b8a22b34fe4dc4b4ce9ec04dcc9b49/recovery",
+    "fileCount": 12,
+    "latestSourceSha256": "687e4c048e8d6ab2cc18cfb005fc103d13d76eaea1f17714b80101eccbb1356f",
+    "inventorySha256": "e8c473a39ead6c1a820da961024c4a160a43fee1ef2ad1b96de4752bd1168314",
+    "modesAndOwnerChecked": true,
+    "containsPrivateCredentials": true,
+    "publication": "Raw credentials, rows and session snapshots remain private; only provenance metadata is public."
+  },
+  "ledger": {
+    "originalSha256": "932de8315079c026dcb5c3a9110b1fd3145648f28f4e603d61ce5e6dc956694b",
+    "signatureChainVerified": true,
+    "ownerReferenceAndCaptureIdentityMatched": true,
+    "sealed": true,
+    "dockerIntentCount": 38,
+    "dockerCompletedCount": 38,
+    "dockerAbortedCount": 0,
+    "tools": {
+      "psql": 24,
+      "redis-cli": 14
+    }
+  },
+  "limitations": [
+    "Signature/count verification consumes captured original bytes and observed owner reference; parent runner independently proved process and Docker closure. Raw ledger and owner remain private.",
+    "PNG source/dimensions bound here; separate actual pixel review required."
+  ]
+}

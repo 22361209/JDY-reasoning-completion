@@ -1,0 +1,3164 @@
+{
+  "mode": "synthetic-localhost-terminal-probe",
+  "erpAccessed": false,
+  "playwrightVersion": "1.62.1",
+  "startedAt": "2026-10-04T00:38:37.432Z",
+  "bodyBytes": 11,
+  "observationBudgetMs": 4000,
+  "cases": [
+    {
+      "shape": "json11",
+      "observer": "eager-body",
+      "started": 1791074317643,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 121
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 121
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 121,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 121,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 121,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 123
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 123
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 123,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 123,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 123,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 121
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 123,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 123
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 123
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 124,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 124
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 125,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 125
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 125
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 126,
+          "bytes": 11
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 173
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 173,
+          "bytes": 11
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 173
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 173,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17905.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 120
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17905.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 122,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17905.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 123
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17905.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 124,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17905.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17905.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 124,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17905.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 125,
+          "encodedDataLength": 166
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17905.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 173,
+          "encodedDataLength": 166
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17905.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 173,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 200,
+            "elapsedMs": 4
+          },
+          {
+            "event": "logout-headers",
+            "status": 200,
+            "elapsedMs": 5
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 7
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 173,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 176
+    },
+    {
+      "shape": "json11",
+      "observer": "body-after-terminal",
+      "started": 1791074317819,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "bytes": 11
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 88
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 88
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 89
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 89
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 89,
+          "bytes": 11
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 89,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17909.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17909.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17909.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17909.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17909.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17909.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17909.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "encodedDataLength": 166
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17909.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 88,
+          "encodedDataLength": 166
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17909.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 89,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 200,
+            "elapsedMs": 1
+          },
+          {
+            "event": "logout-headers",
+            "status": 200,
+            "elapsedMs": 2
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 3
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 89,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 90
+    },
+    {
+      "shape": "cl0",
+      "observer": "eager-body",
+      "started": 1791074317909,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "shape": "cl0",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "shape": "cl0",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 200,
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39,
+          "errorName": "Error"
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 40,
+          "errorName": "Error"
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17912.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17912.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17912.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17912.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17912.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17912.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17912.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17912.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17912.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 200,
+            "elapsedMs": 1
+          },
+          {
+            "event": "logout-headers",
+            "status": 200,
+            "elapsedMs": 2
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 3
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 40,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 41
+    },
+    {
+      "shape": "cl0",
+      "observer": "body-after-terminal",
+      "started": 1791074317950,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "shape": "cl0",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37,
+          "shape": "cl0",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 200,
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 200,
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 41,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17913.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17913.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17913.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17913.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17913.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "0",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17913.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17913.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17913.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17913.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 200,
+            "elapsedMs": 1
+          },
+          {
+            "event": "logout-headers",
+            "status": 200,
+            "elapsedMs": 2
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 3
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 41,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 42
+    },
+    {
+      "shape": "chunk-empty",
+      "observer": "eager-body",
+      "started": 1791074317992,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "shape": "chunk-empty",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "shape": "chunk-empty",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 40,
+          "status": 200,
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 40
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 40
+        },
+        {
+          "event": "body-failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 40,
+          "errorName": "Error"
+        },
+        {
+          "event": "body-failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 40,
+          "errorName": "Error"
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 41
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 41,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17916.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17916.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17916.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17916.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17916.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 40,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17916.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17916.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 40,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17916.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17916.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 40,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 200,
+            "elapsedMs": 1
+          },
+          {
+            "event": "logout-headers",
+            "status": 200,
+            "elapsedMs": 2
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 3
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 41,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 42
+    },
+    {
+      "shape": "chunk-empty",
+      "observer": "body-after-terminal",
+      "started": 1791074318034,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "shape": "chunk-empty",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37,
+          "shape": "chunk-empty",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "status": 200,
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 200,
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17917.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17917.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17917.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 37
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17917.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17917.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "transfer-encoding": "chunked",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17917.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17917.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17917.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17917.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 200,
+            "elapsedMs": 1
+          },
+          {
+            "event": "logout-headers",
+            "status": 200,
+            "elapsedMs": 2
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 2
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 39,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 40
+    },
+    {
+      "shape": "204",
+      "observer": "eager-body",
+      "started": 1791074318074,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "shape": "204",
+          "status": 204
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "shape": "204",
+          "status": 204
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 204,
+          "headers": {
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 204,
+          "headers": {
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 39,
+          "errorName": "Error"
+        },
+        {
+          "event": "body-failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "errorName": "Error"
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17918.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17918.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 204,
+          "protocol": "http/1.1",
+          "headers": {
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17918.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17918.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17918.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 204,
+          "protocol": "http/1.1",
+          "headers": {
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17918.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17918.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17918.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17918.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 204,
+            "elapsedMs": 1
+          },
+          {
+            "event": "logout-headers",
+            "status": 204,
+            "elapsedMs": 1
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 2
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 39,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 41
+    },
+    {
+      "shape": "204",
+      "observer": "body-after-terminal",
+      "started": 1791074318115,
+      "serverEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "shape": "204",
+          "status": 204
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "shape": "204",
+          "status": 204
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "writableFinished": true
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "request-end",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "response-end-called",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "shape": "json11",
+          "status": 200
+        },
+        {
+          "event": "response-finish",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        },
+        {
+          "event": "response-close",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "writableFinished": true
+        }
+      ],
+      "playwrightEvents": [
+        {
+          "event": "request",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "response",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 204,
+          "headers": {
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38
+        },
+        {
+          "event": "response",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 204,
+          "headers": {
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "request",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "failed",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39
+        },
+        {
+          "event": "response",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          }
+        },
+        {
+          "event": "finished",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-start",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39
+        },
+        {
+          "event": "body-complete",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "bytes": 11
+        }
+      ],
+      "cdpEvents": [
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17921.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 37
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17921.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "status": 204,
+          "protocol": "http/1.1",
+          "headers": {
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17921.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17921.2",
+          "path": "/api/system/password",
+          "method": "PUT",
+          "elapsedMs": 38,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17921.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 38,
+          "status": 204,
+          "protocol": "http/1.1",
+          "headers": {
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "requestWillBeSent",
+          "requestId": "17921.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 38
+        },
+        {
+          "event": "loadingFailed",
+          "requestId": "17921.3",
+          "path": "/api/system/logout",
+          "method": "POST",
+          "elapsedMs": 39,
+          "canceled": true,
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "event": "responseReceived",
+          "requestId": "17921.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "status": 200,
+          "protocol": "http/1.1",
+          "headers": {
+            "content-length": "11",
+            "content-type": "application/json",
+            "connection": "keep-alive"
+          },
+          "fromServiceWorker": false,
+          "fromDiskCache": false
+        },
+        {
+          "event": "loadingFinished",
+          "requestId": "17921.4",
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "elapsedMs": 39,
+          "encodedDataLength": 166
+        }
+      ],
+      "ui": {
+        "phases": [
+          {
+            "event": "change-headers",
+            "status": 204,
+            "elapsedMs": 1
+          },
+          {
+            "event": "logout-headers",
+            "status": 204,
+            "elapsedMs": 2
+          },
+          {
+            "event": "late-get-body",
+            "status": 200,
+            "elapsedMs": 3
+          }
+        ],
+        "pageChanged": true
+      },
+      "completedBeforeClose": true,
+      "beforeClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "closeStartedMs": 39,
+      "afterClose": [
+        {
+          "id": 1,
+          "path": "/api/system/password",
+          "method": "PUT",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 2,
+          "path": "/api/system/logout",
+          "method": "POST",
+          "responseSeen": true,
+          "status": 204,
+          "terminal": "failed",
+          "bodyState": "failed",
+          "bodyBytes": null
+        },
+        {
+          "id": 3,
+          "path": "/api/system/account-sets",
+          "method": "GET",
+          "responseSeen": true,
+          "status": 200,
+          "terminal": "finished",
+          "bodyState": "complete",
+          "bodyBytes": 11
+        }
+      ],
+      "finishedMs": 41
+    }
+  ],
+  "origin": "http://127.0.0.1:55416",
+  "browserVersion": "151.0.7922.34",
+  "finishedAt": "2026-10-04T00:38:38.168Z",
+  "allRequestsCompletedBeforeClose": true
+}

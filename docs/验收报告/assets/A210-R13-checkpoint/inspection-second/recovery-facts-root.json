@@ -1,0 +1,26 @@
+{
+  "changedFields": [
+    "active_session_started_at",
+    "active_session_token",
+    "last_session_replaced_at",
+    "password_hash",
+    "session_generation",
+    "updated_at",
+    "version"
+  ],
+  "onlySevenExpected": true,
+  "version": 3,
+  "generation": 1,
+  "inactive": true,
+  "scopesEmpty": true,
+  "rolesUnchanged": true,
+  "grantsUnchanged": true,
+  "referenceGroups": 11,
+  "referencesEmpty": true,
+  "loginUnchanged": true,
+  "changeAllFieldsExact": true,
+  "changeFieldCount": 18,
+  "logCount": 2,
+  "originalAdminClosed": true,
+  "originalCreateAbsent": true
+}
