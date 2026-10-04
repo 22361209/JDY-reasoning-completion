@@ -1,3 +1,5 @@
+import type { ProductAttachmentsResponse } from "../modules/master-data/product/attachments";
+
 export interface ListQuery {
   keyword: string;
   status?: string;
@@ -442,6 +444,21 @@ function exportFileName(contentDisposition: string | null, listKey: string) {
   }
   const match = contentDisposition.match(/filename="?([^"]+)"?/i);
   return match?.[1] ?? `${listKey}-export.csv`;
+}
+
+export async function fetchProductAttachments(code: string, version: number, signal?: AbortSignal): Promise<{
+  ok: boolean; status: number; message: string; data: ProductAttachmentsResponse | null;
+}> {
+  try {
+    const response = await fetch(`/api/master-data/product/${encodeURIComponent(code)}/attachments?version=${version}`, { signal });
+    if (!response.ok) {
+      const message = await masterDataErrorMessage(response, "附件读取失败，请重试。");
+      return { ok: false, status: response.status, message, data: null };
+    }
+    return { ok: true, status: response.status, message: "", data: await response.json() as ProductAttachmentsResponse };
+  } catch {
+    return { ok: false, status: 0, message: "附件读取失败，请重试。", data: null };
+  }
 }
 
 export async function createMasterData(type: string, payload: Record<string, string>): Promise<ListFetchResult> {

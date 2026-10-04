@@ -1,0 +1,20 @@
+{
+  "reviewedAt": "2026-10-04T17:04:56.523467+08:00",
+  "script": "scripts/a212-product-attachments-regression.mjs",
+  "sha256": "e24882d520b1d5a0dfc6ec08eeec4bd8427d2f29400def986a0f52b1a5ac55dc",
+  "reviewer": "/root/a209_acceptance_design",
+  "status": "PASS",
+  "reviewScope": "original full cleanup review and subsequent original inventory digest delta",
+  "verified": [
+    "UUID and full-row CAS cleanup unchanged",
+    "unknown writes prevent deletion",
+    "all enabled account schemas balance and safety-setting full-row digest",
+    "before seed and business-finished/before-delete/after-delete comparisons",
+    "public result excludes raw inventory contents"
+  ],
+  "limits": [
+    "Only enabled schemas and balance/safety tables; not disabled schemas or all inventory transaction rows"
+  ],
+  "syntaxCheck": "PASS",
+  "businessRun": "not yet executed"
+}

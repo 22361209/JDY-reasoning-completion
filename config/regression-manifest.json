@@ -256,7 +256,8 @@
       "scripts/a198-database-pagination-regression.mjs",
       "scripts/a209-master-maintenance-regression.mjs",
       "scripts/a210-material-capability-regression.mjs",
-      "scripts/a211-product-master-usability-regression.mjs"
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a212-product-attachments-regression.mjs"
     ],
     "reports": [
       "scripts/a145-report-query-foundation-regression.mjs",
@@ -430,7 +431,8 @@
     "scripts/a202-backup-location-regression.mjs",
     "scripts/a209-master-maintenance-regression.mjs",
     "scripts/a210-material-capability-regression.mjs",
-    "scripts/a211-product-master-usability-regression.mjs"
+    "scripts/a211-product-master-usability-regression.mjs",
+    "scripts/a212-product-attachments-regression.mjs"
   ],
   "exemptions": [
     {

@@ -10,7 +10,9 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.jdy.erp.masterdata.ProductAttachmentTestFiles;
 import com.jdy.erp.masterdata.api.MasterDataController;
+import com.jdy.erp.masterdata.application.ProductAttachmentService;
 import com.jdy.erp.production.application.ProductionTaskAppService;
 import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.system.application.AccountSetManagementService;
@@ -41,6 +43,9 @@ class TenantMasterDataBomNumberingIsolationTest {
 
     @Autowired
     private MasterDataController masterDataController;
+
+    @Autowired
+    private ProductAttachmentService productAttachmentService;
 
     @Autowired
     private ProductionTaskAppService productionTaskAppService;
@@ -87,6 +92,48 @@ class TenantMasterDataBomNumberingIsolationTest {
             platformJdbcTemplate.update("DELETE FROM sys_account_set WHERE code = ?", code);
         }
         IsolatedAdminFixture.remove(platformJdbcTemplate, fixture);
+    }
+
+    @Test
+    void productAttachmentsRemainTenantAndVersionScoped() {
+        var tenantA = createManagedAccountSet("A212ATTA");
+        var tenantB = createManagedAccountSet("A212ATTB");
+        var code = "A212-SAME-CODE";
+
+        useTenant(tenantA);
+        createAuditedMaterial(code, "A212 账套A附件物料");
+        var versionA = jdbcTemplate.queryForObject("SELECT version FROM md_product WHERE code = ?", Long.class, code);
+        var changesA = JSON.objectNode().put("drawingFileName", "账套A.pdf")
+            .put("drawingFileData", ProductAttachmentTestFiles.pdfGroup("账套A.pdf"));
+        masterDataController.patch("product", code, JSON.objectNode().put("version", versionA).set("changes", changesA));
+        var resultA = productAttachmentService.read(code, versionA + 1);
+        assertThat(resultA.drawingFiles()).extracting(file -> file.name()).containsExactly("账套A.pdf");
+        assertThat(resultA.drawingFiles().getFirst().data()).isEqualTo(
+            ProductAttachmentTestFiles.file("账套A.pdf", "application/pdf", ProductAttachmentTestFiles.pdf()).get("data"));
+        assertThat(resultA.imageFiles()).isEmpty();
+        assertThat(resultA.unavailable()).isEmpty();
+        assertThatThrownBy(() -> productAttachmentService.read(code, versionA))
+            .isInstanceOf(ResponseStatusException.class)
+            .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(409));
+
+        useTenant(tenantB);
+        assertThatThrownBy(() -> productAttachmentService.read(code, versionA + 1))
+            .isInstanceOf(ResponseStatusException.class)
+            .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(404));
+        createAuditedMaterial(code, "A212 账套B附件物料");
+        var versionB = jdbcTemplate.queryForObject("SELECT version FROM md_product WHERE code = ?", Long.class, code);
+        var changesB = JSON.objectNode().put("imageFileNames", "账套B.png")
+            .put("imageFileData", ProductAttachmentTestFiles.pngGroup("账套B.png"));
+        masterDataController.patch("product", code, JSON.objectNode().put("version", versionB).set("changes", changesB));
+        var resultB = productAttachmentService.read(code, versionB + 1);
+        assertThat(resultB.drawingFiles()).isEmpty();
+        assertThat(resultB.imageFiles()).extracting(file -> file.name()).containsExactly("账套B.png");
+        assertThat(resultB.imageFiles().getFirst().data()).isEqualTo(
+            ProductAttachmentTestFiles.file("账套B.png", "image/png", ProductAttachmentTestFiles.png()).get("data"));
+        assertThat(resultB.unavailable()).isEmpty();
+
+        useTenant(tenantA);
+        assertThat(productAttachmentService.read(code, versionA + 1)).isEqualTo(resultA);
     }
 
     @Test

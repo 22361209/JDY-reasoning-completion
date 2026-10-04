@@ -39,7 +39,7 @@ assert(
   "UAT-DEF-002: lookup-created product names must expose an explicit save-and-audit action"
 );
 assert(
-  /clearActiveDirty\(\);\s*if \(record\.lookupCreateReturn\) \{\s*await auditActiveMasterRecord\(\);\s*\}/.test(appVue),
+  /clearActiveDirty\(\);\s*if \(record\.lookupCreateReturn\) \{\s*record\.saving = false;\s*await auditActiveMasterRecord\(\);\s*\}/.test(appVue),
   "UAT-DEF-002: saving a lookup-created product name must audit before returning"
 );
 assert(

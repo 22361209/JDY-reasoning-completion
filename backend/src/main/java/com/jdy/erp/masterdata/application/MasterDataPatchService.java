@@ -176,12 +176,16 @@ public class MasterDataPatchService {
         var financialColumns = "financialAccount".equals(type)
             ? ", account_type, bank_name, account_no, account_holder, currency"
             : "";
+        var attachmentChange = "product".equals(type) && ProductAttachmentValidator.modifiesAttachments(changes.keySet());
+        var attachmentColumns = attachmentChange
+            ? ", drawing_file_name, drawing_file_data, image_file_names, image_file_data"
+            : "";
         var currentRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, code, name, version, audit_status, enabled%s
             FROM %s
             WHERE code = ?
             FOR UPDATE
-            """.formatted(financialColumns, definition.table()), normalizedCode);
+            """.formatted(financialColumns + attachmentColumns, definition.table()), normalizedCode);
         if (currentRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "主数据不存在");
         }
@@ -209,6 +213,9 @@ public class MasterDataPatchService {
         }
         if ("product".equals(type) && changes.containsKey("name")) {
             requireAuditedProductName(changes.get("name"));
+        }
+        if (attachmentChange) {
+            ProductAttachmentValidator.validateChanges(changes, current);
         }
 
         var assignments = new ArrayList<Assignment>();

@@ -107,6 +107,7 @@ public class MasterDataCreateService {
             name = String.valueOf(values.get("name"));
         }
         if ("product".equals(type)) {
+            ProductAttachmentValidator.validateCreate(effectivePayload);
             requireAuditedProductName(name, lockReferences);
         }
         assertCreateUnique(type, code, name);

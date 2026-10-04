@@ -5707,3 +5707,143 @@ th {
     flex-direction: column;
   }
 }
+
+/* Product attachment controls are local to the master-data record. */
+.master-product-attachment {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid #d8e1ec;
+  border-radius: 4px;
+}
+
+.master-product-attachment > label {
+  display: grid;
+  gap: 6px;
+}
+
+.master-product-attachment input[type="file"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.master-product-attachment > small {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+}
+
+.product-attachment-list {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-attachment-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px solid #e5ebf2;
+}
+
+.product-attachment-name {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.product-attachment-name small {
+  color: #64748b;
+}
+
+.product-attachment-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-attachment-actions a,
+.product-attachment-preview-dialog > a {
+  color: #1766a3;
+}
+
+.product-attachment-unavailable {
+  color: #9a590b;
+  overflow-wrap: anywhere;
+}
+
+.dialog.product-attachment-preview-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(1000px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+}
+
+.product-attachment-preview-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.product-attachment-preview-dialog h3 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.product-pdf-preview {
+  width: 100%;
+  min-width: 0;
+}
+
+.product-pdf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.product-pdf-page-surface {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  max-height: 65vh;
+  overflow: auto;
+  background: #eef2f6;
+}
+
+.product-pdf-page-surface canvas {
+  display: block;
+  flex: 0 0 auto;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #d8e1ec;
+}
+
+.product-pdf-ready {
+  display: block;
+  margin-top: 6px;
+  color: #4c6a58;
+}
+
+.product-pdf-error {
+  color: #9a590b;
+}
+
+.product-attachment-preview-dialog img {
+  align-self: center;
+  max-width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+}

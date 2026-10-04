@@ -1,0 +1,599 @@
+{
+  "ok": true,
+  "token": "917fb62be6c062df",
+  "run": "A212-917fb62be6c062df",
+  "assertions": [
+    "写入业务夹具前真实session确认ADMIN维护、WAREHOUSE只读附件、FINANCE无附件权限",
+    "已审核且有采购/BOM引用的物料真实上传中文PDF、PNG、JPEG，原子保存后离开重开仍为完整原字节与名称",
+    "真实两页PDF画布ready且非白像素/页内颜色准确，下一页不同、上一页复原、从第二页关闭重开回第一页；两张图片完整解码，原Blob及三份下载字节SHA一致",
+    "列表只返回附件名称，不暴露完整内容列",
+    "WAREHOUSE真实只读页面可预览下载但上传/移除/保存禁用且PATCH403；FINANCE物料目录不可见且附件GET403，所有业务行保持",
+    "新PDF替换后真实第一页颜色与像素摘要属于新文件，关闭移除canvas且重开仍为新文件，无旧图纸残留",
+    "真实替换图纸和图片组后逐图移除，重开仅保留指定另一图片，未改图纸组且剩余下载字节准确",
+    "真实列表复制展示不复制附件提示，POST与新行四字段全部为空，重开无同名空壳且源物料全行保持",
+    "移除最后一张图片同时清空名称与内容，重开无残留链接，PDF完整保留",
+    "指定第一份延迟750ms但仍由原生FileReader读取，第二份先完成；迟回后保存与GET仍精确最后一份，读取期间两处保存禁用",
+    "指定文件error事件实际命中读取失败分支，原名称、原内容和数据库完整快照均保留",
+    "读取期间切换已打开的另一物料页，1秒后原生回调确实晚于切页且未跨记录覆盖，旧附件物料仍无伪内容",
+    "伪造PNG签名真实HTTP400且四字段/version/历史完整不变",
+    "声明单文件超过10MiB真实HTTP400且四字段/version/历史完整不变",
+    "图片超过五张真实HTTP400且四字段/version/历史完整不变",
+    "危险路径文件名真实HTTP400且四字段/version/历史完整不变",
+    "仅名称无内容配对真实HTTP400且四字段/version/历史完整不变",
+    "陈旧版本附件GET及写PATCH均409，当前附件与历史均不回退",
+    "旧坏/缺失附件仅报不可用而无伪下载；非附件remark PATCH成功且原四字段逐字节保留",
+    "明确移除旧不可用图纸只清其名称/内容配对，另一旧图片组原样保留",
+    "采购/BOM真实详情及全部历史行未被附件维护覆盖，未知关联集合持续为空"
+  ],
+  "screenshots": [
+    "verification/a212/917fb62be6c062df/saved-reopened-pdf-png-jpeg.png",
+    "verification/a212/917fb62be6c062df/pdf-canvas-page-1.png",
+    "verification/a212/917fb62be6c062df/pdf-canvas-page-1-page-2.png",
+    "verification/a212/917fb62be6c062df/pdf-canvas-page-1-reopened.png",
+    "verification/a212/917fb62be6c062df/png-decoded-preview.png",
+    "verification/a212/917fb62be6c062df/jpeg-decoded-preview.png",
+    "verification/a212/917fb62be6c062df/readonly-image-preview.png",
+    "verification/a212/917fb62be6c062df/readonly-attachments.png",
+    "verification/a212/917fb62be6c062df/pdf-replacement-page-1.png",
+    "verification/a212/917fb62be6c062df/pdf-replacement-page-1-reopened.png",
+    "verification/a212/917fb62be6c062df/replace-and-remove-one-image.png",
+    "verification/a212/917fb62be6c062df/copy-clears-attachments.png",
+    "verification/a212/917fb62be6c062df/native-reader-error-preserves-files.png",
+    "verification/a212/917fb62be6c062df/late-reader-does-not-cross-record.png",
+    "verification/a212/917fb62be6c062df/legacy-unavailable-no-fake-download.png"
+  ],
+  "artifacts": [
+    {
+      "name": "saved-reopened-pdf-png-jpeg",
+      "path": "verification/a212/917fb62be6c062df/saved-reopened-pdf-png-jpeg.png",
+      "sha256": "ea9815b60591f7d2e2852f618a46c00a19478c55f57ff22c9685c99deec3d9ac",
+      "dom": "verification/a212/917fb62be6c062df/saved-reopened-pdf-png-jpeg-dom.txt",
+      "domSha256": "152a3c67d7fbdfb4aa74a7492ce308a5b820e21092459c1fa276e367423f464e",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:03.212Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "pdf-canvas-page-1",
+      "path": "verification/a212/917fb62be6c062df/pdf-canvas-page-1.png",
+      "sha256": "e3bc1af039f03ce290184cdc0029160c11f007fce5c0c2bc014b4b9720c1b97f",
+      "dom": "verification/a212/917fb62be6c062df/pdf-canvas-page-1-dom.txt",
+      "domSha256": "3b80e1f305cf06a46b8a9bd93bdd11af4f95872641470a96a2d7ed5949685410",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:03.576Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "pdf-canvas-page-1-page-2",
+      "path": "verification/a212/917fb62be6c062df/pdf-canvas-page-1-page-2.png",
+      "sha256": "f93c9b073c5ca7c625af429dedb330d4072f0594b9ec6708fa2dd1081db1bf43",
+      "dom": "verification/a212/917fb62be6c062df/pdf-canvas-page-1-page-2-dom.txt",
+      "domSha256": "2e6a19cf29db5c716bffa9b8e75077e0f5dcb359d8562f8c0ee73a2c764ebd70",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:03.693Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "pdf-canvas-page-1-reopened",
+      "path": "verification/a212/917fb62be6c062df/pdf-canvas-page-1-reopened.png",
+      "sha256": "e3bc1af039f03ce290184cdc0029160c11f007fce5c0c2bc014b4b9720c1b97f",
+      "dom": "verification/a212/917fb62be6c062df/pdf-canvas-page-1-reopened-dom.txt",
+      "domSha256": "3b80e1f305cf06a46b8a9bd93bdd11af4f95872641470a96a2d7ed5949685410",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:04.151Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "png-decoded-preview",
+      "path": "verification/a212/917fb62be6c062df/png-decoded-preview.png",
+      "sha256": "86f2d715de7a43118c110a8d16f47a8a554c76c03d2c001ace0af228a64ccb46",
+      "dom": "verification/a212/917fb62be6c062df/png-decoded-preview-dom.txt",
+      "domSha256": "73ed780789e0617bc8b474404bef4b8e2616e8db40491f34b64b109e537a37ee",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:04.318Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "jpeg-decoded-preview",
+      "path": "verification/a212/917fb62be6c062df/jpeg-decoded-preview.png",
+      "sha256": "96f1fb987eab4c0b94eb69604c9c3070de6a883d9f07e9c787904ddba8cf378c",
+      "dom": "verification/a212/917fb62be6c062df/jpeg-decoded-preview-dom.txt",
+      "domSha256": "06bfb2e2246e514688ec6833be89545f7783a338568c4069c5d3827fa81f4b3f",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:04.520Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "readonly-image-preview",
+      "path": "verification/a212/917fb62be6c062df/readonly-image-preview.png",
+      "sha256": "5c3fc118c7a9bffd8af8db04a4ad29b85f1b4493fea2fae112696a43ebe59f83",
+      "dom": "verification/a212/917fb62be6c062df/readonly-image-preview-dom.txt",
+      "domSha256": "1c55bc3079fb0c0b3a48ffcb696b736ba994406e2fea4e33c209a39375b60134",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:05.275Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "readonly-attachments",
+      "path": "verification/a212/917fb62be6c062df/readonly-attachments.png",
+      "sha256": "ca86f4c2cba7c2452cf9a52b8cf01cc037b2890d781bed4ca95bdd1bf7322026",
+      "dom": "verification/a212/917fb62be6c062df/readonly-attachments-dom.txt",
+      "domSha256": "1f4cc28839813048fa4df8ff728ead8a691523c9223a116b0e1a191bae30b416",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:05.368Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "pdf-replacement-page-1",
+      "path": "verification/a212/917fb62be6c062df/pdf-replacement-page-1.png",
+      "sha256": "3a725449105829f29ea8b9cc340e3436e09b978620f3106bf7d561f2cb0c715a",
+      "dom": "verification/a212/917fb62be6c062df/pdf-replacement-page-1-dom.txt",
+      "domSha256": "bf39139c0962c01206014bb4b0f5f3534fcf5d8ff76fdbc3b2aeab1e24e8d5fc",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:09.616Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "pdf-replacement-page-1-reopened",
+      "path": "verification/a212/917fb62be6c062df/pdf-replacement-page-1-reopened.png",
+      "sha256": "3a725449105829f29ea8b9cc340e3436e09b978620f3106bf7d561f2cb0c715a",
+      "dom": "verification/a212/917fb62be6c062df/pdf-replacement-page-1-reopened-dom.txt",
+      "domSha256": "bf39139c0962c01206014bb4b0f5f3534fcf5d8ff76fdbc3b2aeab1e24e8d5fc",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:09.915Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "replace-and-remove-one-image",
+      "path": "verification/a212/917fb62be6c062df/replace-and-remove-one-image.png",
+      "sha256": "20f98332732fabb480ffd425202338a0baa7db0d714f10a93ab41460dd0166f9",
+      "dom": "verification/a212/917fb62be6c062df/replace-and-remove-one-image-dom.txt",
+      "domSha256": "982ffebd63c1e17d64e3f37273b5aff4791a265ec21b4546b329fe7b37648144",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:12.611Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "copy-clears-attachments",
+      "path": "verification/a212/917fb62be6c062df/copy-clears-attachments.png",
+      "sha256": "8e344d832fd609dec890d697039d6fe8ea8e331d505779c9851400e9a3ed062d",
+      "dom": "verification/a212/917fb62be6c062df/copy-clears-attachments-dom.txt",
+      "domSha256": "8f1e704cd9954d18eaca5a6b97a3ade9a1b61a388dacece639bb657de6a5fe88",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:13.055Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "native-reader-error-preserves-files",
+      "path": "verification/a212/917fb62be6c062df/native-reader-error-preserves-files.png",
+      "sha256": "fc9443aa5b40f591574ee134a6ec79e8c7e5e67a6faa9866838cb15370d50c67",
+      "dom": "verification/a212/917fb62be6c062df/native-reader-error-preserves-files-dom.txt",
+      "domSha256": "e8e1a058958bb61fcd58b5dec572f5886a7850d008f41e8c6710d6a2216013bd",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:23.205Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "late-reader-does-not-cross-record",
+      "path": "verification/a212/917fb62be6c062df/late-reader-does-not-cross-record.png",
+      "sha256": "c31a7670767b506f851de9a78e3f811adf17e25e1c433b1996ff245e3052b1cb",
+      "dom": "verification/a212/917fb62be6c062df/late-reader-does-not-cross-record-dom.txt",
+      "domSha256": "16a759bd97182d9619b2e544f34c23ceb30788089aa2f45550f2006c4f486139",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:26.533Z",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "name": "legacy-unavailable-no-fake-download",
+      "path": "verification/a212/917fb62be6c062df/legacy-unavailable-no-fake-download.png",
+      "sha256": "e51953a104536e261265fada054703caccfd5e080e734884edd64f853d665362",
+      "dom": "verification/a212/917fb62be6c062df/legacy-unavailable-no-fake-download-dom.txt",
+      "domSha256": "16a759bd97182d9619b2e544f34c23ceb30788089aa2f45550f2006c4f486139",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T10:46:33.325Z",
+      "token": "917fb62be6c062df"
+    }
+  ],
+  "downloads": [
+    {
+      "name": "装配图纸一.pdf",
+      "path": "verification/a212/917fb62be6c062df/download-original-drawing.pdf",
+      "sha256": "962b0847bbe666641e31ae31d01e72dfbe7df9b416cda3060204b6363f812129",
+      "bytes": 1007,
+      "token": "917fb62be6c062df",
+      "actor": "ADMIN",
+      "capturedAt": "2026-10-04T10:46:04.204Z"
+    },
+    {
+      "name": "部件正面.png",
+      "path": "verification/a212/917fb62be6c062df/download-original-png.png",
+      "sha256": "dc4e8cb8922d30a6ac49fcfd4a941193d137bc6be84c595a4b2202b85716a8d5",
+      "bytes": 4799,
+      "token": "917fb62be6c062df",
+      "actor": "ADMIN",
+      "capturedAt": "2026-10-04T10:46:04.381Z"
+    },
+    {
+      "name": "部件侧面.jpeg",
+      "path": "verification/a212/917fb62be6c062df/download-original-jpeg.jpeg",
+      "sha256": "dbb3195bf8111f7361bef659237cf87fd9c940e6f81a25cd0a7a6c891f25c817",
+      "bytes": 5777,
+      "token": "917fb62be6c062df",
+      "actor": "ADMIN",
+      "capturedAt": "2026-10-04T10:46:04.569Z"
+    },
+    {
+      "name": "装配图纸一.pdf",
+      "path": "verification/a212/917fb62be6c062df/download-readonly-drawing.pdf",
+      "sha256": "962b0847bbe666641e31ae31d01e72dfbe7df9b416cda3060204b6363f812129",
+      "bytes": 1007,
+      "token": "917fb62be6c062df",
+      "actor": "WAREHOUSE",
+      "capturedAt": "2026-10-04T10:46:05.325Z"
+    },
+    {
+      "name": "装配图纸替换.pdf",
+      "path": "verification/a212/917fb62be6c062df/download-replacement-drawing.pdf",
+      "sha256": "e3ac9a7cee10bf5cb2b7d254cf299e25205a2157448514e767d156b24fed6b79",
+      "bytes": 1023,
+      "token": "917fb62be6c062df",
+      "actor": "ADMIN",
+      "capturedAt": "2026-10-04T10:46:12.733Z"
+    },
+    {
+      "name": "替换侧面.jpeg",
+      "path": "verification/a212/917fb62be6c062df/download-remaining-image.jpeg",
+      "sha256": "dbb3195bf8111f7361bef659237cf87fd9c940e6f81a25cd0a7a6c891f25c817",
+      "bytes": 5777,
+      "token": "917fb62be6c062df",
+      "actor": "ADMIN",
+      "capturedAt": "2026-10-04T10:46:12.756Z"
+    }
+  ],
+  "samples": [
+    {
+      "key": "pdf",
+      "name": "装配图纸一.pdf",
+      "type": "application/pdf",
+      "size": 1007,
+      "sha256": "962b0847bbe666641e31ae31d01e72dfbe7df9b416cda3060204b6363f812129",
+      "path": "verification/a212/917fb62be6c062df/sample-pdf.pdf",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "key": "replacement",
+      "name": "装配图纸替换.pdf",
+      "type": "application/pdf",
+      "size": 1023,
+      "sha256": "e3ac9a7cee10bf5cb2b7d254cf299e25205a2157448514e767d156b24fed6b79",
+      "path": "verification/a212/917fb62be6c062df/sample-replacement.pdf",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "key": "png",
+      "name": "部件正面.png",
+      "type": "image/png",
+      "size": 4799,
+      "sha256": "dc4e8cb8922d30a6ac49fcfd4a941193d137bc6be84c595a4b2202b85716a8d5",
+      "path": "verification/a212/917fb62be6c062df/sample-png.png",
+      "token": "917fb62be6c062df"
+    },
+    {
+      "key": "jpeg",
+      "name": "部件侧面.jpeg",
+      "type": "image/jpeg",
+      "size": 5777,
+      "sha256": "dbb3195bf8111f7361bef659237cf87fd9c940e6f81a25cd0a7a6c891f25c817",
+      "path": "verification/a212/917fb62be6c062df/sample-jpeg.jpeg",
+      "token": "917fb62be6c062df"
+    }
+  ],
+  "cleanup": true,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a212-917fb62be6c062df",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a212-917fb62be6c062df/0019-final.json",
+      "sha256": "acade7ef1923c38c42d08731c6f7b7ef54f33a30d16daa569456c6898525ec63"
+    },
+    "failed": false
+  },
+  "coverageDependencies": [
+    "Separate-tenant proof belongs to TenantMasterDataBomNumberingIsolationTest#productAttachmentsRemainTenantAndVersionScoped; this script does not run a second browser tenant.",
+    "Actual decoded 10MiB/11MiB boundaries and encoded-length-before-decode are backend tests; this HTTP run checks declared oversize and small invalid payloads."
+  ],
+  "limits": [
+    "Only this run confirmed UUID/code rows are deleted; unknown writes and failed closure retain recovery evidence.",
+    "PDF canvas pixels, page transitions and original bytes are checked; screenshots require separate visual review and DOM labels are not treated as PDF text."
+  ],
+  "startedAt": "2026-10-04T10:45:42.767Z",
+  "untouchedStockScopes": [
+    "public.inv_safety_stock_setting",
+    "public.inv_stock_balance"
+  ],
+  "untouchedStockBeforeSha256": "64c41f708e995c67fe22de6fa523ca2d11390fdadb9db22a84b6cf57d6a348cc",
+  "untouchedStockChecks": [
+    {
+      "stage": "business-finished",
+      "equal": true,
+      "sha256": "64c41f708e995c67fe22de6fa523ca2d11390fdadb9db22a84b6cf57d6a348cc"
+    },
+    {
+      "stage": "before-business-delete",
+      "equal": true,
+      "sha256": "64c41f708e995c67fe22de6fa523ca2d11390fdadb9db22a84b6cf57d6a348cc"
+    },
+    {
+      "stage": "after-business-delete",
+      "equal": true,
+      "sha256": "64c41f708e995c67fe22de6fa523ca2d11390fdadb9db22a84b6cf57d6a348cc"
+    }
+  ],
+  "rolePermissions": [
+    {
+      "role": "ADMIN",
+      "masterDataManage": true,
+      "inventoryStockView": true
+    },
+    {
+      "role": "WAREHOUSE",
+      "masterDataManage": false,
+      "inventoryStockView": true
+    },
+    {
+      "role": "FINANCE",
+      "masterDataManage": false,
+      "inventoryStockView": false
+    }
+  ],
+  "pdfPreviewProof": [
+    {
+      "stage": "pdf-canvas-page-1",
+      "name": "装配图纸一.pdf",
+      "page": 1,
+      "width": 974,
+      "height": 487,
+      "visibleWidth": 974,
+      "visibleHeight": 488,
+      "nonWhite": 56014,
+      "centerPixel": [
+        35,
+        76,
+        153,
+        255
+      ],
+      "pixelSha256": "33ae0fbaee59fa10bfdcd9065135b60c438616fa165131bc757894842e76224f"
+    },
+    {
+      "stage": "pdf-canvas-page-1-page-2",
+      "name": "装配图纸一.pdf",
+      "page": 2,
+      "width": 974,
+      "height": 487,
+      "visibleWidth": 974,
+      "visibleHeight": 488,
+      "nonWhite": 56136,
+      "centerPixel": [
+        193,
+        91,
+        25,
+        255
+      ],
+      "pixelSha256": "65d4f4da4f7d7e9cae23ed12bda81c64fbe274b689f68581cedc8e6440de40a2"
+    },
+    {
+      "stage": "pdf-canvas-page-1-previous",
+      "name": "装配图纸一.pdf",
+      "page": 1,
+      "width": 974,
+      "height": 487,
+      "visibleWidth": 974,
+      "visibleHeight": 488,
+      "nonWhite": 56014,
+      "centerPixel": [
+        35,
+        76,
+        153,
+        255
+      ],
+      "pixelSha256": "33ae0fbaee59fa10bfdcd9065135b60c438616fa165131bc757894842e76224f"
+    },
+    {
+      "stage": "pdf-canvas-page-1-reopened",
+      "name": "装配图纸一.pdf",
+      "page": 1,
+      "width": 974,
+      "height": 487,
+      "visibleWidth": 974,
+      "visibleHeight": 488,
+      "nonWhite": 56014,
+      "centerPixel": [
+        35,
+        76,
+        153,
+        255
+      ],
+      "pixelSha256": "33ae0fbaee59fa10bfdcd9065135b60c438616fa165131bc757894842e76224f"
+    },
+    {
+      "stage": "pdf-replacement-page-1",
+      "name": "装配图纸替换.pdf",
+      "page": 1,
+      "width": 974,
+      "height": 487,
+      "visibleWidth": 974,
+      "visibleHeight": 488,
+      "nonWhite": 57990,
+      "centerPixel": [
+        36,
+        126,
+        70,
+        255
+      ],
+      "pixelSha256": "b8eb50814ec03cc9763369075e4f8b4e0e959641ed3a1d66350ebf71150f1b6b"
+    },
+    {
+      "stage": "pdf-replacement-page-1-reopened",
+      "name": "装配图纸替换.pdf",
+      "page": 1,
+      "width": 974,
+      "height": 487,
+      "visibleWidth": 974,
+      "visibleHeight": 488,
+      "nonWhite": 57990,
+      "centerPixel": [
+        36,
+        126,
+        70,
+        255
+      ],
+      "pixelSha256": "b8eb50814ec03cc9763369075e4f8b4e0e959641ed3a1d66350ebf71150f1b6b"
+    }
+  ],
+  "createIntent": {
+    "code": "A212-917fb62be6c062df-copy",
+    "sourceCode": "A212-917fb62be6c062df-material"
+  },
+  "readerFaultProof": [
+    {
+      "name": "竞态第一.png",
+      "scheduled": true,
+      "started": true,
+      "terminal": true,
+      "injectedError": false,
+      "activeCodeAtTerminal": "A212-917fb62be6c062df-material",
+      "terminalOrder": 1
+    },
+    {
+      "name": "竞态第二.jpeg",
+      "scheduled": true,
+      "started": true,
+      "terminal": true,
+      "injectedError": false,
+      "activeCodeAtTerminal": "A212-917fb62be6c062df-material",
+      "terminalOrder": 0
+    },
+    {
+      "name": "读取失败.png",
+      "scheduled": true,
+      "started": true,
+      "terminal": true,
+      "injectedError": true,
+      "activeCodeAtTerminal": null,
+      "terminalOrder": null
+    },
+    {
+      "name": "跨页迟到.png",
+      "scheduled": true,
+      "started": true,
+      "terminal": true,
+      "injectedError": false,
+      "activeCodeAtTerminal": "A212-917fb62be6c062df-legacy",
+      "terminalOrder": 0
+    }
+  ],
+  "finalProducts": [
+    {
+      "id": "577d8cf9-c3a6-4aed-ae36-4e6a1e4f78ed",
+      "code": "A212-917fb62be6c062df-parent",
+      "version": 0,
+      "auditStatus": "AUDITED"
+    },
+    {
+      "id": "601dffb2-5de3-425a-96b2-f3e98f92bd70",
+      "code": "A212-917fb62be6c062df-material",
+      "version": 5,
+      "auditStatus": "AUDITED"
+    },
+    {
+      "id": "ca7d5584-7787-4265-8151-2a3631378d1c",
+      "code": "A212-917fb62be6c062df-copy",
+      "version": 0,
+      "auditStatus": "DRAFT"
+    },
+    {
+      "id": "f9e353bc-f100-4093-8f0e-0c14ee29e9f0",
+      "code": "A212-917fb62be6c062df-legacy",
+      "version": 2,
+      "auditStatus": "DRAFT"
+    }
+  ],
+  "businessRemoved": true,
+  "cleanupFailures": [],
+  "unknownOutcome": false,
+  "generatedAt": "2026-10-04T10:48:12.703Z"
+}

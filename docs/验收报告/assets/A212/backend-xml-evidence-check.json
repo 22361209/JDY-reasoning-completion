@@ -1,0 +1,43 @@
+{
+  "task": "A212",
+  "source": "current Surefire XML matched exact backend-targeted-01-summary methods",
+  "passed": 16,
+  "files": [
+    {
+      "file": "backend/target/surefire-reports/TEST-com.jdy.erp.masterdata.api.MasterDataControllerIntegrationTest.xml",
+      "sha256": "19fe1b91cf812e7453229c7f8c264701f976884ff7c8bd32a7afa69516d5cd0d",
+      "testCount": 1
+    },
+    {
+      "file": "backend/target/surefire-reports/TEST-com.jdy.erp.masterdata.api.ProductAttachmentControllerTest.xml",
+      "sha256": "a7787d89e6a2c515f1587e23704bf66eef5db1308b915bf85cbb5d268a6898aa",
+      "testCount": 1
+    },
+    {
+      "file": "backend/target/surefire-reports/TEST-com.jdy.erp.masterdata.api.ProductAttachmentIntegrationTest.xml",
+      "sha256": "542a2ef9492574067f29c52c031deec7322aebc93b2de953c560834f3c3b3820",
+      "testCount": 4
+    },
+    {
+      "file": "backend/target/surefire-reports/TEST-com.jdy.erp.masterdata.application.A209MasterMaintenanceIntegrationTest.xml",
+      "sha256": "cb274fa16fcbacf1fe579ae6c4474270eedb75ce849748cc23edd85a2bdb7965",
+      "testCount": 2
+    },
+    {
+      "file": "backend/target/surefire-reports/TEST-com.jdy.erp.masterdata.application.MasterDataPatchServiceIntegrationTest.xml",
+      "sha256": "6c4148bb7e9c8b2bed6d5841bfdd3c225a541409e52624eeb5f206636167be2a",
+      "testCount": 1
+    },
+    {
+      "file": "backend/target/surefire-reports/TEST-com.jdy.erp.masterdata.application.ProductAttachmentValidatorTest.xml",
+      "sha256": "be2563a03214ec828a6408581a521b47772262b549ab39b47acf73f4a947030e",
+      "testCount": 6
+    },
+    {
+      "file": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "sha256": "cdfeda508aeaa209bafc049a8bf1843d5a0d49085e4f5f140378e463a2b035f7",
+      "testCount": 1
+    }
+  ],
+  "xmlPropertiesAndLogsNotArchived": "Raw XML may include temporary runtime settings; archive selected method summary plus redacted log."
+}

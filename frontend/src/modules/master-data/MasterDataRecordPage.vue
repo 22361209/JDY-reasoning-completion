@@ -25,10 +25,46 @@
           <p v-if="masterType === 'product' && section.title === '价格设置'" class="form-message" data-testid="product-reference-price-hint">
             三项价格均为参考值，最多保留六位小数；参考成本不参与成本核算，最低销售价不触发审批。
           </p>
+          <template v-if="masterType === 'product' && section.title === '附件'">
+            <p class="form-message" data-testid="product-attachment-limits">图纸最多1份PDF，图片最多5张PNG/JPEG；单文件不超过10MiB，全部附件合计不超过11MiB。图片不超过2500万像素、单边16384像素。选择文件将替换当前组，保存后生效。</p>
+            <p v-if="copiedWithoutAttachments" class="form-message" data-testid="copy-product-attachments-hint">复制物料不复制图纸和图片，请重新上传。</p>
+            <p v-if="!canReadAttachments" class="form-message" data-testid="product-attachment-permission">没有附件查看权限，无法读取、预览或下载。</p>
+            <p v-else-if="attachmentLoading" class="form-message" data-testid="product-attachment-loading">正在读取附件…</p>
+            <p v-if="attachmentError" class="form-error" data-testid="product-attachment-error">{{ attachmentError }}
+              <button v-if="canReadAttachments && !attachmentVersionConflict" type="button" :disabled="attachmentLoading || saving"
+                data-testid="product-attachment-retry" @click="loadProductAttachments">重试读取</button>
+            </p>
+          </template>
           <div class="master-record-fields">
+            <template v-for="field in section.fields" :key="field.name">
+            <div v-if="isProductAttachmentField(field)" class="master-product-attachment field-wide" :data-testid="`product-attachments-${attachmentGroupFor(field)}`">
+              <label>
+                <span>{{ field.label }}</span>
+                <input type="file" :accept="field.accept" :multiple="field.multiple" :disabled="attachmentInputDisabled(field)"
+                  :data-testid="`master-record-${field.name}`" @change="selectProductAttachments(field, $event)" />
+              </label>
+              <small>{{ field.placeholder }}</small>
+              <p v-if="attachmentReading[attachmentGroupFor(field)]" class="form-message">正在读取和校验文件，完成后才会替换原附件…</p>
+              <ul class="product-attachment-list">
+                <li v-for="(file, index) in attachmentFiles[attachmentGroupFor(field)]" :key="file.url">
+                  <span class="product-attachment-name" :title="file.name">{{ file.name }} <small>{{ attachmentSize(file.size) }}</small></span>
+                  <span class="product-attachment-actions">
+                    <button type="button" :data-testid="`attachment-${attachmentGroupFor(field)}-preview-${index}`" @click="previewAttachment(file)">预览</button>
+                    <a :href="file.url" :download="file.name" :data-testid="`attachment-${attachmentGroupFor(field)}-download-${index}`">下载</a>
+                    <button type="button" :disabled="attachmentInputDisabled(field) || attachmentReading[attachmentGroupFor(field)] || !attachmentLoaded"
+                      :data-testid="`attachment-${attachmentGroupFor(field)}-remove-${index}`" @click="removeProductAttachment(field, index)">移除</button>
+                  </span>
+                </li>
+                <li v-for="(unavailable, index) in unavailableFor(field)" :key="`unavailable-${index}`" class="product-attachment-unavailable">
+                  <span>{{ unavailable.name || '原附件' }}：{{ unavailable.message }}</span>
+                  <button type="button" :disabled="attachmentInputDisabled(field) || attachmentReading[attachmentGroupFor(field)] || !attachmentLoaded"
+                    :data-testid="`attachment-${attachmentGroupFor(field)}-remove-invalid-${index}`" @click="clearUnavailableAttachments(field)">移除不可用附件</button>
+                </li>
+              </ul>
+              <p v-if="attachmentLoaded && !attachmentFiles[attachmentGroupFor(field)].length && !unavailableFor(field).length" class="form-message">暂无附件</p>
+            </div>
             <FieldRenderer
-              v-for="field in section.fields"
-              :key="field.name"
+              v-else
               :field="fieldWithTestId(field)"
               :value="form[field.name]"
               :disabled="isFieldDisabled(field)"
@@ -48,6 +84,7 @@
               @lookup-select="selectLookupOption"
               @file-input="handleFileInput"
             />
+            </template>
         </div>
       </section>
     </div>
@@ -58,6 +95,15 @@
       <button class="primary-action" type="button" data-testid="master-record-bottom-save" :disabled="!canSave" @click="requestSave">{{ saveLabel || "保存" }}</button>
       <button v-if="allowDelete" type="button" data-testid="master-record-bottom-delete" :disabled="!canEditSavedDraft" @click="emit('deleteRecord')">删除</button>
     </footer>
+
+    <div v-if="attachmentPreview" class="modal-mask" data-testid="product-attachment-preview" @click.self="attachmentPreview = null">
+      <div class="dialog product-attachment-preview-dialog">
+        <header><h3>{{ attachmentPreview.name }}</h3><button type="button" data-testid="product-attachment-preview-close" @click="attachmentPreview = null">关闭</button></header>
+        <ProductPdfPreview v-if="attachmentPreview.type === 'application/pdf'" :file="attachmentPreview" />
+        <img v-else :src="attachmentPreview.url" :alt="attachmentPreview.name" />
+        <a :href="attachmentPreview.url" :download="attachmentPreview.name">下载原文件</a>
+      </div>
+    </div>
 
     <div v-if="pendingLookupCreate" class="modal-mask" data-testid="master-record-lookup-create-dialog">
       <div class="dialog risky-action-dialog">
@@ -73,14 +119,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { computed, defineAsyncComponent, h, onBeforeUnmount, reactive, ref, watch } from "vue";
 import ActionBar from "../../components/ActionBar.vue";
 import { defineAction, type ActionBarItem } from "../../components/actions/actionRegistry";
 import DocumentCommandHeader from "../../components/DocumentCommandHeader.vue";
 import FieldRenderer from "../../components/fields/FieldRenderer.vue";
+import { fetchProductAttachments } from "../../services/listApi";
+import { productAttachmentBlob, productAttachmentFields, productAttachmentGroup, readProductAttachmentFiles,
+  validateProductAttachmentGroup, validateProductAttachmentTotal, type ProductAttachmentFile,
+  type ProductAttachmentGroup, type ProductAttachmentUnavailable } from "./product/attachments";
 import { fetchCasefoldCandidateRows, fetchMasterCandidates } from "../../services/masterCandidateApi";
 import { canEditMasterDataRecord, canToggleMasterDataStatus, isMasterDataAudited, isMasterDataFieldEditable } from "./auditedMaintenance";
 import type { MasterDataField } from "./types";
+
+const ProductPdfPreview = defineAsyncComponent({
+  loader: () => import("./product/ProductPdfPreview.vue"),
+  delay: 0,
+  timeout: 20_000,
+  loadingComponent: { render: () => h("p", { "data-testid": "product-pdf-loading", role: "status" }, "正在加载图纸预览…") },
+  errorComponent: { render: () => h("p", { "data-testid": "product-pdf-error", role: "alert" }, "图纸预览加载失败，请下载原文件查看。") }
+});
 
 interface LookupOption {
   value: string;
@@ -91,6 +149,12 @@ interface LookupOption {
 
 const props = defineProps<{
   recordId: string;
+  originalCode?: string;
+  version?: number | null;
+  saving?: boolean;
+  attachmentEditedGroups?: ProductAttachmentGroup[];
+  canReadAttachments?: boolean;
+  copiedWithoutAttachments?: boolean;
   masterType: string;
   statusUpdating: boolean;
   versionValid: boolean;
@@ -120,6 +184,8 @@ const emit = defineEmits<{
   deleteRecord: [];
   editRecord: [];
   updateField: [name: string, value: string];
+  updateAttachment: [payload: { recordId: string; version: number | null; group: ProductAttachmentGroup; name: string; data: string }];
+  attachmentBusy: [recordId: string, busy: boolean];
   createLookup: [listKey: string, fieldName: string, value: string];
   openStockAlert: [];
 }>();
@@ -137,6 +203,22 @@ const lookupValidationSeq: Record<string, number> = {};
 const lookupQueryTimers: Record<string, number | undefined> = {};
 let saveValidationSeq = 0;
 
+interface AttachmentView extends ProductAttachmentFile { url: string }
+const attachmentFiles = reactive<Record<ProductAttachmentGroup, AttachmentView[]>>({ drawing: [], image: [] });
+const attachmentUnavailable = ref<ProductAttachmentUnavailable[]>([]);
+const attachmentReading = reactive<Record<ProductAttachmentGroup, boolean>>({ drawing: false, image: false });
+const attachmentLoading = ref(false);
+const attachmentLoaded = ref(false);
+const attachmentError = ref("");
+const attachmentVersionConflict = ref(false);
+const attachmentPreview = ref<AttachmentView | null>(null);
+const attachmentRevision = { drawing: 0, image: 0 };
+let attachmentEpoch = 0;
+let attachmentLoadSequence = 0;
+let attachmentAbort: AbortController | null = null;
+let attachmentLoadPromise: Promise<void> | null = null;
+let attachmentRecordId = props.recordId;
+
 const statusText = computed(() => props.form.status || "启用");
 const auditStatusText = computed(() => props.form.auditStatus === "未审核" ? "草稿" : props.form.auditStatus || "草稿");
 const statusLabel = computed(() => `${statusText.value} / ${auditStatusText.value}`);
@@ -144,9 +226,12 @@ const statusClass = computed(() => auditStatusText.value === "已审核" ? "audi
 const protectedAuditStatus = computed(() => props.persisted ? props.originalForm.auditStatus || props.form.auditStatus : "草稿");
 const isAuditedMaintenance = computed(() => props.masterType === "product" && isMasterDataAudited(protectedAuditStatus.value));
 const canEdit = computed(() => props.canMaintain && props.versionValid && canEditMasterDataRecord(props.masterType, protectedAuditStatus.value));
-const canSave = computed(() => canEdit.value && !props.readOnly && !props.statusUpdating);
-const canEditSavedDraft = computed(() => props.persisted && props.versionValid && !props.statusUpdating && props.canMaintain && !props.readOnly && !props.dirty && props.editing && !isMasterDataAudited(protectedAuditStatus.value));
-const canToggleStatus = computed(() => props.versionValid && !props.statusUpdating && canToggleMasterDataStatus({ persisted: props.persisted, canMaintain: props.canMaintain, dirty: props.dirty }));
+const canSave = computed(() => canEdit.value && !props.readOnly && !props.statusUpdating && !props.saving
+  && !attachmentReading.drawing && !attachmentReading.image && !attachmentVersionConflict.value);
+const canEditSavedDraft = computed(() => props.persisted && props.versionValid && !props.statusUpdating && !props.saving
+  && !attachmentReading.drawing && !attachmentReading.image && props.canMaintain && !props.readOnly && !props.dirty && props.editing && !isMasterDataAudited(protectedAuditStatus.value));
+const canToggleStatus = computed(() => props.versionValid && !props.statusUpdating && !props.saving
+  && !attachmentReading.drawing && !attachmentReading.image && canToggleMasterDataStatus({ persisted: props.persisted, canMaintain: props.canMaintain, dirty: props.dirty }));
 const statusActionLabel = computed(() => statusText.value === "禁用" ? "启用" : "禁用");
 const pageModeTitle = computed(() => props.readOnly ? "查看" : isAuditedMaintenance.value ? "维护" : props.editing ? "编辑" : "新增");
 const displayError = computed(() => localError.value || props.error);
@@ -173,7 +258,8 @@ const recordActions = computed<ActionBarItem[]>(() => [
     testId: "master-record-stock-alert"
   }),
   defineAction("cancel", { enabled: true, testId: "master-record-cancel" })
-].map((action) => ({ ...action, enabled: action.enabled !== false && !props.statusUpdating })));
+].map((action) => ({ ...action, enabled: action.enabled !== false && !props.statusUpdating && !props.saving
+  && (action.key === "cancel" || (!attachmentReading.drawing && !attachmentReading.image)) })));
 
 const fieldSections = computed(() => {
   const groups: { title: string; fields: MasterDataField[] }[] = [];
@@ -387,7 +473,7 @@ function isLookupOpen(field: MasterDataField) {
 }
 
 function isFieldDisabled(field: MasterDataField) {
-  return Boolean(!props.canMaintain || props.readOnly || props.statusUpdating
+  return Boolean(!props.canMaintain || props.readOnly || props.statusUpdating || props.saving
     || !isMasterDataFieldEditable(props.masterType, protectedAuditStatus.value, field.name)
     || field.readonly || (props.editing && field.readonlyWhenEditing));
 }
@@ -450,6 +536,212 @@ function scheduleLookupQuery(field: MasterDataField, keyword: string) {
     }
   }, 180);
 }
+
+function isProductAttachmentField(field: MasterDataField) {
+  return props.masterType === "product" && productAttachmentGroup(field.name) !== null;
+}
+
+function attachmentGroupFor(field: MasterDataField): ProductAttachmentGroup {
+  return productAttachmentGroup(field.name) ?? "drawing";
+}
+
+function unavailableFor(field: MasterDataField) {
+  return attachmentUnavailable.value.filter(file => file.field === field.name);
+}
+
+function attachmentSize(size: number) {
+  return size < 1024 * 1024 ? `${Math.ceil(size / 1024)} KiB` : `${(size / (1024 * 1024)).toFixed(2)} MiB`;
+}
+
+function attachmentInputDisabled(field: MasterDataField) {
+  return isFieldDisabled(field) || !props.canReadAttachments || !props.versionValid || attachmentVersionConflict.value;
+}
+
+function clearAttachmentViews(group: ProductAttachmentGroup) {
+  if (attachmentFiles[group].some(file => file.url === attachmentPreview.value?.url)) attachmentPreview.value = null;
+  for (const file of attachmentFiles[group]) URL.revokeObjectURL(file.url);
+  attachmentFiles[group] = [];
+}
+
+function setAttachmentViews(group: ProductAttachmentGroup, files: ProductAttachmentFile[]) {
+  const next: AttachmentView[] = [];
+  try {
+    for (const file of files) next.push({ ...file, url: URL.createObjectURL(productAttachmentBlob(file)) });
+  } catch (error) {
+    for (const file of next) URL.revokeObjectURL(file.url);
+    throw error;
+  }
+  clearAttachmentViews(group);
+  attachmentFiles[group] = next;
+}
+
+function groupHasLocalEdits(group: ProductAttachmentGroup) {
+  const fields = productAttachmentFields[group];
+  return Boolean(props.attachmentEditedGroups?.includes(group))
+    || String(props.form[fields.name] ?? "") !== String(props.originalForm[fields.name] ?? "")
+    || String(props.form[fields.data] ?? "") !== String(props.originalForm[fields.data] ?? "");
+}
+
+function resetProductAttachments() {
+  emit("attachmentBusy", attachmentRecordId, false);
+  attachmentRecordId = props.recordId;
+  attachmentEpoch += 1;
+  attachmentLoadSequence += 1;
+  attachmentAbort?.abort();
+  attachmentAbort = null;
+  attachmentLoadPromise = null;
+  attachmentPreview.value = null;
+  attachmentUnavailable.value = [];
+  attachmentError.value = "";
+  attachmentVersionConflict.value = false;
+  attachmentLoading.value = false;
+  attachmentLoaded.value = !props.persisted;
+  for (const group of ["drawing", "image"] as const) {
+    attachmentRevision[group] += 1;
+    attachmentReading[group] = false;
+    clearAttachmentViews(group);
+    if (props.masterType === "product" && props.canReadAttachments && groupHasLocalEdits(group)) {
+      try {
+        const raw = props.form[productAttachmentFields[group].data];
+        setAttachmentViews(group, validateProductAttachmentGroup(raw ? JSON.parse(raw) : [], group));
+      } catch { attachmentError.value = "未保存附件内容不可用，请重新上传。"; }
+    }
+  }
+  if (props.masterType === "product" && props.persisted && props.canReadAttachments) void loadProductAttachments();
+}
+
+async function loadProductAttachments() {
+  if (props.masterType !== "product" || !props.persisted || !props.canReadAttachments) return;
+  const code = props.originalCode ?? "";
+  const version = props.version;
+  if (!code || version === null || version === undefined || !props.versionValid) {
+    attachmentVersionConflict.value = true;
+    attachmentError.value = "资料版本失效，请关闭此页并刷新列表后重新打开。";
+    return;
+  }
+  const epoch = attachmentEpoch;
+  const recordId = props.recordId;
+  const sequence = ++attachmentLoadSequence;
+  attachmentAbort?.abort();
+  const controller = new AbortController();
+  attachmentAbort = controller;
+  attachmentLoading.value = true;
+  attachmentError.value = "";
+  const operation = (async () => {
+    try {
+      const result = await fetchProductAttachments(code, version, controller.signal);
+      if (epoch !== attachmentEpoch || sequence !== attachmentLoadSequence || props.recordId !== recordId
+        || props.originalCode !== code || props.version !== version) return;
+      if (!result.ok || !result.data) {
+        attachmentLoaded.value = false;
+        attachmentVersionConflict.value = result.status === 409;
+        throw new Error(result.status === 409 ? "资料已更新，请关闭此页并刷新列表后重新打开，避免混用附件版本。" : result.message);
+      }
+      if (result.data.code !== code || result.data.version !== version || !Array.isArray(result.data.unavailable)) {
+        throw new Error("附件版本或返回内容不正确，请重新读取。");
+      }
+      const drawing = validateProductAttachmentGroup(result.data.drawingFiles, "drawing");
+      const images = validateProductAttachmentGroup(result.data.imageFiles, "image");
+      validateProductAttachmentTotal(drawing, images);
+      if (result.data.unavailable.some(file => !file || !productAttachmentGroup(file.field)
+        || typeof file.name !== "string" || typeof file.message !== "string")) {
+        throw new Error("附件不可用信息格式不正确。");
+      }
+      for (const group of ["drawing", "image"] as const) {
+        if (groupHasLocalEdits(group)) continue;
+        setAttachmentViews(group, group === "drawing" ? drawing : images);
+        const field = productAttachmentFields[group].name;
+        attachmentUnavailable.value = [
+          ...attachmentUnavailable.value.filter(file => file.field !== field),
+          ...result.data.unavailable.filter(file => file.field === field)
+        ];
+      }
+      attachmentLoaded.value = true;
+    } catch (error) {
+      if (epoch !== attachmentEpoch || sequence !== attachmentLoadSequence || props.recordId !== recordId
+        || props.originalCode !== code || props.version !== version) return;
+      attachmentLoaded.value = false;
+      attachmentError.value = error instanceof Error ? error.message : "附件读取失败，请重试。";
+    } finally {
+      if (epoch === attachmentEpoch && sequence === attachmentLoadSequence) attachmentLoading.value = false;
+    }
+  })();
+  attachmentLoadPromise = operation;
+  await operation;
+}
+
+function commitProductAttachmentGroup(group: ProductAttachmentGroup, files: ProductAttachmentFile[]) {
+  validateProductAttachmentTotal(group === "drawing" ? files : attachmentFiles.drawing, group === "image" ? files : attachmentFiles.image);
+  setAttachmentViews(group, files);
+  attachmentUnavailable.value = attachmentUnavailable.value.filter(file => file.field !== productAttachmentFields[group].name);
+  emit("updateAttachment", { recordId: props.recordId, version: props.version ?? null, group,
+    name: files.map(file => file.name).join("; "), data: files.length ? JSON.stringify(files) : "" });
+  localError.value = "";
+}
+
+async function selectProductAttachments(field: MasterDataField, event: Event) {
+  const input = event.target as HTMLInputElement;
+  const files = Array.from(input.files ?? []);
+  input.value = "";
+  if (!files.length || attachmentInputDisabled(field)) return;
+  const group = attachmentGroupFor(field);
+  const epoch = attachmentEpoch;
+  const revision = ++attachmentRevision[group];
+  const recordId = props.recordId;
+  const version = props.version;
+  const loadPromise = attachmentLoadPromise;
+  saveValidationSeq += 1;
+  attachmentReading[group] = true;
+  emit("attachmentBusy", recordId, true);
+  try {
+    const contents = await readProductAttachmentFiles(files, group);
+    if (loadPromise) await loadPromise;
+    if (epoch !== attachmentEpoch || revision !== attachmentRevision[group] || props.recordId !== recordId
+      || props.version !== version || attachmentInputDisabled(field)) return;
+    if (!attachmentLoaded.value) throw new Error("请先成功读取当前附件，再替换文件；原附件未改变。");
+    commitProductAttachmentGroup(group, contents);
+  } catch (error) {
+    if (epoch === attachmentEpoch && revision === attachmentRevision[group]) {
+      localError.value = error instanceof Error ? error.message : "附件读取失败，原附件未改变。";
+    }
+  } finally {
+    if (epoch === attachmentEpoch && revision === attachmentRevision[group]) {
+      attachmentReading[group] = false;
+      emit("attachmentBusy", recordId, attachmentReading.drawing || attachmentReading.image);
+    }
+  }
+}
+
+function removeProductAttachment(field: MasterDataField, index: number) {
+  const group = attachmentGroupFor(field);
+  if (attachmentInputDisabled(field) || attachmentReading[group] || !attachmentLoaded.value) return;
+  attachmentRevision[group] += 1;
+  saveValidationSeq += 1;
+  commitProductAttachmentGroup(group, attachmentFiles[group].filter((_, position) => position !== index)
+    .map(({ name, type, size, data }) => ({ name, type, size, data })));
+}
+
+function clearUnavailableAttachments(field: MasterDataField) {
+  const group = attachmentGroupFor(field);
+  if (attachmentInputDisabled(field) || attachmentReading[group] || !attachmentLoaded.value) return;
+  attachmentRevision[group] += 1;
+  saveValidationSeq += 1;
+  commitProductAttachmentGroup(group, []);
+}
+
+function previewAttachment(file: AttachmentView) {
+  attachmentPreview.value = file;
+}
+
+watch(() => [props.recordId, props.originalCode, props.version, props.canReadAttachments], resetProductAttachments, { immediate: true });
+
+onBeforeUnmount(() => {
+  attachmentEpoch += 1;
+  attachmentAbort?.abort();
+  emit("attachmentBusy", attachmentRecordId, false);
+  clearAttachmentViews("drawing");
+  clearAttachmentViews("image");
+});
 
 async function handleFileInput(field: MasterDataField, event: Event) {
   if (isFieldDisabled(field)) {
@@ -743,7 +1035,7 @@ async function requestSave() {
     }
     updateField(field.name, result.option.value);
   }
-  if (canSave.value) {
+  if (canSave.value && validationSeq === saveValidationSeq) {
     activeLookupField.value = "";
     emit("save");
   }

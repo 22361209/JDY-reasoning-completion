@@ -1,0 +1,16 @@
+{
+  "time": "2026-10-04T17:34:00.543548+08:00",
+  "script": "scripts/a212-product-attachments-regression.mjs",
+  "sha256": "e9869c37887474a2a72fde3339f2285edb14dcb8e1ef17bea380b7ee094cbf34",
+  "reviewer": "/root/a209_acceptance_design",
+  "status": "PASS",
+  "delta": [
+    "actual two page PDF sample xref and colour geometry",
+    "ready and matching target page required",
+    "canvas RGBA/nonwhite/hash are real pixels, not DOM text",
+    "page next/previous/close/reopen and replacement comparisons",
+    "image visibility and actual decode within unchanged 20s deadline",
+    "original byte/download and all cleanup SQL unchanged"
+  ],
+  "remaining": "run actual UI and inspect screenshots for content and layout"
+}

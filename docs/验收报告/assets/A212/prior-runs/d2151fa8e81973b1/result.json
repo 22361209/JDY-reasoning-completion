@@ -1,0 +1,155 @@
+{
+  "ok": false,
+  "token": "d2151fa8e81973b1",
+  "run": "A212-d2151fa8e81973b1",
+  "assertions": [
+    "写入业务夹具前真实session确认ADMIN维护、WAREHOUSE只读附件、FINANCE无附件权限",
+    "已审核且有采购/BOM引用的物料真实上传中文PDF、PNG、JPEG，原子保存后离开重开仍为完整原字节与名称"
+  ],
+  "screenshots": [
+    "verification/a212/d2151fa8e81973b1/saved-reopened-pdf-png-jpeg.png",
+    "verification/a212/d2151fa8e81973b1/pdf-isolated-preview.png"
+  ],
+  "artifacts": [
+    {
+      "name": "saved-reopened-pdf-png-jpeg",
+      "path": "verification/a212/d2151fa8e81973b1/saved-reopened-pdf-png-jpeg.png",
+      "sha256": "caa4d4a1aa3f8a6b87577c8b7723e722c8b4ac7fbb34cae52d584768ae9f36da",
+      "dom": "verification/a212/d2151fa8e81973b1/saved-reopened-pdf-png-jpeg-dom.txt",
+      "domSha256": "0a9f910a96d4f980c3aa27beee157bf36ad04bee124eb9a8936eb03b44456e57",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T09:06:08.244Z",
+      "token": "d2151fa8e81973b1"
+    },
+    {
+      "name": "pdf-isolated-preview",
+      "path": "verification/a212/d2151fa8e81973b1/pdf-isolated-preview.png",
+      "sha256": "e53b3317229de54d625a764ae28bebb32d853222a237b49b862dbd15843dd451",
+      "dom": "verification/a212/d2151fa8e81973b1/pdf-isolated-preview-dom.txt",
+      "domSha256": "0d7e8a309d4009e18a9837b14e206885f5d5de20ec0f3a754f26276b50d15de0",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T09:06:08.385Z",
+      "token": "d2151fa8e81973b1"
+    }
+  ],
+  "downloads": [
+    {
+      "name": "装配图纸一.pdf",
+      "path": "verification/a212/d2151fa8e81973b1/download-original-drawing.pdf",
+      "sha256": "495a596659807050d877fda57561525c70c72ce13df67fe317da1614aa4d3198",
+      "bytes": 591,
+      "token": "d2151fa8e81973b1",
+      "actor": "ADMIN",
+      "capturedAt": "2026-10-04T09:06:08.432Z"
+    }
+  ],
+  "samples": [
+    {
+      "key": "pdf",
+      "name": "装配图纸一.pdf",
+      "type": "application/pdf",
+      "size": 591,
+      "sha256": "495a596659807050d877fda57561525c70c72ce13df67fe317da1614aa4d3198",
+      "path": "verification/a212/d2151fa8e81973b1/sample-pdf.pdf",
+      "token": "d2151fa8e81973b1"
+    },
+    {
+      "key": "replacement",
+      "name": "装配图纸替换.pdf",
+      "type": "application/pdf",
+      "size": 599,
+      "sha256": "19f9ce4edfc192ca750360305997f77db85afec299e36ba44945ea2c09141c9c",
+      "path": "verification/a212/d2151fa8e81973b1/sample-replacement.pdf",
+      "token": "d2151fa8e81973b1"
+    },
+    {
+      "key": "png",
+      "name": "部件正面.png",
+      "type": "image/png",
+      "size": 4799,
+      "sha256": "dc4e8cb8922d30a6ac49fcfd4a941193d137bc6be84c595a4b2202b85716a8d5",
+      "path": "verification/a212/d2151fa8e81973b1/sample-png.png",
+      "token": "d2151fa8e81973b1"
+    },
+    {
+      "key": "jpeg",
+      "name": "部件侧面.jpeg",
+      "type": "image/jpeg",
+      "size": 5777,
+      "sha256": "dbb3195bf8111f7361bef659237cf87fd9c940e6f81a25cd0a7a6c891f25c817",
+      "path": "verification/a212/d2151fa8e81973b1/sample-jpeg.jpeg",
+      "token": "d2151fa8e81973b1"
+    }
+  ],
+  "cleanup": true,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a212-d2151fa8e81973b1",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a212-d2151fa8e81973b1/0011-final.json",
+      "sha256": "71617729a0b7ffb7f35419ac870b7a947b35d904e596f5c78d14b9ef7493df79"
+    },
+    "failed": false
+  },
+  "coverageDependencies": [
+    "Separate-tenant proof belongs to TenantMasterDataBomNumberingIsolationTest#productAttachmentsRemainTenantAndVersionScoped; this script does not run a second browser tenant.",
+    "Actual decoded 10MiB/11MiB boundaries and encoded-length-before-decode are backend tests; this HTTP run checks declared oversize and small invalid payloads."
+  ],
+  "limits": [
+    "Only this run confirmed UUID/code rows are deleted; unknown writes and failed closure retain recovery evidence.",
+    "PDF iframe isolation and exact PDF bytes are checked; browser-native PDF text rendering is not claimed."
+  ],
+  "startedAt": "2026-10-04T09:05:47.779Z",
+  "untouchedStockScopes": [
+    "public.inv_safety_stock_setting",
+    "public.inv_stock_balance"
+  ],
+  "untouchedStockBeforeSha256": "1db764a7da94cf26d5cbb75832a44eeafc8da4671871afbebfbd2286a140f80e",
+  "untouchedStockChecks": [
+    {
+      "stage": "before-business-delete",
+      "equal": true,
+      "sha256": "1db764a7da94cf26d5cbb75832a44eeafc8da4671871afbebfbd2286a140f80e"
+    },
+    {
+      "stage": "after-business-delete",
+      "equal": true,
+      "sha256": "1db764a7da94cf26d5cbb75832a44eeafc8da4671871afbebfbd2286a140f80e"
+    }
+  ],
+  "rolePermissions": [
+    {
+      "role": "ADMIN",
+      "masterDataManage": true,
+      "inventoryStockView": true
+    },
+    {
+      "role": "WAREHOUSE",
+      "masterDataManage": false,
+      "inventoryStockView": true
+    },
+    {
+      "role": "FINANCE",
+      "masterDataManage": false,
+      "inventoryStockView": false
+    }
+  ],
+  "failure": {
+    "phase": "initial-upload",
+    "kind": "AssertionError",
+    "message": "A212 operation failed; see private recovery evidence"
+  },
+  "businessRemoved": true,
+  "cleanupFailures": [],
+  "unknownOutcome": false,
+  "generatedAt": "2026-10-04T09:07:10.775Z"
+}

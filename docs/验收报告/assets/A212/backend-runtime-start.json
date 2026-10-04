@@ -1,0 +1,54 @@
+{
+  "task": "A212",
+  "capturedAt": "2026-10-04T08:32:18.755523+00:00",
+  "phase": "started",
+  "baselineContainerCount": 8,
+  "originalContainerIdentities": [
+    {
+      "id": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+      "name": "/jdy-erp-redis"
+    },
+    {
+      "id": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+      "name": "/jdy-erp-postgres"
+    },
+    {
+      "id": "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+      "name": "/jdy-a196-canonical-redis-20260914"
+    },
+    {
+      "id": "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+      "name": "/jdy-a196-canonical-postgres-20260914"
+    },
+    {
+      "id": "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+      "name": "/jdy-a196-postgres-20260914"
+    },
+    {
+      "id": "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+      "name": "/jdy-a196-redis-20260914"
+    },
+    {
+      "id": "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+      "name": "/jdy-erp-postgres-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4"
+    },
+    {
+      "id": "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56",
+      "name": "/jdy-erp-redis-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4"
+    }
+  ],
+  "testResources": {
+    "postgres": {
+      "name": "jdy-a212-test-postgres-a1df8d964943a311",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "id": "1987ff60392e81b1e0f566282cebe4542ab6f369dbafc7e7299b36dd46cc73ff"
+    },
+    "redis": {
+      "name": "jdy-a212-test-redis-a1df8d964943a311",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "id": "12be256525715f4b32e14dd2705810eb4f2bdf165dce7069c9021976cce98e8d"
+    }
+  },
+  "storage": "tmpfs only; no persistent mounts",
+  "privateStateExcluded": true
+}

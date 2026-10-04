@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@vitejs/plugin-vue": "^6.0.3",
+    "pdfjs-dist": "6.2.108",
     "vite": "^7.2.7",
     "vue": "^3.5.25"
   },

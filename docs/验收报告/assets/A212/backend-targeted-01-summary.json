@@ -1,0 +1,119 @@
+{
+  "task": "A212",
+  "collectedAt": "2026-10-04T08:48:41.356780+00:00",
+  "ok": true,
+  "exitCode": 0,
+  "tests": [
+    {
+      "class": "com.jdy.erp.masterdata.application.ProductAttachmentValidatorTest",
+      "name": "changesRequireBothFieldsAndCountValidUnchangedGroupsWithoutBlockingBadLegacy",
+      "seconds": "0.145",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.ProductAttachmentValidatorTest",
+      "name": "enforcesSingleAndCombinedDecodedLimitsBeforeAcceptingPayloads",
+      "seconds": "0.14",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.ProductAttachmentValidatorTest",
+      "name": "rejectsUnsafeNamesTypesMetadataAndContentWithoutReturningData",
+      "seconds": "0.003",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.ProductAttachmentValidatorTest",
+      "name": "rejectsUnpairedNamesCountsMalformedJsonAndNonCanonicalBase64",
+      "seconds": "0.003",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.ProductAttachmentValidatorTest",
+      "name": "acceptsPdfPngJpegAndPreservesExactContentAndNames",
+      "seconds": "0.002",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.ProductAttachmentValidatorTest",
+      "name": "rejectsTruncatedContainersAndOversizedImageDimensionsBeforeDecode",
+      "seconds": "0.005",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.api.ProductAttachmentControllerTest",
+      "name": "eitherSinglePermissionAllowsReadingAndNeitherCannotReachContent",
+      "seconds": "0.11",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.api.ProductAttachmentIntegrationTest",
+      "name": "readingAllowsEitherExistingPermissionButWritingStillRequiresManage",
+      "seconds": "0.536",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.api.ProductAttachmentIntegrationTest",
+      "name": "uploadReadReplaceRemovePreservesBytesAndVersionWithoutLeakingContentIntoList",
+      "seconds": "0.22",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.api.ProductAttachmentIntegrationTest",
+      "name": "invalidCreateAndMixedPatchRejectAtomicallyIncludingUnpairedRemoval",
+      "seconds": "0.127",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.api.ProductAttachmentIntegrationTest",
+      "name": "legacyBadContentIsUnavailableAndUnrelatedMaintenanceDoesNotReadOrClearIt",
+      "seconds": "0.141",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+      "name": "productAttachmentsRemainTenantAndVersionScoped",
+      "seconds": "1.411",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.A209MasterMaintenanceIntegrationTest",
+      "name": "auditedDisabledProductMaintainsAllAllowedFieldsWithoutChangingIdentityOrLifecycle",
+      "seconds": "0.018",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.A209MasterMaintenanceIntegrationTest",
+      "name": "maintenanceOfReferencedProductPreservesHistoricalPurchaseAndFrozenBomRows",
+      "seconds": "0.029",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.application.MasterDataPatchServiceIntegrationTest",
+      "name": "sparsePatchPreservesEveryUndeclaredColumnForAllFourTypes",
+      "seconds": "0.034",
+      "passed": true
+    },
+    {
+      "class": "com.jdy.erp.masterdata.api.MasterDataControllerIntegrationTest",
+      "name": "auditedProductMaintenanceKeepsRealAuditLogAndRejectsUnauthorizedUpdates",
+      "seconds": "0.274",
+      "passed": true
+    }
+  ],
+  "total": 16,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "selector": "ProductAttachmentValidatorTest,ProductAttachmentControllerTest,ProductAttachmentIntegrationTest,TenantMasterDataBomNumberingIsolationTest#productAttachmentsRemainTenantAndVersionScoped,A209MasterMaintenanceIntegrationTest#auditedDisabledProductMaintainsAllAllowedFieldsWithoutChangingIdentityOrLifecycle+maintenanceOfReferencedProductPreservesHistoricalPurchaseAndFrozenBomRows,MasterDataPatchServiceIntegrationTest#sparsePatchPreservesEveryUndeclaredColumnForAllFourTypes,MasterDataControllerIntegrationTest#auditedProductMaintenanceKeepsRealAuditLogAndRejectsUnauthorizedUpdates",
+  "sourceHashesMatch": true,
+  "log": "verification/logs/a212-backend-targeted-01.log",
+  "logSha256": "b811108a73ea0831c9d0d678100fd48d9b87b71a5fa4abca71943fe8e3b418b1",
+  "limits": [
+    "No test/build/runtime/API/DB/Git executed by backend writer.",
+    "PDF validation checks basic version/header/end/xref structure, not complete PDF semantics or malware.",
+    "JPEG must have EOI as its final two bytes; trailing bytes are not accepted.",
+    "Tenant test uses two real managed schemas and routed service, not an HTTP tenant-switch interaction.",
+    "Existing A209 auditedProductInvalidReferenceRejectsPriceAndReferenceTogether is unchanged and excluded due to A211 string-price protocol incompatibility."
+  ]
+}

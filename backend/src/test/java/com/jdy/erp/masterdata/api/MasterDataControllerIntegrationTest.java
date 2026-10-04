@@ -222,7 +222,7 @@ class MasterDataControllerIntegrationTest {
             .andExpect(status().isOk());
         var version = jdbcTemplate.queryForObject("SELECT version FROM md_product WHERE code = ?", Long.class, code);
         var payload = objectMapper.writeValueAsBytes(Map.of("version", version, "changes", Map.of(
-            "purchasePrice", 12.34, "drawingFileName", "a209.pdf", "drawingFileData", "A209-PRIVATE-CONTENT")));
+            "purchasePrice", 12.34, "drawingFileName", "a209.pdf", "drawingFileData", com.jdy.erp.masterdata.ProductAttachmentTestFiles.pdfGroup("a209.pdf"))));
         mockMvc.perform(patch("/api/master-data/product/{code}", code)
                 .session(login("warehouse", "warehouse123")).contentType(MediaType.APPLICATION_JSON).content(payload))
             .andExpect(status().isForbidden());
@@ -238,7 +238,7 @@ class MasterDataControllerIntegrationTest {
         assertThat(objectMapper.readTree(String.valueOf(log.get("before_state"))).path("auditStatus").asText()).isEqualTo("AUDITED");
         assertThat(objectMapper.readTree(String.valueOf(log.get("after_state"))).path("auditStatus").asText()).isEqualTo("AUDITED");
         assertThat(String.valueOf(log.get("reason"))).contains("purchasePrice", "drawingFileData", "version=" + version + "->" + (version + 1))
-            .doesNotContain("A209-PRIVATE-CONTENT", "a209.pdf");
+            .doesNotContain(java.util.Base64.getEncoder().encodeToString(com.jdy.erp.masterdata.ProductAttachmentTestFiles.pdf()), "a209.pdf");
         mockMvc.perform(patch("/api/master-data/product/{code}/status", code).session(admin)
                 .contentType(MediaType.APPLICATION_JSON).content(objectMapper.writeValueAsBytes(Map.of("status", "禁用"))))
             .andExpect(status().isOk()).andExpect(jsonPath("$.auditStatus").value("已审核"))

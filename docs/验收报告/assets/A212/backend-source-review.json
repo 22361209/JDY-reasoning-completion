@@ -1,0 +1,28 @@
+{
+  "task": "A212",
+  "capturedAt": "2026-10-04T08:43:55.240133+00:00",
+  "reviewer": "/root/a209_acceptance_design",
+  "scope": "read-only source review; no runtime proof claimed",
+  "result": "PASS",
+  "findings": [],
+  "checks": [
+    "paired changed groups and empty removal validated before write",
+    "nonattachment PATCH does not read or validate legacy content",
+    "tenant routed single row and expected version",
+    "ANY existing read permissions with no-store response",
+    "encoded lengths and declared decoded size limited before decode",
+    "PNG/JPEG bounded dimensions then decoding and ending marker",
+    "PDF header/startxref/EOF basic structure only"
+  ],
+  "limitations": [
+    "Runtime, tenant integration and browser acceptance pending",
+    "PDF validation is not a complete parser or active-content scan"
+  ],
+  "files": {
+    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java": "d51fb81d2445f042237cc8a9b7fe7a5d82c172f0915f39aff2786ad0b5416dc7",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java": "4eebab3c0c1eff8903be1892cd307275574aca499a65009670d51ef3a64e6529",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentValidator.java": "efc84523779f169f47d764f2478d2f8be29050eeb96230971a66924ce66c5e48",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentService.java": "9e1ba5cacbff69d1302c114e5b3a96609dfba22cff168e96d4514413bb82a2c7",
+    "backend/src/main/java/com/jdy/erp/masterdata/api/ProductAttachmentController.java": "608951824c1e689b77be906db76bda929035e7f1d622a791d4eaa9c72e8d3277"
+  }
+}

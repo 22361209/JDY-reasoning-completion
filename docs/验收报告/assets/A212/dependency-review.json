@@ -1,0 +1,37 @@
+{
+  "task": "A212",
+  "time": "2026-10-04T17:18:51.313189+08:00",
+  "pdfjsVersion": "6.2.108",
+  "newPdfjsAuditFinding": null,
+  "preExistingDependencyEntriesChanged": [],
+  "existingAuditFindings": {
+    "esbuild": {
+      "baselineVersion": "0.27.7",
+      "currentVersion": "0.27.7",
+      "severity": "low",
+      "advisories": [
+        "https://github.com/advisories/GHSA-g7r4-m6w7-qqqr"
+      ]
+    },
+    "nanoid": {
+      "baselineVersion": "3.3.15",
+      "currentVersion": "3.3.15",
+      "severity": "high",
+      "advisories": [
+        "https://github.com/advisories/GHSA-28wg-ghj8-5hjv",
+        "https://github.com/advisories/GHSA-2v37-7h3g-55p8"
+      ]
+    },
+    "postcss": {
+      "baselineVersion": "8.5.15",
+      "currentVersion": "8.5.15",
+      "severity": "high",
+      "advisories": [
+        "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp",
+        "https://github.com/advisories/GHSA-r28c-9q8g-f849"
+      ]
+    }
+  },
+  "officialPatchSource": "https://github.com/mozilla/pdf.js/security/advisories/GHSA-hq66-cqwq-w95j",
+  "rejectedCandidate": "5.6.205"
+}

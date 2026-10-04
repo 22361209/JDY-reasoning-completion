@@ -1,0 +1,22 @@
+{
+  "task": "A212",
+  "reviewedAt": "2026-10-04T10:50:30.829754+00:00",
+  "reviewer": "root",
+  "runId": "c182e7d68952476cba1bc9c77c66f73a",
+  "token": "917fb62be6c062df",
+  "result": "PASS",
+  "assertions": 21,
+  "screenshots": 15,
+  "downloads": 6,
+  "checks": [
+    "Final result exact UTF-16 tail matches sole successful parent output; parent script/run/status and eight closures verified.",
+    "All 15 PNG and DOM hashes, dimensions, token and capture times matched final result. Four samples and six downloads match byte lengths and SHA.",
+    "Root directly viewed native-reader-error-preserves-files.png: full error message and original PDF/JPEG file names visible above footer. No DOM/style change used to compose screenshot.",
+    "Backend thirteen frozen source/test files and twelve final frontend build files unchanged.",
+    "A176 and screenshot-only deltas independently reviewed by r13 before standard supplementation."
+  ],
+  "limits": [
+    "Prior targeted04 error screenshot is preserved with its clipping limitation.",
+    "Independent final archive review pending; package not declared complete by this record."
+  ]
+}

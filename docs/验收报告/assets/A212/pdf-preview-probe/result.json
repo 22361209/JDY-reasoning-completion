@@ -1,0 +1,48 @@
+[
+  {
+    "headless": true,
+    "screenshot": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a212/pdf-preview-probe/headless.png",
+    "logs": [],
+    "frames": [
+      {
+        "name": "",
+        "urlKind": "about"
+      },
+      {
+        "name": "restricted",
+        "urlKind": "about"
+      },
+      {
+        "name": "control",
+        "urlKind": "about"
+      }
+    ]
+  },
+  {
+    "headless": false,
+    "screenshot": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a212/pdf-preview-probe/headed.png",
+    "logs": [],
+    "frames": [
+      {
+        "name": "",
+        "urlKind": "about"
+      },
+      {
+        "name": "restricted",
+        "urlKind": "chrome-error"
+      },
+      {
+        "name": "control",
+        "urlKind": "blob"
+      },
+      {
+        "name": "7E256208177C0A6BF5CE344244D8A5E1",
+        "urlKind": "chrome-extension"
+      },
+      {
+        "name": "",
+        "urlKind": "blob"
+      }
+    ]
+  }
+]

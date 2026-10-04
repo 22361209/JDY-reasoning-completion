@@ -1,0 +1,80 @@
+{
+  "task": "A212",
+  "status": "FROZEN_IMPLEMENTATION_NOT_EXECUTED",
+  "files": [
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java",
+      "sha256": "d51fb81d2445f042237cc8a9b7fe7a5d82c172f0915f39aff2786ad0b5416dc7",
+      "bytes": 39759
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java",
+      "sha256": "4eebab3c0c1eff8903be1892cd307275574aca499a65009670d51ef3a64e6529",
+      "bytes": 41015
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentValidator.java",
+      "sha256": "efc84523779f169f47d764f2478d2f8be29050eeb96230971a66924ce66c5e48",
+      "bytes": 13154
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentService.java",
+      "sha256": "9e1ba5cacbff69d1302c114e5b3a96609dfba22cff168e96d4514413bb82a2c7",
+      "bytes": 3890
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/masterdata/api/ProductAttachmentController.java",
+      "sha256": "608951824c1e689b77be906db76bda929035e7f1d622a791d4eaa9c72e8d3277",
+      "bytes": 1601
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/ProductAttachmentTestFiles.java",
+      "sha256": "7e079ca6ba2e61c5333c5c23eb23e9ecaf87264ebdce1474c3a713e3705a152f",
+      "bytes": 3806
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/ProductAttachmentValidatorTest.java",
+      "sha256": "790fdd036b4f6ea9aa579fecaede1b0aa2d8aa0407a12e43f8d9d4cc3095f836",
+      "bytes": 10430
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/api/ProductAttachmentControllerTest.java",
+      "sha256": "2c264de77b4d18237f810d294385bee4c08e48cd34bea10493b6346474d0769a",
+      "bytes": 1895
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/api/ProductAttachmentIntegrationTest.java",
+      "sha256": "123d5730c7144db954afaac8b4e48517dc0eafff894eb7f4c14124b68cabf71a",
+      "bytes": 10984
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/A209MasterMaintenanceIntegrationTest.java",
+      "sha256": "06f0b3ed4f80b4ec2bb3f17baf6dd036f6df37d875c75c5a32e6d28ee62ff666",
+      "bytes": 14509
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataPatchServiceIntegrationTest.java",
+      "sha256": "cc846341c98f1c73ac92780077713842c27c49160fd1700da8865e1af024b8d5",
+      "bytes": 33720
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/masterdata/api/MasterDataControllerIntegrationTest.java",
+      "sha256": "a93d23d44e3573323d0bf63775aa97ddd3de45dee2cbdcb49fc6136aff08722b",
+      "bytes": 15292
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java",
+      "sha256": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441",
+      "bytes": 16625
+    }
+  ],
+  "testSelector": "ProductAttachmentValidatorTest,ProductAttachmentControllerTest,ProductAttachmentIntegrationTest,TenantMasterDataBomNumberingIsolationTest#productAttachmentsRemainTenantAndVersionScoped,A209MasterMaintenanceIntegrationTest#auditedDisabledProductMaintainsAllAllowedFieldsWithoutChangingIdentityOrLifecycle+maintenanceOfReferencedProductPreservesHistoricalPurchaseAndFrozenBomRows,MasterDataPatchServiceIntegrationTest#sparsePatchPreservesEveryUndeclaredColumnForAllFourTypes,MasterDataControllerIntegrationTest#auditedProductMaintenanceKeepsRealAuditLogAndRejectsUnauthorizedUpdates",
+  "expectedTestMethods": 16,
+  "limits": [
+    "No test/build/runtime/API/DB/Git executed by backend writer.",
+    "PDF validation checks basic version/header/end/xref structure, not complete PDF semantics or malware.",
+    "JPEG must have EOI as its final two bytes; trailing bytes are not accepted.",
+    "Tenant test uses two real managed schemas and routed service, not an HTTP tenant-switch interaction.",
+    "Existing A209 auditedProductInvalidReferenceRejectsPriceAndReferenceTogether is unchanged and excluded due to A211 string-price protocol incompatibility."
+  ]
+}

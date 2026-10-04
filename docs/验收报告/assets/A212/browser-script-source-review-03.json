@@ -1,0 +1,16 @@
+{
+  "time": "2026-10-04T17:45:22.126360+08:00",
+  "script": "scripts/a212-product-attachments-regression.mjs",
+  "sha256": "9635c81c2527f03a4d83cf02e730eb8ebbb43444d0f04066a78a85ceba0accba",
+  "reviewer": "/root",
+  "author": "/root/a214_readonly_design",
+  "status": "PASS",
+  "scope": "copyProduct search/selection only",
+  "checked": [
+    "20s original bound, precise real GET/body with code/id/version",
+    "wait exact source link and row visible then assert unique",
+    "original real select/copy/POST/ownership and cleanup unchanged",
+    "existing endpoint and rows protocol verified against listApi and row helper"
+  ],
+  "syntax": "PASS"
+}

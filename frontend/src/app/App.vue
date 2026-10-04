@@ -385,6 +385,12 @@
         <MasterDataRecordPage
           v-else-if="activeMasterRecord"
           :record-id="activeMasterRecord.id"
+          :original-code="activeMasterRecord.originalCode"
+          :version="activeMasterRecord.version"
+          :saving="activeMasterRecord.saving"
+          :attachment-edited-groups="activeMasterRecord.attachmentDirtyGroups"
+          :can-read-attachments="session.hasPermission('master.data.manage') || session.hasPermission('inventory.stock.view')"
+          :copied-without-attachments="activeMasterRecord.copiedWithoutAttachments"
           :editing="activeMasterRecord.editing"
           :read-only="activeMasterRecord.readOnly"
           :persisted="Boolean(activeMasterRecord.originalCode)"
@@ -411,6 +417,8 @@
           @delete-record="deleteActiveMasterRecord"
           @edit-record="editActiveMasterRecord"
           @update-field="updateActiveMasterField"
+          @update-attachment="updateActiveMasterAttachment"
+          @attachment-busy="setMasterAttachmentBusy"
           @create-lookup="openMasterLookupMaintenance"
           @open-stock-alert="openActiveProductStockAlert"
         />
@@ -950,6 +958,7 @@ import SettlementDocumentForm from "../modules/finance/SettlementDocumentForm.vu
 import CashTransferForm from "../modules/finance/CashTransferForm.vue";
 import type { SettlementCurrency, SettlementKind } from "../services/financeApi";
 import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vue";
+import { productAttachmentFields, productAttachmentGroup, type ProductAttachmentGroup } from "../modules/master-data/product/attachments";
 import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
 import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import { masterDataDefinitions } from "../modules/master-data/registry";
@@ -1039,6 +1048,10 @@ interface MasterRecordState {
   version: number | null;
   sparsePatch: boolean;
   statusUpdating: boolean;
+  saving: boolean;
+  attachmentBusy: boolean;
+  attachmentDirtyGroups: ProductAttachmentGroup[];
+  copiedWithoutAttachments: boolean;
   maintainPermission: string;
   allowDelete: boolean;
   fields: MasterDataField[];
@@ -1370,7 +1383,7 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
 
 function openActiveProductStockAlert() {
   const record = activeMasterRecord.value;
-  if (!record || record.type !== "product" || !record.originalCode || record.statusUpdating
+  if (!record || record.type !== "product" || !record.originalCode || record.statusUpdating || record.saving || record.attachmentBusy
     || !session.hasPermission("inventory.stock.view")) return;
   void openEntry(stockAlertListEntry, {
     productCode: record.originalCode,
@@ -3009,6 +3022,12 @@ function newMasterForm(listKey: string, row: Record<string, unknown> | null, opt
     form.systemNo = "";
     form.code = "";
     form.auditStatus = "草稿";
+    if (definition.type === "product") {
+      for (const fields of Object.values(productAttachmentFields)) {
+        form[fields.name] = "";
+        form[fields.data] = "";
+      }
+    }
   }
   return form;
 }
@@ -3075,6 +3094,10 @@ function openMasterRecord(
     version,
     sparsePatch: requiresVersion,
     statusUpdating: false,
+    saving: false,
+    attachmentBusy: false,
+    attachmentDirtyGroups: [],
+    copiedWithoutAttachments: options.mode === "copy" && definition.type === "product",
     maintainPermission: definition.maintainPermission,
     allowDelete: definition.allowDelete !== false,
     fields: definition.fields,
@@ -3127,7 +3150,7 @@ function openCopyMasterData(payload: { listKey: string; row: Record<string, unkn
 
 function editActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || record.statusUpdating || !canMaintainMasterRecord(record)) {
+  if (!record || record.statusUpdating || record.saving || record.attachmentBusy || !canMaintainMasterRecord(record)) {
     return;
   }
   if (record.sparsePatch && record.version === null) {
@@ -3145,7 +3168,7 @@ function editActiveMasterRecord() {
 }
 function updateActiveMasterField(name: string, value: string) {
   const record = activeMasterRecord.value;
-  if (!record || record.readOnly || record.statusUpdating || !canMaintainMasterRecord(record)) {
+  if (!record || record.readOnly || record.statusUpdating || record.saving || !canMaintainMasterRecord(record)) {
     return;
   }
   if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, name)) {
@@ -3157,6 +3180,24 @@ function updateActiveMasterField(name: string, value: string) {
     record.form.code = value.trim();
   }
   clearInactiveMasterFields(record);
+  record.error = "";
+  markActiveDirty();
+}
+
+function setMasterAttachmentBusy(recordId: string, busy: boolean) {
+  const record = masterRecords[recordId];
+  if (record?.type === "product") record.attachmentBusy = busy;
+}
+
+function updateActiveMasterAttachment(payload: { recordId: string; version: number | null; group: ProductAttachmentGroup; name: string; data: string }) {
+  const record = activeMasterRecord.value;
+  if (!record || record.id !== payload.recordId || record.type !== "product" || record.readOnly || record.saving
+    || record.statusUpdating || record.version !== payload.version || !canMaintainMasterRecord(record)) return;
+  const fields = productAttachmentFields[payload.group];
+  if (!fields || !isMasterDataFieldEditable(record.type, record.form.auditStatus, fields.name)
+    || !isMasterDataFieldEditable(record.type, record.form.auditStatus, fields.data)) return;
+  Object.assign(record.form, { [fields.name]: payload.name, [fields.data]: payload.data });
+  if (!record.attachmentDirtyGroups.includes(payload.group)) record.attachmentDirtyGroups.push(payload.group);
   record.error = "";
   markActiveDirty();
 }
@@ -3205,7 +3246,7 @@ function clearInactiveMasterFields(record: MasterRecordState) {
 
 function openNewActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || !canMaintainMasterRecord(record)) {
+  if (!record || record.saving || record.attachmentBusy || !canMaintainMasterRecord(record)) {
     return;
   }
   if (tabs.activeTab.value?.dirty && !window.confirm("当前资料有未保存改动，确认新建空白资料？")) {
@@ -3225,9 +3266,22 @@ function cancelActiveMasterRecord() {
 }
 async function saveActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || record.readOnly || record.statusUpdating || !canMaintainMasterRecord(record)) {
+  if (!record || record.readOnly || record.statusUpdating || record.saving || !canMaintainMasterRecord(record)) {
     return;
   }
+  if (record.attachmentBusy) {
+    record.error = "附件正在读取或校验，请完成后再保存。";
+    return;
+  }
+  record.saving = true;
+  try {
+    await performMasterRecordSave(record);
+  } finally {
+    record.saving = false;
+  }
+}
+
+async function performMasterRecordSave(record: MasterRecordState) {
   if (!canEditMasterDataRecord(record.type, record.form.auditStatus)) {
     record.error = "已审核资料不能直接编辑，请先执行反审核。";
     return;
@@ -3290,6 +3344,7 @@ async function saveActiveMasterRecord() {
     return;
   }
   mergeMasterDataResponse(record, savedRow);
+  record.attachmentDirtyGroups = [];
   record.originalCode = savedCode;
   record.editing = true;
   record.readOnly = false;
@@ -3311,6 +3366,7 @@ async function saveActiveMasterRecord() {
   }
   clearActiveDirty();
   if (record.lookupCreateReturn) {
+    record.saving = false;
     await auditActiveMasterRecord();
   }
 }
@@ -3332,7 +3388,7 @@ function buildMasterDataCreatePayload(record: MasterRecordState) {
 
 async function auditActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record?.editing || record.readOnly || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (!record?.editing || record.readOnly || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -3373,7 +3429,7 @@ function returnToMasterLookupSource(record: MasterRecordState) {
 }
 async function reverseAuditActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (!record || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -3395,7 +3451,7 @@ async function reverseAuditActiveMasterRecord() {
 }
 async function toggleActiveMasterStatus() {
   const record = activeMasterRecord.value;
-  if (!record || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
+  if (!record || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -3431,7 +3487,7 @@ async function toggleActiveMasterStatus() {
 }
 async function deleteActiveMasterRecord() {
   const record = activeMasterRecord.value;
-  if (!record?.editing || record.readOnly || record.statusUpdating || (record.sparsePatch && record.version === null) || !record.originalCode || !record.allowDelete || !canMaintainMasterRecord(record)) {
+  if (!record?.editing || record.readOnly || record.statusUpdating || record.saving || record.attachmentBusy || (record.sparsePatch && record.version === null) || !record.originalCode || !record.allowDelete || !canMaintainMasterRecord(record)) {
     return;
   }
   if (isMasterRecordDirty(record)) {
@@ -3456,6 +3512,22 @@ function buildMasterDataPatch(record: MasterRecordState) {
   const changes: Record<string, MasterDataPatchValue> = {};
   for (const field of record.fields) {
     if (!isMasterDataPatchField(field)) {
+      continue;
+    }
+    const attachmentGroup = record.type === "product" ? productAttachmentGroup(field.name) : null;
+    if (attachmentGroup) {
+      const pair = productAttachmentFields[attachmentGroup];
+      const name = String(record.form[pair.name] ?? "");
+      const data = String(record.form[pair.data] ?? "");
+      if (record.attachmentDirtyGroups.includes(attachmentGroup)
+        || name !== String(record.originalForm[pair.name] ?? "") || data !== String(record.originalForm[pair.data] ?? "")) {
+        if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, pair.name)
+          || !isMasterDataFieldEditable(record.type, record.form.auditStatus, pair.data)) {
+          return { changes: {}, error: `${field.label}当前不能修改。` };
+        }
+        changes[pair.name] = name || null;
+        changes[pair.data] = data || null;
+      }
       continue;
     }
     const currentValue = String(record.form[field.name] ?? "");

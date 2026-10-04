@@ -1,0 +1,31 @@
+{
+  "task": "A212",
+  "capturedAt": "2026-10-04T08:45:51.344536+00:00",
+  "command": "npm --prefix frontend run build",
+  "exitCode": 0,
+  "modules": 254,
+  "reason": "one new catalog permission OR change after build01",
+  "log": "verification/logs/a212-frontend-build-02.log",
+  "files": {
+    "frontend/src/app/App.vue": "99ff7050c0f461c848f1f825a62bff44a1c5295e1b44834b70e498feeb6f283f",
+    "frontend/src/modules/master-data/MasterDataRecordPage.vue": "fa4eeb10052a5cf524a9beb1ada27705086b52ab884eccd6e5dcfdc5f10edad2",
+    "frontend/src/modules/master-data/product/attachments.ts": "cf0576cf2d32cbb7a8bf0f494917cd2eab8b48681befc0183868363871f49a60",
+    "frontend/src/modules/master-data/product/fields.ts": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+    "frontend/src/services/listApi.ts": "db8076bb92c7d5860b667af9f685ce712df1410665da78541e4caa26fd3d384e",
+    "frontend/src/styles/base.css": "35ec1143937e685b532de599980876dc7798f7277af03fc59840fc453a74eb7d",
+    "frontend/src/modules/catalog.ts": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74"
+  },
+  "reviewer": "/root/r13_contract_final_review",
+  "reviewedAt": "2026-10-04T08:59:02.928750+00:00",
+  "result": "PASS",
+  "scope": "independent frontend source review; runtime browser not yet run",
+  "checks": [
+    "GET updates local views without dirty form",
+    "group name/content atomic save and pair clear",
+    "copy clears four fields with explicit hint",
+    "record/version/epoch/revision prevent late write",
+    "busy guards at buttons and handlers",
+    "Blob revoke and sandboxed PDF without same-origin",
+    "catalog OR allows read only; maintenance permission unchanged"
+  ]
+}

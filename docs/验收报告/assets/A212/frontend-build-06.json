@@ -1,0 +1,24 @@
+{
+  "task": "A212",
+  "time": "2026-10-04T17:28:56.114270+08:00",
+  "command": "npm --prefix frontend run build",
+  "exitCode": 0,
+  "log": "verification/logs/a212-frontend-build-06.log",
+  "logSha256": "410f7429a67fe2306a27bbcbfa9c26d6adc88daf7d8e6c5585cde862e367c257",
+  "modules": 259,
+  "files": {
+    "frontend/src/app/App.vue": "99ff7050c0f461c848f1f825a62bff44a1c5295e1b44834b70e498feeb6f283f",
+    "frontend/src/modules/master-data/MasterDataRecordPage.vue": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+    "frontend/src/modules/master-data/product/attachments.ts": "cf0576cf2d32cbb7a8bf0f494917cd2eab8b48681befc0183868363871f49a60",
+    "frontend/src/modules/master-data/product/fields.ts": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+    "frontend/src/services/listApi.ts": "db8076bb92c7d5860b667af9f685ce712df1410665da78541e4caa26fd3d384e",
+    "frontend/src/styles/base.css": "589e135625627f7b054b041c56257bd8c961da442340df379e302ce3d516addc",
+    "frontend/src/modules/catalog.ts": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+    "frontend/src/modules/master-data/product/ProductPdfPreview.vue": "56077257faa45c93247841e4ae4fa420162c10b4d3dbc3a2592e8c2f29d195f0",
+    "frontend/vite.config.ts": "6dfe4fb9887f1fb727a387c5f99a5dbc2cf17c858fa2dd5ccfd2dcb4a4ee8748",
+    "frontend/src/env.d.ts": "51ee5d64fdd74d38b0bdf6b09404576aa807e23a498ab540baf0c6b7ceb627fb",
+    "frontend/package.json": "ba3b707f25f2d1c59f31e833149148df3ef245d172edb1659dd3c4cf18f7cec5",
+    "frontend/package-lock.json": "11a509eb69e2a55fd3c48576500718e542a9aca453acefec85488560265a15cf"
+  },
+  "reason": "ICC colour resource URL and inclusion for pinned PDF.js version"
+}

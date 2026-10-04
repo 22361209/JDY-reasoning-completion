@@ -1,0 +1,22 @@
+{
+  "runId": "849eed697fa34e7bb8f938978216b597",
+  "token": "f970b3a45b52ff78",
+  "startedAt": "2026-10-04T09:50:35.294Z",
+  "finishedAt": "2026-10-04T09:52:35.048Z",
+  "ok": true,
+  "assertions": 21,
+  "screenshots": 15,
+  "downloads": 6,
+  "closures": {
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteIdentity": true,
+    "suiteLock": true,
+    "secretScan": true,
+    "postflight": true
+  },
+  "childResultSha256": "d838e6a23c141f9c7a7ddba4eb377c5e3cdfd73575fca718a00e639b99b117f7",
+  "parentSummarySha256": "43713b4aff9d01c6e28885b571d136268d981dfafaf79f200d11874009f30304"
+}

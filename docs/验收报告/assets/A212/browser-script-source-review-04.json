@@ -1,0 +1,14 @@
+{
+  "time": "2026-10-04T17:50:00.551184+08:00",
+  "author": "/root/a214_readonly_design",
+  "reviewer": "/root",
+  "status": "PASS",
+  "sha256": "5809eb679ac335227a7e4374c9eb3cdf12bbf70446058224bb2315c334dd4717",
+  "scope": "one-line has relative locator correction",
+  "preserved": [
+    "real query matching code/id/version",
+    "visible row and unique count",
+    "real copy action/POST",
+    "all cleanup and business assertions"
+  ]
+}

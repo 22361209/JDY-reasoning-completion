@@ -1,0 +1,30 @@
+{
+  "task": "A212",
+  "reviewer": "/root/r13_contract_final_review",
+  "status": "PASS",
+  "files": {
+    "frontend/src/modules/master-data/MasterDataRecordPage.vue": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+    "frontend/src/styles/base.css": "589e135625627f7b054b041c56257bd8c961da442340df379e302ce3d516addc",
+    "frontend/src/modules/master-data/product/ProductPdfPreview.vue": "4c1cb155662fbe8e1293d81d8be75881bbbeb7bf48acfa504e24a9e552ef1a58",
+    "frontend/vite.config.ts": "dd21afa960e65da253b9f7bc2476208b76af2c10db750e8d0666ea04b684245a",
+    "frontend/src/env.d.ts": "51ee5d64fdd74d38b0bdf6b09404576aa807e23a498ab540baf0c6b7ceb627fb",
+    "frontend/package.json": "ba3b707f25f2d1c59f31e833149148df3ef245d172edb1659dd3c4cf18f7cec5",
+    "frontend/package-lock.json": "11a509eb69e2a55fd3c48576500718e542a9aca453acefec85488560265a15cf"
+  },
+  "findings": [
+    {
+      "priority": "P2",
+      "problem": "nextTick continuation may start stale render",
+      "resolved": "epoch/renderSequence checked after nextTick",
+      "status": "closed"
+    }
+  ],
+  "scope": [
+    "local dev/build PDF assets only, no request URL file path",
+    "fixed patched dependency and licence assets",
+    "local worker, canvas, no document scripting/annotation/XFA layers",
+    "finite canvas and time bounds",
+    "cancel/destroy and post-await stale guards",
+    "render.promise ready and error fallback download"
+  ]
+}

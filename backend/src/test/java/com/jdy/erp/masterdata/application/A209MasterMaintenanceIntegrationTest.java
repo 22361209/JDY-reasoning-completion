@@ -57,9 +57,9 @@ class A209MasterMaintenanceIntegrationTest {
             "safetyStockQty", new BigDecimal("2.5000"),
             "maxStockQty", new BigDecimal("10.0000"),
             "drawingFileName", "A209 drawing.pdf",
-            "drawingFileData", "data:application/pdf;base64,QTIwOS10ZXN0",
+            "drawingFileData", com.jdy.erp.masterdata.ProductAttachmentTestFiles.pdfGroup("A209 drawing.pdf"),
             "imageFileNames", "A209.png",
-            "imageFileData", "data:image/png;base64,QTIwOS10ZXN0"
+            "imageFileData", com.jdy.erp.masterdata.ProductAttachmentTestFiles.pngGroup("A209.png")
         ));
         var after = productRow(code);
         assertThat(result.auditStatus()).isEqualTo("AUDITED");
@@ -168,11 +168,15 @@ class A209MasterMaintenanceIntegrationTest {
         var bomLinesBefore = jdbcTemplate.queryForList("SELECT * FROM prod_bom_line WHERE bom_id = ?::uuid", bomId);
         var version = ((Number) productRow(code).get("version")).longValue();
 
-        var result = service.patch("product", code, version, changes("purchasePrice", 25, "defaultWarehouseCode", "CK-002"));
+        var attachment = com.jdy.erp.masterdata.ProductAttachmentTestFiles.pdfGroup("在用物料图纸.pdf");
+        var result = service.patch("product", code, version, changes("purchasePrice", 25, "defaultWarehouseCode", "CK-002",
+            "drawingFileName", "在用物料图纸.pdf", "drawingFileData", attachment));
 
         assertThat(result.version()).isEqualTo(version + 1);
         assertThat(result.auditStatus()).isEqualTo("AUDITED");
         assertThat(result.enabled()).isTrue();
+        assertThat(productRow(code)).containsEntry("drawing_file_name", "在用物料图纸.pdf")
+            .containsEntry("drawing_file_data", attachment);
         assertThat(jdbcTemplate.queryForMap("SELECT * FROM purchase_order WHERE id = ?::uuid", orderId)).isEqualTo(purchaseBefore);
         assertThat(jdbcTemplate.queryForList("SELECT * FROM purchase_order_line WHERE order_id = ?::uuid", orderId)).isEqualTo(purchaseLinesBefore);
         assertThat(jdbcTemplate.queryForMap("SELECT * FROM prod_bom WHERE id = ?::uuid", bomId)).isEqualTo(bomBefore);

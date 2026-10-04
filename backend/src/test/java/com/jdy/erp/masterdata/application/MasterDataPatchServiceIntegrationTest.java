@@ -149,12 +149,13 @@ class MasterDataPatchServiceIntegrationTest {
             Map.entry("defaultSupplierCode", "GYS-001"),
             Map.entry("defaultWorkshop", "CY"),
             Map.entry("defaultSalePrice", "12.34"),
-            Map.entry("drawingFileName", "old.pdf"),
-            Map.entry("drawingFileData", "old-pdf-data"),
-            Map.entry("imageFileNames", "old.png"),
-            Map.entry("imageFileData", "old-image-data"),
             Map.entry("remark", "旧备注")
         ));
+        // Historical malformed content is a fixture, not a newly accepted upload.
+        jdbcTemplate.update("""
+            UPDATE md_product SET drawing_file_name='old.pdf', drawing_file_data='old-pdf-data',
+                image_file_names='old.png', image_file_data='old-image-data' WHERE code=?
+            """, productCode);
         var productResult = assertOnlyChanged(
             "product", "md_product", productCode, "remark", "remark", text("新备注")
         );

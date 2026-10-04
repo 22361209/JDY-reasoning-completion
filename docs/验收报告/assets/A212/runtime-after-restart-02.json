@@ -1,0 +1,15 @@
+{
+  "task": "A212",
+  "capturedAt": "2026-10-04T09:25:27.631320+00:00",
+  "backendHealth": "UP",
+  "fingerprint": "c0a3bac5ceb66a30d25ee0283dfaad24f8bb8de8baf9aa483ebbbd95c83dd3d7",
+  "frontendProxyFingerprint": "c0a3bac5ceb66a30d25ee0283dfaad24f8bb8de8baf9aa483ebbbd95c83dd3d7",
+  "frontendHttp": 200,
+  "containers": {
+    "jdy-erp-postgres": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+    "jdy-erp-redis": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189"
+  },
+  "containerCount": 8,
+  "isolatedBackendTestContainersRemoved": true,
+  "applicationStateSha256": "72f5851c5fb4c31b6a311779bcec538eb4f7817b04300b56773ac19c390bb20c"
+}

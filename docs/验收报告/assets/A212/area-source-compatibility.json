@@ -1,0 +1,48 @@
+{
+  "task": "A212",
+  "generatedAt": "2026-10-04T10:49:01.357295+00:00",
+  "compatibility": [
+    {
+      "source": "backend-freeze.json",
+      "files": {
+        "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java": "d51fb81d2445f042237cc8a9b7fe7a5d82c172f0915f39aff2786ad0b5416dc7",
+        "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java": "4eebab3c0c1eff8903be1892cd307275574aca499a65009670d51ef3a64e6529",
+        "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentValidator.java": "efc84523779f169f47d764f2478d2f8be29050eeb96230971a66924ce66c5e48",
+        "backend/src/main/java/com/jdy/erp/masterdata/application/ProductAttachmentService.java": "9e1ba5cacbff69d1302c114e5b3a96609dfba22cff168e96d4514413bb82a2c7",
+        "backend/src/main/java/com/jdy/erp/masterdata/api/ProductAttachmentController.java": "608951824c1e689b77be906db76bda929035e7f1d622a791d4eaa9c72e8d3277",
+        "backend/src/test/java/com/jdy/erp/masterdata/ProductAttachmentTestFiles.java": "7e079ca6ba2e61c5333c5c23eb23e9ecaf87264ebdce1474c3a713e3705a152f",
+        "backend/src/test/java/com/jdy/erp/masterdata/application/ProductAttachmentValidatorTest.java": "790fdd036b4f6ea9aa579fecaede1b0aa2d8aa0407a12e43f8d9d4cc3095f836",
+        "backend/src/test/java/com/jdy/erp/masterdata/api/ProductAttachmentControllerTest.java": "2c264de77b4d18237f810d294385bee4c08e48cd34bea10493b6346474d0769a",
+        "backend/src/test/java/com/jdy/erp/masterdata/api/ProductAttachmentIntegrationTest.java": "123d5730c7144db954afaac8b4e48517dc0eafff894eb7f4c14124b68cabf71a",
+        "backend/src/test/java/com/jdy/erp/masterdata/application/A209MasterMaintenanceIntegrationTest.java": "06f0b3ed4f80b4ec2bb3f17baf6dd036f6df37d875c75c5a32e6d28ee62ff666",
+        "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataPatchServiceIntegrationTest.java": "cc846341c98f1c73ac92780077713842c27c49160fd1700da8865e1af024b8d5",
+        "backend/src/test/java/com/jdy/erp/masterdata/api/MasterDataControllerIntegrationTest.java": "a93d23d44e3573323d0bf63775aa97ddd3de45dee2cbdcb49fc6136aff08722b",
+        "backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataBomNumberingIsolationTest.java": "aff12d9c79dcecf56d20da3a518d5265fb7239706254d7539236d9ab59783441"
+      },
+      "unchanged": true
+    },
+    {
+      "source": "frontend-build-06.json",
+      "files": {
+        "frontend/src/app/App.vue": "99ff7050c0f461c848f1f825a62bff44a1c5295e1b44834b70e498feeb6f283f",
+        "frontend/src/modules/master-data/MasterDataRecordPage.vue": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+        "frontend/src/modules/master-data/product/attachments.ts": "cf0576cf2d32cbb7a8bf0f494917cd2eab8b48681befc0183868363871f49a60",
+        "frontend/src/modules/master-data/product/fields.ts": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+        "frontend/src/services/listApi.ts": "db8076bb92c7d5860b667af9f685ce712df1410665da78541e4caa26fd3d384e",
+        "frontend/src/styles/base.css": "589e135625627f7b054b041c56257bd8c961da442340df379e302ce3d516addc",
+        "frontend/src/modules/catalog.ts": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+        "frontend/src/modules/master-data/product/ProductPdfPreview.vue": "56077257faa45c93247841e4ae4fa420162c10b4d3dbc3a2592e8c2f29d195f0",
+        "frontend/vite.config.ts": "6dfe4fb9887f1fb727a387c5f99a5dbc2cf17c858fa2dd5ccfd2dcb4a4ee8748",
+        "frontend/src/env.d.ts": "51ee5d64fdd74d38b0bdf6b09404576aa807e23a498ab540baf0c6b7ceb627fb",
+        "frontend/package.json": "ba3b707f25f2d1c59f31e833149148df3ef245d172edb1659dd3c4cf18f7cec5",
+        "frontend/package-lock.json": "11a509eb69e2a55fd3c48576500718e542a9aca453acefec85488560265a15cf"
+      },
+      "unchanged": true
+    }
+  ],
+  "changedAfterArea01": [
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a212-product-attachments-regression.mjs"
+  ],
+  "limits": "Only exact A176 static expectation and A212 screenshot visibility changed; product code/build unchanged. First ten area passes remain applicable."
+}
