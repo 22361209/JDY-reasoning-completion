@@ -439,11 +439,11 @@ async function verifySameNameDepartment() {
   assert.equal(directCanonicalRows.total, 1); assert.equal(directCanonicalRows.rows[0].id, owned.departmentSecond.id);
   const directSaveResponse = await directSaved;
   assert.equal(directSaveResponse.status(), 200, await directSaveResponse.text());
-  assert.deepEqual(directSaveResponse.request().postDataJSON().changes, { purchasePrice: 12.34 });
+  assert.deepEqual(directSaveResponse.request().postDataJSON().changes, { purchasePrice: "12.340000" });
   await page.getByTestId("master-record-dirty-hint").waitFor({ state: "hidden" });
   await waitInput(fieldId, owned.departmentSecond.code);
   assert.deepEqual(storedDepartment(), { id: owned.departmentSecond.id, name: departmentName });
-  assert.equal(Number(sql(`SELECT purchase_price FROM public.md_product WHERE id='${product.id}' AND code='${product.code}'`)), 12.34);
+  assert.equal(sql(`SELECT purchase_price::text FROM public.md_product WHERE id='${product.id}' AND code='${product.code}'`), "12.340000");
   await input.locator("..").getByText("没有匹配资料", { exact: true }).waitFor({ state: "hidden" });
   await screenshot("same-name-department-lowercase-direct-save");
   const canonicalRead = observeResponse(page.waitForResponse(response => {
@@ -478,7 +478,7 @@ async function verifySameNameDepartment() {
     initialCode: owned.departmentFirst.code, selectedCode: owned.departmentSecond.code, patchStatus: 200,
     patchFields: ["defaultWorkshop"], reopenedCode: owned.departmentSecond.code,
     lowercaseInput: owned.departmentSecond.code.toLowerCase(), canonicalRevalidatedCode: owned.departmentSecond.code,
-    directSave: { priorBlur: false, canonicalTotal: directCanonicalRows.total, patchStatus: directSaveResponse.status(), changes: { purchasePrice: 12.34 } },
+    directSave: { priorBlur: false, canonicalTotal: directCanonicalRows.total, patchStatus: directSaveResponse.status(), changes: { purchasePrice: "12.340000" } },
     canonicalRevalidationStatus: canonicalResponse.status(), canonicalRevalidationTotal: canonicalRows.total,
     ambiguousNameTotal: 2, persistedId: owned.departmentSecond.id });
 }

@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-10-04T13:30:08.724594+08:00",
+  "health": {
+    "devBuildFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127",
+    "status": "UP",
+    "time": "2026-10-04T13:30:03.498631+08:00",
+    "regressionSharedAdminLoginGuard": false,
+    "service": "jdy-erp",
+    "regressionSharedAdminLoginActiveCount": 0,
+    "testInventoryAdjustmentApi": true
+  },
+  "expectedBuildFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127",
+  "containers": {
+    "jdy-erp-postgres": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+    "jdy-erp-redis": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189"
+  },
+  "frontendHttp": 200,
+  "applicationStateSha256": "81843f7c8e346f4d954457346fe5923331ee35a5ce63aec72421e753e761c245"
+}

@@ -1,0 +1,313 @@
+{
+  "entries": [
+    {
+      "index": 1,
+      "script": "scripts/a87-stock-transfer-regression.mjs",
+      "runId": "fb0967ce2f12400db1d3acdd8fb8d0aa",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "f555a29ce6b02b1098aaeb7f2ee8b03894e4ba78e1380a8815db31e394666000",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/01-a87-stock-transfer-regression-summary.json"
+    },
+    {
+      "index": 2,
+      "script": "scripts/a88-stock-count-regression.mjs",
+      "runId": "49dbf2b5a24544fcb61426c39dfd5519",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "3e369513fac3565143b8ca9de7e084eff314be11652c61016111c161dba0fa61",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/02-a88-stock-count-regression-summary.json"
+    },
+    {
+      "index": 3,
+      "script": "scripts/a88-stock-count-gain-regression.mjs",
+      "runId": "6cad2948732c4d2aa3158a4c08040dd4",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "fc26cd126bacaf0c04dc7f67666f7e0d47516a131d1e61584c23490404a7aaa4",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/03-a88-stock-count-gain-regression-summary.json"
+    },
+    {
+      "index": 4,
+      "script": "scripts/a88-stock-count-loss-regression.mjs",
+      "runId": "9244ae500a654cbdacb31be6b907096d",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "c070e350ae48b37e95a29981b4af2e7ea42eb8c27bb112f12fdfadbcf8e89777",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/04-a88-stock-count-loss-regression-summary.json"
+    },
+    {
+      "index": 5,
+      "script": "scripts/a101-stock-alert-regression.mjs",
+      "runId": "81e88fe3e95847fbb4a20dad938df36f",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": "dd2a7852ed6a449da798e6bdd8ba7cf6",
+      "previousSummarySha256": "1c2fdbde8f90e6a60fb010bde37e003a03e79eef1da21989122877f4e10829cf",
+      "summarySha256": "634865ca8a50bda802919674e3c723fcad7843ae509cda0b28b77c1597296716",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/05-a101-stock-alert-regression-summary.json"
+    },
+    {
+      "index": 6,
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "runId": "d13602be19ec4733a05b76072d514238",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "7934d2fabfa613e4215c7f30a49b6cb5dfddd2bc68d9314be1edb2f69a444f29",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/06-a134-security-boundary-regression-summary.json"
+    },
+    {
+      "index": 7,
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "runId": "1ae058457c924ea88dc4bba86a67d4a8",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "90673f6c5e02a44af29d276ec25cf724bb06a6b52ccac6ab229d23fa4324efd3",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/07-a139-list-fail-closed-regression-summary.json"
+    },
+    {
+      "index": 8,
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "runId": "a1e6b6225bf040cea84e45eddefd9554",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "da273562915b7047afdfda54861f4c40e2b3ffbe4d013dc1d6207e2eb969684f",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/08-a142-sales-return-regression-summary.json"
+    },
+    {
+      "index": 9,
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "runId": "ae5cbdeca19949db80b5c48e91974b15",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": "c49dbf326a7d41fea3838b7996e9bf2e",
+      "previousSummarySha256": "a91a7f005c8ee826d712d4f59d3866a423f848abf24ffed3aca634c063792ca2",
+      "summarySha256": "3caa55a075a7280bd57f49866f2a974f1eff7a890ff2a845bf8cfc3105aeb8ec",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/09-a147-inventory-source-trace-regression-summary.json"
+    },
+    {
+      "index": 10,
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "runId": "29be3ba695fa4ffc9aa38fead12c2a8c",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "d2eb0a7c0baa218b0303038b0a05575dfdc7a9ab7f47e2c3071d37eb917980ce",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/10-a147-inventory-source-trace-migration-regression-summary.json"
+    },
+    {
+      "index": 11,
+      "script": "scripts/a148-inventory-movement-report-regression.mjs",
+      "runId": "77755a387c07447d9347193994e34355",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "915aa18a33ce20e642fd204ccddd848ac403b3720f91f110ba82f0453802402b",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/11-a148-inventory-movement-report-regression-summary.json"
+    },
+    {
+      "index": 12,
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "runId": "f57e04d241ee41d899115ad339b5338d",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "879759709b0dc7d505a18842a58fca85ea33eb363ca1246544517a9301f691e2",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/12-a151-material-scrap-backend-regression-summary.json"
+    },
+    {
+      "index": 13,
+      "script": "scripts/a186-production-output-regression.mjs",
+      "runId": "5fd81b6a0bf54489a0a8b27da26eb449",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": null,
+      "previousSummarySha256": null,
+      "summarySha256": "79c36dede8c644bdebaa19c47c0aa772183a94036599307cd47cb0241b57024b",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/13-a186-production-output-regression-summary.json"
+    },
+    {
+      "index": 14,
+      "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "runId": "64f7cde7106e4504976698ad9639f50f",
+      "exitCode": 0,
+      "ok": true,
+      "previousRunId": "75280396985546a08059d5907911199d",
+      "previousSummarySha256": "da4b83c7d5549e4385abab4057726adb0478b88267d6fab8a7c9a330537994b3",
+      "summarySha256": "e3a5867477688d363d93f3c64b102eac6f6a448d997dcb3d47192659937cd055",
+      "total": 1,
+      "closures": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteIdentity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true
+      },
+      "summary": "verification/a211/inventory-area-01/14-a187-standard-document-header-remark-regression-summary.json"
+    }
+  ],
+  "expected": 14
+}

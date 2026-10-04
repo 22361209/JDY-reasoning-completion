@@ -1,0 +1,17 @@
+{
+  "runId": "25d5055bc1ae443da992f4cf4e58e0e0",
+  "token": "6e462211ffc95711",
+  "sourceFile": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-6e462211ffc95711/0017-confirmed-mutation.json",
+  "sourceSha256": "1b917a6fa36a79f4f6d715ba4c0e788de515bca455acf385545f1ae3e69d4fe5",
+  "sqlSha256": "0faf75971cf2be73bf928f519180224dbb8d563922f643e8f8a0221a81479da4",
+  "frozenScriptSha256": "ca537ee18533b2e1358e1a30357bf136c3adecf5de810548845fd2bbc87cf463",
+  "scope": "Only all original fixture UUIDs with the exact last confirmed full snapshot; no inferred writes or shared counters",
+  "tableCount": 54,
+  "expectedBusinessRows": 1022,
+  "roleRows": 2,
+  "observedAt": "2026-10-04T06:28:46.619Z",
+  "ok": true,
+  "originalFailureRetained": true,
+  "stockDigestsRestored": true,
+  "completedAt": "2026-10-04T06:28:47.276Z"
+}

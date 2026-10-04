@@ -368,6 +368,7 @@
         <DataListPage
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
+          :stock-alert-product="stockAlertProductContext"
           :locked="false"
           locked-object-id=""
           @push-down-sales-out="openDeliveryNoticeFromSalesOrder"
@@ -392,6 +393,7 @@
           :status-updating="activeMasterRecord.statusUpdating"
           :version-valid="!activeMasterRecord.sparsePatch || activeMasterRecord.version !== null"
           :can-maintain="canMaintainActiveMasterRecord"
+          :can-view-stock-alert="session.hasPermission('inventory.stock.view')"
           :allow-delete="activeMasterRecord.allowDelete"
           :title="activeMasterRecord.title"
           :fields="activeMasterRecord.fields"
@@ -410,6 +412,7 @@
           @edit-record="editActiveMasterRecord"
           @update-field="updateActiveMasterField"
           @create-lookup="openMasterLookupMaintenance"
+          @open-stock-alert="openActiveProductStockAlert"
         />
         <SalesOrderForm
           v-else-if="isSalesOrderForm"
@@ -947,6 +950,8 @@ import SettlementDocumentForm from "../modules/finance/SettlementDocumentForm.vu
 import CashTransferForm from "../modules/finance/CashTransferForm.vue";
 import type { SettlementCurrency, SettlementKind } from "../services/financeApi";
 import MasterDataRecordPage from "../modules/master-data/MasterDataRecordPage.vue";
+import { isProductReferencePriceField, normalizeProductReferencePrice } from "../modules/master-data/product/referencePrice";
+import { stockAlertListEntry, type StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import { masterDataDefinitions } from "../modules/master-data/registry";
 import { canEditMasterDataRecord, isMasterDataFieldEditable, isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import MasterDataImportPage from "../modules/master-data/import/MasterDataImportPage.vue";
@@ -1082,6 +1087,7 @@ const stockCountGainTabId = "stock-count-gain-form";
 const stockCountLossTabId = "stock-count-loss-form";
 const masterDataImportTabId = "master-data-import";
 const numberingRuleSettingsTabId = "numbering-rule-settings";
+const stockAlertProductContext = ref<StockAlertProductContext | null>(null);
 const masterRecords = reactive<Record<string, MasterRecordState>>({});
 const activeMasterRecord = computed(() => masterRecords[tabs.activeTabId.value] ?? null);
 const activeReportDefinition = computed(() => tabs.activeTab.value.kind === "report"
@@ -1275,6 +1281,7 @@ const isSalesOrderForm = computed(() => tabs.activeTab.value.id === "sales-order
 const isSalesQuoteForm = computed(() => tabs.activeTab.value.id === salesQuoteTabId);
 watch(() => session.accountSetCode.value, (code) => {
   selectedAccountSetCode.value = code;
+  stockAlertProductContext.value = null;
 });
 function downstreamReverseImpact(doc: DownstreamDocumentRef) {
   const qty = formatQty(doc.qty);
@@ -1313,9 +1320,12 @@ function selectModule(name: string) {
   activeModuleName.value = name;
   modulePanelOpen.value = true;
 }
-async function openEntry(entry: ShellEntry) {
+async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProductContext | null = null) {
   if (!canOpenEntry(entry)) {
     return;
+  }
+  if (entry.id === stockAlertListEntry.id) {
+    stockAlertProductContext.value = stockAlertProduct;
   }
   const settlementReadOnlyEntry = [receiptTabId, paymentTabId].includes(entry.id) && !session.hasPermission("finance.settle");
   const effectiveEntry = settlementReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
@@ -1356,6 +1366,16 @@ async function openEntry(entry: ShellEntry) {
   }
   modulePanelOpen.value = false;
   suppressNavigationUntil.value = Date.now() + 250;
+}
+
+function openActiveProductStockAlert() {
+  const record = activeMasterRecord.value;
+  if (!record || record.type !== "product" || !record.originalCode || record.statusUpdating
+    || !session.hasPermission("inventory.stock.view")) return;
+  void openEntry(stockAlertListEntry, {
+    productCode: record.originalCode,
+    productName: record.originalForm.name || record.form.name
+  });
 }
 
 function openQueryEntry(entry: ShellEntry) {
@@ -3246,7 +3266,18 @@ async function saveActiveMasterRecord() {
       result = await updateMasterData(record.type, record.originalCode, { ...record.form });
     }
   } else {
-    result = await createMasterData(record.type, buildMasterDataCreatePayload(record));
+    const payload = buildMasterDataCreatePayload(record);
+    if (record.type === "product") {
+      for (const field of record.fields.filter((candidate) => isProductReferencePriceField(candidate.name))) {
+        const serialized = serializeMasterDataPatchValue(field, payload[field.name] ?? "", record.type);
+        if (serialized.error) {
+          record.error = serialized.error;
+          return;
+        }
+        payload[field.name] = String(serialized.value ?? "");
+      }
+    }
+    result = await createMasterData(record.type, payload);
   }
   if (!result.ok) {
     record.error = result.message;
@@ -3433,7 +3464,7 @@ function buildMasterDataPatch(record: MasterRecordState) {
       if (!isMasterDataFieldEditable(record.type, record.form.auditStatus, field.name)) {
         return { changes: {}, error: `${field.label}在已审核后不能直接修改。` };
       }
-      const serialized = serializeMasterDataPatchValue(field, currentValue);
+      const serialized = serializeMasterDataPatchValue(field, currentValue, record.type);
       if (serialized.error) {
         return { changes: {}, error: serialized.error };
       }
@@ -3460,7 +3491,7 @@ function isMasterDataPatchField(field: MasterDataField) {
     && !["code", "systemNo", "version", "auditStatus", "status", "enabled"].includes(field.name);
 }
 
-function serializeMasterDataPatchValue(field: MasterDataField, rawValue: string): { value: MasterDataPatchValue; error: string } {
+function serializeMasterDataPatchValue(field: MasterDataField, rawValue: string, masterType?: string): { value: MasterDataPatchValue; error: string } {
   const value = rawValue.trim();
   if (!value && !field.required) {
     return { value: null, error: "" };
@@ -3470,6 +3501,13 @@ function serializeMasterDataPatchValue(field: MasterDataField, rawValue: string)
       return { value: false, error: `${field.label}格式不正确。` };
     }
     return { value: value === "true", error: "" };
+  }
+  if (masterType === "product" && isProductReferencePriceField(field.name)) {
+    try {
+      return { value: normalizeProductReferencePrice(rawValue), error: "" };
+    } catch (error) {
+      return { value: null, error: `${field.label}${error instanceof Error ? error.message : "格式不正确。"}` };
+    }
   }
   if (field.type === "number") {
     const number = Number(value);

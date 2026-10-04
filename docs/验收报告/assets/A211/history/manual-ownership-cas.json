@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "from": "process-ownership-incomplete",
+  "to": "docker-closure-incomplete",
+  "revision": 126,
+  "reviewSha256": "88b5bdfb9158e4e5450f7d3d397b1d456e6912d1557cff76024736e7dde4a060",
+  "ownerAfterSha256": "08aa8e55d603ed6bd719c285348a109e419622a2e8f7f33cce7ee4d81010b0e5",
+  "originalDiagnosticUnchanged": true
+}

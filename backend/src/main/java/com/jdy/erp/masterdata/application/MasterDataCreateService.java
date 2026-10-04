@@ -191,9 +191,9 @@ public class MasterDataCreateService {
         values.put("isSubcontract", checked(payload, "isSubcontract"));
         values.put("taxRate", decimalOrDefault(payload, "taxRate", BigDecimal.valueOf(13)));
         values.put("defaultSalePrice", defaultSalePrice(payload));
-        values.put("costPrice", optionalDecimal(payload, "costPrice", "成本价"));
-        values.put("minSalePrice", optionalDecimal(payload, "minSalePrice", "最低销售价"));
-        values.put("purchasePrice", optionalDecimal(payload, "purchasePrice", "采购价"));
+        values.put("costPrice", optionalReferencePrice(payload, "costPrice", "参考成本"));
+        values.put("minSalePrice", optionalReferencePrice(payload, "minSalePrice", "最低销售价"));
+        values.put("purchasePrice", optionalReferencePrice(payload, "purchasePrice", "采购价"));
         values.put("maxPurchasePrice", optionalDecimal(payload, "maxPurchasePrice", "最高采购价"));
         values.put("subcontractPrice", optionalDecimal(payload, "subcontractPrice", "委外价"));
         values.put("wholesalePrice", optionalDecimal(payload, "wholesalePrice", "批发价"));
@@ -308,7 +308,9 @@ public class MasterDataCreateService {
                 min_stock_qty, safety_stock_qty, max_stock_qty, remark, drawing_file_name, drawing_file_data, image_file_names, image_file_data, enabled
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid, ?, ?::uuid, ?, ?, ?, ?, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            RETURNING id::text AS id, system_no::text AS "systemNo", code, name
+            RETURNING id::text AS id, system_no::text AS "systemNo", code, name,
+                      purchase_price::text AS "purchasePrice", cost_price::text AS "costPrice",
+                      min_sale_price::text AS "minSalePrice"
             """,
             validated.code(),
             validated.name(),
@@ -803,6 +805,11 @@ public class MasterDataCreateService {
             return null;
         }
         return parseNonNegativeDecimal(value, label);
+    }
+
+    private BigDecimal optionalReferencePrice(Map<String, String> payload, String field, String label) {
+        var value = payload.get(field);
+        return value == null || value.isBlank() ? null : ProductReferencePrice.parse(value, label);
     }
 
     private BigDecimal parseNonNegativeDecimal(String value, String label) {

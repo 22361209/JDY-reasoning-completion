@@ -787,9 +787,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    issue_method AS "issueMethod",
                    trim(to_char(tax_rate, 'FM9999999990.####')) AS "taxRate",
                    trim(to_char(default_sale_price, 'FM9999999990.00')) AS "defaultSalePrice",
-                   trim(to_char(cost_price, 'FM9999999990.00')) AS "costPrice",
-                   trim(to_char(min_sale_price, 'FM9999999990.00')) AS "minSalePrice",
-                   trim(to_char(purchase_price, 'FM9999999990.00')) AS "purchasePrice",
+                   cost_price::text AS "costPrice",
+                   min_sale_price::text AS "minSalePrice",
+                   purchase_price::text AS "purchasePrice",
                    trim(to_char(max_purchase_price, 'FM9999999990.00')) AS "maxPurchasePrice",
                    trim(to_char(subcontract_price, 'FM9999999990.00')) AS "subcontractPrice",
                    trim(to_char(wholesale_price, 'FM9999999990.00')) AS "wholesalePrice",
@@ -1039,10 +1039,15 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    w.name AS warehouse,
                    trim(to_char(b.qty_on_hand, 'FM9999999990.####')) AS "onHand",
                    trim(to_char(b.qty_available, 'FM9999999990.####')) AS available,
-                   CASE WHEN b.qty_available <= 20 THEN '低库存' ELSE '正常' END AS status
+                   CASE
+                       WHEN b.qty_available < s.safety_qty THEN '低库存'
+                       WHEN s.max_qty IS NOT NULL AND b.qty_available > s.max_qty THEN '高库存'
+                       ELSE '正常'
+                   END AS status
             FROM inv_stock_balance b
             JOIN md_product p ON p.id = b.product_id
             JOIN md_warehouse w ON w.id = b.warehouse_id
+            LEFT JOIN inv_safety_stock_setting s ON s.product_id = b.product_id AND s.warehouse_id = b.warehouse_id
             WHERE b.account_set_id = ?::uuid
             ORDER BY p.code, w.code
             """, inventoryScopeId());

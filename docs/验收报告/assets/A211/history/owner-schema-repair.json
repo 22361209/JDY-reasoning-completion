@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "reason": "Remove only the extra root-added owner field rejected by strict Java schema; retain review in diagnostic string and original diagnostic fields unchanged",
+  "state": "docker-closure-incomplete",
+  "ownerRevision": 127,
+  "ackPreservedSha256": "fecbfeff07c487596356efd1e062bce7408e37d8f82a9f6afd606034cd805c54",
+  "privateEmpty": true,
+  "standardRecoveryStillRequired": true
+}

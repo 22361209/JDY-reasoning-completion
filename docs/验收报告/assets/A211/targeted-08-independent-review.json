@@ -1,0 +1,22 @@
+{
+  "taskId": "A211",
+  "runId": "9ac66ab9ffe244628b25269a0963b7bb",
+  "reviewer": "/root/a214_readonly_design",
+  "result": "PASS for targeted business and cleanup only; final CSS/area pending",
+  "parentSha256": "bf22ce6ff491f32b262a10eb164b5b8f2de4d97f5e37cac06d7d53d620efde93",
+  "childSha256": "dba38d4a3e24f2127288e684ae811e3393528ee27dcd58648aafc78d018db34a",
+  "namedAssertions": 21,
+  "pngCount": 7,
+  "domCount": 7,
+  "csvCount": 3,
+  "verified": [
+    "21 assertions and parent cleanup contracts",
+    "artifact hashes, token and capture times",
+    "CSV 1009 rows, empty header, 1005 sorted API rows",
+    "six decimal prices and numeric boundary",
+    "formula neutralization and quote/newline escaping",
+    "private final snapshot closed with no failure"
+  ],
+  "fixedRootJson": "Retains old token043476d6d266cf7b FAIL by standard artifact baseline restoration at run-regression-tier.mjs928 and1026; current run result uses unique token directory and parent stdout tail",
+  "visualPending": "Long product name overlap found; local table width/ellipsis/title fixed after targeted08, to verify in area"
+}

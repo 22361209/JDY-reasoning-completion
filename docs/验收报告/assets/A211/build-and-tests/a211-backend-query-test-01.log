@@ -1,0 +1,43 @@
+[backend-test] JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< com.jdy:jdy-erp >---------------------------
+[INFO] Building jdy-erp 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ jdy-erp ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 131 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ jdy-erp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ jdy-erp ---
+[INFO] skip non existing resourceDirectory /Users/linzhenyue/Projects/JDY 推理补完/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ jdy-erp ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ jdy-erp ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.jdy.erp.system.application.list.DefaultSqlListQueryIntegrationTest
+A198_MATRIX {"ap-payable-list/header":2,"ap-payable-list/detail":2,"ap-payment-form-list/header":2,"ap-payment-form-list/detail":2,"ar-receipt-form-list/header":2,"ar-receipt-form-list/detail":2,"ar-receivable-list/header":2,"ar-receivable-list/detail":2,"bom-list/header":2,"bom-list/detail":2,"customer-master-list/header":3,"customer-master-list/detail":3,"delivery-notice-form-list/header":2,"delivery-notice-form-list/detail":4,"employee-master-list/header":2,"employee-master-list/detail":2,"employee-master-selector/header":2,"employee-master-selector/detail":2,"financial-account-master-list/header":2,"financial-account-master-list/detail":2,"financial-account-master-selector/header":2,"financial-account-master-selector/detail":2,"inventory-query-list/header":3,"inventory-query-list/detail":3,"kit-analysis-list/header":2,"kit-analysis-list/detail":2,"material-issue-form-list/header":2,"material-issue-form-list/detail":4,"material-issue-list/header":2,"material-issue-list/detail":4,"other-in-form-list/header":2,"other-in-form-list/detail":4,"other-in-list/header":2,"other-in-list/detail":4,"other-out-form-list/header":2,"other-out-form-list/detail":4,"other-out-list/header":2,"other-out-list/detail":4,"outsourcing-issue-list/header":4,"outsourcing-issue-list/detail":4,"outsourcing-receipt-list/header":4,"outsourcing-receipt-list/detail":4,"outsourcing-return-list/header":4,"outsourcing-return-list/detail":4,"outsourcing-scrap-list/header":4,"outsourcing-scrap-list/detail":4,"outsourcing-surface-list/header":2,"outsourcing-surface-list/detail":2,"outsourcing-work-order-list/header":4,"outsourcing-work-order-list/detail":4,"payable-list/header":2,"payable-list/detail":2,"product-category-list/header":15,"product-category-list/detail":15,"product-in-form-list/header":2,"product-in-form-list/detail":4,"product-in-list/header":2,"product-in-list/detail":4,"product-master-list/header":3,"product-master-list/detail":3,"product-name-list/header":3,"product-name-list/detail":3,"production-department-list/header":5,"production-department-list/detail":5,"production-plan-list/header":2,"production-plan-list/detail":2,"production-task-form-list/header":2,"production-task-form-list/detail":2,"production-task-list/header":2,"production-task-list/detail":2,"purchase-in-form-list/header":2,"purchase-in-form-list/detail":4,"purchase-in-list/header":2,"purchase-in-list/detail":4,"purchase-order-form-list/header":2,"purchase-order-form-list/detail":4,"purchase-plan-list/header":2,"purchase-plan-list/detail":2,"purchase-requisition-list/header":2,"purchase-requisition-list/detail":2,"purchase-return-form-list/header":2,"purchase-return-form-list/detail":4,"purchase-return-list/header":2,"purchase-return-list/detail":4,"purchase-summary-report/header":2,"purchase-summary-report/detail":2,"receivable-list/header":2,"receivable-list/detail":2,"role-list/header":3,"role-list/detail":3,"sales-out-form-list/header":2,"sales-out-form-list/detail":4,"sales-out-list/header":2,"sales-out-list/detail":4,"sales-quote-form-list/header":2,"sales-quote-form-list/detail":4,"sales-return-form-list/header":2,"sales-return-form-list/detail":4,"stock-alert-list/header":3,"stock-alert-list/detail":3,"stock-count-form-list/header":2,"stock-count-form-list/detail":4,"stock-count-gain-form-list/header":2,"stock-count-gain-form-list/detail":4,"stock-count-gain-list/header":2,"stock-count-gain-list/detail":4,"stock-count-list/header":2,"stock-count-list/detail":4,"stock-count-loss-form-list/header":2,"stock-count-loss-form-list/detail":4,"stock-count-loss-list/header":2,"stock-count-loss-list/detail":4,"stock-transfer-form-list/header":2,"stock-transfer-form-list/detail":4,"stock-transfer-list/header":2,"stock-transfer-list/detail":4,"supplier-master-list/header":2,"supplier-master-list/detail":2,"supplier-master-selector/header":2,"supplier-master-selector/detail":2,"task-track-report/header":2,"task-track-report/detail":2,"unit-master-list/header":10,"unit-master-list/detail":10,"user-role-list/header":3,"user-role-list/detail":3,"warehouse-master-list/header":8,"warehouse-master-list/detail":8,"warehouse-master-selector/header":8,"warehouse-master-selector/detail":8}
+A198_SCALE 10000 rows, page=200, milliseconds=[293, 291, 301]
+A198_SCALE 50000 rows, page=200, milliseconds=[1658, 1556, 1522]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.46 s -- in com.jdy.erp.system.application.list.DefaultSqlListQueryIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.316 s
+[INFO] Finished at: 2026-10-04T13:03:47+08:00
+[INFO] ------------------------------------------------------------------------

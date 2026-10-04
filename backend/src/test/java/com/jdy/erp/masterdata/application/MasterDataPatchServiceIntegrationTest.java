@@ -57,6 +57,81 @@ class MasterDataPatchServiceIntegrationTest {
     private TenantDataSourceRegistry tenantDataSourceRegistry;
 
     @Test
+    void referencePricesKeepExactCreatePatchAndNonPriceMaintenanceValues() {
+        var code = "CP-A211-PRICE-" + suffix();
+        maintainAuditedProductName(code);
+        var created = controller.create("product", Map.of(
+            "code", code, "name", code, "category", "成品总成", "unit", "只",
+            "purchasePrice", "999999999999.999999", "costPrice", "0.123456", "minSalePrice", "0"
+        ));
+        assertThat(created).containsEntry("purchasePrice", "999999999999.999999")
+            .containsEntry("costPrice", "0.123456").containsEntry("minSalePrice", "0.000000");
+        assertThat(jdbcTemplate.queryForObject("SELECT purchase_price FROM md_product WHERE code = ?", BigDecimal.class, code))
+            .isEqualByComparingTo("999999999999.999999");
+        var priceChanges = changes(
+            "purchasePrice", 0.123456, "costPrice", "999999999999.999999",
+            "minSalePrice", 0.000001
+        );
+        assertThat(priceChanges.get("minSalePrice")).isInstanceOf(com.fasterxml.jackson.databind.node.DoubleNode.class);
+        assertThat(priceChanges.get("minSalePrice").decimalValue().scale()).isEqualTo(7);
+        var result = service.patch("product", code, version("md_product", code), priceChanges);
+        assertThat(result.body()).containsEntry("purchasePrice", "0.123456")
+            .containsEntry("costPrice", "999999999999.999999").containsEntry("minSalePrice", "0.000001");
+        var maintained = assertOnlyChanged("product", "md_product", code, "remark", "remark", text("只修改备注"));
+        assertThat(maintained.body()).containsEntry("purchasePrice", "0.123456")
+            .containsEntry("costPrice", "999999999999.999999").containsEntry("minSalePrice", "0.000001");
+        assertStatus(HttpStatus.CONFLICT, () -> service.patch("product", code, result.version(), changes("costPrice", "1")));
+        var cleared = service.patch("product", code, maintained.version(), changes("costPrice", null));
+        assertThat(cleared.body()).containsEntry("costPrice", null).containsEntry("purchasePrice", "0.123456");
+    }
+
+    @Test
+    void invalidReferencePricesAreRejectedBeforeAnyPatchWriteWithoutWideningOtherDecimals() {
+        var code = "CP-A211-INVALID-" + suffix();
+        maintainAuditedProductName(code);
+        controller.create("product", Map.of(
+            "code", code, "name", code, "category", "成品总成", "unit", "只",
+            "purchasePrice", "0.123456", "costPrice", "0.000001", "minSalePrice", "999999999999.999999"
+        ));
+        var before = row("md_product", code);
+        var currentVersion = version("md_product", code);
+        for (var field : List.of("purchasePrice", "costPrice", "minSalePrice")) {
+            for (var invalid : List.<Object>of(
+                "0.1234567", "1.0000000", "1000000000000", "999999999999.9999999",
+                "-0.000001", "", " ", " 1", "1 ", "1e-6", "+1", ".5", "1.", "NaN", "Infinity",
+                new BigDecimal("0.0000001"), new BigDecimal("1000000000000"), -1,
+                true, List.of(1), Map.of("value", "1")
+            )) {
+                assertStatus(HttpStatus.BAD_REQUEST, () -> service.patch("product", code, currentVersion,
+                    changes("remark", "不得写入", field, invalid)));
+                assertThat(row("md_product", code)).as(field + " rejects " + invalid).isEqualTo(before);
+            }
+        }
+        for (var field : List.of("taxRate", "netWeight", "grossWeight", "defaultSalePrice", "minStockQty")) {
+            assertStatus(HttpStatus.BAD_REQUEST, () -> service.patch("product", code, currentVersion, changes(field, "1.234567")));
+        }
+        assertThat(row("md_product", code)).isEqualTo(before);
+    }
+
+    @Test
+    void referencePriceCreateRejectsRoundingAndOverflowAndKeepsOptionalEmptyValues() {
+        var code = "CP-A211-CREATE-" + suffix();
+        maintainAuditedProductName(code);
+        for (var field : List.of("purchasePrice", "costPrice", "minSalePrice")) {
+            for (var invalid : List.of("0.1234567", "1000000000000", "999999999999.9999999", "-1", "1e-6", "+1", " 1")) {
+                var payload = new LinkedHashMap<>(Map.of("code", code, "name", code, "category", "成品总成", "unit", "只"));
+                payload.put(field, invalid);
+                assertStatus(HttpStatus.BAD_REQUEST, () -> controller.create("product", payload));
+                assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM md_product WHERE code = ?", Long.class, code)).isZero();
+            }
+        }
+        var created = controller.create("product", Map.of(
+            "code", code, "name", code, "category", "成品总成", "unit", "只", "purchasePrice", "", "costPrice", ""
+        ));
+        assertThat(created).containsEntry("purchasePrice", null).containsEntry("costPrice", null).containsEntry("minSalePrice", null);
+    }
+
+    @Test
     void sparsePatchPreservesEveryUndeclaredColumnForAllFourTypes() {
         var suffix = suffix();
         var productCode = "CP-A138-" + suffix;

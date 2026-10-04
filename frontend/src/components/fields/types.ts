@@ -26,6 +26,7 @@ export interface FieldDefinition {
   lookup?: FieldLookupDefinition;
   section?: string;
   type?: "text" | "number" | "textarea" | "checkbox" | "file";
+  step?: string;
   accept?: string;
   multiple?: boolean;
   maxFiles?: number;

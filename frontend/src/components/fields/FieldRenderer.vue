@@ -106,7 +106,7 @@
       v-else
       :value="value"
       :type="field.type === 'number' ? 'number' : 'text'"
-      :step="field.type === 'number' ? '0.01' : undefined"
+      :step="field.type === 'number' ? field.step ?? '0.01' : undefined"
       :placeholder="field.placeholder"
       :readonly="field.readonly"
       :disabled="disabled"

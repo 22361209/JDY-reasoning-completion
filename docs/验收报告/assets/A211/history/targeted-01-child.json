@@ -1,0 +1,42 @@
+{
+  "ok": false,
+  "token": "043476d6d266cf7b",
+  "run": "A211-043476d6d266cf7b",
+  "assertions": [],
+  "screenshots": [],
+  "artifacts": [],
+  "cleanup": false,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-043476d6d266cf7b",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-043476d6d266cf7b/0007-final.json",
+      "sha256": "f607f9aa78d86a299826e30f4be14e0407159876d10f1987c983611740ea9aef"
+    },
+    "failed": false
+  },
+  "limits": [
+    "Only this run UUID/code fixtures are removed; shared sequence counters are never rewound.",
+    "CSV bytes and decoded cells are checked; automatic parsing by every spreadsheet program is not claimed.",
+    "The current new/detail pages are exercised; the legacy product dialog reuses the same retired-field definition but is not separately mounted."
+  ],
+  "startedAt": "2026-10-04T05:11:14.718Z",
+  "untouchedStockScopes": [
+    "public.inv_stock_balance",
+    "public.inv_safety_stock_setting"
+  ],
+  "failure": {
+    "phase": "initialize",
+    "kind": "Error",
+    "message": "A211 operation failed; see private recovery evidence"
+  },
+  "cleanupFailures": [
+    {
+      "stage": "role-CAS",
+      "phase": "cleanup",
+      "kind": "Error",
+      "message": "A211 operation failed; see private recovery evidence"
+    }
+  ],
+  "unknownOutcome": true,
+  "generatedAt": "2026-10-04T05:12:07.235Z"
+}

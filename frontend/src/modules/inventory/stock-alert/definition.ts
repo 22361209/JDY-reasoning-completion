@@ -6,3 +6,8 @@ export const stockAlertListEntry = {
   queryable: true,
   permission: "inventory.stock.view"
 } as const;
+
+export interface StockAlertProductContext {
+  productCode: string;
+  productName: string;
+}

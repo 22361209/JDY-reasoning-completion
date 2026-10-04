@@ -1,0 +1,105 @@
+{
+  "ok": false,
+  "token": "187af4e1a53b3dae",
+  "run": "A211-187af4e1a53b3dae",
+  "assertions": [
+    "真实POST创建三价 0.123456，返回和列表/详情完整保持，默认供应商/仓库真实引用",
+    "真实新建表单使用App创建序列化，三项大价POST为精确字符串且退役阈值未提交",
+    "真实POST创建三价 999999999999.999999，返回和列表/详情完整保持，默认供应商/仓库真实引用",
+    "真实页面保存→精确字符串PATCH→列表→数据库→刷新重开三价 0.123456",
+    "真实页面保存→精确字符串PATCH→列表→数据库→刷新重开三价 999999999999.999999",
+    "物料详情不再显示三项旧库存阈值，历史兼容值保持原行",
+    "真实默认供应商selector保存/刷新重开；非价格dirty PATCH仅含供应商且不覆盖大参考价",
+    "旧version409且原行不变",
+    "已引用身份保护且原行不变",
+    "三价超六位拒绝且原行不变",
+    "三价整数越界拒绝且原行不变",
+    "价格字符串指数拒绝且原行不变",
+    "低权维护403且原行不变"
+  ],
+  "screenshots": [
+    "verification/a211/187af4e1a53b3dae/create-reference-price-boundary.png",
+    "verification/a211/187af4e1a53b3dae/reference-prices-six-decimals.png",
+    "verification/a211/187af4e1a53b3dae/reference-prices-boundary.png"
+  ],
+  "artifacts": [
+    {
+      "name": "create-reference-price-boundary",
+      "path": "verification/a211/187af4e1a53b3dae/create-reference-price-boundary.png",
+      "sha256": "34b4f0750d42589e69995bc9dbaf80b1f88481582143e09a5238f8b1b0bd2e28",
+      "dom": "verification/a211/187af4e1a53b3dae/create-reference-price-boundary-dom.txt",
+      "domSha256": "11a9bc67fbe8da847dc2ce38571c1c04f4be23ba123a8f974373efebf6608200",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T05:20:59.863Z",
+      "token": "187af4e1a53b3dae"
+    },
+    {
+      "name": "reference-prices-six-decimals",
+      "path": "verification/a211/187af4e1a53b3dae/reference-prices-six-decimals.png",
+      "sha256": "9588798b6c1e0d1bde7e80dd9cd7b0e29bbd90006e671c18982227d071ae4572",
+      "dom": "verification/a211/187af4e1a53b3dae/reference-prices-six-decimals-dom.txt",
+      "domSha256": "7e5f30c8fd0f6db0da1fda71a197db72cf9836f0d8b2ce547e47331a06e59c63",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T05:21:16.400Z",
+      "token": "187af4e1a53b3dae"
+    },
+    {
+      "name": "reference-prices-boundary",
+      "path": "verification/a211/187af4e1a53b3dae/reference-prices-boundary.png",
+      "sha256": "145691d0aabde187d0306a98729e03456df9f63c782cab9f60362e464bc09e1b",
+      "dom": "verification/a211/187af4e1a53b3dae/reference-prices-boundary-dom.txt",
+      "domSha256": "b1b63b19cab729a73a1754004663d336d029b65f64c31b074f807db0ade65880",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T05:21:24.480Z",
+      "token": "187af4e1a53b3dae"
+    }
+  ],
+  "cleanup": true,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-187af4e1a53b3dae",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-187af4e1a53b3dae/0018-final.json",
+      "sha256": "c8a9009fb3940a86caaa48d55389e5653f586abbd87cbffddc9f0c1cc18460b0"
+    },
+    "failed": false
+  },
+  "limits": [
+    "Only this run UUID/code fixtures are removed; shared sequence counters are never rewound.",
+    "CSV bytes and decoded cells are checked; automatic parsing by every spreadsheet program is not claimed.",
+    "The current new/detail pages are exercised; the legacy product dialog reuses the same retired-field definition but is not separately mounted."
+  ],
+  "startedAt": "2026-10-04T05:20:40.947Z",
+  "untouchedStockScopes": [
+    "public.inv_stock_balance",
+    "public.inv_safety_stock_setting"
+  ],
+  "createIntent": {
+    "code": "A211-187af4e1a53b3dae-createdLarge",
+    "requestSha256": "a3d1500a63e5e16cb1b028409be39d4bff22d1b111fd9016de3c9fdcabae7deb"
+  },
+  "failure": {
+    "phase": "create-and-prices",
+    "kind": "AssertionError",
+    "message": "A211 operation failed; see private recovery evidence"
+  },
+  "businessRemoved": true,
+  "roleRemoved": true,
+  "cleanupFailures": [],
+  "unknownOutcome": false,
+  "generatedAt": "2026-10-04T05:22:21.397Z"
+}

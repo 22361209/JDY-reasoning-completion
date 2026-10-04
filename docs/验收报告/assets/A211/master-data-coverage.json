@@ -1,0 +1,190 @@
+{
+  "type": "cross-run coverage, not a single 35/35 pass",
+  "originalArea": {
+    "runId": "e3553e7a595d4642b77e3ee816046923",
+    "passed": 34,
+    "failed": 1,
+    "skipped": 0
+  },
+  "coverage": 35,
+  "expected": 35,
+  "unchangedBusinessSource": true,
+  "compatibility": "area-source-compatibility.json",
+  "entries": {
+    "scripts/a59-formal-login-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a90-numbering-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a85-finance-posting-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a86-other-stock-in-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a87-other-stock-out-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a93-sales-out-source-selection-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a94-tax-amount-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a105-bill-lifecycle-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a108-delivery-notice-reservation-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a110-table-display-brand-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a176-uat-defects-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a179-warehouse-selector-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a23-entry-paste-conflict-candidates-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a25-entry-paste-conflict-keyboard-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a26-selector-next-field-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a56-backend-permission-guard-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a96-master-selector-dialog-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a103-price-memory-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a113b-unit-price-bulk-fill-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a115-metadata-definition-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a116-production-plan-pushdown-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a116b-production-source-chain-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a138-master-data-sparse-patch-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a160-master-data-publication-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a140-employee-financial-account-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a143-master-data-import-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a143-master-data-import-migration-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a184-a166-usability-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a186-selector-bom-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a186-permission-masterdata-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a198-database-pagination-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a209-master-maintenance-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    },
+    "scripts/a210-material-capability-regression.mjs": {
+      "runId": "a26ef09367d344a289064f9ac3f96f47",
+      "ok": true,
+      "source": "a210-protocol-targeted-01-summary.json"
+    },
+    "scripts/a211-product-master-usability-regression.mjs": {
+      "runId": "e3553e7a595d4642b77e3ee816046923",
+      "ok": true,
+      "source": "master-data-area-01-summary.json"
+    }
+  }
+}

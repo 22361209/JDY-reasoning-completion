@@ -1,0 +1,117 @@
+{
+  "ok": false,
+  "token": "5b2e27babfb1308c",
+  "run": "A211-5b2e27babfb1308c",
+  "assertions": [
+    "真实POST创建三价 0.123456，返回和列表/详情完整保持，默认供应商/仓库真实引用",
+    "真实新建表单使用App创建序列化，三项大价POST为精确字符串且退役阈值未提交",
+    "真实POST创建三价 999999999999.999999，返回和列表/详情完整保持，默认供应商/仓库真实引用",
+    "真实页面保存→精确字符串PATCH→列表→数据库→刷新重开三价 0.123456",
+    "真实页面保存→精确字符串PATCH→列表→数据库→刷新重开三价 999999999999.999999",
+    "物料详情不再显示三项旧库存阈值，历史兼容值保持原行",
+    "真实默认供应商selector保存/刷新重开；非价格dirty PATCH仅含供应商且不覆盖大参考价",
+    "旧version409且原行不变",
+    "已引用身份保护且原行不变",
+    "三价超六位拒绝且原行不变",
+    "三价整数越界拒绝且原行不变",
+    "价格字符串指数拒绝且原行不变",
+    "低权维护403且原行不变",
+    "旧JSON number数值1e-6兼容，完整大价恢复且其它decimal协议不改"
+  ],
+  "screenshots": [
+    "verification/a211/5b2e27babfb1308c/create-reference-price-boundary.png",
+    "verification/a211/5b2e27babfb1308c/reference-prices-six-decimals.png",
+    "verification/a211/5b2e27babfb1308c/reference-prices-boundary.png"
+  ],
+  "artifacts": [
+    {
+      "name": "create-reference-price-boundary",
+      "path": "verification/a211/5b2e27babfb1308c/create-reference-price-boundary.png",
+      "sha256": "f32a9edbfd5b9a3ce203f4cbb01e9ce7072a060baadfbb99f4c2f5c5a60b33df",
+      "dom": "verification/a211/5b2e27babfb1308c/create-reference-price-boundary-dom.txt",
+      "domSha256": "74eea11b9c9812c0d7af625753b1184af5a7c2b2478dca72d40d89a550d0a8ac",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T05:36:23.690Z",
+      "token": "5b2e27babfb1308c"
+    },
+    {
+      "name": "reference-prices-six-decimals",
+      "path": "verification/a211/5b2e27babfb1308c/reference-prices-six-decimals.png",
+      "sha256": "62bd55f3632585ae20e61d66bacc90f2c16c4ac5193a360bcdc4628ebde1e7ef",
+      "dom": "verification/a211/5b2e27babfb1308c/reference-prices-six-decimals-dom.txt",
+      "domSha256": "b91e48ee68eed2fbc4751860ad51e179282b987ce23a2405f1e7984503c9958f",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T05:36:39.608Z",
+      "token": "5b2e27babfb1308c"
+    },
+    {
+      "name": "reference-prices-boundary",
+      "path": "verification/a211/5b2e27babfb1308c/reference-prices-boundary.png",
+      "sha256": "75dffa1e153819fda1d0245f6613e68222fbbf29f9a73beeebbb2bae1fecca6a",
+      "dom": "verification/a211/5b2e27babfb1308c/reference-prices-boundary-dom.txt",
+      "domSha256": "ed1c88604c4e6a6dd062655ed7752826d5d9e73a856f8bd6cccb256c095e520b",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T05:36:47.671Z",
+      "token": "5b2e27babfb1308c"
+    }
+  ],
+  "cleanup": false,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-5b2e27babfb1308c",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-5b2e27babfb1308c/0020-final.json",
+      "sha256": "342b9dd70dcefd9417a7b9165791890c6340706ee98925457abf5fc87fdac2ee"
+    },
+    "failed": false
+  },
+  "limits": [
+    "Only this run UUID/code fixtures are removed; shared sequence counters are never rewound.",
+    "CSV bytes and decoded cells are checked; automatic parsing by every spreadsheet program is not claimed.",
+    "The current new/detail pages are exercised; the legacy product dialog reuses the same retired-field definition but is not separately mounted."
+  ],
+  "startedAt": "2026-10-04T05:36:04.152Z",
+  "untouchedStockScopes": [
+    "public.inv_stock_balance",
+    "public.inv_safety_stock_setting"
+  ],
+  "createIntent": {
+    "code": "A211-5b2e27babfb1308c-createdLarge",
+    "requestSha256": "a8ed210b577312e84f783f0095805cf1ba578bbfb26860fc6795b645629fa806"
+  },
+  "failure": {
+    "phase": "warehouse-alert",
+    "kind": "Error",
+    "message": "A211 operation failed; see private recovery evidence"
+  },
+  "cleanupFailures": [
+    {
+      "stage": "request-drain",
+      "phase": "cleanup",
+      "kind": "Error",
+      "message": "A211 operation failed; see private recovery evidence"
+    },
+    {
+      "stage": "browser-close",
+      "phase": "cleanup",
+      "kind": "Error",
+      "message": "A211 operation failed; see private recovery evidence"
+    }
+  ],
+  "unknownOutcome": true,
+  "generatedAt": "2026-10-04T05:47:31.152Z"
+}

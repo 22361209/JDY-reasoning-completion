@@ -1,0 +1,202 @@
+{
+  "ok": true,
+  "token": "8a70f5d25592a176",
+  "run": "A211-8a70f5d25592a176",
+  "assertions": [
+    "真实POST创建三价 0.123456，返回和列表/详情完整保持，默认供应商/仓库真实引用",
+    "真实新建表单使用App创建序列化，三项大价POST为精确字符串且退役阈值未提交",
+    "真实POST创建三价 999999999999.999999，返回和列表/详情完整保持，默认供应商/仓库真实引用",
+    "真实页面保存→精确字符串PATCH→列表→数据库→刷新重开三价 0.123456",
+    "真实页面保存→精确字符串PATCH→列表→数据库→刷新重开三价 999999999999.999999",
+    "物料详情不再显示三项旧库存阈值，历史兼容值保持原行",
+    "真实默认供应商selector保存/刷新重开；非价格dirty PATCH仅含供应商且不覆盖大参考价",
+    "旧version409且原行不变",
+    "已引用身份保护且原行不变",
+    "三价超六位拒绝且原行不变",
+    "三价整数越界拒绝且原行不变",
+    "价格字符串指数拒绝且原行不变",
+    "低权维护403且原行不变",
+    "旧JSON number数值1e-6兼容，完整大价恢复且其它decimal协议不改",
+    "物料真实入口显式选仓；available50/阈值20无预警→100差量50；另仓和其它tenant库存/设置完整摘要保持",
+    "库存查询提示使用同一按仓阈值，未沿用固定20",
+    "只读角色可在真实页面查看按仓设置，维护控件禁用且PUT/DELETE403",
+    "真实下载中文29列表头/BOM，筛选1009行全量超过1000；编码前导零文本、公式控制符、逗号引号换行及六位大价完整",
+    "真实载入旧v3列偏好后，列设置未复活三项退役阈值",
+    "空结果仍有完整中文表头；列筛选+倒序导出1005行忽略分页且三价六位数字语义保持",
+    "已审核采购/BOM完整历史字段和所有未获授权关联逐表不变"
+  ],
+  "screenshots": [
+    "verification/a211/8a70f5d25592a176/create-reference-price-boundary.png",
+    "verification/a211/8a70f5d25592a176/reference-prices-six-decimals.png",
+    "verification/a211/8a70f5d25592a176/reference-prices-boundary.png",
+    "verification/a211/8a70f5d25592a176/warehouse-alert-settings.png",
+    "verification/a211/8a70f5d25592a176/warehouse-alert-result.png",
+    "verification/a211/8a70f5d25592a176/warehouse-alert-readonly.png",
+    "verification/a211/8a70f5d25592a176/product-columns-and-csv.png"
+  ],
+  "artifacts": [
+    {
+      "name": "create-reference-price-boundary",
+      "path": "verification/a211/8a70f5d25592a176/create-reference-price-boundary.png",
+      "sha256": "ff94ebb0118853f2719bc7d0e8953421ea238a9ac9796653c5f6a2384ceb6ed2",
+      "dom": "verification/a211/8a70f5d25592a176/create-reference-price-boundary-dom.txt",
+      "domSha256": "90827ad502b4941bd320283f99b9d779b21637c4168ee2c31f85dad0042d62fa",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T07:21:55.859Z",
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "reference-prices-six-decimals",
+      "path": "verification/a211/8a70f5d25592a176/reference-prices-six-decimals.png",
+      "sha256": "e096e11a17f8d8a692195dfefa191c56850c88f08d069244ed81b04a702f72bc",
+      "dom": "verification/a211/8a70f5d25592a176/reference-prices-six-decimals-dom.txt",
+      "domSha256": "79c5c21ec492667db5588a7c96f86f29bf8f26e19c5ffe594a188fcb34fdc2f2",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T07:22:12.475Z",
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "reference-prices-boundary",
+      "path": "verification/a211/8a70f5d25592a176/reference-prices-boundary.png",
+      "sha256": "cb1913f0554536f4bc66f67763ea324bed6ceb95d4c8462e90aa07cf1d2be368",
+      "dom": "verification/a211/8a70f5d25592a176/reference-prices-boundary-dom.txt",
+      "domSha256": "22488d872e09ba058c02856a71c94d08dd0e5f016aa4e4e5fad485ecd1dc1f6f",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T07:22:19.780Z",
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "warehouse-alert-settings",
+      "path": "verification/a211/8a70f5d25592a176/warehouse-alert-settings.png",
+      "sha256": "858b9b81076d4a4fe8c65df3a06cacc43cc6394c3c5a30f55bf569f118f83135",
+      "dom": "verification/a211/8a70f5d25592a176/warehouse-alert-settings-dom.txt",
+      "domSha256": "9f5501435b645eb9710ce835c9c2eda763dc390a40b910a6724806aa8c92c794",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T07:22:50.473Z",
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "warehouse-alert-result",
+      "path": "verification/a211/8a70f5d25592a176/warehouse-alert-result.png",
+      "sha256": "ad794ef37b19397ded3d5a718242f7e6cea657b70697cdfffb90970c6905ce74",
+      "dom": "verification/a211/8a70f5d25592a176/warehouse-alert-result-dom.txt",
+      "domSha256": "d0983b5b62483e41f1c4f161de99b1c72ca70ff4994f6ed44855e14383814d51",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T07:22:50.531Z",
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "warehouse-alert-readonly",
+      "path": "verification/a211/8a70f5d25592a176/warehouse-alert-readonly.png",
+      "sha256": "a6c2e74701d3eb1dea24f6a501785ccf6a08838ba6b7c1c6cd7ec4ee0631a843",
+      "dom": "verification/a211/8a70f5d25592a176/warehouse-alert-readonly-dom.txt",
+      "domSha256": "eea47ba832665b831b9ec078967cf023e062a86fc9fc33f3c83eb4c181350d32",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1921,
+      "height": 1080,
+      "capturedAt": "2026-10-04T07:22:53.229Z",
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "products-filtered-all",
+      "path": "verification/a211/8a70f5d25592a176/products-filtered-all.csv",
+      "sha256": "d339e985e3aca680a198ec45e6819caebca2e1b9b02e47acac9e79b089dd014f",
+      "bytes": 227521,
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "product-columns-and-csv",
+      "path": "verification/a211/8a70f5d25592a176/product-columns-and-csv.png",
+      "sha256": "a77217c2620c202916021add7520b4fc45269166c2c005d5254b38e937e8b8f4",
+      "dom": "verification/a211/8a70f5d25592a176/product-columns-and-csv-dom.txt",
+      "domSha256": "114961b470702a6db9d329673970a5b61e5461cb65dbbc5550fc60369e9e5a33",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-04T07:22:54.581Z",
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "products-empty",
+      "path": "verification/a211/8a70f5d25592a176/products-empty.csv",
+      "sha256": "371920ad79fecde65d085b7179d94e994c71142560e7929a3326a51dfd204b30",
+      "bytes": 360,
+      "token": "8a70f5d25592a176"
+    },
+    {
+      "name": "products-filtered-sorted",
+      "path": "verification/a211/8a70f5d25592a176/products-filtered-sorted.csv",
+      "sha256": "8ddf8dbc7135f2b5293713957029b370991fa25a446a980a573deb92fe69e34b",
+      "bytes": 226468,
+      "token": "8a70f5d25592a176"
+    }
+  ],
+  "cleanup": true,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-8a70f5d25592a176",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-8a70f5d25592a176/0020-final.json",
+      "sha256": "94b1d33715c572507fe4210b02e22ebe086f9ac49254101c644d8f00d0b2b8df"
+    },
+    "failed": false
+  },
+  "limits": [
+    "Only this run UUID/code fixtures are removed; shared sequence counters are never rewound.",
+    "CSV bytes and decoded cells are checked; automatic parsing by every spreadsheet program is not claimed.",
+    "The current new/detail pages are exercised; the legacy product dialog reuses the same retired-field definition but is not separately mounted."
+  ],
+  "startedAt": "2026-10-04T07:21:37.099Z",
+  "untouchedStockScopes": [
+    "public.inv_stock_balance",
+    "public.inv_safety_stock_setting"
+  ],
+  "createIntent": {
+    "code": "A211-8a70f5d25592a176-createdLarge",
+    "requestSha256": "1b886200649b434e59d3cbd029b7c600581c23ad2677528b4d8f7f47564acf2c"
+  },
+  "finalPrices": {
+    "code": "009975743458353",
+    "version": 6,
+    "purchasePrice": "999999999999.999999",
+    "costPrice": "999999999999.999999",
+    "minSalePrice": "999999999999.999999",
+    "defaultSupplierCode": "A211-8a70f5d25592a176-supplier",
+    "auditStatus": "已审核"
+  },
+  "businessRemoved": true,
+  "roleRemoved": true,
+  "cleanupFailures": [],
+  "unknownOutcome": false,
+  "generatedAt": "2026-10-04T07:25:38.847Z"
+}

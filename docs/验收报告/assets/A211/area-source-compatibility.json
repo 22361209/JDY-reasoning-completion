@@ -1,0 +1,32 @@
+{
+  "reviewer": "root",
+  "task": "A211",
+  "masterDataAreaRun": "e3553e7a595d4642b77e3ee816046923",
+  "changedSinceArea": [
+    "scripts/a210-material-capability-regression.mjs (three assertion/evidence lines only)",
+    "docs/09, docs/12, docs/plans progress"
+  ],
+  "businessSourceChangedSinceArea": false,
+  "businessSourceHashes": {
+    "backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java": "adc5cbc4b5bf945024919c5d10cb8820116405efa7108bd93dde3df13f62f9b2",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java": "422b8297d83a79b9fb1c555f2cb53004d3ce1b9ba9085defb5aee0dc7089d003",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataPatchService.java": "e18abab9eacb2f513d1472215e9ee5320296031d7521c1258bb9d3e5b260de2a",
+    "backend/src/main/java/com/jdy/erp/masterdata/application/ProductReferencePrice.java": "5f78236b09b562c2c10094ad6c9db21f68e1f7a56abf340da2c6b6723ef58a19",
+    "backend/src/main/java/com/jdy/erp/system/api/ListStubController.java": "bad52ef2f6f9194434947aaba6056026b90896f6de8bf3694888cd86ee06e67e",
+    "backend/src/main/java/com/jdy/erp/system/application/list/ListExportColumnProvider.java": "a728730df272793aa8eaecf5faa2ef1ecd6e37f7e45c8c85faf6547d362b48b8",
+    "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+    "frontend/src/app/App.vue": "ae468faa6587f1206e08b3ad6cb3b20d4da931588d746fa504e253fccedd4b07",
+    "frontend/src/components/DataListPage.vue": "be933269c99de50916496cc75abe3e2992f301e143a840fa7efa03f4af18bf5b",
+    "frontend/src/components/fields/FieldRenderer.vue": "e7df41c01e82d99f7a1d93ec14d668da179ad567beeca2f9cef9afdb62b14ce2",
+    "frontend/src/components/fields/types.ts": "b3e2e84611251e54b05972c9aa8fbd7a3ce13e4d3a901ccb70e8e694896b420b",
+    "frontend/src/modules/inventory/stock-alert/definition.ts": "dd485124179a47d6b7e41e7dff60f07a56dbadc3f0c45847e27fb9587764ed55",
+    "frontend/src/modules/master-data/MasterDataRecordPage.vue": "03c73c6a8e364d63ca066e5892652a1d7104ad8aeeff7fe05f33438c46ddbe45",
+    "frontend/src/modules/master-data/product/fields.ts": "f3a408ce017ce7c13e26ab1d36d909ce4b87036a9d63fa4e525ace47863e09c4",
+    "frontend/src/modules/master-data/product/referencePrice.ts": "6be12e7411ed8ff4238fff543bcf180e8b20e658b737fe928ed9d85771256d93",
+    "frontend/src/modules/master-data/registry.ts": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+    "frontend/src/services/listApi.ts": "e00d2bab1089ef7b35304b5abfcd3b984519821f389125d8258ebe60cebdc1a2",
+    "frontend/src/styles/base.css": "4dd5b63a9b15f88fe2fa3184fe14812f0a782dfc98b3352322653462160634b4"
+  },
+  "a210Sha256": "3b30579035d6ce0115cc5cb99c493df037f4be39730f19d92adae3e1a628dbb6",
+  "backendFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127"
+}

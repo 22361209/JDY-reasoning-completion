@@ -8,6 +8,41 @@ import org.springframework.stereotype.Component;
 @Component
 public class ListExportColumnProvider {
     public List<ListExportColumn> columnsFor(String listKey, List<Map<String, ?>> rows) {
+        if ("product-master-list".equals(listKey)) {
+            // A stable business schema also applies to empty exports. Internal IDs,
+            // versions, retired stock thresholds and hidden legacy prices stay out.
+            return List.of(
+                new ListExportColumn("systemNo", "系统编号"),
+                new ListExportColumn("code", "物料编码"),
+                new ListExportColumn("name", "物料名称"),
+                new ListExportColumn("shortName", "物料简称"),
+                new ListExportColumn("barcode", "条码"),
+                new ListExportColumn("brand", "品牌"),
+                new ListExportColumn("spec", "规格型号"),
+                new ListExportColumn("category", "物料类别"),
+                new ListExportColumn("productType", "物料类型"),
+                new ListExportColumn("unit", "计量单位"),
+                new ListExportColumn("netWeight", "净重"),
+                new ListExportColumn("grossWeight", "毛重"),
+                new ListExportColumn("surfaceTreatment", "表面处理"),
+                new ListExportColumn("isPurchase", "可采购"),
+                new ListExportColumn("isSale", "可销售"),
+                new ListExportColumn("isInventory", "可库存"),
+                new ListExportColumn("isProduce", "可自制"),
+                new ListExportColumn("isSubcontract", "可委外"),
+                new ListExportColumn("purchasePrice", "采购价"),
+                new ListExportColumn("costPrice", "参考成本"),
+                new ListExportColumn("minSalePrice", "最低销售价"),
+                new ListExportColumn("taxRate", "进项/销项税率(%)"),
+                new ListExportColumn("defaultWarehouseCode", "默认仓库编码"),
+                new ListExportColumn("defaultSupplierCode", "默认供应商编码"),
+                new ListExportColumn("defaultWorkshop", "默认生产车间"),
+                new ListExportColumn("status", "状态"),
+                new ListExportColumn("auditStatus", "审核状态"),
+                new ListExportColumn("remark", "备注"),
+                new ListExportColumn("updatedAt", "更新时间")
+            );
+        }
         if ("operation-log-list".equals(listKey)) {
             return List.of(
                 new ListExportColumn("id", "日志ID"),

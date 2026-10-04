@@ -12,7 +12,7 @@
     </DocumentCommandHeader>
 
     <p v-if="isAuditedMaintenance" class="master-record-maintenance-hint" data-testid="master-record-maintenance-hint">
-      此物料已审核，可维护参考价格、默认仓库、默认供应商、库存预警和附件；编码、名称、规格、计量等其他资料保持只读。保存后仍为已审核，不改变历史单据和已冻结 BOM。
+      此物料已审核，可维护参考价格、默认仓库、默认供应商和附件；编码、名称、规格、计量等其他资料保持只读。保存后仍为已审核，不改变历史单据和已冻结 BOM。
     </p>
     <div class="master-record-body">
       <section
@@ -22,6 +22,9 @@
         :class="sectionClasses(section)"
         >
           <h3>{{ section.title }}</h3>
+          <p v-if="masterType === 'product' && section.title === '价格设置'" class="form-message" data-testid="product-reference-price-hint">
+            三项价格均为参考值，最多保留六位小数；参考成本不参与成本核算，最低销售价不触发审批。
+          </p>
           <div class="master-record-fields">
             <FieldRenderer
               v-for="field in section.fields"
@@ -96,6 +99,7 @@ const props = defineProps<{
   persisted: boolean;
   dirty: boolean;
   canMaintain: boolean;
+  canViewStockAlert?: boolean;
   allowDelete: boolean;
   title: string;
   fields: MasterDataField[];
@@ -117,6 +121,7 @@ const emit = defineEmits<{
   editRecord: [];
   updateField: [name: string, value: string];
   createLookup: [listKey: string, fieldName: string, value: string];
+  openStockAlert: [];
 }>();
 
 const lookupOptions = reactive<Record<string, LookupOption[]>>({});
@@ -161,6 +166,12 @@ const recordActions = computed<ActionBarItem[]>(() => [
   defineAction("reverse", { enabled: props.versionValid && props.canMaintain && props.persisted && !props.dirty && auditStatusText.value === "已审核", testId: "master-record-reverse-audit" }),
   defineAction(statusText.value === "禁用" ? "enable" : "disable", { enabled: canToggleStatus.value, label: statusActionLabel.value, testId: "master-record-toggle-status" }),
   defineAction("delete", { visible: props.allowDelete, enabled: canEditSavedDraft.value, testId: "master-record-delete" }),
+  defineAction("stockAlert", {
+    label: "库存预警", order: 180,
+    visible: props.masterType === "product" && props.persisted,
+    enabled: props.canViewStockAlert === true,
+    testId: "master-record-stock-alert"
+  }),
   defineAction("cancel", { enabled: true, testId: "master-record-cancel" })
 ].map((action) => ({ ...action, enabled: action.enabled !== false && !props.statusUpdating })));
 
@@ -245,7 +256,8 @@ function handleAction(key: string) {
     enable: () => emit("toggleStatus"),
     disable: () => emit("toggleStatus"),
     delete: () => emit("deleteRecord"),
-    cancel: () => emit("cancel")
+    cancel: () => emit("cancel"),
+    stockAlert: () => emit("openStockAlert")
   };
   handlers[key]?.();
 }

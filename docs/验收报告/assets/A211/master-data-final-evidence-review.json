@@ -1,0 +1,32 @@
+{
+  "reviewer": "/root/r13_contract_final_review",
+  "result": "PASS for first-area evidence and final A211 visual; inventory pending",
+  "firstAreaRun": "e3553e7a595d4642b77e3ee816046923",
+  "firstAreaPassed": 34,
+  "firstAreaFailed": 1,
+  "firstAreaSha256": "2a38662f3bf086b9d039cbf2f0d30110eb45c36b3500c57a68f0665391099872",
+  "a211ChildSha256": "902419c4109af06b64cb9b774afbf572c9862be50a8cd17a0174eb0bc5edb80d",
+  "token": "8a70f5d25592a176",
+  "namedAssertions": 21,
+  "pngCount": 7,
+  "domCount": 7,
+  "csvCount": 3,
+  "csvDataRows": [
+    1009,
+    0,
+    1005
+  ],
+  "artifactHashesAndParentStdoutBindingVerified": true,
+  "allParentClosuresTrue": true,
+  "businessSourceHashesMatched": 18,
+  "finalVisual": "Actual settings/readonly screenshots viewed: six columns visible, long names ellipsized, admin edit/delete visible, readonly disabled by DOM assertion",
+  "actualReadonlyPngSize": [
+    1921,
+    1080
+  ],
+  "otherPngSizes": [
+    1920,
+    1080
+  ],
+  "coverageRule": "Keep first area 34PASS/1FAIL; unchanged 34 results may be reused after separate A210 protocol assertion supplement"
+}

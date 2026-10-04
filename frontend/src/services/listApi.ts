@@ -367,6 +367,7 @@ export async function saveStockAlertSetting(payload: StockAlertSettingPayload): 
       const text = await response.text();
       return { ok: false, status: response.status, message: text || "安全库存设置保存失败。" };
     }
+    await response.text();
     return { ok: true, status: response.status, message: "" };
   } catch {
     return { ok: false, status: 0, message: "网络异常，安全库存设置保存失败。" };
@@ -379,6 +380,7 @@ export async function deleteStockAlertSetting(id: string): Promise<{ ok: boolean
     if (!response.ok) {
       return { ok: false, status: response.status, message: "安全库存设置删除失败。" };
     }
+    await response.text();
     return { ok: true, status: response.status, message: "" };
   } catch {
     return { ok: false, status: 0, message: "网络异常，安全库存设置删除失败。" };

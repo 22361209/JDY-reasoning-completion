@@ -15,6 +15,7 @@ import org.mockito.ArgumentCaptor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.ArrayList;
 
 import com.jdy.erp.system.application.list.ListExportColumnProvider;
 import com.jdy.erp.system.application.list.ListQueryContractRegistry;
@@ -193,6 +194,99 @@ class ListStubControllerTest {
         assertThat(response.getBody())
             .contains("日志ID,操作时间,模块,动作,主体类型")
             .contains("00000000-0000-0000-0000-000000000123");
+    }
+
+    @Test
+    void productCsvHasFixedChineseHeadersEvenWhenEmpty() {
+        when(listQueryService.query(any(), eq(seedRowsProvider))).thenReturn(new ListQueryResult(
+            1, 1000, "header", "code", "asc", 0, List.of()
+        ));
+        var csv = productExport("不存在", "", "code", "asc").getBody();
+        assertThat(csv).isEqualTo("\ufeff系统编号,物料编码,物料名称,物料简称,条码,品牌,规格型号,物料类别,物料类型,计量单位,净重,毛重,表面处理,可采购,可销售,可库存,可自制,可委外,采购价,参考成本,最低销售价,进项/销项税率(%),默认仓库编码,默认供应商编码,默认生产车间,状态,审核状态,备注,更新时间\n");
+    }
+
+    @Test
+    void productCsvKeepsAllFilteredRowsExactPricesAndSafeTextWithoutInternalColumns() {
+        var rows = new ArrayList<Map<String, ?>>();
+        for (var index = 0; index < 1005; index++) {
+            rows.add(Map.ofEntries(
+                Map.entry("code", "00123-" + index), Map.entry("name", "中文,\"物料\"\n第二行"),
+                Map.entry("purchasePrice", "0.123456"), Map.entry("costPrice", "999999999999.999999"),
+                Map.entry("minSalePrice", "0.000001"), Map.entry("defaultSupplierCode", "000007"),
+                Map.entry("remark", "备注"), Map.entry("id", "forbidden-uuid"), Map.entry("version", 9988),
+                Map.entry("minStockQty", "forbidden-threshold"), Map.entry("defaultSalePrice", "forbidden-price")
+            ));
+        }
+        when(listQueryService.query(any(), eq(seedRowsProvider))).thenReturn(new ListQueryResult(
+            1, 1000, "header", "code", "desc", rows.size(), rows
+        ));
+        var filter = "{\"name\":{\"operator\":\"包含\",\"value\":\"中文\"}}";
+        var response = productExport("00123", filter, "code", "desc");
+        var records = csvRecords(response.getBody());
+        assertThat(records).hasSize(1006);
+        var header = records.getFirst();
+        assertThat(header).hasSize(29).doesNotContain("id", "version", "最低库存数量", "默认销售价");
+        assertThat(response.getBody()).startsWith("\ufeff").doesNotContain("forbidden-").contains("\"\t00123-0\"");
+        assertThat(response.getHeaders().getContentType().getCharset()).isEqualTo(java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(response.getHeaders().getFirst("Content-Disposition")).contains("product-master-list-export.csv");
+        assertThat(records.subList(1, records.size())).allSatisfy(record -> {
+            assertThat(record).hasSize(header.size());
+            assertThat(record.get(header.indexOf("物料名称"))).isEqualTo("中文,\"物料\"\n第二行");
+            assertThat(record.get(header.indexOf("物料编码"))).startsWith("\t00123-");
+            assertThat(record.get(header.indexOf("默认供应商编码"))).isEqualTo("\t000007");
+            assertThat(record.get(header.indexOf("采购价"))).isEqualTo("0.123456");
+            assertThat(record.get(header.indexOf("参考成本"))).isEqualTo("999999999999.999999");
+            assertThat(record.get(header.indexOf("最低销售价"))).isEqualTo("0.000001");
+        });
+        var request = ArgumentCaptor.forClass(ListQueryRequest.class);
+        verify(listQueryService).query(request.capture(), eq(seedRowsProvider));
+        assertThat(request.getValue().exportMode()).isTrue();
+        assertThat(request.getValue().keyword()).isEqualTo("00123");
+        assertThat(request.getValue().columnFiltersJson()).isEqualTo(filter);
+        assertThat(request.getValue().sortField()).isEqualTo("code");
+        assertThat(request.getValue().sortOrder()).isEqualTo("desc");
+    }
+
+    @Test
+    void productCsvNeutralizesFormulaPrefixesIncludingLeadingWhitespaceAndControls() {
+        for (var attack : List.of("=1+1", "+1+1", "-1+1", "@SUM(A1)", "  =1+1", "\t=1+1", "\r=1+1", "\n=1+1", "\u0001=1+1", "\u00a0=1+1", "\ufeff=1+1")) {
+            when(listQueryService.query(any(), eq(seedRowsProvider))).thenReturn(new ListQueryResult(
+                1, 1000, "header", "code", "asc", 1,
+                List.of(Map.of("code", attack, "name", attack, "remark", attack, "purchasePrice", attack, "costPrice", "0.123456"))
+            ));
+            var records = csvRecords(productExport("", "", "code", "asc").getBody());
+            var header = records.getFirst(); var data = records.get(1);
+            assertThat(data.get(header.indexOf("物料编码"))).isEqualTo("'\t" + attack);
+            for (var title : List.of("物料名称", "备注", "采购价")) {
+                assertThat(data.get(header.indexOf(title))).as(title + " formula protection").isEqualTo("'" + attack);
+            }
+            assertThat(data.get(header.indexOf("参考成本"))).isEqualTo("0.123456");
+        }
+    }
+
+    private org.springframework.http.ResponseEntity<String> productExport(String keyword, String filters, String sortField, String sortOrder) {
+        return controller.exportCsv("product-master-list", keyword, "", 1000, "header", sortField, sortOrder, filters,
+            "", "", "", "", "", "current", "", "");
+    }
+
+    // Decode CSV independently to assert cell values even when one value spans lines.
+    private List<List<String>> csvRecords(String csv) {
+        var records = new ArrayList<List<String>>();
+        var record = new ArrayList<String>(); var cell = new StringBuilder(); var quoted = false;
+        for (var index = 1; index < csv.length(); index++) {
+            var character = csv.charAt(index);
+            if (character == '"') {
+                if (quoted && index + 1 < csv.length() && csv.charAt(index + 1) == '"') {
+                    cell.append('"'); index++;
+                } else { quoted = !quoted; }
+            } else if (!quoted && (character == ',' || character == '\n')) {
+                record.add(cell.toString()); cell.setLength(0);
+                if (character == '\n') { records.add(record); record = new ArrayList<>(); }
+            } else { cell.append(character); }
+        }
+        assertThat(quoted).isFalse();
+        assertThat(cell.toString()).isEmpty();
+        return records;
     }
 
     @Test

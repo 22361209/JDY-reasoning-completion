@@ -1,0 +1,102 @@
+{
+  "generatedAt": "2026-10-04T13:06:17.663443+08:00",
+  "tests": [
+    {
+      "name": "com.jdy.erp.masterdata.api.MasterDataControllerIntegrationTest",
+      "tests": "6",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "5.787",
+      "reportSha256": "6328b80c6eb9eea6f8d7320ae247f8232f7397f8be7e17f799e21d32c9708031",
+      "cases": [
+        "categoryUsesVersionedPatchAndStaleSaveCannotUndoAudit",
+        "referencePriceCreateRejectsRawRoundingInvalidShapesAndExponentStringsWithoutWriting",
+        "manualPostStillEnforcesPermissionBeforeCreateServiceWork",
+        "manualPostDelegatesToSharedCreateContractAndKeepsLegacyResponseAndDefaults",
+        "referencePriceCreateReadsRawJsonNumbersExactlyWithoutChangingStringRules",
+        "auditedProductMaintenanceKeepsRealAuditLogAndRejectsUnauthorizedUpdates"
+      ]
+    },
+    {
+      "name": "com.jdy.erp.masterdata.application.MasterDataPatchServiceIntegrationTest",
+      "tests": "12",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "1.196",
+      "reportSha256": "661bf3903a45034e730884a6d28e65cce9a9dda143d1b80d7c1ef4ee10a0a7b2",
+      "cases": [
+        "rejectsUnknownRequiredLifecycleAndWrongJsonTypesWithoutChangingRow",
+        "explicitNullClearsNullableFieldWhileZeroAndFalseRemainRealValues",
+        "referencePricesKeepExactCreatePatchAndNonPriceMaintenanceValues",
+        "unitAndProductionDepartmentUseSparsePatchWithVersionAndLifecycleGuards",
+        "allFourTypesRejectUnknownRequiredAndLifecycleFieldsWithoutVersionChange",
+        "productReferencesUpdateInPairsAndInvalidReferenceRollsBackWholePatch",
+        "sparsePatchUsesOnlyTheCurrentTenantSchema",
+        "invalidReferencePricesAreRejectedBeforeAnyPatchWriteWithoutWideningOtherDecimals",
+        "referencePriceCreateRejectsRoundingAndOverflowAndKeepsOptionalEmptyValues",
+        "staleAuditedAndMissingRowsReturnTheirRealStatuses",
+        "sparsePatchPreservesEveryUndeclaredColumnForAllFourTypes",
+        "warehouseStockPolicyReturnsTheCanonicalBusinessLabel"
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.api.ListStubControllerTest",
+      "tests": "11",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "0.584",
+      "reportSha256": "2c2c6a5e1bbd3a39927198ab3a946a1e6daf1ac22c07e0cd20d1c1a4ca76e406",
+      "cases": [
+        "salesReturnListAndSelectorCannotBypassSalesOutPermission",
+        "operationLogScopesEnforceRoleAndPermissionMatrix",
+        "productCsvKeepsAllFilteredRowsExactPricesAndSafeTextWithoutInternalColumns",
+        "operationLogCsvIncludesStableIdentityColumn",
+        "rowsAndExportRejectUnknownKeysBeforePermissionsOrQueries",
+        "productCsvNeutralizesFormulaPrefixesIncludingLeadingWhitespaceAndControls",
+        "stockCountAliasesCannotBypassTheFormListPermission",
+        "realListPermissionsCoverPublicKeysAndEquivalentAliases",
+        "productionTaskAliasesCannotBypassTheReportPermission",
+        "productCsvHasFixedChineseHeadersEvenWhenEmpty",
+        "settlementAccountSnapshotTokenIsPassedThroughWithoutWeakeningTheGuard"
+      ]
+    },
+    {
+      "name": "com.jdy.erp.system.application.list.DefaultSqlListQueryIntegrationTest",
+      "tests": "7",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "time": "19.464",
+      "reportSha256": "a19057fea26827b3a25280a6121a9cd8f93219dcab05c5c4b7b2ae93c93c1ab4",
+      "cases": [
+        "equalSortValuesHaveStableUniqueOrderAndListReadsCannotModifyInventory",
+        "all65DefaultKeysAndBothViewsKeepTheirFullProjectionAndUseBoundedSqlPages",
+        "inventoryLowStockUsesTheActualWarehouseSettingAndPreservesScopeAndMissingBalance",
+        "detailFallbackAndTenantConnectionsKeepTheirOriginalBoundaries",
+        "filteringSortingDatesAndPaginationMatchTheExistingJavaSemantics",
+        "tenAndFiftyThousandRowsKeepPageReadsBoundedAndMeasured",
+        "productExportUsesTheWholeFilteredSetBeyondOneThousandAndKeepsSixDecimalPrices"
+      ]
+    }
+  ],
+  "total": 36,
+  "testRuntimeRemoved": true,
+  "originalResourcesUnchanged": true,
+  "attempts": [
+    {
+      "log": "verification/logs/a211-backend-test-01.log",
+      "result": "testCompile failed; no tests executed; five new test assertions corrected"
+    },
+    {
+      "log": "verification/logs/a211-backend-test-02.log",
+      "result": "29 PASS"
+    },
+    {
+      "log": "verification/logs/a211-backend-query-test-01.log",
+      "result": "7 PASS"
+    }
+  ]
+}

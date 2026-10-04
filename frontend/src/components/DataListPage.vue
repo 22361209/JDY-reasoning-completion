@@ -8,6 +8,10 @@
       <div class="status-stamp">列表</div>
     </div>
 
+    <p v-if="activeStockAlertProduct" class="form-message" data-testid="stock-alert-product-context">
+      当前物料：{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
+    </p>
+
     <ListQueryBar
       v-model:keyword="query.keyword"
       :keyword-placeholder="definition.keywordPlaceholder"
@@ -318,26 +322,28 @@
     <div v-if="stockAlertSettingsOpen" class="modal-mask" data-testid="stock-alert-settings-dialog">
       <div class="dialog stock-alert-settings-dialog">
         <h3>安全库存设置</h3>
+        <p class="form-message" data-testid="stock-alert-warehouse-hint">每个物料、仓库单独设置。请明确填写仓库编码，不会自动使用物料的默认仓库。</p>
+        <p v-if="!canMaintainStockAlert" class="form-message" data-testid="stock-alert-readonly-hint">当前仅可查看按仓设置，没有库存预警维护权限。</p>
         <form class="stock-alert-settings-form" @submit.prevent="submitStockAlertSetting">
           <label>
             物料编码
-            <input v-model="stockAlertSettingForm.productCode" data-testid="stock-alert-product-code" placeholder="如 CP-118" />
+            <input v-model="stockAlertSettingForm.productCode" :readonly="Boolean(activeStockAlertProduct)" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-product-code" placeholder="如 CP-118" />
           </label>
           <label>
             仓库编码
-            <input v-model="stockAlertSettingForm.warehouseCode" data-testid="stock-alert-warehouse-code" placeholder="如 CK-001" />
+            <input v-model="stockAlertSettingForm.warehouseCode" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-warehouse-code" placeholder="请填写仓库编码，如 CK-001" />
           </label>
           <label>
             最低安全量
-            <input v-model="stockAlertSettingForm.safetyQty" type="number" step="0.0001" min="0" data-testid="stock-alert-safety-qty" />
+            <input v-model="stockAlertSettingForm.safetyQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="number" step="0.0001" min="0" data-testid="stock-alert-safety-qty" />
           </label>
           <label>
             库存上限
-            <input v-model="stockAlertSettingForm.maxQty" type="number" step="0.0001" min="0" data-testid="stock-alert-max-qty" />
+            <input v-model="stockAlertSettingForm.maxQty" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" type="number" step="0.0001" min="0" data-testid="stock-alert-max-qty" />
           </label>
           <div class="dialog-actions">
             <button type="button" @click="stockAlertSettingsOpen = false">关闭</button>
-            <button class="primary-action" type="submit" data-testid="stock-alert-save">保存</button>
+            <button class="primary-action" type="submit" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" data-testid="stock-alert-save">保存</button>
           </div>
           <p v-if="stockAlertSettingsMessage" class="form-message" data-testid="stock-alert-settings-message">{{ stockAlertSettingsMessage }}</p>
         </form>
@@ -354,15 +360,15 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="setting in stockAlertSettings" :key="setting.id" :data-testid="`stock-alert-setting-${setting.productCode}-${setting.warehouseCode}`">
-                <td>{{ setting.productCode }}</td>
-                <td>{{ setting.productName }}</td>
-                <td>{{ setting.warehouseName }}</td>
+              <tr v-for="setting in visibleStockAlertSettings" :key="setting.id" :data-testid="`stock-alert-setting-${setting.productCode}-${setting.warehouseCode}`">
+                <td :title="setting.productCode">{{ setting.productCode }}</td>
+                <td :title="setting.productName">{{ setting.productName }}</td>
+                <td :title="setting.warehouseName">{{ setting.warehouseName }}</td>
                 <td>{{ setting.safetyQty }}</td>
                 <td>{{ setting.maxQty || "-" }}</td>
                 <td>
-                  <button type="button" :data-testid="`stock-alert-edit-${setting.productCode}-${setting.warehouseCode}`" @click="editStockAlertSetting(setting)">编辑</button>
-                  <button type="button" :data-testid="`stock-alert-delete-${setting.productCode}-${setting.warehouseCode}`" @click="removeStockAlertSetting(setting.id)">删除</button>
+                  <button type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-edit-${setting.productCode}-${setting.warehouseCode}`" @click="editStockAlertSetting(setting)">编辑</button>
+                  <button type="button" :disabled="!canMaintainStockAlert || stockAlertSettingsBusy" :data-testid="`stock-alert-delete-${setting.productCode}-${setting.warehouseCode}`" @click="removeStockAlertSetting(setting.id)">删除</button>
                 </td>
               </tr>
             </tbody>
@@ -458,6 +464,7 @@ import { useDataListSelection } from "./list/useDataListSelection";
 import { useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
+import type { StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import { useProductCategoryFacet } from "./useProductCategoryFacet";
 import OperationLogDetailDrawer from "../modules/system/operation-log/OperationLogDetailDrawer.vue";
 
@@ -465,6 +472,7 @@ const props = defineProps<{
   listKey: string;
   locked?: boolean;
   lockedObjectId?: string;
+  stockAlertProduct?: StockAlertProductContext | null;
 }>();
 const emit = defineEmits<{
   pushDownSalesOut: [row: Record<string, unknown>];
@@ -507,6 +515,12 @@ const operationLogDetailLoading = ref(false);
 const operationLogDetailMessage = ref("");
 const operationLogDetail = ref<OperationLogDetail | null>(null);
 const stockAlertSettings = ref<StockAlertSetting[]>([]);
+const stockAlertSettingsBusy = ref(false);
+let stockAlertSettingsSerial = 0;
+const activeStockAlertProduct = computed(() => props.listKey === "stock-alert-list" ? props.stockAlertProduct ?? null : null);
+const visibleStockAlertSettings = computed(() => activeStockAlertProduct.value
+  ? stockAlertSettings.value.filter((setting) => setting.productCode === activeStockAlertProduct.value?.productCode)
+  : stockAlertSettings.value);
 const stockAlertSettingsOpen = ref(false);
 const stockAlertSettingsMessage = ref("");
 const stockAlertSettingForm = reactive({
@@ -811,7 +825,7 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     label: "安全库存设置",
     order: 20,
     visible: isStockAlertList.value,
-    enabled: canMaintainStockAlert.value,
+    enabled: session.hasPermission("inventory.stock.view"),
     testId: "stock-alert-settings"
   }),
   defineAction("edit", {
@@ -1033,7 +1047,10 @@ const deleteSupportedDocumentTypes = new Set<DocumentType>([
   "payment"
 ]);
 
-watch(() => props.listKey, () => {
+watch(() => [props.listKey, props.stockAlertProduct?.productCode, props.stockAlertProduct?.productName], () => {
+  stockAlertSettingsSerial += 1;
+  stockAlertSettingsOpen.value = false;
+  stockAlertSettings.value = [];
   exportSerial += 1;
   closeOperationLogDetail();
   loadDetailViewPreference();
@@ -1156,6 +1173,9 @@ async function reload() {
 }
 
 function productCategoryColumnFilters(filters: Record<string, TableColumnFilter>) {
+  if (activeStockAlertProduct.value) {
+    return { ...filters, productCode: { operator: "等于", value: activeStockAlertProduct.value.productCode } };
+  }
   if (!isProductMasterList.value || !selectedProductCategory.value) {
     return filters;
   }
@@ -1197,46 +1217,56 @@ async function exportCurrentList() {
 }
 
 async function openStockAlertSettings() {
+  if (!isStockAlertList.value || !session.hasPermission("inventory.stock.view")) return;
   stockAlertSettingsOpen.value = true;
   stockAlertSettingsMessage.value = "";
+  stockAlertSettingForm.productCode = activeStockAlertProduct.value?.productCode ?? "";
+  stockAlertSettingForm.warehouseCode = "";
+  stockAlertSettingForm.safetyQty = "";
+  stockAlertSettingForm.maxQty = "";
   await loadStockAlertSettings();
 }
 
 async function loadStockAlertSettings() {
+  const serial = ++stockAlertSettingsSerial;
   const result = await fetchStockAlertSettings();
+  if (serial !== stockAlertSettingsSerial || !isStockAlertList.value) return;
   stockAlertSettings.value = result.data;
-  if (!result.ok) {
-    stockAlertSettingsMessage.value = result.message;
-  }
+  if (!result.ok) stockAlertSettingsMessage.value = result.message;
 }
 
 async function submitStockAlertSetting() {
+  if (!isStockAlertList.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value) return;
+  const productCode = activeStockAlertProduct.value?.productCode ?? stockAlertSettingForm.productCode.trim();
+  const warehouseCode = stockAlertSettingForm.warehouseCode.trim();
   const safetyQty = Number(stockAlertSettingForm.safetyQty);
   const maxQty = stockAlertSettingForm.maxQty === "" ? null : Number(stockAlertSettingForm.maxQty);
-  if (!stockAlertSettingForm.productCode.trim() || !stockAlertSettingForm.warehouseCode.trim() || !Number.isFinite(safetyQty)) {
-    stockAlertSettingsMessage.value = "请填写物料编码、仓库编码和最低安全量。";
+  if (!productCode || !warehouseCode || !String(stockAlertSettingForm.safetyQty ?? "").trim() || !Number.isFinite(safetyQty) || safetyQty < 0) {
+    stockAlertSettingsMessage.value = "请明确填写物料编码、仓库编码和非负的最低安全量。";
     return;
   }
-  if (maxQty !== null && !Number.isFinite(maxQty)) {
-    stockAlertSettingsMessage.value = "库存上限必须是数字。";
+  if (maxQty !== null && (!Number.isFinite(maxQty) || maxQty < safetyQty)) {
+    stockAlertSettingsMessage.value = "库存上限不能低于最低安全量。";
     return;
   }
-  const result = await saveStockAlertSetting({
-    productCode: stockAlertSettingForm.productCode.trim(),
-    warehouseCode: stockAlertSettingForm.warehouseCode.trim(),
-    safetyQty,
-    maxQty
-  });
-  if (!result.ok) {
-    stockAlertSettingsMessage.value = result.message;
-    return;
+  stockAlertSettingsBusy.value = true;
+  try {
+    const result = await saveStockAlertSetting({ productCode, warehouseCode, safetyQty, maxQty });
+    if (!result.ok) {
+      stockAlertSettingsMessage.value = result.message;
+      return;
+    }
+    stockAlertSettingsMessage.value = "安全库存设置已保存";
+    await loadStockAlertSettings();
+    await reload();
+  } finally {
+    stockAlertSettingsBusy.value = false;
   }
-  stockAlertSettingsMessage.value = "安全库存设置已保存";
-  await loadStockAlertSettings();
-  await reload();
 }
 
 function editStockAlertSetting(setting: StockAlertSetting) {
+  if (!canMaintainStockAlert.value || stockAlertSettingsBusy.value
+    || (activeStockAlertProduct.value && setting.productCode !== activeStockAlertProduct.value.productCode)) return;
   stockAlertSettingForm.productCode = setting.productCode;
   stockAlertSettingForm.warehouseCode = setting.warehouseCode;
   stockAlertSettingForm.safetyQty = setting.safetyQty;
@@ -1244,14 +1274,21 @@ function editStockAlertSetting(setting: StockAlertSetting) {
 }
 
 async function removeStockAlertSetting(id: string) {
-  const result = await deleteStockAlertSetting(id);
-  if (!result.ok) {
-    stockAlertSettingsMessage.value = result.message;
-    return;
+  if (!isStockAlertList.value || !canMaintainStockAlert.value || stockAlertSettingsBusy.value
+    || !visibleStockAlertSettings.value.some((setting) => setting.id === id)) return;
+  stockAlertSettingsBusy.value = true;
+  try {
+    const result = await deleteStockAlertSetting(id);
+    if (!result.ok) {
+      stockAlertSettingsMessage.value = result.message;
+      return;
+    }
+    stockAlertSettingsMessage.value = "安全库存设置已删除";
+    await loadStockAlertSettings();
+    await reload();
+  } finally {
+    stockAlertSettingsBusy.value = false;
   }
-  stockAlertSettingsMessage.value = "安全库存设置已删除";
-  await loadStockAlertSettings();
-  await reload();
 }
 
 async function saveCurrentPreset() {

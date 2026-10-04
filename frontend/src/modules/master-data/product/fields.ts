@@ -36,14 +36,11 @@ export const productMasterFields: MasterDataField[] = [
   { name: "isProduce", label: "可自制", section: "商品特性", type: "checkbox", defaultValue: "true" },
   { name: "isSubcontract", label: "可委外", section: "商品特性", type: "checkbox", defaultValue: "false" },
 
-  { name: "purchasePrice", label: "采购价", placeholder: "默认采购参考价", section: "价格设置", type: "number" },
-  { name: "costPrice", label: "参考成本", placeholder: "暂作为占位参考", section: "价格设置", type: "number" },
-  { name: "minSalePrice", label: "最低销售价", placeholder: "低于此价后续可触发审批", section: "价格设置", type: "number" },
+  { name: "purchasePrice", label: "采购价", placeholder: "采购参考价，最多六位小数", section: "价格设置", type: "number", step: "0.000001" },
+  { name: "costPrice", label: "参考成本", placeholder: "仅作参考，不用于成本核算", section: "价格设置", type: "number", step: "0.000001" },
+  { name: "minSalePrice", label: "最低销售价", placeholder: "仅作销售参考，不触发审批", section: "价格设置", type: "number", step: "0.000001" },
   { name: "taxRate", label: "进项/销项税率(%)", placeholder: "13", section: "价格设置", type: "number", defaultValue: "13" },
 
-  { name: "minStockQty", label: "最低库存数量", placeholder: "低于后续可预警", section: "库存预警", type: "number" },
-  { name: "safetyStockQty", label: "安全库存数量", placeholder: "安全库存", section: "库存预警", type: "number" },
-  { name: "maxStockQty", label: "最高库存数量", placeholder: "高于后续可预警", section: "库存预警", type: "number" },
 
   { name: "defaultWorkshop", label: "默认生产车间", placeholder: "输入部门编码或名称", section: "生产信息", lookup: { listKey: "production-department-list", valueField: "code", displayFields: ["code", "name"], searchFields: ["manager"] } },
 

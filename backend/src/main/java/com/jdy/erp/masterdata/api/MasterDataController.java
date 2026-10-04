@@ -7,8 +7,14 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.jdy.erp.masterdata.application.MasterDataCreateService;
 import com.jdy.erp.masterdata.application.MasterDataPatchService;
+import com.jdy.erp.masterdata.application.ProductReferencePrice;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
 import com.jdy.erp.system.tenant.TenantContext;
@@ -32,6 +38,10 @@ import org.springframework.transaction.annotation.Transactional;
 @RestController
 @RequestMapping("/api/master-data")
 public class MasterDataController {
+    // Local to this create boundary; never changes the application's Jackson mapper.
+    private static final ObjectMapper CREATE_REQUEST_MAPPER = new ObjectMapper()
+        .setNodeFactory(JsonNodeFactory.withExactBigDecimals(true));
+    private static final Set<String> PRODUCT_REFERENCE_PRICES = Set.of("purchasePrice", "costPrice", "minSalePrice");
     private static final Set<String> A140_MASTER_TYPES = Set.of("employee", "financialAccount");
     private static final Set<String> SPARSE_PATCH_TYPES = Set.of(
         "product", "productCategory", "customer", "supplier", "warehouse", "unit", "productionDepartment", "employee", "financialAccount"
@@ -54,11 +64,41 @@ public class MasterDataController {
         this.operationLogService = operationLogService;
     }
 
-    @PostMapping("/{type}")
+    @PostMapping(value = "/{type}", consumes = {"application/json", "application/*+json"})
     @RequirePermission("master.data.manage")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public Map<String, Object> create(@PathVariable String type, @RequestBody Map<String, String> payload) {
+    public Map<String, Object> create(@PathVariable String type, @RequestBody String requestBody) {
+        final Map<String, String> payload;
+        try {
+            JsonNode node = CREATE_REQUEST_MAPPER.reader()
+                .with(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .readTree(requestBody);
+            if (node == null || !node.isObject()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求体必须为 JSON 对象");
+            }
+            // Keep the previous Map<String,String> scalar conversion for every other field.
+            payload = CREATE_REQUEST_MAPPER.readValue(requestBody, new TypeReference<Map<String, String>>() {});
+            if ("product".equals(type)) {
+                for (var field : PRODUCT_REFERENCE_PRICES) {
+                    var value = node.get(field);
+                    if (value != null && value.isNumber()) {
+                        // Check before expanding exponent notation into plain decimal text.
+                        payload.put(field, ProductReferencePrice.validate(value.decimalValue(), "参考价格").toPlainString());
+                    }
+                }
+            }
+        } catch (JsonProcessingException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请求体必须为合法的 JSON 标量对象");
+        }
+        return create(type, payload);
+    }
+
+    // Internal callers keep the existing typed create service contract; this is not an HTTP mapping.
+    @RequirePermission("master.data.manage")
+    @Transactional
+    public Map<String, Object> create(String type, Map<String, String> payload) {
         var result = masterDataCreateService.create(type, payload);
         var enabled = result.containsKey("status")
             ? "启用".equals(String.valueOf(result.get("status")))

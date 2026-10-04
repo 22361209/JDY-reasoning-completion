@@ -1,0 +1,10 @@
+{
+  "capturedAt": "2026-10-04T08:09:58.875000+00:00",
+  "backendHealth": "UP",
+  "backendFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127",
+  "frontendProxyFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127",
+  "frontendHttpStatus": 200,
+  "noSuiteLock": true,
+  "activeOwnedTestProcesses": [],
+  "dataContainerIdentityProof": "final-coverage.json"
+}

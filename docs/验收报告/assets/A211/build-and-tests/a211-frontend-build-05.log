@@ -1,0 +1,16 @@
+npm notice run jdy-erp-frontend@0.0.1 build
+npm notice run vue-tsc -b && vite build
+vite v7.3.5 building client environment for production...
+transforming...
+✓ 253 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     0.70 kB │ gzip:   0.45 kB
+dist/assets/index-5pTDnJij.css     94.30 kB │ gzip:  17.02 kB
+dist/assets/index-CftYt3sC.js   1,137.74 kB │ gzip: 284.57 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.31s

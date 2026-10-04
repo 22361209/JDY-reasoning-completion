@@ -1,0 +1,98 @@
+{
+  "sourceEvidence": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-043476d6d266cf7b/0007-final.json",
+  "sourceSha256": "f607f9aa78d86a299826e30f4be14e0407159876d10f1987c983611740ea9aef",
+  "roleId": "444ca6a5-53da-43c2-a47a-2301c732fbbf",
+  "permissionId": "31e8e389-df60-496d-9dcc-4111d645cd81",
+  "sqlSha256": "3773f04efe700e0afd4a0c3a9d9abdf33f2c11eea12a805603eca1b159be44f6",
+  "before": {
+    "roles": [
+      {
+        "id": "444ca6a5-53da-43c2-a47a-2301c732fbbf",
+        "code": "A211_VIEW_043476D6D266CF7B",
+        "name": "A211只读预警043476d6d266cf7b",
+        "enabled": true
+      }
+    ],
+    "permissions": [
+      {
+        "id": "31e8e389-df60-496d-9dcc-4111d645cd81",
+        "enabled": true,
+        "role_id": "444ca6a5-53da-43c2-a47a-2301c732fbbf",
+        "permission_code": "inventory.stock.view"
+      }
+    ]
+  },
+  "scope": "exact two confirmed fixture rows only",
+  "recoveredAt": "2026-10-04T13:16:39.518980+08:00",
+  "after": {
+    "roles": [],
+    "permissions": []
+  },
+  "plannedBusinessRows": {
+    "prod_bom": 0,
+    "md_product": 0,
+    "md_supplier": 0,
+    "md_warehouse": 0,
+    "prod_bom_line": 0,
+    "purchase_order": 0,
+    "md_product_name": 0,
+    "inv_stock_balance": 0,
+    "purchase_order_line": 0,
+    "inv_safety_stock_setting": 0
+  },
+  "stockDigestsMatchBefore": true,
+  "unknownRoleWriteResolved": true,
+  "originalRunConclusion": "FAIL retained",
+  "roleMatrixMatchesOriginalPreflight": true,
+  "parentClosures": {
+    "processOwnership": {
+      "complete": true
+    },
+    "dockerLeaseClosure": {
+      "complete": true,
+      "invocationEvidence": [
+        {
+          "runId": "7357de2f18d9462ba87fb41b383a290a",
+          "childScript": "scripts/a211-product-master-usability-regression.mjs",
+          "available": true,
+          "bytes": 63435,
+          "sha256": "b0ac5d7a1e7ffff72cece7a210c837f0eb9551b9b798c63948ee86c2cccc45d5",
+          "sealed": true,
+          "partial": false,
+          "docker": {
+            "intent": 63,
+            "active": 63,
+            "completed": 61,
+            "aborted": 0,
+            "pending": 2,
+            "tools": {
+              "psql": 45,
+              "redis-cli": 18,
+              "pg_dump": 0,
+              "createdb": 0,
+              "dropdb": 0
+            }
+          },
+          "spawn": {
+            "intent": 1,
+            "spawned": 1,
+            "failed": 0,
+            "pending": 0
+          }
+        }
+      ]
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "af8d3986b5f269a42aad2f728d596630411f1ba0425a82e18afa8ad1243330a7",
+      "strictClean": false
+    },
+    "suiteLock": {
+      "releasePrepared": true,
+      "releaseCommitted": true
+    },
+    "auxiliaryFixtures": {
+      "closed": true
+    }
+  }
+}

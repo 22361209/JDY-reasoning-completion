@@ -1,0 +1,451 @@
+{
+  "taskId": "A211",
+  "generatedAt": "2026-10-04T08:09:58.876814+00:00",
+  "originalPathsRetained": "Archived JSON bytes retain original verification/tmp paths; this index maps durable copies. Two build logs redact only Spring-generated test passwords and retain source hashes and transformations. Private credentials and full identity snapshots are excluded.",
+  "files": [
+    {
+      "source": "verification/a211/backend-targeted-summary.json",
+      "archived": "backend-targeted-summary.json",
+      "bytes": 4499,
+      "sha256": "56340735837ef5c84d3c70de700e8f4531312f841d07d0892d7634b38f94ad7f"
+    },
+    {
+      "source": "verification/a211/backend-numeric-repair-summary.json",
+      "archived": "backend-numeric-repair-summary.json",
+      "bytes": 535,
+      "sha256": "38c735fc4153376ec9af9bee91455af4f75b4ed5db1675343930c3cf799ef298"
+    },
+    {
+      "source": "verification/a211/area-plan.json",
+      "archived": "area-plan.json",
+      "bytes": 3699,
+      "sha256": "5bafbfc8748b1e6794b80b96f8a1a678ce3c8c1a3ecdfe16284d389714ec56a2"
+    },
+    {
+      "source": "verification/a211/area-source-compatibility.json",
+      "archived": "area-source-compatibility.json",
+      "bytes": 2931,
+      "sha256": "a877f8cdc1ce11530b971c20daf0b55243250b8da31c44c52e4b0b850c82d126"
+    },
+    {
+      "source": "verification/a211/implementation-review.json",
+      "archived": "implementation-review.json",
+      "bytes": 3804,
+      "sha256": "67bed344f9d2dc670f63d23a4ba2d6d4c10fc484842892683a619510f1c0ac6c"
+    },
+    {
+      "source": "verification/a211/targeted-08-parent-summary.json",
+      "archived": "targeted-08-parent-summary.json",
+      "bytes": 20680,
+      "sha256": "bf22ce6ff491f32b262a10eb164b5b8f2de4d97f5e37cac06d7d53d620efde93"
+    },
+    {
+      "source": "verification/a211/targeted-08-independent-review.json",
+      "archived": "targeted-08-independent-review.json",
+      "bytes": 1118,
+      "sha256": "9fcb4d3070fc80064c84a1c4267b23c72618cf34cd5bfb3f116060dd36ae0a1c"
+    },
+    {
+      "source": "verification/a211/master-data-area-01-summary.json",
+      "archived": "master-data-area-01-summary.json",
+      "bytes": 158137,
+      "sha256": "2a38662f3bf086b9d039cbf2f0d30110eb45c36b3500c57a68f0665391099872"
+    },
+    {
+      "source": "verification/a211/master-data-coverage.json",
+      "archived": "master-data-coverage.json",
+      "bytes": 6792,
+      "sha256": "f7782f02e53b27d67b3653a25b5550b1fa3da39729105be894941d8129646e45"
+    },
+    {
+      "source": "verification/a211/master-data-final-evidence-review.json",
+      "archived": "master-data-final-evidence-review.json",
+      "bytes": 1106,
+      "sha256": "e8e01334a5a5e7a5e280edbfb0b5c72804e8d51c410d03767c89ec1255e8115d"
+    },
+    {
+      "source": "verification/a211/a210-protocol-targeted-01-summary.json",
+      "archived": "a210-protocol-targeted-01-summary.json",
+      "bytes": 20325,
+      "sha256": "88d340cd163bfb3325d6b45d4b45dd714b83c2671aa7b4f4fe2e521b6c77a25e"
+    },
+    {
+      "source": "verification/a211/final-coverage.json",
+      "archived": "final-coverage.json",
+      "bytes": 13712,
+      "sha256": "568b032ac4c63388360049f642fcb014dbae01c18c0b9af3f6b7b546db5870c2"
+    },
+    {
+      "source": "verification/a211/runtime-after-numeric-repair.json",
+      "archived": "runtime-after-numeric-repair.json",
+      "bytes": 816,
+      "sha256": "510ce06fcc3210387745714dcf340df59602f2a50aa4cb347df4fbb58977a367"
+    },
+    {
+      "source": "verification/logs/a211-backend-test-01.log",
+      "archived": "build-and-tests/a211-backend-test-01.log",
+      "bytes": 8938,
+      "sha256": "08ac5abe09f87bff64252e73e1a2a94eafae7795125f80932bdded6d5e9cc0d9"
+    },
+    {
+      "source": "verification/logs/a211-backend-test-02.log",
+      "archived": "build-and-tests/a211-backend-test-02.log",
+      "bytes": 54730,
+      "sha256": "4192846f2f6597ffbe11a4195dd6694712f88eae5c6f83d10d9e64a660976c5f",
+      "sourceSha256": "04ba4111297c0688e8b5006181b74cd929ebc430c244f5ce903abd4c3ad26d68",
+      "sourceBytes": 54754,
+      "transformation": {
+        "kind": "credential-redaction",
+        "pattern": "Spring generated test security password",
+        "occurrences": 2,
+        "replacement": "[REDACTED_TEST_PASSWORD]",
+        "originalRetainedLocally": true
+      }
+    },
+    {
+      "source": "verification/logs/a211-backend-query-test-01.log",
+      "archived": "build-and-tests/a211-backend-query-test-01.log",
+      "bytes": 6360,
+      "sha256": "5ff33290c19cf07eff9d8c86799e4e2984c0833bdda4ba2a1fa935e9d4a619b3"
+    },
+    {
+      "source": "verification/logs/a211-backend-numeric-repair-01.log",
+      "archived": "build-and-tests/a211-backend-numeric-repair-01.log",
+      "bytes": 53922,
+      "sha256": "a8ad459afec1fd46a1515dbcb654f996b35b7083c52a2bd04fb0f0840fc1e663",
+      "sourceSha256": "bd30529ccfe3b5a1afd535a2e96b1adcbf9c47f631a77ec8d3891065eced5ecf",
+      "sourceBytes": 53946,
+      "transformation": {
+        "kind": "credential-redaction",
+        "pattern": "Spring generated test security password",
+        "occurrences": 2,
+        "replacement": "[REDACTED_TEST_PASSWORD]",
+        "originalRetainedLocally": true
+      }
+    },
+    {
+      "source": "verification/logs/a211-frontend-build-05.log",
+      "archived": "build-and-tests/a211-frontend-build-05.log",
+      "bytes": 773,
+      "sha256": "fe6ecfa86403612ed4c1e9a8db2c46e5dbdb262af09c1152c6b19b1ed8315c08"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/create-reference-price-boundary-dom.txt",
+      "archived": "final-ui/create-reference-price-boundary-dom.txt",
+      "bytes": 2730,
+      "sha256": "90827ad502b4941bd320283f99b9d779b21637c4168ee2c31f85dad0042d62fa"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/create-reference-price-boundary.png",
+      "archived": "final-ui/create-reference-price-boundary.png",
+      "bytes": 149362,
+      "sha256": "ff94ebb0118853f2719bc7d0e8953421ea238a9ac9796653c5f6a2384ceb6ed2"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/product-columns-and-csv-dom.txt",
+      "archived": "final-ui/product-columns-and-csv-dom.txt",
+      "bytes": 162936,
+      "sha256": "114961b470702a6db9d329673970a5b61e5461cb65dbbc5550fc60369e9e5a33"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/product-columns-and-csv.png",
+      "archived": "final-ui/product-columns-and-csv.png",
+      "bytes": 412620,
+      "sha256": "a77217c2620c202916021add7520b4fc45269166c2c005d5254b38e937e8b8f4"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/products-empty.csv",
+      "archived": "final-ui/products-empty.csv",
+      "bytes": 360,
+      "sha256": "371920ad79fecde65d085b7179d94e994c71142560e7929a3326a51dfd204b30"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/products-filtered-all.csv",
+      "archived": "final-ui/products-filtered-all.csv",
+      "bytes": 227521,
+      "sha256": "d339e985e3aca680a198ec45e6819caebca2e1b9b02e47acac9e79b089dd014f"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/products-filtered-sorted.csv",
+      "archived": "final-ui/products-filtered-sorted.csv",
+      "bytes": 226468,
+      "sha256": "8ddf8dbc7135f2b5293713957029b370991fa25a446a980a573deb92fe69e34b"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/reference-prices-boundary-dom.txt",
+      "archived": "final-ui/reference-prices-boundary-dom.txt",
+      "bytes": 3130,
+      "sha256": "22488d872e09ba058c02856a71c94d08dd0e5f016aa4e4e5fad485ecd1dc1f6f"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/reference-prices-boundary.png",
+      "archived": "final-ui/reference-prices-boundary.png",
+      "bytes": 162275,
+      "sha256": "cb1913f0554536f4bc66f67763ea324bed6ceb95d4c8462e90aa07cf1d2be368"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/reference-prices-six-decimals-dom.txt",
+      "archived": "final-ui/reference-prices-six-decimals-dom.txt",
+      "bytes": 3097,
+      "sha256": "79c5c21ec492667db5588a7c96f86f29bf8f26e19c5ffe594a188fcb34fdc2f2"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/reference-prices-six-decimals.png",
+      "archived": "final-ui/reference-prices-six-decimals.png",
+      "bytes": 164471,
+      "sha256": "e096e11a17f8d8a692195dfefa191c56850c88f08d069244ed81b04a702f72bc"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/result.json",
+      "archived": "final-ui/result.json",
+      "bytes": 8969,
+      "sha256": "902419c4109af06b64cb9b774afbf572c9862be50a8cd17a0174eb0bc5edb80d"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/warehouse-alert-readonly-dom.txt",
+      "archived": "final-ui/warehouse-alert-readonly-dom.txt",
+      "bytes": 6420,
+      "sha256": "eea47ba832665b831b9ec078967cf023e062a86fc9fc33f3c83eb4c181350d32"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/warehouse-alert-readonly.png",
+      "archived": "final-ui/warehouse-alert-readonly.png",
+      "bytes": 187281,
+      "sha256": "a6c2e74701d3eb1dea24f6a501785ccf6a08838ba6b7c1c6cd7ec4ee0631a843"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/warehouse-alert-result-dom.txt",
+      "archived": "final-ui/warehouse-alert-result-dom.txt",
+      "bytes": 3324,
+      "sha256": "d0983b5b62483e41f1c4f161de99b1c72ca70ff4994f6ed44855e14383814d51"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/warehouse-alert-result.png",
+      "archived": "final-ui/warehouse-alert-result.png",
+      "bytes": 115661,
+      "sha256": "ad794ef37b19397ded3d5a718242f7e6cea657b70697cdfffb90970c6905ce74"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/warehouse-alert-settings-dom.txt",
+      "archived": "final-ui/warehouse-alert-settings-dom.txt",
+      "bytes": 4986,
+      "sha256": "9f5501435b645eb9710ce835c9c2eda763dc390a40b910a6724806aa8c92c794"
+    },
+    {
+      "source": "verification/a211/8a70f5d25592a176/warehouse-alert-settings.png",
+      "archived": "final-ui/warehouse-alert-settings.png",
+      "bytes": 168144,
+      "sha256": "858b9b81076d4a4fe8c65df3a06cacc43cc6394c3c5a30f55bf569f118f83135"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/01-a87-stock-transfer-regression-summary.json",
+      "archived": "inventory/01-a87-stock-transfer-regression-summary.json",
+      "bytes": 20501,
+      "sha256": "f555a29ce6b02b1098aaeb7f2ee8b03894e4ba78e1380a8815db31e394666000"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/02-a88-stock-count-regression-summary.json",
+      "archived": "inventory/02-a88-stock-count-regression-summary.json",
+      "bytes": 16790,
+      "sha256": "3e369513fac3565143b8ca9de7e084eff314be11652c61016111c161dba0fa61"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/03-a88-stock-count-gain-regression-summary.json",
+      "archived": "inventory/03-a88-stock-count-gain-regression-summary.json",
+      "bytes": 20539,
+      "sha256": "fc26cd126bacaf0c04dc7f67666f7e0d47516a131d1e61584c23490404a7aaa4"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/04-a88-stock-count-loss-regression-summary.json",
+      "archived": "inventory/04-a88-stock-count-loss-regression-summary.json",
+      "bytes": 20518,
+      "sha256": "c070e350ae48b37e95a29981b4af2e7ea42eb8c27bb112f12fdfadbcf8e89777"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/05-a101-stock-alert-regression-summary.json",
+      "archived": "inventory/05-a101-stock-alert-regression-summary.json",
+      "bytes": 20489,
+      "sha256": "634865ca8a50bda802919674e3c723fcad7843ae509cda0b28b77c1597296716"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/06-a134-security-boundary-regression-summary.json",
+      "archived": "inventory/06-a134-security-boundary-regression-summary.json",
+      "bytes": 20328,
+      "sha256": "7934d2fabfa613e4215c7f30a49b6cb5dfddd2bc68d9314be1edb2f69a444f29"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/07-a139-list-fail-closed-regression-summary.json",
+      "archived": "inventory/07-a139-list-fail-closed-regression-summary.json",
+      "bytes": 16637,
+      "sha256": "90673f6c5e02a44af29d276ec25cf724bb06a6b52ccac6ab229d23fa4324efd3"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/08-a142-sales-return-regression-summary.json",
+      "archived": "inventory/08-a142-sales-return-regression-summary.json",
+      "bytes": 20646,
+      "sha256": "da273562915b7047afdfda54861f4c40e2b3ffbe4d013dc1d6207e2eb969684f"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/09-a147-inventory-source-trace-regression-summary.json",
+      "archived": "inventory/09-a147-inventory-source-trace-regression-summary.json",
+      "bytes": 15911,
+      "sha256": "3caa55a075a7280bd57f49866f2a974f1eff7a890ff2a845bf8cfc3105aeb8ec"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/10-a147-inventory-source-trace-migration-regression-summary.json",
+      "archived": "inventory/10-a147-inventory-source-trace-migration-regression-summary.json",
+      "bytes": 18849,
+      "sha256": "d2eb0a7c0baa218b0303038b0a05575dfdc7a9ab7f47e2c3071d37eb917980ce"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/11-a148-inventory-movement-report-regression-summary.json",
+      "archived": "inventory/11-a148-inventory-movement-report-regression-summary.json",
+      "bytes": 15935,
+      "sha256": "915aa18a33ce20e642fd204ccddd848ac403b3720f91f110ba82f0453802402b"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/12-a151-material-scrap-backend-regression-summary.json",
+      "archived": "inventory/12-a151-material-scrap-backend-regression-summary.json",
+      "bytes": 15926,
+      "sha256": "879759709b0dc7d505a18842a58fca85ea33eb363ca1246544517a9301f691e2"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/13-a186-production-output-regression-summary.json",
+      "archived": "inventory/13-a186-production-output-regression-summary.json",
+      "bytes": 19639,
+      "sha256": "79c36dede8c644bdebaa19c47c0aa772183a94036599307cd47cb0241b57024b"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/14-a187-standard-document-header-remark-regression-summary.json",
+      "archived": "inventory/14-a187-standard-document-header-remark-regression-summary.json",
+      "bytes": 17331,
+      "sha256": "e3a5867477688d363d93f3c64b102eac6f6a448d997dcb3d47192659937cd055"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/progress.json",
+      "archived": "inventory/progress.json",
+      "bytes": 10847,
+      "sha256": "1ddebc221384fa0a30058ee00f632e7f983fda902ac6557869a56f232d1109c7"
+    },
+    {
+      "source": "verification/a211/inventory-area-01/result.json",
+      "archived": "inventory/result.json",
+      "bytes": 10881,
+      "sha256": "27036eac5899a7892997e416716e891dfa21802a2f716a8d76c687f7852a74a8"
+    },
+    {
+      "source": "verification/a211/targeted-01-preserved/regression-tier-area-master-data-only-a211-product-master-usability-regression-latest.json",
+      "archived": "history/targeted-01-parent.json",
+      "bytes": 16233,
+      "sha256": "e1915cdd3604c4a8a1ecbb52061b48353866392a61892bff3c744dc97ac51be7"
+    },
+    {
+      "source": "verification/a211/targeted-02-preserved/regression-tier-area-master-data-only-a211-product-master-usability-regression-latest.json",
+      "archived": "history/targeted-02-parent.json",
+      "bytes": 21179,
+      "sha256": "f4b88c7c048cd396b17f60e7a5c41cfbaca8e11fe40d7dce23e9c5181e563ce3"
+    },
+    {
+      "source": "verification/a211/targeted-03-preserved/regression-tier-area-master-data-only-a211-product-master-usability-regression-latest.json",
+      "archived": "history/targeted-03-parent.json",
+      "bytes": 19293,
+      "sha256": "987eaf21137cb5ebd27818a33fa27a5564a1265e80805b82116e395a38b11a7f"
+    },
+    {
+      "source": "verification/a211/targeted-04-preserved/regression-tier-area-master-data-only-a211-product-master-usability-regression-latest.json",
+      "archived": "history/targeted-04-parent.json",
+      "bytes": 15603,
+      "sha256": "644eb76282fa631678803c059f628f06aa51ae5dfb1db015720e82cfd5e7c9ed"
+    },
+    {
+      "source": "verification/a211/043476d6d266cf7b/result.json",
+      "archived": "history/targeted-01-child.json",
+      "bytes": 1441,
+      "sha256": "abc588ee9c6dec29e4d3b6217b41fe881d449f00bc14e1f13320f80bf870b165"
+    },
+    {
+      "source": "verification/a211/187af4e1a53b3dae/result.json",
+      "archived": "history/targeted-02-child.json",
+      "bytes": 4570,
+      "sha256": "b08ed7ceefc32c50e45b9981002f2e4cfdc9ba4edf39c925e51ebcca1ee440ba"
+    },
+    {
+      "source": "verification/a211/5b2e27babfb1308c/result.json",
+      "archived": "history/targeted-03-child.json",
+      "bytes": 4930,
+      "sha256": "4ed31cc3b366d7784ffe22aee786323eae0ffa8b1c6ae32804354adbc5ea8ed0"
+    },
+    {
+      "source": "verification/a211/targeted-01-role-recovery-proof.json",
+      "archived": "history/targeted-01-recovery.json",
+      "bytes": 2795,
+      "sha256": "60cd2fd294a89146cb27a132b06efd0619797d2b4f9e9e10a36e7d655fd2e860"
+    },
+    {
+      "source": "verification/a211/targeted-03-recovery-v2/commit.json",
+      "archived": "history/targeted-03-recovery.json",
+      "bytes": 827,
+      "sha256": "61d7dd7cc8a9d7f4ddd7a01f7b3526c1e63f47f2fd52eafe722211606ddf8394"
+    },
+    {
+      "source": "verification/a211/targeted-04-recovery/commit.json",
+      "archived": "history/targeted-04-recovery.json",
+      "bytes": 833,
+      "sha256": "77c4896d657d7a4fbae6022fca9b54c67935627dcf4940982f8d61e2e05a5937"
+    },
+    {
+      "source": "verification/a211/targeted-05-recovery-v2/commit.json",
+      "archived": "history/targeted-05-recovery.json",
+      "bytes": 876,
+      "sha256": "dbbaf5d66b9e9aa83759b51efef7b70f99b6c1071da8b82b66f39739ecfb8baa"
+    },
+    {
+      "source": "verification/a211/manual-ownership-review-07/review.json",
+      "archived": "history/manual-ownership-review.json",
+      "bytes": 2000,
+      "sha256": "88b5bdfb9158e4e5450f7d3d397b1d456e6912d1557cff76024736e7dde4a060"
+    },
+    {
+      "source": "verification/a211/manual-ownership-review-07/cas-result.json",
+      "archived": "history/manual-ownership-cas.json",
+      "bytes": 330,
+      "sha256": "3e9c8dda89b4042ac4692fc1dbcef1f8f388695f4d4518bd3e4321cfa97c91fb"
+    },
+    {
+      "source": "verification/a211/manual-ownership-review-07/owner-schema-repair.json",
+      "archived": "history/owner-schema-repair.json",
+      "bytes": 406,
+      "sha256": "12f92669fe284ee60b73cceb8261dbd6d52d96eed189a5c36ee0ab427f9797fd"
+    },
+    {
+      "source": "verification/logs/a211-targeted-05.log",
+      "archived": "history/targeted-05.log",
+      "bytes": 8372,
+      "sha256": "1f59b401a13a11a907115072a1f1077de1a1b6960be5dc8a457799bb551fbea0"
+    },
+    {
+      "source": "verification/logs/a211-targeted-06.log",
+      "archived": "history/targeted-06.log",
+      "bytes": 427,
+      "sha256": "f9a41e96040b47509368af09861c99a5fa46b8ed64a3c2a9122230fcb1d33085"
+    },
+    {
+      "source": "verification/logs/a211-targeted-07.log",
+      "archived": "history/targeted-07.log",
+      "bytes": 199,
+      "sha256": "31ab2022f94c64e1b7022798130657300679cafe95bd5081beef3cb65a6449b5"
+    },
+    {
+      "source": "verification/a210/A210-cd3417c8c0c71daa/result.json",
+      "archived": "a210-protocol-child.json",
+      "bytes": 210605,
+      "sha256": "71d411e3a37f6e9d2025dbbabbbc90d98d1f733cd3be5df6d99e5a84f4a9f022"
+    },
+    {
+      "source": "root live runtime check",
+      "archived": "runtime-final.json",
+      "bytes": 411,
+      "sha256": "7ae33fc9efa642bcf6db4b61a40cf1fa84342306575d590a4eb03f0b87d05618"
+    }
+  ]
+}

@@ -132,6 +132,81 @@ class DefaultSqlListQueryIntegrationTest {
     }
 
     @Test
+    void productExportUsesTheWholeFilteredSetBeyondOneThousandAndKeepsSixDecimalPrices() throws Exception {
+        var prefix = "000A211-EXPORT-";
+        try {
+            jdbc.update("""
+                INSERT INTO md_product (id, code, name, unit, unit_id, product_category_id,
+                    purchase_price, cost_price, min_sale_price, default_supplier_code)
+                SELECT gen_random_uuid(), ? || lpad(n::text, 6, '0'),
+                    CASE WHEN n <= 1005 THEN '导出选中' ELSE '导出排除' END, '件', ?, ?,
+                    0.123456, 999999999999.999999, 0.000001, '000007'
+                FROM generate_series(1, 1010) n
+                """, prefix, unit, category);
+            var filter = mapper.writeValueAsString(Map.of("name", Map.of("operator", "等于", "value", "导出选中")));
+            var page = query(request("product-master-list", "header", prefix, "code", "desc", filter, "", "", 1, 20, false));
+            assertThat(page.rows()).hasSize(20);
+            assertThat(page.total()).isEqualTo(1005);
+            var exported = query(request("product-master-list", "header", prefix, "code", "desc", filter, "", "", 1, 1000, true));
+            assertThat(exported.rows()).hasSize(1005);
+            assertThat(exported.total()).isEqualTo(1005);
+            assertThat(jdbc.lastSql).doesNotContain("LIMIT ? OFFSET ?");
+            assertThat(exported.rows().getFirst().get("code")).isEqualTo(prefix + "001005");
+            assertThat(exported.rows().getLast().get("code")).isEqualTo(prefix + "000001");
+            assertThat(exported.rows()).allSatisfy(row -> assertThat(new LinkedHashMap<String, Object>(row))
+                .containsEntry("name", "导出选中").containsEntry("purchasePrice", "0.123456")
+                .containsEntry("costPrice", "999999999999.999999").containsEntry("minSalePrice", "0.000001")
+                .containsEntry("defaultSupplierCode", "000007"));
+            assertThat(query(request("product-master-list", "header", prefix + "absent", "code", "asc", filter, "", "", 1, 1000, true)).rows()).isEmpty();
+        } finally { jdbc.update("DELETE FROM md_product WHERE code LIKE ?", prefix + "%"); }
+    }
+
+    @Test
+    void inventoryLowStockUsesTheActualWarehouseSettingAndPreservesScopeAndMissingBalance() {
+        var code = "A211-STOCK-" + UUID.randomUUID().toString().substring(0, 8);
+        product(code, code, LocalDateTime.of(2026, 10, 4, 12, 0));
+        var productId = jdbc.queryForObject("SELECT id FROM md_product WHERE code = ?", UUID.class, code);
+        var scope = jdbc.queryForObject("SELECT id FROM sys_account_set WHERE code = 'BLD-TEST'", UUID.class);
+        var otherWarehouse = jdbc.queryForObject("SELECT id FROM md_warehouse WHERE id <> ? ORDER BY code LIMIT 1", UUID.class, warehouse);
+        try {
+            jdbc.update("INSERT INTO inv_safety_stock_setting(product_id, warehouse_id, safety_qty) VALUES (?, ?, 20), (?, ?, 100)",
+                productId, warehouse, productId, otherWarehouse);
+            // Existing stock-alert semantics exclude settings without a balance.
+            assertThat(query(request("stock-alert-list", "header", code, "", "asc", "", "", "", 1, 20, true)).rows()).isEmpty();
+            jdbc.update("""
+                INSERT INTO inv_stock_balance(product_id, warehouse_id, account_set_id, qty_on_hand, qty_available)
+                VALUES (?, ?, ?, 50, 50), (?, ?, ?, 50, 50), (?, ?, ?, 1, 1)
+                """, productId, warehouse, scope, productId, otherWarehouse, scope, productId, warehouse, UUID.randomUUID());
+            var before = jdbc.queryForObject("SELECT jsonb_agg(b ORDER BY id)::text FROM inv_stock_balance b WHERE product_id = ?", String.class, productId);
+            var inventory = query(request("inventory-query-list", "header", code, "", "asc", "", "", "", 1, 20, true));
+            assertThat(inventory.rows()).hasSize(2);
+            assertThat(inventory.rows().stream().map(row -> String.valueOf(row.get("status"))).toList()).containsExactlyInAnyOrder("正常", "低库存");
+            var alerts = query(request("stock-alert-list", "header", code, "", "asc", "", "", "", 1, 20, true));
+            assertThat(alerts.rows()).hasSize(1);
+            assertThat(new LinkedHashMap<String, Object>(alerts.rows().getFirst())).containsEntry("diffQty", "50").containsEntry("status", "低于安全库存");
+            jdbc.update("UPDATE inv_safety_stock_setting SET safety_qty = 100 WHERE product_id = ? AND warehouse_id = ?", productId, warehouse);
+            assertThat(query(request("inventory-query-list", "header", code, "", "asc", "", "", "", 1, 20, true)).rows())
+                .hasSize(2).allSatisfy(row -> assertThat(row.get("status")).isEqualTo("低库存"));
+            assertThat(query(request("stock-alert-list", "header", code, "", "asc", "", "", "", 1, 20, true)).rows()).hasSize(2);
+            jdbc.update("UPDATE inv_safety_stock_setting SET safety_qty = 50 WHERE product_id = ? AND warehouse_id = ?", productId, warehouse);
+            assertThat(query(request("stock-alert-list", "header", code, "", "asc", "", "", "", 1, 20, true)).rows()).hasSize(1);
+            jdbc.update("UPDATE inv_safety_stock_setting SET safety_qty = 0, max_qty = 40 WHERE product_id = ? AND warehouse_id = ?", productId, warehouse);
+            assertThat(query(request("inventory-query-list", "header", code, "", "asc", "", "", "", 1, 20, true)).rows())
+                .hasSize(2).extracting(row -> String.valueOf(row.get("status"))).containsExactlyInAnyOrder("高库存", "低库存");
+            assertThat(query(request("stock-alert-list", "header", code, "", "asc", "", "", "", 1, 20, true)).rows())
+                .hasSize(2).extracting(row -> String.valueOf(row.get("status"))).containsExactlyInAnyOrder("高于库存上限", "低于安全库存");
+            jdbc.update("DELETE FROM inv_safety_stock_setting WHERE product_id = ? AND warehouse_id = ?", productId, warehouse);
+            assertThat(query(request("inventory-query-list", "header", code, "", "asc", "", "", "", 1, 20, true)).rows())
+                .hasSize(2).extracting(row -> String.valueOf(row.get("status"))).containsExactlyInAnyOrder("正常", "低库存");
+            assertThat(jdbc.queryForObject("SELECT jsonb_agg(b ORDER BY id)::text FROM inv_stock_balance b WHERE product_id = ?", String.class, productId)).isEqualTo(before);
+        } finally {
+            jdbc.update("DELETE FROM inv_safety_stock_setting WHERE product_id = ?", productId);
+            jdbc.update("DELETE FROM inv_stock_balance WHERE product_id = ?", productId);
+            jdbc.update("DELETE FROM md_product WHERE id = ?", productId);
+        }
+    }
+
+    @Test
     void tenAndFiftyThousandRowsKeepPageReadsBoundedAndMeasured() throws Exception {
         var prefix = "A198-SCALE-";
         try {
@@ -168,7 +243,7 @@ class DefaultSqlListQueryIntegrationTest {
         var empty = schema + "_empty";
         admin.execute("CREATE SCHEMA " + empty);
         try {
-            for (var table : List.of("md_product", "md_unit", "md_product_category", "md_warehouse", "md_supplier", "md_production_department", "inv_stock_balance"))
+            for (var table : List.of("md_product", "md_unit", "md_product_category", "md_warehouse", "md_supplier", "md_production_department", "inv_stock_balance", "inv_safety_stock_setting"))
                 admin.execute("CREATE TABLE " + empty + "." + table + " (LIKE " + schema + "." + table + " INCLUDING ALL)");
             var dataSource = new DriverManagerDataSource(System.getenv("JDY_DB_URL"), System.getenv("JDY_DB_USERNAME"), System.getenv("JDY_DB_PASSWORD"));
             var properties = new Properties(); properties.setProperty("options", "-c search_path=" + empty + ",pg_catalog"); dataSource.setConnectionProperties(properties);

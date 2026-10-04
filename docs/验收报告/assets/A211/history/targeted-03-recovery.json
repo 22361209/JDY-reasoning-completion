@@ -1,0 +1,17 @@
+{
+  "runId": "10233da9d9074a4f815d904a13c56861",
+  "token": "5b2e27babfb1308c",
+  "sourceFile": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-5b2e27babfb1308c/0020-final.json",
+  "sourceSha256": "342b9dd70dcefd9417a7b9165791890c6340706ee98925457abf5fc87fdac2ee",
+  "sqlSha256": "4d6a6323d8e23fbc2eef51293995d3fcb326057da7af26e496c32a596aa9bbd8",
+  "frozenScriptSha256": "846845f83aa8f01b5fff776e23f7deb3bd41cbbc4bc7c8c51fc5d5d672ff36f2",
+  "scope": "Only all original fixture UUIDs and the exact observed single PUT transition; no shared counters or foreign business rows",
+  "tableCount": 54,
+  "expectedBusinessRows": 1022,
+  "roleRows": 2,
+  "observedAt": "2026-10-04T06:03:30.917Z",
+  "ok": true,
+  "originalFailureRetained": true,
+  "stockDigestsRestored": true,
+  "completedAt": "2026-10-04T06:03:31.557Z"
+}

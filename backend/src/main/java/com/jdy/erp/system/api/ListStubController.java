@@ -2,6 +2,7 @@ package com.jdy.erp.system.api;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.jdy.erp.system.application.list.ListQueryRequest;
 import com.jdy.erp.system.application.list.ListQueryService;
@@ -22,6 +23,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/lists")
 public class ListStubController {
+    private static final Set<String> PRODUCT_TEXT_COLUMNS = Set.of(
+        "systemNo", "code", "barcode", "defaultWarehouseCode", "defaultSupplierCode"
+    );
+    private static final Set<String> PRODUCT_NUMERIC_COLUMNS = Set.of(
+        "netWeight", "grossWeight", "purchasePrice", "costPrice", "minSalePrice", "taxRate"
+    );
     private final ListQueryService listQueryService;
     private final ListSeedRowsProvider seedRowsProvider;
     private final ListExportColumnProvider exportColumnProvider;
@@ -159,7 +166,9 @@ public class ListStubController {
         csv.append(columns.stream().map(column -> escapeCsv(column.title())).collect(java.util.stream.Collectors.joining(","))).append('\n');
         for (var row : rows) {
             csv.append(columns.stream()
-                .map(column -> escapeCsv(String.valueOf(row.get(column.field()) == null ? "" : row.get(column.field()))))
+                .map(column -> "product-master-list".equals(listKey)
+                    ? escapeProductCsv(column.field(), row.get(column.field()))
+                    : escapeCsv(String.valueOf(row.get(column.field()) == null ? "" : row.get(column.field()))))
                 .collect(java.util.stream.Collectors.joining(",")))
                 .append('\n');
         }
@@ -257,6 +266,42 @@ public class ListStubController {
             return "\"" + value.replace("\"", "\"\"") + "\"";
         }
         return value;
+    }
+
+    private String escapeProductCsv(String field, Object rawValue) {
+        var value = rawValue == null ? "" : rawValue instanceof java.math.BigDecimal decimal
+            ? decimal.toPlainString() : String.valueOf(rawValue);
+        var forceText = PRODUCT_TEXT_COLUMNS.contains(field);
+        var numeric = PRODUCT_NUMERIC_COLUMNS.contains(field) && value.matches("[+-]?[0-9]+(?:\\.[0-9]+)?");
+        var neutralizeFormula = !numeric && startsProductFormula(value);
+        // Same text/apostrophe ordering as ReportCsvWriter: the apostrophe must
+        // be first so trimming the force-text tab cannot reactivate a formula.
+        if (forceText && !value.isEmpty()) {
+            value = "\t" + value;
+        }
+        if (neutralizeFormula) {
+            value = "'" + value;
+        }
+        if (forceText || value.indexOf(',') >= 0 || value.indexOf('"') >= 0
+            || value.codePoints().anyMatch(Character::isISOControl)) {
+            return "\"" + value.replace("\"", "\"\"") + "\"";
+        }
+        return value;
+    }
+
+    private boolean startsProductFormula(String value) {
+        for (var offset = 0; offset < value.length(); offset++) {
+            var character = value.charAt(offset);
+            if (character == '\t' || character == '\r') {
+                return true;
+            }
+            if (Character.isWhitespace(character) || Character.isSpaceChar(character)
+                || Character.isISOControl(character) || character == '\ufeff') {
+                continue;
+            }
+            return character == '=' || character == '+' || character == '-' || character == '@';
+        }
+        return false;
     }
 
 }

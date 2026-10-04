@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Map;
+import java.util.List;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
@@ -33,6 +34,78 @@ class MasterDataControllerIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Test
+    void referencePricePatchAcceptsNumericOneMillionthAndKeepsStrictStringValidation() throws Exception {
+        var admin = login("admin", "admin123");
+        var code = "CP-A211-NUMBER-" + Long.toUnsignedString(System.nanoTime(), 36).toUpperCase();
+        jdbcTemplate.update("INSERT INTO md_product_name(code, name, audit_status) VALUES (?, ?, 'AUDITED')", code, code);
+        mockMvc.perform(post("/api/master-data/product").session(admin).contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsBytes(Map.of(
+                    "code", code, "name", code, "category", "成品总成", "unit", "只", "purchasePrice", "0.123456"
+                ))))
+            .andExpect(status().isCreated());
+        mockMvc.perform(patch("/api/master-data/product/{code}", code).session(admin).contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"version":0,"changes":{"purchasePrice":1e-6,"costPrice":0.000001,"minSalePrice":1.0E-6}}
+                    """))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.purchasePrice").value("0.000001"))
+            .andExpect(jsonPath("$.costPrice").value("0.000001"))
+            .andExpect(jsonPath("$.minSalePrice").value("0.000001"))
+            .andExpect(jsonPath("$.version").value(1));
+        var beforeRejected = jdbcTemplate.queryForMap("SELECT * FROM md_product WHERE code = ?", code);
+        for (var rawValue : List.of("\"1e-6\"", "\"0.0000010\"", "0.0000001", "1000000000000")) {
+            mockMvc.perform(patch("/api/master-data/product/{code}", code).session(admin).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"version\":1,\"changes\":{\"purchasePrice\":" + rawValue + "}}"))
+                .andExpect(status().isBadRequest());
+            assertThat(jdbcTemplate.queryForMap("SELECT * FROM md_product WHERE code = ?", code)).isEqualTo(beforeRejected);
+        }
+    }
+
+    @Test
+    void referencePriceCreateReadsRawJsonNumbersExactlyWithoutChangingStringRules() throws Exception {
+        var admin = login("admin", "admin123");
+        var code = "CP-A211-HTTP-" + Long.toUnsignedString(System.nanoTime(), 36).toUpperCase();
+        jdbcTemplate.update("INSERT INTO md_product_name(code, name, audit_status) VALUES (?, ?, 'AUDITED')", code, code);
+        var raw = """
+            {"code":"%s","name":"%s","category":"成品总成","unit":"只",
+             "purchasePrice":999999999999.999999,"costPrice":1e-6,"minSalePrice":"0.123456"}
+            """.formatted(code, code);
+        mockMvc.perform(post("/api/master-data/product").session(admin).contentType(MediaType.APPLICATION_JSON).content(raw))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.purchasePrice").value("999999999999.999999"))
+            .andExpect(jsonPath("$.costPrice").value("0.000001"))
+            .andExpect(jsonPath("$.minSalePrice").value("0.123456"));
+        mockMvc.perform(get("/api/lists/product-master-list").session(admin).param("keyword", code))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.rows[0].purchasePrice").value("999999999999.999999"))
+            .andExpect(jsonPath("$.rows[0].costPrice").value("0.000001"));
+        assertThat(jdbcTemplate.queryForObject("SELECT purchase_price FROM md_product WHERE code = ?", java.math.BigDecimal.class, code))
+            .isEqualByComparingTo("999999999999.999999");
+    }
+
+    @Test
+    void referencePriceCreateRejectsRawRoundingInvalidShapesAndExponentStringsWithoutWriting() throws Exception {
+        var admin = login("admin", "admin123");
+        var code = "CP-A211-REJECT-" + Long.toUnsignedString(System.nanoTime(), 36).toUpperCase();
+        jdbcTemplate.update("INSERT INTO md_product_name(code, name, audit_status) VALUES (?, ?, 'AUDITED')", code, code);
+        for (var rawValue : List.of("0.1234560000000000001", "1.0000000", "1e12", "1e100000", "1e-7", "\"1e-6\"", "true", "[]", "{}")) {
+            var body = """
+                {"code":"%s","name":"%s","category":"成品总成","unit":"只","purchasePrice":%s}
+                """.formatted(code, code, rawValue);
+            mockMvc.perform(post("/api/master-data/product").session(admin).contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM md_product WHERE code = ?", Long.class, code)).isZero();
+        }
+        for (var malformed : List.of("{", "null", "[]", "{} {}")) {
+            mockMvc.perform(post("/api/master-data/product").session(admin).contentType(MediaType.APPLICATION_JSON).content(malformed))
+                .andExpect(status().isBadRequest());
+        }
+        var warehouse = login("warehouse", "warehouse123");
+        mockMvc.perform(post("/api/master-data/product").session(warehouse).contentType(MediaType.APPLICATION_JSON).content("{}"))
+            .andExpect(status().isForbidden());
+    }
 
     @Test
     void manualPostDelegatesToSharedCreateContractAndKeepsLegacyResponseAndDefaults() throws Exception {

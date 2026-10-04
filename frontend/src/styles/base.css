@@ -2512,8 +2512,10 @@ input:disabled {
   overflow: auto;
 }
 
-.stock-alert-settings-dialog {
+.dialog.stock-alert-settings-dialog {
   width: min(900px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow: auto;
 }
 
 .stock-alert-settings-form {
@@ -2525,12 +2527,15 @@ input:disabled {
 
 .stock-alert-settings-form label {
   display: grid;
+  min-width: 0;
   gap: 4px;
   font-size: 12px;
   color: #64748b;
 }
 
 .stock-alert-settings-form input {
+  width: 100%;
+  min-width: 0;
   height: 30px;
   border: 1px solid #cbd5e1;
   border-radius: 4px;
@@ -2540,7 +2545,19 @@ input:disabled {
 
 .stock-alert-settings-form .dialog-actions,
 .stock-alert-settings-form .form-message {
-  grid-column: span 4;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 640px) {
+  .stock-alert-settings-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 400px) {
+  .stock-alert-settings-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .stock-alert-settings-table {
@@ -2552,6 +2569,8 @@ input:disabled {
 
 .stock-alert-settings-table table {
   width: 100%;
+  min-width: 780px;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 12px;
 }
@@ -2562,6 +2581,11 @@ input:disabled {
   padding: 6px 8px;
   text-align: left;
   white-space: nowrap;
+}
+
+.stock-alert-settings-table td:not(:last-child) {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .stock-alert-settings-table th {

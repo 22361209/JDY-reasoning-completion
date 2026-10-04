@@ -1,6 +1,6 @@
 ---
-reportCount: 241
-reportFileListSha256: 0dba276ded3ba01794bd237f2b1afd1c040571e3828670855756bcb29978ff1e
+reportCount: 242
+reportFileListSha256: b37bf13fa07f517e7df942921433ef0fe9a3fe2774d2374adb742fe1ac448658
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 0dba276ded3ba01794bd237f2b1afd1c040571e3828670855756bcb299
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A211 物料预警入口、价格精度和导出](验收报告-A211-物料预警入口价格精度和导出-20261004.md)：验收通过；六位精确参考价、真实按仓预警和中文全集导出，37后端独立方法、21页面断言、两区域跨运行49项覆盖，原首轮失败保留。
 
 - [A210-R17 清理诊断与合同阻断检查点](验收报告-A210-R17-清理诊断与合同阻断检查点-20261004.md)：未验收；16/42/4直接检查通过，旧完整guard/ledger失败保留，A141未执行，安全收尾后按新排程转A211。
 

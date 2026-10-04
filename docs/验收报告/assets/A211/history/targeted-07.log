@@ -1,0 +1,1 @@
+Regression preflight rejected before suite-lock ownership: stale regression recovery did not close: regression request fence CLOSE_AND_DRAIN failed with status 403: 回归测试控制接口不可用

@@ -1,0 +1,52 @@
+{
+  "sourceRunId": "d93a08a7e00e4ea7aea0fb1bd18bee79",
+  "reviewedAt": "2026-10-04T06:39:36.575Z",
+  "reviewer": "root",
+  "independentReviewer": "/root/r13_contract_final_review",
+  "independentReview": "Current owner/ledger/ack match preserved bytes; all recorded PIDs and PGIDs absent; complete 25/25 Docker acknowledgement; no missing process evidence. Standard recovery must still run.",
+  "ownerBeforeSha256": "f46c9560ecc23be30cb50a83d532f069ded3c0f748edef47fea751cc09e70fa7",
+  "signedPrefixSha256": "106b68b34fc24d125c1e6d40e5323caaf7dd712045df87b4c1c7cb60d54a8234",
+  "ackSha256": "fecbfeff07c487596356efd1e062bce7408e37d8f82a9f6afd606034cd805c54",
+  "ledgerSealed": false,
+  "hasPartialRecord": false,
+  "pendingSpawnIntents": 0,
+  "dockerIntentCount": 25,
+  "absentPidsAndPgids": [
+    22436,
+    24310,
+    24620
+  ],
+  "classified": {
+    "matching": [],
+    "drifted": [],
+    "unproven": [],
+    "exited": [
+      {
+        "pid": 24620,
+        "lstart": "Sun Oct 4 14:13:50 2026",
+        "commandFingerprint": "2fd93a575de076960e08f573aaef965eff9112599c522e4a785246315370e3b2",
+        "parentPidAtProof": 24310,
+        "pgidAtProof": 24620,
+        "proof": "descendant"
+      }
+    ],
+    "relocated": []
+  },
+  "actorsAbsent": true,
+  "restorations": [
+    {
+      "label": "04",
+      "sha256": "77c4896d657d7a4fbae6022fca9b54c67935627dcf4940982f8d61e2e05a5937",
+      "sqlSha256": "0faf75971cf2be73bf928f519180224dbb8d563922f643e8f8a0221a81479da4",
+      "completedAt": "2026-10-04T06:28:47.276Z"
+    },
+    {
+      "label": "05",
+      "sha256": "dbbaf5d66b9e9aa83759b51efef7b70f99b6c1071da8b82b66f39739ecfb8baa",
+      "sqlSha256": "225c96511f02114be3767bb2d2f146a60e8e4cd23d8541aec58c09da91f770d8",
+      "completedAt": "2026-10-04T06:27:56.734Z"
+    }
+  ],
+  "originalFailureRetained": true,
+  "action": "Record completed manual ownership review by CAS state transition only; no claim of standard recovery success; preserve all child metadata and original diagnostic."
+}

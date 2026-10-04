@@ -1,0 +1,11 @@
+{
+  "testRun": "a211-backend-numeric-repair-01",
+  "result": "PASS",
+  "tests": 3,
+  "log": "verification/logs/a211-backend-numeric-repair-01.log",
+  "uniqueNewTest": "referencePricePatchAcceptsNumericOneMillionthAndKeepsStrictStringValidation",
+  "otherMethods": "two affected existing methods rerun after production repair",
+  "sourceFreeze": "/tmp/a211-numeric-patch-repair-freeze.json",
+  "temporaryContainersRemoved": true,
+  "review": "root and a209 independently reviewed numeric-only change; strict strings/create unchanged"
+}

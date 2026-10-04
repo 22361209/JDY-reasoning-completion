@@ -57,9 +57,9 @@ public class MasterDataPatchService {
             Map.entry("issueMethod", requiredText("issue_method", "发料方式", 80)),
             Map.entry("taxRate", requiredDecimal("tax_rate", "税率")),
             Map.entry("defaultSalePrice", optionalDecimal("default_sale_price", "默认销售价")),
-            Map.entry("costPrice", optionalDecimal("cost_price", "成本价")),
-            Map.entry("minSalePrice", optionalDecimal("min_sale_price", "最低销售价")),
-            Map.entry("purchasePrice", optionalDecimal("purchase_price", "采购价")),
+            Map.entry("costPrice", optionalReferencePrice("cost_price", "参考成本")),
+            Map.entry("minSalePrice", optionalReferencePrice("min_sale_price", "最低销售价")),
+            Map.entry("purchasePrice", optionalReferencePrice("purchase_price", "采购价")),
             Map.entry("maxPurchasePrice", optionalDecimal("max_purchase_price", "最高采购价")),
             Map.entry("subcontractPrice", optionalDecimal("subcontract_price", "委外价")),
             Map.entry("wholesalePrice", optionalDecimal("wholesale_price", "批发价")),
@@ -388,9 +388,9 @@ public class MasterDataPatchService {
                        issue_method AS "issueMethod",
                        trim(to_char(tax_rate, 'FM9999999990.####')) AS "taxRate",
                        trim(to_char(default_sale_price, 'FM9999999990.00')) AS "defaultSalePrice",
-                       trim(to_char(cost_price, 'FM9999999990.00')) AS "costPrice",
-                       trim(to_char(min_sale_price, 'FM9999999990.00')) AS "minSalePrice",
-                       trim(to_char(purchase_price, 'FM9999999990.00')) AS "purchasePrice",
+                       cost_price::text AS "costPrice",
+                       min_sale_price::text AS "minSalePrice",
+                       purchase_price::text AS "purchasePrice",
                        trim(to_char(max_purchase_price, 'FM9999999990.00')) AS "maxPurchasePrice",
                        trim(to_char(subcontract_price, 'FM9999999990.00')) AS "subcontractPrice",
                        trim(to_char(wholesale_price, 'FM9999999990.00')) AS "wholesalePrice",
@@ -576,6 +576,17 @@ public class MasterDataPatchService {
             case TEXT -> normalizedText(node, spec, true);
             case RAW_TEXT -> normalizedText(node, spec, false);
             case DECIMAL -> decimalValue(node, spec.label());
+            case REFERENCE_PRICE -> {
+                if (node.isTextual()) {
+                    yield ProductReferencePrice.parse(node.textValue(), spec.label());
+                }
+                if (!node.isNumber() || (node.isFloatingPointNumber() && !Double.isFinite(node.doubleValue()))) {
+                    throw badRequest(spec.label() + "必须为十进制字符串或数值");
+                }
+                // DoubleNode can represent 0.000001 as 1.0E-6 (scale 7). Discard
+                // only insignificant numeric zeros; exact string inputs stay strict.
+                yield ProductReferencePrice.validate(node.decimalValue().stripTrailingZeros(), spec.label());
+            }
             case INTEGER -> integerValue(node, spec.label());
             case BOOLEAN -> {
                 if (!node.isBoolean()) {
@@ -715,6 +726,10 @@ public class MasterDataPatchService {
         return new FieldSpec(column, label, ValueType.DECIMAL, true, 0, null);
     }
 
+    private static FieldSpec optionalReferencePrice(String column, String label) {
+        return new FieldSpec(column, label, ValueType.REFERENCE_PRICE, true, 0, null);
+    }
+
     private static FieldSpec requiredInteger(String column, String label) {
         return new FieldSpec(column, label, ValueType.INTEGER, false, 0, null);
     }
@@ -801,6 +816,7 @@ public class MasterDataPatchService {
         TEXT,
         RAW_TEXT,
         DECIMAL,
+        REFERENCE_PRICE,
         INTEGER,
         BOOLEAN,
         STOCK_POLICY,

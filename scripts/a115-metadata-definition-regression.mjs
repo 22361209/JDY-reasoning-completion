@@ -1336,8 +1336,8 @@ assertContains(
 );
 assertContains(
   masterDataRegistry,
-  /"product-master-list"[\s\S]*?title:\s*"物料资料"[\s\S]*?field:\s*"systemNo",\s*title:\s*"系统编号"[\s\S]*?field:\s*"code",\s*title:\s*"物料编码"[\s\S]*?field:\s*"category",\s*title:\s*"物料类别"[\s\S]*?field:\s*"defaultSupplierCode",\s*title:\s*"默认供应商"[\s\S]*?field:\s*"minStockQty",\s*title:\s*"最低库存数量"[\s\S]*?field:\s*"isProduce",\s*title:\s*"可自制"[\s\S]*?field:\s*"surfaceTreatment",\s*title:\s*"表面处理"[\s\S]*?field:\s*"purchasePrice",\s*title:\s*"采购价"[\s\S]*?field:\s*"costPrice",\s*title:\s*"参考成本"[\s\S]*?field:\s*"minSalePrice",\s*title:\s*"最低销售价"[\s\S]*?field:\s*"drawingFileName",\s*title:\s*"图纸"[\s\S]*?field:\s*"imageFileNames",\s*title:\s*"图片"/,
-  "物料资料必须按最新收敛口径包含系统编号、物料类别、默认供应商、库存预警、商品特性、关键价格和附件列"
+  /"product-master-list"[\s\S]*?title:\s*"物料资料"[\s\S]*?field:\s*"systemNo",\s*title:\s*"系统编号"[\s\S]*?field:\s*"code",\s*title:\s*"物料编码"[\s\S]*?field:\s*"category",\s*title:\s*"物料类别"[\s\S]*?field:\s*"defaultSupplierCode",\s*title:\s*"默认供应商"[\s\S]*?field:\s*"isProduce",\s*title:\s*"可自制"[\s\S]*?field:\s*"surfaceTreatment",\s*title:\s*"表面处理"[\s\S]*?field:\s*"purchasePrice",\s*title:\s*"采购价"[\s\S]*?field:\s*"costPrice",\s*title:\s*"参考成本"[\s\S]*?field:\s*"minSalePrice",\s*title:\s*"最低销售价"[\s\S]*?field:\s*"drawingFileName",\s*title:\s*"图纸"[\s\S]*?field:\s*"imageFileNames",\s*title:\s*"图片"/,
+  "物料资料必须按最新收敛口径包含系统编号、物料类别、默认供应商、商品特性、关键价格和附件列"
 );
 assertContains(
   masterDataRegistry,
@@ -1411,13 +1411,23 @@ assertNotContains(
 );
 assertContains(
   productMasterFields,
-  /section:\s*"商品特性"[\s\S]*?section:\s*"价格设置"[\s\S]*?section:\s*"库存预警"[\s\S]*?section:\s*"生产信息"/,
-  "物料建档页必须按商品特性、价格设置、库存预警、生产信息分区"
+  /section:\s*"商品特性"[\s\S]*?section:\s*"价格设置"[\s\S]*?section:\s*"生产信息"/,
+  "物料建档页必须按商品特性、价格设置、生产信息分区"
 );
 assertContains(
   productMasterFields,
-  /label:\s*"可销售"[\s\S]*?label:\s*"可采购"[\s\S]*?label:\s*"采购价"[\s\S]*?label:\s*"参考成本"[\s\S]*?label:\s*"最低库存数量"[\s\S]*?label:\s*"默认生产车间"/,
-  "物料建档页必须保留商品特性、价格、库存预警和生产关键字段"
+  /label:\s*"可销售"[\s\S]*?label:\s*"可采购"[\s\S]*?label:\s*"采购价"[\s\S]*?label:\s*"参考成本"[\s\S]*?label:\s*"最低销售价"[\s\S]*?label:\s*"默认生产车间"/,
+  "物料建档页必须保留商品特性、三项参考价格和生产关键字段"
+);
+assertNotContains(
+  productMasterFields,
+  /name:\s*"(?:minStockQty|safetyStockQty|maxStockQty)"/,
+  "物料建档页不得恢复已退役的物料级库存阈值字段"
+);
+assertNotContains(
+  masterDataRegistry,
+  /field:\s*"(?:minStockQty|safetyStockQty|maxStockQty)"/,
+  "物料列表定义不得恢复已退役的物料级库存阈值列"
 );
 assertContains(
   factoryWorkshopSeedMigration,

@@ -1,0 +1,510 @@
+{
+  "runId": "81e88fe3e95847fbb4a20dad938df36f",
+  "generatedAt": "2026-10-04T07:40:25.620Z",
+  "tier": "area:inventory",
+  "resultTier": "area:inventory-only-a101-stock-alert-regression",
+  "continueOnFailure": false,
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-04T07:39:17.030Z",
+  "finishedAt": "2026-10-04T07:40:25.620Z",
+  "resultPath": "verification/regression-tier-area-inventory-only-a101-stock-alert-regression-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "availableAreas": [
+    "finance",
+    "inventory",
+    "lifecycle",
+    "master-data",
+    "print",
+    "production",
+    "purchase",
+    "reports",
+    "sales",
+    "security",
+    "system",
+    "table"
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T07:39:48.035Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "tier": "area:inventory",
+    "apiBase": "http://127.0.0.1:8080",
+    "frontendBase": "http://127.0.0.1:5173",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "frontendRequired": true,
+    "expectedBuildFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127",
+    "directBuildFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127",
+    "frontendBuildFingerprint": "89c38aa20082680912b0baf37849bb746197a761f9305b31d40397ce63275127",
+    "inventoryFixtureCapability": true,
+    "sharedAdminLoginGuard": true,
+    "tenant": {
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    },
+    "user": {
+      "mode": "suite-tombstone-admin",
+      "roleCode": "ADMIN",
+      "fixtureUserId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "fixtureRequestFenceGeneration": 645
+    },
+    "fixtureControl": {
+      "fixtureLedgerWriter": {},
+      "fixtureLedgerRunId": "81e88fe3e95847fbb4a20dad938df36f",
+      "autoManageRequestFence": true
+    },
+    "sessionIsolation": {
+      "mode": "suite-tombstone-admin",
+      "cleanupVerified": true
+    },
+    "requiredAdminPermissions": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "permissionCatalogCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "adminPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "sessionPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "redisTarget": {
+      "container": "jdy-erp-redis",
+      "database": 0
+    },
+    "sharedAdminSessionInvariant": {
+      "database": {
+        "userIdDigest": "bb8c349ab82771676f71a1869d24d26cfcfbbb92b9420467d4982cfd51cfdf67",
+        "enabled": true,
+        "passwordHashDigest": "a9f5503627902b4b8faedfb58c52ed63b070446288df0862477d15eab27a9c1e",
+        "failedLoginCount": 0,
+        "lockedUntilDigest": null,
+        "lastLoginAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "defaultAccountSetIdDigest": "7ac1b8d7010bb6cd3a3e84e7f90136b880bbc899e428ece49333372911ab9052",
+        "activeSessionTokenDigest": "130504cbb26508765dba7c8ec10c257c0921c3434f2ed6db1dcc12ee18f3a77f",
+        "activeSessionStartedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "lastSessionReplacedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "sessionGeneration": 0,
+        "roleCount": 1,
+        "roleDigest": "735d724bec47db0dd5b14836529eb58469b40eb21cfb544555cecb268db0a306",
+        "grantCount": 1,
+        "grantDigest": "22f0ea17fc85135424d74f438771467b934c47eb2e6ea7b36eb3e5ae70a05d38",
+        "scopeCount": 1,
+        "scopeDigest": "45d974f0ca3209d77b5c2821e6fce9f18c3319391f09d25da4443044a91b0fd3"
+      },
+      "redis": {
+        "target": {
+          "container": "jdy-erp-redis",
+          "database": 0
+        },
+        "capturedAtEpochMs": 1791099588030,
+        "primarySessions": [],
+        "relatedKeys": [],
+        "expirationMembers": []
+      }
+    },
+    "adminCredentialContract": {
+      "scannedScripts": 1,
+      "spawnedBackendExclusions": [],
+      "mainCredentialScripts": [
+        "scripts/a101-stock-alert-regression.mjs"
+      ],
+      "violations": [],
+      "auditedLocalDependencies": 20
+    },
+    "roleMutationScripts": [],
+    "directSqlRoleMutationScripts": [],
+    "securityMutationScripts": [],
+    "sharedStateMutationScripts": [],
+    "cleanWorktree": null
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "81e88fe3e95847fbb4a20dad938df36f",
+        "childScript": "scripts/a101-stock-alert-regression.mjs",
+        "available": true,
+        "bytes": 15639,
+        "sha256": "2c2d6baf6287b5f5021865b7c2eb557880229457762920fe6b719f31adbea89e",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 14,
+          "active": 14,
+          "completed": 14,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 14,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "622df1f930e6b41a5df97d25cc04884d5ebea25a1b1148ca26b0c3a8725fed3c",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 2,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0,
+      "diagnostics": []
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 2,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "terminationSignal": null,
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T07:40:17.742Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a101-stock-alert-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 18567,
+      "startedAt": "2026-10-04T07:39:49.187Z",
+      "finishedAt": "2026-10-04T07:40:07.754Z",
+      "stdoutTail": "   \"version\": 0,\n        \"unit_cost\": null,\n        \"created_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"product_id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"updated_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"qty_on_hand\": 12,\n        \"qty_reserved\": 0,\n        \"warehouse_id\": \"ffe9bfa7-03b1-46f1-8b57-3a3cb7b989c2\",\n        \"qty_available\": 12,\n        \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n      },\n      \"warehouse\": {\n        \"id\": \"ffe9bfa7-03b1-46f1-8b57-3a3cb7b989c2\",\n        \"code\": \"A101-MUTIG994-B80E70C4-89F\",\n        \"name\": \"A101 库存预警回归仓 MUTIG994-B80E70C4-89F\",\n        \"phone\": null,\n        \"remark\": \"A101-MUTIG994-B80E70C4-89F\",\n        \"address\": null,\n        \"enabled\": true,\n        \"manager\": \"A101\",\n        \"version\": 0,\n        \"system_no\": 400001509,\n        \"created_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"created_by\": null,\n        \"updated_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"updated_by\": null,\n        \"audit_status\": \"AUDITED\",\n        \"warehouse_type\": \"普通仓\",\n        \"allow_negative_stock\": false\n      }\n    }\n  },\n  \"screenshots\": [\n    \"verification/playwright/a101-stock-alert-list-20261004073950-MUTIG994-B80E70C4-89F.png\",\n    \"verification/playwright/a101-stock-alert-settings-20261004073950-MUTIG994-B80E70C4-89F.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"passed\": true,\n    \"baseline\": null,\n    \"expectedCurrent\": {\n      \"id\": \"89a9c48f-09b5-4b2f-b0e5-bbb757c05ed9\",\n      \"maxQty\": \"113.0000\",\n      \"version\": \"1\",\n      \"createdAt\": \"2026-10-04 07:39:56.439926+00\",\n      \"productId\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n      \"safetyQty\": \"13.0000\",\n      \"updatedAt\": \"2026-10-04 07:40:00.493911+00\",\n      \"warehouseId\": \"ffe9bfa7-03b1-46f1-8b57-3a3cb7b989c2\"\n    },\n    \"ownershipReconciliation\": null,\n    \"restored\": null,\n    \"fixtureSnapshots\": {\n      \"balance\": {\n        \"id\": \"aab3db76-a63e-4cfe-9d51-ef3d7d9fc744\",\n        \"amount\": null,\n        \"version\": 0,\n        \"unit_cost\": null,\n        \"created_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"product_id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"updated_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"qty_on_hand\": 12,\n        \"qty_reserved\": 0,\n        \"warehouse_id\": \"ffe9bfa7-03b1-46f1-8b57-3a3cb7b989c2\",\n        \"qty_available\": 12,\n        \"account_set_id\": \"00000000-0000-0000-0000-000000000001\"\n      },\n      \"warehouse\": {\n        \"id\": \"ffe9bfa7-03b1-46f1-8b57-3a3cb7b989c2\",\n        \"code\": \"A101-MUTIG994-B80E70C4-89F\",\n        \"name\": \"A101 库存预警回归仓 MUTIG994-B80E70C4-89F\",\n        \"phone\": null,\n        \"remark\": \"A101-MUTIG994-B80E70C4-89F\",\n        \"address\": null,\n        \"enabled\": true,\n        \"manager\": \"A101\",\n        \"version\": 0,\n        \"system_no\": 400001509,\n        \"created_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"created_by\": null,\n        \"updated_at\": \"2026-10-04T07:39:54.489698+00:00\",\n        \"updated_by\": null,\n        \"audit_status\": \"AUDITED\",\n        \"warehouse_type\": \"普通仓\",\n        \"allow_negative_stock\": false\n      }\n    },\n    \"productSnapshot\": {\n      \"baseline\": {\n        \"id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"code\": \"CP-001\",\n        \"enabled\": true,\n        \"rowDigest\": \"1150c2dfc667b1d49271d27a1d3dc3fbeee1e2fa3b775235ae96b60b081b968e\",\n        \"auditStatus\": \"AUDITED\",\n        \"isInventory\": true\n      },\n      \"restored\": {\n        \"id\": \"c806aa96-6e9a-4886-be69-03619f0b8bf3\",\n        \"code\": \"CP-001\",\n        \"enabled\": true,\n        \"rowDigest\": \"1150c2dfc667b1d49271d27a1d3dc3fbeee1e2fa3b775235ae96b60b081b968e\",\n        \"auditStatus\": \"AUDITED\",\n        \"isInventory\": true\n      }\n    },\n    \"residue\": {\n      \"logs\": 0,\n      \"locks\": 0,\n      \"balances\": 0,\n      \"settings\": 0,\n      \"warehouse\": 0,\n      \"transactions\": 0,\n      \"documents\": 0\n    },\n    \"settingPassed\": true,\n    \"fixturePassed\": true,\n    \"productPassed\": true\n  },\n  \"failure\": null,\n  \"cleanupFailure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "81e88fe3e95847fbb4a20dad938df36f",
+        "childScript": "scripts/a101-stock-alert-regression.mjs",
+        "available": true,
+        "bytes": 15639,
+        "sha256": "2c2d6baf6287b5f5021865b7c2eb557880229457762920fe6b719f31adbea89e",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 14,
+          "active": 14,
+          "completed": 14,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 14,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ]
+}

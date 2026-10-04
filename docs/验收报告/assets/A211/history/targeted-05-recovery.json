@@ -1,0 +1,17 @@
+{
+  "runId": "d93a08a7e00e4ea7aea0fb1bd18bee79",
+  "token": "4adc92634e01b82b",
+  "sourceFile": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a211-4adc92634e01b82b/0010-api-create-confirmed.json",
+  "sourceSha256": "29b35886c1d2c2512ea63d262d2b72f647b3bb44ae0485551d186fbab430f968",
+  "sqlSha256": "225c96511f02114be3767bb2d2f146a60e8e4cd23d8541aec58c09da91f770d8",
+  "frozenScriptSha256": "3f4e526afafb777ab6dcf87accb7467798c5bc53dc13f1cb9103bfa2e64ca7de",
+  "scope": "Only original fixture UUIDs; all 54 table snapshots unchanged except the exact next material three-price transition to0.123456/version1; no shared counters",
+  "tableCount": 54,
+  "expectedBusinessRows": 1022,
+  "roleRows": 2,
+  "observedAt": "2026-10-04T06:27:56.055Z",
+  "ok": true,
+  "originalFailureRetained": true,
+  "stockDigestsRestored": true,
+  "completedAt": "2026-10-04T06:27:56.734Z"
+}
