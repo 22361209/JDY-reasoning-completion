@@ -1,0 +1,225 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-04T20:24:44.025937+00:00",
+  "reviewSha256": "a656c171efa8222890516f331ca50a53bfe49bd09130d2a20149e25e25efeace",
+  "entries": [
+    {
+      "reviewReference": "/tmp/a214-frontend-build-03.log",
+      "retainedPath": "docs/验收报告/assets/A214-final/frontend-build-03.log",
+      "originalSha256": "da7008ed3c506f99baf3761cf257801e184bc8de2060413315f738d60551e4a0",
+      "retainedSha256": "da7008ed3c506f99baf3761cf257801e184bc8de2060413315f738d60551e4a0",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R2/recovery-proof.json",
+      "retainedPath": "docs/验收报告/assets/A214-R2/recovery-proof.json",
+      "originalSha256": "1f1c209886f05e568d9a3137c1f2edf8d016478406c87fd2e3e4edecd84dfbe7",
+      "retainedSha256": "1f1c209886f05e568d9a3137c1f2edf8d016478406c87fd2e3e4edecd84dfbe7",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R3/review/coverage-applicability.md",
+      "retainedPath": "docs/验收报告/assets/A214-R3/review/coverage-applicability.md",
+      "originalSha256": "1513cd1f987c7cb7b01670ca2c3bac464dfd94bb8ede5377462f5b599288005b",
+      "retainedSha256": "1513cd1f987c7cb7b01670ca2c3bac464dfd94bb8ede5377462f5b599288005b",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R3/review/independent-source.json",
+      "retainedPath": "docs/验收报告/assets/A214-R3/review/independent-source.json",
+      "originalSha256": "b2382a5e736678fbc4864c1836473d6a227841b737cd9ff8dfec207044738242",
+      "retainedSha256": "b2382a5e736678fbc4864c1836473d6a227841b737cd9ff8dfec207044738242",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R3/review/root-migrations.json",
+      "retainedPath": "docs/验收报告/assets/A214-R3/review/root-migrations.json",
+      "originalSha256": "ac69986fc77ae5f4d61c70b970502b3d9406d4d297f2f3b579c1493fd98ca2bc",
+      "retainedSha256": "ac69986fc77ae5f4d61c70b970502b3d9406d4d297f2f3b579c1493fd98ca2bc",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R5/actual-01/root-result-review.json",
+      "retainedPath": "docs/验收报告/assets/A214-R5/actual-01/root-result-review.json",
+      "originalSha256": "86af2032f415c07257668cd792239f32ae03c933aafff62b1c83d795c89b23ec",
+      "retainedSha256": "86af2032f415c07257668cd792239f32ae03c933aafff62b1c83d795c89b23ec",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R5/actual-01/safe-child-result.json",
+      "retainedPath": "docs/验收报告/assets/A214-R5/actual-01/safe-child-result.json",
+      "originalSha256": "f16d1810739f066b72e9426b7982085f6bd77821fd55d77d7ee3728e9469cdd2",
+      "retainedSha256": "f16d1810739f066b72e9426b7982085f6bd77821fd55d77d7ee3728e9469cdd2",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R5/coverage52.json",
+      "retainedPath": "docs/验收报告/assets/A214-R5/coverage52.json",
+      "originalSha256": "1e5a1930aff8292f25fe12954c4c2badc3470bf5131d9972b87e3b69811ced02",
+      "retainedSha256": "1e5a1930aff8292f25fe12954c4c2badc3470bf5131d9972b87e3b69811ced02",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-R5/independent-review.json",
+      "retainedPath": "docs/验收报告/assets/A214-R5/independent-review.json",
+      "originalSha256": "afd550e0d29be03906710f3babc734e44c0c3b37073d69b232b46611c2c5735d",
+      "retainedSha256": "afd550e0d29be03906710f3babc734e44c0c3b37073d69b232b46611c2c5735d",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-coverage-04/A214-c340541852b56f96/result.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/a214-c340541852b56f96/result.json",
+      "originalSha256": "44d7a5f609fc134fe9a9247883cffc967a4b6d315647112d720e6a8f8afbfd4a",
+      "retainedSha256": "44d7a5f609fc134fe9a9247883cffc967a4b6d315647112d720e6a8f8afbfd4a",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-coverage-04/a141-current/review/independent-review.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/a141-current/review/independent-review.json",
+      "originalSha256": "0d190462b9409afda77487c41d84ea649a2d144e4c9b50b1fffb7f389766b969",
+      "retainedSha256": "0d190462b9409afda77487c41d84ea649a2d144e4c9b50b1fffb7f389766b969",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-coverage-04/a147-recovery/a214-trace-evidence-review.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/a147-recovery/a214-trace-evidence-review.json",
+      "originalSha256": "e8f3fc226169570f7ad0549ca160541e36786d8e2ac33d69661039b80915b01a",
+      "retainedSha256": "e8f3fc226169570f7ad0549ca160541e36786d8e2ac33d69661039b80915b01a",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-coverage-04/inventory-remaining-02/migration-recovery-completed.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/inventory-remaining-02/migration-recovery-completed.json",
+      "originalSha256": "655708ed5466fd12060936c4b9811126edea6b34cefd1c24ec74f2e832269df6",
+      "retainedSha256": "655708ed5466fd12060936c4b9811126edea6b34cefd1c24ec74f2e832269df6",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-coverage-04/system-remaining-01/a119-session-review.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/system-remaining-01/a119-session-review.json",
+      "originalSha256": "16aae27ce61b82c55e80f5a07d60a93c0002994685d67474b84ec5e1cd0bdf10",
+      "retainedSha256": "16aae27ce61b82c55e80f5a07d60a93c0002994685d67474b84ec5e1cd0bdf10",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-full-01/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-full-01/parent-summary.json",
+      "originalSha256": "b8ac51516a5b7d0f114c5163073be4c998f535d29cdfef71c8210ec325c78214",
+      "retainedSha256": "b8ac51516a5b7d0f114c5163073be4c998f535d29cdfef71c8210ec325c78214",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+      "originalSha256": "ea82cef3a41a6e6d5904ce6ccb0ac43079549f0cfae3e4e02a5f1287a34055bf",
+      "retainedSha256": "ea82cef3a41a6e6d5904ce6ccb0ac43079549f0cfae3e4e02a5f1287a34055bf",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-targeted/backend-coverage.json",
+      "retainedPath": "docs/验收报告/assets/A214-targeted/backend-coverage.json",
+      "originalSha256": "107d65bb5d4961dead6ee6879a9d24159977a0c8ce6df3008b35b7c125eeb199",
+      "retainedSha256": "107d65bb5d4961dead6ee6879a9d24159977a0c8ce6df3008b35b7c125eeb199",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-targeted/owned-helper-contract-02.json",
+      "retainedPath": "docs/验收报告/assets/A214-targeted/owned-helper-contract-02.json",
+      "originalSha256": "28abbba29d76629f5611d41020d0f03348e16221bd0e525104f4b3b038e28ba4",
+      "retainedSha256": "28abbba29d76629f5611d41020d0f03348e16221bd0e525104f4b3b038e28ba4",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-targeted/source-review-03.json",
+      "retainedPath": "docs/验收报告/assets/A214-targeted/source-review-03.json",
+      "originalSha256": "45c2cab002639085af7c2c4953ef8c8b7e46970b9b12b3648df9eb91d5e52976",
+      "retainedSha256": "45c2cab002639085af7c2c4953ef8c8b7e46970b9b12b3648df9eb91d5e52976",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-targeted/targeted-02/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-targeted/targeted-02/parent-summary.json",
+      "originalSha256": "43209e7184b4735145a29cd2b43289e3e5d2009b6edf570ad82d1b1db6407356",
+      "retainedSha256": "43209e7184b4735145a29cd2b43289e3e5d2009b6edf570ad82d1b1db6407356",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "docs/验收报告/assets/A214-targeted/visual-review-01.json",
+      "retainedPath": "docs/验收报告/assets/A214-targeted/visual-review-01.json",
+      "originalSha256": "897a3ff5034c779b0aa7a4477ce3c48968cfda573398f65750e71a923935d509",
+      "retainedSha256": "897a3ff5034c779b0aa7a4477ce3c48968cfda573398f65750e71a923935d509",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214-r2/targeted-01/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-R2/parent-summary.json",
+      "originalSha256": "9ec952c990ef75ee95eb4f9d2e6707547083b6405c5e3e4c4a05ad62ed6ca692",
+      "retainedSha256": "9ec952c990ef75ee95eb4f9d2e6707547083b6405c5e3e4c4a05ad62ed6ca692",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214-r3/migrations-01/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-R3/migrations/parent-summary.json",
+      "originalSha256": "c2d67284343d0c78e973fc7eba65295f2fa457f9f1cfcc4f33bae3e452691136",
+      "retainedSha256": "c2d67284343d0c78e973fc7eba65295f2fa457f9f1cfcc4f33bae3e452691136",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214-r5/actual-01/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-R5/actual-01/parent-summary.json",
+      "originalSha256": "2a087d7e5f66ba3526c73cf0c61fc0f488f2694d63a52b758687c4015673b07f",
+      "retainedSha256": "2a087d7e5f66ba3526c73cf0c61fc0f488f2694d63a52b758687c4015673b07f",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214/a141-01/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/a141-current/parent-summary.json",
+      "originalSha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+      "retainedSha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214/inventory-remaining-03/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/inventory-remaining-03/parent-summary.json",
+      "originalSha256": "012c6ffe63e0a122ce2c451851ed7a149d2b8f50ebe28da4ab4c7516a869d241",
+      "retainedSha256": "012c6ffe63e0a122ce2c451851ed7a149d2b8f50ebe28da4ab4c7516a869d241",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214/remaining-selection.json",
+      "retainedPath": "docs/验收报告/assets/A214-final/frozen-selection.json",
+      "originalSha256": "6a58e1382f83eb5584d7be95b509586846d011019f305bcf085dd0d64227af70",
+      "retainedSha256": "6a58e1382f83eb5584d7be95b509586846d011019f305bcf085dd0d64227af70",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214/system-remaining-01/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-final/system-remaining-01-parent.safe.json",
+      "originalSha256": "c7e5b1ae89c4b14f9d5d8f59a7a56d17c577bea899063f26c622e22f146c9634",
+      "retainedSha256": "2914946e0f1e36b72390e7cf303f2008cd770e512fbfe945d360d0f117cbd45d",
+      "binding": "safe-projection-original-hash-bound"
+    },
+    {
+      "reviewReference": "verification/a214/system-remaining-03/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/system-remaining-03/parent-summary.json",
+      "originalSha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+      "retainedSha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214/system-remaining-04/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/system-remaining-04/parent-summary.json",
+      "originalSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "retainedSha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+      "binding": "identical-bytes"
+    },
+    {
+      "reviewReference": "verification/a214/system-remaining-05/parent-summary.json",
+      "retainedPath": "docs/验收报告/assets/A214-coverage-04/system-remaining-05/parent-summary.json",
+      "originalSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "retainedSha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+      "binding": "identical-bytes"
+    }
+  ],
+  "note": "Only explicit referenced files were bound; historical archives and their reviews are unchanged. This also corrects a case-only directory reference for portable checkout."
+}

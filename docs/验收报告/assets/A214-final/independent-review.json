@@ -1,0 +1,1314 @@
+{
+  "kind": "A214-final-independent-acceptance-review",
+  "reviewer": "/root/a214_remaining_coverage",
+  "reviewedAt": "2026-10-04T20:21:44.776014+00:00",
+  "reviewedCodeCommit": "ff2c87ad46e24222202b7b47f66d75c1ad1ed5d8",
+  "ok": true,
+  "conclusion": "支持A214当前六项业务目标及冻结必要区域52/52有限验收收口；无新增阻断。不改判full、不扩历史证据边界。最终档案/主包提交与clean证明仍由root负责。",
+  "requirements": [
+    {
+      "id": 1,
+      "requirement": "OPEN→LOCKED单向；首笔正式库存在同事务封存，草稿/TEST/失败过账不封存",
+      "source": "AccountSetInventoryActivationService + InventoryPostingService + V128; reviewed pins match current",
+      "evidence": [
+        "backend ActivationIntegrationTest: draftAndTestDoNotActivateAndFailedFormalPostingRollsBackActivationAndLogs; reservationWithoutStockMovementActivatesAndReleaseDoesNotReopen",
+        "A214-c340541852b56f96 assertions 12 and 15; A账户手工幂等、B首笔FIRST_FORMAL_STOCK"
+      ]
+    },
+    {
+      "id": 2,
+      "requirement": "所有期初保存受锁保护，备注不能绕过；100−20=80；历史零额/逆转/预留保护及TEST/纯OPENING排除",
+      "source": "OpeningStockService + AccountSetInventoryActivationService + V128; reviewed pins match current",
+      "evidence": [
+        "backend manualActivationIsIdempotentAndRejectsRemarkOnlyOpeningWithoutRestoringConsumedStock; everyNonTestNonPureOpeningHistory…[1..6]; explicitTestAndPureOpeningHistory…",
+        "A214-c340 assertions 7–10; 余额80、完整行和精确失败审计保持"
+      ]
+    },
+    {
+      "id": 3,
+      "requirement": "启用/期初/首笔正式库存/初始化同路由事务协调，account UUID与inventory scope分离，失败整体回滚",
+      "source": "InventoryPostingService + OpeningStockService + AccountSetInitializationService + activation service",
+      "evidence": [
+        "backend activationAndOpeningSerializeInBothCommitOrders; firstFormalPostingAndOpeningSerializeAcrossProductsAndWarehouses; failedFormalPosting rollback",
+        "A214两隔离账套相同编码物料；B审核后A完整事实不变"
+      ]
+    },
+    {
+      "id": 4,
+      "requirement": "初始化true/false在投产/public/错配/缺失/非独占schema时先拒绝，新空独立账套可初始化",
+      "source": "AccountSetInitializationService + activation service",
+      "evidence": [
+        "backend publicAndMismatchedOrIncompleteSchemaResetAlwaysRejectBeforeMutations; openIndependentSchemaCanInitializeWithAndWithoutClearAndReadOwnUpdatedAccount",
+        "A214 assertion1 公共92表/注册/编号保护；9/10拒绝；15新B初始化true成功"
+      ]
+    },
+    {
+      "id": 5,
+      "requirement": "初始化与审核反向锁序受控拒绝，无死锁/部分写；expectedAccountSetId、权限和tenant边界",
+      "source": "NOWAIT + exact SQLState55P03 mapping; controllers expectedAccountSetId binding",
+      "evidence": [
+        "backend resetNowaitRejectsBothAccountLockAndDocumentLockWithoutPartialChanges; winner-specific races true/false; LockFailureTest四实例；PermissionTest",
+        "A214 assertions2–5身份错配/缺失、13–14 WAREHOUSE403、15跨账套保持；A119 current34-method backend PASS"
+      ]
+    },
+    {
+      "id": 6,
+      "requirement": "真实页面OPEN/LOCKED原因、禁用保存和不可逆启用入口；精确失败审计",
+      "source": "OpeningStockPage + AccountSetSettingsPage + API adapters; all final pins match current",
+      "evidence": [
+        "A214 current15 assertions and3 hash-bound1920×1080screens; original visual-review01",
+        "targeted03及c340两次真实收尾；110 fixture/audit offline contracts",
+        "本次补齐四行grid窄审查；原source-review03.layoutPatch=pending保留"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "check": "frozen-inventory-equals-current-smoke-plus-area",
+      "ok": true,
+      "count": 32
+    },
+    {
+      "check": "frozen-system-equals-current-smoke-plus-area",
+      "ok": true,
+      "count": 40
+    },
+    {
+      "check": "required-union-equals-final-covered-set",
+      "ok": true,
+      "count": 52
+    },
+    {
+      "check": "52-have-actual-passing-row-not-count-only",
+      "ok": true,
+      "count": 52
+    },
+    {
+      "check": "A214-and-R3-R5-reviewed-source-pins-match-current",
+      "ok": true,
+      "pinRecords": 30
+    },
+    {
+      "check": "backend-actual-xml-47-last-results-and-history-map",
+      "ok": true
+    },
+    {
+      "check": "A214-real-result-15-assertions-2-cleanups-3-images",
+      "ok": true
+    },
+    {
+      "check": "R5-raw-child-parent-closure-and-capture-binding",
+      "ok": true,
+      "details": {
+        "rawChildSha": true,
+        "batch": true,
+        "parentId": true,
+        "generatedInChildInterval": true,
+        "stdoutTailExact": true,
+        "capturedFiles": true,
+        "actualPass": true,
+        "responses167": true,
+        "fixtureZero": true,
+        "fingerprintRestored": true,
+        "cleanupErrorsEmpty": true,
+        "captureErrorsEmpty": true
+      }
+    },
+    {
+      "check": "110-real-offline-result-records",
+      "ok": true
+    },
+    {
+      "check": "current-layout-only-delta-reverses-to-reviewed-candidate",
+      "ok": true
+    }
+  ],
+  "backend": {
+    "uniqueInstances": 47,
+    "lastAllPass": true,
+    "actualXmlRuns": {
+      "backend-01": {
+        "tests": 43,
+        "failures": 4,
+        "errors": 3,
+        "skipped": 0
+      },
+      "backend-02": {
+        "tests": 11,
+        "failures": 0,
+        "errors": 2,
+        "skipped": 0
+      },
+      "backend-03": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "historyMapMismatches": [],
+    "reuse": "36 unchanged prior PASS retained; fixed failed methods plus4SQLState cases verified in later runs; current reviewed business/test source pins unchanged"
+  },
+  "layoutSupplement": {
+    "state": "PASS-current-narrow-review",
+    "historicalPendingPreserved": true,
+    "file": "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+    "line": 266,
+    "currentSha256": "4a4ff2613a2f7c78303841141c072c927bfbc65b1122d3a4a4a0ea116633be34",
+    "reverseDeltaSha256": "324eb43e1e104c7d8ab900bf36c6454e364802d80b8624fee607ce2e970e507f",
+    "finding": "原review03的pending字段尚无后续明确源码review，本次补齐；不是声称旧review已通过。",
+    "rationale": "scoped .opening-stock-page只覆盖settings-page三行布局为auto auto minmax(0,1fr) auto，与header/status/table/message四子项一致；状态区按内容高度、表格占余高，不改模板/事件/请求/权限。精确逆除该3行恢复已审candidate；既有build03及3真实截图支持视觉结果。"
+  },
+  "sourcePins": [
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/OpeningStockController.java",
+      "sha256": "6294dbbe4f2319aefce1d6cdbd14fbcee27a4886c922ea4517c983cbeb0a172e",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java",
+      "sha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/OpeningStockService.java",
+      "sha256": "bebd480b8042f69eaae68f4daf0b85fe6bdb5232b9eda86e7d3d5b46acdb010c",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/AccountSetController.java",
+      "sha256": "8a127fe2e1a46e0bb54cc5a1490547c995efdc90453aa73cbad07996b21969bd",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetInitializationService.java",
+      "sha256": "c1f36a7fd7e48987949132ca67a643c600747505f882a763a5cfea3759b8809e",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/inventory/application/InventoryFormalPostingTraceIntegrationTest.java",
+      "sha256": "c51c46c4e0625a3b3f21c8fd1a2e41e9f340b6ce7d430c0a6d6a5ac230a27b7d",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/AccountSetInventoryActivationService.java",
+      "sha256": "afec23e62f7bdf988afe817febf25d5a910fa30c46ff9ee09fc80d22993a973e",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V128__account_set_inventory_activation.sql",
+      "sha256": "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationIntegrationTest.java",
+      "sha256": "79431e1345426274577fc791f8a35b7439386a889c8ad07c6d56c10969dc770c",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationLockFailureTest.java",
+      "sha256": "ae7ae33030a3c400a0c6a73b2c6968f60aeaa269aad878a1d116df17104c9d37",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationMigrationIntegrationTest.java",
+      "sha256": "2ac5ea0015ef0d224f54f558cc1c256e6970ebfb0bc59394f95d1110508b9765",
+      "currentMatches": true
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/system/application/AccountSetInventoryActivationPermissionTest.java",
+      "sha256": "5f568a4403fff469445735eb1f16111434a41a8604be94ca395eb42d5366a9d5",
+      "currentMatches": true
+    },
+    {
+      "path": "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "sha256": "4a4ff2613a2f7c78303841141c072c927bfbc65b1122d3a4a4a0ea116633be34",
+      "currentMatches": true
+    },
+    {
+      "path": "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "sha256": "652915239c52141868bff12568b8e90da21550629bd494499ea21bd24ad876aa",
+      "currentMatches": true
+    },
+    {
+      "path": "frontend/src/services/openingStockApi.ts",
+      "sha256": "2679d981370b683a83935dec7b9d285b4fb106077abca9bdfc719ada8cb69dbc",
+      "currentMatches": true
+    },
+    {
+      "path": "frontend/src/services/systemApi.ts",
+      "sha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/a184-a166-usability-regression.mjs",
+      "sha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/a214-opening-activation-regression.mjs",
+      "sha256": "a120407c3c56f6f1eb3ec39239de2484996a8640cebbf072f14892cfaf8da241",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "bd58797ab45934ae05286bf7e5710098f0409a49e0262f93c509b499e318bb49",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/regression-owned-account-set-fixture-contract.mjs",
+      "sha256": "8c156dfe7e8f5eda72df7e85e70f0731501448f1a6e8226c596e14af2c8d86af",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "472d288e2e0622a19127332ceff89bfcf5f53eff17d3fa8225ccbb792b994585",
+      "currentMatches": true
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "cdc27ad789ca4f8df852f7cf0ad01fbf7837d0983ff21a57e05a586941f66958",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "4c045b70e3110610dbec4992365aaca552f41ce79a97f9e4934dfc305c9a08c5",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-contract.mjs",
+      "sha256": "116820f2d7966b88facbec319fb19691db10834ee7e050e4abf29505c043bcbd",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "sha256": "b7730f6ab6bdb13bb84fe2515c0d4f2cd47d8bfa1a6438afc2cfb61c7b96bf2c",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/helpers/regression-redis-lua.mjs",
+      "sha256": "f71e1cecc3ae54a4c548757baeb18227266f0fdb3f48ab09178bcfb39a24ebd3",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "0fc9758fb153b4e642cfb1c1fc3ec271a0bb4ae1b43b34fe414edcefe43c022c",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/a214-r2-redis-batch-contract.mjs",
+      "sha256": "3ebd1e01a58842bb5501440936ab745e0ee649f6354e470f67bcfe93368de608",
+      "currentMatches": true
+    },
+    {
+      "path": "scripts/a214-r5-redis-snapshot-contract.mjs",
+      "sha256": "6409b460af9e56ef3aecaa827cc52c88394e70e1b528c9a85ebd494f27460224",
+      "currentMatches": true
+    }
+  ],
+  "coverage": {
+    "inventoryRequired": 32,
+    "systemRequired": 40,
+    "unionRequired": 52,
+    "actualAccepted": 52,
+    "remaining": [],
+    "rows": [
+      {
+        "script": "scripts/a101-stock-alert-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:03:21.880Z",
+        "finishedAt": "2026-10-04T15:03:42.421Z",
+        "sourceSha256Current": "962b36637f9aaff17b8b3790d2e94020380f7fbc850cc1a7e8a0e2bae26ff201",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a105-bill-lifecycle-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:59:18.161Z",
+        "finishedAt": "2026-10-04T14:59:47.287Z",
+        "sourceSha256Current": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:59:47.494Z",
+        "finishedAt": "2026-10-04T14:59:58.418Z",
+        "sourceSha256Current": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a110-table-display-brand-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:59:58.625Z",
+        "finishedAt": "2026-10-04T15:00:06.311Z",
+        "sourceSha256Current": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+        "parentRunId": "db6129499f94455cbda4fa959550f4bb",
+        "parentPath": "verification/a214/system-remaining-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:52:31.243Z",
+        "finishedAt": "2026-10-04T16:54:05.600Z",
+        "sourceSha256Current": "ae6fd9cbdc260f1f9bcf55111cea960840d0bea0d263804ccf32d8ff56c13166",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a119-full-isolation-regression.mjs",
+        "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+        "parentPath": "verification/a214/system-remaining-03/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:12:42.720Z",
+        "finishedAt": "2026-10-04T17:13:27.340Z",
+        "sourceSha256Current": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a134-security-boundary-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:03:42.630Z",
+        "finishedAt": "2026-10-04T15:04:31.903Z",
+        "sourceSha256Current": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a135-public-security-boundary-regression.mjs",
+        "parentRunId": "4f8ddb6bbbac4622955b1ec0250584b1",
+        "parentPath": "verification/a214-r5/actual-01/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T19:52:29.278Z",
+        "finishedAt": "2026-10-04T19:57:51.990Z",
+        "sourceSha256Current": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76",
+        "entryPointUnchangedSinceFrozenSelection": false
+      },
+      {
+        "script": "scripts/a136-operation-log-actor-regression.mjs",
+        "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+        "parentPath": "verification/a214/system-remaining-03/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:13:27.548Z",
+        "finishedAt": "2026-10-04T17:17:04.520Z",
+        "sourceSha256Current": "02cbcd45f51c5b3e5ddbdb5225b9781696809c228c9c2454587b82e2c1892fed",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+        "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+        "parentPath": "verification/a214/system-remaining-03/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:17:04.736Z",
+        "finishedAt": "2026-10-04T17:17:53.330Z",
+        "sourceSha256Current": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a139-list-fail-closed-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:04:32.109Z",
+        "finishedAt": "2026-10-04T15:04:51.828Z",
+        "sourceSha256Current": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a140-employee-financial-account-regression.mjs",
+        "parentRunId": "c13abd6b413b485e85cabf6fb2192700",
+        "parentPath": "verification/a214/system-remaining-03/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:17:53.536Z",
+        "finishedAt": "2026-10-04T17:19:31.136Z",
+        "sourceSha256Current": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a141-formal-settlement-regression.mjs",
+        "parentRunId": "be920636ef1541cb9aac6824972798c0",
+        "parentPath": "verification/a214/a141-01/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:56:46.128Z",
+        "finishedAt": "2026-10-04T18:05:04.181Z",
+        "sourceSha256Current": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a141-settlement-migration-regression.mjs",
+        "parentRunId": "91c14501a37a4aa299d4f7fd194d70f0",
+        "parentPath": "verification/a214-r3/migrations-01/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T18:45:06.002Z",
+        "finishedAt": "2026-10-04T18:47:48.656Z",
+        "sourceSha256Current": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a142-sales-return-migration-regression.mjs",
+        "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+        "parentPath": "verification/a214/system-remaining-04/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:25:17.161Z",
+        "finishedAt": "2026-10-04T17:27:51.015Z",
+        "sourceSha256Current": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a142-sales-return-regression.mjs",
+        "parentRunId": "5871a8193e21421ab447be63159d84c6",
+        "parentPath": "verification/a214-r2/targeted-01/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:56:53.420Z",
+        "finishedAt": "2026-10-04T16:03:19.675Z",
+        "sourceSha256Current": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a143-master-data-import-migration-regression.mjs",
+        "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+        "parentPath": "verification/a214/system-remaining-04/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:29:30.556Z",
+        "finishedAt": "2026-10-04T17:31:44.432Z",
+        "sourceSha256Current": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a143-master-data-import-regression.mjs",
+        "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+        "parentPath": "verification/a214/system-remaining-04/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:27:51.227Z",
+        "finishedAt": "2026-10-04T17:29:30.347Z",
+        "sourceSha256Current": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+        "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+        "parentPath": "verification/a214/system-remaining-04/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:31:44.644Z",
+        "finishedAt": "2026-10-04T17:31:47.407Z",
+        "sourceSha256Current": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+        "parentRunId": "374086b83fc34bdb99ec54adfc58b18c",
+        "parentPath": "verification/a214/system-remaining-04/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:31:47.617Z",
+        "finishedAt": "2026-10-04T17:33:22.947Z",
+        "sourceSha256Current": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:35:18.100Z",
+        "finishedAt": "2026-10-04T16:38:11.708Z",
+        "sourceSha256Current": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a147-inventory-source-trace-regression.mjs",
+        "parentRunId": "683ab39fc5db4bf8b6720b9662a2a345",
+        "source": "docs/验收报告/assets/A214-coverage-04/a147-recovery/a214-trace-evidence-review.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "durationMs": 2819,
+        "independentPartialRowOnly": true,
+        "sourceSha256Current": "3a2fd926486228e47fb4bc0876d639e58394b787d950607a37196401caa3d30e",
+        "entryPointUnchangedSinceFrozenSelection": true,
+        "inputApplicability": "Original 265 source pins proven at acceptance. One later input changed: TenantOutsourcingChainIsolationTest; its narrow authenticated-session fix was independently reviewed with unchanged A147 lifecycle/trace markers (a119-session-review.json) and subsequently 34 backend methods passed. This is semantic carry, not unchanged whole-input SHA."
+      },
+      {
+        "script": "scripts/a148-inventory-movement-report-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:38:11.919Z",
+        "finishedAt": "2026-10-04T16:38:14.536Z",
+        "sourceSha256Current": "39265ea7e7c490284592409f6c010f5da3284da7d2559c495a754da66247509b",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a151-material-scrap-backend-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:38:14.740Z",
+        "finishedAt": "2026-10-04T16:38:17.003Z",
+        "sourceSha256Current": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a151-material-scrap-migration-regression.mjs",
+        "parentRunId": "91c14501a37a4aa299d4f7fd194d70f0",
+        "parentPath": "verification/a214-r3/migrations-01/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T18:47:48.878Z",
+        "finishedAt": "2026-10-04T18:51:12.247Z",
+        "sourceSha256Current": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a153-6e-closure-regression.mjs",
+        "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "parentPath": "verification/a214/system-remaining-05/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:37:47.287Z",
+        "finishedAt": "2026-10-04T17:43:17.812Z",
+        "sourceSha256Current": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "parentPath": "verification/a214/system-remaining-05/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:43:18.021Z",
+        "finishedAt": "2026-10-04T17:51:00.714Z",
+        "sourceSha256Current": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a176-uat-defects-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:00:06.521Z",
+        "finishedAt": "2026-10-04T15:00:09.623Z",
+        "sourceSha256Current": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a179-warehouse-selector-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:00:09.829Z",
+        "finishedAt": "2026-10-04T15:00:13.027Z",
+        "sourceSha256Current": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:00:13.237Z",
+        "finishedAt": "2026-10-04T15:00:16.392Z",
+        "sourceSha256Current": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a184-a166-usability-regression.mjs",
+        "parentRunId": "0cd8ccc297f64b0a8fef85c2b3cb54e3",
+        "parentPath": "docs/验收报告/assets/A214-targeted/targeted-02/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T13:29:25.001Z",
+        "finishedAt": "2026-10-04T13:29:32.363Z",
+        "sourceSha256Current": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a186-permission-masterdata-regression.mjs",
+        "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "parentPath": "verification/a214/system-remaining-05/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:51:00.930Z",
+        "finishedAt": "2026-10-04T17:51:14.810Z",
+        "sourceSha256Current": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a186-production-output-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:38:28.178Z",
+        "finishedAt": "2026-10-04T16:38:36.279Z",
+        "sourceSha256Current": "187473dc9e59300b5bd83cbbea7da122693bf6ba5e8a401a0472c7f667c8dfd7",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a186-selector-bom-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:38:17.210Z",
+        "finishedAt": "2026-10-04T16:38:27.963Z",
+        "sourceSha256Current": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:38:36.490Z",
+        "finishedAt": "2026-10-04T16:38:44.451Z",
+        "sourceSha256Current": "a086a80b4d298a02cb461c338f1df71f80b823f34d0a03bcad2b10d56d1743e3",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a198-database-pagination-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:38:44.660Z",
+        "finishedAt": "2026-10-04T16:39:56.683Z",
+        "sourceSha256Current": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a200-material-return-regression.mjs",
+        "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "parentPath": "verification/a214/system-remaining-05/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:51:15.020Z",
+        "finishedAt": "2026-10-04T17:52:43.544Z",
+        "sourceSha256Current": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a202-backup-location-regression.mjs",
+        "parentRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "parentPath": "verification/a214/system-remaining-05/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T17:52:43.754Z",
+        "finishedAt": "2026-10-04T17:54:03.471Z",
+        "sourceSha256Current": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a211-product-master-usability-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:39:56.894Z",
+        "finishedAt": "2026-10-04T16:42:19.623Z",
+        "sourceSha256Current": "3f4e526afafb777ab6dcf87accb7467798c5bc53dc13f1cb9103bfa2e64ca7de",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a214-opening-activation-regression.mjs",
+        "parentRunId": "d23b5b041c6545269eb1f8e874414d4d",
+        "parentPath": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "originalParentOk": true,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T16:42:19.835Z",
+        "finishedAt": "2026-10-04T16:48:36.707Z",
+        "sourceSha256Current": "a120407c3c56f6f1eb3ec39239de2484996a8640cebbf072f14892cfaf8da241",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+        "parentRunId": "de2fc5747b944e07936e321413418fb5",
+        "parentPath": "docs/验收报告/assets/A214-full-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:01:17.364Z",
+        "finishedAt": "2026-10-04T14:01:26.493Z",
+        "sourceSha256Current": "23543030ca721c9dd9096ea73c6cbff25c7a6bd0ec59a65591b7a47c8dba7f8e",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a59-formal-login-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:56:49.076Z",
+        "finishedAt": "2026-10-04T14:56:56.556Z",
+        "sourceSha256Current": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a85-finance-posting-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:57:06.814Z",
+        "finishedAt": "2026-10-04T14:57:45.587Z",
+        "sourceSha256Current": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a86-other-stock-in-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:57:45.795Z",
+        "finishedAt": "2026-10-04T14:58:18.756Z",
+        "sourceSha256Current": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a87-other-stock-out-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:58:18.966Z",
+        "finishedAt": "2026-10-04T14:59:00.040Z",
+        "sourceSha256Current": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a87-stock-transfer-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:00:16.600Z",
+        "finishedAt": "2026-10-04T15:01:23.816Z",
+        "sourceSha256Current": "f59fff29892a6a4bc860189c5a31cb959c097ebf01a64a421afb1d55b64016c2",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a88-stock-count-gain-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:01:40.383Z",
+        "finishedAt": "2026-10-04T15:02:25.506Z",
+        "sourceSha256Current": "1fe0b1fd2475a9ed9f78db358d8db15bf89a9b8b2b5fb63f11bb909d3d31b28d",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a88-stock-count-loss-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:02:25.712Z",
+        "finishedAt": "2026-10-04T15:03:21.668Z",
+        "sourceSha256Current": "af27e0be6bbf2d33c3fb0171a8bf41292a4e86c529e6d8b8660b6ff8f6a56ee6",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a88-stock-count-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T15:01:24.024Z",
+        "finishedAt": "2026-10-04T15:01:40.174Z",
+        "sourceSha256Current": "c3635cb86c40ecf6a43eea41d399e928d15a74c19fc7f4e2b8524fceba4a26fa",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a90-numbering-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:56:56.765Z",
+        "finishedAt": "2026-10-04T14:57:06.606Z",
+        "sourceSha256Current": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:59:00.245Z",
+        "finishedAt": "2026-10-04T14:59:10.132Z",
+        "sourceSha256Current": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+        "entryPointUnchangedSinceFrozenSelection": true
+      },
+      {
+        "script": "scripts/a94-tax-amount-regression.mjs",
+        "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+        "parentPath": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "originalParentOk": false,
+        "scriptOk": true,
+        "exitCode": 0,
+        "startedAt": "2026-10-04T14:59:10.338Z",
+        "finishedAt": "2026-10-04T14:59:17.951Z",
+        "sourceSha256Current": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+        "entryPointUnchangedSinceFrozenSelection": true
+      }
+    ],
+    "parentEvidence": [
+      {
+        "path": "docs/验收报告/assets/A214-full-01/parent-summary.json",
+        "sha256": "b8ac51516a5b7d0f114c5163073be4c998f535d29cdfef71c8210ec325c78214",
+        "runId": "de2fc5747b944e07936e321413418fb5",
+        "originalOk": false,
+        "executed": 51,
+        "expected": 166,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "docs/验收报告/assets/A214-targeted/targeted-02/parent-summary.json",
+        "sha256": "43209e7184b4735145a29cd2b43289e3e5d2009b6edf570ad82d1b1db6407356",
+        "runId": "0cd8ccc297f64b0a8fef85c2b3cb54e3",
+        "originalOk": false,
+        "executed": 2,
+        "expected": 2,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "docs/验收报告/assets/A214-targeted/targeted-03/parent-summary.json",
+        "sha256": "0f526629c9b1bf5c4b6647fd0aa2e6c89d7980aa8196d20ed60bc6944bd7418e",
+        "runId": "7c49e228dd86401cb4b3b1ab8a33644e",
+        "originalOk": true,
+        "executed": 1,
+        "expected": 1,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "docs/验收报告/assets/A214-inventory-01/parent-summary.json",
+        "sha256": "ea82cef3a41a6e6d5904ce6ccb0ac43079549f0cfae3e4e02a5f1287a34055bf",
+        "runId": "8c151de375a5431d946a3c8e5ab87d53",
+        "originalOk": false,
+        "executed": 21,
+        "expected": 31,
+        "closureFlags": {
+          "postflight": false,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214-r2/targeted-01/parent-summary.json",
+        "sha256": "9ec952c990ef75ee95eb4f9d2e6707547083b6405c5e3e4c4a05ad62ed6ca692",
+        "runId": "5871a8193e21421ab447be63159d84c6",
+        "originalOk": true,
+        "executed": 1,
+        "expected": 1,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214/inventory-remaining-03/parent-summary.json",
+        "sha256": "012c6ffe63e0a122ce2c451851ed7a149d2b8f50ebe28da4ab4c7516a869d241",
+        "runId": "d23b5b041c6545269eb1f8e874414d4d",
+        "originalOk": true,
+        "executed": 9,
+        "expected": 9,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214/system-remaining-01/parent-summary.json",
+        "sha256": "c7e5b1ae89c4b14f9d5d8f59a7a56d17c577bea899063f26c622e22f146c9634",
+        "runId": "db6129499f94455cbda4fa959550f4bb",
+        "originalOk": false,
+        "executed": 2,
+        "expected": 17,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214/system-remaining-03/parent-summary.json",
+        "sha256": "2f9e18ebab7496a3e1919b2ec8522a2afca4b2ea8a603f4da789aed96163b49f",
+        "runId": "c13abd6b413b485e85cabf6fb2192700",
+        "originalOk": false,
+        "executed": 5,
+        "expected": 16,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214/system-remaining-04/parent-summary.json",
+        "sha256": "e0bee4e9ec54e1c737386cfce319ce5ed1aa7527c2b04660af24efe20d873984",
+        "runId": "374086b83fc34bdb99ec54adfc58b18c",
+        "originalOk": false,
+        "executed": 6,
+        "expected": 10,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214/system-remaining-05/parent-summary.json",
+        "sha256": "d2b0c3ec83386e6ab42dc141192b4c96722f286b8ff60296e2e65dd431a4837a",
+        "runId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+        "originalOk": true,
+        "executed": 5,
+        "expected": 5,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214/a141-01/parent-summary.json",
+        "sha256": "556ce14a10d901ad98f83ae8debdd0b791df9d31ff9a9dc78526a4fec5b07576",
+        "runId": "be920636ef1541cb9aac6824972798c0",
+        "originalOk": true,
+        "executed": 1,
+        "expected": 1,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214-r3/migrations-01/parent-summary.json",
+        "sha256": "c2d67284343d0c78e973fc7eba65295f2fa457f9f1cfcc4f33bae3e452691136",
+        "runId": "91c14501a37a4aa299d4f7fd194d70f0",
+        "originalOk": true,
+        "executed": 2,
+        "expected": 2,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      },
+      {
+        "path": "verification/a214-r5/actual-01/parent-summary.json",
+        "sha256": "2a087d7e5f66ba3526c73cf0c61fc0f488f2694d63a52b758687c4015673b07f",
+        "runId": "4f8ddb6bbbac4622955b1ec0250584b1",
+        "originalOk": true,
+        "executed": 1,
+        "expected": 1,
+        "closureFlags": {
+          "postflight": true,
+          "auxiliary": true,
+          "process": true,
+          "docker": true,
+          "integrity": true,
+          "lock": true,
+          "identity": true,
+          "secrets": true
+        }
+      }
+    ],
+    "failedParentReuse": "Only passing child rows accepted; original parent failures retained. Inventory20 additionally requiresR2 exact recovery; A147 trace is independent read-only partial line plus later exact migration-resource cleanup."
+  },
+  "R5Actual": {
+    "parentRunId": "4f8ddb6bbbac4622955b1ec0250584b1",
+    "childBatch": "20261004195231",
+    "rawChildSha256": "6e8ac3291bd02a46c61b7e567d0a3ab38c7e80292d60ff1bfff05e151bebd04e",
+    "responseComparisons": 167,
+    "screenshots": 2,
+    "closureFlags": {
+      "postflight": true,
+      "auxiliary": true,
+      "process": true,
+      "docker": true,
+      "integrity": true,
+      "lock": true,
+      "identity": true,
+      "secrets": true
+    },
+    "sourceSnapshotMs": {
+      "before": 4927,
+      "after": 4976
+    },
+    "globalSnapshotMs": {
+      "before": 7418,
+      "after": 7504
+    },
+    "fixtureResidueZero": true,
+    "fingerprintRestored": true,
+    "redisBoundary": "本run六注册限流prefix和正常session logout；不声称全库或历史Redis无残留"
+  },
+  "findings": [],
+  "limitations": [
+    "仅支持A214当前六业务目标和冻结必要区域跨运行52/52验收；不是新full PASS。原full de2fc5747b944e07936e321413418fb5为50PASS+A58FAIL+115未执行，原FAIL不改，A58认证问题后置A223。",
+    "未运行测试/API/DB/Redis/服务/进程探测；未编辑仓库或重验整套历史。依据实际保存结果、SHA、已完成独立review和窄源码适用性。归档最终整体完整性/敏感扫描及主包提交由root完成。",
+    "A167 original Docker intent439/completed430/pending9保持；既有预期SQL拒绝路径与独立watchdog闭包支持承接，原逐intent ledger/ACK未留存，不能补称逐ID重验或pending0。",
+    "A153 bundle f24c4ddb9d86c8889bd6d84a07bfb0ce只保留原运行/source身份；来源适用性承接不等于以当前SHA新生成STRICT_CURRENT_BUNDLE。",
+    "A141业务原collector schemaName映射FAIL保持；425断言/17coverage/2图来自同次实际PASS+schema_name修正的离线验证。R3 A141 migration Redis结论仅实现的session前缀边界。",
+    "R2事故恢复保留历史5actor缺精确Redis key/member、12旧单据缺header UUID边界；本次不升级为所有历史孤儿键/成员均不存在。旧失败父postflight仍false，20个先行PASS按独立恢复和source适用性承接。",
+    "backend47是跨运行唯一实例末次均PASS，非单次47全绿；原43项4failure/3error及backend02两error保持。PG25项证据只承接真实已测连续rank输入，未声称最终helper SHA重新执行PG；迁移源SHA注入负例未单独执行。",
+    "部分脚本只发布父stdout摘要而非完整独立child JSON；不伪造缺失产物。A214 targeted03原稳定结果被parent恢复，后续c340真实完整perrun publication已验证。",
+    "原build-source-sha256对应四行grid前candidate；最终build03日志+source-review03 final pin和真实页面证据承接CSS变化，不将旧source map标成final。"
+  ],
+  "evidencePins": [
+    {
+      "path": "verification/a214/remaining-selection.json",
+      "sha256": "6a58e1382f83eb5584d7be95b509586846d011019f305bcf085dd0d64227af70"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R5/coverage52.json",
+      "sha256": "1e5a1930aff8292f25fe12954c4c2badc3470bf5131d9972b87e3b69811ced02"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-targeted/source-review-03.json",
+      "sha256": "45c2cab002639085af7c2c4953ef8c8b7e46970b9b12b3648df9eb91d5e52976"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-targeted/backend-coverage.json",
+      "sha256": "107d65bb5d4961dead6ee6879a9d24159977a0c8ce6df3008b35b7c125eeb199"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-targeted/owned-helper-contract-02.json",
+      "sha256": "28abbba29d76629f5611d41020d0f03348e16221bd0e525104f4b3b038e28ba4"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-targeted/visual-review-01.json",
+      "sha256": "897a3ff5034c779b0aa7a4477ce3c48968cfda573398f65750e71a923935d509"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-coverage-04/A214-c340541852b56f96/result.json",
+      "sha256": "44d7a5f609fc134fe9a9247883cffc967a4b6d315647112d720e6a8f8afbfd4a"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R2/recovery-proof.json",
+      "sha256": "1f1c209886f05e568d9a3137c1f2edf8d016478406c87fd2e3e4edecd84dfbe7"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-coverage-04/a147-recovery/a214-trace-evidence-review.json",
+      "sha256": "e8f3fc226169570f7ad0549ca160541e36786d8e2ac33d69661039b80915b01a"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-coverage-04/inventory-remaining-02/migration-recovery-completed.json",
+      "sha256": "655708ed5466fd12060936c4b9811126edea6b34cefd1c24ec74f2e832269df6"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-coverage-04/system-remaining-01/a119-session-review.json",
+      "sha256": "16aae27ce61b82c55e80f5a07d60a93c0002994685d67474b84ec5e1cd0bdf10"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-coverage-04/a141-current/review/independent-review.json",
+      "sha256": "0d190462b9409afda77487c41d84ea649a2d144e4c9b50b1fffb7f389766b969"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R3/review/independent-source.json",
+      "sha256": "b2382a5e736678fbc4864c1836473d6a227841b737cd9ff8dfec207044738242"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R3/review/root-migrations.json",
+      "sha256": "ac69986fc77ae5f4d61c70b970502b3d9406d4d297f2f3b579c1493fd98ca2bc"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R3/review/coverage-applicability.md",
+      "sha256": "1513cd1f987c7cb7b01670ca2c3bac464dfd94bb8ede5377462f5b599288005b"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R5/independent-review.json",
+      "sha256": "afd550e0d29be03906710f3babc734e44c0c3b37073d69b232b46611c2c5735d"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R5/actual-01/root-result-review.json",
+      "sha256": "86af2032f415c07257668cd792239f32ae03c933aafff62b1c83d795c89b23ec"
+    },
+    {
+      "path": "docs/验收报告/assets/A214-R5/actual-01/safe-child-result.json",
+      "sha256": "f16d1810739f066b72e9426b7982085f6bd77821fd55d77d7ee3728e9469cdd2"
+    },
+    {
+      "path": "/tmp/a214-frontend-build-03.log",
+      "sha256": "da7008ed3c506f99baf3761cf257801e184bc8de2060413315f738d60551e4a0"
+    }
+  ],
+  "performed": {
+    "tests": false,
+    "api": false,
+    "database": false,
+    "redis": false,
+    "runtimeMutation": false,
+    "repoWrites": false,
+    "writtenFiles": [
+      "/tmp/a214-final-independent-review.json"
+    ]
+  }
+}

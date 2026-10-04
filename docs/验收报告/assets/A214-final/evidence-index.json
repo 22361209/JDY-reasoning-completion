@@ -1,0 +1,35 @@
+{
+  "kind": "A214-final-evidence-index",
+  "createdAt": "2026-10-04T20:24:44.026655+00:00",
+  "entries": [
+    {
+      "path": "frontend-build-03.log",
+      "bytes": 14955,
+      "sha256": "da7008ed3c506f99baf3761cf257801e184bc8de2060413315f738d60551e4a0"
+    },
+    {
+      "path": "frozen-selection.json",
+      "bytes": 13908,
+      "sha256": "6a58e1382f83eb5584d7be95b509586846d011019f305bcf085dd0d64227af70"
+    },
+    {
+      "path": "independent-review.json",
+      "bytes": 57269,
+      "sha256": "a656c171efa8222890516f331ca50a53bfe49bd09130d2a20149e25e25efeace"
+    },
+    {
+      "path": "retained-reference-map.json",
+      "bytes": 13285,
+      "sha256": "acfe62e1a814ddf817bd3425466aa5830e7fd629e94b3f56f57020bf7a3047f9"
+    },
+    {
+      "path": "system-remaining-01-parent.safe.json",
+      "bytes": 1819,
+      "sha256": "2914946e0f1e36b72390e7cf303f2008cd770e512fbfe945d360d0f117cbd45d"
+    }
+  ],
+  "limits": [
+    "This archive contains final review and retained reference bindings; prior evidence remains in its original packages.",
+    "No prior failure or source identity has been rewritten; no business tests rerun during final closure."
+  ]
+}

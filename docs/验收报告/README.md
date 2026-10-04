@@ -1,6 +1,6 @@
 ---
-reportCount: 253
-reportFileListSha256: 9b58c1d8e675d551e924fb3d3ec1ea38a60c7a8c5b05fdac63fa144db922c83c
+reportCount: 254
+reportFileListSha256: c465cddbad09e81c4313bf39f178b5158efa0fb7da6259a4ab331342894f9135
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 9b58c1d8e675d551e924fb3d3ec1ea38a60c7a8c5b05fdac63fa144db9
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A214 期初投产锁定与账套重置保护](验收报告-A214-期初投产锁定与账套重置保护-20261005.md)：六项目标与必要52/52验收通过；47后端实例、110合同、15真实断言/3图及清理，原full FAIL与限制保留。
 
 - [A214-R5 A135受控只读快照批读](验收报告-A214-R5-A135受控只读快照批读-20261005.md)：验收通过，64项离线/7项兼容、真实A135的167响应与两图及八收尾通过，必要覆盖52/52；原full失败保留。
 

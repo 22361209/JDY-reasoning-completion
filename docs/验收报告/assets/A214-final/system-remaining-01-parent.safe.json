@@ -1,0 +1,51 @@
+{
+  "runId": "db6129499f94455cbda4fa959550f4bb",
+  "ok": false,
+  "total": 2,
+  "expectedTotal": 17,
+  "badCount": 1,
+  "skipped": 15,
+  "startedAt": "2026-10-04T16:51:53.806Z",
+  "finishedAt": "2026-10-04T16:55:25.687Z",
+  "kind": "safe-original-parent-result-projection",
+  "originalPath": "verification/a214/system-remaining-01/parent-summary.json",
+  "originalSha256": "c7e5b1ae89c4b14f9d5d8f59a7a56d17c577bea899063f26c622e22f146c9634",
+  "results": [
+    {
+      "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 94357,
+      "startedAt": "2026-10-04T16:52:31.243Z",
+      "finishedAt": "2026-10-04T16:54:05.600Z",
+      "sharedStateInvariantError": null,
+      "stdoutTailSha256": "d91b2deb978e5f42a3ff61a32bd3920f818a859a6799892e8975d23a67712742",
+      "stderrTailSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 64509,
+      "startedAt": "2026-10-04T16:54:05.812Z",
+      "finishedAt": "2026-10-04T16:55:10.321Z",
+      "sharedStateInvariantError": null,
+      "stdoutTailSha256": "2ae7548fdec9f186075ae9415bafe0cafa92b6c26db526f75ef115464677c2f8",
+      "stderrTailSha256": "c3f42f28dfdfab7bb9c6438f3bb8c903ee64d07ebebed7dd9e517aaf887ffad7"
+    }
+  ],
+  "closureFlags": {
+    "postflight": true,
+    "auxiliary": true,
+    "process": true,
+    "docker": true,
+    "integrity": true,
+    "lock": true,
+    "identity": true,
+    "secrets": true
+  },
+  "limitations": [
+    "Original parent remains FAIL because the backend child failed; UI child actual PASS retained.",
+    "Raw stdout/stderr are represented by hashes; original file was independently inspected, not rerun."
+  ]
+}
