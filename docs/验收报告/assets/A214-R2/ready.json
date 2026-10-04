@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "recoveryVerified": true,
+  "independentReviewPassed": true,
+  "recoverySource": {
+    "path": "/tmp/a214-r2-recovery-e777329b4dd94fcf9d5bfb7125d9cae6/completed.json",
+    "sha256": "9bc7f6d6a70ec86302ca211b603cdf90ae28f7130a2d286c9649399b84851293"
+  },
+  "offlineEvidence": "verification/a214-r2/offline-contracts.json",
+  "realRedisEvidence": "verification/a214-r2/redis-real-contract-01.json",
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+    },
+    {
+      "path": "scripts/helpers/regression-redis-lua.mjs",
+      "sha256": "435dae12be38ae2c53ebeddaa87ed08cc787d73b607c7f01048971898076864b"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "acfadbee81bebf74a00dcf6a4c1fcec5352159b15eb6d2506cbcb95eacae88d9"
+    },
+    {
+      "path": "scripts/regression-redis-primary-ownership-contract.mjs",
+      "sha256": "d4eb9679fd54c41354000f4998395ec70e3f7dbf80b41657940aa2395a77afc7"
+    },
+    {
+      "path": "scripts/a214-r2-redis-batch-contract.mjs",
+      "sha256": "74658899fbed924acd9385aca00668b75d87bbb5581e8193f1e2de834fb8bc24"
+    },
+    {
+      "path": "scripts/a142-sales-return-regression.mjs",
+      "sha256": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "bd58797ab45934ae05286bf7e5710098f0409a49e0262f93c509b499e318bb49"
+    },
+    {
+      "path": "scripts/run-regression-tier.mjs",
+      "sha256": "f9489b56ef7e3b66631e0597264bd7061512748c6c771b9f8aa1a6783144a4fb"
+    }
+  ]
+}

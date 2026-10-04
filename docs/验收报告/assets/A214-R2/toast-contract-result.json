@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "offlineOnly": true,
+  "realIOExecuted": false,
+  "count": 22,
+  "provenance": "Executing writer original tool result, reported by /root/a214_a142_recovery_design; not rerun for archival.",
+  "sourceSha256": "0672e0318a9a0e7bef4b0036fd4bd4df40ed4851bb1ab84c3f139e2f61ade720",
+  "contractSha256": "07f00e552145ff311fa8521a3f1b0415bdf76473dca78246671977e537e43a35"
+}

@@ -1,0 +1,221 @@
+{
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T16:03:36.554599+00:00",
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r2-targeted-jek1x0_d",
+  "captureCount": 159,
+  "captureBytes": 2026544,
+  "captureLimitHit": false,
+  "rawLedgerCopied": false,
+  "ownerCapabilitiesCopied": false,
+  "runtimeUnchanged": true,
+  "captureComplete": true,
+  "runId": "5871a8193e21421ab447be63159d84c6",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "childRunId": "20261004155655-da77502f",
+  "childOk": true,
+  "assertions": 395,
+  "cleanup": {
+    "attempted": true,
+    "remaining": {
+      "public": {
+        "logs": 0,
+        "roles": 0,
+        "users": 0,
+        "returns": 0,
+        "accounts": 0,
+        "receipts": 0,
+        "customers": 0,
+        "salesOuts": 0,
+        "warehouse": 0,
+        "receivables": 0,
+        "returnLines": 0,
+        "returnAllocations": 0,
+        "sharedStockTransactions": 0
+      },
+      "replay": {
+        "logs": 0,
+        "returns": 0,
+        "accounts": 0,
+        "products": 0,
+        "customers": 0,
+        "salesOuts": 0,
+        "receivables": 0
+      }
+    },
+    "recovery": {
+      "attempted": true,
+      "actions": [
+        {
+          "label": "release fixture-owned document locks fallback",
+          "count": 0,
+          "locks": []
+        },
+        {
+          "label": "public sales return XSTH000127 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000127",
+          "status": 200
+        },
+        {
+          "label": "public sales return XSTH000124 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000124",
+          "status": 409
+        },
+        {
+          "label": "public sales return XSTH000122 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000122",
+          "status": 409
+        },
+        {
+          "label": "public sales return XSTH000121 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000121",
+          "status": 409
+        },
+        {
+          "label": "public sales return XSTH000120 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000120",
+          "status": 409
+        },
+        {
+          "label": "public sales return XSTH000119 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000119",
+          "status": 409
+        },
+        {
+          "label": "public sales return XSTH000117 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000117",
+          "status": 409
+        },
+        {
+          "label": "public sales return XSTH000116 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000116",
+          "status": 409
+        },
+        {
+          "label": "public sales return XSTH000115 delete",
+          "method": "DELETE",
+          "pathname": "/api/sales-returns/XSTH000115",
+          "status": 409
+        }
+      ],
+      "errors": [],
+      "stock": {
+        "baseline": {
+          "onHand": "153363.0000",
+          "reserved": "659.0000",
+          "available": "152704.0000"
+        },
+        "baselineVersion": "657",
+        "afterApiRecovery": {
+          "onHand": "153360.0000",
+          "reserved": "660.0000",
+          "available": "152700.0000"
+        },
+        "final": {
+          "onHand": "153363.0000",
+          "reserved": "659.0000",
+          "available": "152704.0000"
+        },
+        "exactRestore": {
+          "ownedTransactionCount": 23,
+          "balanceRestored": true,
+          "transactionsRestored": true
+        },
+        "expectedAfterApiRecovery": {
+          "onHand": "153360.0000",
+          "reserved": "660.0000",
+          "available": "152700.0000"
+        }
+      }
+    },
+    "error": "",
+    "recoveryPath": "verification/a142-sales-return/20261004155655-da77502f/business-recovery/0145-final.json",
+    "recoveryRecordCount": 146,
+    "requestOutcomeUncertain": false,
+    "requestsDrained": true,
+    "pendingRequests": 0,
+    "pendingBrowserWrites": 0,
+    "sharedStockRecheckedBeforeDeletion": true,
+    "identitiesClosed": true,
+    "businessRestored": true
+  },
+  "ownedAccountSet": {
+    "label": "a142_main",
+    "plan": {
+      "code": "A209R6-A142_MAIN-24EB9C3F78D12AC3",
+      "schemaName": "tenant_r6_a142_main_24eb9c3f78d12ac3",
+      "name": "R6 a142_main 24eb9c3f78d12ac3",
+      "environment": "R6 owned 20261004155655-da77502f",
+      "accountingPeriod": "2026-10",
+      "businessPeriod": "2026-10"
+    },
+    "attempted": true,
+    "ownershipVerified": true,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "identitiesClosed": true,
+    "removed": true,
+    "lastRecoveryPath": "verification/a209-r6/a142_main-24eb9c3f78d12ac3-009-closed.json",
+    "accountId": "1e3fe5cb-5991-4a37-85ea-e09c69839b49",
+    "schemaOid": "959972",
+    "ownershipRecheckPassed": true,
+    "otherAccountsUnchanged": true,
+    "sharedAdminUnchanged": true,
+    "ok": true,
+    "registeredActors": 5,
+    "drainedActors": 5,
+    "closedActors": 5,
+    "numberedDocuments": 0
+  },
+  "invocationPassed": true,
+  "businessPassed": false,
+  "invocationEvidence": {
+    "runId": "5871a8193e21421ab447be63159d84c6",
+    "childScript": "scripts/a142-sales-return-regression.mjs",
+    "available": true,
+    "bytes": 393360,
+    "sha256": "4561e0d7a97a0d65e5e08f8e86c071ceefdf4aca92c973e555d573e1317139c6",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 394,
+      "active": 394,
+      "completed": 394,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 311,
+        "redis-cli": 83,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "closures": {
+    "postflight": true,
+    "source": true,
+    "process": true,
+    "docker": true,
+    "auxiliary": true,
+    "identity": true,
+    "secret": true,
+    "lock": true
+  }
+}

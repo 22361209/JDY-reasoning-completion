@@ -1,0 +1,112 @@
+{
+  "completed": {
+    "afterVerified": true,
+    "childRunId": "20261004150453-58b21f11",
+    "commitAcknowledged": true,
+    "commitReplayed": false,
+    "deletionCounts": {
+      "accounts": 1,
+      "grants": 1,
+      "permissions": 1,
+      "roles": 1,
+      "schemas": 1,
+      "tenantTables": 92
+    },
+    "limits": [
+      "Twelve historical direct-source bill numbers lack captured header UUIDs; no public business rows are deleted.",
+      "Five actors lack historical exact Redis key/member evidence. Current username-owned primary absence does not prove absence of all historical orphan keys or members.",
+      "Only the specified 92 tenant tables/schema and four exact public rows are mutated. Public business, stock, admin, sessions and Redis are never modified.",
+      "Role and permission have no timestamp columns. Fixed creation SQL and before/after receipts bind their identity/fields; permission UUID comes from the independently frozen observation.",
+      "The original A214 inventory failure and full failure remain unchanged. Incident recovery does not establish business gate acceptance."
+    ],
+    "mode": "exact-recovery",
+    "ok": true,
+    "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+    "privateDirectory": "/tmp/a214-r2-recovery-e777329b4dd94fcf9d5bfb7125d9cae6",
+    "redis": {
+      "historicalExactKeyMemberProof": false,
+      "ownedPrimaryCount": 0,
+      "usernameCount": 6
+    },
+    "rollbackVerified": true,
+    "runtimeUnchanged": true
+  },
+  "plan": {
+    "kind": "A214-R2-exact-recovery",
+    "operationId": "e777329b4dd94fcf9d5bfb7125d9cae6",
+    "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+    "childRunId": "20261004150453-58b21f11",
+    "scriptSha256": "0672e0318a9a0e7bef4b0036fd4bd4df40ed4851bb1ab84c3f139e2f61ade720",
+    "observerSha256": "5218a4c89e1cf6c777dbf7680f07bdb52e0639676bd7b026531f80e14354e52e",
+    "safetySha256": "e4f5bcf58db0e5ea93a594ccef59ebd56ff0e109fce3da79c8924a5d8ff00ae8",
+    "runtimeModuleSha256": "8a3b54bf0096c10d013932fd668d276d5cf27a0bc7c6c49c74a8d84581bf59a2",
+    "snapshotSha256": "6714fdf4bf225c125107821734ca2c98677b886d21f20d4acb874d36574102d3",
+    "observationSqlSha256": "5b27bfa7ed3905f1c845c4df69f765e72189e9159709210394a1472ac71720ea",
+    "sqlSha256": {
+      "commit": "a473216f64ec43dd1e34e672ea3b9ba5fc479f87f2071bccea45655d5d8eda92",
+      "rollback": "963ddb402b46d46afc14ec9511b1b28371b38006fafd2fd0751ffcb23b245029"
+    },
+    "redis": {
+      "historicalExactKeyMemberProof": false,
+      "ownedPrimaryCount": 0,
+      "usernameCount": 6
+    },
+    "deletionCounts": {
+      "accounts": 1,
+      "grants": 1,
+      "permissions": 1,
+      "roles": 1,
+      "schemas": 1,
+      "tenantTables": 92
+    },
+    "limits": [
+      "Twelve historical direct-source bill numbers lack captured header UUIDs; no public business rows are deleted.",
+      "Five actors lack historical exact Redis key/member evidence. Current username-owned primary absence does not prove absence of all historical orphan keys or members.",
+      "Only the specified 92 tenant tables/schema and four exact public rows are mutated. Public business, stock, admin, sessions and Redis are never modified.",
+      "Role and permission have no timestamp columns. Fixed creation SQL and before/after receipts bind their identity/fields; permission UUID comes from the independently frozen observation.",
+      "The original A214 inventory failure and full failure remain unchanged. Incident recovery does not establish business gate acceptance."
+    ]
+  },
+  "rollback": {
+    "fullBeforeUnchanged": true,
+    "ok": true,
+    "planSha256": "369ab5a0079177ddbe5360f7f8132341fb6271c8fc75ff57251655054034e124"
+  },
+  "commitAcknowledged": {
+    "commitAcknowledged": true,
+    "commitReplayed": false,
+    "receipt": {
+      "operationId": "e777329b4dd94fcf9d5bfb7125d9cae6",
+      "statementCompleted": true,
+      "terminal": "COMMIT"
+    }
+  },
+  "publicAuditPreserved": true,
+  "proofFiles": [
+    {
+      "file": "plan.json",
+      "sha256": "369ab5a0079177ddbe5360f7f8132341fb6271c8fc75ff57251655054034e124",
+      "private": true
+    },
+    {
+      "file": "rollback-proof.json",
+      "sha256": "207f1661fb0a7c5d86dc17a5faa98a816d0dc8788944d09ef66915896e339600",
+      "private": true
+    },
+    {
+      "file": "commit-acknowledged.json",
+      "sha256": "a1e53fd4bf25018ede7f407ea770950d1e01777da8baae102c7fa5d530e835e4",
+      "private": true
+    },
+    {
+      "file": "commit-independent-after-raw.json",
+      "sha256": "263bf914371c503507df51b1c381796389b9748de64aff36ced5f1ce2d0c82da",
+      "private": true
+    },
+    {
+      "file": "completed.json",
+      "sha256": "9bc7f6d6a70ec86302ca211b603cdf90ae28f7130a2d286c9649399b84851293",
+      "private": true
+    }
+  ]
+}

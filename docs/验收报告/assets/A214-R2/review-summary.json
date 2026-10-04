@@ -1,0 +1,27 @@
+{
+  "taskId": "A214-R2",
+  "observerReview": {
+    "reviewer": "/root/a214_full_a43_diagnosis",
+    "result": "PASS",
+    "sourceSha256": "5218a4c89e1cf6c777dbf7680f07bdb52e0639676bd7b026531f80e14354e52e"
+  },
+  "recoveryReview": {
+    "reviewer": "/root/a214_full_a43_diagnosis",
+    "result": "PASS",
+    "sourceSha256": "0672e0318a9a0e7bef4b0036fd4bd4df40ed4851bb1ab84c3f139e2f61ade720",
+    "originalPlanFailureRetained": true,
+    "toastDeltaReviewed": true
+  },
+  "redisReview": {
+    "reviewer": "/root/a214_a142_recovery_design",
+    "result": "PASS"
+  },
+  "branchCountReview": {
+    "reviewer": "/root/a214_full_a43_diagnosis",
+    "result": "PASS",
+    "sharedAssertions": 392,
+    "currentRequiredBranchAssertions": 3,
+    "coverage": 20
+  },
+  "businessRerun": false
+}

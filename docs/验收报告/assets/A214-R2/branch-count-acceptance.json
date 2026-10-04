@@ -1,0 +1,91 @@
+{
+  "ok": true,
+  "kind": "read-only-permitted-branch-acceptance",
+  "parentRunId": "5871a8193e21421ab447be63159d84c6",
+  "childRunId": "20261004155655-da77502f",
+  "scriptSha256": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+  "childEvidenceSha256": "cfaa7083f2ba2c915cd1d7e5614062a2725a507de10e6d9908f13134a0da6c60",
+  "referenceEvidenceSha256": "4f6071169cb268d1e8bb0e72d1931f40d12cf5423111672cb1587f2a576105f4",
+  "sharedAssertions": 392,
+  "referenceAssertions": 399,
+  "actualAssertions": 395,
+  "referenceBranchAssertions": {
+    "销售退货 XSTH# DELETE 必须由调用点显式声明是否曾过账": 1,
+    "销售退货 XSTH# 删除前必须存在唯一账套、单头及明细": 1,
+    "从未审核的销售退货 XSTH# 不得产生库存过账历史": 1,
+    "sales return XSTH# delete (public) HTTP 状态不符合合同": 1,
+    "save-vs-reverse return winner 必须生成 XSTH 单号": 1,
+    "保存胜出时只能是源已审核 + 退货草稿终态": 1,
+    "保存胜出、反审核 409 时库存和完整 AR 台账必须零副作用": 1
+  },
+  "actualBranchAssertions": {
+    "反审核胜出时源只能落 DRAFT，退货保存不得留下单据": 1,
+    "源出库反审核胜出时 AR 必须保留原正项并新增等额负项，净金额/实收/退货冲销均为 0": 1,
+    "源出库反审核胜出必须完整恢复已发库存并恢复发货通知预留": 1
+  },
+  "currentWinner": {
+    "winner": "source-reverse",
+    "saveStatus": 409,
+    "actionStatus": 200
+  },
+  "coverage": {
+    "permissions": true,
+    "draftCasNarrowCopy": true,
+    "validationGuards": true,
+    "zeroAmountRollback": true,
+    "cnyUnreceived": true,
+    "usdFullyReceived": true,
+    "partiallyReceived": true,
+    "concurrentReturnAudit": true,
+    "arLockConcurrency": true,
+    "lifo": true,
+    "redSourceConflict": true,
+    "inventoryAndRefundGuards": true,
+    "saveVsSourceConcurrency": true,
+    "void": true,
+    "tenantIsolation": true,
+    "outputPermissions": true,
+    "listsSelectorsOutput": true,
+    "browser": true,
+    "reverseRestoration": true,
+    "operationLogs": true
+  },
+  "parentAllClosuresPassed": true,
+  "ownedRemoved": true,
+  "allReportedBusinessResidueZero": true,
+  "invocationEvidence": {
+    "runId": "5871a8193e21421ab447be63159d84c6",
+    "childScript": "scripts/a142-sales-return-regression.mjs",
+    "available": true,
+    "bytes": 393360,
+    "sha256": "4561e0d7a97a0d65e5e08f8e86c071ceefdf4aca92c973e555d573e1317139c6",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 394,
+      "active": 394,
+      "completed": 394,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 311,
+        "redis-cli": 83,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "collectorOriginalExit": 1,
+  "collectorOriginalCountCondition": 399,
+  "collectorOriginalResultPreserved": true,
+  "businessRerun": false,
+  "sourceOrAssertionsModified": false,
+  "reviewer": "/root/a214_full_a43_diagnosis"
+}

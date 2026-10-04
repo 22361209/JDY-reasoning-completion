@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "exitCode": 0,
+  "startedAt": "2026-10-04T23:55:13.177320+08:00",
+  "finishedAt": "2026-10-04T23:55:14.640056+08:00",
+  "ownedKeySetRestored": true,
+  "redisContainerUnchanged": true,
+  "logSha256": "35d27da44ec550adf095b9796251de3c3d32c2d0a25fa24cb99398d6d08c56a3"
+}

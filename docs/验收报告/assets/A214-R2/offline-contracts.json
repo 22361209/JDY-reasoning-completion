@@ -1,0 +1,95 @@
+{
+  "ok": true,
+  "provenance": "Transcribed by root from executing agent original tool result; no original log file was saved; not rerun for archival.",
+  "agent": "/root/a214_remaining_coverage",
+  "command": [
+    "node",
+    "scripts/a214-r2-redis-batch-contract.mjs"
+  ],
+  "exitCode": 0,
+  "toolOutputChunkId": "6e118b",
+  "result": {
+    "ok": true,
+    "offlineOnly": true,
+    "realRedisExecuted": false,
+    "cases": 7,
+    "checks": [
+      "guard accepts only the exact bounded owner script on Redis DB 0",
+      "guard rejects malformed counts, primary keys, digests and arbitrary Lua",
+      "prior single-key Lua contracts and the 1024 intent cap remain",
+      "owner digests preserve all three binary encodings and the submitted key order",
+      "invalid batches are rejected before transport and malformed masks fail closed",
+      "unrelated sessions cost one batch per 64 keys, with a fresh scan each time",
+      "an ownership read does not replace the atomic deletion owner check"
+    ]
+  },
+  "syntaxChecks": [
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/helpers/regression-auth.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "toolOutputChunkId": "71c1d0"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/helpers/regression-redis-lua.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "toolOutputChunkId": "711eac"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/helpers/regression-child-process-guard.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "toolOutputChunkId": "a1ba56"
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "scripts/regression-redis-primary-ownership-contract.mjs"
+      ],
+      "exitCode": 0,
+      "stdout": "",
+      "toolOutputChunkId": "a8e44a"
+    }
+  ],
+  "sources": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+    },
+    {
+      "path": "scripts/helpers/regression-redis-lua.mjs",
+      "sha256": "435dae12be38ae2c53ebeddaa87ed08cc787d73b607c7f01048971898076864b"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "acfadbee81bebf74a00dcf6a4c1fcec5352159b15eb6d2506cbcb95eacae88d9"
+    },
+    {
+      "path": "scripts/regression-redis-primary-ownership-contract.mjs",
+      "sha256": "d4eb9679fd54c41354000f4998395ec70e3f7dbf80b41657940aa2395a77afc7"
+    },
+    {
+      "path": "scripts/a214-r2-redis-batch-contract.mjs",
+      "sha256": "74658899fbed924acd9385aca00668b75d87bbb5581e8193f1e2de834fb8bc24"
+    }
+  ],
+  "independentReview": {
+    "agent": "/root/a214_a142_recovery_design",
+    "result": "PASS",
+    "realRedisExecuted": false
+  }
+}

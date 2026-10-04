@@ -1,0 +1,6 @@
+{
+  "standardRunnerExitCode": 0,
+  "collectorExitCode": 1,
+  "reason": "The original collector incorrectly required 399 assertions regardless of the valid concurrency winner; immutable completion preserved. Read-only branch-count-acceptance proves 392 shared + 3 required branch assertions, all 20 coverage and all closures.",
+  "businessRerun": false
+}

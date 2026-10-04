@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "indexedFiles": 21,
+  "bytes": 730197,
+  "integrityChecks": 1,
+  "sensitiveValueChecks": 1,
+  "sensitiveFlags": [],
+  "evidenceIndexSha256": "a894c08f8facf4fb04c0b6cf3d33d928b976c559e2e56f9a99a4cbe16bdbbd56"
+}

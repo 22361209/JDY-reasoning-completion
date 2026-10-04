@@ -1,3 +1,25 @@
+export const regressionRedisPrimaryOwnerBatchLua = `
+    if #KEYS < 1 or #KEYS > 64 or #ARGV ~= 3 then
+      return redis.error_reply('invalid regression Redis owner batch')
+    end
+    local matches = {}
+    for index = 1, #KEYS do
+      local actual = redis.call('HGET', KEYS[index], 'sessionAttr:jdy.username')
+      local matched = '0'
+      if actual then
+        local actual_digest = redis.sha1hex(actual)
+        for owner_index = 1, 3 do
+          if actual_digest == ARGV[owner_index] then
+            matched = '1'
+            break
+          end
+        end
+      end
+      matches[index] = matched
+    end
+    return table.concat(matches)
+  `;
+
 export const regressionRedisDeleteOwnedPrimaryLua = `
     local actual = redis.call('HGET', KEYS[1], 'sessionAttr:jdy.username')
     if not actual then

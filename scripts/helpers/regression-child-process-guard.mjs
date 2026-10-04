@@ -28,6 +28,7 @@ import {
 } from "./regression-docker-lease.mjs";
 import {
   regressionRedisDeleteOwnedPrimaryLua,
+  regressionRedisPrimaryOwnerBatchLua,
   regressionRedisValueDigestLua
 } from "./regression-redis-lua.mjs";
 import {
@@ -855,6 +856,20 @@ function normalizedRedisArguments(argv) {
   if (command === "EVAL") {
     const script = remaining[1];
     const keyCount = remaining[2];
+    if (script === regressionRedisPrimaryOwnerBatchLua) {
+      if (!trustedRegExpTest(/^(?:[1-9]|[1-5][0-9]|6[0-4])(?![\s\S])/, keyCount)) return null;
+      const count = trustedNumber(keyCount);
+      if (remaining.length !== count + 6) return null;
+      for (let index = 3; index < count + 3; index += 1) {
+        if (!trustedRegExpTest(/^[^\0\r\n\s]{1,1024}:sessions:[^:\0\r\n\s]{1,1024}(?![\s\S])/, remaining[index])) {
+          return null;
+        }
+      }
+      for (let index = count + 3; index < remaining.length; index += 1) {
+        if (!trustedRegExpTest(/^[0-9a-f]{40}(?![\s\S])/, remaining[index])) return null;
+      }
+      return ["-n", "0", "--raw", ...remaining];
+    }
     const key = remaining[3];
     const sessionKey = trustedRegExpTest(
       /^[^\0\r\n\s]{1,1024}:sessions:[^\0\r\n\s]{1,1024}$/,

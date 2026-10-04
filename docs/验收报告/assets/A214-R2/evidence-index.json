@@ -1,0 +1,116 @@
+{
+  "files": [
+    {
+      "file": "branch-count-acceptance.json",
+      "sha256": "be5e922e63ce0860610443b376192cf267fe0d016f113948716e70baebe6fc33",
+      "bytes": 3137
+    },
+    {
+      "file": "branch-count-review.py",
+      "sha256": "aa2cb20cf21bc12a337b467d4ad8578c4b9e429d4a3779f222932f991cc646ca",
+      "bytes": 5059
+    },
+    {
+      "file": "child-result.json",
+      "sha256": "cfaa7083f2ba2c915cd1d7e5614062a2725a507de10e6d9908f13134a0da6c60",
+      "bytes": 447551
+    },
+    {
+      "file": "collector-completion.json",
+      "sha256": "5e3a825ee2a55809b02717539b64c377eddcfce781d82e62ce24f76b2b051ef3",
+      "bytes": 6122
+    },
+    {
+      "file": "collector-executed.py",
+      "sha256": "1a343955e4ec541672f1e66431262df51d09cd38778053c8591d3fc5cdd8a0b5",
+      "bytes": 10306
+    },
+    {
+      "file": "collector-exit.json",
+      "sha256": "742e076df826b62e7daf01bd4d05f0c46f6b8570b5799c8f91fd44a83c6e7247",
+      "bytes": 354
+    },
+    {
+      "file": "coverage-reuse.json",
+      "sha256": "74562378ab987db5da3d515d11afac65d29180b77e476113411b177413e0255b",
+      "bytes": 6582
+    },
+    {
+      "file": "observation.json",
+      "sha256": "fa9234fe2938807f4785e63862750dc5e3ce277e5f4836fc800d7ef44050f700",
+      "bytes": 4253
+    },
+    {
+      "file": "offline-contracts.json",
+      "sha256": "708c650eb2ce3e0a2bf55820cc98a8b777e1cb98a8fafbca8459f81c11d3979a",
+      "bytes": 2816
+    },
+    {
+      "file": "page-1.png",
+      "sha256": "f6ebb6067ad48705f8c65b2fc2ae5827a9c11f321c80c19bda8556e2f7150c88",
+      "bytes": 104337
+    },
+    {
+      "file": "page-2.png",
+      "sha256": "c2bdde4bccea2a601b2623d6ebed1b445091b52cb0ab0e018d2a7177452f5cc2",
+      "bytes": 104562
+    },
+    {
+      "file": "parent-summary.json",
+      "sha256": "9ec952c990ef75ee95eb4f9d2e6707547083b6405c5e3e4c4a05ad62ed6ca692",
+      "bytes": 20850
+    },
+    {
+      "file": "plan-01-failure.json",
+      "sha256": "42144a477adddb07eabc97667f47702516597020f2af2966a966e2d0e6b54f24",
+      "bytes": 515
+    },
+    {
+      "file": "ready.json",
+      "sha256": "d7806f5372bfac068ac67dc59fbdd5e1a2ec3112878ec13822a000aeed89c19f",
+      "bytes": 1694
+    },
+    {
+      "file": "recovery-proof.json",
+      "sha256": "1f1c209886f05e568d9a3137c1f2edf8d016478406c87fd2e3e4edecd84dfbe7",
+      "bytes": 4767
+    },
+    {
+      "file": "redis-real-contract-01.json",
+      "sha256": "d85b6570672fece7d2d0e86e1aab6908ff0d74cee1af29fe35a1735c87c79a08",
+      "bytes": 286
+    },
+    {
+      "file": "redis-real-contract-01.log",
+      "sha256": "35d27da44ec550adf095b9796251de3c3d32c2d0a25fa24cb99398d6d08c56a3",
+      "bytes": 180
+    },
+    {
+      "file": "review-summary.json",
+      "sha256": "a014649a0c6e4caab9198be933fb7f0b653d67e0981fd32aa6da63e016aa23f1",
+      "bytes": 782
+    },
+    {
+      "file": "targeted-intent.json",
+      "sha256": "fd231a489aab7277c639f70099a42c94d8d44992f7e9c70f6cbe756f0c71030f",
+      "bytes": 1752
+    },
+    {
+      "file": "toast-contract-result.json",
+      "sha256": "ca0cc90dacb3d7629981b41290bdf97e561b176e6d0eb85fdf1f3ef08390ee3a",
+      "bytes": 383
+    },
+    {
+      "file": "toast-contract.py",
+      "sha256": "07f00e552145ff311fa8521a3f1b0415bdf76473dca78246671977e537e43a35",
+      "bytes": 3909
+    }
+  ],
+  "privateCapture": {
+    "files": 159,
+    "bytes": 2026544,
+    "journalSha256": "d9432540d29685a041f463785502446abf8fb731f6e6972113856ceeabb23c02"
+  },
+  "rawPrivateRecoveryIncluded": false,
+  "rawSignedLedgerIncluded": false
+}

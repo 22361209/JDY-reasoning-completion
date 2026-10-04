@@ -1,0 +1,153 @@
+{
+  "reviewer": "/root/a214_remaining_coverage",
+  "result": "PASS",
+  "priorParentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+  "originalParentRemainsFailed": true,
+  "restoration": "recovery-proof.json",
+  "unchangedScriptSources": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "sha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "previousSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "sha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "previousSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "sha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "previousSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "sha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "previousSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "sha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "previousSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "sha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "previousSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "sha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "previousSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "previousSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "sha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "previousSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "sha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "previousSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "sha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "previousSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "sha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "previousSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "sha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "previousSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a87-stock-transfer-regression.mjs",
+      "sha256": "f59fff29892a6a4bc860189c5a31cb959c097ebf01a64a421afb1d55b64016c2",
+      "previousSha256": "f59fff29892a6a4bc860189c5a31cb959c097ebf01a64a421afb1d55b64016c2",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a88-stock-count-regression.mjs",
+      "sha256": "c3635cb86c40ecf6a43eea41d399e928d15a74c19fc7f4e2b8524fceba4a26fa",
+      "previousSha256": "c3635cb86c40ecf6a43eea41d399e928d15a74c19fc7f4e2b8524fceba4a26fa",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a88-stock-count-gain-regression.mjs",
+      "sha256": "1fe0b1fd2475a9ed9f78db358d8db15bf89a9b8b2b5fb63f11bb909d3d31b28d",
+      "previousSha256": "1fe0b1fd2475a9ed9f78db358d8db15bf89a9b8b2b5fb63f11bb909d3d31b28d",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a88-stock-count-loss-regression.mjs",
+      "sha256": "af27e0be6bbf2d33c3fb0171a8bf41292a4e86c529e6d8b8660b6ff8f6a56ee6",
+      "previousSha256": "af27e0be6bbf2d33c3fb0171a8bf41292a4e86c529e6d8b8660b6ff8f6a56ee6",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a101-stock-alert-regression.mjs",
+      "sha256": "962b36637f9aaff17b8b3790d2e94020380f7fbc850cc1a7e8a0e2bae26ff201",
+      "previousSha256": "962b36637f9aaff17b8b3790d2e94020380f7fbc850cc1a7e8a0e2bae26ff201",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "sha256": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+      "previousSha256": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    },
+    {
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "sha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "previousSha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "previousScriptPassed": true,
+      "redisCalls": 0
+    }
+  ],
+  "currentCoveredRequired": 24,
+  "requiredTotal": 52,
+  "remainingRequired": 28,
+  "additionalPublicationCheckRequired": true
+}

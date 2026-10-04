@@ -1,0 +1,127 @@
+{
+  "ok": true,
+  "observationCompleted": true,
+  "readOnly": true,
+  "recoveryExecuted": false,
+  "redisObserved": false,
+  "parentRunId": "8c151de375a5431d946a3c8e5ab87d53",
+  "childRunId": "20261004150453-58b21f11",
+  "observedAt": "2026-10-04T15:47:34.265569+00:00",
+  "checks": {
+    "databaseIdentity": true,
+    "readOnly": true,
+    "repeatableRead": true,
+    "databaseUser": true,
+    "accountRows": true,
+    "namespace": true,
+    "schemaMetadata": true,
+    "tableSet": true,
+    "all92TableData": true,
+    "roleExactCreationFields": true,
+    "permissionUniqueCreationFields": true,
+    "exactSharedAdminGrant": true,
+    "actorsEmpty": true,
+    "actorRolesEmpty": true,
+    "actorScopesEmpty": true,
+    "roleUsersEmpty": true,
+    "accountLogsEmpty": true,
+    "transactionsEmpty": true,
+    "accountReferencesEmpty": true,
+    "roleCodeReferencesEmpty": true,
+    "businessEmpty": true,
+    "sharedFullBalance": true,
+    "adminAfterExactGrantProjection": true,
+    "adminWholeRowsAfterExactGrantProjection": true,
+    "noExternalOwnedSchemaForeignKeys": true,
+    "knownMissingDirectSourceIdsOnly": true
+  },
+  "differences": [],
+  "adminRawDifferenceFields": [
+    "grantCount",
+    "grantDigest"
+  ],
+  "adminNormalizedDifferenceFields": [],
+  "businessResidueCounts": {},
+  "observedGrantCount": 1,
+  "knownActorCount": 0,
+  "missingHeaderIds": [
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-AR-RACE"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-BROWSER"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-CB"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-GUARD"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-INV"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-LIFO"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-MIX-USD"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-PART"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-RACE"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-RED"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-OUT-ZERO"
+    },
+    {
+      "table": "sales_out",
+      "billNo": "A142-20261004150453-58b21f11-SAME-OUT"
+    }
+  ],
+  "catalogReviewedForDeletion": false,
+  "proofLimits": [
+    "Twelve direct-source bill numbers lack captured header UUIDs; fixed numbers/prefixes supplement captured UUIDs. No public business rows may be deleted.",
+    "Role/permission have no row timestamp columns. Role identity and unique permission fields bind the original SQL and before/after creation evidence window; permission UUID is frozen from this observation.",
+    "No Redis operation or API fence call is performed by this observer; actor absence is not a complete current session-release proof.",
+    "Historical session key/member evidence is unavailable; current username-owned primary absence cannot prove all historical orphan keys or members absent.",
+    "Only this fixed incident and selected public facts are observed; this is not a whole-database before snapshot."
+  ],
+  "privateEvidence": [
+    {
+      "path": "/tmp/a214-r2-inspection-5e2565622de74abfa4e65a2d5af72ce6/observation.sql",
+      "sha256": "5b27bfa7ed3905f1c845c4df69f765e72189e9159709210394a1472ac71720ea",
+      "bytes": 83774
+    },
+    {
+      "path": "/tmp/a214-r2-inspection-5e2565622de74abfa4e65a2d5af72ce6/snapshot-raw.json",
+      "sha256": "58f74b62780bbc94d8a8ee85e3a7fb61695fa76ee1bbf9bdef7922b90045945f",
+      "bytes": 322902
+    },
+    {
+      "path": "/tmp/a214-r2-inspection-5e2565622de74abfa4e65a2d5af72ce6/snapshot.json",
+      "sha256": "6714fdf4bf225c125107821734ca2c98677b886d21f20d4acb874d36574102d3",
+      "bytes": 456946
+    },
+    {
+      "path": "/tmp/a214-r2-inspection-5e2565622de74abfa4e65a2d5af72ce6/comparison.json",
+      "sha256": "6f4fccd2c26e77354567765f2c2c3191c6fda0573ecbf2a82e2a2f48f720fc58",
+      "bytes": 3150
+    }
+  ]
+}

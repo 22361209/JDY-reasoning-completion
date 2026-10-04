@@ -1,0 +1,12 @@
+{
+  "privateSource": "/tmp/a214-r2-recovery-cf88faf1a1ba43acbcc966a6ee8aef70/plan-failure.json",
+  "sha256": "1ff83621e0411d32beea8e4fd795531e4f9168b9ca4638b78cdcb2475129e0a1",
+  "failure": {
+    "claimRetained": false,
+    "commitReplayed": false,
+    "message": "EXTERNAL_SCHEMA_DEPENDENCY",
+    "type": "RuntimeError"
+  },
+  "mutationExecuted": false,
+  "classification": "83 exact internal PostgreSQL TOAST dependencies absent from first validator; narrowly bound to reltoastrelid in the repaired validator."
+}

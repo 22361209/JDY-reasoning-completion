@@ -18,6 +18,7 @@ import path from "node:path";
 import { encodeRegressionSecretFrame } from "./regression-secret-channel.mjs";
 import {
   regressionRedisDeleteOwnedPrimaryLua,
+  regressionRedisPrimaryOwnerBatchLua,
   regressionRedisValueDigestLua
 } from "./regression-redis-lua.mjs";
 import {
@@ -727,6 +728,21 @@ function redisHashBelongsToUsername(key, username) {
   return serializedUsernameCandidates(username).some((candidate) => actual.equals(candidate));
 }
 
+export function readRedisPrimaryOwnerMask(keys, username) {
+  assert(Array.isArray(keys) && keys.length >= 1 && keys.length <= 64
+    && Array.from(keys).every((key) => typeof key === "string"
+      && /^[^\0\r\n\s]{1,1024}:sessions:[^:\0\r\n\s]{1,1024}(?![\s\S])/.test(key)),
+  "regression Redis owner batch requires 1..64 explicit primary session keys");
+  const ownerDigests = serializedUsernameCandidates(username)
+    .map((candidate) => createHash("sha1").update(candidate).digest("hex"));
+  const mask = redisCommandBuffer(
+    "EVAL", regressionRedisPrimaryOwnerBatchLua, String(keys.length), ...keys, ...ownerDigests
+  ).toString("utf8");
+  assert(mask.length === keys.length && !/[^01]/.test(mask),
+    "regression Redis owner batch returned an invalid ownership mask");
+  return mask;
+}
+
 export function deleteProvenRedisPrimary(key, username) {
   const ownerDigests = serializedUsernameCandidates(username)
     .map((candidate) => createHash("sha1").update(candidate).digest("hex"));
@@ -783,7 +799,15 @@ function redisExpirationMembers(primaryHashes) {
 }
 
 function redisOwnedByUsername(username) {
-  const primaryHashes = redisPrimarySessionKeys().filter(({ key }) => redisHashBelongsToUsername(key, username));
+  const candidates = redisPrimarySessionKeys();
+  const primaryHashes = [];
+  for (let start = 0; start < candidates.length; start += 64) {
+    const batch = candidates.slice(start, start + 64);
+    const mask = readRedisPrimaryOwnerMask(batch.map(({ key }) => key), username);
+    for (let index = 0; index < batch.length; index += 1) {
+      if (mask[index] === "1") primaryHashes.push(batch[index]);
+    }
+  }
   const keys = new Set();
   for (const { key, prefix, sessionId } of primaryHashes) {
     keys.add(key);
