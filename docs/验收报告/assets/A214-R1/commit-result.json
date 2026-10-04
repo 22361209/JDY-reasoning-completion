@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "mode": "commit",
+  "auditRowsRetained": 2,
+  "protectedTables": 105,
+  "historyOrphanProofAvailable": false
+}

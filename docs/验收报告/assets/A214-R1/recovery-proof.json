@@ -1,0 +1,150 @@
+{
+  "taskId": "A214-R1",
+  "checkedAt": "2026-10-04T14:53:12.304517+00:00",
+  "originalRunId": "de2fc5747b944e07936e321413418fb5",
+  "userId": "52131d55-3935-430c-b304-37fd5f4fa3b5",
+  "username": "a58u142257",
+  "sourceSha256": "4bbf909ad9c931a624694a6c3044494577f214b3bf881b484f41bd64c0d70066",
+  "snapshotSha256": "d57c93d5777b31dd5be2b8435f84328296d974c920f15ee6ebed8a020d51962a",
+  "dependenciesSha256": "2b921365a88cbfd1a969f1602ba10900442be039ad321c9dbf3523358fe490c1",
+  "beforeMatchCounts": {
+    "public.sys_user": 1,
+    "public.sys_user_role": 1,
+    "public.sys_operation_log": 2,
+    "public.sys_user_account_set": 1
+  },
+  "afterMatchCounts": {
+    "public.sys_operation_log": 2
+  },
+  "otherDataProtectedTables": 105,
+  "rollbackRestoredExactBefore": true,
+  "commitExactAfter": true,
+  "independentVerifyExactAfter": true,
+  "protectedDigestSetUnchanged": true,
+  "originalUserAndRegistryDigestsVerified": true,
+  "review": {
+    "reviewer": "a214_a58_recovery_review",
+    "status": "PASS",
+    "initialFinding": "Compare original user and registry digests before accepting plan",
+    "findingClosed": true
+  },
+  "redis": {
+    "ownedPrimarySessions": 0,
+    "historicalOrphanProofAvailable": false
+  },
+  "limitations": [
+    "Two LOGIN test audit rows deliberately retained and unchanged.",
+    "Original cookie/session ID not recorded; historical orphan expiration absence not proven.",
+    "Recovery does not verify password reset or retroactively prove all users unchanged before the failed A58 run."
+  ],
+  "privateEvidence": [
+    {
+      "name": "commit-intent.json",
+      "sha256": "b78fbcd54893f3dac7b520bab9f4e59c517b6909330c1519f897d4cec98155d0",
+      "bytes": 154384
+    },
+    {
+      "name": "commit-readback-receipt.json",
+      "sha256": "2b4affb7bb313adc697831e0061fb4cbea1926b624af97063f399ceafbc659a8",
+      "bytes": 11974
+    },
+    {
+      "name": "commit-receipt.json",
+      "sha256": "848cb9057323fbb36098053e4235030c779a351b0943bb6d23ad047695db8170",
+      "bytes": 80
+    },
+    {
+      "name": "commit-result.json",
+      "sha256": "11c0aae1c32a5e886b35ee22b88a90ac5fb9d115de683ffaab6391e46c2fbf0f",
+      "bytes": 129
+    },
+    {
+      "name": "commit-session.json",
+      "sha256": "c483b8b0883a71b200ce3a455ad15434fd964d4ce728ba3aa5fd9c9125082833",
+      "bytes": 1164
+    },
+    {
+      "name": "dependencies.json",
+      "sha256": "2b921365a88cbfd1a969f1602ba10900442be039ad321c9dbf3523358fe490c1",
+      "bytes": 20093
+    },
+    {
+      "name": "plan-receipt.json",
+      "sha256": "c75fb21bfe1b09bf4aad13974aade603b19f6ce6c010007b98984aa64b6c8c2d",
+      "bytes": 30166
+    },
+    {
+      "name": "plan-session.json",
+      "sha256": "4db9339c749781384de915a5247ad18dfe7bf1b2080a742ebf1c96e1fb40c336",
+      "bytes": 1164
+    },
+    {
+      "name": "plan.json",
+      "sha256": "0ddef324a3e8fa46be2dd93bbe71d4502303dc2bede8f2d2846a64ef2621a5c2",
+      "bytes": 35712
+    },
+    {
+      "name": "rehearse-intent.json",
+      "sha256": "00b8404a27b7a7c4a47b80edb08a4a22760d2ae707b708295a97a49a8586d0cf",
+      "bytes": 154390
+    },
+    {
+      "name": "rehearse-readback-receipt.json",
+      "sha256": "ab5a0088aae6338f65df6e01991f98aeace80130399824373bce9cf022813313",
+      "bytes": 13316
+    },
+    {
+      "name": "rehearse-receipt.json",
+      "sha256": "b9e67c84a40328808ee73df146a9c57d071b7c92220a637be93559a47d0e2190",
+      "bytes": 82
+    },
+    {
+      "name": "rehearse-result.json",
+      "sha256": "79df1da03fb5a61dfaf02fb62fe4236307d6c51eb2f2161f5b79910094d5825e",
+      "bytes": 131
+    },
+    {
+      "name": "rehearse-session.json",
+      "sha256": "2b318f7a0b2df09e6b9776caa6b39b5968234fdd25dab04d0e5be96436844765",
+      "bytes": 1164
+    },
+    {
+      "name": "session-invariant.json",
+      "sha256": "f5f6988f8d81923dba54f65653668defde8ea3a29aaece63f9e3f76e9a44ace5",
+      "bytes": 1164
+    },
+    {
+      "name": "snapshot.json",
+      "sha256": "d57c93d5777b31dd5be2b8435f84328296d974c920f15ee6ebed8a020d51962a",
+      "bytes": 3317
+    },
+    {
+      "name": "verify-receipt.json",
+      "sha256": "c329b80a22da7aaa908c47f2120066c0a98eca47166ae844cbb079fe83c1abc8",
+      "bytes": 28633
+    },
+    {
+      "name": "verify-result.json",
+      "sha256": "3132af5d2ac67225ec2a41805109f54af6faecd08f0c4ecb8125ecaa74fe407e",
+      "bytes": 129
+    },
+    {
+      "name": "verify-session.json",
+      "sha256": "26ead9a8d085d8cfffeede6fc7b3922a72a2cea81e3956cdb3780607c7422b4c",
+      "bytes": 75
+    }
+  ],
+  "runtime": {
+    "backend": {
+      "phase": "ready",
+      "role": "backend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    },
+    "frontend": {
+      "phase": "ready",
+      "role": "frontend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    },
+    "originalContainerIdsUnchanged": true
+  }
+}

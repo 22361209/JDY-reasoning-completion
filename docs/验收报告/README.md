@@ -1,6 +1,6 @@
 ---
-reportCount: 246
-reportFileListSha256: c4b08caa9b912d89566547e82e1b14de509a49fc2c9741b8b23a50d9b60c441d
+reportCount: 247
+reportFileListSha256: 021cc965746de6af53c3e54aa76bd27ddf2c58159dfef89f47c74a60c5854b29
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: c4b08caa9b912d89566547e82e1b14de509a49fc2c9741b8b23a50d9b6
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A214-R1 A58测试身份精确恢复](验收报告-A214-R1-A58测试身份精确恢复-20261004.md)：真实回滚/唯一提交/独立验证通过；三行身份关联删除，两条审计及105表其他数据保持，A58认证原因仍待验收。
 
 - [A214 全量失败与测试身份残留检查点](验收报告-A214-全量失败与测试身份残留检查点-20261004.md)：未验收；50通过、A58失败、115未执行，精确恢复前保留现场，full1/1。
 

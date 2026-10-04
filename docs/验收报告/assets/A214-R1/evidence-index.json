@@ -1,0 +1,29 @@
+{
+  "taskId": "A214-R1",
+  "files": [
+    {
+      "source": "verification/a214-r1/commit-result.json",
+      "archived": "commit-result.json",
+      "sha256": "11c0aae1c32a5e886b35ee22b88a90ac5fb9d115de683ffaab6391e46c2fbf0f",
+      "bytes": 129
+    },
+    {
+      "source": "verification/a214-r1/recovery-proof.json",
+      "archived": "recovery-proof.json",
+      "sha256": "b79f978facf940f72c0ed0f2d185727857df42f1a301debcc09ec5281c5357c9",
+      "bytes": 4799
+    },
+    {
+      "source": "verification/a214-r1/rehearse-result.json",
+      "archived": "rehearse-result.json",
+      "sha256": "79df1da03fb5a61dfaf02fb62fe4236307d6c51eb2f2161f5b79910094d5825e",
+      "bytes": 131
+    },
+    {
+      "source": "verification/a214-r1/verify-result.json",
+      "archived": "verify-result.json",
+      "sha256": "3132af5d2ac67225ec2a41805109f54af6faecd08f0c4ecb8125ecaa74fe407e",
+      "bytes": 129
+    }
+  ]
+}

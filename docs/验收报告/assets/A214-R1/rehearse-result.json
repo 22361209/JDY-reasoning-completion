@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "mode": "rehearse",
+  "auditRowsRetained": 2,
+  "protectedTables": 105,
+  "historyOrphanProofAvailable": false
+}

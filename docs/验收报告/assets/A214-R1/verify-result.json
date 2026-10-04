@@ -1,0 +1,7 @@
+{
+  "ok": true,
+  "mode": "verify",
+  "auditRowsRetained": 2,
+  "protectedTables": 105,
+  "historyOrphanProofAvailable": false
+}
