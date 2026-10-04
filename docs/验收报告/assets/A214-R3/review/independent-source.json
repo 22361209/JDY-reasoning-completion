@@ -1,0 +1,66 @@
+{
+  "kind": "A214-R3-independent-source-review",
+  "reviewedAt": "2026-10-04T18:42:20.557416+00:00",
+  "baseCommit": "4378ae312cd5881b73d8282afba84485370ddce8",
+  "status": "PASS-source-review-rank-finding-closed",
+  "preservedContracts": "除新增固定迁移 pins/validator 与替换旧 head 两行外，helper 其余内容和 4378ae31 字节完全一致；原 provenance/授权、完整历史及 accountRegistry CAS、90/92 表、锁后重查、两空 CTAS、pending/receipt 均未改。PG 保留完整源脚本/JDBC V124 及 public/live/旧备份/receipt 比较；新增 rank、取消 null-version 过滤只加强完整历史输入。",
+  "finding": {
+    "id": "R3-RANK-CONSECUTIVE",
+    "priority": "P2",
+    "state": "closed-by-reviewed-narrow-fix",
+    "locations": [
+      "scripts/helpers/legacy-backup-material-return-compatibility.mjs:67-68",
+      "scripts/legacy-backup-material-return-contract.mjs:269"
+    ],
+    "reason": "合同只要求正整数唯一严格递增 rank；完整版本尾序列已精确校验。额外逐1要求会误拒绝允许的 rank 空洞，无必要安全收益。",
+    "fix": "只删除连号断言，将 suffix rank gap 改为接受正例；保留全部 rank 与完整尾序列校验。",
+    "closure": "已独立重算最终三文件 SHA；将 helper 两行断言插回精确得到原 SHA，将 offline 新 gap 正例移除并还原 gap 拒绝精确得到原 SHA，PG 文件未变。rank 正整数/唯一/严格递增及完整版本尾序列仍保留；新 gap 正例确走 prepare 和 fresh apply。"
+  },
+  "offlineEvidence": {
+    "path": "verification/a214-r3/offline-contract.json",
+    "rootObservedCases": 15,
+    "rootObservedExitCode": 0,
+    "reviewerDidNotRunTests": true,
+    "limitation": "迁移源 SHA 不匹配未单独注入负例；既有 proof.origin.sourceSha256 负例不是同一分支。固定文件直读/hash 比较已审查无旁路，三个真实源文件 SHA 已独立重算匹配。",
+    "finalRootReportedCases": 16,
+    "finalRootReportedExitCode": 0,
+    "historyMutationCountChange": "42 → 41 个拒绝变异：唯一移除项为 suffix rank gap，改成 prepare/apply 接受正例；root 最终 16 组通过。"
+  },
+  "pgCarryForward": {
+    "runId": "c328b0ed9478",
+    "rootAcceptedCases": 25,
+    "completionPath": "verification/a214-r3/pg-contract-01/completion.json",
+    "conditionalDecision": "窄修满足适用性条件：helper 除删除两行 rank 连号断言外字节不变，PG 不变；已读 root 适用性记录，原实际 ranks=[124,125,126] 满足删除前谓词。本次 25/25 PG 可承接这些真实输入上的保护证据，不宣称最终 helper SHA 重新跑过 PG。",
+    "applicabilityPath": "verification/a214-r3/pg-contract-01/final-source-applicability.json"
+  },
+  "conclusion": "独立源码 review PASS，唯一 rank 过严发现已窄修闭合，无剩余源码阻断。源 SHA 负例未单独注入的证据边界保留。最终两迁移由 root 执行，结果尚不属于本 review；未访问运行态、执行合同或修改仓库，仅写本临时报告。",
+  "finalReviewAt": "2026-10-04T18:46:50.550127+00:00",
+  "originalSourcePins": [
+    {
+      "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "3bad53465dc3fead7a8641fdbc4554ce3418fae61223d6fcbeee9c245b35dbba"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-contract.mjs",
+      "sha256": "fb0a4397a96287d6b8f695936829110f855e3468c913671a0197ef7c0234b126"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "sha256": "b7730f6ab6bdb13bb84fe2515c0d4f2cd47d8bfa1a6438afc2cfb61c7b96bf2c"
+    }
+  ],
+  "finalSourcePins": [
+    {
+      "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "4c045b70e3110610dbec4992365aaca552f41ce79a97f9e4934dfc305c9a08c5"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-contract.mjs",
+      "sha256": "116820f2d7966b88facbec319fb19691db10834ee7e050e4abf29505c043bcbd"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "sha256": "b7730f6ab6bdb13bb84fe2515c0d4f2cd47d8bfa1a6438afc2cfb61c7b96bf2c"
+    }
+  ]
+}

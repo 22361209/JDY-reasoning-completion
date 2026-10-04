@@ -10,7 +10,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { currentMigrationHead, assertPublishedMigrationHistory } from "./helpers/current-migration-head.mjs";
 import { registerRegressionProcessTree, regressionProcessTreeIsAlive, signalRegressionProcessTree } from "./helpers/regression-process-tree.mjs";
 import {
-  captureLegacyBackupProof, inspectLegacyBackups,
+  captureLegacyBackupProof, inspectLegacyBackups, assertLegacyBackupReviewedHistory,
   prepareLegacyBackupAllowlist, applyLegacyBackupCompatibility
 } from "./helpers/legacy-backup-material-return-compatibility.mjs";
 
@@ -99,7 +99,7 @@ function persistResult() {
   return resultWritePromise;
 }
 function history() {
-  return json(`SELECT COALESCE(jsonb_agg(jsonb_build_object('version',version,'script',script,'type',type,'checksum',checksum,'success',success) ORDER BY installed_rank),'[]'::jsonb)::text FROM public.flyway_schema_history WHERE version IS NOT NULL`);
+  return json(`SELECT COALESCE(jsonb_agg(jsonb_build_object('installed_rank',installed_rank,'version',version,'script',script,'type',type,'checksum',checksum,'success',success) ORDER BY installed_rank),'[]'::jsonb)::text FROM public.flyway_schema_history`);
 }
 function migrate123() {
   ensureRunning();
@@ -626,7 +626,7 @@ try {
   assert(typeof container === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(container), "explicit verified PostgreSQL container required");
   assert(typeof redisContainer === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(redisContainer), "explicit verified Redis container required");
   migrationHead = await currentMigrationHead(migrationDir);
-  assert.equal(migrationHead.version, "126", "this compatibility contract is reviewed at V126 only");
+  assert(["126", "127", "128"].includes(migrationHead.version), "this compatibility contract supports only reviewed V126/V127/V128 heads");
   await persistResult();
   createDatabase();
   assert.deepEqual(redisKeys(), []);
@@ -645,6 +645,7 @@ try {
   requireClosedProcesses();
   assertNoOtherClients();
   const latestHistory = history();
+  assert.equal(assertLegacyBackupReviewedHistory(latestHistory), migrationHead.version);
   assert(latestHistory.every((entry) => entry.success));
   assert.deepEqual(latestHistory.map((entry) => entry.script), migrationHead.sourceScripts);
   assert(latestHistory.some((entry) => entry.version === "124" && entry.type === "JDBC"));

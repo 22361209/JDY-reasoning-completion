@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "reviewer": "/root (not implementation writer)",
+  "reviewedAt": "2026-10-04T18:35:35.335358+00:00",
+  "scope": "Three-file implementation diff against 4378ae31; root read all changed implementation and contract lines, old snapshot/guard/apply paths, actual A167 migration pins and existing PostgreSQL preservation contract.",
+  "sourcePins": [
+    {
+      "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "3bad53465dc3fead7a8641fdbc4554ce3418fae61223d6fcbeee9c245b35dbba"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-contract.mjs",
+      "sha256": "fb0a4397a96287d6b8f695936829110f855e3468c913671a0197ef7c0234b126"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "sha256": "b7730f6ab6bdb13bb84fe2515c0d4f2cd47d8bfa1a6438afc2cfb61c7b96bf2c"
+    }
+  ],
+  "checks": {
+    "fullInstalledOrderSuffixValidated": true,
+    "v126UniqueAndFuturePrefixRejected": true,
+    "exactVersionTypeScriptChecksumSourceSha": true,
+    "noProductionBypassParameter": true,
+    "originalSnapshotGuardSqlAndCtasUnchanged": true,
+    "authorizationProofPendingReceiptUnchanged": true,
+    "completeRegistryIncludesV128Fields": true,
+    "pgKeepsFullHistoryAndPublishedChecks": true,
+    "offlineThreeAcceptedVersionsAndNegativeCasesPassed": true
+  },
+  "limitations": [
+    "Only run-owned provenance paths remain supported; strict consecutive rank is imposed on the reviewed suffix, earlier historical ranks may have gaps.",
+    "Read-only source review and mocked SQL tests do not prove PostgreSQL DDL or transaction behavior.",
+    "Delegated supplementary review remains in progress; any subsequent finding will be resolved before final acceptance."
+  ]
+}

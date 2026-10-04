@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "kind": "tool-output-observation-of-offline-public-helper-contract",
+  "command": [
+    "node",
+    "scripts/legacy-backup-material-return-contract.mjs"
+  ],
+  "sessionId": 66408,
+  "completionChunkId": "97672d",
+  "exitCode": 0,
+  "observedAt": "2026-10-04T18:27:51.965146+00:00",
+  "caseCount": 15,
+  "allReportedCasesPassed": true,
+  "temporaryFilesRemoved": true,
+  "sourcePins": [
+    {
+      "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "3bad53465dc3fead7a8641fdbc4554ce3418fae61223d6fcbeee9c245b35dbba"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-contract.mjs",
+      "sha256": "fb0a4397a96287d6b8f695936829110f855e3468c913671a0197ef7c0234b126"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "sha256": "b7730f6ab6bdb13bb84fe2515c0d4f2cd47d8bfa1a6438afc2cfb61c7b96bf2c"
+    }
+  ],
+  "limitations": [
+    "Observation summarizes actual tool stdout, not a preserved raw stdout file.",
+    "Mock SQL and historical shapes are not proof of real PostgreSQL semantics; real contract remains pending."
+  ]
+}

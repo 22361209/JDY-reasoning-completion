@@ -8,6 +8,15 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const identifierPattern = /^[a-z_][a-z0-9_]{0,62}$/;
 const hashPattern = /^[0-9a-f]{64}$/;
 const workspaceRoot = path.resolve(import.meta.dirname, "../..");
+// Only these reviewed migrations leave the two-table, data-only repair contract unchanged.
+const reviewedCurrentMigrations = Object.freeze([
+  Object.freeze({ version: "126", script: "V126__normalize_material_return_status_constraint.sql", checksum: -859030951,
+    sourceSha256: "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0" }),
+  Object.freeze({ version: "127", script: "V127__product_name_import_type.sql", checksum: 197296285,
+    sourceSha256: "9967fa0c9f6196f1ece73b3bd07623bdce1ca9c7b47c265114b1873814af1f11" }),
+  Object.freeze({ version: "128", script: "V128__account_set_inventory_activation.sql", checksum: 1818653541,
+    sourceSha256: "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763" })
+]);
 const fixtureSources = new Map([
   ["scripts/a141-settlement-migration-regression.mjs", { version: "101", tableCount: 74, prefix: "jdy_a141_mig_" }],
   ["scripts/a151-material-scrap-migration-regression.mjs", { version: "107", tableCount: 82, prefix: "jdy_a151_mig_" }],
@@ -30,6 +39,40 @@ const exactIds = (ids) => {
   return [...ids].sort();
 };
 const sqlIds = (ids) => `ARRAY[${exactIds(ids).map((id) => `${literal(id)}::uuid`).join(",")}]`;
+
+export function assertLegacyBackupReviewedHistory(history) {
+  assert(Array.isArray(history) && history.length > 0, "reviewed current history required");
+  let previousRank = 0;
+  for (const row of history) {
+    assert(row && typeof row === "object" && !Array.isArray(row), "invalid current history row");
+    assert(Number.isSafeInteger(row.installed_rank) && row.installed_rank > previousRank,
+      "current history installed_rank must be positive, unique and strictly increasing");
+    previousRank = row.installed_rank;
+    assert(typeof row.version === "string" && /^[1-9]\d*$/.test(row.version) && Number.isSafeInteger(Number(row.version)),
+      "current history version must be a canonical positive integer string");
+    assert(row.success === true, "current history has failure");
+  }
+  const baseRows = history.filter((row) => row.version === "126");
+  assert.equal(baseRows.length, 1, "reviewed V126 baseline must occur exactly once");
+  const baseIndex = history.indexOf(baseRows[0]);
+  assert(history.slice(0, baseIndex).every((row) => Number(row.version) < 126),
+    "reviewed current history has a future or suffix migration before V126");
+  // Validate the complete installed-order suffix; filtering or version sorting could hide unknown rows.
+  const suffix = history.slice(baseIndex);
+  assert(suffix.length <= reviewedCurrentMigrations.length
+    && suffix.every((row, index) => row.version === reviewedCurrentMigrations[index].version),
+    "only reviewed V126 with ordered suffix [], [127] or [127,128] is supported");
+  for (const [index, row] of suffix.entries()) {
+    const reviewed = reviewedCurrentMigrations[index];
+    assert.equal(row.type, "SQL", `reviewed V${row.version} must be SQL`);
+    assert.equal(row.script, reviewed.script, `reviewed V${row.version} script changed`);
+    assert.equal(row.checksum, reviewed.checksum, `reviewed V${row.version} checksum changed`);
+    const source = readFileSync(path.join(workspaceRoot, "backend/src/main/resources/db/migration", reviewed.script));
+    assert.equal(createHash("sha256").update(source).digest("hex"), reviewed.sourceSha256,
+      `reviewed V${row.version} source SHA changed`);
+  }
+  return suffix.at(-1).version;
+}
 
 // These functions live only in this psql connection's temporary namespace.
 // They never install a function or metadata table in an application schema.
@@ -236,8 +279,7 @@ function validateCurrentOld(state, ids, proofs) {
   checkTargets(state, ids);
   for (const field of ["historyDigest", "catalogDigest", "templatesDigest", "accountRegistryDigest"]) assert(hashPattern.test(state[field]), `missing ${field}`);
   assert.equal(state.catalog.length, 92, "unknown current catalog size");
-  assert.equal(state.history.at(-1)?.version, "126", "only the reviewed V126 current head is supported");
-  assert(state.history.every((row) => row.success === true), "current history has failure");
+  assertLegacyBackupReviewedHistory(state.history);
   assert(addedTables.every((name) => state.catalog.some((row) => row.table_name === name)), "current return catalog missing");
   const expected = state.catalog.map((row) => row.table_name).filter((name) => !addedTables.includes(name)).sort();
   assert.equal(new Set(expected).size, 90);

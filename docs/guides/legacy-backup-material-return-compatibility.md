@@ -11,6 +11,8 @@ owner: project-governance
 
 来源文件包含实例system identifier、数据库OID、schema OID、backup/account UUID、完整登记、真实旧catalog/迁移history以及全表结构和全行摘要。数据摘要保留重复行，时间格式和排序固定；包括恢复时跳过的操作日志。当前授权快照另行生成，不能用旧74/82表摘要直接要求升级后90表完全相同。旧表已有默认值、约束和业务行均保持原样。
 
+当前兼容头仅限已审查的V126、V127、V128。以唯一成功的V126为基准，按真实installed_rank顺序仅接受空后缀、V127或V127→V128；固定校验脚本名、类型、checksum与迁移源码SHA，未知未来版本、重复、缺失或乱序均拒绝，不能按仓库最新版本自动放行。V127导入CHECK和V128平台期初状态不参与两张空表的CTAS；原90表、全账套注册状态及新增期初字段保持原样。此合同只证明已授权补表操作的范围与保持性，不代表全库当前DDL健康审计。
+
 ## 先收集复核资料
 
 `node scripts/legacy-backup-material-return-compatibility.mjs --help` 显示完整参数。只读检查示例中的数据库和UUID必须来自已核对的目标：

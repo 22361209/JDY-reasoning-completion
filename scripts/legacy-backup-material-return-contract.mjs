@@ -37,22 +37,23 @@ const report = {
   cases: [],
   limitations: [
     "No database, network, browser, child process or migration is executed.",
-    "The complete mock state uses synthetic tables, OIDs, rows, checksums and digests; migration filenames supply only realistic Flyway row shape.",
+    "The mock uses synthetic tables, OIDs, rows and digests; only V126/V127/V128 use fixed reviewed checksums. Other checksums remain synthetic, and no mock row proves actual Flyway execution.",
     "SQL is observed and answered by a mock. SQL ordering assertions do not prove PostgreSQL syntax, locks, CTAS shape, rollback or data preservation.",
     "Proof, pending and receipt files use the real helper filesystem path; an injected committed response followed by receipt write failure does not prove database commit behavior.",
     "Historical provenance, real restore behavior and transaction semantics require the separately authorized PostgreSQL contract and A141/A151 runs."
   ]
 };
 
-// These are deliberately mock checksums, not recalculated Flyway checksums or history proof.
+// Only the reviewed head rows use real pins; the remaining version*17 values are deliberately synthetic.
+const reviewedChecksums = new Map([["126", -859030951], ["127", 197296285], ["128", 1818653541]]);
 const historyRows = [
   ...readdirSync(path.join(rootDir, "backend/src/main/resources/db/migration")).filter((name) => /^V\d+__.*\.sql$/.test(name)).map((script) => ({ script, type: "SQL" })),
   ...readdirSync(path.join(rootDir, "backend/src/main/java/db/migration")).filter((name) => /^V\d+__.*\.java$/.test(name)).map((name) => ({ script: `db.migration.${name.slice(0, -5)}`, type: "JDBC" }))
 ].map(({ script, type }) => {
   const version = script.match(/V(\d+)__/)[1];
-  return { version, description: `MOCK migration ${version}`, type, script, checksum: Number(version) * 17,
+  return { version, description: `MOCK migration ${version}`, type, script, checksum: reviewedChecksums.get(version) ?? Number(version) * 17,
     installed_by: "mock_owner", installed_on: "2026-01-01T00:00:00", execution_time: 0, success: true };
-}).filter((row) => Number(row.version) <= 126).sort((left, right) => Number(left.version) - Number(right.version))
+}).filter((row) => Number(row.version) <= 128).sort((left, right) => Number(left.version) - Number(right.version))
   .map((row, index) => ({ installed_rank: index + 1, ...row }));
 
 function column() {
@@ -80,13 +81,16 @@ function refreshMockDigests(state) {
   }
   return state;
 }
-function mockState(historical = false) {
+function mockState(historical = false, headVersion = 126) {
   const tableNames = historical ? oldNames.slice(0, 74) : oldNames;
   const catalogNames = historical ? tableNames : [...oldNames, ...addedTables];
   const account = { id: accountId, code: "MOCK-A141", name: "Offline mock account", schema_name: "tenant_mock_a141", enabled: true };
+  if (!historical && headVersion === 128) Object.assign(account, {
+    inventory_opening_locked: false, inventory_opening_locked_at: null, inventory_opening_lock_reason: null
+  });
   return refreshMockDigests({
     database: { name: database, oid: "16384", owner: "10", systemIdentifier: "7414100000000000000" },
-    history: clone(historyRows.filter((row) => Number(row.version) <= (historical ? 101 : 126))),
+    history: clone(historyRows.filter((row) => Number(row.version) <= (historical ? 101 : headVersion))),
     catalog: catalogNames.map((table_name, index) => ({ table_name, restore_order: index + 1 })),
     templates: [...catalogNames].sort().map((name) => ({ name, columns: [column()] })),
     accounts: [account], clientBackends: [],
@@ -162,10 +166,10 @@ function resealProof(proof, change) {
 
 const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "jdy-legacy-backup-contract-"));
 let fixtureNumber = 0;
-function fixture() {
+function fixture(headVersion = 126) {
   const directory = path.join(temporaryRoot, String(++fixtureNumber));
   mkdirSync(directory, { mode: 0o700 });
-  const value = { directory, current: mockState(), proof: capture(directory),
+  const value = { directory, current: mockState(false, headVersion), proof: capture(directory),
     pendingPath: path.join(directory, "pending.json"), receiptPath: path.join(directory, "receipt.json") };
   value.manifest = prepare(value);
   return value;
@@ -182,8 +186,8 @@ function rejectBeforeMutation(f, runtime, overrides, expected) {
 }
 
 try {
-  run("public capture/inspect/prepare/apply and exact receipt repeat", () => {
-    const f = fixture();
+  for (const headVersion of [126, 127, 128]) run(`V${headVersion} public capture/inspect/prepare/apply and exact receipt repeat`, () => {
+    const f = fixture(headVersion);
     assert.equal(privateMode(f.proof.filePath), 0o600);
     assert.equal(f.proof.sha256, sha256(readFileSync(f.proof.filePath)));
     assert.equal(f.proof.proof.origin.sourceSha256, report.sourceDigests.fixtureScript);
@@ -193,6 +197,7 @@ try {
     assert.deepEqual(inspectLegacyBackups({ sql: runtime.sql, backupIds: [backupId] }), f.current);
     assert.deepEqual(f.manifest.sourceByBackup, [{ backupId, sourceSha256: f.proof.sha256 }]);
     assert.equal(f.manifest.before.templatesDigest, f.current.templatesDigest);
+    assert.equal(f.manifest.before.accountRegistryDigest, f.current.accountRegistryDigest);
     const receipt = apply(f, runtime);
     assert.equal(receipt.ok, true);
     assert.equal(receipt.changed, true);
@@ -201,6 +206,10 @@ try {
     assert.deepEqual(receipt.after, [{ backupId, schemaDigest: runtime.state.targets[0].schema.digest }]);
     assert.equal(privateMode(f.receiptPath), 0o600);
     assert.deepEqual(JSON.parse(readFileSync(f.receiptPath, "utf8")), receipt);
+    assert.deepEqual(runtime.state.accounts, f.current.accounts, "all account fields, including V128 activation state, must survive apply");
+    assert.deepEqual(runtime.state.targets[0].account, f.current.targets[0].account);
+    assert.deepEqual(runtime.state.targets[0].schema.tables.filter((row) => !addedTables.includes(row.name)),
+      f.current.targets[0].schema.tables, "all old 90 table snapshots must remain unchanged");
 
     // Supplemental command-shape check only: actual PostgreSQL must validate the SQL semantics.
     const statement = runtime.transactions[0];
@@ -231,6 +240,91 @@ try {
     assert.equal(readFileSync(f.receiptPath, "utf8"), receiptText);
     assert.deepEqual(apply(f, runtime, { receipt: repeated }), repeated);
     assert.equal(runtime.transactions.length, 1);
+    assert.deepEqual(runtime.state.accounts, f.current.accounts, "receipt repeat must preserve the complete account registry");
+  });
+
+  run("reviewed migration baseline, complete ordered suffix and exact pins fail closed", () => {
+    const reindex = (rows) => rows.forEach((row, index) => { row.installed_rank = index + 1; });
+    const removeVersion = (rows, version) => { rows.splice(rows.findIndex((row) => row.version === version), 1); };
+    const changes = [
+      ["empty history", (rows) => { rows.length = 0; }, /reviewed current history required/],
+      ["missing V126", (rows) => removeVersion(rows, "126"), /V126 baseline must occur exactly once/],
+      ["duplicate V126", (rows) => { rows.push(clone(rows.find((row) => row.version === "126"))); reindex(rows); }, /V126 baseline must occur exactly once/],
+      ["missing V127", (rows) => removeVersion(rows, "127"), /ordered suffix/],
+      ["duplicate V127", (rows) => { rows.push(clone(rows.find((row) => row.version === "127"))); reindex(rows); }, /ordered suffix/],
+      ["duplicate V128", (rows) => { rows.push(clone(rows.at(-1))); reindex(rows); }, /ordered suffix/],
+      ["reversed suffix", (rows) => { [rows[rows.length - 2], rows[rows.length - 1]] = [rows.at(-1), rows.at(-2)]; reindex(rows); }, /ordered suffix/],
+      ["V127 before V126", (rows) => { const moved = rows.splice(rows.findIndex((row) => row.version === "127"), 1)[0]; rows.splice(rows.findIndex((row) => row.version === "126"), 0, moved); reindex(rows); }, /before V126/],
+      ["future V129", (rows) => { rows.push({ ...clone(rows.at(-1)), version: "129", script: "V129__unknown.sql", installed_rank: rows.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["future V129 hidden before V126", (rows) => { rows.splice(rows.findIndex((row) => row.version === "126"), 0, { ...clone(rows.at(-1)), version: "129", script: "V129__unknown.sql" }); reindex(rows); }, /before V126/],
+      ["unknown row inside suffix", (rows) => { rows.splice(rows.length - 1, 0, { ...clone(rows.at(-1)), version: "125", script: "V125__unexpected_repeat.sql" }); reindex(rows); }, /ordered suffix/],
+      ["missing rank", (rows) => { delete rows.at(-1).installed_rank; }, /installed_rank/],
+      ["zero rank", (rows) => { rows[0].installed_rank = 0; }, /installed_rank/],
+      ["negative rank", (rows) => { rows[0].installed_rank = -1; }, /installed_rank/],
+      ["duplicate rank", (rows) => { rows.at(-1).installed_rank = rows.at(-2).installed_rank; }, /installed_rank/],
+      ["decreasing rank", (rows) => { rows.at(-1).installed_rank = 1; }, /installed_rank/],
+      ["string rank", (rows) => { rows.at(-1).installed_rank = String(rows.at(-1).installed_rank); }, /installed_rank/],
+      ["fractional rank", (rows) => { rows.at(-1).installed_rank += 0.5; }, /installed_rank/],
+      ["unsafe rank", (rows) => { rows.at(-1).installed_rank = Number.MAX_SAFE_INTEGER + 1; }, /installed_rank/],
+      ["null version", (rows) => { rows.at(-1).version = null; }, /canonical positive integer string/],
+      ["numeric version", (rows) => { rows.at(-1).version = 128; }, /canonical positive integer string/],
+      ["noncanonical version", (rows) => { rows.at(-1).version = "0128"; }, /canonical positive integer string/],
+      ["unknown dotted version", (rows) => { rows.at(-1).version = "128.1"; }, /canonical positive integer string/]
+    ];
+    for (const version of ["126", "127", "128"]) {
+      for (const [field, value, expected] of [
+        ["success", false, /current history has failure/],
+        ["success", "true", /current history has failure/],
+        ["type", "JDBC", /must be SQL/],
+        ["script", `V${version}__unreviewed.sql`, /script changed/],
+        ["checksum", 0, /checksum changed/],
+        ["checksum", String(reviewedChecksums.get(version)), /checksum changed/]
+      ]) changes.push([`V${version} wrong ${field} (${typeof value})`, (rows) => { rows.find((row) => row.version === version)[field] = value; }, expected]);
+    }
+    for (const [label, change, expected] of changes) {
+      const f = fixture(128);
+      change(f.current.history); refreshMockDigests(f.current);
+      assert.throws(() => prepare(f), expected, label);
+      rejectBeforeMutation(f, mockSql(f.current, f.pendingPath), {}, expected);
+    }
+  });
+
+  run("historical rank gaps do not relax or overconstrain the reviewed suffix", () => {
+    const f = fixture(128);
+    for (const row of f.current.history) if (Number(row.version) >= 124) row.installed_rank += 2;
+    refreshMockDigests(f.current);
+    f.manifest = prepare(f);
+    const runtime = mockSql(f.current, f.pendingPath);
+    assert.equal(apply(f, runtime).ok, true);
+    assert.equal(runtime.transactions.length, 1);
+  });
+
+  run("reviewed suffix accepts strictly increasing installed ranks with gaps", () => {
+    const f = fixture(128);
+    f.current.history.find((row) => row.version === "127").installed_rank += 1;
+    f.current.history.find((row) => row.version === "128").installed_rank += 3;
+    refreshMockDigests(f.current);
+    f.manifest = prepare(f);
+    const runtime = mockSql(f.current, f.pendingPath);
+    assert.equal(apply(f, runtime).ok, true);
+    assert.equal(runtime.transactions.length, 1);
+  });
+
+  run("V128 activation registry changes reject approval and receipt replay", () => {
+    const activate = (state) => {
+      Object.assign(state.accounts[0], { inventory_opening_locked: true,
+        inventory_opening_locked_at: "2026-01-02T03:04:05.000Z", inventory_opening_lock_reason: "MANUAL" });
+      state.targets[0].account = clone(state.accounts[0]);
+      return refreshMockDigests(state);
+    };
+    const approved = fixture(128);
+    rejectBeforeMutation(approved, mockSql(activate(clone(approved.current)), approved.pendingPath), {}, /explicitly approved snapshot/);
+    const repaired = fixture(128); const runtime = mockSql(repaired.current, repaired.pendingPath);
+    const receipt = apply(repaired, runtime); const receiptText = readFileSync(repaired.receiptPath, "utf8");
+    runtime.setState(activate(runtime.state));
+    assert.throws(() => apply(repaired, runtime, { receipt }), /exact recorded state/);
+    assert.equal(runtime.transactions.length, 1);
+    assert.equal(readFileSync(repaired.receiptPath, "utf8"), receiptText);
   });
 
   run("SQL output parsing and explicit unique backup IDs", () => {
@@ -310,7 +404,7 @@ try {
       ["column type", (state) => { state.targets[0].schema.tables[0].columns[0].typeOid = "25"; }, /unknown legacy table column shape/],
       ["live schema overlap", (state) => { state.accounts[0].schema_name = backupSchema; }, /overlaps a live or system schema/],
       ["normalized live schema overlap", (state) => { state.accounts[0].schema_name = `  ${backupSchema.toUpperCase()}  `; }, /overlaps a live or system schema/],
-      ["unknown head", (state) => { state.history.at(-1).version = "127"; }, /reviewed V126 current head/],
+      ["unknown head", (state) => { state.history.push({ ...clone(state.history.at(-1)), version: "129", script: "V129__unknown.sql", installed_rank: state.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
       ["failed current migration", (state) => { state.history.at(-1).success = false; }, /current history has failure/]
     ];
     for (const [label, change, expected] of changes) {

@@ -1,0 +1,137 @@
+{
+  "kind": "A214-R3-evidence-index",
+  "createdAt": "2026-10-04T18:59:22.817969+00:00",
+  "entries": [
+    {
+      "path": "offline-initial-observation.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/offline-contract.json",
+      "bytes": 1136,
+      "sha256": "5810ec4a0bb9520244f75d7ecb788f5910118e9a746a1b582153b1407ee767d3",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "offline-final.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/offline-final.json",
+      "bytes": 3028,
+      "sha256": "0fc9c96bd1a7fac5147d3eacc9b7ab2f59e623e0b995bb7211a73644929879e3",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "review/root-initial.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/root-implementation-review.json",
+      "bytes": 1761,
+      "sha256": "b8ee7a9e8141c57da95c6b7ed9949d4a1e58aa3630e8cf15282e8a982dccdf83",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "review/root-final.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/root-implementation-review-final.json",
+      "bytes": 1253,
+      "sha256": "0c3a44f182517094a98b66205c40e3050e390a4cc6414e2ab80edb6992dd6b60",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "review/minimal-scope.md",
+      "source": "/tmp/a214-r3-minimal-scope-review.md",
+      "bytes": 8574,
+      "sha256": "97470902907653d2f8a5b6559266ba300046f515a3ebc5d746b8fa1c8eb41930",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "review/coverage-applicability.md",
+      "source": "/tmp/a214-r3-coverage-applicability.md",
+      "bytes": 5114,
+      "sha256": "1513cd1f987c7cb7b01670ca2c3bac464dfd94bb8ede5377462f5b599288005b",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "pg/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/pg-contract-01/intent.json",
+      "bytes": 1167,
+      "sha256": "66cf57a5f9e6981ae6e1dd6ed730b0297b0c5d3b4aedf869b1366c28238fa012",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "pg/completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/pg-contract-01/completion.json",
+      "bytes": 829,
+      "sha256": "f95a5162438befc6d77fdde7111663c2654288fe03e9d016474a3539f0eba2af",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "pg/accepted-safe-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/pg-contract-01/accepted-safe-result.json",
+      "bytes": 45087,
+      "sha256": "1e91898eb9c7e1e47942f855e6a6582c2072345df1c478e8f5217b17db081128",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "pg/final-source-applicability.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/pg-contract-01/final-source-applicability.json",
+      "bytes": 928,
+      "sha256": "e33287137497c1f6278d5fec0d0061e4779275abe092f703bd065d4c563bf430",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "final-ready.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/implementation-ready.json",
+      "bytes": 901,
+      "sha256": "ab2d76a0d2712cbc7b40023ef8f4f9b5ba74ec5b3c3575f057e39be956e9d595",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "review/independent-source.json",
+      "source": "/tmp/a214-r3-independent-review.json",
+      "bytes": 4216,
+      "sha256": "b2382a5e736678fbc4864c1836473d6a227841b737cd9ff8dfec207044738242",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "migrations/parent-summary.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/migrations-01/parent-summary.json",
+      "bytes": 32713,
+      "sha256": "c2d67284343d0c78e973fc7eba65295f2fa457f9f1cfcc4f33bae3e452691136",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "migrations/completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/migrations-01/completion.json",
+      "bytes": 1047,
+      "sha256": "90538ff8eb1254055bd6a94f561b4f79ebc031033329a63647c0ba2f012c1da6",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "migrations/a141-safe-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/migrations-01/a141-safe-result.json",
+      "bytes": 11588,
+      "sha256": "e8e2e13c59e892dfa66f458c9d66aa5b2dc9bb396b5e815d040eb0377fa18688",
+      "kind": "explicit-safe-projection"
+    },
+    {
+      "path": "migrations/a151-safe-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/migrations-01/a151-safe-result.json",
+      "bytes": 5364,
+      "sha256": "b920eb1b98093445d5893eb187dcacea04e93bfab02f666cc2d7894e20f4192a",
+      "kind": "explicit-safe-projection"
+    },
+    {
+      "path": "coverage51.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/coverage51.json",
+      "bytes": 4691,
+      "sha256": "3cd25864eb9ebcdb9934dc06f7ede29b0893d359ec47363770d10026b3a17e75",
+      "kind": "safe-record-copy"
+    },
+    {
+      "path": "review/root-migrations.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a214-r3/migrations-01/root-result-review.json",
+      "bytes": 1124,
+      "sha256": "ac69986fc77ae5f4d61c70b970502b3d9406d4d297f2f3b579c1493fd98ca2bc",
+      "kind": "safe-record-copy"
+    }
+  ],
+  "limitations": [
+    "Original PG tested stricter helper SHA; final-source applicability is explicitly bounded.",
+    "Child migration results use safe projections; raw proof/receipt snapshots and private logs excluded.",
+    "Original A214 full FAIL remains; current 51/52 is cross-run necessary coverage."
+  ]
+}

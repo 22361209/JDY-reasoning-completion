@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "kind": "narrow-source-and-actual-input-applicability",
+  "oldTestedHelperSha256": "3bad53465dc3fead7a8641fdbc4554ce3418fae61223d6fcbeee9c245b35dbba",
+  "currentHelperSha256": "4c045b70e3110610dbec4992365aaca552f41ce79a97f9e4934dfc305c9a08c5",
+  "onlyDeletedClause": "suffix installed_rank equals base rank plus index",
+  "exactOldBytesReconstructed": true,
+  "pgRunId": "c328b0ed9478",
+  "pgSourceSha256": "6c1eecc1feb7a98f2e1b08ff6c1fb003a871b8b322a0787e900cd412aaa1b75e",
+  "actualReviewedSuffixRanks": [
+    124,
+    125,
+    126
+  ],
+  "removedPredicateWasTrueForActualInput": true,
+  "allRemainingValidationAndSnapshotSqlGuardCtasReceiptBytesUnchanged": true,
+  "claim": "Original PG PASS is carried only for its actual continuous-rank input and unchanged protected operation. Final helper SHA has not rerun that PG contract; final offline plus two migrations validate the corrected input acceptance."
+}

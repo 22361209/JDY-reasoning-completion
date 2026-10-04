@@ -1,0 +1,30 @@
+{
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T18:37:44.327053+00:00",
+  "runtimeUnchanged": true,
+  "applicationUnchanged": true,
+  "resultCandidates": [
+    "verification/a209-r5/contract-c328b0ed9478/result.json"
+  ],
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r3-pg-jdhrah4n",
+  "sourceUnchanged": true,
+  "resultSha256": "6c1eecc1feb7a98f2e1b08ff6c1fb003a871b8b322a0787e900cd412aaa1b75e",
+  "runId": "c328b0ed9478",
+  "ok": true,
+  "caseCount": 25,
+  "cleanup": {
+    "ok": true,
+    "errors": [],
+    "processStates": [
+      {
+        "name": "a209r5-c328b0ed9478",
+        "pid": 9316,
+        "port": 62503,
+        "log": "verification/a209-r5/contract-c328b0ed9478/backend-1.log",
+        "status": "closed"
+      }
+    ],
+    "databaseResidue": [],
+    "redisKeysRemaining": 0
+  }
+}

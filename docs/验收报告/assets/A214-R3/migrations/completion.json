@@ -1,0 +1,32 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a141-settlement-migration-regression.mjs",
+    "--only",
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T18:44:23.212647+00:00",
+  "head": "4378ae312cd5881b73d8282afba84485370ddce8",
+  "requiredNewCoverage": 2,
+  "selected": [
+    "scripts/a141-settlement-migration-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "selectionSha256": "6a58e1382f83eb5584d7be95b509586846d011019f305bcf085dd0d64227af70",
+  "resultPath": "verification/regression-tier-area-system-selected-2-99439639d9a2342b-latest.json",
+  "fullRerun": false,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a214-r3-migrations-zmvkn_vg",
+  "exitCode": 0,
+  "finishedAt": "2026-10-04T18:51:28.480823+00:00",
+  "parent": {
+    "runId": "91c14501a37a4aa299d4f7fd194d70f0",
+    "ok": true,
+    "total": 2,
+    "expectedTotal": 2,
+    "badCount": 0,
+    "skipped": 0
+  }
+}

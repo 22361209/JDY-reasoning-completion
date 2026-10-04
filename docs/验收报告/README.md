@@ -1,6 +1,6 @@
 ---
-reportCount: 250
-reportFileListSha256: 9b5b930ec08c94e01b9e68b1d0211662c7c20e6ce51a3e1f59768c208a8d9a6c
+reportCount: 251
+reportFileListSha256: 4df3bd94c04476d4234d68416d0d1f3cb19f8377f5477b8a14c0fa8f4d52a9b4
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 9b5b930ec08c94e01b9e68b1d0211662c7c20e6ce51a3e1f59768c208a
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A214-R3 旧备份补表兼容V127与V128](验收报告-A214-R3-旧备份补表兼容V127与V128-20261005.md)：依赖验收通过；16组离线、25项PG及标准两迁移通过，必要覆盖51/52，整体未验收。
 
 - [A214 必要覆盖补验检查点](验收报告-A214-必要覆盖补验检查点-20261005.md)：49/52、库存32/32；A119会话兼容34/34、A141业务425断言/两图/八收尾通过；原采集失败与A167 pending9解释保留，整体未验收。
 

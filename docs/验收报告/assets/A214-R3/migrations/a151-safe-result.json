@@ -1,0 +1,173 @@
+{
+  "kind": "safe-child-result-projection",
+  "parentRunId": "91c14501a37a4aa299d4f7fd194d70f0",
+  "source": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-result.json",
+  "sourceSha256": "71c3d02e1378b5366df0e0d29cf23b03bc76faed42fa4643a741a83b592a565c",
+  "script": "scripts/a151-material-scrap-migration-regression.mjs",
+  "startedAt": "2026-10-04T18:47:48.878Z",
+  "finishedAt": "2026-10-04T18:51:12.247Z",
+  "limitations": [
+    "Projection excludes raw logs, raw source proof and before/after receipt snapshots. No numerical assertion count is published by these child contracts."
+  ],
+  "facts": {
+    "ok": true,
+    "generatedAt": "2026-10-04T18:47:50.575Z",
+    "token": "96073d75220c",
+    "upgrade": {
+      "history": {
+        "script": "V128__account_set_inventory_activation.sql",
+        "success": true,
+        "version": "128",
+        "checksum": 1818653541
+      },
+      "publicTopology": {
+        "fk": 207,
+        "pk": 92,
+        "uk": 90,
+        "check": 130,
+        "tables": 92
+      },
+      "tenantTopology": {
+        "fk": 203,
+        "pk": 92,
+        "uk": 90,
+        "check": 130,
+        "tables": 92
+      },
+      "syncCounts": [
+        92,
+        92
+      ],
+      "historicalBackupTableCount": 82
+    },
+    "fresh": {
+      "history": {
+        "script": "V128__account_set_inventory_activation.sql",
+        "success": true,
+        "version": "128",
+        "checksum": 1818653541
+      },
+      "publicTopology": {
+        "fk": 207,
+        "pk": 92,
+        "uk": 90,
+        "check": 130,
+        "tables": 92
+      },
+      "tenantTopology": {
+        "fk": 203,
+        "pk": 92,
+        "uk": 90,
+        "check": 130,
+        "tables": 92
+      }
+    },
+    "repeat": {
+      "noOp": true,
+      "v108Rows": 1,
+      "v109Rows": 1,
+      "v110Rows": 1,
+      "v111Rows": 1,
+      "v112Rows": 1,
+      "v113Rows": 1,
+      "currentHeadRows": 1
+    },
+    "historicalBackupRestore": {
+      "status": 200,
+      "restoredCustomer": "A151-C-96073D75220C",
+      "scrapRows": 0,
+      "backupMetadataTableCount": 82,
+      "targetManagedTables": 92
+    },
+    "migrationExecutions": [
+      {
+        "database": "jdy_a151_mig_96073d75220c",
+        "target": "107",
+        "driver": "flyway-maven-plugin / filesystem SQL"
+      },
+      {
+        "database": "jdy_a151_mig_96073d75220c",
+        "target": "128",
+        "driver": "spring-boot:run / classpath:db/migration",
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-1.log",
+        "processStopped": true
+      },
+      {
+        "database": "jdy_a151_mig_96073d75220c",
+        "target": "128",
+        "driver": "spring-boot:run / classpath:db/migration",
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-2.log",
+        "processStopped": true
+      },
+      {
+        "database": "jdy_a151_fresh_96073d75220c",
+        "target": "128",
+        "driver": "spring-boot:run / classpath:db/migration",
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-4.log",
+        "processStopped": true
+      },
+      {
+        "database": "jdy_a151_fresh_96073d75220c",
+        "target": "128",
+        "driver": "spring-boot:run / classpath:db/migration",
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-5.log",
+        "processStopped": true
+      }
+    ],
+    "cleanup": {
+      "databases": {
+        "residue": ""
+      },
+      "redisKeys": [],
+      "errors": [],
+      "processResidue": [],
+      "forcedProcessKills": [],
+      "createdDatabases": [
+        "jdy_a151_mig_96073d75220c",
+        "jdy_a151_fresh_96073d75220c"
+      ],
+      "processStates": [
+        {
+          "name": "a151-migration-96073d75220c-flyway-1",
+          "pid": 72346,
+          "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-1.log",
+          "status": "closed"
+        },
+        {
+          "name": "a151-migration-96073d75220c-flyway-2",
+          "pid": 85840,
+          "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-2.log",
+          "status": "closed"
+        },
+        {
+          "name": "a151-migration-96073d75220c-restore-3",
+          "pid": 94217,
+          "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-restore-3.log",
+          "status": "closed"
+        },
+        {
+          "name": "a151-migration-96073d75220c-flyway-4",
+          "pid": 3595,
+          "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-4.log",
+          "status": "closed"
+        },
+        {
+          "name": "a151-migration-96073d75220c-flyway-5",
+          "pid": 13202,
+          "log": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-flyway-5.log",
+          "status": "closed"
+        }
+      ],
+      "unprovenProcesses": [],
+      "processesClosed": true
+    },
+    "compatibility": {
+      "manifestSha256": "ad3f70d5abafb04b9d3b7dfb3ce040c3af0546e3280aec7ca88b0cbd1101ff8a",
+      "repeatUnchanged": true,
+      "receipt": {
+        "ok": true,
+        "changed": true
+      }
+    }
+  }
+}

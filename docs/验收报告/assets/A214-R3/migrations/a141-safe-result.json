@@ -1,0 +1,326 @@
+{
+  "kind": "safe-child-result-projection",
+  "parentRunId": "91c14501a37a4aa299d4f7fd194d70f0",
+  "source": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-result.json",
+  "sourceSha256": "92623eba4dcf7455aec39589f5f15185b35d2ce0396f7f5fc92c3a38dcd6217a",
+  "script": "scripts/a141-settlement-migration-regression.mjs",
+  "startedAt": "2026-10-04T18:45:06.002Z",
+  "finishedAt": "2026-10-04T18:47:48.656Z",
+  "limitations": [
+    "Projection excludes raw logs, raw source proof and before/after receipt snapshots. No numerical assertion count is published by these child contracts."
+  ],
+  "facts": {
+    "ok": true,
+    "generatedAt": "2026-10-04T18:45:07.722Z",
+    "token": "e41f58a8541e",
+    "upgrade": {
+      "target101": {
+        "historyCount": 99,
+        "minVersion": "1",
+        "maxVersion": "101",
+        "v102Absent": true
+      },
+      "fixtures": {
+        "schemas": [
+          "public",
+          "tenant_a141_mig_e41f58a8541e",
+          "bk_a141_mig_e41f58a8541e"
+        ],
+        "receiptsPerSchema": 2,
+        "paymentsPerSchema": 2,
+        "tenantBackupExactBeforeMigration": true,
+        "digestsBefore": {
+          "public": "08084605bd1b0be64780fa0786a9ace7167666042224324ee6bcf50871ea8203",
+          "tenant": "29a2086cc822fe6de18945e6dee9c6be48ff09ae7e2c908835cd00990c3bab5b",
+          "backup": "29a2086cc822fe6de18945e6dee9c6be48ff09ae7e2c908835cd00990c3bab5b"
+        }
+      },
+      "migration102": {
+        "history": {
+          "script": "V102__formal_receipt_payment_documents.sql",
+          "success": true,
+          "version": "102",
+          "checksum": -863740837,
+          "description": "formal receipt payment documents",
+          "installedRank": 100
+        },
+        "preservedSchemas": [
+          "public",
+          "tenant_a141_mig_e41f58a8541e",
+          "bk_a141_mig_e41f58a8541e"
+        ],
+        "arApTotalsUnchanged": true,
+        "legacyHeadersPreserved": true,
+        "allocationHistoryReconstructed": true,
+        "syntheticFundLines": 0,
+        "digestsAfter": {
+          "public": "5dcd8602817bcab56332e2725b38bf73d8d4805aab3dd7ac271882b6eda9fb96",
+          "tenant": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75",
+          "backup": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75"
+        }
+      },
+      "migration103": {
+        "history": {
+          "script": "V103__sales_return_document.sql",
+          "success": true,
+          "version": "103",
+          "checksum": -1117853935,
+          "description": "sales return document",
+          "installedRank": 101
+        },
+        "salesReturnTables": 3,
+        "receivableOffsetColumn": 1
+      },
+      "migration104": {
+        "history": {
+          "script": "V104__master_data_excel_import.sql",
+          "success": true,
+          "version": "104",
+          "checksum": -824286064,
+          "description": "master data excel import",
+          "installedRank": 102
+        },
+        "managedTableCount": 82,
+        "importBatchTables": 3,
+        "managedConstraints": 26,
+        "backupConstraints": 0,
+        "accountSetForeignKeys": 0
+      },
+      "latest": {
+        "history": {
+          "script": "V128__account_set_inventory_activation.sql",
+          "success": true,
+          "version": "128",
+          "checksum": 1818653541,
+          "description": "account set inventory activation",
+          "installedRank": 126
+        },
+        "migrations": {
+          "v105": {
+            "script": "V105__numbering_rule_reliability.sql",
+            "success": true,
+            "version": "105",
+            "checksum": -848130561,
+            "description": "numbering rule reliability",
+            "installedRank": 103
+          },
+          "v106": {
+            "script": "V106__inventory_source_trace.sql",
+            "success": true,
+            "version": "106",
+            "checksum": 1207842815,
+            "description": "inventory source trace",
+            "installedRank": 104
+          },
+          "v107": {
+            "script": "V107__inventory_source_trace_reaudit_fix.sql",
+            "success": true,
+            "version": "107",
+            "checksum": 1245463618,
+            "description": "inventory source trace reaudit fix",
+            "installedRank": 105
+          },
+          "v108": {
+            "script": "V108__production_material_scrap.sql",
+            "success": true,
+            "version": "108",
+            "checksum": 32021494,
+            "description": "production material scrap",
+            "installedRank": 106
+          },
+          "v109": {
+            "script": "V109__cash_transfer_document.sql",
+            "success": true,
+            "version": "109",
+            "checksum": -1955046012,
+            "description": "cash transfer document",
+            "installedRank": 107
+          },
+          "v110": {
+            "script": "V110__production_plan_multi_line.sql",
+            "success": true,
+            "version": "110",
+            "checksum": 1117782105,
+            "description": "production plan multi line",
+            "installedRank": 108
+          },
+          "v111": {
+            "script": "V111__multilevel_production_purchase_planning.sql",
+            "success": true,
+            "version": "111",
+            "checksum": 1195966262,
+            "description": "multilevel production purchase planning",
+            "installedRank": 109
+          },
+          "v112": {
+            "script": "V112__recalculate_purchase_plan_reservations.sql",
+            "success": true,
+            "version": "112",
+            "checksum": -1613216154,
+            "description": "recalculate purchase plan reservations",
+            "installedRank": 110
+          },
+          "v113": {
+            "script": "V113__recalculate_backup_purchase_plan_reservations.sql",
+            "success": true,
+            "version": "113",
+            "checksum": -1592974444,
+            "description": "recalculate backup purchase plan reservations",
+            "installedRank": 111
+          }
+        },
+        "numbering": {
+          "legacyRows": 0,
+          "publicChecks": 130,
+          "tenantChecks": 130,
+          "versionCopies": 3
+        }
+      },
+      "repeatFlyway": {
+        "historyCountBefore": 126,
+        "historyCountAfter": 126,
+        "historyDigestBefore": "0488867e1f1fab0ec0b167acda6f7751a406006694258843c8b465ddea9bd859",
+        "historyDigestAfter": "0488867e1f1fab0ec0b167acda6f7751a406006694258843c8b465ddea9bd859",
+        "settlementDigestsBefore": {
+          "public": "5dcd8602817bcab56332e2725b38bf73d8d4805aab3dd7ac271882b6eda9fb96",
+          "tenant": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75",
+          "backup": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75"
+        },
+        "settlementDigestsAfter": {
+          "public": "5dcd8602817bcab56332e2725b38bf73d8d4805aab3dd7ac271882b6eda9fb96",
+          "tenant": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75",
+          "backup": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75"
+        },
+        "numbering": {
+          "legacyRows": 0,
+          "publicChecks": 130,
+          "tenantChecks": 130,
+          "versionCopies": 3
+        },
+        "historyUnchanged": true,
+        "settlementSemanticsUnchanged": true
+      },
+      "repeatTenantSync": {
+        "managedCounts": [
+          92,
+          92
+        ],
+        "beforeDigest": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75",
+        "afterDigest": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75",
+        "idempotent": true
+      },
+      "restoreApi": {
+        "status": 200,
+        "backupName": "BK-A141-MIG-E41F58A8541E-E41F58A8541E",
+        "backupSchema": "bk_a141_mig_e41f58a8541e",
+        "restoredDigest": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75",
+        "backupDigest": "89a485183ade0ac97035f3cdf510c848b5a1a274efe28373183cad3a6e46bf75",
+        "exactSemanticRestore": true,
+        "logoutStatus": 200
+      }
+    },
+    "fresh": {
+      "historyCount": 126,
+      "sourceMigrationCount": 126,
+      "minVersion": "1",
+      "maxVersion": "128",
+      "exactSourceHistory": true,
+      "metrics": {
+        "formalTables": 4,
+        "managedChecks": 130,
+        "managedTables": 92,
+        "legacyPayments": 0,
+        "legacyReceipts": 0,
+        "importBatchTables": 1,
+        "salesReturnTables": 3,
+        "numberingVersionType": "bigint",
+        "receivableOffsetColumns": 1,
+        "nonPublicRegisteredTenants": 0
+      }
+    },
+    "migrationExecutions": [
+      {
+        "database": "jdy_a141_mig_e41f58a8541e",
+        "target": "101",
+        "driver": "flyway-maven-plugin / filesystem SQL"
+      },
+      {
+        "database": "jdy_a141_mig_e41f58a8541e",
+        "target": "104",
+        "driver": "flyway-maven-plugin / filesystem SQL"
+      },
+      {
+        "database": "jdy_a141_mig_e41f58a8541e",
+        "target": "128",
+        "driver": "spring-boot:run / classpath:db/migration",
+        "log": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-flyway-1.log",
+        "processStopped": true
+      },
+      {
+        "database": "jdy_a141_mig_e41f58a8541e",
+        "target": "128",
+        "driver": "spring-boot:run / classpath:db/migration",
+        "log": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-flyway-2.log",
+        "processStopped": true
+      },
+      {
+        "database": "jdy_a141_fresh_e41f58a8541e",
+        "target": "128",
+        "driver": "spring-boot:run / classpath:db/migration",
+        "log": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-flyway-4.log",
+        "processStopped": true
+      }
+    ],
+    "cleanup": {
+      "errors": [],
+      "forcedProcessKills": [],
+      "databases": {
+        "jdy_a141_mig_e41f58a8541e": false,
+        "jdy_a141_fresh_e41f58a8541e": false,
+        "residue": []
+      },
+      "redisKeysDeleted": 0,
+      "processResidue": [],
+      "createdDatabases": [
+        "jdy_a141_mig_e41f58a8541e",
+        "jdy_a141_fresh_e41f58a8541e"
+      ],
+      "processStates": [
+        {
+          "name": "a141-migration-e41f58a8541e-flyway-1",
+          "pid": 32213,
+          "log": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-flyway-1.log",
+          "status": "closed"
+        },
+        {
+          "name": "a141-migration-e41f58a8541e-flyway-2",
+          "pid": 38967,
+          "log": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-flyway-2.log",
+          "status": "closed"
+        },
+        {
+          "name": "a141-migration-e41f58a8541e-restore-3",
+          "pid": 48845,
+          "log": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-restore-3.log",
+          "status": "closed"
+        },
+        {
+          "name": "a141-migration-e41f58a8541e-flyway-4",
+          "pid": 55297,
+          "log": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-flyway-4.log",
+          "status": "closed"
+        }
+      ],
+      "unprovenProcesses": [],
+      "processesClosed": true
+    },
+    "compatibility": {
+      "manifestSha256": "bf3ff89da7964932376da0ed480fc4f452ca310ba38c30c0c11237adfd55469f",
+      "repeatUnchanged": true,
+      "receipt": {
+        "ok": true,
+        "changed": true
+      }
+    }
+  }
+}

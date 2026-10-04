@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "reviewer": "/root (not implementation writer)",
+  "reviewedAt": "2026-10-04T18:44:23.186837+00:00",
+  "sourcePins": [
+    {
+      "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+      "sha256": "4c045b70e3110610dbec4992365aaca552f41ce79a97f9e4934dfc305c9a08c5"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-contract.mjs",
+      "sha256": "116820f2d7966b88facbec319fb19691db10834ee7e050e4abf29505c043bcbd"
+    },
+    {
+      "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+      "sha256": "b7730f6ab6bdb13bb84fe2515c0d4f2cd47d8bfa1a6438afc2cfb61c7b96bf2c"
+    }
+  ],
+  "priorReview": "root-implementation-review.json",
+  "closedFinding": "Removed unnecessary consecutive suffix rank assertion; positive strictly increasing/unique rank and exact complete version suffix retained.",
+  "narrowDeltaProof": "pg-contract-01/final-source-applicability.json",
+  "offlineFinalCases": 16,
+  "postgresContractRun": "c328b0ed9478",
+  "postgresEvidenceCarriedOnlyForActualTestedInput": true,
+  "knownUnexecutedNegativeBranch": "Actual migration source-byte SHA mismatch was not separately injected; fixed repository source read/hash comparison was source-reviewed without bypass."
+}

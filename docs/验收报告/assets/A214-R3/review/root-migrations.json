@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-04T18:54:04.186605+00:00",
+  "parentRunId": "91c14501a37a4aa299d4f7fd194d70f0",
+  "parentSha256": "c2d67284343d0c78e973fc7eba65295f2fa457f9f1cfcc4f33bae3e452691136",
+  "closureFlags": {
+    "postflight": true,
+    "auxiliary": true,
+    "process": true,
+    "docker": true,
+    "integrity": true,
+    "lock": true,
+    "identity": true,
+    "secrets": true
+  },
+  "children": [
+    {
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "source": "verification/a141-settlement-migration-isolation/a141-migration-e41f58a8541e-result.json",
+      "sha256": "92623eba4dcf7455aec39589f5f15185b35d2ce0396f7f5fc92c3a38dcd6217a",
+      "token": "e41f58a8541e",
+      "processCount": 4
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "source": "verification/a151-material-scrap-migration-isolation/a151-migration-96073d75220c-result.json",
+      "sha256": "71c3d02e1378b5366df0e0d29cf23b03bc76faed42fa4643a741a83b592a565c",
+      "token": "96073d75220c",
+      "processCount": 5
+    }
+  ],
+  "originalFailuresPreserved": true
+}
