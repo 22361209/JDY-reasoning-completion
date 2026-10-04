@@ -1,0 +1,126 @@
+- heading "Excel 导入" [level=2]
+- paragraph: 使用预置模板批量新增基础资料；预检不会写入业务资料，确认成功后统一保存为草稿。
+- text: 预检不通过
+- button "下载预置模板"
+- button "重置"
+- heading "上传与预检" [level=3]
+- paragraph: 请先下载当前类型模板，填写后上传原始 .xlsx 文件。
+- text: 当前账套：
+- strong: 博莱德机械测试账套
+- text: BLD-TEST 资料类型
+- combobox "资料类型":
+  - option "物料类别"
+  - option "计量单位"
+  - option "客户"
+  - option "供应商"
+  - option "仓库"
+  - option "员工"
+  - option "账户资料"
+  - option "物料名称" [selected]
+  - option "物料资料"
+- text: 模板版本
+- strong: v1
+- text: 仅新增，确认后保存为草稿；任一错误整批不写入 ·
+- strong: .xlsx / 10 MiB / 5,000 行
+- text: ，文件限制以后端校验为准 ·
+- strong: 只新增
+- text: ，不更新、不覆盖、不跳过错误行 ·
+- strong: 导入后为草稿
+- text: ，不会自动审核 ·
+- strong: 整批原子
+- text: ，任一失败全部回滚 ·
+- strong: 先名称，后物料
+- text: ：物料名称必填、备注可选；名称导入后须显式审核，才能用于物料导入。 重新选择文件
+- button "重新选择文件"
+- strong: A213-f54f6bdec0722690-invalid-names.xlsx
+- text: 23.2 KiB
+- button "清除"
+- button "上传并预检" [disabled]
+- status: 预检不通过
+- paragraph: 错误回执已生成。
+- heading "预检摘要" [level=3]
+- paragraph: 任务 c6da33a0-860a-4a95-97e7-1bdbd56cd3de
+- text: 有效期至 2026/10/4 20:28:04 总行数
+- strong: "6"
+- text: 有效行
+- strong: "1"
+- text: 错误行
+- strong: "5"
+- text: 本批写入
+- strong: "0"
+- button "下载错误回执"
+- button "确认导入" [disabled]
+- heading "行预览与错误" [level=3]
+- paragraph: Excel 行号与字段错误均来自服务端预检结果。
+- text: 第 1 页 / 共 6 行
+- table:
+  - rowgroup:
+    - row "Excel 行号 业务编码 字段 错误码 信息 原值 结果":
+      - columnheader "Excel 行号"
+      - columnheader "业务编码"
+      - columnheader "字段"
+      - columnheader "错误码"
+      - columnheader "信息"
+      - columnheader "原值"
+      - columnheader "结果"
+- table:
+  - rowgroup:
+    - row "3 A213-f54f6bdec0722690文件重复 name DUPLICATE_FILE_NAME 工作簿内物料名称重复 A213-f54f6bdec0722690文件重复 错误":
+      - cell "3"
+      - cell "A213-f54f6bdec0722690文件重复"
+      - cell "name"
+      - cell "DUPLICATE_FILE_NAME"
+      - cell "工作簿内物料名称重复"
+      - cell "A213-f54f6bdec0722690文件重复"
+      - cell "错误"
+    - row "4 A213-f54f6bdec0722690文件重复 name DUPLICATE_FILE_NAME 工作簿内物料名称重复 A213-f54f6bdec0722690文件重复 错误":
+      - cell "4"
+      - cell "A213-f54f6bdec0722690文件重复"
+      - cell "name"
+      - cell "DUPLICATE_FILE_NAME"
+      - cell "工作簿内物料名称重复"
+      - cell "A213-f54f6bdec0722690文件重复"
+      - cell "错误"
+    - row "5 A213-f54f6bdec0722690批量材料 name DUPLICATE_DATABASE_NAME 当前账套已存在相同物料名称 A213-f54f6bdec0722690批量材料 错误":
+      - cell "5"
+      - cell "A213-f54f6bdec0722690批量材料"
+      - cell "name"
+      - cell "DUPLICATE_DATABASE_NAME"
+      - cell "当前账套已存在相同物料名称"
+      - cell "A213-f54f6bdec0722690批量材料"
+      - cell "错误"
+    - row "6 name REQUIRED 物料名称为必填项 错误":
+      - cell "6"
+      - cell
+      - cell "name"
+      - cell "REQUIRED"
+      - cell "物料名称为必填项"
+      - cell
+      - cell "错误"
+    - row "7 名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名 name TOO_LONG 物料名称不能超过 200 个字符 名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名 错误":
+      - cell "7"
+      - cell "名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名"
+      - cell "name"
+      - cell "TOO_LONG"
+      - cell "物料名称不能超过 200 个字符"
+      - cell "名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名名"
+      - cell "错误"
+    - row "8 A213-f54f6bdec0722690原子不写 可导入 可导入":
+      - cell "8"
+      - cell "A213-f54f6bdec0722690原子不写"
+      - cell
+      - cell
+      - cell "可导入"
+      - cell
+      - cell "可导入"
+- button "上一页" [disabled]
+- button "下一页" [disabled]
+- complementary:
+  - heading "最近任务" [level=3]
+  - paragraph: 仅显示当前账套、当前操作人的导入任务。
+  - button "刷新"
+  - button "物料名称 A213-f54f6bdec0722690-invalid-names.xlsx 预检不通过 2026/10/4 19:58:04":
+    - strong: 物料名称
+    - text: A213-f54f6bdec0722690-invalid-names.xlsx
+    - emphasis: 预检不通过
+    - text: 2026/10/4 19:58:04

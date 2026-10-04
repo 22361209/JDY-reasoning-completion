@@ -1,0 +1,291 @@
+{
+  "ok": true,
+  "token": "f54f6bdec0722690",
+  "run": "A213-f54f6bdec0722690",
+  "scenario": "import",
+  "completedScenarios": [
+    "import"
+  ],
+  "assertions": [
+    "seed前真实session确认两个独立ADMIN及WAREHOUSE维护权限边界，均属于BLD-TEST/public",
+    "名称真实模板下载字节匹配；上传重复/空白/超长行得到精确Excel行号/字段/错误码和真实xlsx回执，确认禁用且全部业务名称零写",
+    "同账套另一真实ADMIN不能读取/下载/确认本账号导入job，WAREHOUSE无维护权限被403，业务快照保持",
+    "名称确认仅创建两条DRAFT/version0且code=trim名称；重复确认返回同一结果，业务行/job版本/日志均不增加",
+    "真实名称草稿使物料预检拒绝；列表明确审核该名称后，原物料工作簿重新预检成功且仍零物料写入，物料确认由后端精确集成方法覆盖",
+    "本次所选业务阶段结束后完整自有行/未知依赖集合及既有日志不漂移，非本run主数据与启用账套库存/预警摘要保持"
+  ],
+  "artifacts": [
+    {
+      "name": "invalid-names",
+      "path": "verification/a213/f54f6bdec0722690/A213-f54f6bdec0722690-invalid-names.xlsx",
+      "sha256": "cef07a83e4f96353b68d5ab121021e295f24fd0523d092891b3a30b8b1bae356",
+      "bytes": 23777,
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "name-import-exact-errors",
+      "path": "verification/a213/f54f6bdec0722690/name-import-exact-errors.png",
+      "sha256": "e7538d9eb5e035ed8488b4328fb6eb0bf199cec9fdee734e89041aad21901b43",
+      "dom": "verification/a213/f54f6bdec0722690/name-import-exact-errors-dom.txt",
+      "domSha256": "aeb60696eed893ed3f69181b54c65e0fde98fe3bc298b59950b888a7be9b9977",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:58:07.307Z",
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "valid-names",
+      "path": "verification/a213/f54f6bdec0722690/A213-f54f6bdec0722690-valid-names.xlsx",
+      "sha256": "eaecae90f11c9ee13dd1820e6cfe11782685698389a4053d8f8bb7e4f5653939",
+      "bytes": 22354,
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "name-import-valid-preview-zero-write",
+      "path": "verification/a213/f54f6bdec0722690/name-import-valid-preview-zero-write.png",
+      "sha256": "c77ed00768e1e4bb1d79544d0a83570fee23b8714e6564c17dd7751eedffd125",
+      "dom": "verification/a213/f54f6bdec0722690/name-import-valid-preview-zero-write-dom.txt",
+      "domSha256": "ebac406ce264e44063fde99103b2c1cae8af1198b8718d481c7f345493e9333e",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:58:10.936Z",
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "name-import-committed-drafts",
+      "path": "verification/a213/f54f6bdec0722690/name-import-committed-drafts.png",
+      "sha256": "513ffcc6f499a5aaccb9db5b285516d902543ca5710c8014a9a0d421dba6b888",
+      "dom": "verification/a213/f54f6bdec0722690/name-import-committed-drafts-dom.txt",
+      "domSha256": "80d10ab47c6931dbe308a577d1f1ba52715514a1a42d0df753e01287c484ef72",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:58:16.110Z",
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "product-candidate",
+      "path": "verification/a213/f54f6bdec0722690/A213-f54f6bdec0722690-product-candidate.xlsx",
+      "sha256": "9e69ab0912c8f9b847c4348b6ac99543baf0460f02259c389d920d57c40339a2",
+      "bytes": 37325,
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "draft-name-is-not-product-candidate",
+      "path": "verification/a213/f54f6bdec0722690/draft-name-is-not-product-candidate.png",
+      "sha256": "7f7a41bf0832aa2d0b15fc8b652dd29636426f4eef3def5b3efadc107022dc5b",
+      "dom": "verification/a213/f54f6bdec0722690/draft-name-is-not-product-candidate-dom.txt",
+      "domSha256": "64ef8ffdfa564aeb6c2010093f5704b66f8fec55468729d821506199845fcab4",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:58:21.778Z",
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "audited-name-valid-product-preview",
+      "path": "verification/a213/f54f6bdec0722690/audited-name-valid-product-preview.png",
+      "sha256": "4b5fb42c137e56361da59fef76cb6544ed29a2316fb5ad66d65604e8d984d21b",
+      "dom": "verification/a213/f54f6bdec0722690/audited-name-valid-product-preview-dom.txt",
+      "domSha256": "1800bc87a997ebe078a1bce09fa8d32d7cc0ec86d1586112beb38ccc3dbbf1e4",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:58:26.688Z",
+      "token": "f54f6bdec0722690"
+    }
+  ],
+  "screenshots": [
+    "verification/a213/f54f6bdec0722690/name-import-exact-errors.png",
+    "verification/a213/f54f6bdec0722690/name-import-valid-preview-zero-write.png",
+    "verification/a213/f54f6bdec0722690/name-import-committed-drafts.png",
+    "verification/a213/f54f6bdec0722690/draft-name-is-not-product-candidate.png",
+    "verification/a213/f54f6bdec0722690/audited-name-valid-product-preview.png"
+  ],
+  "downloads": [
+    {
+      "name": "product-name-template",
+      "suggestedFilename": "product-name.xlsx",
+      "path": "verification/a213/f54f6bdec0722690/product-name-template.xlsx",
+      "sha256": "3ba4488944c234654208c312a2a955919387bd812bfc4869d0044f2b6d2a15a4",
+      "bytes": 46552,
+      "token": "f54f6bdec0722690"
+    },
+    {
+      "name": "name-errors",
+      "suggestedFilename": "master-data-import-c6da33a0-860a-4a95-97e7-1bdbd56cd3de-errors.xlsx",
+      "path": "verification/a213/f54f6bdec0722690/name-errors.xlsx",
+      "sha256": "ef72b025f35f79d6449e4d06166b31da5fb40a9f5542dbda125a82730a90a273",
+      "bytes": 4327,
+      "token": "f54f6bdec0722690"
+    }
+  ],
+  "cleanup": true,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a213-f54f6bdec0722690",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a213-f54f6bdec0722690/0025-final.json",
+      "sha256": "af75d084587767aa35b2cb5e504496de33a4501d23e280b9c6c187af2d73cd05"
+    },
+    "failed": false
+  },
+  "coverageDependencies": [
+    "MasterDataImportServiceIntegrationTest#productNamePreviewAccepts5000RowsAndRejects5001WithoutBusinessWrites proves 5000/5001 without creating 5000 business rows.",
+    "MasterDataImportServiceIntegrationTest#productNameConcurrentConfirmCommitsExactlyOnce and existing rollback tests prove concurrent confirmation and transaction rollback.",
+    "TenantMasterDataImportIsolationTest#productNameJobsStayTenantScopedAndSameNameCanBeImportedIndependently proves two real tenant schemas; this browser run uses BLD-TEST only."
+  ],
+  "limits": [
+    "Batch actions may partially succeed; Excel confirmation remains atomic. No cross-client exactly-once claim.",
+    "Only the two preregistered transport injections can use independent route receipts for fixture accounting. The product keeps unknown until its own read-only verification; an old-state read never permits retry.",
+    "Uncontrolled unknown writes, missing receipts, failed persistence or closure prohibit fixture deletion; original sequences are not rewound."
+  ],
+  "startedAt": "2026-10-04T11:57:45.248Z",
+  "protectedScopes": [
+    "public.inv_safety_stock_setting",
+    "public.inv_stock_balance",
+    "public.md_product",
+    "public.md_product_category",
+    "public.md_product_name",
+    "public.md_unit",
+    "public.md_warehouse"
+  ],
+  "protectedBeforeSha256": "5185e0a79e69d6f12fa5b40970b72d16a2fbf4bc6c49a6632cc8a276793ad51e",
+  "protectedChecks": [
+    {
+      "stage": "business-complete",
+      "equal": true,
+      "sha256": "5185e0a79e69d6f12fa5b40970b72d16a2fbf4bc6c49a6632cc8a276793ad51e"
+    },
+    {
+      "stage": "before-business-delete",
+      "equal": true,
+      "sha256": "5185e0a79e69d6f12fa5b40970b72d16a2fbf4bc6c49a6632cc8a276793ad51e"
+    },
+    {
+      "stage": "after-business-delete",
+      "equal": true,
+      "sha256": "5185e0a79e69d6f12fa5b40970b72d16a2fbf4bc6c49a6632cc8a276793ad51e"
+    }
+  ],
+  "rolePermissions": [
+    {
+      "role": "ADMIN",
+      "masterDataManage": true
+    },
+    {
+      "role": "ADMIN",
+      "masterDataManage": true
+    },
+    {
+      "role": "WAREHOUSE",
+      "masterDataManage": false
+    }
+  ],
+  "importJobs": [
+    {
+      "id": "c6da33a0-860a-4a95-97e7-1bdbd56cd3de",
+      "type": "productName",
+      "fileName": "A213-f54f6bdec0722690-invalid-names.xlsx",
+      "fileSha256": "cef07a83e4f96353b68d5ab121021e295f24fd0523d092891b3a30b8b1bae356",
+      "previewStatus": "INVALID",
+      "totalRows": 6
+    },
+    {
+      "id": "12974c75-6664-4830-9ea5-356bbdc2d056",
+      "type": "productName",
+      "fileName": "A213-f54f6bdec0722690-valid-names.xlsx",
+      "fileSha256": "eaecae90f11c9ee13dd1820e6cfe11782685698389a4053d8f8bb7e4f5653939",
+      "previewStatus": "VALIDATED",
+      "totalRows": 2
+    },
+    {
+      "id": "ee78dcef-fbc1-47e1-af3e-c7e4052275bf",
+      "type": "product",
+      "fileName": "A213-f54f6bdec0722690-product-candidate.xlsx",
+      "fileSha256": "9e69ab0912c8f9b847c4348b6ac99543baf0460f02259c389d920d57c40339a2",
+      "previewStatus": "INVALID",
+      "totalRows": 1
+    },
+    {
+      "id": "2a73b7a2-538b-4bbb-8823-599303de6562",
+      "type": "product",
+      "fileName": "A213-f54f6bdec0722690-product-candidate.xlsx",
+      "fileSha256": "9e69ab0912c8f9b847c4348b6ac99543baf0460f02259c389d920d57c40339a2",
+      "previewStatus": "VALIDATED",
+      "totalRows": 1
+    }
+  ],
+  "finalState": {
+    "products": 200,
+    "importedNames": [
+      {
+        "id": "98bb89c0-d0cc-4f58-bbf8-9a63cad35afb",
+        "code": "A213-f54f6bdec0722690导入名称乙",
+        "auditStatus": "DRAFT",
+        "version": 0
+      },
+      {
+        "id": "c32b643e-a1bf-4e2d-9064-9e7c935544fc",
+        "code": "A213-f54f6bdec0722690导入名称甲",
+        "auditStatus": "AUDITED",
+        "version": 1
+      }
+    ],
+    "jobs": [
+      {
+        "id": "12974c75-6664-4830-9ea5-356bbdc2d056",
+        "type": "productName",
+        "status": "COMMITTED",
+        "version": 1,
+        "committedRows": 2
+      },
+      {
+        "id": "2a73b7a2-538b-4bbb-8823-599303de6562",
+        "type": "product",
+        "status": "VALIDATED",
+        "version": 0,
+        "committedRows": 0
+      },
+      {
+        "id": "c6da33a0-860a-4a95-97e7-1bdbd56cd3de",
+        "type": "productName",
+        "status": "INVALID",
+        "version": 0,
+        "committedRows": 0
+      },
+      {
+        "id": "ee78dcef-fbc1-47e1-af3e-c7e4052275bf",
+        "type": "product",
+        "status": "INVALID",
+        "version": 0,
+        "committedRows": 0
+      }
+    ]
+  },
+  "operationLogs": {
+    "confirmedBefore": 6,
+    "beforeDigest": "f4b3cabdd954d5ed928de4fb5da9964461e6211c030ae818d111dbfdf2863d86",
+    "remainingByOriginalIdsAndTargets": 0
+  },
+  "businessRemoved": true,
+  "cleanupFailures": [],
+  "unknownOutcome": false,
+  "generatedAt": "2026-10-04T11:59:36.481Z"
+}

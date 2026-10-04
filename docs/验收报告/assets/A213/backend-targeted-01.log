@@ -1,0 +1,695 @@
+[backend-test] JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< com.jdy:jdy-erp >---------------------------
+[INFO] Building jdy-erp 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ jdy-erp ---
+[INFO] Copying 2 resources from src/main/resources to target/classes
+[INFO] Copying 133 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ jdy-erp ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 252 source files with javac [debug parameters release 21] to target/classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] Extracting Javadoc into /Users/linzhenyue/Projects/JDY 推理补完/backend/./target/generated-spring-modulith/javadoc.json.
+[INFO] /Users/linzhenyue/Projects/JDY 推理补完/backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /Users/linzhenyue/Projects/JDY 推理补完/backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ jdy-erp ---
+[INFO] skip non existing resourceDirectory /Users/linzhenyue/Projects/JDY 推理补完/backend/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ jdy-erp ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 113 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 由于在类路径中发现了一个或多个处理程序，因此启用了
+  批注处理。未来发行版的 javac 可能会禁用批注处理，
+  除非至少按名称指定了一个处理程序 (-processor)，
+  或指定了搜索路径 (--processor-path, --processor-module-path)，
+  或显式启用了批注处理 (-proc:only, -proc:full)。
+  可使用 -Xlint:-options 隐藏此消息。
+  可使用 -proc:none 禁用批注处理。
+[INFO] /Users/linzhenyue/Projects/JDY 推理补完/backend/src/test/java/com/jdy/erp/finance/api/FinanceSettlementControllerIntegrationTest.java: 某些输入文件使用或覆盖了已过时的 API。
+[INFO] /Users/linzhenyue/Projects/JDY 推理补完/backend/src/test/java/com/jdy/erp/finance/api/FinanceSettlementControllerIntegrationTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] /Users/linzhenyue/Projects/JDY 推理补完/backend/src/test/java/com/jdy/erp/reports/api/ReportQueryControllerTest.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /Users/linzhenyue/Projects/JDY 推理补完/backend/src/test/java/com/jdy/erp/reports/api/ReportQueryControllerTest.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ jdy-erp ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.jdy.erp.system.tenant.TenantMasterDataImportIsolationTest
+19:24:47.225 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.jdy.erp.system.tenant.TenantMasterDataImportIsolationTest]: TenantMasterDataImportIsolationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+19:24:47.306 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.jdy.erp.JdyErpApplication for test class com.jdy.erp.system.tenant.TenantMasterDataImportIsolationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.15)
+
+2026-10-04T19:24:47.487+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.t.TenantMasterDataImportIsolationTest : Starting TenantMasterDataImportIsolationTest using Java 21.0.11 with PID 71449 (started by linzhenyue in /Users/linzhenyue/Projects/JDY 推理补完/backend)
+2026-10-04T19:24:47.488+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.t.TenantMasterDataImportIsolationTest : The following 1 profile is active: "local"
+2026-10-04T19:24:47.974+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-10-04T19:24:47.975+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-10-04T19:24:47.995+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 13 ms. Found 0 Redis repository interfaces.
+2026-10-04T19:24:48.054+08:00  WARN 71449 --- [jdy-erp] [           main] [                                                 ] o.m.s.mapper.ClassPathMapperScanner      : No MyBatis mapper was found in '[com.jdy.erp]' package. Please check your configuration.
+2026-10-04T19:24:48.273+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : platform - Starting...
+2026-10-04T19:24:48.362+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : platform - Start completed.
+2026-10-04T19:24:48.395+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:25432/jdy_a196_a213_29589f43013a0c0d (PostgreSQL 16.14)
+2026-10-04T19:24:48.447+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-04T19:24:48.450+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 125 migrations (execution time 00:00.037s)
+2026-10-04T19:24:48.464+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-04T19:24:48.492+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-04T19:24:48.498+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - baseline"
+2026-10-04T19:24:48.521+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - master data seed"
+2026-10-04T19:24:48.535+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - sales order draft"
+2026-10-04T19:24:48.546+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - purchase and stock documents"
+2026-10-04T19:24:48.563+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - advanced business closure"
+2026-10-04T19:24:48.582+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - business closure seed and indexes"
+2026-10-04T19:24:48.591+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - production document lines"
+2026-10-04T19:24:48.599+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - source line trace"
+2026-10-04T19:24:48.607+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - document line remarks"
+2026-10-04T19:24:48.615+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - red reversal source links"
+2026-10-04T19:24:48.623+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - list filter presets"
+2026-10-04T19:24:48.631+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - print templates"
+2026-10-04T19:24:48.638+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - list filter preset defaults"
+2026-10-04T19:24:48.645+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - operation log default preset status"
+2026-10-04T19:24:48.651+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - list filter preset role scope"
+2026-10-04T19:24:48.659+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "16 - list filter preset user scope"
+2026-10-04T19:24:48.662+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: index "uq_sys_list_filter_preset_scope_name" does not exist, skipping
+2026-10-04T19:24:48.669+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "17 - print template role scope"
+2026-10-04T19:24:48.677+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "18 - production red source links"
+2026-10-04T19:24:48.686+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "19 - permission catalog"
+2026-10-04T19:24:48.695+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20 - local login users"
+2026-10-04T19:24:48.700+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "21 - login lock audit"
+2026-10-04T19:24:48.707+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "22 - print template page settings"
+2026-10-04T19:24:48.713+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "23 - password reset requests"
+2026-10-04T19:24:48.721+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "24 - single active session"
+2026-10-04T19:24:48.726+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "25 - security settings"
+2026-10-04T19:24:48.733+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "26 - session timeout setting"
+2026-10-04T19:24:48.744+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "27 - password policy settings"
+2026-10-04T19:24:48.749+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "28 - notification outbox"
+2026-10-04T19:24:48.756+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "29 - notification retry fields"
+2026-10-04T19:24:48.763+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "30 - notification provider receipts"
+2026-10-04T19:24:48.770+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "31 - notification provider settings"
+2026-10-04T19:24:48.778+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "32 - other stock in document"
+2026-10-04T19:24:48.788+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "33 - other stock out document"
+2026-10-04T19:24:48.797+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "34 - stock transfer document"
+2026-10-04T19:24:48.806+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "35 - stock count document"
+2026-10-04T19:24:48.815+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "36 - stock count gain document"
+2026-10-04T19:24:48.823+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "37 - stock count loss document"
+2026-10-04T19:24:48.832+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "38 - sales order reverse timestamps"
+2026-10-04T19:24:48.837+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "39 - sales document fields"
+2026-10-04T19:24:48.844+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "40 - document tax amounts"
+2026-10-04T19:24:48.856+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "41 - production document version columns"
+2026-10-04T19:24:48.862+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "42 - production document updated at columns"
+2026-10-04T19:24:48.867+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "43 - line level source order no"
+2026-10-04T19:24:48.875+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "44 - inventory stock alert settings"
+2026-10-04T19:24:48.882+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "45 - inventory stock alert role permissions"
+2026-10-04T19:24:48.889+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "46 - bill lifecycle close freeze void"
+2026-10-04T19:24:48.913+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "47 - product default sale price"
+2026-10-04T19:24:48.919+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "48 - document edit locks"
+2026-10-04T19:24:48.926+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "49 - delivery notice and reserved stock"
+2026-10-04T19:24:48.936+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "50 - delivery notice lifecycle columns"
+2026-10-04T19:24:48.941+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "51 - document number sequence"
+2026-10-04T19:24:48.948+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "52 - sales quote"
+2026-10-04T19:24:48.956+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "53 - sales order quote source"
+2026-10-04T19:24:48.961+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "54 - sales quote valid until"
+2026-10-04T19:24:48.967+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "55 - master data enrichment"
+2026-10-04T19:24:48.975+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "56 - product material facets"
+2026-10-04T19:24:48.980+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "57 - production plan and material snapshot"
+2026-10-04T19:24:48.990+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "58 - production snapshot bom line nullable"
+2026-10-04T19:24:48.995+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "59 - product default workshop"
+2026-10-04T19:24:49.000+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "60 - partner product codes and customer order no"
+2026-10-04T19:24:49.009+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "61 - rename customer material code"
+2026-10-04T19:24:49.015+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "62 - sales customer order no restore"
+2026-10-04T19:24:49.021+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "63 - backfill price tax totals"
+2026-10-04T19:24:49.031+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "64 - purchase return document"
+2026-10-04T19:24:49.041+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "65 - purchase order supplier material and delivery date"
+2026-10-04T19:24:49.047+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "66 - product display snapshots"
+2026-10-04T19:24:49.065+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "67 - master data visible system no"
+2026-10-04T19:24:49.071+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 100000003 |
++-----------+
+
+2026-10-04T19:24:49.072+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 200000003 |
++-----------+
+
+2026-10-04T19:24:49.072+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 300000002 |
++-----------+
+
+2026-10-04T19:24:49.073+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 400000003 |
++-----------+
+
+2026-10-04T19:24:49.082+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "68 - material category unit master data"
+2026-10-04T19:24:49.092+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "69 - product unit weight snapshots"
+2026-10-04T19:24:49.096+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_quote_line" does not exist, skipping
+2026-10-04T19:24:49.096+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_order_line" does not exist, skipping
+2026-10-04T19:24:49.096+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "delivery_notice_line" does not exist, skipping
+2026-10-04T19:24:49.096+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_out_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_order_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_in_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_return_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "other_stock_in_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "other_stock_out_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_transfer_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_gain_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_loss_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_plan" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_task" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_task_material_snapshot" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_material_issue_line" does not exist, skipping
+2026-10-04T19:24:49.097+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_completion_line" does not exist, skipping
+2026-10-04T19:24:49.101+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "70 - master audit production dept outsourcing"
+2026-10-04T19:24:49.115+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "71 - product attachment fields"
+2026-10-04T19:24:49.120+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "72 - product master reference ids"
+2026-10-04T19:24:49.133+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "73 - production plan pushdown purchase requisition"
+2026-10-04T19:24:49.146+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "74 - bom history constraints"
+2026-10-04T19:24:49.152+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "75 - account sets opening stock numbering rules"
+2026-10-04T19:24:49.167+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "76 - bom document hardening"
+2026-10-04T19:24:49.176+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "77 - outsourcing document chain"
+2026-10-04T19:24:49.196+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "78 - account set user grants"
+2026-10-04T19:24:49.207+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "79 - account set operations maintenance"
+2026-10-04T19:24:49.216+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "80 - production plan draft lifecycle"
+2026-10-04T19:24:49.223+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "81 - sales order close mode"
+2026-10-04T19:24:49.228+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "82 - bom last modified user"
+2026-10-04T19:24:49.234+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "83 - bom last modified user backfill"
+2026-10-04T19:24:49.241+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "84 - production task lifecycle"
+2026-10-04T19:24:49.249+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "85 - outsourcing work order source completion"
+2026-10-04T19:24:49.256+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "86 - drop document tax inclusive headers"
+2026-10-04T19:24:49.263+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "87 - production task status lifecycle only"
+2026-10-04T19:24:49.268+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "88 - recalculate purchase requisition ordered qty"
+2026-10-04T19:24:49.273+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "89 - seed factory production workshops"
+2026-10-04T19:24:49.278+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "92 - seed default workshop warehouses"
+2026-10-04T19:24:49.289+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "93 - rename default workshop warehouses"
+2026-10-04T19:24:49.293+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "94 - retire generic production department"
+2026-10-04T19:24:49.299+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "95 - enforce factory workshops across tenants"
+2026-10-04T19:24:49.305+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "96 - password reset request abuse limits"
+2026-10-04T19:24:49.313+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "97 - operation log actor provenance"
+2026-10-04T19:24:49.324+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "98 - tenant schema constraint parity"
+2026-10-04T19:24:49.337+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "99 - tenant schema exemption runtime guard"
+2026-10-04T19:24:49.349+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "100 - employee financial account master data"
+2026-10-04T19:24:49.364+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "101 - session account scope authority"
+2026-10-04T19:24:49.374+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "102 - formal receipt payment documents"
+2026-10-04T19:24:49.402+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "103 - sales return document"
+2026-10-04T19:24:49.421+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "104 - master data excel import"
+2026-10-04T19:24:49.431+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "105 - numbering rule reliability"
+2026-10-04T19:24:49.443+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "106 - inventory source trace"
+2026-10-04T19:24:49.454+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "107 - inventory source trace reaudit fix"
+2026-10-04T19:24:49.455+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: index "idx_inv_stock_txn_exact_posting_fact" does not exist, skipping
+2026-10-04T19:24:49.464+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "108 - production material scrap"
+2026-10-04T19:24:49.481+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "109 - cash transfer document"
+2026-10-04T19:24:49.495+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "110 - production plan multi line"
+2026-10-04T19:24:49.511+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "111 - multilevel production purchase planning"
+2026-10-04T19:24:49.532+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "112 - recalculate purchase plan reservations"
+2026-10-04T19:24:49.538+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "113 - recalculate backup purchase plan reservations"
+2026-10-04T19:24:49.544+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "114 - product name master data"
+2026-10-04T19:24:49.553+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "115 - purchase plan to order source trace"
+2026-10-04T19:24:49.558+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "116 - purchase plan price snapshots"
+2026-10-04T19:24:49.564+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "117 - uat lifecycle and purchase remark"
+2026-10-04T19:24:49.570+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "118 - harden payable reversal and transfer version"
+2026-10-04T19:24:49.581+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "119 - registered tenant and red payable reversal hardening"
+2026-10-04T19:24:49.589+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "120 - red payable reversal shape guard"
+2026-10-04T19:24:49.597+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "121 - production inventory header remarks"
+2026-10-04T19:24:49.609+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "122 - standard document header remarks"
+2026-10-04T19:24:49.627+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "123 - production line remark snapshots"
+2026-10-04T19:24:49.644+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "124 - secure user passwords"
+2026-10-04T19:24:49.828+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "125 - production material return"
+2026-10-04T19:24:49.842+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "126 - normalize material return status constraint"
+2026-10-04T19:24:49.849+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "127 - product name import type"
+2026-10-04T19:24:49.857+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Successfully applied 125 migrations to schema "public", now at version v127 (execution time 00:00.741s)
+2026-10-04T19:24:50.178+08:00  WARN 71449 --- [jdy-erp] [           main] [                                                 ] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: [REDACTED_TEST_PASSWORD]
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-04T19:24:50.181+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-04T19:24:50.376+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-10-04T19:24:50.589+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.s.b.t.m.w.SpringBootMockServletContext : Initializing Spring TestDispatcherServlet ''
+2026-10-04T19:24:50.590+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-10-04T19:24:50.590+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-10-04T19:24:50.617+08:00  INFO 71449 --- [jdy-erp] [cTaskExecutor-1] [                                                 ] com.tngtech.archunit.core.PluginLoader   : Detected Java version 21.0.11
+2026-10-04T19:24:51.751+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.t.TenantMasterDataImportIsolationTest : Started TenantMasterDataImportIsolationTest in 4.391 seconds (process running for 4.819)
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/Users/linzhenyue/.m2/repository/net/bytebuddy/byte-buddy-agent/1.17.8/byte-buddy-agent-1.17.8.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-10-04T19:24:52.958+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TA-43AFBAAD - Starting...
+2026-10-04T19:24:52.969+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TA-43AFBAAD - Start completed.
+2026-10-04T19:24:53.021+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TB-29108509 - Starting...
+2026-10-04T19:24:53.026+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TB-29108509 - Start completed.
+2026-10-04T19:24:53.182+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TB-29108509 - Shutdown initiated...
+2026-10-04T19:24:53.183+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TB-29108509 - Shutdown completed.
+2026-10-04T19:24:53.183+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TA-43AFBAAD - Shutdown initiated...
+2026-10-04T19:24:53.183+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-A213-TA-43AFBAAD - Shutdown completed.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.151 s -- in com.jdy.erp.system.tenant.TenantMasterDataImportIsolationTest
+[INFO] Running com.jdy.erp.masterdata.api.MasterDataImportControllerIntegrationTest
+2026-10-04T19:24:53.321+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.jdy.erp.masterdata.api.MasterDataImportControllerIntegrationTest]: MasterDataImportControllerIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-04T19:24:53.334+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.jdy.erp.JdyErpApplication for test class com.jdy.erp.masterdata.api.MasterDataImportControllerIntegrationTest
+2026-10-04T19:24:53.439+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-BLD-TEST - Starting...
+2026-10-04T19:24:53.445+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : tenant-BLD-TEST - Start completed.
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.417 s -- in com.jdy.erp.masterdata.api.MasterDataImportControllerIntegrationTest
+[INFO] Running com.jdy.erp.masterdata.application.MasterDataCreateServiceIntegrationTest
+2026-10-04T19:24:53.739+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.jdy.erp.masterdata.application.MasterDataCreateServiceIntegrationTest]: MasterDataCreateServiceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-04T19:24:53.751+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.jdy.erp.JdyErpApplication for test class com.jdy.erp.masterdata.application.MasterDataCreateServiceIntegrationTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.15)
+
+2026-10-04T19:24:53.760+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] a.MasterDataCreateServiceIntegrationTest : Starting MasterDataCreateServiceIntegrationTest using Java 21.0.11 with PID 71449 (started by linzhenyue in /Users/linzhenyue/Projects/JDY 推理补完/backend)
+2026-10-04T19:24:53.760+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] a.MasterDataCreateServiceIntegrationTest : The following 1 profile is active: "local"
+2026-10-04T19:24:53.893+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-10-04T19:24:53.893+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-10-04T19:24:53.902+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 8 ms. Found 0 Redis repository interfaces.
+2026-10-04T19:24:53.918+08:00  WARN 71449 --- [jdy-erp] [           main] [                                                 ] o.m.s.mapper.ClassPathMapperScanner      : No MyBatis mapper was found in '[com.jdy.erp]' package. Please check your configuration.
+2026-10-04T19:24:53.943+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : platform - Starting...
+2026-10-04T19:24:53.952+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] com.zaxxer.hikari.HikariDataSource       : platform - Start completed.
+2026-10-04T19:24:53.961+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:25432/jdy_a196_a213_29589f43013a0c0d (PostgreSQL 16.14)
+2026-10-04T19:24:53.983+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 125 migrations (execution time 00:00.015s)
+2026-10-04T19:24:54.003+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 127
+2026-10-04T19:24:54.004+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-10-04T19:24:54.078+08:00  WARN 71449 --- [jdy-erp] [           main] [                                                 ] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: [REDACTED_TEST_PASSWORD]
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-10-04T19:24:54.078+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-10-04T19:24:54.101+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 3 endpoints beneath base path '/actuator'
+2026-10-04T19:24:54.146+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] a.MasterDataCreateServiceIntegrationTest : Started MasterDataCreateServiceIntegrationTest in 0.394 seconds (process running for 7.214)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.420 s -- in com.jdy.erp.masterdata.application.MasterDataCreateServiceIntegrationTest
+[INFO] Running com.jdy.erp.masterdata.application.MasterDataImportServiceIntegrationTest
+2026-10-04T19:24:54.160+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [com.jdy.erp.masterdata.application.MasterDataImportServiceIntegrationTest]: MasterDataImportServiceIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-10-04T19:24:54.161+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration com.jdy.erp.JdyErpApplication for test class com.jdy.erp.masterdata.application.MasterDataImportServiceIntegrationTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.070 s -- in com.jdy.erp.masterdata.application.MasterDataImportServiceIntegrationTest
+[INFO] Running com.jdy.erp.masterdata.application.MasterDataImportWorkbookServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.695 s -- in com.jdy.erp.masterdata.application.MasterDataImportWorkbookServiceTest
+[INFO] Running com.jdy.erp.masterdata.application.ProductNameImportMigrationIntegrationTest
+2026-10-04T19:25:00.968+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:25432/jdy_a213_mig_46f6436766f546adadd26f9f2ae7d39e (PostgreSQL 16.14)
+2026-10-04T19:25:00.983+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-04T19:25:00.984+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 125 migrations (execution time 00:00.011s)
+2026-10-04T19:25:00.987+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-04T19:25:00.998+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-04T19:25:01.000+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - baseline"
+2026-10-04T19:25:01.014+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - master data seed"
+2026-10-04T19:25:01.024+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - sales order draft"
+2026-10-04T19:25:01.031+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - purchase and stock documents"
+2026-10-04T19:25:01.042+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - advanced business closure"
+2026-10-04T19:25:01.056+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - business closure seed and indexes"
+2026-10-04T19:25:01.065+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - production document lines"
+2026-10-04T19:25:01.072+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - source line trace"
+2026-10-04T19:25:01.078+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - document line remarks"
+2026-10-04T19:25:01.083+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - red reversal source links"
+2026-10-04T19:25:01.090+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - list filter presets"
+2026-10-04T19:25:01.095+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - print templates"
+2026-10-04T19:25:01.101+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - list filter preset defaults"
+2026-10-04T19:25:01.106+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - operation log default preset status"
+2026-10-04T19:25:01.111+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - list filter preset role scope"
+2026-10-04T19:25:01.117+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "16 - list filter preset user scope"
+2026-10-04T19:25:01.118+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: index "uq_sys_list_filter_preset_scope_name" does not exist, skipping
+2026-10-04T19:25:01.124+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "17 - print template role scope"
+2026-10-04T19:25:01.129+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "18 - production red source links"
+2026-10-04T19:25:01.136+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "19 - permission catalog"
+2026-10-04T19:25:01.145+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20 - local login users"
+2026-10-04T19:25:01.150+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "21 - login lock audit"
+2026-10-04T19:25:01.154+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "22 - print template page settings"
+2026-10-04T19:25:01.159+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "23 - password reset requests"
+2026-10-04T19:25:01.166+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "24 - single active session"
+2026-10-04T19:25:01.171+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "25 - security settings"
+2026-10-04T19:25:01.179+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "26 - session timeout setting"
+2026-10-04T19:25:01.184+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "27 - password policy settings"
+2026-10-04T19:25:01.189+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "28 - notification outbox"
+2026-10-04T19:25:01.195+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "29 - notification retry fields"
+2026-10-04T19:25:01.201+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "30 - notification provider receipts"
+2026-10-04T19:25:01.206+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "31 - notification provider settings"
+2026-10-04T19:25:01.212+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "32 - other stock in document"
+2026-10-04T19:25:01.219+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "33 - other stock out document"
+2026-10-04T19:25:01.226+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "34 - stock transfer document"
+2026-10-04T19:25:01.233+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "35 - stock count document"
+2026-10-04T19:25:01.241+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "36 - stock count gain document"
+2026-10-04T19:25:01.249+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "37 - stock count loss document"
+2026-10-04T19:25:01.256+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "38 - sales order reverse timestamps"
+2026-10-04T19:25:01.261+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "39 - sales document fields"
+2026-10-04T19:25:01.271+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "40 - document tax amounts"
+2026-10-04T19:25:01.281+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "41 - production document version columns"
+2026-10-04T19:25:01.287+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "42 - production document updated at columns"
+2026-10-04T19:25:01.291+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "43 - line level source order no"
+2026-10-04T19:25:01.299+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "44 - inventory stock alert settings"
+2026-10-04T19:25:01.307+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "45 - inventory stock alert role permissions"
+2026-10-04T19:25:01.313+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "46 - bill lifecycle close freeze void"
+2026-10-04T19:25:01.335+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "47 - product default sale price"
+2026-10-04T19:25:01.340+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "48 - document edit locks"
+2026-10-04T19:25:01.347+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "49 - delivery notice and reserved stock"
+2026-10-04T19:25:01.357+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "50 - delivery notice lifecycle columns"
+2026-10-04T19:25:01.361+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "51 - document number sequence"
+2026-10-04T19:25:01.366+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "52 - sales quote"
+2026-10-04T19:25:01.373+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "53 - sales order quote source"
+2026-10-04T19:25:01.378+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "54 - sales quote valid until"
+2026-10-04T19:25:01.384+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "55 - master data enrichment"
+2026-10-04T19:25:01.390+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "56 - product material facets"
+2026-10-04T19:25:01.397+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "57 - production plan and material snapshot"
+2026-10-04T19:25:01.407+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "58 - production snapshot bom line nullable"
+2026-10-04T19:25:01.413+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "59 - product default workshop"
+2026-10-04T19:25:01.418+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "60 - partner product codes and customer order no"
+2026-10-04T19:25:01.426+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "61 - rename customer material code"
+2026-10-04T19:25:01.432+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "62 - sales customer order no restore"
+2026-10-04T19:25:01.440+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "63 - backfill price tax totals"
+2026-10-04T19:25:01.449+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "64 - purchase return document"
+2026-10-04T19:25:01.459+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "65 - purchase order supplier material and delivery date"
+2026-10-04T19:25:01.468+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "66 - product display snapshots"
+2026-10-04T19:25:01.486+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "67 - master data visible system no"
+2026-10-04T19:25:01.491+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 100000003 |
++-----------+
+
+2026-10-04T19:25:01.492+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 200000003 |
++-----------+
+
+2026-10-04T19:25:01.492+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 300000002 |
++-----------+
+
+2026-10-04T19:25:01.492+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 400000003 |
++-----------+
+
+2026-10-04T19:25:01.501+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "68 - material category unit master data"
+2026-10-04T19:25:01.511+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "69 - product unit weight snapshots"
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_quote_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_order_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "delivery_notice_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_out_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_order_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_in_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_return_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "other_stock_in_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "other_stock_out_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_transfer_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_gain_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_loss_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_plan" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_task" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_task_material_snapshot" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_material_issue_line" does not exist, skipping
+2026-10-04T19:25:01.515+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_completion_line" does not exist, skipping
+2026-10-04T19:25:01.520+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "70 - master audit production dept outsourcing"
+2026-10-04T19:25:01.533+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "71 - product attachment fields"
+2026-10-04T19:25:01.538+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "72 - product master reference ids"
+2026-10-04T19:25:01.550+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "73 - production plan pushdown purchase requisition"
+2026-10-04T19:25:01.561+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "74 - bom history constraints"
+2026-10-04T19:25:01.567+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "75 - account sets opening stock numbering rules"
+2026-10-04T19:25:01.581+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "76 - bom document hardening"
+2026-10-04T19:25:01.588+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "77 - outsourcing document chain"
+2026-10-04T19:25:01.607+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "78 - account set user grants"
+2026-10-04T19:25:01.615+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "79 - account set operations maintenance"
+2026-10-04T19:25:01.621+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "80 - production plan draft lifecycle"
+2026-10-04T19:25:01.627+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "81 - sales order close mode"
+2026-10-04T19:25:01.632+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "82 - bom last modified user"
+2026-10-04T19:25:01.638+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "83 - bom last modified user backfill"
+2026-10-04T19:25:01.643+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "84 - production task lifecycle"
+2026-10-04T19:25:01.649+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "85 - outsourcing work order source completion"
+2026-10-04T19:25:01.654+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "86 - drop document tax inclusive headers"
+2026-10-04T19:25:01.662+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "87 - production task status lifecycle only"
+2026-10-04T19:25:01.666+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "88 - recalculate purchase requisition ordered qty"
+2026-10-04T19:25:01.670+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "89 - seed factory production workshops"
+2026-10-04T19:25:01.676+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "92 - seed default workshop warehouses"
+2026-10-04T19:25:01.685+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "93 - rename default workshop warehouses"
+2026-10-04T19:25:01.690+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "94 - retire generic production department"
+2026-10-04T19:25:01.695+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "95 - enforce factory workshops across tenants"
+2026-10-04T19:25:01.700+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "96 - password reset request abuse limits"
+2026-10-04T19:25:01.708+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "97 - operation log actor provenance"
+2026-10-04T19:25:01.717+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "98 - tenant schema constraint parity"
+2026-10-04T19:25:01.729+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "99 - tenant schema exemption runtime guard"
+2026-10-04T19:25:01.735+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "100 - employee financial account master data"
+2026-10-04T19:25:01.747+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "101 - session account scope authority"
+2026-10-04T19:25:01.755+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "102 - formal receipt payment documents"
+2026-10-04T19:25:01.781+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "103 - sales return document"
+2026-10-04T19:25:01.796+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "104 - master data excel import"
+2026-10-04T19:25:01.807+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "105 - numbering rule reliability"
+2026-10-04T19:25:01.817+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "106 - inventory source trace"
+2026-10-04T19:25:01.827+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "107 - inventory source trace reaudit fix"
+2026-10-04T19:25:01.828+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: index "idx_inv_stock_txn_exact_posting_fact" does not exist, skipping
+2026-10-04T19:25:01.835+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "108 - production material scrap"
+2026-10-04T19:25:01.849+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "109 - cash transfer document"
+2026-10-04T19:25:01.860+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "110 - production plan multi line"
+2026-10-04T19:25:01.876+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "111 - multilevel production purchase planning"
+2026-10-04T19:25:01.897+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "112 - recalculate purchase plan reservations"
+2026-10-04T19:25:01.902+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "113 - recalculate backup purchase plan reservations"
+2026-10-04T19:25:01.908+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "114 - product name master data"
+2026-10-04T19:25:01.916+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "115 - purchase plan to order source trace"
+2026-10-04T19:25:01.921+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "116 - purchase plan price snapshots"
+2026-10-04T19:25:01.926+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "117 - uat lifecycle and purchase remark"
+2026-10-04T19:25:01.932+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "118 - harden payable reversal and transfer version"
+2026-10-04T19:25:01.940+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "119 - registered tenant and red payable reversal hardening"
+2026-10-04T19:25:01.947+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "120 - red payable reversal shape guard"
+2026-10-04T19:25:01.954+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "121 - production inventory header remarks"
+2026-10-04T19:25:01.965+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "122 - standard document header remarks"
+2026-10-04T19:25:01.982+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "123 - production line remark snapshots"
+2026-10-04T19:25:01.998+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "124 - secure user passwords"
+2026-10-04T19:25:02.183+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "125 - production material return"
+2026-10-04T19:25:02.195+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "126 - normalize material return status constraint"
+2026-10-04T19:25:02.201+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Successfully applied 124 migrations to schema "public", now at version v126 (execution time 00:00.675s)
+A213 V127: seven malformed later-target variants rejected; earlier schemas, full rows and migration history unchanged
+A213 owned migration database removed: jdy_a213_mig_46f6436766f546adadd26f9f2ae7d39e
+2026-10-04T19:25:08.861+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:25432/jdy_a213_mig_5751a10b8434488c95b4bd6151abf5ae (PostgreSQL 16.14)
+2026-10-04T19:25:08.875+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-10-04T19:25:08.875+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 125 migrations (execution time 00:00.010s)
+2026-10-04T19:25:08.879+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-10-04T19:25:08.890+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-10-04T19:25:08.891+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - baseline"
+2026-10-04T19:25:08.905+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - master data seed"
+2026-10-04T19:25:08.915+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - sales order draft"
+2026-10-04T19:25:08.921+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - purchase and stock documents"
+2026-10-04T19:25:08.931+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - advanced business closure"
+2026-10-04T19:25:08.946+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - business closure seed and indexes"
+2026-10-04T19:25:08.953+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - production document lines"
+2026-10-04T19:25:08.959+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - source line trace"
+2026-10-04T19:25:08.964+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - document line remarks"
+2026-10-04T19:25:08.969+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - red reversal source links"
+2026-10-04T19:25:08.976+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "11 - list filter presets"
+2026-10-04T19:25:08.982+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "12 - print templates"
+2026-10-04T19:25:08.989+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "13 - list filter preset defaults"
+2026-10-04T19:25:08.994+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "14 - operation log default preset status"
+2026-10-04T19:25:08.999+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "15 - list filter preset role scope"
+2026-10-04T19:25:09.005+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "16 - list filter preset user scope"
+2026-10-04T19:25:09.006+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: index "uq_sys_list_filter_preset_scope_name" does not exist, skipping
+2026-10-04T19:25:09.012+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "17 - print template role scope"
+2026-10-04T19:25:09.017+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "18 - production red source links"
+2026-10-04T19:25:09.023+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "19 - permission catalog"
+2026-10-04T19:25:09.030+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "20 - local login users"
+2026-10-04T19:25:09.035+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "21 - login lock audit"
+2026-10-04T19:25:09.040+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "22 - print template page settings"
+2026-10-04T19:25:09.045+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "23 - password reset requests"
+2026-10-04T19:25:09.051+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "24 - single active session"
+2026-10-04T19:25:09.056+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "25 - security settings"
+2026-10-04T19:25:09.061+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "26 - session timeout setting"
+2026-10-04T19:25:09.065+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "27 - password policy settings"
+2026-10-04T19:25:09.070+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "28 - notification outbox"
+2026-10-04T19:25:09.076+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "29 - notification retry fields"
+2026-10-04T19:25:09.080+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "30 - notification provider receipts"
+2026-10-04T19:25:09.086+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "31 - notification provider settings"
+2026-10-04T19:25:09.091+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "32 - other stock in document"
+2026-10-04T19:25:09.099+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "33 - other stock out document"
+2026-10-04T19:25:09.106+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "34 - stock transfer document"
+2026-10-04T19:25:09.115+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "35 - stock count document"
+2026-10-04T19:25:09.122+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "36 - stock count gain document"
+2026-10-04T19:25:09.130+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "37 - stock count loss document"
+2026-10-04T19:25:09.136+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "38 - sales order reverse timestamps"
+2026-10-04T19:25:09.140+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "39 - sales document fields"
+2026-10-04T19:25:09.146+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "40 - document tax amounts"
+2026-10-04T19:25:09.155+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "41 - production document version columns"
+2026-10-04T19:25:09.160+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "42 - production document updated at columns"
+2026-10-04T19:25:09.165+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "43 - line level source order no"
+2026-10-04T19:25:09.170+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "44 - inventory stock alert settings"
+2026-10-04T19:25:09.178+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "45 - inventory stock alert role permissions"
+2026-10-04T19:25:09.183+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "46 - bill lifecycle close freeze void"
+2026-10-04T19:25:09.206+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "47 - product default sale price"
+2026-10-04T19:25:09.213+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "48 - document edit locks"
+2026-10-04T19:25:09.220+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "49 - delivery notice and reserved stock"
+2026-10-04T19:25:09.231+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "50 - delivery notice lifecycle columns"
+2026-10-04T19:25:09.235+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "51 - document number sequence"
+2026-10-04T19:25:09.240+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "52 - sales quote"
+2026-10-04T19:25:09.247+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "53 - sales order quote source"
+2026-10-04T19:25:09.251+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "54 - sales quote valid until"
+2026-10-04T19:25:09.256+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "55 - master data enrichment"
+2026-10-04T19:25:09.263+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "56 - product material facets"
+2026-10-04T19:25:09.268+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "57 - production plan and material snapshot"
+2026-10-04T19:25:09.277+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "58 - production snapshot bom line nullable"
+2026-10-04T19:25:09.282+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "59 - product default workshop"
+2026-10-04T19:25:09.286+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "60 - partner product codes and customer order no"
+2026-10-04T19:25:09.293+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "61 - rename customer material code"
+2026-10-04T19:25:09.298+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "62 - sales customer order no restore"
+2026-10-04T19:25:09.303+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "63 - backfill price tax totals"
+2026-10-04T19:25:09.312+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "64 - purchase return document"
+2026-10-04T19:25:09.320+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "65 - purchase order supplier material and delivery date"
+2026-10-04T19:25:09.325+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "66 - product display snapshots"
+2026-10-04T19:25:09.342+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "67 - master data visible system no"
+2026-10-04T19:25:09.347+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 100000003 |
++-----------+
+
+2026-10-04T19:25:09.347+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 200000003 |
++-----------+
+
+2026-10-04T19:25:09.348+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 300000002 |
++-----------+
+
+2026-10-04T19:25:09.348+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : +-----------+
+| setval    |
++-----------+
+| 400000003 |
++-----------+
+
+2026-10-04T19:25:09.357+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "68 - material category unit master data"
+2026-10-04T19:25:09.365+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "69 - product unit weight snapshots"
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_quote_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_order_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "delivery_notice_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "sales_out_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_order_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_in_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "purchase_return_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "other_stock_in_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "other_stock_out_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_transfer_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_gain_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "stock_count_loss_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_plan" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_task" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_task_material_snapshot" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_material_issue_line" does not exist, skipping
+2026-10-04T19:25:09.369+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: trigger "trg_fill_product_material_snapshot_attrs" for relation "production_completion_line" does not exist, skipping
+2026-10-04T19:25:09.374+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "70 - master audit production dept outsourcing"
+2026-10-04T19:25:09.387+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "71 - product attachment fields"
+2026-10-04T19:25:09.392+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "72 - product master reference ids"
+2026-10-04T19:25:09.403+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "73 - production plan pushdown purchase requisition"
+2026-10-04T19:25:09.414+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "74 - bom history constraints"
+2026-10-04T19:25:09.421+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "75 - account sets opening stock numbering rules"
+2026-10-04T19:25:09.435+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "76 - bom document hardening"
+2026-10-04T19:25:09.443+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "77 - outsourcing document chain"
+2026-10-04T19:25:09.463+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "78 - account set user grants"
+2026-10-04T19:25:09.471+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "79 - account set operations maintenance"
+2026-10-04T19:25:09.480+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "80 - production plan draft lifecycle"
+2026-10-04T19:25:09.484+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "81 - sales order close mode"
+2026-10-04T19:25:09.490+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "82 - bom last modified user"
+2026-10-04T19:25:09.494+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "83 - bom last modified user backfill"
+2026-10-04T19:25:09.499+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "84 - production task lifecycle"
+2026-10-04T19:25:09.506+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "85 - outsourcing work order source completion"
+2026-10-04T19:25:09.511+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "86 - drop document tax inclusive headers"
+2026-10-04T19:25:09.517+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "87 - production task status lifecycle only"
+2026-10-04T19:25:09.521+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "88 - recalculate purchase requisition ordered qty"
+2026-10-04T19:25:09.525+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "89 - seed factory production workshops"
+2026-10-04T19:25:09.530+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "92 - seed default workshop warehouses"
+2026-10-04T19:25:09.540+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "93 - rename default workshop warehouses"
+2026-10-04T19:25:09.545+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "94 - retire generic production department"
+2026-10-04T19:25:09.550+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "95 - enforce factory workshops across tenants"
+2026-10-04T19:25:09.555+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "96 - password reset request abuse limits"
+2026-10-04T19:25:09.561+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "97 - operation log actor provenance"
+2026-10-04T19:25:09.571+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "98 - tenant schema constraint parity"
+2026-10-04T19:25:09.585+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "99 - tenant schema exemption runtime guard"
+2026-10-04T19:25:09.593+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "100 - employee financial account master data"
+2026-10-04T19:25:09.606+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "101 - session account scope authority"
+2026-10-04T19:25:09.616+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "102 - formal receipt payment documents"
+2026-10-04T19:25:09.642+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "103 - sales return document"
+2026-10-04T19:25:09.657+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "104 - master data excel import"
+2026-10-04T19:25:09.667+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "105 - numbering rule reliability"
+2026-10-04T19:25:09.679+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "106 - inventory source trace"
+2026-10-04T19:25:09.689+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "107 - inventory source trace reaudit fix"
+2026-10-04T19:25:09.690+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: index "idx_inv_stock_txn_exact_posting_fact" does not exist, skipping
+2026-10-04T19:25:09.697+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "108 - production material scrap"
+2026-10-04T19:25:09.712+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "109 - cash transfer document"
+2026-10-04T19:25:09.725+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "110 - production plan multi line"
+2026-10-04T19:25:09.739+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "111 - multilevel production purchase planning"
+2026-10-04T19:25:09.759+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "112 - recalculate purchase plan reservations"
+2026-10-04T19:25:09.764+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "113 - recalculate backup purchase plan reservations"
+2026-10-04T19:25:09.769+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "114 - product name master data"
+2026-10-04T19:25:09.777+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "115 - purchase plan to order source trace"
+2026-10-04T19:25:09.782+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "116 - purchase plan price snapshots"
+2026-10-04T19:25:09.787+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "117 - uat lifecycle and purchase remark"
+2026-10-04T19:25:09.794+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "118 - harden payable reversal and transfer version"
+2026-10-04T19:25:09.803+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "119 - registered tenant and red payable reversal hardening"
+2026-10-04T19:25:09.809+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "120 - red payable reversal shape guard"
+2026-10-04T19:25:09.818+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "121 - production inventory header remarks"
+2026-10-04T19:25:09.829+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "122 - standard document header remarks"
+2026-10-04T19:25:09.846+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "123 - production line remark snapshots"
+2026-10-04T19:25:09.861+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "124 - secure user passwords"
+2026-10-04T19:25:10.035+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "125 - production material return"
+2026-10-04T19:25:10.048+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "126 - normalize material return status constraint"
+2026-10-04T19:25:10.054+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Successfully applied 124 migrations to schema "public", now at version v126 (execution time 00:00.646s)
+2026-10-04T19:25:10.704+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:25432/jdy_a213_mig_5751a10b8434488c95b4bd6151abf5ae (PostgreSQL 16.14)
+2026-10-04T19:25:10.721+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 125 migrations (execution time 00:00.012s)
+2026-10-04T19:25:10.730+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 126
+2026-10-04T19:25:10.732+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "127 - product name import type"
+2026-10-04T19:25:10.741+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema "public", now at version v127 (execution time 00:00.005s)
+2026-10-04T19:25:11.244+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:25432/jdy_a213_mig_5751a10b8434488c95b4bd6151abf5ae (PostgreSQL 16.14)
+2026-10-04T19:25:11.258+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 125 migrations (execution time 00:00.010s)
+2026-10-04T19:25:11.265+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 127
+2026-10-04T19:25:11.266+08:00  INFO 71449 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+A213 V127: old eight and ninth type accepted, unknown rejected; public/active/inactive/new tenant agree; all rows and unrelated metadata preserved; Flyway repeat=0
+A213 owned migration database removed: jdy_a213_mig_5751a10b8434488c95b4bd6151abf5ae
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.85 s -- in com.jdy.erp.masterdata.application.ProductNameImportMigrationIntegrationTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  30.273 s
+[INFO] Finished at: 2026-10-04T19:25:12+08:00
+[INFO] ------------------------------------------------------------------------

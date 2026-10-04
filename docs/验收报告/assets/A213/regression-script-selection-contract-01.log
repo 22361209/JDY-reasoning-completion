@@ -1,0 +1,13 @@
+PASS no selector preserves the entire manifest order
+PASS single selector preserves the established result path
+PASS multiple selectors include every requested item once in manifest order
+PASS selector value cannot be mistaken for the tier
+PASS reject missing path
+PASS reject empty path
+PASS reject whitespace path
+PASS reject flag as path
+PASS reject duplicate selection
+PASS reject unsupported equals syntax
+PASS reject another tier's or unknown script before executing a subset
+PASS multi-item evidence is distinct from full area and single-item evidence
+{"ok":true,"assertions":12,"manifestScripts":36}

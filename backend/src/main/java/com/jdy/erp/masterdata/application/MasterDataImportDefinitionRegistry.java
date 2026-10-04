@@ -150,6 +150,14 @@ public final class MasterDataImportDefinitionRegistry {
             ),
             Map.of("productType", "普通", "issueMethod", "按单领料")
         ));
+        register(ordered, definition(
+            "productName", "物料名称", "product-name.xlsx",
+            List.of(
+                text("name", "物料名称", true, 200, false),
+                text("remark", "备注", false, MAX_CELL_CHARACTERS, false)
+            ),
+            Map.of()
+        ));
         definitions = Collections.unmodifiableMap(ordered);
     }
 

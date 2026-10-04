@@ -1,0 +1,2 @@
+Inspect result written to file: /Users/linzhenyue/Projects/JDY 推理补完/backend/src/main/resources/master-data-import/product-name.xlsx.inspect.ndjson
+{"ok":true,"templateCount":1,"outputDir":"/Users/linzhenyue/Projects/JDY 推理补完/backend/src/main/resources/master-data-import","qaDir":"/Users/linzhenyue/Projects/JDY 推理补完/verification/a143-template-qa"}

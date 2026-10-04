@@ -173,6 +173,7 @@ for (const mode of ["ACK_FAILURE", "AUXILIARY_FAILURE", "UNVERIFIED", "MISSING_R
     const scope = { Buffer, Error, path, rootDir: root, resultPath: path.join(root, "verification/result.json"),
       runId: "1".repeat(32), childInvocationEvidence: [], secretDir: "/private/contract", results: [], scripts: ["scripts/a141-formal-settlement-regression.mjs"],
       tier: "area:finance", resultTier: "area-finance", shouldContinue: false, verifiedOutcomeBadCount: 1, bad: [], startedAt: "fixed",
+      scriptSelection: { mode: "tier", requestedScripts: [], scripts: ["scripts/a141-formal-settlement-regression.mjs"] },
       manifestSummary: { manifest: "config/regression-manifest.json" }, areaScripts: {}, preflight: {}, setupError: "fixed failure",
       auxiliaryFixturesClosed: mode !== "AUXILIARY_FAILURE", processOwnershipComplete: true, dockerLeaseClosureComplete: false,
       executionIntegrityComplete: true, executionBaseline: null, suiteReleasePrepared: false, suiteIdentity: {}, secretScan: {}, terminationSignal: "", postflight: {},
@@ -189,6 +190,7 @@ for (const mode of ["ACK_FAILURE", "AUXILIARY_FAILURE", "UNVERIFIED", "MISSING_R
     // A subsequent auxiliary failure happens before results.push; evidence must
     // therefore survive independently in the real final summary expression.
     const final = api.final(); assert.equal(final.results.length, 0); assert.equal(final.ok, false);
+    assert.deepEqual(plain(final.scriptSelection), scope.scriptSelection);
     const evidence = final.dockerLeaseClosure.invocationEvidence[0]; clean(final);
     assert.equal(evidence.runId, scope.runId); assert.equal(evidence.childScript, scope.scripts[0]);
     if (["UNVERIFIED", "MISSING_REFERENCE"].includes(mode)) {

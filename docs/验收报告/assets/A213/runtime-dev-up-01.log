@@ -1,0 +1,21 @@
+[dev-up] preparing verified isolated postgres/redis; original data volumes stay detached
+{"phase": "ready", "runId": "7463523f02fc4b7dbffcb2f2c59a71a4", "statePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a207/isolated-runtime-state.json", "verified": true, "pending": null}
+{"phase": "ready", "runId": "7463523f02fc4b7dbffcb2f2c59a71a4", "statePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a207/isolated-runtime-state.json", "verified": true, "pending": null}
+[dev-up] starting backend; log: /Users/linzhenyue/Projects/JDY 推理补完/verification/logs/backend-dev-live.log
+{"phase": "started", "role": "backend", "pid": 84189, "pgid": 84189, "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"}
+[dev-up] backend is ready
+[dev-up] backend build identity is current (d45bff027aa4)
+[dev-up] controlled BLD-TEST inventory fixture capability is ready
+{"phase": "ready", "role": "backend", "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"}
+[dev-up] starting frontend; log: /Users/linzhenyue/Projects/JDY 推理补完/verification/logs/frontend-dev-live.log
+{"phase": "started", "role": "frontend", "pid": 84630, "pgid": 84630, "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"}
+[dev-up] frontend is ready
+{"phase": "ready", "role": "frontend", "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"}
+
+[dev-up] ready
+Frontend: http://127.0.0.1:5173/
+Backend:  http://127.0.0.1:8080/
+Login:    admin / admin123
+Logs:     /Users/linzhenyue/Projects/JDY 推理补完/verification/logs
+Status:   ./scripts/dev-status.sh
+Stop app: ./scripts/dev-down.sh --isolated (keeps verified test containers)

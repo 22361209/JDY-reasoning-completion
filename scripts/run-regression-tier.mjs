@@ -36,17 +36,15 @@ import {
   readPersistedRegressionExecutionBaselineSync
 } from "./helpers/regression-execution-integrity.mjs";
 
+import { parseRegressionScriptSelection, selectRegressionScripts, regressionScriptSelectionSuffix } from "./helpers/regression-script-selection.mjs";
+
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
 const args = process.argv.slice(2);
 const continueOnFailure = args.includes("--continue-on-failure") || args.includes("--continue");
 const listOnly = args.includes("--list");
-const onlyScriptIndex = args.indexOf("--only");
-const onlyScript = onlyScriptIndex >= 0 ? String(args[onlyScriptIndex + 1] || "") : "";
-if (onlyScriptIndex >= 0 && (!onlyScript || onlyScript.startsWith("-"))) {
-  throw new Error("--only requires one manifest script path");
-}
-const requestedTier = args.find((arg) => !arg.startsWith("--")) ?? "smoke";
+const { onlyScripts, remainingArgs } = parseRegressionScriptSelection(args);
+const requestedTier = remainingArgs.find((arg) => !arg.startsWith("--")) ?? "smoke";
 const tier = requestedTier.endsWith(":continue") ? requestedTier.slice(0, -":continue".length) : requestedTier;
 const shouldContinue = continueOnFailure || requestedTier.endsWith(":continue");
 let resultTier = shouldContinue && tier === "full" ? "full-continue" : tier;
@@ -164,7 +162,7 @@ const areaScripts = manifest.areas;
 const fullScripts = manifest.full;
 
 if (args.includes("--help") || args.includes("-h")) {
-  console.log(`Usage: node scripts/run-regression-tier.mjs smoke|area:<module>|full [--continue-on-failure] [--only <manifest-script>] [--list]
+  console.log(`Usage: node scripts/run-regression-tier.mjs smoke|area:<module>|full [--continue-on-failure] [--only <manifest-script> ...] [--list]
 
 Examples:
   node scripts/run-regression-tier.mjs smoke
@@ -179,17 +177,14 @@ Areas:
 }
 
 const startedAt = new Date().toISOString();
-let scripts = await scriptsForTier(tier);
-if (onlyScript) {
-  if (!scripts.includes(onlyScript)) {
-    throw new Error(`--only script is not part of tier ${tier}: ${onlyScript}`);
-  }
-  scripts = [onlyScript];
-  resultTier = `${resultTier}-only-${path.basename(onlyScript, ".mjs")}`;
-}
+const scripts = selectRegressionScripts(await scriptsForTier(tier), onlyScripts, tier);
+if (onlyScripts.length) resultTier += regressionScriptSelectionSuffix(scripts);
+const scriptSelection = { mode: onlyScripts.length ? "selected" : "tier", requestedScripts: onlyScripts, scripts };
 if (listOnly) {
   console.log(JSON.stringify({
     tier,
+    resultTier,
+    scriptSelection,
     total: scripts.length,
     manifest: manifestSummary.manifest,
     scripts
@@ -426,6 +421,7 @@ try {
     tier,
     resultTier,
     continueOnFailure: shouldContinue,
+    scriptSelection,
     ok: false,
     total: 0,
     expectedTotal: scripts.length,
@@ -1170,6 +1166,7 @@ const summary = {
   tier,
   resultTier,
   continueOnFailure: shouldContinue,
+  scriptSelection,
   // Shared latest is deliberately fail-closed until the canonical suite lock
   // has been atomically relocated. A crash may leave a false negative, never a
   // green result whose shared side effects are still uncommitted.
@@ -1248,6 +1245,7 @@ console.log(JSON.stringify({
   tier,
   resultTier,
   continueOnFailure: shouldContinue,
+  scriptSelection,
   total: summary.total,
   expectedTotal: summary.expectedTotal,
   badCount: summary.badCount,

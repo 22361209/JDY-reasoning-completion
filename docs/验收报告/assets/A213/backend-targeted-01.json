@@ -1,0 +1,6 @@
+{
+  "selector": "MasterDataImportServiceIntegrationTest#productName*,MasterDataCreateServiceIntegrationTest#productNameValidationRejectsExistingNameWithDifferentLegacyCodeWithoutWriting,MasterDataImportControllerIntegrationTest#productNameJobRequiresOwnerAndManagePermissionBeforeParsing,MasterDataImportWorkbookServiceTest#parsesAllCheckedInTemplatesAgainstRegistry+enforcesDeclaredSizeExpandedSizeRowColumnAndCellLimits,TenantMasterDataImportIsolationTest#productNameJobsStayTenantScopedAndSameNameCanBeImportedIndependently,ProductNameImportMigrationIntegrationTest",
+  "startedAt": "2026-10-04T11:24:40.412303+00:00",
+  "finishedAt": "2026-10-04T11:25:12.443723+00:00",
+  "exitCode": 0
+}

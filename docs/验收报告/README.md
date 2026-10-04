@@ -1,6 +1,6 @@
 ---
-reportCount: 243
-reportFileListSha256: b5768377b387b93c62e0cc65e0a25dcd535ef8b4c2a679b7166b0a004c048995
+reportCount: 244
+reportFileListSha256: 93a1254227d9abdc38bb7ebe42f257e2bfaf46f1069274b9d00a14ba0ac6cf17
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: b5768377b387b93c62e0cc65e0a25dcd535ef8b4c2a679b7166b0a004c
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A213 批量失败恢复与名称字典导入](验收报告-A213-批量失败恢复与名称字典导入-20261004.md)：验收通过；14后端方法、页面跨运行12项、主数据跨运行37项，逐项结果/失败重试与第9类导入，原失败保留。
 
 - [A212 图纸与图片完整使用流程](验收报告-A212-图纸与图片完整使用流程-20261004.md)：验收通过；16后端方法、21页面断言及主数据跨运行36项覆盖，真实PDF/图片全流程，原失败保留。
 

@@ -71,7 +71,10 @@ export function useShellSession(handles: {
     window.removeEventListener("focus", verifyActiveSession);
   });
 
-  function applySystemSession(remoteSession: AuthenticatedSystemSession) {
+  function applySystemSession(remoteSession: AuthenticatedSystemSession, newLogin = false) {
+    const username = remoteSession.user.username || "";
+    if (newLogin || username !== session.authenticatedUsername.value) session.loginEpoch.value += 1;
+    session.authenticatedUsername.value = username;
     session.userName.value = remoteSession.user.name;
     session.userRole.value = remoteSession.user.role;
     session.userRoleCode.value = remoteSession.user.roleCode || "";
@@ -93,7 +96,7 @@ export function useShellSession(handles: {
 
   async function handleLoginSuccess(remoteSession: AuthenticatedSystemSession) {
     await refreshAuthorizedAccountSets();
-    applySystemSession(remoteSession);
+    applySystemSession(remoteSession, true);
   }
 
   async function refreshAuthorizedAccountSets() {
@@ -105,11 +108,16 @@ export function useShellSession(handles: {
   }
 
   async function logoutCurrentUser() {
+    // Stop any old master-data queue before the server changes this session.
+    session.loginEpoch.value += 1;
+    session.authenticatedUsername.value = "";
     await logoutSystemUser();
     clearLocalSession("已退出登录。", "logout");
   }
 
   async function handlePasswordChanged() {
+    session.loginEpoch.value += 1;
+    session.authenticatedUsername.value = "";
     await logoutSystemUser();
     clearLocalSession("密码已修改，请使用新密码重新登录。", "password-changed");
   }
@@ -120,6 +128,8 @@ export function useShellSession(handles: {
 
   function clearLocalSession(message: string, reason: SessionInvalidationReason = "session-expired", broadcast = true) {
     isAuthenticated.value = false;
+    session.loginEpoch.value += 1;
+    session.authenticatedUsername.value = "";
     session.userName.value = "";
     session.userRole.value = "";
     session.userRoleCode.value = "";

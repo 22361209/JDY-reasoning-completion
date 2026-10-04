@@ -1,0 +1,12 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:master-data",
+    "--only",
+    "scripts/a213-master-batch-name-import-regression.mjs"
+  ],
+  "scenario": "import",
+  "startedAt": "2026-10-04T11:57:08.731987+00:00",
+  "scriptSha256": "d7ff7f10b142149b80e0acc28738c789f426c6a974e084197b0af66837107cd2"
+}

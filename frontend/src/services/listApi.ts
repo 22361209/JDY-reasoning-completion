@@ -54,7 +54,11 @@ export interface OperationLogDetail {
   afterState: Record<string, unknown> | null;
 }
 
+export type MasterDataWriteOutcome = "success" | "rejected" | "unknown";
+
 export interface ListFetchResult {
+  /** Only master-data writes populate this; a missing response never proves rejection. */
+  writeOutcome?: MasterDataWriteOutcome;
   ok: boolean;
   status: number;
   forbidden: boolean;
@@ -523,36 +527,35 @@ export async function deleteMasterData(type: string, code: string): Promise<List
 }
 
 async function writeMasterData(url: string, method: string, payload: object): Promise<ListFetchResult> {
+  let status = 0;
   try {
     const response = await fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
       body: method === "DELETE" ? undefined : JSON.stringify(payload)
     });
+    status = response.status;
     if (!response.ok) {
       const message = await masterDataErrorMessage(response, "资料保存失败，请检查必填项和状态。");
+      const rejected = [400, 401, 403, 404, 405, 409, 413, 415, 422].includes(status);
       return {
-        ok: false,
-        status: response.status,
-        forbidden: response.status === 403,
-        message,
-        data: null
+        ok: false, status, forbidden: status === 403, data: null,
+        writeOutcome: rejected ? "rejected" : "unknown",
+        message: rejected ? message : "服务端结果未确认，请先核实，不要重复提交。"
       };
     }
+    const row: unknown = await response.json();
+    if (!row || typeof row !== "object" || Array.isArray(row)) {
+      throw new Error("Missing master-data response");
+    }
     return {
-      ok: true,
-      status: response.status,
-      forbidden: false,
-      message: "",
-      data: { page: 1, pageSize: 1, total: 1, rows: [await response.json() as Record<string, unknown>] }
+      ok: true, status, forbidden: false, message: "", writeOutcome: "success",
+      data: { page: 1, pageSize: 1, total: 1, rows: [row as Record<string, unknown>] }
     };
   } catch {
     return {
-      ok: false,
-      status: 0,
-      forbidden: false,
-      message: "网络异常，资料保存失败。",
-      data: null
+      ok: false, status, forbidden: status === 403, writeOutcome: "unknown",
+      message: "请求或响应未完成，结果未确认；请先核实，不要重复提交。", data: null
     };
   }
 }

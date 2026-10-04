@@ -112,6 +112,50 @@ class TenantMasterDataImportIsolationTest {
     }
 
     @Test
+    void productNameJobsStayTenantScopedAndSameNameCanBeImportedIndependently() throws Exception {
+        var tenantA = createManagedAccountSet("A213-TA");
+        var tenantB = createManagedAccountSet("A213-TB");
+        var name = "A213-TENANT-NAME-" + randomSuffix();
+        var bytes = workbook("productName", Map.of("name", name));
+        switchAccountSet(admin, String.valueOf(tenantA.get("code")));
+        var jobA = previewJob("productName", "product-names.xlsx", bytes);
+
+        switchAccountSet(admin, String.valueOf(tenantB.get("code")));
+        mockMvc.perform(get("/api/master-data/import/jobs/{jobId}", jobA).session(admin))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/master-data/import/jobs/{jobId}/error-receipt", jobA).session(admin))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/master-data/import/jobs/{jobId}/confirm", jobA).session(admin))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/master-data/import/jobs").session(admin))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.total").value(0));
+        assertThat(countInTenant(tenantA, "md_product_name", "code", name)).isZero();
+        assertThat(countInTenant(tenantB, "md_product_name", "code", name)).isZero();
+
+        switchAccountSet(admin, String.valueOf(tenantA.get("code")));
+        mockMvc.perform(post("/api/master-data/import/jobs/{jobId}/confirm", jobA).session(admin))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("COMMITTED"))
+            .andExpect(jsonPath("$.committedRows").value(1));
+        assertThat(countInTenant(tenantA, "md_product_name", "code", name)).isOne();
+        assertThat(countInTenant(tenantB, "md_product_name", "code", name)).isZero();
+
+        switchAccountSet(admin, String.valueOf(tenantB.get("code")));
+        var jobB = previewJob("productName", "same-name-other-tenant.xlsx", bytes);
+        assertThat(jobB).isNotEqualTo(jobA);
+        mockMvc.perform(post("/api/master-data/import/jobs/{jobId}/confirm", jobB).session(admin))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("COMMITTED"))
+            .andExpect(jsonPath("$.committedRows").value(1));
+        assertThat(countInTenant(tenantA, "md_product_name", "code", name)).isOne();
+        assertThat(countInTenant(tenantB, "md_product_name", "code", name)).isOne();
+        assertThat(platformJdbcTemplate.queryForObject(
+            "SELECT count(*) FROM public.md_product_name WHERE code = ?", Long.class, name
+        )).isZero();
+    }
+
+    @Test
     void tokenAndPayloadAreInvisibleAcrossTenantsAndOnlyOriginTenantReceivesRows() throws Exception {
         var tenantA = createManagedAccountSet("A143-TA");
         var tenantB = createManagedAccountSet("A143-TB");
@@ -248,7 +292,11 @@ class TenantMasterDataImportIsolationTest {
     }
 
     private String previewCustomerJob(String fileName, byte[] workbook) throws Exception {
-        var previewResponse = mockMvc.perform(multipart("/api/master-data/import/jobs/customer/preview")
+        return previewJob("customer", fileName, workbook);
+    }
+
+    private String previewJob(String type, String fileName, byte[] workbook) throws Exception {
+        var previewResponse = mockMvc.perform(multipart("/api/master-data/import/jobs/{type}/preview", type)
                 .file(new MockMultipartFile(
                     "file",
                     fileName,
@@ -306,7 +354,7 @@ class TenantMasterDataImportIsolationTest {
 
     private int countInTenant(Map<String, Object> tenant, String table, String field, String value) {
         var allowedTable = switch (table) {
-            case "md_import_batch", "md_customer" -> table;
+            case "md_import_batch", "md_customer", "md_product_name" -> table;
             default -> throw new IllegalArgumentException("Unexpected table");
         };
         var allowedField = switch (field) {
@@ -322,7 +370,11 @@ class TenantMasterDataImportIsolationTest {
     }
 
     private byte[] customerWorkbook(String code, String name) throws IOException {
-        var definition = definitions.require("customer");
+        return workbook("customer", Map.of("code", code, "name", name));
+    }
+
+    private byte[] workbook(String type, Map<String, String> values) throws IOException {
+        var definition = definitions.require(type);
         try (var workbook = new XSSFWorkbook();
              var output = new ByteArrayOutputStream()) {
             var data = workbook.createSheet(MasterDataImportDefinitionRegistry.DATA_SHEET);
@@ -332,8 +384,7 @@ class TenantMasterDataImportIsolationTest {
                 header.createCell(column).setCellValue(definition.headers().get(column));
             }
             var row = data.createRow(2);
-            setByKey(row, definition, "code", code);
-            setByKey(row, definition, "name", name);
+            values.forEach((key, value) -> setByKey(row, definition, key, value));
             workbook.createSheet(MasterDataImportDefinitionRegistry.GUIDE_SHEET)
                 .createRow(0)
                 .createCell(0)

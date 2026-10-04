@@ -1,0 +1,22 @@
+{
+  "createdAt": "2026-10-04T12:38:32.496458+00:00",
+  "tier": "area:master-data",
+  "priorRunId": "b6ec7846d8c14b1daf1d82be07b6169c",
+  "priorPassed": 31,
+  "priorFailed": 1,
+  "priorUnexecuted": 3,
+  "scripts": [
+    "scripts/a209-master-maintenance-regression.mjs",
+    "scripts/a210-material-capability-regression.mjs",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "scripts/a212-product-attachments-regression.mjs"
+  ],
+  "scriptSha256": {
+    "scripts/a209-master-maintenance-regression.mjs": "d19c73a1f61814b6bbbfc4d22026ad86bb75b7bfd877e1bed727356ecc4de073",
+    "scripts/a210-material-capability-regression.mjs": "3b30579035d6ce0115cc5cb99c493df037f4be39730f19d92adae3e1a628dbb6",
+    "scripts/a211-product-master-usability-regression.mjs": "3f4e526afafb777ab6dcf87accb7467798c5bc53dc13f1cb9103bfa2e64ca7de",
+    "scripts/a212-product-attachments-regression.mjs": "70112d48e415fdf5f215ce05851b31ea3971c4520888996530928016c7efb6f8"
+  },
+  "manifestSha256": "af46b732468b30ab1634d22a5dfbb0a64504c820e333001d15d9e8c6c80b63c8",
+  "policy": "Only failed A209 and unexecuted three. Original failure retained; fail-fast and all cleanup unchanged."
+}

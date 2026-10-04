@@ -37,6 +37,10 @@ class MasterDataImportWorkbookServiceTest {
 
     @Test
     void parsesAllCheckedInTemplatesAgainstRegistry() throws Exception {
+        assertThat(definitions.all()).extracting(MasterDataImportDefinitionRegistry.ImportDefinition::type)
+            .containsExactly("productCategory", "unit", "customer", "supplier", "warehouse", "employee",
+                "financialAccount", "product", "productName");
+        assertThat(definitions.require("productName").headers()).containsExactly("*物料名称", "备注");
         for (var definition : definitions.all()) {
             try (var input = getClass().getClassLoader().getResourceAsStream(definition.resourcePath())) {
                 assertThat(input).as(definition.resourcePath()).isNotNull();

@@ -115,6 +115,17 @@
       </div>
     </div>
 
+    <MasterDataBatchResult
+      v-if="isMasterList && masterMaintenance.receipt.value"
+      :receipt="masterMaintenance.receipt.value"
+      :busy="masterMaintenance.busy.value || Boolean(masterContextSwitching)"
+      :can-maintain="canMaintainCurrentList"
+      @retry="masterMaintenance.retryFailed()"
+      @continue="masterMaintenance.continuePending()"
+      @verify="masterMaintenance.verifyUnknown()"
+      @dismiss="masterMaintenance.dismiss()"
+    />
+
     <div class="data-list-content" :class="{ 'has-product-category-sidebar': isProductMasterList }">
       <ProductCategorySidebar
         v-if="isProductMasterList"
@@ -150,6 +161,7 @@
             <template v-if="column.key === '__selection'">
               <input
                 :checked="allDisplayedRowsSelected"
+                :disabled="isMasterList && masterMaintenance.busy.value"
                 type="checkbox"
                 aria-label="全选列表行"
                 aria-hidden="true"
@@ -162,6 +174,7 @@
                 role="checkbox"
                 aria-label="全选列表行"
                 :aria-checked="allDisplayedRowsSelected"
+                :aria-disabled="isMasterList && masterMaintenance.busy.value"
                 tabindex="0"
                 data-testid="list-select-all-toggle"
                 @click="toggleAllDisplayedRows(!allDisplayedRowsSelected)"
@@ -189,6 +202,7 @@
             <template v-if="column.key === '__selection'">
               <input
                 :checked="isRowSelected(row)"
+                :disabled="isMasterList && masterMaintenance.busy.value"
                 type="checkbox"
                 aria-hidden="true"
                 tabindex="-1"
@@ -200,6 +214,7 @@
                 role="checkbox"
                 aria-label="选择列表行"
                 :aria-checked="isRowSelected(row)"
+                :aria-disabled="isMasterList && masterMaintenance.busy.value"
                 tabindex="0"
                 :data-testid="`list-select-toggle-${rowKey(row)}`"
                 @click="toggleRowSelection(row, !isRowSelected(row))"
@@ -464,6 +479,7 @@ import { useDataListSelection } from "./list/useDataListSelection";
 import { useDataListSummary } from "./list/useDataListSummary";
 import ListQueryBar from "./list/ListQueryBar.vue";
 import ProductCategorySidebar from "./ProductCategorySidebar.vue";
+import MasterDataBatchResult from "../modules/master-data/MasterDataBatchResult.vue";
 import type { StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import { useProductCategoryFacet } from "./useProductCategoryFacet";
 import OperationLogDetailDrawer from "../modules/system/operation-log/OperationLogDetailDrawer.vue";
@@ -473,6 +489,7 @@ const props = defineProps<{
   locked?: boolean;
   lockedObjectId?: string;
   stockAlertProduct?: StockAlertProductContext | null;
+  masterContextSwitching?: boolean;
 }>();
 const emit = defineEmits<{
   pushDownSalesOut: [row: Record<string, unknown>];
@@ -600,8 +617,8 @@ const {
   allDisplayedRowsSelected,
   rowKey,
   isRowSelected,
-  toggleRowSelection,
-  toggleAllDisplayedRows
+  toggleRowSelection: updateRowSelection,
+  toggleAllDisplayedRows: updateAllDisplayedRows
 } = useDataListSelection(displayedRows);
 const session = useSessionStore();
 const isProductMasterList = computed(() => props.listKey === "product-master-list");
@@ -695,7 +712,12 @@ const canMaintainCurrentList = computed(() => {
   const permission = maintainPermissionByListKey[props.listKey];
   return Boolean(permission) && session.hasPermission(permission);
 });
-const masterMaintenance = useMasterDataMaintenance(computed(() => props.listKey), rows, selectedRows, reload, canMaintainCurrentList);
+const masterMaintenance = useMasterDataMaintenance(
+  computed(() => props.listKey), rows, selectedRows, reload, canMaintainCurrentList,
+  computed(() => session.masterDataSessionKey.value),
+  computed(() => session.accountSetId.value || session.accountSetCode.value),
+  computed(() => Boolean(props.masterContextSwitching))
+);
 const isMasterList = masterMaintenance.isMasterList;
 const usesSparseMasterPatch = masterMaintenance.usesSparsePatch;
 const canDeleteMaster = masterMaintenance.canDelete;
@@ -932,11 +954,15 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
     enabled: true,
     testId: "list-refresh"
   })
-]);
+].map((action) => ({
+  ...action,
+  enabled: action.enabled !== false && !(isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching))
+    && !(isMasterList.value && ["audit", "reverse", "enable", "disable", "batchDelete"].includes(action.key) && !masterMaintenance.canStart.value)
+})));
 const listMoreActions = computed<ActionBarItem[]>(() => [
   defineAction("importData", {
     visible: supportsMasterDataImport.value,
-    enabled: canMaintainCurrentList.value,
+    enabled: canMaintainCurrentList.value && !masterMaintenance.busy.value,
     testId: "list-import"
   }),
   defineAction("export", {
@@ -947,7 +973,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     key: "batchDelete",
     visible: !isMasterList.value || canDeleteMaster.value,
     enabled: isMasterList.value
-      ? canMaintainCurrentList.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value
+      ? masterMaintenance.canStart.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value
       : canBatchDelete.value,
     testId: "batch-delete"
   })
@@ -1048,6 +1074,7 @@ const deleteSupportedDocumentTypes = new Set<DocumentType>([
 ]);
 
 watch(() => [props.listKey, props.stockAlertProduct?.productCode, props.stockAlertProduct?.productName], () => {
+  batchMessage.value = "";
   stockAlertSettingsSerial += 1;
   stockAlertSettingsOpen.value = false;
   stockAlertSettings.value = [];
@@ -1142,6 +1169,7 @@ function openColumnSettings() {
 }
 
 async function reload() {
+  const context = masterListContext();
   const serial = ++reloadSerial;
   const listKey = props.listKey;
   const view = isDetailView.value ? "detail" : "header";
@@ -1150,15 +1178,16 @@ async function reload() {
   loading.value = true;
   listState.value = "ready";
   stateMessage.value = "";
-  selectedRows.value = [];
+  if (!isMasterList.value) selectedRows.value = [];
   rows.value = [];
   total.value = 0;
   const response = await fetchListRows(listKey, { ...query, view, columnFilters: filters });
-  if (serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")) {
+  if (context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")) {
     return;
   }
   if (response.ok && response.data) {
     rows.value = response.data.rows.map(normalizeListRow);
+    if (isMasterList.value) masterMaintenance.restoreSelection(rows.value);
     total.value = response.data.total;
     listState.value = response.data.rows.length ? "ready" : "empty";
     tableVersion.value += 1;
@@ -1170,6 +1199,29 @@ async function reload() {
     stateMessage.value = response.message;
   }
   loading.value = false;
+}
+
+function masterListContext() {
+  return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.listKey]);
+}
+
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value], () => {
+  if (!isMasterList.value) return;
+  selectedRows.value = [];
+  batchMessage.value = "";
+  void reload();
+});
+
+function toggleRowSelection(row: Record<string, unknown>, checked: boolean) {
+  if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
+  updateRowSelection(row, checked);
+  if (isMasterList.value) masterMaintenance.rememberSelection(row, checked);
+}
+
+function toggleAllDisplayedRows(checked: boolean) {
+  if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
+  updateAllDisplayedRows(checked);
+  if (isMasterList.value) for (const row of displayedRows.value) masterMaintenance.rememberSelection(row, checked);
 }
 
 function productCategoryColumnFilters(filters: Record<string, TableColumnFilter>) {
@@ -1588,6 +1640,9 @@ function goPage(page: number) {
 }
 
 function handleListAction(actionKey: string) {
+  if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
+  if (isMasterList.value && ["audit", "reverse", "enable", "disable", "batchDelete"].includes(actionKey)
+    && !masterMaintenance.canStart.value) return;
   if (actionKey === "create") {
     openCreateDialog();
     return;
@@ -1897,6 +1952,7 @@ function isOpenableMasterCodeColumn(columnKey: string) {
 }
 
 function openMasterRecord(row: Record<string, unknown>) {
+  if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   if (isBomList.value) {
     emit("createListRecord", { listKey: props.listKey, row });
     return;
@@ -1907,6 +1963,7 @@ function openMasterRecord(row: Record<string, unknown>) {
 }
 
 function openCreateDialog() {
+  if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   if (isMasterList.value) {
     emit("createMasterData", { listKey: props.listKey });
     return;
@@ -1959,6 +2016,7 @@ function openEditDialog() {
 }
 
 function openCopyDialog() {
+  if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   const row = selectedRows.value[0];
   if (isBomList.value && row) {
     emit("createListRecord", { listKey: props.listKey, row, mode: "copy" });
@@ -1970,13 +2028,15 @@ function openCopyDialog() {
 }
 
 async function submitMasterAudit(audit: boolean) {
+  const context = masterListContext();
   const result = await masterMaintenance.submitAudit(audit);
-  batchMessage.value = result.message;
+  if (context === masterListContext()) batchMessage.value = result.message;
 }
 
 async function submitMasterStatus(enabled: boolean) {
+  const context = masterListContext();
   const result = await masterMaintenance.submitStatus(enabled);
-  batchMessage.value = result.message;
+  if (context === masterListContext()) batchMessage.value = result.message;
 }
 
 async function submitBomStatus(enabled: boolean) {
@@ -2005,8 +2065,9 @@ function isBomRowEnabled(row: Record<string, unknown>) {
 }
 
 async function submitMasterDelete() {
+  const context = masterListContext();
   const result = await masterMaintenance.submitDelete();
-  batchMessage.value = result.message;
+  if (context === masterListContext()) batchMessage.value = result.message;
   return result.ok;
 }
 

@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "templateVersion": "1",
+  "templateCount": 1,
+  "inspections": [
+    {
+      "type": "productName",
+      "file": "backend/src/main/resources/master-data-import/product-name.xlsx",
+      "fields": [
+        {
+          "key": "name",
+          "label": "物料名称",
+          "required": true,
+          "kind": "text"
+        },
+        {
+          "key": "remark",
+          "label": "备注",
+          "required": false,
+          "kind": "text"
+        }
+      ],
+      "sheetInspection": "{\"kind\":\"workbook\",\"id\":\"wb/cb42hz\",\"sheets\":3}\n{\"kind\":\"sheet\",\"id\":\"ws/ou8o6c\",\"name\":\"导入数据\",\"index\":0,\"range\":\"A1:B2\",\"address\":\"A1:B2\"}\n{\"kind\":\"sheet\",\"id\":\"ws/9i513o\",\"name\":\"填写说明\",\"index\":1,\"range\":\"A1:F7\",\"address\":\"A1:F7\"}\n{\"kind\":\"sheet\",\"id\":\"ws/o1daxa\",\"name\":\"__meta\",\"index\":2,\"range\":\"A1:B7\",\"address\":\"A1:B7\"}",
+      "formulaInspection": "{\"kind\":\"notice\",\"message\":\"No records matched the requested kinds.\"}",
+      "formulaCount": 0,
+      "formulaErrorCount": 0,
+      "renderedSheets": [
+        "导入数据",
+        "填写说明"
+      ]
+    }
+  ]
+}

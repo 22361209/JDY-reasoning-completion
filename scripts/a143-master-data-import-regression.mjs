@@ -31,6 +31,7 @@ const templateBuilder = read("scripts/build-a143-master-data-import-templates.mj
 
 const checks = [];
 const importDefinitions = [
+  ["productName", "product-name-list"],
   ["productCategory", "product-category-list"],
   ["unit", "unit-master-list"],
   ["customer", "customer-master-list"],
@@ -64,6 +65,7 @@ const fixedTestIds = [
   "master-data-import-reset"
 ];
 const templateArtifacts = [
+  ["productName", "product-name.xlsx", ["*物料名称", "备注"]],
   ["productCategory", "product-category.xlsx", ["*类别编码", "*类别名称", "上级类别编码", "排序", "状态", "备注"]],
   ["unit", "unit.xlsx", ["*单位名称/编码", "数量小数位", "排序", "状态", "备注"]],
   ["customer", "customer.xlsx", ["*客户编码", "*客户名称", "联系人", "电话", "地区", "地址", "状态", "备注"]],
@@ -162,7 +164,7 @@ assert(Boolean(f008), "交付状态必须保留 F008");
 assert(f008.surface === "shared", "F008 必须保持 shared surface");
 assert(Array.isArray(f008.catalogEntryIds) && f008.catalogEntryIds.length === 0, "F008 不得伪造独立 catalog entry");
 
-// Reproducible resources: inspect the eight committed OOXML files, not only source declarations.
+// Inspect all nine committed OOXML files; the original eight contracts remain unchanged.
 assertContains(templateBuilder, /from "@oai\/artifact-tool"/, "模板必须由项目指定 spreadsheet artifact runtime 构建");
 assertContains(templateBuilder, /const templateVersion = "1"/, "模板构建版本必须固定为 1");
 assertContains(templateBuilder, /const maxDataRows = 5000/, "模板构建行上限必须固定为 5000");
@@ -181,7 +183,7 @@ assertContains(
 
 const actualTemplateFiles = readdirSync(templateResourceDir).filter((fileName) => !fileName.startsWith(".")).sort();
 const expectedTemplateFiles = templateArtifacts.map(([, fileName]) => fileName).sort();
-assert(same(actualTemplateFiles, expectedTemplateFiles), "模板资源目录必须精确包含八个预置 .xlsx");
+assert(same(actualTemplateFiles, expectedTemplateFiles), "模板资源目录必须精确包含原八类及物料名称第九个预置 .xlsx");
 
 for (const [type, fileName, expectedHeaders] of templateArtifacts) {
   const filePath = path.join(templateResourceDir, fileName);
@@ -276,7 +278,7 @@ assertNotContains(
 assertContains(exceptionHandler, /MaxUploadSizeExceededException[\s\S]*?PAYLOAD_TOO_LARGE/, "multipart 超限必须稳定映射 413 JSON");
 assertContains(exceptionHandler, /MultipartException[\s\S]*?BAD_REQUEST/, "损坏 multipart 必须稳定映射 400 JSON");
 
-// One registry owns the eight types and all fixed parser limits.
+// One registry owns all nine types and the unchanged parser limits.
 assertContains(definitions, /TEMPLATE_VERSION = 1/, "模板版本必须固定为 1");
 assertContains(definitions, /MAX_DATA_ROWS = 5_000/, "服务端非空数据行上限必须固定为 5,000");
 assertContains(definitions, /MAX_COLUMNS = 64/, "服务端列上限必须固定为 64");
@@ -286,7 +288,7 @@ assertContains(definitions, /MAX_CELL_CHARACTERS = 32_767/, "服务端单元格�
 for (const [type] of importDefinitions) {
   assertContains(definitions, new RegExp(`definition\\(\\s*"${type}"`), `后端导入注册表必须包含 ${type}`);
 }
-assert(occurrences(definitions, "register(ordered, definition(") === 8, "后端导入注册表必须精确包含八类资料");
+assert(occurrences(definitions, "register(ordered, definition(") === 9, "后端导入注册表必须精确包含九类资料");
 assertNotContains(definitions, /definition\(\s*"productionDepartment"/, "生产部门不得进入 A143 导入注册表");
 assertContains(
   definitions,
@@ -482,10 +484,10 @@ for (const [type, listKey] of importDefinitions) {
     `${listKey} 的导入入口必须服从 master.data.manage`
   );
 }
-assert(occurrences(importRegistry, "{ type:") === 8, "前端导入注册表必须精确包含八个入口");
-assertContains(importRegistry, /masterDataImportListKeys[\s\S]*?new Set\(/, "八个列表入口必须由同一注册表集合驱动");
+assert(occurrences(importRegistry, "{ type:") === 9, "前端导入注册表必须精确包含九个入口");
+assertContains(importRegistry, /masterDataImportListKeys[\s\S]*?new Set\(/, "九个列表入口必须由同一注册表集合驱动");
 assertContains(dataListPage, /defineAction\("importData"[\s\S]*?visible: supportsMasterDataImport\.value[\s\S]*?enabled: canMaintainCurrentList\.value[\s\S]*?testId: "list-import"/, "列表导入动作必须统一可见性、权限和 test id");
-assertContains(dataListPage, /actionKey === "importData"[\s\S]*?emit\("openMasterDataImport", \{ listKey: props\.listKey \}\)/, "八个列表动作必须打开共享导入 shell");
+assertContains(dataListPage, /actionKey === "importData"[\s\S]*?emit\("openMasterDataImport", \{ listKey: props\.listKey \}\)/, "九个列表动作必须打开共享导入 shell");
 assertContains(actionRegistry, /importData: \{ key: "importData", label: "导入"/, "导入动作必须进入共享 action registry");
 
 assert(occurrences(app, 'const masterDataImportTabId = "master-data-import";') === 1, "应用只能定义一个 master-data-import 页签 id");
@@ -493,7 +495,7 @@ assertContains(app, /<MasterDataImportPage[\s\S]*?v-if="hasMasterDataImportTab"[
 assertContains(
   app,
   /function openMasterDataImport[\s\S]*?hasPermission\("master\.data\.manage"\)[\s\S]*?tabs\.openTab\(\{[\s\S]*?id: masterDataImportTabId[\s\S]*?openForList\(payload\.listKey\)/,
-  "八个入口必须预选类型并复用唯一页签"
+  "九个入口必须预选类型并复用唯一页签"
 );
 assertContains(app, /markMasterDataImportDirty[\s\S]*?importTab\.dirty = dirty/, "导入 shell 必须接入页签 dirty 保护");
 assertContains(app, /!\['master-data-import',[\s\S]*?\]\.includes\(tabs\.activeTab\.value\.id\)/, "导入工作区不得落入通用空壳 fallback");

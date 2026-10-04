@@ -1,0 +1,9 @@
+{
+  "reviewer": "r13_contract_final_review",
+  "result": "PASS",
+  "reviewedAt": "2026-10-04T12:38:32.471298+00:00",
+  "file": "scripts/a209-master-maintenance-regression.mjs",
+  "sha256": "d19c73a1f61814b6bbbfc4d22026ad86bb75b7bfd877e1bed727356ecc4de073",
+  "originalSha256": "9d3b255d65921df39c2fa38850e28f779e3c194927f485f542dfff9be2ff8880",
+  "scope": "Exact UUID/code/action/single success/one attempt/busy=false and explicit dismiss before next action. Original state, version, history and cleanup assertions unchanged."
+}

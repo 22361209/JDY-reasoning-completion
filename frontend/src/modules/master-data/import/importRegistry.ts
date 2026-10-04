@@ -6,6 +6,7 @@ export const masterDataImportDefinitions = [
   { type: "warehouse", listKey: "warehouse-master-list", label: "仓库" },
   { type: "employee", listKey: "employee-master-list", label: "员工" },
   { type: "financialAccount", listKey: "financial-account-master-list", label: "账户资料" },
+  { type: "productName", listKey: "product-name-list", label: "物料名称" },
   { type: "product", listKey: "product-master-list", label: "物料资料" }
 ] as const;
 

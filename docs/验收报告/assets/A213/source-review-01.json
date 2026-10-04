@@ -1,0 +1,51 @@
+{
+  "backendReview": {
+    "reviewer": "r13_contract_final_review",
+    "status": "PASS",
+    "manifest": "/tmp/a213-backend-review-shas.json",
+    "sha256": {
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataCreateService.java": "6b9658de797eb8974bf9ac50ee8f3a61ff8da384131af762a20b89432f94c09f",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportDefinitionRegistry.java": "9725c356dd2092b0c3096e932780b82c697d56aac0f18a2dba56e815fea5679f",
+      "backend/src/main/java/com/jdy/erp/masterdata/application/MasterDataImportService.java": "cef0a89256987aa66caf299a67130c1b03029a3bbb7b67e217e2a37d2d3a0f54",
+      "backend/src/test/java/com/jdy/erp/masterdata/api/MasterDataImportControllerIntegrationTest.java": "a9769fe7d653f48f170c1552866bb063401fc83bf220243172256df1fbcc60ad",
+      "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataCreateServiceIntegrationTest.java": "68bca05ad9339ef77f80857a84e3d7acb955d22bbe6ea69bca29c8381aa67e3a",
+      "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataImportServiceIntegrationTest.java": "c8040fd6ca9be9ebb26849cf5b9c9e5dd625c197afbf9502158ca86a7eabbecd",
+      "backend/src/test/java/com/jdy/erp/masterdata/application/MasterDataImportWorkbookServiceTest.java": "3f1f309e20f43c5600c7a242e9e58b56bd7875d6bef40f10cc28d087d13b5bfc",
+      "backend/src/test/java/com/jdy/erp/system/tenant/TenantMasterDataImportIsolationTest.java": "aa4b963f52cb58472b10182bb26eb644e542c31b6c2ce77e1f5fe0e348f71d75"
+    }
+  },
+  "frontendReview": {
+    "reviewer": "a213_backend",
+    "status": "PASS",
+    "existingIssue": "focus session read generation queued A223",
+    "sha256": {
+      "frontend/src/app/App.vue": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+      "frontend/src/components/DataListPage.vue": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+      "frontend/src/modules/master-data/import/MasterDataImportPage.vue": "19f95b569408d49f38715d0fb1984df45da1d862864197ec3ae5524709901f8c",
+      "frontend/src/modules/master-data/import/importRegistry.ts": "0598b1e072bf48edc2ed1dca8bc5b6ca64ee7abb9ddec1fb88498677465b33e0",
+      "frontend/src/modules/master-data/useMasterDataMaintenance.ts": "f0b0a2963ef7ee24297155ac2a6cd36809a43763581bd4e2cf5d62f3b752a2f7",
+      "frontend/src/modules/shell/useShellSession.ts": "b10a18cfa91ac777aa66d5cd643449f247a3e2876fe36bf7a6648df176ed26ed",
+      "frontend/src/services/listApi.ts": "e603335af9b97ac75bcae954ca02098a9a94544ce3db979ce1dc97f5ca8980e5",
+      "frontend/src/stores/session.ts": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac",
+      "frontend/src/styles/base.css": "dd0e8c07b7cce8b1fc5341c82172512bab3b6b1abbfc9ea2392a6c487d31ba65",
+      "frontend/src/modules/master-data/MasterDataBatchResult.vue": "e0f90a66eefd44cc90d30f4c685c21807380815cc7f4ccc9e898d248852467bf"
+    }
+  },
+  "migrationTemplateRunnerReview": {
+    "reviewer": "r13_contract_final_review",
+    "status": "PASS",
+    "runtimeChecksSeparate": true
+  },
+  "sha256": {
+    "backend/src/main/resources/db/migration/V127__product_name_import_type.sql": "9967fa0c9f6196f1ece73b3bd07623bdce1ca9c7b47c265114b1873814af1f11",
+    "backend/src/test/java/com/jdy/erp/masterdata/application/ProductNameImportMigrationIntegrationTest.java": "24012fb800623498af0eb35219a0f565b5d73564be704c0ffad82ee80a2d2310",
+    "scripts/run-regression-tier.mjs": "f9489b56ef7e3b66631e0597264bd7061512748c6c771b9f8aa1a6783144a4fb",
+    "scripts/helpers/regression-script-selection.mjs": "a19d7cd94043dae9236cea20cbf9db07e3ebdffca240f93872970dd2204b877b",
+    "scripts/regression-script-selection-contract.mjs": "8d74f0a99f5edbef4d0fe2f7a53ccfc32fe1a6681a5e9f5a0ed094b05b1e7d38",
+    "scripts/a210-r17-cleanup-diagnostics-contract.mjs": "947a8de53d6b37948d29a1985679facf434235404db77dd2e61c7d2d54d42622",
+    "scripts/a143-master-data-import-regression.mjs": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+    "scripts/build-a143-master-data-import-templates.mjs": "2fddf77418186b6d578787cb94a70b91c1f8dc7bffbc95c075b20808212a9bda",
+    "backend/src/main/resources/master-data-import/product-name.xlsx": "3ba4488944c234654208c312a2a955919387bd812bfc4869d0044f2b6d2a15a4"
+  },
+  "runtimeFingerprint": "d45bff027aa43d0c4ab38cf7cc5786c29f2b02db9720ff8082e506d96f6d45a4"
+}

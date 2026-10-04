@@ -27,6 +27,29 @@ class MasterDataCreateServiceIntegrationTest {
     private JdbcTemplate jdbcTemplate;
 
     @Test
+    void productNameValidationRejectsExistingNameWithDifferentLegacyCodeWithoutWriting() {
+        var suffix = suffix();
+        var name = "A213 既有物料名称 " + suffix;
+        service.create("productName", Map.of("code", "A213-LEGACY-" + suffix, "name", name));
+
+        assertThatThrownBy(() -> service.validateCreate("productName", Map.of("code", name, "name", name)))
+            .isInstanceOf(ResponseStatusException.class)
+            .satisfies(error -> {
+                var response = (ResponseStatusException) error;
+                assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+                assertThat(response.getReason()).isEqualTo("当前账套已存在相同物料名称");
+            });
+        assertThatThrownBy(() -> service.create("productName", Map.of("code", name, "name", name)))
+            .isInstanceOf(ResponseStatusException.class);
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM md_product_name WHERE name = ?", Long.class, name
+        )).isOne();
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM md_product_name WHERE code = ?", Long.class, name
+        )).isZero();
+    }
+
+    @Test
     void manualCreateKeepsExistingContractsForEightImportTypesAndProductionDepartment() {
         var suffix = suffix();
         var categoryCode = "LB-A143-" + suffix;

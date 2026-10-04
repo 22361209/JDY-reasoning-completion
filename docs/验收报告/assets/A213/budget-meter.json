@@ -1,0 +1,15 @@
+{
+  "taskId": "A213",
+  "cutoff": "2026-10-04T20:48:03+08:00",
+  "startedAt": "2026-10-04T19:01:52+08:00",
+  "wallSeconds": 6371,
+  "goalTokens": 43224710,
+  "goalSeconds": 113557,
+  "goalTokenBaseline": 40903573,
+  "goalSecondsBaseline": 107103,
+  "goalTokenDelta": 2321137,
+  "goalSecondsDelta": 6454,
+  "budget": "unbounded tokens/time/cumulative agents/compaction; runtime concurrent children 3; commits max10; full0",
+  "commitsBeforeClose": 0,
+  "fullRuns": 0
+}

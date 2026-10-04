@@ -111,6 +111,41 @@ class MasterDataImportControllerIntegrationTest {
     }
 
     @Test
+    void productNameJobRequiresOwnerAndManagePermissionBeforeParsing() throws Exception {
+        var name = "A213-OWNER-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        jobId = preview(admin, "productName", workbook("productName", Map.of("name", name)));
+        var otherAdmin = createAndLoginSecondAdmin();
+
+        mockMvc.perform(get("/api/master-data/import/jobs").session(otherAdmin))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.total").value(0));
+        mockMvc.perform(get("/api/master-data/import/jobs/{jobId}", jobId).session(otherAdmin))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/master-data/import/jobs/{jobId}/error-receipt", jobId).session(otherAdmin))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/master-data/import/jobs/{jobId}/confirm", jobId).session(otherAdmin))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/master-data/import/jobs/{jobId}", jobId).session(admin))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.type").value("productName"))
+            .andExpect(jsonPath("$.rows[0].payload.code").value(name));
+
+        var warehouse = login("warehouse", "warehouse123");
+        mockMvc.perform(get("/api/master-data/import/templates/productName").session(warehouse))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(multipart("/api/master-data/import/jobs/productName/preview")
+                .file(new MockMultipartFile("file", "bad.xlsx", XLSX, new byte[] {1, 2, 3}))
+                .session(warehouse))
+            .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/master-data/import/jobs/{jobId}/confirm", jobId).session(warehouse))
+            .andExpect(status().isForbidden());
+        bind(admin);
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM md_product_name WHERE name = ?", Long.class, name
+        )).isZero();
+    }
+
+    @Test
     void onlyCreatingUserCanListReadDownloadOrConfirmJobWithinSameTenant() throws Exception {
         var code = "A143-OWNER-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         var workbook = customerWorkbook(code, "创建者隔离客户");
@@ -167,7 +202,11 @@ class MasterDataImportControllerIntegrationTest {
     }
 
     private String preview(MockHttpSession session, byte[] workbook) throws Exception {
-        var response = mockMvc.perform(multipart("/api/master-data/import/jobs/customer/preview")
+        return preview(session, "customer", workbook);
+    }
+
+    private String preview(MockHttpSession session, String type, byte[] workbook) throws Exception {
+        var response = mockMvc.perform(multipart("/api/master-data/import/jobs/{type}/preview", type)
                 .file(new MockMultipartFile("file", "owner-customers.xlsx", XLSX, workbook))
                 .session(session))
             .andExpect(status().isCreated())
@@ -204,7 +243,11 @@ class MasterDataImportControllerIntegrationTest {
     }
 
     private byte[] customerWorkbook(String code, String name) throws IOException {
-        var definition = definitions.require("customer");
+        return workbook("customer", Map.of("code", code, "name", name));
+    }
+
+    private byte[] workbook(String type, Map<String, String> values) throws IOException {
+        var definition = definitions.require(type);
         try (var workbook = new XSSFWorkbook();
              var output = new ByteArrayOutputStream()) {
             var data = workbook.createSheet(MasterDataImportDefinitionRegistry.DATA_SHEET);
@@ -214,8 +257,7 @@ class MasterDataImportControllerIntegrationTest {
                 header.createCell(column).setCellValue(definition.headers().get(column));
             }
             var row = data.createRow(2);
-            setByKey(row, definition, "code", code);
-            setByKey(row, definition, "name", name);
+            values.forEach((key, value) -> setByKey(row, definition, key, value));
             workbook.createSheet(MasterDataImportDefinitionRegistry.GUIDE_SHEET)
                 .createRow(0)
                 .createCell(0)

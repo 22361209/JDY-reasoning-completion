@@ -1,0 +1,25 @@
+{
+  "finishedAt": "2026-10-04T11:34:48.160717+00:00",
+  "steps": [
+    {
+      "step": "verify-backend",
+      "returnCode": 0,
+      "output": "{\"phase\": \"ready\", \"role\": \"backend\", \"runId\": \"7463523f02fc4b7dbffcb2f2c59a71a4\"}\n"
+    },
+    {
+      "step": "verify-frontend",
+      "returnCode": 0,
+      "output": "{\"phase\": \"ready\", \"role\": \"frontend\", \"runId\": \"7463523f02fc4b7dbffcb2f2c59a71a4\"}\n"
+    },
+    {
+      "step": "dev-down.sh",
+      "returnCode": 0,
+      "log": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/verification/a213/runtime-dev-down-01.log"
+    },
+    {
+      "step": "dev-up.sh",
+      "returnCode": 0,
+      "log": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/verification/a213/runtime-dev-up-01.log"
+    }
+  ]
+}

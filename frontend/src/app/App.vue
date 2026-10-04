@@ -369,6 +369,7 @@
           v-else-if="tabs.activeTab.value.kind === 'list' || tabs.activeTab.value.kind === 'report' || Boolean(documentTypeByListTabId(tabs.activeTabId.value))"
           :list-key="tabs.activeTabId.value"
           :stock-alert-product="stockAlertProductContext"
+          :master-context-switching="accountSetSwitching"
           :locked="false"
           locked-object-id=""
           @push-down-sales-out="openDeliveryNoticeFromSalesOrder"
@@ -922,6 +923,7 @@ import {
 } from "./documentModel";
 import { excludedModules, moduleCatalog } from "../modules/catalog";
 import DataListPage from "../components/DataListPage.vue";
+import { masterDataBatchBusy } from "../modules/master-data/useMasterDataMaintenance";
 import ReportQueryPage from "../components/report/ReportQueryPage.vue";
 import { fieldOptionValue } from "../components/fields/fieldOptions";
 import OtherStockInForm from "../modules/inventory/other-stock-in/OtherStockInForm.vue";
@@ -1593,6 +1595,11 @@ function replaceAccountSets(nextAccountSets: SystemAccountSet[]) {
 
 async function requestAccountSetSwitch(accountSetCode: string) {
   if (!accountSetCode || accountSetCode === session.accountSetCode.value || accountSetSwitching.value) {
+    return;
+  }
+  if (masterDataBatchBusy.value) {
+    selectedAccountSetCode.value = session.accountSetCode.value;
+    accountSetSwitchMessage.value = "基础资料批次正在执行或核实，请等待本次操作结束后切换账套。";
     return;
   }
   if (masterDataImportCommitting.value) {

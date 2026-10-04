@@ -462,7 +462,12 @@ public final class MasterDataImportService {
         boolean lockCategoryParents
     ) {
         var rows = inputRows.stream().sorted(Comparator.comparingInt(StoredRow::rowNo)).map(MutableRow::new).toList();
-        addFileDuplicateErrors(rows, "code", "DUPLICATE_FILE_CODE", "工作簿内编码重复");
+        if ("productName".equals(definition.type())) {
+            rows.forEach(row -> row.payload.put("code", normalized(row.payload.get("name"))));
+            addFileDuplicateErrors(rows, "name", "DUPLICATE_FILE_NAME", "工作簿内物料名称重复");
+        } else {
+            addFileDuplicateErrors(rows, "code", "DUPLICATE_FILE_CODE", "工作簿内编码重复");
+        }
         if ("productCategory".equals(definition.type())) {
             addFileDuplicateErrors(rows, "name", "DUPLICATE_FILE_NAME", "工作簿内类别名称重复");
             validateCategoryParents(rows, lockCategoryParents);
@@ -484,7 +489,7 @@ public final class MasterDataImportService {
             } catch (ResponseStatusException exception) {
                 var field = errorField(definition.type(), exception.getReason());
                 var code = exception.getStatusCode().value() == HttpStatus.CONFLICT.value()
-                    ? "DUPLICATE_DATABASE_CODE"
+                    ? ("productName".equals(definition.type()) ? "DUPLICATE_DATABASE_NAME" : "DUPLICATE_DATABASE_CODE")
                     : "BUSINESS_RULE";
                 row.addError(field, code, safeReason(exception), row.payload.get(field));
             }
@@ -867,6 +872,7 @@ public final class MasterDataImportService {
     }
 
     private String errorField(String type, String reason) {
+        if ("productName".equals(type)) return "name";
         var text = reason == null ? "" : reason;
         if (text.contains("物料类别")) return "category";
         if (text.contains("计量单位")) return "unit";

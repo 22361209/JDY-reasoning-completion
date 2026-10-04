@@ -28,7 +28,7 @@ JDY 资料是业务术语、信息架构、常用流程、关键交互和视觉�
 - 改功能、逻辑、规则、机制或动作前，先扫是否已有复用点：`docs/guides/*`（规则口径）、`scripts/helpers/*`（回归动作）、`frontend/src/components` 与模块 composable（产品范式）。能复用先复用；需要新机制时先沉淀共享层，再改具体入口。
 - 执行范围以生成物 `config/effective-feature-scope.json` 为准；它必须且只能由原始审批快照 `config/approved-feature-scope.json` + 手维护 `config/implementation-overrides.json` 推导，别手改生成物或擅自扩范围。
 - 阻断整改与 P0 收口的长期顺序只认 `config/remediation-roadmap.json`。它只能保存顺序、边界和硬退出条件，不得复制范围、交付状态或当前完成度；当前任务必须在 `docs/12` frontmatter 中声明 `roadmapItemIds` 或 `roadmapGateId`，且只能读取当前坐标相关内容。
-- 验收 = 业务逻辑门禁（`docs/11`）+ 对照截图的视觉相似度。
+- 验收按实际风险选择业务逻辑门禁（`docs/11`）；页面变化核对关键变化状态，纯后端/文档不机械截图。已有证据经源码适用性核对可复用。
 - 收尾覆盖更新 `docs/09` 快照。
 - 执行预算、子代理与停止条件以根目录 `AGENTS.md` 和 `docs/guides/codex-execution-policy.md` 为准；不得创建无预算的长目标或携带全部历史的子代理。
 
@@ -46,11 +46,13 @@ node scripts/run-regression-tier.mjs full
 
 每批按改动性质选档：
 
+本轮 A207—A224 从 A213 起按用户授权 `user_authorized_20261004_risk_based_acceptance` 执行：以下分层是风险基线，低风险小包不机械重复整片区域；每包保留针对性验证、直接受影响的必要集成测试、一次独立 review 和本地提交。同区域相邻低风险包可在总表预先冻结的 2—3 包节点统一区域验收，明确各包实现/专项/区域状态，未覆盖不能计为整体验收完成。迁移、权限、tenant、库存/金额过账及共享生命周期仍及时验证必要区域和强不变量；既定 full 额度和历史失败不重跑规则保持。详细规则见 `docs/guides/codex-execution-policy.md`。
+
 | 改动分类 | 例子 | 必跑 |
 | --- | --- | --- |
-| 表现改动 | 共享 UI 的 CSS、布局、密度、列宽、图标、文案、品牌 | `smoke` + 人工眼验/截图核对；不必全量行为回归 |
-| 行为改动 | 业务逻辑、SQL、过账、状态机、金额、库存、财务 | `smoke` + 对应 `area:<module>` |
-| 共享核心逻辑 | `BillLifecycle`、`PostingPipeline`、库存账、税、预留 | `full` + 后端快测 |
+| 表现改动 | 共享 UI 的 CSS、布局、密度、列宽、图标、文案、品牌 | 变化状态核对与直接验证；共享影响必要 smoke，可按明确低风险节点统一执行 |
+| 行为改动 | 列表交互、导入、业务规则、SQL、状态机 | 针对性后端/前端及直接集成；相关 area 按实际风险当包或明确节点执行 |
+| 高风险及共享核心逻辑 | migration、权限/tenant、`BillLifecycle`、`PostingPipeline`、库存账、税、预留 | 及时验证必要区域与强不变量；共享核心按任务已约定 full 额度执行，不新增或重跑历史失败 full |
 
 后端快测兜底核心行为：生命周期状态转换、库存/财务过账、税额计算、发货通知预留不变式。后续不要把所有行为校验继续压到慢 Playwright。
 

@@ -1,0 +1,12 @@
+[
+  {
+    "script": "scripts/regression-script-selection-contract.mjs",
+    "exitCode": 0,
+    "log": "verification/a213/regression-script-selection-contract-01.log"
+  },
+  {
+    "script": "scripts/a210-r17-cleanup-diagnostics-contract.mjs",
+    "exitCode": 0,
+    "log": "verification/a213/a210-r17-cleanup-diagnostics-contract-01.log"
+  }
+]

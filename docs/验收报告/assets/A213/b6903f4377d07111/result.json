@@ -1,0 +1,223 @@
+{
+  "ok": false,
+  "token": "b6903f4377d07111",
+  "run": "A213-b6903f4377d07111",
+  "assertions": [
+    "seed前真实session确认两个独立ADMIN及WAREHOUSE维护权限边界，均属于BLD-TEST/public",
+    "真实200条审核198成功、仓库引用400与状态409各1；逐UUID原因/次数准确，busy与双击没有重复请求",
+    "筛选/刷新按UUID保留选择，详情真实修正后收据仍200项；重试只写原400行，409只读核实，原成功行请求/version/日志均未重复",
+    "旧单选A筛选成唯一B时不兜底替换目标，无错误启停或业务写入",
+    "切换列表停止旧批次后续写且新列表不显示旧收据；返回只继续原pending项，不取新勾选；同状态启用只读核实，零写请求/version/日志增加",
+    "唯一预登记请求在后端真实提交并读完200正文后丢弃浏览器响应；UI显示未知并停止队列，只读核实达成不重发，继续仅写其余pending",
+    "另一唯一预登记请求在转发前被中断；测试证明零转发，UI读取旧状态仍保持未知且不可重试，后续两项未执行"
+  ],
+  "artifacts": [
+    {
+      "name": "batch-200-two-failures",
+      "path": "verification/a213/b6903f4377d07111/batch-200-two-failures.png",
+      "sha256": "4bbd4695392a8c8fb6b6843f02aab17c1ed75d6bbf972dcdd1ad310245f3f697",
+      "dom": "verification/a213/b6903f4377d07111/batch-200-two-failures-dom.txt",
+      "domSha256": "018e7ce719424a83d152f0ae78da639bf3ae6969945895ce98c38b076e670ea7",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:47:37.913Z",
+      "token": "b6903f4377d07111"
+    },
+    {
+      "name": "retry-only-failed-retains-200-results",
+      "path": "verification/a213/b6903f4377d07111/retry-only-failed-retains-200-results.png",
+      "sha256": "c80e56823e55bf7b7610d894f6879db86011c061bc0cd4eaaf795629e6a76554",
+      "dom": "verification/a213/b6903f4377d07111/retry-only-failed-retains-200-results-dom.txt",
+      "domSha256": "fcfcdb854a1daf9546e7ea35015144116fcfe976fa01ad3ce67778d8018522a3",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:47:44.038Z",
+      "token": "b6903f4377d07111"
+    },
+    {
+      "name": "context-stop-and-continue-pending",
+      "path": "verification/a213/b6903f4377d07111/context-stop-and-continue-pending.png",
+      "sha256": "3466c0c7f5942ca46bb98166a9ec5095fbccb2ed8c4f160bc9cf664e0aba315d",
+      "dom": "verification/a213/b6903f4377d07111/context-stop-and-continue-pending-dom.txt",
+      "domSha256": "cff9fd10d01033b18c60dba79e0e2c5bd2558b37e90e6e23e9f1aca431a417d2",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:47:49.615Z",
+      "token": "b6903f4377d07111"
+    },
+    {
+      "name": "same-state-no-request",
+      "path": "verification/a213/b6903f4377d07111/same-state-no-request.png",
+      "sha256": "1bef5cba78c6a601d67ba2b36eaa607f0c8cc953b6d2ab343dcf0859606090ee",
+      "dom": "verification/a213/b6903f4377d07111/same-state-no-request-dom.txt",
+      "domSha256": "7a1da8e9b9e083f0725328d5a9dca3d7391bf762d4e46d24908eaf707cd8ae3c",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:47:54.447Z",
+      "token": "b6903f4377d07111"
+    },
+    {
+      "name": "committed-response-lost-pauses-batch",
+      "path": "verification/a213/b6903f4377d07111/committed-response-lost-pauses-batch.png",
+      "sha256": "11e0fc071d729b581e49e12424fd8ec24c6c0949e85541f366909815a4db35a8",
+      "dom": "verification/a213/b6903f4377d07111/committed-response-lost-pauses-batch-dom.txt",
+      "domSha256": "4316305527ee1bc8559d849b7e6e09714c372532e1622cc8029c0a74b8858fd7",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:47:56.680Z",
+      "token": "b6903f4377d07111"
+    },
+    {
+      "name": "lost-response-readonly-confirmed",
+      "path": "verification/a213/b6903f4377d07111/lost-response-readonly-confirmed.png",
+      "sha256": "b879d2f905e14573d3a48605c70a5576917f3be5bd934b77bfb85e300a69e083",
+      "dom": "verification/a213/b6903f4377d07111/lost-response-readonly-confirmed-dom.txt",
+      "domSha256": "79164761330913fb424b2366503d0126bd60ffae8b02835452913acd8329b46a",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:47:56.835Z",
+      "token": "b6903f4377d07111"
+    },
+    {
+      "name": "old-state-does-not-authorize-retry",
+      "path": "verification/a213/b6903f4377d07111/old-state-does-not-authorize-retry.png",
+      "sha256": "de2039a17af216e07dc777c928fd73acef6a1a632aac886d973aa954c451b1db",
+      "dom": "verification/a213/b6903f4377d07111/old-state-does-not-authorize-retry-dom.txt",
+      "domSha256": "d0db1bb9ad8191813f326aac0420d3e8e5f87a59ebdaa546f115c23affcd74fe",
+      "width": 1920,
+      "height": 1080,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "capturedAt": "2026-10-04T11:48:03.550Z",
+      "token": "b6903f4377d07111"
+    }
+  ],
+  "screenshots": [
+    "verification/a213/b6903f4377d07111/batch-200-two-failures.png",
+    "verification/a213/b6903f4377d07111/retry-only-failed-retains-200-results.png",
+    "verification/a213/b6903f4377d07111/context-stop-and-continue-pending.png",
+    "verification/a213/b6903f4377d07111/same-state-no-request.png",
+    "verification/a213/b6903f4377d07111/committed-response-lost-pauses-batch.png",
+    "verification/a213/b6903f4377d07111/lost-response-readonly-confirmed.png",
+    "verification/a213/b6903f4377d07111/old-state-does-not-authorize-retry.png"
+  ],
+  "downloads": [],
+  "cleanup": true,
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a213-b6903f4377d07111",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a213-b6903f4377d07111/0024-final.json",
+      "sha256": "e8d59d921ebbcce3443e680fda86f521da026da4582061f27efefbd1dd0466c0"
+    },
+    "failed": false
+  },
+  "coverageDependencies": [
+    "MasterDataImportServiceIntegrationTest#productNamePreviewAccepts5000RowsAndRejects5001WithoutBusinessWrites proves 5000/5001 without creating 5000 business rows.",
+    "MasterDataImportServiceIntegrationTest#productNameConcurrentConfirmCommitsExactlyOnce and existing rollback tests prove concurrent confirmation and transaction rollback.",
+    "TenantMasterDataImportIsolationTest#productNameJobsStayTenantScopedAndSameNameCanBeImportedIndependently proves two real tenant schemas; this browser run uses BLD-TEST only."
+  ],
+  "limits": [
+    "Batch actions may partially succeed; Excel confirmation remains atomic. No cross-client exactly-once claim.",
+    "Only the two preregistered transport injections can use independent route receipts for fixture accounting. The product keeps unknown until its own read-only verification; an old-state read never permits retry.",
+    "Uncontrolled unknown writes, missing receipts, failed persistence or closure prohibit fixture deletion; original sequences are not rewound."
+  ],
+  "startedAt": "2026-10-04T11:47:05.742Z",
+  "protectedScopes": [
+    "public.inv_safety_stock_setting",
+    "public.inv_stock_balance",
+    "public.md_product",
+    "public.md_product_category",
+    "public.md_product_name",
+    "public.md_unit",
+    "public.md_warehouse"
+  ],
+  "protectedBeforeSha256": "5185e0a79e69d6f12fa5b40970b72d16a2fbf4bc6c49a6632cc8a276793ad51e",
+  "protectedChecks": [
+    {
+      "stage": "before-business-delete",
+      "equal": true,
+      "sha256": "5185e0a79e69d6f12fa5b40970b72d16a2fbf4bc6c49a6632cc8a276793ad51e"
+    },
+    {
+      "stage": "after-business-delete",
+      "equal": true,
+      "sha256": "5185e0a79e69d6f12fa5b40970b72d16a2fbf4bc6c49a6632cc8a276793ad51e"
+    }
+  ],
+  "rolePermissions": [
+    {
+      "role": "ADMIN",
+      "masterDataManage": true
+    },
+    {
+      "role": "ADMIN",
+      "masterDataManage": true
+    },
+    {
+      "role": "WAREHOUSE",
+      "masterDataManage": false
+    }
+  ],
+  "expectedTransportFaults": [
+    {
+      "kind": "committed-response-lost",
+      "id": "14ddc30c-b3e9-4c6f-b12f-e7f92ff6ccaf",
+      "code": "A213-b6903f4377d07111-P001",
+      "hit": 1,
+      "forwarded": 1,
+      "proved": true,
+      "settled": true,
+      "uiOutcome": "verified-achieved"
+    },
+    {
+      "kind": "never-forwarded",
+      "id": "27171885-2c40-4952-978a-9244727c6094",
+      "code": "A213-b6903f4377d07111-P007",
+      "hit": 1,
+      "forwarded": 0,
+      "proved": true,
+      "settled": true,
+      "uiOutcome": "unknown-after-old-state-read"
+    }
+  ],
+  "failure": {
+    "phase": "name-import",
+    "kind": "Error",
+    "message": "A213 operation failed; see private recovery evidence"
+  },
+  "operationLogs": {
+    "confirmedBefore": 210,
+    "beforeDigest": "a1767871a197beedcb3b8c292592aa34407411e366056aef0dc8efe52acaf13e",
+    "remainingByOriginalIdsAndTargets": 0
+  },
+  "businessRemoved": true,
+  "cleanupFailures": [],
+  "unknownOutcome": false,
+  "generatedAt": "2026-10-04T11:49:30.415Z"
+}

@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "reports": [
+    {
+      "class": "TenantMasterDataImportIsolationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "productNameJobsStayTenantScopedAndSameNameCanBeImportedIndependently"
+      ]
+    },
+    {
+      "class": "MasterDataImportControllerIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "productNameJobRequiresOwnerAndManagePermissionBeforeParsing"
+      ]
+    },
+    {
+      "class": "MasterDataCreateServiceIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "productNameValidationRejectsExistingNameWithDifferentLegacyCodeWithoutWriting"
+      ]
+    },
+    {
+      "class": "MasterDataImportServiceIntegrationTest",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "productNameConfirmationLogFailureRollsBackRowsAndCommittedState",
+        "productNameFailureAfterFirstInsertRollsBackEveryRow",
+        "productNameConfirmRevalidatesNameDriftAndLeavesWholeBatchUnwritten",
+        "productNamePreviewReportsExactRowErrorsAndReceiptWithoutBusinessWrites",
+        "productNameConcurrentConfirmCommitsExactlyOnce",
+        "productNamePreviewAccepts5000RowsAndRejects5001WithoutBusinessWrites",
+        "productNameConfirmCreatesDraftAndOnlyAuditedNameAllowsProductImport"
+      ]
+    },
+    {
+      "class": "MasterDataImportWorkbookServiceTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "enforcesDeclaredSizeExpandedSizeRowColumnAndCellLimits",
+        "parsesAllCheckedInTemplatesAgainstRegistry"
+      ]
+    },
+    {
+      "class": "ProductNameImportMigrationIntegrationTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "methods": [
+        "v127RejectsUnknownLaterTargetsWithoutChangingEarlierSchemas",
+        "v127AddsOnlyNinthTypeAndPreservesRowsTopologyAndNewTenantSync"
+      ]
+    }
+  ]
+}

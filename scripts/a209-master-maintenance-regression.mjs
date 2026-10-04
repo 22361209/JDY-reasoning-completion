@@ -26,6 +26,15 @@ const secrets = new Set();
 let admin, limited, browser, client, lowClient, page, seedAttempted = false;
 
 function check(value, message) { assert(value, message); result.assertions.push(message); }
+async function waitBatchSuccess(panel, action) {
+  const receipt = panel.locator('[data-testid="master-batch-result"][aria-busy="false"]');
+  await receipt.getByRole("heading", { name: `本次${action}结果`, exact: true }).waitFor();
+  const item = receipt.locator(`[data-testid="master-batch-item-${ids.material}"][data-state="success"]`);
+  await item.waitFor();
+  assert.equal(await item.getAttribute("data-code"), codes.material);
+  assert.equal((await item.getByTestId("master-batch-attempts").innerText()).trim(), "1");
+  assert.equal(await receipt.getByTestId("master-batch-summary").innerText(), "共 1 项 · 成功 1 · 确定失败 0 · 未确认 0 · 执行中 0 · 待执行 0");
+}
 function sanitized(error) {
   for (const fixture of [admin, limited]) {
     for (const value of fixture?.sensitiveArtifactValues() ?? []) secrets.add(value);
@@ -305,13 +314,15 @@ try {
   const panel = await openList("product-master-list", codes.material);
   await panel.getByTestId(`list-select-toggle-${ids.material}`).click();
   await clickMutation("master-disable", `${materialPath}/status`);
-  await panel.getByTestId("list-batch-message").filter({ hasText: "已禁用" }).waitFor();
+  await waitBatchSuccess(panel, "禁用");
   current = await materialRow();
   check(current.status === "禁用" && current.auditStatus === "已审核" && current.version === ++version, "列表禁用与详情动作一致");
+  await panel.getByTestId("master-batch-dismiss").click();
+  await panel.getByTestId("master-batch-result").waitFor({ state: "hidden" });
   const selection = panel.getByTestId(`list-select-toggle-${ids.material}`);
   if (await selection.getAttribute("aria-checked") !== "true") await selection.click();
   await clickMutation("master-enable", `${materialPath}/status`);
-  await panel.getByTestId("list-batch-message").filter({ hasText: "已启用" }).waitFor();
+  await waitBatchSuccess(panel, "启用");
   current = await materialRow();
   check(current.status === "启用" && current.auditStatus === "已审核" && current.version === ++version, "列表启用保持审核且使用最新版本");
   await screenshot("audited-product-list");

@@ -580,8 +580,13 @@ public class MasterDataCreateService {
 
     private void assertCreateUnique(String type, String code, String name) {
         var table = tableName(type);
+        if ("productName".equals(type)
+            && !jdbcTemplate.queryForList("SELECT 1 FROM md_product_name WHERE name = ? LIMIT 1", name).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "当前账套已存在相同物料名称");
+        }
         if (!jdbcTemplate.queryForList("SELECT 1 FROM " + table + " WHERE code = ? LIMIT 1", code).isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "code already exists");
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "productName".equals(type) ? "物料名称对应编码已存在" : "code already exists");
         }
         if (Set.of("productCategory", "unit").contains(type)
             && !jdbcTemplate.queryForList("SELECT 1 FROM " + table + " WHERE name = ? LIMIT 1", name).isEmpty()) {

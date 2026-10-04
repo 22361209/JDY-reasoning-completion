@@ -1,0 +1,26 @@
+{
+  "exitCode": 0,
+  "generatorSha256": "2fddf77418186b6d578787cb94a70b91c1f8dc7bffbc95c075b20808212a9bda",
+  "before": {
+    "product.xlsx": "c26e76fd098ff5792cf30ba590f0a14a30ac2efe3923e9af9aaf442d18772424",
+    "customer.xlsx": "6733d6d1fef0ee391675f63e0a4e8c4fbd19c723ea4a82a1d09387b0a0ce6575",
+    "unit.xlsx": "d018956de43ef3acffc7f0b75f8ea8efa1b8f839e881f6da4a10c717c00967eb",
+    "supplier.xlsx": "c797cd659f19034d4870b157283d522dd01868676e3ebb9da8145cdf9c5573a6",
+    "financial-account.xlsx": "3a182080a9e424883a6dd8e9d8e9e87a0c1bad3fcfc82ecafc1d96e8268a3642",
+    "product-category.xlsx": "f3c220f3be50b3da6d25dc3b054ec9674abcdac2da12ea3d55429cf7c51400e8",
+    "employee.xlsx": "b14551617bf2615417480834389015399a9f0aee4062c337832ffc6e14ec4300",
+    "warehouse.xlsx": "613eb09c5938677983c5a84bb9fb6308c35d80a4c20b4f2b8f7fb6c9c77462dc"
+  },
+  "after": {
+    "product.xlsx": "c26e76fd098ff5792cf30ba590f0a14a30ac2efe3923e9af9aaf442d18772424",
+    "customer.xlsx": "6733d6d1fef0ee391675f63e0a4e8c4fbd19c723ea4a82a1d09387b0a0ce6575",
+    "product-name.xlsx": "3ba4488944c234654208c312a2a955919387bd812bfc4869d0044f2b6d2a15a4",
+    "unit.xlsx": "d018956de43ef3acffc7f0b75f8ea8efa1b8f839e881f6da4a10c717c00967eb",
+    "supplier.xlsx": "c797cd659f19034d4870b157283d522dd01868676e3ebb9da8145cdf9c5573a6",
+    "financial-account.xlsx": "3a182080a9e424883a6dd8e9d8e9e87a0c1bad3fcfc82ecafc1d96e8268a3642",
+    "product-category.xlsx": "f3c220f3be50b3da6d25dc3b054ec9674abcdac2da12ea3d55429cf7c51400e8",
+    "employee.xlsx": "b14551617bf2615417480834389015399a9f0aee4062c337832ffc6e14ec4300",
+    "warehouse.xlsx": "613eb09c5938677983c5a84bb9fb6308c35d80a4c20b4f2b8f7fb6c9c77462dc"
+  },
+  "oldEightUnchanged": true
+}

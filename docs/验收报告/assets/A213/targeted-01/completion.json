@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:master-data",
+    "--only",
+    "scripts/a213-master-batch-name-import-regression.mjs",
+    "--only",
+    "scripts/a143-master-data-import-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T11:44:56.850651+00:00",
+  "manifestSha256": "af46b732468b30ab1634d22a5dfbb0a64504c820e333001d15d9e8c6c80b63c8",
+  "scriptSha256": "4219d232c0ea88bb3626c1d8c111984beb65b5ba5b30cbd3a46366371ab75718",
+  "exitCode": 1,
+  "finishedAt": "2026-10-04T11:49:49.801291+00:00"
+}

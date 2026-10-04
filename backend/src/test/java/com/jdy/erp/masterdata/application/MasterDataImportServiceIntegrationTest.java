@@ -86,6 +86,11 @@ class MasterDataImportServiceIntegrationTest {
                 jdbcTemplate.update("DELETE FROM md_import_batch WHERE id = ?::uuid", jobId);
             }
             jdbcTemplate.update("DELETE FROM md_product WHERE code LIKE ?", fixturePrefix + "%");
+            jdbcTemplate.update("""
+                DELETE FROM sys_operation_log
+                WHERE module_code = 'MASTER_DATA' AND action_code = 'AUDIT_MASTER_DATA' AND target_no LIKE ?
+                """, fixturePrefix + "%");
+            jdbcTemplate.update("DELETE FROM md_product_name WHERE code LIKE ?", fixturePrefix + "%");
             jdbcTemplate.update("DELETE FROM md_financial_account WHERE code LIKE ?", fixturePrefix + "%");
             jdbcTemplate.update("DELETE FROM md_employee WHERE code LIKE ?", fixturePrefix + "%");
             jdbcTemplate.update("DELETE FROM md_warehouse WHERE code LIKE ?", fixturePrefix + "%");
@@ -97,6 +102,236 @@ class MasterDataImportServiceIntegrationTest {
             TenantContext.clear();
             RequestContextHolder.resetRequestAttributes();
         }
+    }
+
+    @Test
+    void productNamePreviewReportsExactRowErrorsAndReceiptWithoutBusinessWrites() throws Exception {
+        var duplicateName = fixturePrefix + "重复名称";
+        var existingName = fixturePrefix + "既有名称";
+        var occupiedCode = fixturePrefix + "既有编码";
+        var validName = fixturePrefix + "名".repeat(200 - fixturePrefix.length());
+        createService.create("productName", Map.of("code", fixturePrefix + "LEGACY", "name", existingName));
+        createService.create("productName", Map.of("code", occupiedCode, "name", fixturePrefix + "其他旧名称"));
+        var job = preview("productName", workbook("productName", List.of(
+            Map.of("name", duplicateName),
+            Map.of("name", "  " + duplicateName + "  "),
+            Map.of("name", existingName),
+            Map.of("name", occupiedCode),
+            Map.of("name", "   ", "remark", "空白名称需要报错"),
+            Map.of("name", "名".repeat(201)),
+            Map.of("name", validName, "remark", "200字符允许预检")
+        )));
+
+        assertThat(job.status()).isEqualTo("INVALID");
+        assertThat(job.totalRows()).isEqualTo(7);
+        assertThat(job.validRows()).isOne();
+        assertThat(job.errorRows()).isEqualTo(6);
+        assertThat(job.committedRows()).isZero();
+        assertThat(job.canConfirm()).isFalse();
+        assertThat(job.rows().stream().flatMap(row -> row.errors().stream()).toList())
+            .extracting(MasterDataImportWorkbookService.RowError::rowNo,
+                MasterDataImportWorkbookService.RowError::field, MasterDataImportWorkbookService.RowError::code)
+            .containsExactly(
+                org.assertj.core.groups.Tuple.tuple(3, "name", "DUPLICATE_FILE_NAME"),
+                org.assertj.core.groups.Tuple.tuple(4, "name", "DUPLICATE_FILE_NAME"),
+                org.assertj.core.groups.Tuple.tuple(5, "name", "DUPLICATE_DATABASE_NAME"),
+                org.assertj.core.groups.Tuple.tuple(6, "name", "DUPLICATE_DATABASE_NAME"),
+                org.assertj.core.groups.Tuple.tuple(7, "name", "REQUIRED"),
+                org.assertj.core.groups.Tuple.tuple(8, "name", "TOO_LONG")
+            );
+        assertThat(job.rows().getLast().payload()).containsEntry("name", validName).containsEntry("code", validName);
+        assertThat(masterCount("productName", duplicateName)).isZero();
+        assertThat(masterCount("productName", validName)).isZero();
+        assertThat(masterCount("productName", fixturePrefix + "LEGACY")).isOne();
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT name FROM md_product_name WHERE code = ?", String.class, occupiedCode
+        )).isEqualTo(fixturePrefix + "其他旧名称");
+        assertThatThrownBy(() -> importService.confirm(job.id(), 1, 100))
+            .isInstanceOf(ResponseStatusException.class)
+            .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(409));
+        assertThat(confirmLogCount(job.id())).isZero();
+
+        var receipt = importService.errorReceipt(job.id());
+        try (var workbook = new XSSFWorkbook(new ByteArrayInputStream(receipt.bytes()))) {
+            var sheet = workbook.getSheet("错误回执");
+            assertThat(sheet.getLastRowNum()).isEqualTo(7);
+            for (int index = 0; index < 6; index++) {
+                assertThat(sheet.getRow(index + 2).getCell(0).getNumericCellValue()).isEqualTo(index + 3);
+                assertThat(sheet.getRow(index + 2).getCell(2).getStringCellValue()).isEqualTo("name");
+            }
+            assertThat(sheet.getRow(2).getCell(1).getStringCellValue()).isEqualTo(duplicateName);
+            assertThat(sheet.getRow(4).getCell(3).getStringCellValue()).isEqualTo("DUPLICATE_DATABASE_NAME");
+        }
+    }
+
+    @Test
+    void productNameConfirmCreatesDraftAndOnlyAuditedNameAllowsProductImport() throws Exception {
+        var name = fixturePrefix + "名".repeat(200 - fixturePrefix.length());
+        var category = fixturePrefix + "NAME-CAT";
+        var unit = fixturePrefix + "NAME-UNIT";
+        var product = fixturePrefix + "NAME-PRODUCT";
+        createService.create("productCategory", Map.of("code", category, "name", category));
+        createService.create("unit", Map.of("code", unit));
+        jdbcTemplate.update("UPDATE md_product_category SET audit_status = 'AUDITED' WHERE code = ?", category);
+        jdbcTemplate.update("UPDATE md_unit SET audit_status = 'AUDITED' WHERE code = ?", unit);
+        var job = preview("productName", workbook("productName", List.of(
+            Map.of("name", "  " + name + "  ", "remark", "  名称备注  ")
+        )));
+        assertThat(job.status()).isEqualTo("VALIDATED");
+        assertThat(job.rows()).singleElement().satisfies(row -> {
+            assertThat(row.businessCode()).isEqualTo(name);
+            assertThat(row.payload()).containsEntry("code", name).containsEntry("name", name)
+                .containsEntry("remark", "名称备注");
+        });
+        assertThat(masterCount("productName", name)).isZero();
+
+        assertThat(importService.confirm(job.id(), 1, 100).status()).isEqualTo("COMMITTED");
+        assertThat(importService.confirm(job.id(), 1, 100).committedRows()).isOne();
+        assertDraft("productName", name, true);
+        assertThat(masterCount("productName", name)).isOne();
+        assertThat(confirmLogCount(job.id())).isOne();
+        assertThat(batch(job.id())).containsEntry("rowsPayload", "[]");
+        assertThat(jdbcTemplate.queryForObject("SELECT remark FROM md_product_name WHERE code = ?", String.class, name))
+            .isEqualTo("名称备注");
+
+        var productBytes = workbook("product", List.of(Map.of(
+            "code", product, "name", name, "category", category, "unit", unit
+        )));
+        var draftNameJob = preview("product", productBytes);
+        assertThat(draftNameJob.status()).isEqualTo("INVALID");
+        assertThat(draftNameJob.rows()).singleElement().satisfies(row -> assertThat(row.errors())
+            .extracting(MasterDataImportWorkbookService.RowError::field).containsExactly("name"));
+        assertThat(masterCount("product", product)).isZero();
+
+        mockMvc.perform(post("/api/master-data/productName/{code}/audit", name).session(admin))
+            .andExpect(status().isOk());
+        bind(admin);
+        var auditedNameJob = preview("product", productBytes);
+        assertThat(auditedNameJob.status()).isEqualTo("VALIDATED");
+        assertThat(importService.confirm(auditedNameJob.id(), 1, 100).committedRows()).isOne();
+        assertDraft("product", product, true);
+    }
+
+    @Test
+    void productNameConfirmRevalidatesNameDriftAndLeavesWholeBatchUnwritten() throws Exception {
+        var freeName = fixturePrefix + "DRIFT-FREE";
+        var occupiedName = fixturePrefix + "DRIFT-OCCUPIED";
+        var job = preview("productName", workbook("productName", List.of(
+            Map.of("name", freeName), Map.of("name", occupiedName)
+        )));
+        createService.create("productName", Map.of("code", fixturePrefix + "DRIFT-LEGACY", "name", occupiedName));
+
+        assertThatThrownBy(() -> importService.confirm(job.id(), 1, 100))
+            .isInstanceOf(ResponseStatusException.class)
+            .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(409));
+        var stale = importService.get(job.id(), 1, 100);
+        assertThat(stale.status()).isEqualTo("STALE");
+        assertThat(stale.canConfirm()).isFalse();
+        assertThat(stale.rows().get(1).errors())
+            .extracting(MasterDataImportWorkbookService.RowError::rowNo,
+                MasterDataImportWorkbookService.RowError::field, MasterDataImportWorkbookService.RowError::code)
+            .containsExactly(org.assertj.core.groups.Tuple.tuple(4, "name", "DUPLICATE_DATABASE_NAME"));
+        assertThat(masterCount("productName", freeName)).isZero();
+        assertThat(masterCount("productName", occupiedName)).isZero();
+        assertThat(masterCount("productName", fixturePrefix + "DRIFT-LEGACY")).isOne();
+        assertThat(confirmLogCount(job.id())).isZero();
+    }
+
+    @Test
+    void productNameFailureAfterFirstInsertRollsBackEveryRow() throws Exception {
+        var firstName = fixturePrefix + "ROLLBACK-NAME-1";
+        var secondName = fixturePrefix + "ROLLBACK-NAME-2";
+        var job = preview("productName", workbook("productName", List.of(
+            Map.of("name", firstName), Map.of("name", secondName)
+        )));
+        installProductNameInsertFailureTrigger(secondName);
+        try {
+            assertThatThrownBy(() -> importService.confirm(job.id(), 1, 100))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(500));
+        } finally {
+            dropTestDatabaseGuards();
+        }
+        assertThat(masterCount("productName", firstName)).isZero();
+        assertThat(masterCount("productName", secondName)).isZero();
+        assertThat(confirmLogCount(job.id())).isZero();
+        assertThat(batch(job.id())).containsEntry("status", "FAILED").containsEntry("committedRows", 0);
+    }
+
+    @Test
+    void productNameConfirmationLogFailureRollsBackRowsAndCommittedState() throws Exception {
+        var name = fixturePrefix + "LOG-ROLLBACK-NAME";
+        var job = preview("productName", workbook("productName", List.of(Map.of("name", name))));
+        installConfirmationLogFailureTrigger();
+        try {
+            assertThatThrownBy(() -> importService.confirm(job.id(), 1, 100))
+                .isInstanceOf(ResponseStatusException.class)
+                .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(500));
+        } finally {
+            dropTestDatabaseGuards();
+        }
+        assertThat(masterCount("productName", name)).isZero();
+        assertThat(confirmLogCount(job.id())).isZero();
+        assertThat(batch(job.id())).containsEntry("status", "FAILED").containsEntry("committedRows", 0);
+    }
+
+    @Test
+    void productNameConcurrentConfirmCommitsExactlyOnce() throws Exception {
+        var name = fixturePrefix + "CONCURRENT-NAME";
+        var job = preview("productName", workbook("productName", List.of(Map.of("name", name))));
+        var advisoryLockKey = 213_000_143;
+        installProductNameContentionTrigger(name, advisoryLockKey);
+        var firstEntered = new CountDownLatch(1);
+        var secondEntered = new CountDownLatch(1);
+        try {
+            try (var executor = Executors.newFixedThreadPool(2)) {
+                var first = executor.submit(() -> confirmWithEntrySignal(admin, job.id(), firstEntered));
+                assertThat(firstEntered.await(10, TimeUnit.SECONDS)).isTrue();
+                assertThat(waitForAdvisoryLock(advisoryLockKey, 10, TimeUnit.SECONDS)).isTrue();
+                var second = executor.submit(() -> confirmWithEntrySignal(admin, job.id(), secondEntered));
+                assertThat(secondEntered.await(10, TimeUnit.SECONDS)).isTrue();
+                assertThatThrownBy(() -> second.get(500, TimeUnit.MILLISECONDS)).isInstanceOf(TimeoutException.class);
+                assertThat(first.get(30, TimeUnit.SECONDS).status()).isEqualTo("COMMITTED");
+                assertThat(second.get(30, TimeUnit.SECONDS).status()).isEqualTo("COMMITTED");
+            }
+        } finally {
+            bind(admin);
+            dropTestDatabaseGuards();
+        }
+        assertThat(masterCount("productName", name)).isOne();
+        assertDraft("productName", name, true);
+        assertThat(confirmLogCount(job.id())).isOne();
+        assertThat(batch(job.id())).containsEntry("status", "COMMITTED").containsEntry("committedRows", 1);
+    }
+
+    @Test
+    void productNamePreviewAccepts5000RowsAndRejects5001WithoutBusinessWrites() throws Exception {
+        var rows = new ArrayList<Map<String, String>>();
+        for (int index = 0; index < MasterDataImportDefinitionRegistry.MAX_DATA_ROWS; index++) {
+            rows.add(Map.of("name", fixturePrefix + "LIMIT-" + index));
+        }
+        var job = preview("productName", workbook("productName", rows));
+        assertThat(job.status()).isEqualTo("VALIDATED");
+        assertThat(job.totalRows()).isEqualTo(5000);
+        assertThat(job.validRows()).isEqualTo(5000);
+        assertThat(job.committedRows()).isZero();
+        assertThat(job.canConfirm()).isTrue();
+        assertThat(importService.get(job.id(), 10, 500).rows().getLast().rowNo()).isEqualTo(5002);
+
+        rows.add(Map.of("name", fixturePrefix + "LIMIT-5000"));
+        var oversized = workbook("productName", rows);
+        assertThatThrownBy(() -> preview("productName", oversized))
+            .isInstanceOf(ResponseStatusException.class)
+            .satisfies(error -> assertThat(((ResponseStatusException) error).getStatusCode().value()).isEqualTo(413));
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM md_product_name WHERE code LIKE ?", Long.class, fixturePrefix + "%"
+        )).isZero();
+        assertThat(jobIds).hasSize(1);
+        assertThat(jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM md_import_batch WHERE original_file_name = ?",
+            Long.class, fixturePrefix + "productName.xlsx"
+        )).isOne();
+        assertThat(confirmLogCount(job.id())).isZero();
     }
 
     @Test
@@ -625,6 +860,52 @@ class MasterDataImportServiceIntegrationTest {
             """);
     }
 
+    private void installProductNameInsertFailureTrigger(String failureName) {
+        dropTestDatabaseGuards();
+        jdbcTemplate.execute("""
+            CREATE FUNCTION a213_test_fail_product_name_insert()
+            RETURNS trigger
+            LANGUAGE plpgsql
+            AS $function$
+            BEGIN
+                IF NEW.name = %s THEN
+                    RAISE EXCEPTION 'A213 injected second product name insert failure'
+                        USING ERRCODE = '58000';
+                END IF;
+                RETURN NEW;
+            END
+            $function$
+            """.formatted(sqlLiteral(failureName)));
+        jdbcTemplate.execute("""
+            CREATE TRIGGER a213_test_fail_product_name_insert_trigger
+            BEFORE INSERT ON md_product_name
+            FOR EACH ROW EXECUTE FUNCTION a213_test_fail_product_name_insert()
+            """);
+    }
+
+    private void installProductNameContentionTrigger(String delayedName, int advisoryLockKey) {
+        dropTestDatabaseGuards();
+        jdbcTemplate.execute("""
+            CREATE FUNCTION a213_test_hold_product_name_insert()
+            RETURNS trigger
+            LANGUAGE plpgsql
+            AS $function$
+            BEGIN
+                IF NEW.name = %s THEN
+                    PERFORM pg_advisory_xact_lock(%d);
+                    PERFORM pg_sleep(2);
+                END IF;
+                RETURN NEW;
+            END
+            $function$
+            """.formatted(sqlLiteral(delayedName), advisoryLockKey));
+        jdbcTemplate.execute("""
+            CREATE TRIGGER a213_test_hold_product_name_insert_trigger
+            BEFORE INSERT ON md_product_name
+            FOR EACH ROW EXECUTE FUNCTION a213_test_hold_product_name_insert()
+            """);
+    }
+
     private void installConfirmationLogFailureTrigger() {
         dropTestDatabaseGuards();
         jdbcTemplate.execute("""
@@ -720,6 +1001,10 @@ class MasterDataImportServiceIntegrationTest {
     }
 
     private void dropTestDatabaseGuards() {
+        jdbcTemplate.execute("DROP TRIGGER IF EXISTS a213_test_fail_product_name_insert_trigger ON md_product_name");
+        jdbcTemplate.execute("DROP TRIGGER IF EXISTS a213_test_hold_product_name_insert_trigger ON md_product_name");
+        jdbcTemplate.execute("DROP FUNCTION IF EXISTS a213_test_fail_product_name_insert()");
+        jdbcTemplate.execute("DROP FUNCTION IF EXISTS a213_test_hold_product_name_insert()");
         jdbcTemplate.execute("DROP TRIGGER IF EXISTS a143_test_fail_customer_insert_trigger ON md_customer");
         jdbcTemplate.execute("DROP TRIGGER IF EXISTS a143_test_hold_customer_insert_trigger ON md_customer");
         jdbcTemplate.execute("DROP TRIGGER IF EXISTS a143_test_fail_confirmation_log_trigger ON sys_operation_log");
@@ -805,6 +1090,7 @@ class MasterDataImportServiceIntegrationTest {
     private String tableName(String type) {
         return switch (type) {
             case "product" -> "md_product";
+            case "productName" -> "md_product_name";
             case "productCategory" -> "md_product_category";
             case "unit" -> "md_unit";
             case "customer" -> "md_customer";

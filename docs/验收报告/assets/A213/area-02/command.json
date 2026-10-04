@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:master-data",
+    "--only",
+    "scripts/a209-master-maintenance-regression.mjs",
+    "--only",
+    "scripts/a210-material-capability-regression.mjs",
+    "--only",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "--only",
+    "scripts/a212-product-attachments-regression.mjs"
+  ],
+  "startedAt": "2026-10-04T12:38:32.496968+00:00",
+  "resultPath": "verification/regression-tier-area-master-data-selected-4-08336668028a3a11-latest.json",
+  "selectionSha256": "72c339e62dbc181c6672a9a1bc596f632b0b1b2cabb9ef6efb95864aab29b84a"
+}

@@ -52,6 +52,15 @@ const yesNo = (key, label, defaultValue) => option(
 
 const templates = [
   {
+    type: "productName",
+    slug: "product-name",
+    title: "物料名称",
+    fields: [
+      text("name", "物料名称", true, "去除首尾空白后最多 200 个字符；名称同时作为编码，文件内及当前账套内均须唯一。导入为草稿，明确审核后才能用于物料导入。", 32),
+      text("remark", "备注", false, "可选说明，最多 32,767 个字符。", 40),
+    ],
+  },
+  {
     type: "productCategory",
     slug: "product-category",
     title: "物料类别",
@@ -457,11 +466,17 @@ async function verifyAndRender(definition, filePath) {
   };
 }
 
+const requestedTypes = process.argv.slice(2);
+if (requestedTypes.length > 1 || requestedTypes.some((argument) => argument !== "--only=productName")) {
+  throw new Error("Only the optional --only=productName argument is supported");
+}
+const selectedTemplates = requestedTypes.length ? templates.filter((definition) => definition.type === "productName") : templates;
+
 await fs.mkdir(outputDir, { recursive: true });
 await fs.mkdir(qaDir, { recursive: true });
 const inspections = [];
 
-for (const definition of templates) {
+for (const definition of selectedTemplates) {
   const workbook = buildWorkbook(definition);
   const filePath = path.join(outputDir, `${definition.slug}.xlsx`);
   const output = await SpreadsheetFile.exportXlsx(workbook);

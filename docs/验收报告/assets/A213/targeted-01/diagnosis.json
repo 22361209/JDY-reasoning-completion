@@ -1,0 +1,17 @@
+{
+  "sourceSha256": "4219d232c0ea88bb3626c1d8c111984beb65b5ba5b30cbd3a46366371ab75718",
+  "scriptRun": "b6903f4377d07111",
+  "parentRunId": "9bc60d0b5ecf4dfca46e765d57628f6c",
+  "passedBatchAssertions": 7,
+  "uiScreenshots": 7,
+  "rootViewed": [
+    "batch-200-two-failures.png",
+    "old-state-does-not-authorize-retry.png"
+  ],
+  "failurePhase": "name-import",
+  "cause": "name list click testid is displayed name, fixture has a different legacy code",
+  "businessCleanup": true,
+  "unknownOutcome": false,
+  "parentClosures": true,
+  "runnerLogNote": "outer log existed empty before suite and was restored by existing artifact baseline; canonical parent and child receipts retained"
+}

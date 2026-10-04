@@ -1,0 +1,6 @@
+{
+  "ok": false,
+  "stage": "container-id-observer",
+  "cause": "docker ps default short IDs compared to full inspect IDs",
+  "businessOrMigrationRerun": false
+}

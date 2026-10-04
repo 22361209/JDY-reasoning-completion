@@ -1,0 +1,2766 @@
+{
+  "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+  "generatedAt": "2026-10-04T12:35:41.632Z",
+  "tier": "area:master-data",
+  "resultTier": "area:master-data-selected-35-d73ac4d82bb94586",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a59-formal-login-regression.mjs",
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "scripts/a26-selector-next-field-regression.mjs",
+      "scripts/a56-backend-permission-guard-regression.mjs",
+      "scripts/a96-master-selector-dialog-regression.mjs",
+      "scripts/a103-price-memory-regression.mjs",
+      "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "scripts/a115-metadata-definition-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "scripts/a160-master-data-publication-regression.mjs",
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a143-master-data-import-migration-regression.mjs",
+      "scripts/a184-a166-usability-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a209-master-maintenance-regression.mjs",
+      "scripts/a210-material-capability-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a212-product-attachments-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a59-formal-login-regression.mjs",
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "scripts/a26-selector-next-field-regression.mjs",
+      "scripts/a56-backend-permission-guard-regression.mjs",
+      "scripts/a96-master-selector-dialog-regression.mjs",
+      "scripts/a103-price-memory-regression.mjs",
+      "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "scripts/a115-metadata-definition-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "scripts/a160-master-data-publication-regression.mjs",
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a143-master-data-import-migration-regression.mjs",
+      "scripts/a184-a166-usability-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a209-master-maintenance-regression.mjs",
+      "scripts/a210-material-capability-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a212-product-attachments-regression.mjs"
+    ]
+  },
+  "ok": false,
+  "total": 32,
+  "expectedTotal": 35,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 3,
+  "startedAt": "2026-10-04T12:05:28.648Z",
+  "finishedAt": "2026-10-04T12:35:41.632Z",
+  "resultPath": "verification/regression-tier-area-master-data-selected-35-d73ac4d82bb94586-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "availableAreas": [
+    "finance",
+    "inventory",
+    "lifecycle",
+    "master-data",
+    "print",
+    "production",
+    "purchase",
+    "reports",
+    "sales",
+    "security",
+    "system",
+    "table"
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T12:06:01.637Z",
+    "workspaceRoot": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "tier": "area:master-data",
+    "apiBase": "http://127.0.0.1:8080",
+    "frontendBase": "http://127.0.0.1:5173",
+    "frontendProcessCwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+    "frontendProxyTarget": "http://127.0.0.1:8080",
+    "frontendRequired": true,
+    "expectedBuildFingerprint": "d45bff027aa43d0c4ab38cf7cc5786c29f2b02db9720ff8082e506d96f6d45a4",
+    "directBuildFingerprint": "d45bff027aa43d0c4ab38cf7cc5786c29f2b02db9720ff8082e506d96f6d45a4",
+    "frontendBuildFingerprint": "d45bff027aa43d0c4ab38cf7cc5786c29f2b02db9720ff8082e506d96f6d45a4",
+    "inventoryFixtureCapability": true,
+    "sharedAdminLoginGuard": true,
+    "tenant": {
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    },
+    "user": {
+      "mode": "suite-tombstone-admin",
+      "roleCode": "ADMIN",
+      "fixtureUserId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "fixtureRequestFenceGeneration": 860
+    },
+    "fixtureControl": {
+      "fixtureLedgerWriter": {},
+      "fixtureLedgerRunId": "b6ec7846d8c14b1daf1d82be07b6169c",
+      "autoManageRequestFence": true
+    },
+    "sessionIsolation": {
+      "mode": "suite-tombstone-admin",
+      "cleanupVerified": true
+    },
+    "requiredAdminPermissions": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "permissionCatalogCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "adminPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "sessionPermissionCodes": [
+      "document.lock.override",
+      "finance.cash_transfer.audit",
+      "finance.report.view",
+      "finance.settle",
+      "inventory.opening_stock.manage",
+      "inventory.other_stock_in.audit",
+      "inventory.other_stock_out.audit",
+      "inventory.stock.view",
+      "inventory.stock_alert.manage",
+      "inventory.stock_count.audit",
+      "inventory.stock_count_gain.audit",
+      "inventory.stock_count_loss.audit",
+      "inventory.stock_transfer.audit",
+      "master.data.manage",
+      "production.document.audit",
+      "production.task.audit",
+      "purchase.in.audit",
+      "purchase.order.audit",
+      "purchase.return.audit",
+      "sales.order.audit",
+      "sales.out.audit",
+      "system.account_set.manage",
+      "system.audit_log.view",
+      "system.notification_provider.manage",
+      "system.numbering_rule.manage",
+      "system.print_template.manage",
+      "system.role_permission.manage",
+      "system.security.manage"
+    ],
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "redisTarget": {
+      "container": "jdy-erp-redis",
+      "database": 0
+    },
+    "sharedAdminSessionInvariant": {
+      "database": {
+        "userIdDigest": "bb8c349ab82771676f71a1869d24d26cfcfbbb92b9420467d4982cfd51cfdf67",
+        "enabled": true,
+        "passwordHashDigest": "a9f5503627902b4b8faedfb58c52ed63b070446288df0862477d15eab27a9c1e",
+        "failedLoginCount": 0,
+        "lockedUntilDigest": null,
+        "lastLoginAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "defaultAccountSetIdDigest": "7ac1b8d7010bb6cd3a3e84e7f90136b880bbc899e428ece49333372911ab9052",
+        "activeSessionTokenDigest": "130504cbb26508765dba7c8ec10c257c0921c3434f2ed6db1dcc12ee18f3a77f",
+        "activeSessionStartedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "lastSessionReplacedAtDigest": "1eb414c448807268d7fe669ad0cfbef64e547bc9c30410c6db625f1e9121cdde",
+        "sessionGeneration": 0,
+        "roleCount": 1,
+        "roleDigest": "735d724bec47db0dd5b14836529eb58469b40eb21cfb544555cecb268db0a306",
+        "grantCount": 1,
+        "grantDigest": "22f0ea17fc85135424d74f438771467b934c47eb2e6ea7b36eb3e5ae70a05d38",
+        "scopeCount": 1,
+        "scopeDigest": "45d974f0ca3209d77b5c2821e6fce9f18c3319391f09d25da4443044a91b0fd3"
+      },
+      "redis": {
+        "target": {
+          "container": "jdy-erp-redis",
+          "database": 0
+        },
+        "capturedAtEpochMs": 1791115561631,
+        "primarySessions": [],
+        "relatedKeys": [],
+        "expirationMembers": []
+      }
+    },
+    "adminCredentialContract": {
+      "scannedScripts": 35,
+      "spawnedBackendExclusions": [
+        "scripts/a143-master-data-import-migration-regression.mjs"
+      ],
+      "mainCredentialScripts": [
+        "scripts/a103-price-memory-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "scripts/a116-production-plan-pushdown-regression.mjs",
+        "scripts/a116b-production-source-chain-regression.mjs",
+        "scripts/a138-master-data-sparse-patch-regression.mjs",
+        "scripts/a140-employee-financial-account-regression.mjs",
+        "scripts/a160-master-data-publication-regression.mjs",
+        "scripts/a184-a166-usability-regression.mjs",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs",
+        "scripts/a209-master-maintenance-regression.mjs",
+        "scripts/a210-material-capability-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a212-product-attachments-regression.mjs",
+        "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+        "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+        "scripts/a26-selector-next-field-regression.mjs",
+        "scripts/a56-backend-permission-guard-regression.mjs",
+        "scripts/a59-formal-login-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a96-master-selector-dialog-regression.mjs"
+      ],
+      "violations": [],
+      "auditedLocalDependencies": 20
+    },
+    "roleMutationScripts": [
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs"
+    ],
+    "directSqlRoleMutationScripts": [
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs"
+    ],
+    "securityMutationScripts": [],
+    "sharedStateMutationScripts": [
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs"
+    ],
+    "cleanWorktree": null
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a59-formal-login-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "4285d771768b420d380308f1c4e549d1919c471e5360ff37368a6cd84ae692a7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a90-numbering-regression.mjs",
+        "available": true,
+        "bytes": 1611,
+        "sha256": "1643cac144c487e3552ce017329be0a4c589038b13411d4a8ae1b753c87e4183",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a85-finance-posting-regression.mjs",
+        "available": true,
+        "bytes": 7624,
+        "sha256": "7cd6c673b593741a3f2b4641cd43072049b5a5fdf7bf3cd15c479473383ea223",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 6,
+          "active": 6,
+          "completed": 6,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 6,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a86-other-stock-in-regression.mjs",
+        "available": true,
+        "bytes": 30671,
+        "sha256": "9d1f8cfa2bd9943124cab8386f80d4ddc7c669f0bf77ab4c82b639f37abd8b75",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 29,
+          "active": 29,
+          "completed": 29,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 29,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a87-other-stock-out-regression.mjs",
+        "available": true,
+        "bytes": 39690,
+        "sha256": "51f80f8f5ff76ea95c51d8557df3ac1912f30aefaf881e01bb41e13815066aac",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 38,
+          "active": 38,
+          "completed": 38,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 38,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "available": true,
+        "bytes": 1628,
+        "sha256": "93247aeb6bffab2482c0fb72f2d6a2b8d7a0a469028e7a1bac4e6fbd0cee0696",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a94-tax-amount-regression.mjs",
+        "available": true,
+        "bytes": 1612,
+        "sha256": "9dda916658e4718cedc7259f27895ec8873cf128b3d53aaa77094cc22cdb6c31",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a105-bill-lifecycle-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "eabc3effc21c8487b19c5d2f93bebacf18a048275435c70873bdc32a578a5d0a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "available": true,
+        "bytes": 5633,
+        "sha256": "d789900793a37adec19249d9cacad4d3bfc74d8a46d0978fac020ecb1b785cba",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a110-table-display-brand-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "5740fd6b0ee63f63a538cbd89a698a0987269439d5f6dbd40bb510ae4ef2d8d3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a176-uat-defects-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "7a6ed2e7a8061d9e012a2ac9dfa05a57a63f513d6c2c20ad9ee6ac1612d209d1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a179-warehouse-selector-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "886cd991014405103602ae4eb9e0e2f2b8dc990997c51f107d14464ff7fca1b3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "available": true,
+        "bytes": 1636,
+        "sha256": "ed74ce9c4b0e032bd33183c5f81b036c985d9d50f107e08a10b56924f6be4e61",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+        "available": true,
+        "bytes": 1633,
+        "sha256": "bd05c9c613c6e7db1175bcac9a605f243501325e09bbd906ca94d31f0ddc0634",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+        "available": true,
+        "bytes": 1631,
+        "sha256": "bb3ad700782ff17728252d10e9462795e9964f1c3e0e871d746fe9c6ad06769c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a26-selector-next-field-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "c02ccf390204fbba02b8afc2de4be9310d9180302f4bcdb2839d1cf17edcff23",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a56-backend-permission-guard-regression.mjs",
+        "available": true,
+        "bytes": 136645,
+        "sha256": "1ddfc05cb84a8a20f12e15c0450a8216c3a2e413f38ead18405fd279b9f3542c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 140,
+          "active": 140,
+          "completed": 140,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 19,
+            "redis-cli": 121,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a96-master-selector-dialog-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "3256ca1d54b3a45e3d39b7ad661a33810a320313384346ebad2640cce75faeac",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a103-price-memory-regression.mjs",
+        "available": true,
+        "bytes": 1615,
+        "sha256": "89804e47b185cae20024608c290000bcdd10bc72a264b8f9d1cac1f610d2bc52",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "32a149d062d0c1c4a6351442f062cf131caac8e7ead2afc400e7efeaadb0d726",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a115-metadata-definition-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "f767720f332308107c7c84e65781ca5ddff29f3fcf2c15de347b9ab617f47754",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a116-production-plan-pushdown-regression.mjs",
+        "available": true,
+        "bytes": 1627,
+        "sha256": "fac3d03d1333ef99aefb705642ea691ac3b071e6266ef3036bee395bb50a5ecf",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a116b-production-source-chain-regression.mjs",
+        "available": true,
+        "bytes": 1627,
+        "sha256": "b704908d27c36f7e8ad236506fad04f1e7060cce3238cb2bfd26839e3c748091",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a138-master-data-sparse-patch-regression.mjs",
+        "available": true,
+        "bytes": 1627,
+        "sha256": "14866b09f804fa6eef8207ec850ed19fa70163049e29008fdbb625ca1ccc7f87",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a160-master-data-publication-regression.mjs",
+        "available": true,
+        "bytes": 1626,
+        "sha256": "c8a636d5443ede4bf4521436bd44df9bbe91b299cb06a24ce5b3594715ef620c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a140-employee-financial-account-regression.mjs",
+        "available": true,
+        "bytes": 249228,
+        "sha256": "8767a4a1de39b80a2405d0dbc69f6df783449d7b56ac9c881ea54a91176adafe",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 255,
+          "active": 255,
+          "completed": 255,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 70,
+            "redis-cli": 185,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a143-master-data-import-migration-regression.mjs",
+        "available": true,
+        "bytes": 61512,
+        "sha256": "89274e7deed10bea9d50aff8efd41a7b355d54b8ff1d2ac8d995d319feb34450",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 60,
+          "active": 60,
+          "completed": 60,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 50,
+            "redis-cli": 6,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a184-a166-usability-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "33a7ea584e0948c6cf6892cb16df35a6b8927d8cfd38e72707a8813484e774c9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a186-selector-bom-regression.mjs",
+        "available": true,
+        "bytes": 1615,
+        "sha256": "504ab8c8ab7c7781e24b56868cf7870e88e78f1b4d7330dcfecfd326cba0cd57",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a186-permission-masterdata-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "ac6851e835aadcc8a507ce16a7d32498bb4aabeee905f16baa6047be2ee7ae2b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a198-database-pagination-regression.mjs",
+        "available": true,
+        "bytes": 435056,
+        "sha256": "c447e3faf4883571656c7b9e3ee19b6eea5cb72c165d75977a5d55cda4ef8fda",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 450,
+          "active": 450,
+          "completed": 450,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 44,
+            "redis-cli": 406,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a209-master-maintenance-regression.mjs",
+        "available": true,
+        "bytes": 430170,
+        "sha256": "904094f67a58ea42d107acb1bcfc4151696830f98a1054a3e2cfa1e541341b9c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 445,
+          "active": 445,
+          "completed": 445,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 42,
+            "redis-cli": 403,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "716766a972b3926bba177c31ca9570ba952c0996816b00d9223442c370d04bf6",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 39,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0,
+      "diagnostics": []
+    }
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 71,
+    "exposedFiles": [],
+    "remediatedFiles": [],
+    "classificationErrors": [],
+    "cleanupErrors": [],
+    "residueFiles": []
+  },
+  "terminationSignal": null,
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-04T12:35:28.952Z",
+    "rolePermissionMatrix": {
+      "ADMIN": {
+        "enabled": true,
+        "permissionCodes": [
+          "document.lock.override",
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "master.data.manage",
+          "production.document.audit",
+          "production.task.audit",
+          "purchase.in.audit",
+          "purchase.order.audit",
+          "purchase.return.audit",
+          "sales.order.audit",
+          "sales.out.audit",
+          "system.account_set.manage",
+          "system.audit_log.view",
+          "system.notification_provider.manage",
+          "system.numbering_rule.manage",
+          "system.print_template.manage",
+          "system.role_permission.manage",
+          "system.security.manage"
+        ]
+      },
+      "FINANCE": {
+        "enabled": true,
+        "permissionCodes": [
+          "finance.cash_transfer.audit",
+          "finance.report.view",
+          "finance.settle",
+          "system.audit_log.view"
+        ]
+      },
+      "WAREHOUSE": {
+        "enabled": true,
+        "permissionCodes": [
+          "inventory.opening_stock.manage",
+          "inventory.other_stock_in.audit",
+          "inventory.other_stock_out.audit",
+          "inventory.stock.view",
+          "inventory.stock_alert.manage",
+          "inventory.stock_count.audit",
+          "inventory.stock_count_gain.audit",
+          "inventory.stock_count_loss.audit",
+          "inventory.stock_transfer.audit",
+          "production.document.audit",
+          "purchase.in.audit",
+          "sales.out.audit"
+        ]
+      }
+    },
+    "securitySettings": {
+      "repeatedLoginPolicy": "SINGLE_ACTIVE",
+      "sessionTimeoutMinutes": 30,
+      "sessionTimeoutSeconds": 1800,
+      "passwordPolicy": {
+        "minLength": 8,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireDigit": true,
+        "requireSymbol": true
+      }
+    },
+    "cleanWorktree": null
+  },
+  "results": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7432,
+      "startedAt": "2026-10-04T12:06:02.530Z",
+      "finishedAt": "2026-10-04T12:06:09.962Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120604\",\n  \"generatedAt\": \"2026-10-04T12:06:08.814Z\",\n  \"preLoginManagedUsersStatus\": 401,\n  \"adminManagedUsersStatus\": 200,\n  \"postLogoutManagedUsersStatus\": 401,\n  \"warehouseManagedUsersStatus\": 403,\n  \"screenshots\": [\n    \"verification/playwright/a59-formal-login-page-20261004120604.png\",\n    \"verification/playwright/a59-formal-login-admin-20261004120604.png\",\n    \"verification/playwright/a59-formal-login-warehouse-20261004120604.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a59-formal-login-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "4285d771768b420d380308f1c4e549d1919c471e5360ff37368a6cd84ae692a7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9650,
+      "startedAt": "2026-10-04T12:06:10.173Z",
+      "finishedAt": "2026-10-04T12:06:19.823Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120611\",\n  \"generatedAt\": \"2026-10-04T12:06:18.529Z\",\n  \"ok\": true,\n  \"backend\": {\n    \"previewStatus\": 410,\n    \"first\": \"XSDD000465\",\n    \"second\": \"XSDD000466\",\n    \"collisionStatus\": 409,\n    \"manualStatus\": 409,\n    \"deleteCandidate\": \"XSDD000467\",\n    \"afterDelete\": \"XSDD000468\"\n  },\n  \"salesOutDirect\": {\n    \"billNo\": \"\",\n    \"sourceOrderNo\": \"\",\n    \"partyCode\": \"\",\n    \"productCode\": \"\",\n    \"warehouseCode\": \"\",\n    \"qty\": \"0\",\n    \"unitPrice\": \"0\",\n    \"screenshot\": \"verification/playwright/a90-sales-out-direct-new-20261004120611.png\"\n  },\n  \"salesOrderDirect\": {\n    \"billNo\": \"\",\n    \"productCode\": \"\",\n    \"warehouseCode\": \"\",\n    \"qty\": \"0\",\n    \"unitPrice\": \"0\",\n    \"partyAfterCancel\": \"KH-001\",\n    \"billNoAfterConfirm\": \"\",\n    \"partyAfterConfirm\": \"\",\n    \"screenshot\": \"verification/playwright/a90-sales-order-direct-new-20261004120611.png\"\n  },\n  \"expectedFormat\": \"fixed prefix + 6-digit zero-padded sequence without hyphen\"\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a90-numbering-regression.mjs",
+        "available": true,
+        "bytes": 1611,
+        "sha256": "1643cac144c487e3552ce017329be0a4c589038b13411d4a8ae1b753c87e4183",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 37455,
+      "startedAt": "2026-10-04T12:06:20.025Z",
+      "finishedAt": "2026-10-04T12:06:57.480Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120621\",\n  \"generatedAt\": \"2026-10-04T12:06:22.084Z\",\n  \"ok\": true,\n  \"data\": {\n    \"salesOutAudited\": \"XSCKD000188\",\n    \"salesOutReverse\": \"XSCKD000189\",\n    \"salesOutRedSource\": \"XSCKD000190\",\n    \"salesOutRed\": \"XSCKD000191\",\n    \"purchaseInAudited\": \"CGRK000107\",\n    \"purchaseInReverse\": \"CGRK000108\",\n    \"purchaseInRedSource\": \"CGRK000109\",\n    \"purchaseInRed\": \"CGRK000110\",\n    \"redLifecycle\": {\n      \"salesOut\": {\n        \"billNo\": \"XSCKD000191\",\n        \"draftStatus\": \"DRAFT\",\n        \"auditedStatus\": \"AUDITED\",\n        \"financeRowCountBeforeAudit\": 157,\n        \"completeFinanceStateUnchangedBeforeAudit\": true,\n        \"matchingFinanceRowsBeforeAudit\": 0\n      },\n      \"purchaseIn\": {\n        \"billNo\": \"CGRK000110\",\n        \"draftStatus\": \"DRAFT\",\n        \"auditedStatus\": \"AUDITED\",\n        \"financeRowCountBeforeAudit\": 103,\n        \"completeFinanceStateUnchangedBeforeAudit\": true,\n        \"matchingFinanceRowsBeforeAudit\": 0\n      }\n    },\n    \"expectedReceivableAmount\": 235.04,\n    \"expectedPayableAmount\": 370.64\n  },\n  \"retiredEndpoints\": {\n    \"receivableFromSalesOrderStatus\": 404,\n    \"payableFromPurchaseOrderStatus\": 404\n  },\n  \"receivableBills\": [\n    {\n      \"billNo\": \"YS-XSCKD000188\",\n      \"sourceBillNo\": \"XSCKD000188\",\n      \"amount\": \"235.04\",\n      \"status\": \"部分核销\"\n    },\n    {\n      \"billNo\": \"YS-CX-XSCKD000189\",\n      \"sourceBillNo\": \"XSCKD000189\",\n      \"amount\": \"-235.04\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YS-XSCKD000189\",\n      \"sourceBillNo\": \"XSCKD000189\",\n      \"amount\": \"235.04\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YS-HC-AZME2\",\n      \"sourceBillNo\": \"XSCKD000191\",\n      \"amount\": \"-235.04\",\n      \"status\": \"未核销\"\n    }\n  ],\n  \"payableBills\": [\n    {\n      \"billNo\": \"YF-CGRK000107\",\n      \"sourceBillNo\": \"CGRK000107\",\n      \"amount\": \"370.64\",\n      \"status\": \"部分核销\"\n    },\n    {\n      \"billNo\": \"YF-CX-CGRK000108\",\n      \"sourceBillNo\": \"CGRK000108\",\n      \"amount\": \"-370.64\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YF-CGRK000108\",\n      \"sourceBillNo\": \"CGRK000108\",\n      \"amount\": \"370.64\",\n      \"status\": \"未核销\"\n    },\n    {\n      \"billNo\": \"YF-HC-B7PNEL\",\n      \"sourceBillNo\": \"CGRK000110\",\n      \"amount\": \"-370.64\",\n      \"status\": \"未核销\"\n    }\n  ],\n  \"settlementBills\": {\n    \"receiptBillNo\": \"SKD000082\",\n    \"paymentBillNo\": \"FKD000034\",\n    \"account\": {\n      \"code\": \"A85-CNY-20261004120621\",\n      \"created\": true\n    }\n  },\n  \"screenshots\": [\n    \"verification/playwright/a85-receivable-list-20261004120621.png\",\n    \"verification/playwright/a85-payable-list-20261004120621.png\"\n  ],\n  \"cleanup\": {\n    \"attempted\": true,\n    \"remaining\": {\n      \"account\": 0,\n      \"receipt\": 0,\n      \"payment\": 0,\n      \"logs\": 0\n    },\n    \"cleanupError\": \"\"\n  },\n  \"failure\": null\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a85-finance-posting-regression.mjs",
+        "available": true,
+        "bytes": 7624,
+        "sha256": "7cd6c673b593741a3f2b4641cd43072049b5a5fdf7bf3cd15c479473383ea223",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 6,
+          "active": 6,
+          "completed": 6,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 6,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 32463,
+      "startedAt": "2026-10-04T12:06:57.683Z",
+      "finishedAt": "2026-10-04T12:07:30.146Z",
+      "stdoutTail": "[REDACTED_IDENTITY_SNAPSHOT_OUTPUT; original evidence retained locally]",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a86-other-stock-in-regression.mjs",
+        "available": true,
+        "bytes": 30671,
+        "sha256": "9d1f8cfa2bd9943124cab8386f80d4ddc7c669f0bf77ab4c82b639f37abd8b75",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 29,
+          "active": 29,
+          "completed": 29,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 29,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 39885,
+      "startedAt": "2026-10-04T12:07:30.347Z",
+      "finishedAt": "2026-10-04T12:08:10.232Z",
+      "stdoutTail": "[REDACTED_IDENTITY_SNAPSHOT_OUTPUT; original evidence retained locally]",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a87-other-stock-out-regression.mjs",
+        "available": true,
+        "bytes": 39690,
+        "sha256": "51f80f8f5ff76ea95c51d8557df3ac1912f30aefaf881e01bb41e13815066aac",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 38,
+          "active": 38,
+          "completed": 38,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 38,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9661,
+      "startedAt": "2026-10-04T12:08:10.433Z",
+      "finishedAt": "2026-10-04T12:08:20.094Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120811\",\n  \"generatedAt\": \"2026-10-04T12:08:18.459Z\",\n  \"listPushNoticeNo\": \"FHTZD000219\",\n  \"orders\": {\n    \"listPushOrderNo\": \"XSDD000472\",\n    \"sourceInputOrderNo\": \"XSDD000473\",\n    \"sourceInputNoticeNo\": \"FHTZD000217\",\n    \"customerPickOrderNo\": \"XSDD000474\",\n    \"customerPickNoticeNo\": \"FHTZD000218\",\n    \"expected\": {\n      \"products\": [\n        \"CP-001\",\n        \"PJ-014\"\n      ],\n      \"warehouses\": [\n        \"CK-001\",\n        \"CK-002\"\n      ],\n      \"qtys\": [\n        6,\n        4\n      ],\n      \"prices\": [\n        86,\n        12\n      ],\n      \"remarks\": [\n        \"A93 第一行备注\",\n        \"A93 第二行备注\"\n      ],\n      \"planDates\": [\n        \"2026-07-01\",\n        \"2026-07-02\"\n      ]\n    }\n  },\n  \"directPushLines\": {\n    \"sources\": [\n      \"XSDD000472 / #1\",\n      \"XSDD000472 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"sourceInputLines\": {\n    \"sources\": [\n      \"XSDD000473 / #1\",\n      \"XSDD000473 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"customerPickLines\": {\n    \"sources\": [\n      \"XSDD000474 / #1\",\n      \"XSDD000474 / #2\"\n    ],\n    \"products\": [\n      \"CP-001\",\n      \"PJ-014\"\n    ],\n    \"warehouses\": [\n      \"CK-001\",\n      \"CK-002\"\n    ],\n    \"qtys\": [\n      6,\n      4\n    ],\n    \"prices\": [\n      86,\n      12\n    ],\n    \"remarks\": [\n      \"A93 第一行备注\",\n      \"A93 第二行备注\"\n    ],\n    \"planDates\": [\n      \"2026-07-01\",\n      \"2026-07-02\"\n    ]\n  },\n  \"noPushConfirmDialog\": true,\n  \"screenshots\": [\n    \"verification/playwright/a93-sales-direct-push-20261004120811.png\",\n    \"verification/playwright/a93-sales-source-order-load-20261004120811.png\",\n    \"verification/playwright/a93-sales-customer-source-selector-20261004120811.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "available": true,
+        "bytes": 1628,
+        "sha256": "93247aeb6bffab2482c0fb72f2d6a2b8d7a0a469028e7a1bac4e6fbd0cee0696",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7402,
+      "startedAt": "2026-10-04T12:08:20.290Z",
+      "finishedAt": "2026-10-04T12:08:27.692Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120821\",\n  \"generatedAt\": \"2026-10-04T12:08:25.958Z\",\n  \"noticeNo\": \"FHTZD000220\",\n  \"salesOutNo\": \"XSCKD000192\",\n  \"purchaseInNo\": \"CGRK000111\",\n  \"salesExpected\": [\n    {\n      \"amount\": 200,\n      \"taxAmount\": 26,\n      \"priceTaxTotal\": 226,\n      \"taxInclusiveUnitPrice\": 113\n    },\n    {\n      \"amount\": 150,\n      \"taxAmount\": 13.5,\n      \"priceTaxTotal\": 163.5,\n      \"taxInclusiveUnitPrice\": 54.5\n    }\n  ],\n  \"salesTotal\": 389.5,\n  \"purchaseExpected\": [\n    {\n      \"amount\": 452,\n      \"taxAmount\": 58.76,\n      \"priceTaxTotal\": 510.76,\n      \"taxInclusiveUnitPrice\": 127.69\n    },\n    {\n      \"amount\": 218,\n      \"taxAmount\": 19.62,\n      \"priceTaxTotal\": 237.62,\n      \"taxInclusiveUnitPrice\": 118.81\n    }\n  ],\n  \"purchaseTotal\": 748.38,\n  \"receivable\": {\n    \"billNo\": \"YS-XSCKD000192\",\n    \"sourceBillNo\": \"XSCKD000192\",\n    \"amount\": \"389.50\"\n  },\n  \"payable\": {\n    \"billNo\": \"YF-CGRK000111\",\n    \"sourceBillNo\": \"CGRK000111\",\n    \"amount\": \"748.38\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a94-sales-tax-20261004120821.png\",\n    \"verification/playwright/a94-purchase-tax-20261004120821.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a94-tax-amount-regression.mjs",
+        "available": true,
+        "bytes": 1612,
+        "sha256": "9dda916658e4718cedc7259f27895ec8873cf128b3d53aaa77094cc22cdb6c31",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 28916,
+      "startedAt": "2026-10-04T12:08:27.890Z",
+      "finishedAt": "2026-10-04T12:08:56.806Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120829\",\n  \"generatedAt\": \"2026-10-04T12:08:54.897Z\",\n  \"assertions\": [\n    \"销售订单关闭/反关闭只作用整单，销售订单行关闭 API 已禁用\",\n    \"冻结/解冻支持表头与行级并阻断执行\",\n    \"下推可选行跳过已冻结行\",\n    \"作废需要账号密码且草稿作废成功\",\n    \"已有下游影响禁止作废\",\n    \"前端普通按钮和作废危险区二次确认可见\",\n    \"批量审核接入真实 auditDocument 提交\",\n    \"发货通知单列表返回 closeStatus/frozenStatus\",\n    \"下推按钮不再依赖 outStatus/inStatus 展示文案\",\n    \"后端作废入口强校验 voidAllowed\",\n    \"新反审核逻辑不再转入 REVERSED\",\n    \"销售订单前端不再暴露行关闭状态且下推按钮不依赖 lineCloseStatus\",\n    \"删除按钮弹出不可逆确认并接入真实 deleteDocument 提交\"\n  ],\n  \"codeContracts\": {\n    \"batchAuditSubmits\": true,\n    \"pushdownUsesRemainingQty\": true,\n    \"deliveryNoticeListLifecycleStatus\": true,\n    \"backendVoidAllowedEnforced\": true,\n    \"reverseReturnsDraft\": true,\n    \"aggregateSourceLineQuantityGuard\": true,\n    \"salesOrderLineCloseHidden\": true,\n    \"legacySalesOrderPushdownUsesAvailableNoticeQty\": true\n  },\n  \"lifecycle\": {\n    \"closeNo\": \"XSDD000475\",\n    \"freezeNo\": \"XSDD000476\",\n    \"lineBlockNo\": \"XSDD000477\",\n    \"voidNo\": \"XSDD000478\",\n    \"downstreamNo\": \"XSDD000479\",\n    \"wrongPasswordStatus\": 401,\n    \"blockedVoidStatus\": 409,\n    \"frozenAuditStatus\": 409\n  },\n  \"ui\": {\n    \"uiNo\": \"XSDD000480\",\n    \"dangerDraftNo\": \"XSDD000481\",\n    \"screenshots\": [\n      \"verification/playwright/a105-lifecycle-danger-dialog-20261004120829.png\"\n    ]\n  },\n  \"batchAuditUi\": {\n    \"draftNo\": \"XSDD000482\",\n    \"message\": \"已审核 1 张单据。\"\n  },\n  \"batchDeleteUi\": {\n    \"draftNo\": \"XSDD000483\",\n    \"message\": \"已删除 1 张草稿单据。\"\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a105-bill-lifecycle-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "eabc3effc21c8487b19c5d2f93bebacf18a048275435c70873bdc32a578a5d0a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10951,
+      "startedAt": "2026-10-04T12:08:57.007Z",
+      "finishedAt": "2026-10-04T12:09:07.958Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120858\",\n  \"generatedAt\": \"2026-10-04T12:09:05.935Z\",\n  \"orderNo\": \"XSDD000484\",\n  \"noticeNo\": \"FHTZD000223\",\n  \"outNo\": \"XSCKD000195\",\n  \"directOutBlocked\": {\n    \"ok\": true,\n    \"status\": 409\n  },\n  \"stockAssertions\": {\n    \"beforeNotice\": {\n      \"onHand\": 111943,\n      \"reserved\": 603,\n      \"available\": 111340\n    },\n    \"afterNoticeAudit\": {\n      \"onHand\": 111943,\n      \"reserved\": 610,\n      \"available\": 111333\n    },\n    \"afterOutAudit\": {\n      \"onHand\": 111936,\n      \"reserved\": 603,\n      \"available\": 111333\n    },\n    \"afterOutReverse\": {\n      \"onHand\": 111943,\n      \"reserved\": 610,\n      \"available\": 111333\n    },\n    \"invariant\": \"qty_available = qty_on_hand - qty_reserved; all non-negative\"\n  },\n  \"screenshots\": [\n    \"verification/playwright/a108-delivery-notice-stock-columns-20261004120858.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "available": true,
+        "bytes": 5633,
+        "sha256": "d789900793a37adec19249d9cacad4d3bfc74d8a46d0978fac020ecb1b785cba",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7634,
+      "startedAt": "2026-10-04T12:09:08.161Z",
+      "finishedAt": "2026-10-04T12:09:15.795Z",
+      "stdoutTail": "  \"height\": 17,\n        \"right\": 701.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 705.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 735.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 705.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 720.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 720.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 735.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 731.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 743.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryUnitPriceHeader\": {\n      \"thRect\": {\n        \"x\": 1362,\n        \"y\": 426,\n        \"width\": 112,\n        \"height\": 28.5,\n        \"right\": 1474,\n        \"bottom\": 454.5\n      },\n      \"headerRect\": {\n        \"x\": 1362.5,\n        \"y\": 426,\n        \"width\": 111,\n        \"height\": 28,\n        \"right\": 1473.5,\n        \"bottom\": 454\n      },\n      \"titleRect\": {\n        \"x\": 1370.5,\n        \"y\": 431.5,\n        \"width\": 67,\n        \"height\": 17,\n        \"right\": 1437.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 1441.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 1471.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 1441.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 1456.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 1456.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 1471.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 1467.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 1479.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryWarehouseHeader\": {\n      \"thRect\": {\n        \"x\": 504,\n        \"y\": 426,\n        \"width\": 130,\n        \"height\": 28.5,\n        \"right\": 634,\n        \"bottom\": 454.5\n      },\n      \"headerRect\": {\n        \"x\": 504.5,\n        \"y\": 426,\n        \"width\": 129,\n        \"height\": 28,\n        \"right\": 633.5,\n        \"bottom\": 454\n      },\n      \"titleRect\": {\n        \"x\": 512.5,\n        \"y\": 431.5,\n        \"width\": 85,\n        \"height\": 17,\n        \"right\": 597.5,\n        \"bottom\": 448.5\n      },\n      \"actionsRect\": {\n        \"x\": 601.5,\n        \"y\": 432,\n        \"width\": 30,\n        \"height\": 16,\n        \"right\": 631.5,\n        \"bottom\": 448\n      },\n      \"bulkRect\": {\n        \"x\": 601.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 616.5,\n        \"bottom\": 448\n      },\n      \"filterRect\": {\n        \"x\": 616.5,\n        \"y\": 432,\n        \"width\": 15,\n        \"height\": 16,\n        \"right\": 631.5,\n        \"bottom\": 448\n      },\n      \"resizerRect\": {\n        \"x\": 627.5,\n        \"y\": 426,\n        \"width\": 12,\n        \"height\": 28,\n        \"right\": 639.5,\n        \"bottom\": 454\n      },\n      \"actionsRightGapToTh\": 3,\n      \"filterRightGapToTh\": 3,\n      \"bulkRightGapToTh\": 18,\n      \"resizerCenterDeltaToThRight\": 0,\n      \"titleToActionsGap\": 4,\n      \"headerRightGapToTh\": 1\n    },\n    \"entryQtyCellHeight\": 32.5,\n    \"entryQtyInputHeight\": 28\n  },\n  \"screenshots\": [\n    \"verification/playwright/a110-after-login-brand-20261004120909.png\",\n    \"verification/playwright/a110-after-workbench-brand-20261004120909.png\",\n    \"verification/playwright/a110-after-detail-list-scrollbar-20261004120909.png\",\n    \"verification/playwright/a110-after-entry-table-scrollbar-20261004120909.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a110-table-display-brand-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "5740fd6b0ee63f63a538cbd89a698a0987269439d5f6dbd40bb510ae4ef2d8d3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3176,
+      "startedAt": "2026-10-04T12:09:15.995Z",
+      "finishedAt": "2026-10-04T12:09:19.171Z",
+      "stdoutTail": "{\"ok\":true,\"defects\":[\"UAT-DEF-001\",\"UAT-DEF-002\",\"A181-006\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a176-uat-defects-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "7a6ed2e7a8061d9e012a2ac9dfa05a57a63f513d6c2c20ad9ee6ac1612d209d1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3120,
+      "startedAt": "2026-10-04T12:09:19.367Z",
+      "finishedAt": "2026-10-04T12:09:22.487Z",
+      "stdoutTail": "{\"ok\":true,\"selector\":\"warehouse-master-selector\",\"forms\":[\"sales-quote\",\"sales-order\",\"purchase-order\",\"purchase-in\",\"sales-out\",\"outsourcing\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a179-warehouse-selector-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "886cd991014405103602ae4eb9e0e2f2b8dc990997c51f107d14464ff7fca1b3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3197,
+      "startedAt": "2026-10-04T12:09:22.690Z",
+      "finishedAt": "2026-10-04T12:09:25.887Z",
+      "stdoutTail": "{\"ok\":true,\"initialWarehouseKeyword\":\"\",\"preservedLineValue\":true,\"paths\":[\"shared-documents\",\"sales-out\"]}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "available": true,
+        "bytes": 1636,
+        "sha256": "ed74ce9c4b0e032bd33183c5f81b036c985d9d50f107e08a10b56924f6be4e61",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13639,
+      "startedAt": "2026-10-04T12:09:26.086Z",
+      "finishedAt": "2026-10-04T12:09:39.725Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120928\",\n  \"generatedAt\": \"2026-10-04T12:09:37.168Z\",\n  \"billNo\": \"XSDD000486\",\n  \"products\": [\n    {\n      \"code\": \"000-A23-A-20261004120928\",\n      \"name\": \"A23候选商品20261004120928\",\n      \"spec\": \"粗牙 / 左\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    },\n    {\n      \"code\": \"000-A23-B-20261004120928\",\n      \"name\": \"A23候选商品20261004120928\",\n      \"spec\": \"细牙 / 右\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    }\n  ],\n  \"linesAfterPaste\": [\n    {\n      \"productCode\": \"000-A23-A-20261004120928\",\n      \"productName\": \"A23候选商品20261004120928\",\n      \"spec\": \"粗牙 / 左\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 2,\n      \"unitPrice\": 31,\n      \"amount\": \"62.00\"\n    },\n    {\n      \"productCode\": \"000-A23-B-20261004120928\",\n      \"productName\": \"A23候选商品20261004120928\",\n      \"spec\": \"细牙 / 右\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 3,\n      \"unitPrice\": 37,\n      \"amount\": \"111.00\"\n    }\n  ],\n  \"totalAfterPaste\": \"195.49\",\n  \"savedLines\": [\n    {\n      \"productCode\": \"000-A23-A-20261004120928\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 2,\n      \"unitPrice\": 31\n    },\n    {\n      \"productCode\": \"000-A23-B-20261004120928\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 3,\n      \"unitPrice\": 37\n    }\n  ],\n  \"screenshots\": [\n    \"verification/playwright/a23-entry-paste-conflict-dialog-20261004120928.png\",\n    \"verification/playwright/a23-entry-paste-conflict-form-20261004120928.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+        "available": true,
+        "bytes": 1633,
+        "sha256": "bd05c9c613c6e7db1175bcac9a605f243501325e09bbd906ca94d31f0ddc0634",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13754,
+      "startedAt": "2026-10-04T12:09:39.926Z",
+      "finishedAt": "2026-10-04T12:09:53.680Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120941\",\n  \"generatedAt\": \"2026-10-04T12:09:51.082Z\",\n  \"billNo\": \"XSDD000487\",\n  \"products\": [\n    {\n      \"code\": \"000-A25-A-20261004120941\",\n      \"name\": \"A25键盘候选20261004120941\",\n      \"spec\": \"左旋 / 加长\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    },\n    {\n      \"code\": \"000-A25-B-20261004120941\",\n      \"name\": \"A25键盘候选20261004120941\",\n      \"spec\": \"右旋 / 短款\",\n      \"category\": \"成品总成\",\n      \"unit\": \"只\",\n      \"isSale\": true,\n      \"status\": \"启用\"\n    }\n  ],\n  \"firstDialogCodes\": [\n    \"000-A25-A-20261004120941\",\n    \"000-A25-B-20261004120941\"\n  ],\n  \"firstActiveCode\": \"000-A25-A-20261004120941\",\n  \"dialogCodes\": [\n    \"000-A25-A-20261004120941\",\n    \"000-A25-B-20261004120941\"\n  ],\n  \"selectedByKeyboard\": \"000-A25-B-20261004120941\",\n  \"activeAfterDown\": \"000-A25-B-20261004120941\",\n  \"lineAfterPaste\": {\n    \"productCode\": \"000-A25-B-20261004120941\",\n    \"productName\": \"A25键盘候选20261004120941\",\n    \"spec\": \"右旋 / 短款\",\n    \"warehouseCode\": \"CK-001\",\n    \"qty\": 4,\n    \"unitPrice\": 28,\n    \"amount\": \"112.00\"\n  },\n  \"totalAfterPaste\": \"126.56\",\n  \"savedLines\": [\n    {\n      \"productCode\": \"000-A25-B-20261004120941\",\n      \"warehouseCode\": \"CK-001\",\n      \"qty\": 4,\n      \"unitPrice\": 28\n    }\n  ],\n  \"screenshots\": [\n    \"verification/playwright/a25-entry-paste-conflict-keyboard-dialog-20261004120941.png\",\n    \"verification/playwright/a25-entry-paste-conflict-keyboard-form-20261004120941.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+        "available": true,
+        "bytes": 1631,
+        "sha256": "bb3ad700782ff17728252d10e9462795e9964f1c3e0e871d746fe9c6ad06769c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11280,
+      "startedAt": "2026-10-04T12:09:53.884Z",
+      "finishedAt": "2026-10-04T12:10:05.164Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004120955\",\n  \"generatedAt\": \"2026-10-04T12:10:02.815Z\",\n  \"billNo\": \"XSDD000488\",\n  \"product\": {\n    \"code\": \"A26-P-20261004120955\",\n    \"name\": \"A26键盘跳格商品20261004120955\",\n    \"spec\": \"自动跳格\",\n    \"category\": \"成品总成\",\n    \"unit\": \"只\",\n    \"isSale\": true,\n    \"status\": \"启用\"\n  },\n  \"focusAfterParty\": \"sales-bill-date\",\n  \"focusAfterProduct\": \"sales-line-warehouse\",\n  \"focusAfterWarehouse\": \"sales-line-qty\",\n  \"amount\": \"133.00\",\n  \"savedLines\": [\n    {\n      \"productCode\": \"A26-P-20261004120955\",\n      \"warehouseCode\": \"CK-002\",\n      \"qty\": 7,\n      \"unitPrice\": 19\n    }\n  ],\n  \"screenshots\": [\n    \"verification/playwright/a26-selector-next-field-form-20261004120955.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a26-selector-next-field-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "c02ccf390204fbba02b8afc2de4be9310d9180302f4bcdb2839d1cf17edcff23",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 123817,
+      "startedAt": "2026-10-04T12:10:05.369Z",
+      "finishedAt": "2026-10-04T12:12:09.186Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004121006\",\n  \"generatedAt\": \"2026-10-04T12:10:11.495Z\",\n  \"deniedRoleCode\": \"WAREHOUSE\",\n  \"deniedUsername\": \"warehouse\",\n  \"deniedPermissions\": [\n    \"sales.order.audit\",\n    \"system.print_template.manage\",\n    \"master.data.manage\"\n  ],\n  \"adminPermissionCount\": 28,\n  \"deniedRolePermissionCount\": 12,\n  \"sharedPermissionMatrixUnchanged\": true,\n  \"assertions\": [\n    {\n      \"name\": \"sales order audit blocked without sales.order.audit\",\n      \"status\": 403,\n      \"body\": \"{\\\"status\\\":403,\\\"error\\\":\\\"403 FORBIDDEN\\\",\\\"message\\\":\\\"当前角色无权执行该操作：sales.order.audit\\\",\\\"reason\\\":\\\"当前角色无权执行该操作：sales.order.audit\\\"}\"\n    },\n    {\n      \"name\": \"print template save blocked without system.print_template.manage\",\n      \"status\": 403,\n      \"body\": \"{\\\"status\\\":403,\\\"error\\\":\\\"403 FORBIDDEN\\\",\\\"message\\\":\\\"当前角色无权执行该操作：system.print_template.manage\\\",\\\"reason\\\":\\\"当前角色无权执行该操作：system.print_template.manage\\\"}\"\n    },\n    {\n      \"name\": \"master data create blocked without master.data.manage\",\n      \"status\": 403,\n      \"body\": \"{\\\"status\\\":403,\\\"error\\\":\\\"403 FORBIDDEN\\\",\\\"message\\\":\\\"当前角色无权执行该操作：master.data.manage\\\",\\\"reason\\\":\\\"当前角色无权执行该操作：master.data.manage\\\"}\"\n    }\n  ],\n  \"adminAudit\": {\n    \"billNo\": \"XSDD000489\",\n    \"status\": \"AUDITED\"\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a56-backend-permission-guard-regression.mjs",
+        "available": true,
+        "bytes": 136645,
+        "sha256": "1ddfc05cb84a8a20f12e15c0450a8216c3a2e413f38ead18405fd279b9f3542c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 140,
+          "active": 140,
+          "completed": 140,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 19,
+            "redis-cli": 121,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8234,
+      "startedAt": "2026-10-04T12:12:09.391Z",
+      "finishedAt": "2026-10-04T12:12:17.625Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004121211\",\n  \"generatedAt\": \"2026-10-04T12:12:15.154Z\",\n  \"product\": {\n    \"code\": \"A96-P-20261004121211\",\n    \"name\": \"A96整列表选择商品20261004121211\",\n    \"spec\": \"弹窗回填\",\n    \"category\": \"成品总成\",\n    \"unit\": \"只\",\n    \"isPurchase\": true,\n    \"isSale\": true,\n    \"isInventory\": true,\n    \"status\": \"启用\"\n  },\n  \"checks\": {\n    \"salesCustomerCode\": \"KH-001\",\n    \"salesProductCode\": \"A96-P-20261004121211\",\n    \"salesWarehouseCode\": \"CK-002\",\n    \"purchaseSupplierCode\": \"GYS-001\",\n    \"customerNameBackfilled\": true,\n    \"supplierNameBackfilled\": true\n  },\n  \"screenshots\": [\n    \"verification/playwright/a96-master-selector-sales-20261004121211.png\",\n    \"verification/playwright/a96-master-selector-purchase-20261004121211.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a96-master-selector-dialog-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "3256ca1d54b3a45e3d39b7ad661a33810a320313384346ebad2640cce75faeac",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 21707,
+      "startedAt": "2026-10-04T12:12:17.829Z",
+      "finishedAt": "2026-10-04T12:12:39.536Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004121219\",\n  \"generatedAt\": \"2026-10-04T12:12:37.023Z\",\n  \"ok\": true,\n  \"customerCode\": \"KH-A103-20261004121219\",\n  \"historyProductCode\": \"CP-A103-H-20261004121219\",\n  \"defaultProductCode\": \"CP-A103-D-20261004121219\",\n  \"zeroProductCode\": \"CP-A103-Z-20261004121219\",\n  \"historyQuote\": {\n    \"productCode\": \"CP-A103-H-20261004121219\",\n    \"unitPrice\": 222,\n    \"source\": \"salesOut\",\n    \"sourceBillNo\": \"XSCKD000196\",\n    \"customerCode\": \"KH-A103-20261004121219\"\n  },\n  \"defaultQuote\": {\n    \"source\": \"productDefault\",\n    \"customerCode\": \"KH-A103-20261004121219\",\n    \"productCode\": \"CP-A103-D-20261004121219\",\n    \"unitPrice\": 333\n  },\n  \"zeroQuote\": {\n    \"source\": \"zero\",\n    \"customerCode\": \"KH-A103-20261004121219\",\n    \"productCode\": \"CP-A103-Z-20261004121219\",\n    \"unitPrice\": 0\n  },\n  \"assertions\": [\n    \"选客户后/选商品后按最近已审核销售出库成交 unitPrice 回填\",\n    \"无成交记录时按商品默认销售价回填\",\n    \"成交和默认价都没有时回填 0\"\n  ],\n  \"screenshots\": [\n    \"verification/playwright/a103-price-memory-20261004121219.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a103-price-memory-regression.mjs",
+        "available": true,
+        "bytes": 1615,
+        "sha256": "89804e47b185cae20024608c290000bcdd10bc72a264b8f9d1cac1f610d2bc52",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8151,
+      "startedAt": "2026-10-04T12:12:39.734Z",
+      "finishedAt": "2026-10-04T12:12:47.885Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004121240\",\n  \"generatedAt\": \"2026-10-04T12:12:45.344Z\",\n  \"ok\": true,\n  \"customerCode\": \"KH-A113B-20261004121240\",\n  \"historyOrderNos\": [\n    \"XSDD000491\",\n    \"XSDD000492\"\n  ],\n  \"productCodes\": [\n    \"CP-A113B-A-20261004121240\",\n    \"CP-A113B-B-20261004121240\"\n  ],\n  \"sourceAssertions\": {\n    \"CP-A113B-A-20261004121240\": {\n      \"defaultPrice\": 101,\n      \"historyMaxPrice\": 150\n    },\n    \"CP-A113B-B-20261004121240\": {\n      \"historyMaxPrice\": 260\n    }\n  },\n  \"uiAssertions\": {\n    \"source\": \"historyMaxPrice\",\n    \"operator\": \"+\",\n    \"factor\": 5,\n    \"expectedPrices\": [\n      155,\n      265\n    ]\n  },\n  \"screenshots\": [\n    \"verification/playwright/a113b-unit-price-bulk-popup-20261004121240.png\",\n    \"verification/playwright/a113b-unit-price-bulk-applied-20261004121240.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "32a149d062d0c1c4a6351442f062cf131caac8e7ead2afc400e7efeaadb0d726",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3910,
+      "startedAt": "2026-10-04T12:12:48.084Z",
+      "finishedAt": "2026-10-04T12:12:51.994Z",
+      "stdoutTail": "A115 metadata definition regression passed\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a115-metadata-definition-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "f767720f332308107c7c84e65781ca5ddff29f3fcf2c15de347b9ab617f47754",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 5831,
+      "startedAt": "2026-10-04T12:12:52.198Z",
+      "finishedAt": "2026-10-04T12:12:58.029Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"batch\": \"20261004121254\",\n  \"parentCode\": \"CP-A116-20261004121254\",\n  \"componentCode\": \"RM-A116-COMPONENT\",\n  \"componentCreated\": false,\n  \"componentSnapshot\": {\n    \"name\": \"A116计划采购子件\",\n    \"category\": \"零配件\",\n    \"unit\": \"件\",\n    \"spec\": \"A116 / 可复用采购前置\",\n    \"auditStatus\": \"已审核\",\n    \"status\": \"启用\",\n    \"defaultWarehouseCode\": \"CK-002\",\n    \"defaultSupplierCode\": \"GYS-001\"\n  },\n  \"bomCode\": \"BOM-A116-20261004121254\",\n  \"bomVersionNo\": 1,\n  \"planNo\": \"SCJH000019\",\n  \"productionTaskNo\": \"SCRW000033\",\n  \"purchaseRequisitionNo\": \"CGSQ000017\",\n  \"checks\": {\n    \"generatedPlanNo\": true,\n    \"draftBeforeAudit\": true,\n    \"draftPushdownBlocked\": true,\n    \"auditedBeforePushdown\": true,\n    \"planUsesCurrentBom\": true,\n    \"componentPrerequisiteValidated\": true,\n    \"bomComponentCode\": \"RM-A116-COMPONENT\",\n    \"defaultWorkshop\": true,\n    \"requisitionComponentCode\": \"RM-A116-COMPONENT\",\n    \"requisitionComponentName\": \"A116计划采购子件\",\n    \"requisitionComponentSpec\": \"A116 / 可复用采购前置\",\n    \"requisitionComponentUnit\": \"件\",\n    \"purchaseQty\": 10,\n    \"duplicatePushdownBlocked\": true,\n    \"reverseAfterPushdownBlocked\": true\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a116-production-plan-pushdown-regression.mjs",
+        "available": true,
+        "bytes": 1627,
+        "sha256": "fac3d03d1333ef99aefb705642ea691ac3b071e6266ef3036bee395bb50a5ecf",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 5602,
+      "startedAt": "2026-10-04T12:12:58.238Z",
+      "finishedAt": "2026-10-04T12:13:03.840Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"batch\": \"20261004121300\",\n  \"parentCode\": \"CP-A116B-20261004121300\",\n  \"materialA\": \"PJ-A116B-A-20261004121300\",\n  \"materialB\": \"PJ-A116B-B-20261004121300\",\n  \"bomCode\": \"BOM-A116B-20261004121300\",\n  \"bomV1\": 1,\n  \"bomV2\": 2,\n  \"planNo\": \"SCJH000020\",\n  \"productionTaskNo\": \"SCRW000034\",\n  \"purchaseRequisitionNo\": \"CGSQ000018\",\n  \"purchasePlanNos\": [\n    \"CGJH000020\",\n    \"CGJH000021\"\n  ],\n  \"materialIssueNo\": \"SOUT000030\",\n  \"productInNo\": \"SCRK000021\",\n  \"checks\": {\n    \"bomHistorySnapshot\": true,\n    \"defaultWorkshop\": true,\n    \"singleEditablePurchaseRequisition\": true,\n    \"supplierGroupedPurchasePlans\": true,\n    \"draftPurchasePlanDoesNotOccupy\": true,\n    \"auditedPurchasePlanOccupies\": true,\n    \"reversedPurchasePlanReleases\": true,\n    \"materialIssuePushProductIn\": true\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a116b-production-source-chain-regression.mjs",
+        "available": true,
+        "bytes": 1627,
+        "sha256": "b704908d27c36f7e8ad236506fad04f1e7060cce3238cb2bfd26839e3c748091",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 33913,
+      "startedAt": "2026-10-04T12:13:04.049Z",
+      "finishedAt": "2026-10-04T12:13:37.962Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004121305\",\n  \"generatedAt\": \"2026-10-04T12:13:35.028Z\",\n  \"api\": {\n    \"legacyPut405\": [\n      {\n        \"type\": \"product\",\n        \"status\": 405\n      },\n      {\n        \"type\": \"customer\",\n        \"status\": 405\n      },\n      {\n        \"type\": \"supplier\",\n        \"status\": 405\n      },\n      {\n        \"type\": \"warehouse\",\n        \"status\": 405\n      }\n    ],\n    \"permission403\": [\n      {\n        \"type\": \"product\",\n        \"status\": 403,\n        \"version\": 0\n      },\n      {\n        \"type\": \"customer\",\n        \"status\": 403,\n        \"version\": 0\n      },\n      {\n        \"type\": \"supplier\",\n        \"status\": 403,\n        \"version\": 0\n      },\n      {\n        \"type\": \"warehouse\",\n        \"status\": 403,\n        \"version\": 0\n      }\n    ],\n    \"sparsePreserve\": [\n      {\n        \"type\": \"product\",\n        \"field\": \"spec\",\n        \"version\": 1\n      },\n      {\n        \"type\": \"customer\",\n        \"field\": \"contact\",\n        \"version\": 1\n      },\n      {\n        \"type\": \"supplier\",\n        \"field\": \"contact\",\n        \"version\": 1\n      },\n      {\n        \"type\": \"warehouse\",\n        \"field\": \"manager\",\n        \"version\": 1\n      }\n    ],\n    \"explicitNull\": [\n      {\n        \"type\": \"product\",\n        \"field\": \"remark\",\n        \"version\": 2\n      },\n      {\n        \"type\": \"customer\",\n        \"field\": \"remark\",\n        \"version\": 2\n      },\n      {\n        \"type\": \"supplier\",\n        \"field\": \"remark\",\n        \"version\": 2\n      },\n      {\n        \"type\": \"warehouse\",\n        \"field\": \"remark\",\n        \"version\": 2\n      }\n    ],\n    \"cas\": {\n      \"firstStatus\": 200,\n      \"staleStatus\": 409,\n      \"version\": 3,\n      \"persisted\": \"A138-CAS-WIN-20261004121305\"\n    },\n    \"auditedConflict\": {\n      \"status\": 409,\n      \"version\": 3,\n      \"reason\": \"资料已审核，请先正式反审核后再编辑\"\n    },\n    \"referenceRollback\": {\n      \"status\": 400,\n      \"version\": 2,\n      \"defaultWarehouseCode\": \"CK-001\",\n      \"reason\": \"默认仓库不存在、未审核或已禁用\"\n    }\n  },\n  \"browser\": [\n    {\n      \"type\": \"product\",\n      \"code\": \"A138-UI-P-20261004121305\",\n      \"field\": \"spec\",\n      \"value\": \"A138页面规格-20261004121305\",\n      \"saveStatus\": 200,\n      \"screenshot\": \"verification/playwright/a138-product-save-reopen-20261004121305.png\"\n    },\n    {\n      \"type\": \"customer\",\n      \"code\": \"A138-UI-C-20261004121305\",\n      \"field\": \"contact\",\n      \"value\": \"A138页面客户联系人-20261004121305\",\n      \"saveStatus\": 200,\n      \"screenshot\": \"verification/playwright/a138-customer-save-reopen-20261004121305.png\"\n    },\n    {\n      \"type\": \"supplier\",\n      \"code\": \"A138-UI-S-20261004121305\",\n      \"field\": \"contact\",\n      \"value\": \"A138页面供应商联系人-20261004121305\",\n      \"saveStatus\": 200,\n      \"screenshot\": \"verification/playwright/a138-supplier-save-reopen-20261004121305.png\"\n    },\n    {\n      \"type\": \"warehouse\",\n      \"code\": \"A138-UI-W-20261004121305\",\n      \"field\": \"manager\",\n      \"value\": \"A138页面仓管员-20261004121305\",\n      \"saveStatus\": 200,\n      \"screenshot\": \"verification/playwright/a138-warehouse-save-reopen-20261004121305.png\"\n    }\n  ],\n  \"browserConflict\": {\n    \"code\": \"A138-UI-C-20261004121305\",\n    \"winnerStatus\": 200,\n    \"loserStatus\": 409,\n    \"winnerValue\": \"A138浏览器先保存-20261004121305\",\n    \"retainedLoserValue\": \"A138浏览器后保存-20261004121305\",\n    \"reason\": \"资料已被其他操作更新，请刷新后重试\",\n    \"errorText\": \"资料已被其他操作更新，请刷新后重试\",\n    \"screenshot\": \"verification/playwright/a138-browser-cas-conflict-20261004121305.png\",\n    \"persistedValue\": \"A138浏览器先保存-20261004121305\",\n    \"version\": 2\n  },\n  \"screenshots\": [\n    \"verification/playwright/a138-product-save-reopen-20261004121305.png\",\n    \"verification/playwright/a138-customer-save-reopen-20261004121305.png\",\n    \"verification/playwright/a138-supplier-save-reopen-20261004121305.png\",\n    \"verification/playwright/a138-warehouse-save-reopen-20261004121305.png\",\n    \"verification/playwright/a138-browser-cas-conflict-20261004121305.png\"\n  ]\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a138-master-data-sparse-patch-regression.mjs",
+        "available": true,
+        "bytes": 1627,
+        "sha256": "14866b09f804fa6eef8207ec850ed19fa70163049e29008fdbb625ca1ccc7f87",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 42191,
+      "startedAt": "2026-10-04T12:13:38.169Z",
+      "finishedAt": "2026-10-04T12:14:20.360Z",
+      "stdoutTail": "{\n  \"batch\": \"20261004121339\",\n  \"generatedAt\": \"2026-10-04T12:13:41.665Z\",\n  \"api\": [\n    {\n      \"type\": \"unit\",\n      \"code\": \"A160-U-20261004121339\",\n      \"version\": 5,\n      \"status\": \"启用\",\n      \"auditStatus\": \"未审核\"\n    },\n    {\n      \"type\": \"productionDepartment\",\n      \"code\": \"A160-D-20261004121339\",\n      \"version\": 5,\n      \"status\": \"启用\",\n      \"auditStatus\": \"未审核\"\n    }\n  ],\n  \"browser\": [\n    {\n      \"type\": \"unit\",\n      \"saveStatus\": 200,\n      \"screenshot\": \"verification/playwright/a160-unit-save-reopen-20261004121339.png\"\n    },\n    {\n      \"type\": \"productionDepartment\",\n      \"saveStatus\": 200,\n      \"screenshot\": \"verification/playwright/a160-productionDepartment-save-reopen-20261004121339.png\"\n    }\n  ],\n  \"narrowBrowser\": [\n    {\n      \"type\": \"unit\",\n      \"code\": \"A160-U-20261004121339\",\n      \"viewport\": \"390x844\",\n      \"screenshot\": \"verification/playwright/a160-narrow-unit-20261004121339.png\"\n    },\n    {\n      \"type\": \"productionDepartment\",\n      \"code\": \"A160-D-20261004121339\",\n      \"viewport\": \"390x844\",\n      \"screenshot\": \"verification/playwright/a160-narrow-productionDepartment-20261004121339.png\"\n    },\n    {\n      \"type\": \"product\",\n      \"code\": \"A160-NP-20261004121339\",\n      \"viewport\": \"390x844\",\n      \"screenshot\": \"verification/playwright/a160-narrow-product-20261004121339.png\"\n    },\n    {\n      \"type\": \"customer\",\n      \"code\": \"A160-NC-20261004121339\",\n      \"viewport\": \"390x844\",\n      \"screenshot\": \"verification/playwright/a160-narrow-customer-20261004121339.png\"\n    },\n    {\n      \"type\": \"supplier\",\n      \"code\": \"A160-NS-20261004121339\",\n      \"viewport\": \"390x844\",\n      \"screenshot\": \"verification/playwright/a160-narrow-supplier-20261004121339.png\"\n    },\n    {\n      \"type\": \"warehouse\",\n      \"code\": \"A160-NW-20261004121339\",\n      \"viewport\": \"390x844\",\n      \"screenshot\": \"verification/playwright/a160-narrow-warehouse-20261004121339.png\"\n    }\n  ],\n  \"published\": [\n    {\n      \"type\": \"unit\",\n      \"code\": \"A160-U-20261004121339\",\n      \"version\": 7,\n      \"auditStatus\": \"已审核\"\n    },\n    {\n      \"type\": \"productionDepartment\",\n      \"code\": \"A160-D-20261004121339\",\n      \"version\": 7,\n      \"auditStatus\": \"已审核\"\n    }\n  ],\n  \"selectors\": {\n    \"unit\": \"A160-U-20261004121339\",\n    \"productionDepartment\": \"A160生产部门20261004121339\",\n    \"screenshot\": \"verification/playwright/a160-product-selector-20261004121339.png\"\n  },\n  \"operationLogs\": {\n    \"unit\": [\n      \"ENABLE_MASTER_DATA\",\n      \"DISABLE_MASTER_DATA\",\n      \"REVERSE_MASTER_DATA\",\n      \"AUDIT_MASTER_DATA\",\n      \"PATCH_MASTER_DATA\",\n      \"CREATE_MASTER_DATA\"\n    ],\n    \"productionDepartment\": [\n      \"ENABLE_MASTER_DATA\",\n      \"DISABLE_MASTER_DATA\",\n      \"REVERSE_MASTER_DATA\",\n      \"AUDIT_MASTER_DATA\",\n      \"PATCH_MASTER_DATA\",\n      \"CREATE_MASTER_DATA\"\n    ]\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a160-master-data-publication-regression.mjs",
+        "available": true,
+        "bytes": 1626,
+        "sha256": "c8a636d5443ede4bf4521436bd44df9bbe91b299cb06a24ce5b3594715ef620c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 256109,
+      "startedAt": "2026-10-04T12:14:20.561Z",
+      "finishedAt": "2026-10-04T12:18:36.670Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"resultPath\": \"/Users/linzhenyue/Projects/JDY 推理补完/verification/a140-employee-financial-account-regression.json\",\n  \"screenshots\": [\n    \"verification/playwright/a140-employee-1366x768-20261004121422-03ec438c.jpg\",\n    \"verification/playwright/a140-financialAccount-1920x1080-20261004121422-03ec438c.jpg\",\n    \"verification/playwright/a140-employee-link-1920x1080-20261004121422-03ec438c.jpg\",\n    \"verification/playwright/a140-permission-master-1366x768-20261004121422-03ec438c.jpg\",\n    \"verification/playwright/a140-permission-finance-1366x768-20261004121422-03ec438c.jpg\",\n    \"verification/playwright/a140-permission-warehouse-1366x768-20261004121422-03ec438c.jpg\"\n  ],\n  \"cleanup\": {\n    \"users\": 0,\n    \"roles\": 0,\n    \"grants\": 0,\n    \"employees\": 0,\n    \"accounts\": 0,\n    \"logs\": 0,\n    \"replayEmployees\": 0,\n    \"replayAccounts\": 0,\n    \"replayLogs\": 0,\n    \"customRoles\": 0,\n    \"customRolePermissions\": 0,\n    \"replayAccountSets\": 0,\n    \"replaySchemas\": 0\n  }\n}\n",
+      "stderrTail": "ascades to table a140_2026100412142203ec438c.sales_quote_line\ndrop cascades to table a140_2026100412142203ec438c.sales_order\ndrop cascades to table a140_2026100412142203ec438c.sales_order_line\ndrop cascades to table a140_2026100412142203ec438c.delivery_notice\ndrop cascades to table a140_2026100412142203ec438c.delivery_notice_line\ndrop cascades to table a140_2026100412142203ec438c.sales_out\ndrop cascades to table a140_2026100412142203ec438c.sales_out_line\ndrop cascades to table a140_2026100412142203ec438c.sales_return\ndrop cascades to table a140_2026100412142203ec438c.sales_return_line\ndrop cascades to table a140_2026100412142203ec438c.purchase_order\ndrop cascades to table a140_2026100412142203ec438c.purchase_order_line\ndrop cascades to table a140_2026100412142203ec438c.purchase_in\ndrop cascades to table a140_2026100412142203ec438c.purchase_in_line\ndrop cascades to table a140_2026100412142203ec438c.purchase_return\ndrop cascades to table a140_2026100412142203ec438c.purchase_return_line\ndrop cascades to table a140_2026100412142203ec438c.prod_bom\ndrop cascades to table a140_2026100412142203ec438c.prod_bom_line\ndrop cascades to table a140_2026100412142203ec438c.production_plan\ndrop cascades to table a140_2026100412142203ec438c.production_plan_line\ndrop cascades to table a140_2026100412142203ec438c.production_task\ndrop cascades to table a140_2026100412142203ec438c.production_task_material_snapshot\ndrop cascades to table a140_2026100412142203ec438c.production_material_issue\ndrop cascades to table a140_2026100412142203ec438c.production_material_issue_line\ndrop cascades to table a140_2026100412142203ec438c.production_material_scrap\ndrop cascades to table a140_2026100412142203ec438c.production_material_scrap_line\ndrop cascades to table a140_2026100412142203ec438c.production_material_return\ndrop cascades to table a140_2026100412142203ec438c.production_material_return_line\ndrop cascades to table a140_2026100412142203ec438c.production_completion\ndrop cascades to table a140_2026100412142203ec438c.production_completion_line\ndrop cascades to table a140_2026100412142203ec438c.purchase_requisition\ndrop cascades to table a140_2026100412142203ec438c.purchase_requisition_line\ndrop cascades to table a140_2026100412142203ec438c.purchase_plan\ndrop cascades to table a140_2026100412142203ec438c.purchase_plan_line\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_work_order\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_work_order_line\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_work_order_component\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_material_issue\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_material_issue_line\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_receipt\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_receipt_line\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_return\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_return_line\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_scrap\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_scrap_line\ndrop cascades to table a140_2026100412142203ec438c.outsourcing_surface_process\ndrop cascades to table a140_2026100412142203ec438c.ar_receivable\ndrop cascades to table a140_2026100412142203ec438c.sales_return_finance_allocation\ndrop cascades to table a140_2026100412142203ec438c.ar_receipt\ndrop cascades to table a140_2026100412142203ec438c.ar_receipt_fund_line\ndrop cascades to table a140_2026100412142203ec438c.ar_receipt_allocation\ndrop cascades to table a140_2026100412142203ec438c.ap_payable\ndrop cascades to table a140_2026100412142203ec438c.ap_payment\ndrop cascades to table a140_2026100412142203ec438c.ap_payment_fund_line\ndrop cascades to table a140_2026100412142203ec438c.ap_payment_allocation\ndrop cascades to table a140_2026100412142203ec438c.cash_transfer\ndrop cascades to table a140_2026100412142203ec438c.cash_transfer_fact\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a140-employee-financial-account-regression.mjs",
+        "available": true,
+        "bytes": 249228,
+        "sha256": "8767a4a1de39b80a2405d0dbc69f6df783449d7b56ac9c881ea54a91176adafe",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 255,
+          "active": 255,
+          "completed": 255,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 70,
+            "redis-cli": 185,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 134530,
+      "startedAt": "2026-10-04T12:18:36.884Z",
+      "finishedAt": "2026-10-04T12:20:51.414Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"taskId\": \"A143\",\n  \"result\": \"verification/a143-master-data-import-migration-isolation/a143-migration-5aa25a91bb3f-result.json\",\n  \"assertions\": 199,\n  \"upgrade\": {\n    \"historicalVersion\": \"104\",\n    \"latestVersion\": \"127\",\n    \"managedCount\": 82,\n    \"topologyDigest\": \"925c102d37dbbde67f849aa66abe2f89127fd523fad9478d7f100fc40574d9ac\"\n  },\n  \"repeat\": [\n    92,\n    92,\n    92\n  ],\n  \"restoreApi\": {\n    \"backupStatus\": 200,\n    \"restoreStatus\": 200,\n    \"unsubmittedExpired\": [\n      \"VALIDATED\",\n      \"INVALID\",\n      \"STALE\",\n      \"FAILED\"\n    ],\n    \"committedPreserved\": true,\n    \"restoredDigest\": \"ded45bfc777bcf885e8455fc921708f9441effc42c23b453aa95cfb94a4138b4\"\n  },\n  \"tenantIsolation\": true,\n  \"fresh\": {\n    \"maxVersion\": \"127\",\n    \"syncCounts\": [\n      92,\n      92\n    ],\n    \"topologyDigest\": \"6af565162f28e41a3d8d4772fa9ff99b89474cfeba546bad469b3c7c00bd1746\"\n  },\n  \"cleanup\": {\n    \"databases\": {\n      \"jdy_a143_mig_5aa25a91bb3f\": false,\n      \"jdy_a143_fresh_5aa25a91bb3f\": false,\n      \"residue\": []\n    },\n    \"redisKeysDeleted\": 0,\n    \"redisKeysRemaining\": 0,\n    \"processResidue\": [],\n    \"forcedProcessKills\": [],\n    \"errors\": []\n  }\n}\n",
+      "stderrTail": "eady exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_source_status\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_status_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_workshop_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_stock_in\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_status_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\n",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a143-master-data-import-migration-regression.mjs",
+        "available": true,
+        "bytes": 61512,
+        "sha256": "89274e7deed10bea9d50aff8efd41a7b355d54b8ff1d2ac8d995d319feb34450",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 60,
+          "active": 60,
+          "completed": 60,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 50,
+            "redis-cli": 6,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9905,
+      "startedAt": "2026-10-04T12:20:51.619Z",
+      "finishedAt": "2026-10-04T12:21:01.524Z",
+      "stdoutTail": "{\n  \"taskId\": \"A184-4\",\n  \"sourceTask\": \"A166\",\n  \"runId\": \"dc5a3d56-e75d-4191-903f-bd66a0c4bc60\",\n  \"generatedAt\": \"2026-10-04T12:20:53.336Z\",\n  \"ok\": true,\n  \"checks\": {\n    \"toolbar\": {\n      \"actionsCenter\": 213,\n      \"utilitiesCenter\": 213,\n      \"utilitiesGapAfterActions\": 918,\n      \"utilitiesRightGap\": 7,\n      \"detailInUtilities\": true,\n      \"settingsInUtilities\": true,\n      \"refreshInUtilities\": true,\n      \"resolvedUtilitiesMarginLeft\": 794.688\n    },\n    \"masterLookupLoading\": {\n      \"staleResponsePreservedLoadingState\": true,\n      \"loadingInputRemainedEditable\": true,\n      \"initialRequests\": 2\n    },\n    \"productNameReturn\": {\n      \"selectedName\": \"A184 A166 名称 dc5a3d56e75d\",\n      \"writes\": [\n        \"create\",\n        \"audit\"\n      ],\n      \"persistence\": \"browser-controlled response; no database write\"\n    },\n    \"bomLookupRace\": {\n      \"slowRequests\": 1,\n      \"fastRequests\": 1,\n      \"visibleCandidate\": \"A184-FAST-OPTION\"\n    },\n    \"realBomSelector\": {\n      \"code\": \"CP-001\",\n      \"name\": \"控制臂总成\",\n      \"spec\": \"左前 / 黑色\",\n      \"unit\": \"只\",\n      \"defaultWarehouseCode\": \"\",\n      \"loading\": {\n        \"count\": \"数量加载中...\",\n        \"summary\": \"明细加载中...\",\n        \"pagination\": \"总数加载中... 100条/页 200条/页 500条/页 上一页 分页加载中... 下一页\"\n      },\n      \"staleResponseRejected\": true,\n      \"freshCount\": \"共 1 条\"\n    },\n    \"openingStockFocus\": {\n      \"existingRowCount\": 0,\n      \"firstNewIndex\": 1,\n      \"secondNewIndex\": 2,\n      \"saved\": false\n    }\n  },\n  \"requests\": {\n    \"initialProductNameLookups\": 2,\n    \"exactProductNameLookups\": 1,\n    \"slowBomLookups\": 1,\n    \"fastBomLookups\": 1,\n    \"selectorLookups\": 1,\n    \"selectorFreshLookups\": 1,\n    \"mockedProductNameWrites\": [\n      \"create\",\n      \"audit\"\n    ],\n    \"blockedUnexpectedWrites\": []\n  },\n  \"screenshots\": [\n    \"verification/playwright/a184-a166-selector-loading-dc5a3d56e75d.png\",\n    \"verification/playwright/a184-a166-opening-focus-dc5a3d56e75d.png\"\n  ],\n  \"error\": \"\",\n  \"completedAt\": \"2026-10-04T12:20:58.413Z\"\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a184-a166-usability-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "33a7ea584e0948c6cf6892cb16df35a6b8927d8cfd38e72707a8813484e774c9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12664,
+      "startedAt": "2026-10-04T12:21:01.728Z",
+      "finishedAt": "2026-10-04T12:21:14.392Z",
+      "stdoutTail": "b1a811bec1f2\",\n        \"productName\": \"A186 选择器物料 b1a811bec1f2\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 b1a811bec1f2 A186-SPEC 件 ... 正在查询可选资料… ... 0.00\"\n      },\n      \"afterTyping\": {\n        \"productCode\": \"A186-P-b1a811bec1f2\",\n        \"productName\": \"A186 选择器物料 b1a811bec1f2\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-003\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 b1a811bec1f2 A186-SPEC 件 ... CK-003 A186 三仓 ... 0.00\"\n      },\n      \"afterInline\": {\n        \"productCode\": \"A186-P-b1a811bec1f2\",\n        \"productName\": \"A186 选择器物料 b1a811bec1f2\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-001\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 b1a811bec1f2 A186-SPEC 件 ... ... 0.00\"\n      },\n      \"afterFull\": {\n        \"productCode\": \"A186-P-b1a811bec1f2\",\n        \"productName\": \"A186 选择器物料 b1a811bec1f2\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-003\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 b1a811bec1f2 A186-SPEC 件 ... ... 0.00\"\n      },\n      \"after\": {\n        \"productCode\": \"A186-P-b1a811bec1f2\",\n        \"productName\": \"A186 选择器物料 b1a811bec1f2\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-002\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 b1a811bec1f2 A186-SPEC 件 ... 正在查询可选资料… ... 0.00\"\n      },\n      \"paste\": {\n        \"defaultPrevented\": false,\n        \"value\": \"CK-002\"\n      }\n    },\n    \"transferTargetWarehouse\": {\n      \"before\": {\n        \"productCode\": \"A186-P-b1a811bec1f2\",\n        \"productName\": \"A186 选择器物料 b1a811bec1f2\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-002\",\n        \"targetWarehouseCode\": \"\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 b1a811bec1f2 A186-SPEC 件 ... CK-002 A186 二仓 ... 0.00\"\n      },\n      \"after\": {\n        \"productCode\": \"A186-P-b1a811bec1f2\",\n        \"productName\": \"A186 选择器物料 b1a811bec1f2\",\n        \"spec\": \"A186-SPEC\",\n        \"unit\": \"件\",\n        \"warehouseCode\": \"CK-002\",\n        \"targetWarehouseCode\": \"CK-003\",\n        \"qty\": \"0\",\n        \"price\": \"0\",\n        \"rowText\": \"+ - ... A186 选择器物料 b1a811bec1f2 A186-SPEC 件 ... ... CK-003 A186 三仓 0.00\"\n      },\n      \"paste\": {\n        \"defaultPrevented\": false,\n        \"value\": \"CK-003\"\n      }\n    },\n    \"delayedGenericTargets\": {\n      \"selectorInsertDelete\": true,\n      \"pasteNewDocument\": true,\n      \"pasteLastEditWins\": true,\n      \"autoPriceManualAndReplacement\": true,\n      \"bulkPriceStableTargets\": true,\n      \"newerPasteWinsOverOlderBulk\": true,\n      \"newerBulkCancelsOlderPaste\": true,\n      \"savedCleanBulkMarksDirty\": true\n    },\n    \"salesOutAsyncPrice\": {\n      \"manualPrice\": \"77\",\n      \"removedTarget\": true,\n      \"selectorAndPasteTargets\": true,\n      \"pasteLastEditWins\": true\n    },\n    \"outsourcingCancelInvalidation\": true,\n    \"bomStates\": {\n      \"error\": true,\n      \"empty\": true,\n      \"success\": true,\n      \"savedDraftDirtyAfterFullSelectorEmpty\": true,\n      \"fullSelectorEmpty\": true,\n      \"inverseResponse\": true,\n      \"parallelRows\": true,\n      \"code\": \"BOM-A186-b1a811bec1f2\"\n    }\n  },\n  \"requests\": {\n    \"productLists\": 52,\n    \"warehouseLists\": 49,\n    \"bomLists\": 9,\n    \"mockedBusinessWrites\": [\n      \"POST /api/sales-orders/draft\",\n      \"POST /api/production/plans\"\n    ],\n    \"blockedUnexpectedWrites\": []\n  },\n  \"screenshots\": [\n    \"verification/playwright/a186-selector-bom-b1a811bec1f2.png\"\n  ],\n  \"error\": \"\",\n  \"completedAt\": \"2026-10-04T12:21:11.161Z\"\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a186-selector-bom-regression.mjs",
+        "available": true,
+        "bytes": 1615,
+        "sha256": "504ab8c8ab7c7781e24b56868cf7870e88e78f1b4d7330dcfecfd326cba0cd57",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 15408,
+      "startedAt": "2026-10-04T12:21:14.598Z",
+      "finishedAt": "2026-10-04T12:21:30.006Z",
+      "stdoutTail": "{\n  \"ok\": true,\n  \"resultPath\": \"/Users/linzhenyue/Projects/JDY 推理补完/verification/a186-permission-masterdata-regression.json\",\n  \"runId\": \"8d1d765f-95d1-494d-806b-4fb3c44af70f\",\n  \"checks\": {\n    \"minimalRoleCreate\": true,\n    \"createRefreshDoesNotCloneAdmin\": true,\n    \"userFieldsVisibleAndFocused\": true,\n    \"currentAccountSetDefaulted\": true,\n    \"twentyTabOverflowHasNoGhost\": true,\n    \"retryAfterFreeingTabOpensMasterRecord\": true,\n    \"supplierSelectorMinimalColumns\": {\n      \"columnFields\": [\n        \"selection\",\n        \"code\",\n        \"name\"\n      ],\n      \"businessColumnFields\": [\n        \"code\",\n        \"name\"\n      ],\n      \"headerText\": \"供应商编码 供应商编码过滤 供应商名称 供应商名称过滤\"\n    }\n  }\n}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a186-permission-masterdata-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "ac6851e835aadcc8a507ce16a7d32498bb4aabeee905f16baa6047be2ee7ae2b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 409395,
+      "startedAt": "2026-10-04T12:21:30.204Z",
+      "finishedAt": "2026-10-04T12:28:19.599Z",
+      "stdoutTail": "{\"ok\":true,\"generatedAt\":\"2026-10-04T12:21:31.471Z\",\"assertions\":[\"unauthenticated list request stays rejected\",\"existing supplier permission gate rejects a warehouse-only role\",\"605 run-owned products created\",\"page 1 has exact total and bounded size\",\"page 2 has exact total and bounded size\",\"page 3 has exact total and bounded size\",\"page 4 has exact total and bounded size\",\"all four pages preserve stable order with no duplicate or omitted products\",\"out-of-range page is empty while total remains 605\",\"SQL keyword filtering treats percent and underscore literally\",\"CSV exports all 605 filtered rows even with pageSize 1\",\"real page renders the first 200 rows and total 605\",\"real next-page action renders 200 different rows\",\"paging and CSV reads do not change inventory\",\"all run-owned products removed\"],\"cleanup\":true,\"fixtureOwnership\":{\"path\":\"verification/a198/A198-f6c8a1d559b7-fixture-ownership.json\",\"sha256\":\"3f30df90f12ab06912008345a541a56965a33c10df12dc6d4a222009aab55216\",\"count\":605},\"seedAttempted\":true,\"requestsDrained\":true}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a198-database-pagination-regression.mjs",
+        "available": true,
+        "bytes": 435056,
+        "sha256": "c447e3faf4883571656c7b9e3ee19b6eea5cb72c165d75977a5d55cda4ef8fda",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 450,
+          "active": 450,
+          "completed": 450,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 44,
+            "redis-cli": 406,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 410298,
+      "startedAt": "2026-10-04T12:28:19.799Z",
+      "finishedAt": "2026-10-04T12:35:10.097Z",
+      "stdoutTail": "{\"ok\":false,\"run\":\"A209-5ff4414776c6dadc\",\"startedAt\":\"2026-10-04T12:28:21.627Z\",\"assertions\":[\"真实详情读取已审核采购历史与已审核BOM引用\",\"有采购/BOM引用的已审核物料可维护参考价和默认仓，版本递增且审核及启用状态保持\",\"身份字段保护\",\"混合字段原子拒绝\",\"旧版本冲突\",\"非法默认仓原子回滚\",\"仓库角色维护拒绝\",\"直接启停接口仍拒绝无维护权限角色\",\"类别创建响应包含初始version0\",\"类别A读草稿后B审核并引用，A旧版本保存409且审核状态与引用不回退\",\"已审核类别当前版本仍受审核保护\",\"维护日志记录真实AUDITED/启用状态及前后版本\",\"并发场景页面A保留旧参考价，API B先保存新参考价\",\"旧页面启停只改变状态，不覆盖另一操作已保存的新参考价\",\"启停返回跳跃版本时旧页面失效只读，提示关闭刷新并阻止旧字段再保存\",\"版本失效的旧页面不能通过维护、反审核或启停恢复旧字段编辑\",\"关闭旧页签并刷新重开看到并发保存的新参考价\",\"已审核物料详情查看模式可直接启停\",\"详情禁用保持审核并递增版本\",\"详情启用保持审核并递增版本\",\"已审核物料展示分级维护提示\",\"维护模式身份字段code只读\",\"维护模式身份字段name只读\",\"维护模式身份字段spec只读\",\"维护模式身份字段category只读\",\"维护模式身份字段unit只读\",\"维护模式身份字段isPurchase只读\",\"参考采购价及默认仓库可编辑\",\"存在未保存修改时详情启停被阻止\",\"浏览器真实PATCH保存保持已审核且递增版本\",\"整页刷新重开仍保留维护后的参考价和默认仓\",\"本轮全部业务夹具及关联分录零残留\"],\"screenshots\":[\"verification/a209/A209-5ff4414776c6dadc/stale-page-status-conflict.png\",\"verification/a209/A209-5ff4414776c6dadc/audited-product-maintenance.png\",\"verification/a209/A209-5ff4414776c6dadc/failure.png\"],\"cleanup\":true,\"failure\":\"locator.waitFor: Timeout 15000ms exceeded.\\nCall log:\\n\\u001b[2m  - waiting for getByTestId('list-page-product-master-list').getByTestId('list-batch-message').filter({ hasText: '已禁用' }) to be visible\\u001b[22m\\n\",\"completedAt\":\"2026-10-04T12:34:50.353Z\"}\n",
+      "stderrTail": "",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "b6ec7846d8c14b1daf1d82be07b6169c",
+        "childScript": "scripts/a209-master-maintenance-regression.mjs",
+        "available": true,
+        "bytes": 430170,
+        "sha256": "904094f67a58ea42d107acb1bcfc4151696830f98a1054a3e2cfa1e541341b9c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 445,
+          "active": 445,
+          "completed": 445,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 42,
+            "redis-cli": 403,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ]
+}
