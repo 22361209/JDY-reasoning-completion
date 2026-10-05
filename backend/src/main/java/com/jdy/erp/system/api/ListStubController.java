@@ -181,7 +181,7 @@ public class ListStubController {
         @RequestParam(defaultValue = "") String dateTo,
         @RequestParam(defaultValue = "PLAN") String analysisMode
     ) {
-        stateGuard.assertReadable(listKey, scope);
+        stateGuard.assertExportable(listKey, scope);
 
         var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true, analysisMode);
         var rows = listQueryService.query(request, seedRowsProvider).rows();

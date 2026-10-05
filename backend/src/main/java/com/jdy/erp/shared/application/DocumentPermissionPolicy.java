@@ -11,27 +11,33 @@ import org.springframework.web.server.ResponseStatusException;
 @Component
 public class DocumentPermissionPolicy {
     private static final Map<String, String> PERMISSIONS = Map.ofEntries(
-        Map.entry("salesQuote", "sales.order.audit"),
-        Map.entry("salesOrder", "sales.order.audit"),
-        Map.entry("deliveryNotice", "sales.out.audit"),
-        Map.entry("salesOut", "sales.out.audit"),
-        Map.entry("salesReturn", "sales.out.audit"),
-        Map.entry("purchaseOrder", "purchase.order.audit"),
-        Map.entry("purchaseIn", "purchase.in.audit"),
-        Map.entry("purchaseReturn", "purchase.return.audit"),
+        Map.entry("salesQuote", "sales.order"),
+        Map.entry("salesOrder", "sales.order"),
+        Map.entry("deliveryNotice", "sales.out"),
+        Map.entry("salesOut", "sales.out"),
+        Map.entry("salesReturn", "sales.out"),
+        Map.entry("purchaseRequisition", "purchase.order"),
+        Map.entry("purchasePlan", "purchase.order"),
+        Map.entry("purchaseOrder", "purchase.order"),
+        Map.entry("purchaseIn", "purchase.in"),
+        Map.entry("purchaseReturn", "purchase.return"),
         Map.entry("receipt", "finance.settle"),
         Map.entry("payment", "finance.settle"),
-        Map.entry("productionTask", "production.task.audit"),
-        Map.entry("materialIssue", "production.document.audit"),
-        Map.entry("materialReturn", "production.document.audit"),
-        Map.entry("materialScrap", "production.document.audit"),
-        Map.entry("productIn", "production.document.audit"),
-        Map.entry("otherStockIn", "inventory.other_stock_in.audit"),
-        Map.entry("otherStockOut", "inventory.other_stock_out.audit"),
-        Map.entry("stockTransfer", "inventory.stock_transfer.audit"),
-        Map.entry("stockCount", "inventory.stock_count.audit"),
-        Map.entry("stockCountGain", "inventory.stock_count_gain.audit"),
-        Map.entry("stockCountLoss", "inventory.stock_count_loss.audit")
+        Map.entry("productionPlan", "production.task"),
+        Map.entry("productionTask", "production.task"),
+        Map.entry("materialIssue", "production.document"),
+        Map.entry("materialReturn", "production.document"),
+        Map.entry("materialScrap", "production.document"),
+        Map.entry("productIn", "production.document"),
+        Map.entry("otherStockIn", "inventory.other_stock_in"),
+        Map.entry("otherStockOut", "inventory.other_stock_out"),
+        Map.entry("stockTransfer", "inventory.stock_transfer"),
+        Map.entry("stockCount", "inventory.stock_count"),
+        Map.entry("stockCountGain", "inventory.stock_count_gain"),
+        Map.entry("stockCountLoss", "inventory.stock_count_loss")
+    );
+    private static final Set<DocumentAction> WRITE_ACTIONS = Set.of(
+        DocumentAction.CREATE, DocumentAction.AUDIT, DocumentAction.REVERSE, DocumentAction.DELETE
     );
 
     private final CurrentPermissionService permissionService;
@@ -40,22 +46,69 @@ public class DocumentPermissionPolicy {
         this.permissionService = permissionService;
     }
 
-    public void requirePermission(String documentType) {
-        var permission = permissionCode(documentType);
-        if (!permissionService.hasPermission(permission)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权执行该操作：" + permission);
+    public void requirePermission(String documentType, DocumentAction action) {
+        var readPermission = permissionCode(documentType, DocumentAction.READ);
+        requireAction(action);
+        if (!permissionService.hasPermission(readPermission)) {
+            throw denied(readPermission);
+        }
+        if (action == DocumentAction.LOCK) {
+            if (WRITE_ACTIONS.stream().noneMatch(write -> permissionService.hasPermission(permissionCode(documentType, write)))) {
+                throw denied("此单据的录单、审核、反审核或删除权限");
+            }
+        } else if (action != DocumentAction.READ) {
+            var actionPermission = permissionCode(documentType, action);
+            if (!permissionService.hasPermission(actionPermission)) {
+                throw denied(actionPermission);
+            }
         }
     }
 
-    public String permissionCode(String documentType) {
-        var permission = PERMISSIONS.get(documentType);
+    public boolean hasPermission(String documentType, DocumentAction action) {
+        var readPermission = permissionCode(documentType, DocumentAction.READ);
+        requireAction(action);
+        if (!permissionService.hasPermission(readPermission)) {
+            return false;
+        }
+        return action == DocumentAction.READ || (action == DocumentAction.LOCK
+            ? WRITE_ACTIONS.stream().anyMatch(write -> permissionService.hasPermission(permissionCode(documentType, write)))
+            : permissionService.hasPermission(permissionCode(documentType, action)));
+    }
+
+    public String permissionCode(String documentType, DocumentAction action) {
+        var permission = documentType == null ? null : PERMISSIONS.get(documentType);
         if (permission == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "不支持的单据类型");
         }
-        return permission;
+        requireAction(action);
+        if (action == DocumentAction.LOCK) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "编辑锁需要读取及至少一个写动作权限");
+        }
+        // Financial settlement keeps its existing dedicated permission contract.
+        if (permission.equals("finance.settle")) {
+            return permission;
+        }
+        return permission + switch (action) {
+            case READ -> ".read";
+            case CREATE -> ".create";
+            case AUDIT -> ".audit";
+            case REVERSE -> ".reverse";
+            case DELETE -> ".delete";
+            case LOCK -> throw new IllegalStateException("LOCK has no single permission code");
+        };
     }
 
     public Set<String> supportedDocumentTypes() {
         return PERMISSIONS.keySet();
+    }
+
+    private void requireAction(DocumentAction action) {
+        if (action == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少单据权限动作");
+        }
+    }
+
+    private ResponseStatusException denied(String permission) {
+        return new ResponseStatusException(HttpStatus.FORBIDDEN, "当前角色无权执行该操作：" + permission);
     }
 }

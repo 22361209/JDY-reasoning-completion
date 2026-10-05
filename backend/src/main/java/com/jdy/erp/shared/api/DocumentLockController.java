@@ -3,6 +3,7 @@ package com.jdy.erp.shared.api;
 import java.util.Map;
 
 import com.jdy.erp.shared.application.DocumentLockService;
+import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.system.security.RequirePermission;
 import com.jdy.erp.system.security.RequireDocumentPermission;
 import com.jdy.erp.system.security.WriteAccess;
@@ -24,13 +25,13 @@ public class DocumentLockController {
     }
 
     @GetMapping("/{type}/{billNo}")
-    @RequireDocumentPermission
+    @RequireDocumentPermission(action = DocumentAction.READ)
     public Map<String, Object> status(@PathVariable String type, @PathVariable String billNo) {
         return lockService.status(type, billNo);
     }
 
     @PostMapping("/{type}/{billNo}/acquire")
-    @RequireDocumentPermission
+    @RequireDocumentPermission(action = DocumentAction.LOCK)
     public Map<String, Object> acquire(@PathVariable String type, @PathVariable String billNo) {
         return lockService.acquire(type, billNo);
     }

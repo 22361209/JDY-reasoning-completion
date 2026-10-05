@@ -1,0 +1,8 @@
+{
+  "reviewedAt": "2026-10-05T20:25:57.040797+00:00",
+  "actualRecordedCommandExit": 0,
+  "resultOk": true,
+  "declaredInputsStillUnchanged": true,
+  "resultSha256": "58ae386fa96d8503da7d68baf8f986be214b88fbe7bd9660b8683f2f26519a14",
+  "note": "Post-run review receipt; timestamp is review time, not original gate completion time."
+}

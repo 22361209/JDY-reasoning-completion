@@ -121,7 +121,7 @@ class InventoryDirectWriteBoundaryIntegrationTest {
             .getAnnotation(RequirePermission.class);
 
         assertThat(access).isNotNull();
-        assertThat(access.value()).isEqualTo("system.account_set.manage");
+        assertThat(access.value()).containsExactly("system.account_set.manage");
         assertThatThrownBy(() -> Class.forName("com.jdy.erp.inventory.api.InventoryBusinessFlowController"))
             .isInstanceOf(ClassNotFoundException.class);
     }

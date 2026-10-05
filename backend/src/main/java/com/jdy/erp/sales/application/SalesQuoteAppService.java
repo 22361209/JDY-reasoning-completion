@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.LookupService;
@@ -262,7 +263,8 @@ public class SalesQuoteAppService {
               )
             ORDER BY sq.bill_date DESC, sq.updated_at DESC, sq.bill_no DESC, l.line_no
             """, customerCode == null ? "" : customerCode.trim(), BillStatus.AUDITED.name());
-        return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(), "lines", rows);
+        return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
+            "lines", DocumentSourceProjection.projectRows("sales-quote-source-selector", rows));
     }
 
     private List<Map<String, Object>> detailLines(String billNo) {

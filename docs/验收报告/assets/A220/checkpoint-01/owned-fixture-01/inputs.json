@@ -1,0 +1,4 @@
+{
+  "scripts/helpers/regression-owned-account-set-fixture.mjs": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8",
+  "scripts/regression-owned-account-set-fixture-contract.mjs": "e8acdf70a8db2bc46a6283eddfc792c75b0dd1badfe7238485fdddf41c3533bd"
+}

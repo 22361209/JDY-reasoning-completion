@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "exitCode": 0,
+  "startedAt": "2026-10-05T17:45:48.767252+00:00",
+  "finishedAt": "2026-10-05T17:45:48.956084+00:00",
+  "elapsedSeconds": 0.189,
+  "inputChanges": [],
+  "cases": 145,
+  "scope": "offline controller and SQL-shape only; not real account-set cleanup"
+}

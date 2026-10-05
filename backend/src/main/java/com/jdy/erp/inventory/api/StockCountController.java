@@ -7,7 +7,8 @@ import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.inventory.application.StockCountAppService;
 import com.jdy.erp.inventory.application.StockCountAppService.StockCountDraftRequest;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,7 +31,7 @@ public class StockCountController {
     }
 
     @GetMapping("/book-quantity")
-    @RequirePermission("inventory.stock_count.audit")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.CREATE)
     public Map<String, Object> bookQuantity(
         @RequestParam(required = false) String productId,
         @RequestParam(required = false) String productCode,
@@ -41,12 +42,13 @@ public class StockCountController {
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("inventory.stock_count.audit")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody StockCountDraftRequest request) {
         lockService.assertWritable("stockCount", request.billNo());
@@ -56,26 +58,26 @@ public class StockCountController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("inventory.stock_count.audit")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) MutationRequest request) {
         return appService.audit(billNo, request);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("inventory.stock_count.audit")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) MutationRequest request) {
         return appService.reverse(billNo, request);
     }
 
     @PostMapping("/{billNo}/recount-preview")
-    @RequirePermission("inventory.stock_count.audit")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.CREATE)
     public Map<String, Object> recountPreview(@PathVariable String billNo, @RequestBody MutationRequest request) {
         lockService.assertWritable("stockCount", billNo);
         return appService.recountPreview(billNo, request);
     }
 
     @PostMapping("/{billNo}/recount")
-    @RequirePermission("inventory.stock_count.audit")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.CREATE)
     public Map<String, Object> recount(@PathVariable String billNo, @RequestBody StockCountAppService.RecountRequest request) {
         lockService.assertWritable("stockCount", billNo);
         var result = appService.recount(billNo, request);
@@ -84,7 +86,7 @@ public class StockCountController {
     }
 
     @PostMapping("/{billNo}/void")
-    @RequirePermission("inventory.stock_count.audit")
+    @RequireDocumentPermission(type = "stockCount", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody VoidRequest request) {
         return appService.voidBill(billNo, request);
     }

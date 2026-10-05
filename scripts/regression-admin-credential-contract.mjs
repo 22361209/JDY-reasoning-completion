@@ -6,6 +6,7 @@ import path from "node:path";
 
 import {
   classifyRunScopedAdminUsage,
+  classifySharedStateMutationScripts,
   loadAuditedRegressionLocalDependencySources,
   staticRegressionLocalDependencies
 } from "./helpers/regression-preflight.mjs";
@@ -125,12 +126,42 @@ assertBlocked("guard-signing-capability", `
 assertBlocked("unsafe-playwright-executable", `
   import { chromium } from "playwright";
   await chromium.launch({ headless: true, executablePath: "/tmp/chromium" });
-`, "canonical headless Playwright launch options");
+`, "canonical Playwright launch options");
 
 assertBlocked("unsafe-playwright-environment", `
   import { chromium } from "playwright";
   await chromium.launch({ headless: true, env: { BASH_ENV: "/tmp/hook" } });
-`, "canonical headless Playwright launch options");
+`, "canonical Playwright launch options");
+
+const a220BrowserScript = "scripts/a220-document-role-regression.mjs";
+const browserLaunchSource = (options) => `import { chromium } from "playwright"; await chromium.launch(${options});`;
+assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: false }")).violations, [],
+  "only the reviewed A220 entry may use the plain headed PDF viewer");
+assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: true }")).violations, [],
+  "the existing canonical headless launch remains valid");
+const rejectedHeadedLaunches = [
+  ["scripts/contract-other-browser.mjs", "{ headless: false }"],
+  ["scripts/a220-document-role-regression-copy.mjs", "{ headless: false }"],
+  ["scripts/../scripts/a220-document-role-regression.mjs", "{ headless: false }"],
+  [a220BrowserScript, "{ headless: false, args: [] }"],
+  [a220BrowserScript, "{ headless: false, args: ['--disable-gpu'] }"],
+  [a220BrowserScript, "{ headless: false, executablePath: '/tmp/chromium' }"],
+  [a220BrowserScript, "{ headless: false, env: { BASH_ENV: '/tmp/hook' } }"],
+  [a220BrowserScript, "{ headless: false, channel: 'chrome' }"],
+  [a220BrowserScript, "{ headless: false, userDataDir: '/tmp/profile' }"],
+  [a220BrowserScript, "{ headless: false, ignoreDefaultArgs: true }"],
+  [a220BrowserScript, "{ headless: false, devtools: true }"],
+  [a220BrowserScript, "{ ['headless']: false }"],
+  [a220BrowserScript, "{ ...{ headless: false } }"],
+  [a220BrowserScript, "{ headless: false, headless: false }"],
+  [a220BrowserScript, "{ headless: !true }"]
+];
+for (const [script, options] of rejectedHeadedLaunches) {
+  assert(classify(script, browserLaunchSource(options)).violations.some((v) =>
+    v.reason.includes("canonical Playwright launch options")),
+  `headed exception must reject ${script}: ${options}`);
+  adversarialCases += 1;
+}
 
 assertBlocked("canonical-admin-variant-raw-login", `
   await fetch("http://127.0.0.1:8080/api/system/login", {
@@ -888,18 +919,27 @@ assertA208Blocked("A119 snapshot helper has one exact importer", a208EntryScript
 assertA208Blocked("A119 snapshot helper cannot be re-exported", "scripts/helpers/contract-a119-proxy.mjs",
   'export * from "./a119-owned-account-snapshot.mjs";', "audited static regression module set");
 adversarialCases += 2;
+// A220 exact entry is detected for shared-role baseline accounting; a copied
+// pathname still cannot import the owned-account capability (negative cases below).
+const a220RoleEntry = "scripts/a220-document-role-regression.mjs";
+const a220RoleSource = await readFile(path.join(rootDir, a220RoleEntry), "utf8");
+const a220RoleClassification = classifySharedStateMutationScripts([{ script: a220RoleEntry, source: a220RoleSource }]);
+assert.deepEqual(a220RoleClassification.directSqlRoleMutationScripts, [a220RoleEntry]);
+assert.deepEqual(a220RoleClassification.roleMutationScripts, [a220RoleEntry]);
+assert.throws(() => classifySharedStateMutationScripts([{ script: a220RoleEntry, source: "// declaration without role SQL" }]), /fail-closed detector/);
+adversarialCases += 1;
 const ownedAccountImport = 'import { createOwnedAccountSetFixture } from "./helpers/regression-owned-account-set-fixture.mjs";';
 for (const script of ["scripts/a141-formal-settlement-regression.mjs", "scripts/a142-sales-return-regression.mjs", "scripts/a163-cash-transfer-regression.mjs"]) {
   const actualSource = await readFile(path.join(rootDir, script), "utf8");
   assert(actualSource.includes('from "./helpers/regression-owned-account-set-fixture.mjs"'), "Owned-account entries must use the reviewed owned-account helper");
   assert.deepEqual(classify(script, actualSource).violations, [], "Owned-account full entry source must preserve its credential boundary");
 }
-for (const script of ["scripts/a214-opening-activation-regression.mjs", "scripts/a215-stock-count-baseline-regression.mjs", "scripts/a216-selective-issue-task-quantity-regression.mjs", "scripts/a217-partial-completion-material-return-regression.mjs", "scripts/a218-task-net-material-demand-regression.mjs", "scripts/a219-purchase-return-replenishment-regression.mjs"]) {
+for (const script of ["scripts/a214-opening-activation-regression.mjs", "scripts/a215-stock-count-baseline-regression.mjs", "scripts/a216-selective-issue-task-quantity-regression.mjs", "scripts/a217-partial-completion-material-return-regression.mjs", "scripts/a218-task-net-material-demand-regression.mjs", "scripts/a219-purchase-return-replenishment-regression.mjs", "scripts/a220-document-role-regression.mjs"]) {
   const actualSource = await readFile(path.join(rootDir, script), "utf8");
   assert.deepEqual(classify(script, actualSource).violations, [], "Exact lifecycle fixture entries retain complete credential boundaries");
 }
-for (const importer of ["scripts/a216-other-regression.mjs", "scripts/a216-selective-issue-task-quantity-regression-copy.mjs", "scripts/a217-other-regression.mjs", "scripts/a217-partial-completion-material-return-regression-copy.mjs", "scripts/a218-other-regression.mjs", "scripts/a218-task-net-material-demand-regression-copy.mjs", "scripts/a219-other-regression.mjs", "scripts/a219-purchase-return-replenishment-regression-copy.mjs"]) {
-  assertA208Blocked("A216/A217/A218/A219 owned fixture importer stays exact", importer, ownedAccountImport, "audited static regression module set");
+for (const importer of ["scripts/a216-other-regression.mjs", "scripts/a216-selective-issue-task-quantity-regression-copy.mjs", "scripts/a217-other-regression.mjs", "scripts/a217-partial-completion-material-return-regression-copy.mjs", "scripts/a218-other-regression.mjs", "scripts/a218-task-net-material-demand-regression-copy.mjs", "scripts/a219-other-regression.mjs", "scripts/a219-purchase-return-replenishment-regression-copy.mjs", "scripts/a220-other-regression.mjs", "scripts/a220-document-role-regression-copy.mjs"]) {
+  assertA208Blocked("A216/A217/A218/A219/A220 owned fixture importer stays exact", importer, ownedAccountImport, "audited static regression module set");
   adversarialCases += 1;
 }
 for (const importer of ["scripts/a119-account-set-switch-ui-regression.mjs", a208EntryScript, "scripts/unknown-owned-account-regression.mjs", "scripts/a163-other-regression.mjs", "scripts/a163-cash-transfer-regression-copy.mjs"]) {

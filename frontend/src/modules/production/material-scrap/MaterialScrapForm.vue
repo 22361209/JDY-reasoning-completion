@@ -1,5 +1,6 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => document.state.document.billNo"
     :title="title"
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
@@ -9,6 +10,7 @@
     :can-override-lock="canOverrideLock"
     :dirty="dirty"
     :message="document.message.value"
+    :can-create="document.canCreate.value"
     :can-save="document.canSave.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
@@ -160,6 +162,7 @@
 
 <script setup lang="ts">
 import { ref } from "vue";
+import { useSessionStore } from "../../../stores/session";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import MaterialScrapEntryTable from "../../../components/MaterialScrapEntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
@@ -190,6 +193,7 @@ const emit = defineEmits<{
   requestStartNew: [payload: { dirtyAlreadyConfirmed: boolean }];
 }>();
 
+const session = useSessionStore();
 const document = useMaterialScrapDocument({
   hasPermission: props.hasPermission,
   isLocked: () => props.locked,
@@ -213,6 +217,9 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
 ]);
 
 const sourceSelector = useSourceSelectorLifecycle<SelectableMaterialScrapSourceLine>({
+  // Preview itself marks the parent busy; that must not revoke the active selection.
+  canUse: () => document.canCreate.value && document.state.document.status === "DRAFT" && !document.state.document.billNo,
+  contextKey: () => JSON.stringify([props.accountSetKey, session.masterDataSessionKey.value, document.state.document.billNo]),
   rowKey: sourceRowKey,
   fetchRows: fetchSelectableMaterialScrapSources,
   quantityField: "availableScrapQty",
@@ -252,6 +259,7 @@ async function confirmSourceSelector() {
     sourceSelector.setMessage("请先选择一张生产领料单。 ");
     return;
   }
+  const current = sourceSelector.captureContext();
   const requestEpoch = document.beginPreviewOperation();
   if (!requestEpoch) return;
   const requestAccountSetKey = props.accountSetKey;
@@ -259,7 +267,7 @@ async function confirmSourceSelector() {
     const result = await fetchMaterialScrapPreview(billNo);
     const selectedBillNo = String(sourceSelector.selectedRowList.value[0]?.billNo ?? "");
     if (
-      !document.operationStillCurrent(requestEpoch)
+      !current() || !document.operationStillCurrent(requestEpoch)
       || props.accountSetKey !== requestAccountSetKey
       || selectedBillNo !== billNo
       || !sourceSelectorOpen.value

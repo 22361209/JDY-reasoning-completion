@@ -7,7 +7,8 @@ import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.sales.application.SalesOutAppService;
 import com.jdy.erp.sales.application.SalesOutAppService.RedReverseRequest;
 import com.jdy.erp.sales.application.SalesOutAppService.SalesOutDraftRequest;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,12 +31,13 @@ public class SalesOutController {
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return salesOutAppService.detail(billNo);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody SalesOutDraftRequest request) {
         lockService.assertWritable("salesOut", request.billNo());
@@ -45,31 +47,31 @@ public class SalesOutController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return salesOutAppService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return salesOutAppService.reverse(billNo);
     }
 
     @PostMapping("/{billNo}/void")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody VoidRequest request) {
         return salesOutAppService.voidBill(billNo, request);
     }
 
     @DeleteMapping("/{billNo}")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.DELETE)
     public Map<String, Object> delete(@PathVariable String billNo) {
         return salesOutAppService.delete(billNo);
     }
 
     @PostMapping("/{billNo}/red-reverse")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.REVERSE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> redReverse(@PathVariable String billNo, @RequestBody RedReverseRequest request) {
         return salesOutAppService.redReverse(billNo, request);

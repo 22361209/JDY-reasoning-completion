@@ -1,0 +1,17 @@
+{
+  "key": "scrap-source-wrapper-01",
+  "command": [
+    "node",
+    "scripts/a220-material-scrap-source-wrapper-contract.mjs",
+    "--run-id",
+    "scrap-source-wrapper-01"
+  ],
+  "startedAt": "2026-10-05T17:22:56.147446+00:00",
+  "finishedAt": "2026-10-05T17:22:56.505026+00:00",
+  "elapsedSeconds": 0.357,
+  "exitCode": 0,
+  "inputChanges": [],
+  "status": "PASS",
+  "inputCount": 182,
+  "logSha256": "6f71b66f12b9854c6723c836b653a237620e36d990c7e015cdbc52042fc43542"
+}

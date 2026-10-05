@@ -1,0 +1,35 @@
+{
+  "createdAt": "2026-10-05T17:48:16.802Z",
+  "scope": "read-only static compatibility classification; does not run suite",
+  "contract": "manifest allows only *-regression.mjs; credential-bearing runner forbids dynamic source loading",
+  "classifier": {
+    "scannedScripts": 4,
+    "spawnedBackendExclusions": [],
+    "mainCredentialScripts": [],
+    "violations": [
+      {
+        "script": "scripts/a220-independent-form-permission-contract.mjs",
+        "reason": "local module dependencies must use the audited static regression module set"
+      },
+      {
+        "script": "scripts/a220-source-selector-permission-contract.mjs",
+        "reason": "local module dependencies must use the audited static regression module set"
+      },
+      {
+        "script": "scripts/a220-material-scrap-source-wrapper-contract.mjs",
+        "reason": "local module dependencies must use the audited static regression module set"
+      },
+      {
+        "script": "scripts/a220-shared-document-permission-contract.mjs",
+        "reason": "local module dependencies must use the audited static regression module set"
+      }
+    ]
+  },
+  "sourceHashes": {
+    "scripts/a220-independent-form-permission-contract.mjs": "8aa341e36a1b1b2406264fd4d70753d3d919b2eb149c8cd068631f560f683d41",
+    "scripts/a220-source-selector-permission-contract.mjs": "e2e4720426e6c64da172a5dcc18b96ad2a86f45ad7bbddf1dc8ed0f6fed5b815",
+    "scripts/a220-material-scrap-source-wrapper-contract.mjs": "d5641a8e9c87c5e599037540425eb7cd9791cb0fa6d3cb54a5aa70a474b67d17",
+    "scripts/a220-shared-document-permission-contract.mjs": "2163b5588dee02e31eacf8a01321056cfdfbaba323587d0511b3810cec5e7fc9"
+  },
+  "decision": "Offline Vue contracts remain required standalone acceptance gates; real browser role regression will join security/full."
+}

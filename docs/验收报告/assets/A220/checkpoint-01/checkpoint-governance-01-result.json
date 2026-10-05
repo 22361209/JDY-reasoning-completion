@@ -1,0 +1,5 @@
+{
+  "exitCode": 1,
+  "source": "Actual exec tool stderr; stdout file remains empty.",
+  "error": "active task must declare whether JDY is a reference"
+}

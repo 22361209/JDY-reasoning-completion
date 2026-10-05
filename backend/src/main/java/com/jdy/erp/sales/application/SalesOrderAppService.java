@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.LookupService;
@@ -269,7 +270,8 @@ public class SalesOrderAppService {
               AND GREATEST(0, l.qty - COALESCE(notice.noticed_qty, 0)) > 0
             ORDER BY so.bill_date DESC, so.bill_no DESC, l.line_no
             """, inventoryScopeId(), customerCode == null ? "" : customerCode.trim(), BillStatus.AUDITED.name());
-        return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(), "lines", rows);
+        return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
+            "lines", DocumentSourceProjection.projectRows("sales-order-source-selector", rows));
     }
 
     private Map<String, Object> orderPayload(String billNo, String action) {

@@ -168,7 +168,8 @@
           @dirty-change="markNumberingRuleSettingsDirty"
         />
         <template v-if="tabs.activeTab.value.id !== masterDataImportTabId && tabs.activeTab.value.id !== numberingRuleSettingsTabId">
-        <div v-if="tabs.activeTab.value.kind === 'home'" class="home-board">
+        <p v-if="!activeDocumentReadAllowed" class="form-message" data-testid="document-read-forbidden">当前账号没有此单据的读取权限，请联系管理员。</p>
+        <div v-else-if="tabs.activeTab.value.kind === 'home'" class="home-board">
           <section class="home-head">
             <div>
               <h2>首页工作台</h2>
@@ -981,7 +982,8 @@ import OpeningStockPage from "../modules/inventory/opening-stock/OpeningStockPag
 import PermissionMatrixPage from "../modules/system/permission/PermissionMatrixPage.vue";
 import SecuritySettingsPage from "../modules/system/security/SecuritySettingsPage.vue";
 import UserManagementPage from "../modules/system/user/UserManagementPage.vue";
-import { acquireDocumentLock, fetchDocumentDetail, fetchPrintTemplates, overrideDocumentLock, releaseDocumentLock, savePrintTemplate, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
+import { acquireDocumentLock, fetchDocumentLockStatus, fetchDocumentDetail, fetchPrintTemplates, overrideDocumentLock, releaseDocumentLock, savePrintTemplate, type DocumentDetail, type DocumentLockState, type DownstreamDocumentRef, type PrintTemplateConfig } from "../services/documentApi";
+import { hasDocumentPermission, type DocumentPermissionAction } from "./documentPermissions";
 import type { RoutableDocumentType as OpenableDocumentType } from "../services/documentApi";
 import { auditMasterData, createMasterData, deleteMasterData, patchMasterData, reverseAuditMasterData, setMasterDataStatus, updateMasterData, type MasterDataPatchValue } from "../services/listApi";
 import { fetchSalesOrderDetail } from "../services/salesOrderApi";
@@ -1011,6 +1013,8 @@ interface MaterialScrapTabReplacementOptions {
 }
 interface MaterialScrapTabSnapshot {
   accountSetKey: string;
+  sessionKey: string;
+  accessRevision: number;
   exists: boolean;
   dirty: boolean;
   lockedObjectId: string;
@@ -1268,9 +1272,51 @@ const currentAccountSetStatus = computed(() => {
   const initialized = accountSet?.initialized ?? session.accountSetInitialized.value;
   return `${environment} / ${initialized ? "已初始化" : "未初始化"}`;
 });
+let documentPermissionRevision = 0;
+let documentAppUnmounted = false;
+const documentOpenSerials = new Map<string, number>();
+const documentAcquireSerials = new Map<string, number>();
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
+  documentPermissionRevision += 1;
+}, { flush: "sync" });
+onBeforeUnmount(() => { documentAppUnmounted = true; documentPermissionRevision += 1; });
+function documentPermissionTypeByTabId(tabId: string): string {
+  const existing = documentTypeByFormTabId(tabId) || documentTypeByListTabId(tabId);
+  if (existing) return existing;
+  const special: Record<string, string> = {
+    "purchase-requisition-form": "purchaseRequisition", "purchase-requisition-list": "purchaseRequisition",
+    "purchase-plan-form": "purchasePlan", "purchase-plan-list": "purchasePlan",
+    "production-plan-form": "productionPlan", "production-plan-list": "productionPlan",
+    "production-task-form": "productionTask", "production-task-form-list": "productionTask",
+    "outsourcing-work-order-form": "outsourcingWorkOrder", "outsourcing-work-order-list": "outsourcingWorkOrder",
+    "outsourcing-issue-form": "outsourcingIssue", "outsourcing-issue-list": "outsourcingIssue",
+    "outsourcing-receipt-form": "outsourcingIn", "outsourcing-receipt-list": "outsourcingIn",
+    "outsourcing-return-form": "outsourcingReturn", "outsourcing-return-list": "outsourcingReturn",
+    "outsourcing-scrap-form": "outsourcingScrap", "outsourcing-scrap-list": "outsourcingScrap"
+  };
+  return special[tabId] || "";
+}
+const activeDocumentReadAllowed = computed(() => {
+  const reportTypes: Record<string, string> = {
+    "purchase-summary-report": "purchaseOrder", "kit-analysis-list": "productionTask", "task-track-report": "productionTask"
+  };
+  const type = documentPermissionTypeByTabId(tabs.activeTab.value.id) || reportTypes[tabs.activeTab.value.id];
+  return !type || hasDocumentPermission(session.hasPermission, type, "read");
+});
+function captureDocumentAccess(type: string, action: DocumentPermissionAction = "read", openKey?: string) {
+  const revision = documentPermissionRevision;
+  const allowed = hasDocumentPermission(session.hasPermission, type, action);
+  const serial = openKey ? (documentOpenSerials.get(openKey) || 0) + 1 : 0;
+  if (openKey) documentOpenSerials.set(openKey, serial);
+  return () => allowed && !documentAppUnmounted && revision === documentPermissionRevision
+    && hasDocumentPermission(session.hasPermission, type, action)
+    && (!openKey || documentOpenSerials.get(openKey) === serial);
+}
 const activeLockReadOnly = computed(() => Boolean(tabs.activeTab.value.lockReadOnly));
 const activeLockMessage = computed(() => tabs.activeTab.value.lockMessage ?? "");
-const activeLockCanOverride = computed(() => Boolean(tabs.activeTab.value.lockCanOverride));
+const activeLockCanOverride = computed(() => Boolean(tabs.activeTab.value.lockCanOverride)
+  && session.hasPermission("document.lock.override")
+  && hasDocumentPermission(session.hasPermission, documentTypeByFormTabId(tabs.activeTab.value.id), "lock"));
 const materialScrapConcurrentOperationInFlight = computed(() => (
   accountSetSwitching.value
   || materialScrapMutationInFlight.value
@@ -1343,7 +1389,9 @@ async function openEntry(entry: ShellEntry, stockAlertProduct: StockAlertProduct
     stockAlertProductContext.value = stockAlertProduct;
   }
   const settlementReadOnlyEntry = [receiptTabId, paymentTabId].includes(entry.id) && !session.hasPermission("finance.settle");
-  const effectiveEntry = settlementReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
+  const documentType = documentPermissionTypeByTabId(entry.id);
+  const documentReadOnlyEntry = entry.mode === "form" && documentType && !hasDocumentPermission(session.hasPermission, documentType, "create");
+  const effectiveEntry = settlementReadOnlyEntry || documentReadOnlyEntry ? { ...entry, mode: "list" as WorkTabKind, dirty: false } : entry;
   activeModuleName.value = effectiveEntry.module;
   const isQuery = effectiveEntry.mode === "list" || effectiveEntry.mode === "report";
   const id = effectiveEntry.mode === "list" && !effectiveEntry.id.endsWith("-list") && !effectiveEntry.id.endsWith("-report") ? `${effectiveEntry.id}-list` : effectiveEntry.id;
@@ -1415,6 +1463,10 @@ function openReportSourceDocument(payload: ReportSourceOpenRequest) {
 }
 
 async function pushMaterialScrapFromIssue(payload: { issueBillNo: string }) {
+  const sourceCurrent = captureDocumentAccess("materialIssue");
+  const targetCurrent = captureDocumentAccess("materialScrap", "create");
+  const current = () => sourceCurrent() && targetCurrent();
+  if (!current()) return;
   const issueBillNo = payload.issueBillNo.trim();
   if (!issueBillNo || materialScrapPushInFlight.value) {
     return;
@@ -1436,7 +1488,9 @@ async function pushMaterialScrapFromIssue(payload: { issueBillNo: string }) {
       return;
     }
     const confirmedSnapshot = snapshotMaterialScrapTab();
+    if (!current()) return;
     const result = await pushDownMaterialIssueScrap(issueBillNo);
+    if (!current()) return;
     if (!result.ok) {
       const message = result.message || "生产领料单下推材料报废失败。";
       formMessage.value = message;
@@ -1671,6 +1725,8 @@ function reloadAfterAccountSetSwitch() {
 }
 
 function startNewModuleDocument(entryId: string) {
+  const type = documentPermissionTypeByTabId(entryId);
+  if (type && !hasDocumentPermission(session.hasPermission, type, "create")) return;
   if (entryId === "sales-order-form") {
     salesOrderFormRef.value?.startNew();
   } else if (entryId === salesQuoteTabId) {
@@ -1727,6 +1783,8 @@ function startNewModuleDocument(entryId: string) {
 }
 
 async function openCreateDocumentFromList(payload: { type: OpenableDocumentType }) {
+  const current = captureDocumentAccess(payload.type, "create", payload.type);
+  if (!current()) return;
   const target = openableDocumentTarget(payload.type);
   if (payload.type === "materialScrap") {
     await openNewMaterialScrapDocument({
@@ -1754,12 +1812,16 @@ async function openCreateDocumentFromList(payload: { type: OpenableDocumentType 
       tab.lockCanOverride = false;
     }
     await nextTick();
+    if (!current()) return;
     target.ref.value?.startNew();
     markActiveDirty();
   }
 }
 
 async function openCreateListRecord(payload: { listKey: string; row?: Record<string, unknown>; mode?: "copy" }) {
+  const type = documentPermissionTypeByTabId(payload.listKey);
+  const current = type ? captureDocumentAccess(type, payload.row && payload.mode !== "copy" ? "read" : "create", type) : () => true;
+  if (!current()) return;
   const target = createListRecordTarget(payload.listKey);
   if (!target) {
     return;
@@ -1789,6 +1851,7 @@ async function openCreateListRecord(payload: { listKey: string; row?: Record<str
   activeModuleName.value = target.module;
   if (opened) {
     await nextTick();
+    if (!current()) return;
     target.open(payload.row, payload.mode);
     if (!payload.row) {
       markActiveDirty();
@@ -1981,6 +2044,8 @@ function snapshotMaterialScrapTab(): MaterialScrapTabSnapshot {
   const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
   return {
     accountSetKey: currentMaterialScrapAccountSetKey(),
+    sessionKey: session.masterDataSessionKey.value,
+    accessRevision: documentPermissionRevision,
     exists: Boolean(tab),
     dirty: Boolean(tab?.dirty),
     lockedObjectId: String(tab?.lockedObjectId ?? ""),
@@ -1994,6 +2059,7 @@ function snapshotMaterialScrapTab(): MaterialScrapTabSnapshot {
 function materialScrapSnapshotMatches(snapshot: MaterialScrapTabSnapshot) {
   const current = snapshotMaterialScrapTab();
   return current.accountSetKey === snapshot.accountSetKey
+    && materialScrapSnapshotAccessCurrent(snapshot)
     && current.exists === snapshot.exists
     && current.dirty === snapshot.dirty
     && current.lockedObjectId === snapshot.lockedObjectId
@@ -2003,6 +2069,17 @@ function materialScrapSnapshotMatches(snapshot: MaterialScrapTabSnapshot) {
     && current.dirtyRevision === snapshot.dirtyRevision;
 }
 
+function materialScrapSnapshotOwnerCurrent(snapshot: MaterialScrapTabSnapshot) {
+  return !documentAppUnmounted
+    && currentMaterialScrapAccountSetKey() === snapshot.accountSetKey
+    && session.masterDataSessionKey.value === snapshot.sessionKey;
+}
+
+function materialScrapSnapshotAccessCurrent(snapshot: MaterialScrapTabSnapshot) {
+  return materialScrapSnapshotOwnerCurrent(snapshot)
+    && documentPermissionRevision === snapshot.accessRevision;
+}
+
 function currentMaterialScrapAccountSetKey() {
   return session.accountSetId.value || session.accountSetCode.value;
 }
@@ -2010,6 +2087,8 @@ function currentMaterialScrapAccountSetKey() {
 function replaceMaterialScrapTab(
   options: MaterialScrapTabReplacementOptions
 ): Promise<MaterialScrapTabReplacementResult> {
+  const accessCurrent = captureDocumentAccess("materialScrap", options.nextBillNo ? "read" : "create");
+  if (!accessCurrent()) return Promise.resolve({ ok: false, cancelled: false, message: "没有材料报废单的读取或录单权限。" });
   const blockedMessage = accountSetSwitching.value
     ? "账套正在切换，完成前不能打开或新建材料报废单。"
     : materialScrapPushInFlight.value && !options.allowDuringPush
@@ -2030,7 +2109,7 @@ function replaceMaterialScrapTab(
   const execute = async (): Promise<MaterialScrapTabReplacementResult> => {
     let confirmedSnapshotForRestore: MaterialScrapTabSnapshot | null = null;
     let releasedPreviousLockBillNo = "";
-    if (requestId !== materialScrapOpenRequestSerial) {
+    if (!accessCurrent() || requestId !== materialScrapOpenRequestSerial) {
       return { ok: false, cancelled: true, message: "打开请求已被后续材料报废单请求替代。" };
     }
     if (materialScrapMutationInFlight.value) {
@@ -2055,6 +2134,7 @@ function replaceMaterialScrapTab(
       let detail: DocumentDetail | null = null;
       if (options.prepare) {
         const prepared = await options.prepare();
+        if (!accessCurrent()) return { ok: false, cancelled: true, message: "打开请求的身份或权限已变化。" };
         if (!prepared.ok || !prepared.data) {
           const message = prepared.message || "材料报废单详情加载失败。";
           formMessage.value = message;
@@ -2062,7 +2142,7 @@ function replaceMaterialScrapTab(
         }
         detail = prepared.data;
       }
-      if (requestId !== materialScrapOpenRequestSerial) {
+      if (!accessCurrent() || requestId !== materialScrapOpenRequestSerial) {
         return { ok: false, cancelled: true, message: "打开请求已被后续材料报废单请求替代。" };
       }
       if (!materialScrapSnapshotMatches(confirmedSnapshot)) {
@@ -2077,6 +2157,7 @@ function replaceMaterialScrapTab(
       if (previousLockBillNo && previousLockBillNo !== options.nextBillNo) {
         const released = await releaseDocumentLock("materialScrap", previousLockBillNo);
         if (!released.ok) {
+          if (!accessCurrent()) return { ok: false, cancelled: true, message: "打开请求的身份或权限已变化。" };
           const message = `材料报废单 ${previousLockBillNo} 的编辑锁释放失败，已阻止覆盖当前页面：${released.message || "锁服务未返回成功状态。"}`;
           formMessage.value = message;
           return { ok: false, cancelled: false, message };
@@ -2085,7 +2166,7 @@ function replaceMaterialScrapTab(
       }
 
       if (
-        requestId !== materialScrapOpenRequestSerial
+        !accessCurrent() || requestId !== materialScrapOpenRequestSerial
         || !materialScrapSnapshotMatches(confirmedSnapshot)
         || materialScrapMutationInFlight.value
       ) {
@@ -2094,7 +2175,7 @@ function replaceMaterialScrapTab(
       }
 
       const applied = await options.apply(detail, () => (
-        requestId === materialScrapOpenRequestSerial
+        accessCurrent() && requestId === materialScrapOpenRequestSerial
         && currentMaterialScrapAccountSetKey() === confirmedSnapshot.accountSetKey
       ));
       if (applied === false) {
@@ -2106,13 +2187,15 @@ function replaceMaterialScrapTab(
       return { ok: true, cancelled: false, message: "" };
     } catch (error) {
       const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-      if (options.nextBillNo && tab?.lockedObjectId === options.nextBillNo) {
+      if (confirmedSnapshotForRestore && materialScrapSnapshotOwnerCurrent(confirmedSnapshotForRestore)
+        && options.nextBillNo && tab?.lockedObjectId === options.nextBillNo) {
         await releaseDocumentLock("materialScrap", options.nextBillNo);
       }
       if (confirmedSnapshotForRestore) {
         await restoreReleasedMaterialScrapLock(releasedPreviousLockBillNo, confirmedSnapshotForRestore);
         rollbackMaterialScrapTabMetadata(confirmedSnapshotForRestore);
       }
+      if (!accessCurrent()) return { ok: false, cancelled: true, message: "打开请求的身份或权限已变化。" };
       const message = error instanceof Error ? error.message : "材料报废页替换失败。";
       formMessage.value = message;
       return { ok: false, cancelled: false, message };
@@ -2128,6 +2211,7 @@ function replaceMaterialScrapTab(
 }
 
 function rollbackMaterialScrapTabMetadata(snapshot: MaterialScrapTabSnapshot) {
+  if (!materialScrapSnapshotAccessCurrent(snapshot)) return;
   const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
   if (!snapshot.exists) {
     if (tab) {
@@ -2154,15 +2238,16 @@ async function restoreReleasedMaterialScrapLock(
   previousLockBillNo: string,
   snapshot: MaterialScrapTabSnapshot
 ) {
-  if (!previousLockBillNo || currentMaterialScrapAccountSetKey() !== snapshot.accountSetKey) return;
+  if (!previousLockBillNo || !materialScrapSnapshotAccessCurrent(snapshot)) return;
   const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
   if (!tab || snapshot.lockedObjectId !== previousLockBillNo) return;
   const restored = await applyMaterialScrapDocumentLock(previousLockBillNo, () => (
-    currentMaterialScrapAccountSetKey() === snapshot.accountSetKey
+    materialScrapSnapshotAccessCurrent(snapshot)
     && tabs.tabs.value.some((item) => item.id === materialScrapTabId)
   ));
+  if (!materialScrapSnapshotAccessCurrent(snapshot)) return;
   const restoredTab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
-  if (restoredTab && currentMaterialScrapAccountSetKey() === snapshot.accountSetKey) {
+  if (restoredTab) {
     restoredTab.dirty = snapshot.dirty;
   }
   if (!restored) {
@@ -2477,6 +2562,8 @@ async function openMaterialScrapDocument(
 }
 
 async function openDocumentFromList(payload: { type: OpenableDocumentType; row: Record<string, unknown> }) {
+  const current = captureDocumentAccess(payload.type, "read", payload.type);
+  if (!current()) return;
   const billNo = String(payload.row.billNo ?? "");
   if (!billNo) {
     return;
@@ -2487,6 +2574,7 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
   }
   if (payload.type === outboundDocumentType) {
     const result = await fetchDocumentDetail(payload.type, billNo);
+    if (!current()) return;
     if (!result.ok || !result.data) {
       formMessage.value = result.message || "单据详情加载失败。";
       return;
@@ -2499,14 +2587,17 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
       dirty: false,
       lockedObjectId: billNo
     });
-    await applyDocumentLock(outboundTabId, payload.type, billNo);
+    await applyDocumentLock(outboundTabId, payload.type, billNo, current);
+    if (!current()) return;
     activeModuleName.value = "销售管理";
     await nextTick();
+    if (!current()) return;
     outboundFormRef.value?.applyDetail(result.data, `已打开${"销售"}${"出库单"} ${billNo}`);
     clearActiveDirty();
     return;
   }
   const result = await fetchDocumentDetail(payload.type, billNo);
+    if (!current()) return;
   if (!result.ok || !result.data) {
     formMessage.value = result.message || "单据详情加载失败。";
     return;
@@ -2520,9 +2611,11 @@ async function openDocumentFromList(payload: { type: OpenableDocumentType; row: 
     dirty: false,
     lockedObjectId: billNo
   });
-  await applyDocumentLock(target.tabId, payload.type, billNo);
+  await applyDocumentLock(target.tabId, payload.type, billNo, current);
+    if (!current()) return;
   activeModuleName.value = target.module;
   await nextTick();
+    if (!current()) return;
   target.ref.value?.applyDetail(result.data, `已打开${target.title} ${billNo}`);
   formMessage.value = `已打开${target.title} ${billNo}`;
   clearActiveDirty();
@@ -2531,6 +2624,8 @@ async function openDocumentFromModule(
   payload: { type: OpenableDocumentType; billNo: string; sourceLineNo?: number | null; createdDraft?: boolean },
   options: DocumentOpenOptions = {}
 ) {
+  const current = captureDocumentAccess(payload.type, "read", payload.type);
+  if (!current()) return;
   if (payload.type === "materialScrap") {
     return openMaterialScrapDocument(payload, options);
   }
@@ -2540,6 +2635,7 @@ async function openDocumentFromModule(
     || (tabs.activeTab.value.id === purchaseReturnTabId && payload.type === "purchaseIn")
   ) {
     const result = await fetchDocumentDetail(payload.type, payload.billNo);
+    if (!current()) return;
     if (!result.ok || !result.data) {
       formMessage.value = result.message || "源单详情加载失败。";
       return;
@@ -2550,6 +2646,7 @@ async function openDocumentFromModule(
   }
   if (payload.type === outboundDocumentType) {
     const result = await fetchDocumentDetail(payload.type, payload.billNo);
+    if (!current()) return;
     if (!result.ok || !result.data) {
       formMessage.value = result.message || "单据详情加载失败。";
       return;
@@ -2562,14 +2659,17 @@ async function openDocumentFromModule(
       dirty: false,
       lockedObjectId: payload.billNo
     });
-    await applyDocumentLock(outboundTabId, payload.type, payload.billNo);
+    await applyDocumentLock(outboundTabId, payload.type, payload.billNo, current);
+    if (!current()) return;
     activeModuleName.value = "销售管理";
     await nextTick();
+    if (!current()) return;
     outboundFormRef.value?.applyDetail(result.data, payload.sourceLineNo ? `已追踪打开${"销售"}${"出库单"} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${"销售"}${"出库单"} ${payload.billNo}`, payload.sourceLineNo ?? null);
     clearActiveDirty();
     return;
   }
   const result = await fetchDocumentDetail(payload.type, payload.billNo);
+    if (!current()) return;
   if (!result.ok || !result.data) {
     formMessage.value = result.message || "单据详情加载失败。";
     return;
@@ -2589,9 +2689,11 @@ async function openDocumentFromModule(
     }
     return false;
   }
-  await applyDocumentLock(target.tabId, payload.type, payload.billNo);
+  await applyDocumentLock(target.tabId, payload.type, payload.billNo, current);
+    if (!current()) return;
   activeModuleName.value = target.module;
   await nextTick();
+    if (!current()) return;
   target.ref.value?.applyDetail(result.data, payload.sourceLineNo ? `已追踪打开${target.title} ${payload.billNo}，定位到第 ${payload.sourceLineNo} 行` : `已打开${target.title} ${payload.billNo}`, payload.sourceLineNo ?? null);
   highlightedSourceBillNo.value = payload.billNo;
   highlightedSourceLineNo.value = payload.sourceLineNo ?? null;
@@ -2685,29 +2787,22 @@ function openableDocumentTarget(type: OpenableDocumentType): { tabId: string; ti
   }
 }
 
-async function applyDocumentLock(tabId: string, type: OpenableDocumentType, billNo: string) {
-  const lock = await acquireDocumentLock(type, billNo);
+async function applyDocumentLock(tabId: string, type: OpenableDocumentType, billNo: string, isCurrent = captureDocumentAccess(type)) {
+  if (!isCurrent()) return false;
+  const writable = hasDocumentPermission(session.hasPermission, type, "lock");
+  const ownerContext = JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value]);
+  const acquireKey = JSON.stringify([ownerContext, type, billNo]);
+  const acquireSerial = writable ? (documentAcquireSerials.get(acquireKey) || 0) + 1 : 0;
+  if (writable) documentAcquireSerials.set(acquireKey, acquireSerial);
+  const lock = await (writable ? acquireDocumentLock(type, billNo) : fetchDocumentLockStatus(type, billNo));
   const tab = tabs.tabs.value.find((item) => item.id === tabId);
-  if (!tab) {
-    return;
-  }
-  tab.lockedObjectId = billNo;
-  tab.dirty = false;
-  if (!lock.ok || !lock.data) {
-    tab.lockReadOnly = true;
-    tab.lockMessage = lock.message || "单据锁状态异常，已转只读";
-    tab.lockCanOverride = false;
-    return;
-  }
-  applyLockStateToTab(tabId, lock.data);
-}
-
-async function applyMaterialScrapDocumentLock(billNo: string, isCurrent: () => boolean) {
-  const lock = await acquireDocumentLock("materialScrap", billNo);
-  const tab = tabs.tabs.value.find((item) => item.id === materialScrapTabId);
   if (!tab || !isCurrent()) {
-    if (lock.ok) {
-      await releaseDocumentLock("materialScrap", billNo);
+    // Compensate only our own obsolete acquire. A status read never creates a lock,
+    // and a newer acquisition or a different login/tenant must not be released.
+    if (writable && lock.ok && lock.data && !lock.data.readOnly
+      && ownerContext === JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value])
+      && documentAcquireSerials.get(acquireKey) === acquireSerial) {
+      await releaseDocumentLock(type, billNo);
     }
     return false;
   }
@@ -2719,8 +2814,13 @@ async function applyMaterialScrapDocumentLock(billNo: string, isCurrent: () => b
     tab.lockCanOverride = false;
     return true;
   }
-  applyLockStateToTab(materialScrapTabId, lock.data);
+  applyLockStateToTab(tabId, lock.data);
   return true;
+}
+
+async function applyMaterialScrapDocumentLock(billNo: string, isCurrent: () => boolean) {
+  const accessCurrent = captureDocumentAccess("materialScrap");
+  return applyDocumentLock(materialScrapTabId, "materialScrap", billNo, () => accessCurrent() && isCurrent());
 }
 
 function applyLockStateToTab(tabId: string, lock: DocumentLockState) {
@@ -2735,9 +2835,11 @@ function applyLockStateToTab(tabId: string, lock: DocumentLockState) {
 async function overrideActiveDocumentLock() {
   const tab = tabs.activeTab.value;
   const type = documentTypeByFormTabId(tab.id);
-  if (!type || !tab.lockedObjectId) {
+  if (!type || !tab.lockedObjectId || !activeLockCanOverride.value) {
     return;
   }
+  const current = captureDocumentAccess(type, "lock");
+  const lockedObjectId = tab.lockedObjectId;
   const isMaterialScrap = type === "materialScrap";
   if (isMaterialScrap && (!tab.lockReadOnly || !tab.lockCanOverride)) {
     formMessage.value = "材料报废单锁状态已变化，当前不能强制解锁。";
@@ -2749,7 +2851,8 @@ async function overrideActiveDocumentLock() {
   }
   if (isMaterialScrap) materialScrapOverrideInFlight.value = true;
   try {
-    const result = await overrideDocumentLock(type, tab.lockedObjectId);
+    const result = await overrideDocumentLock(type, lockedObjectId);
+    if (!current() || tab.lockedObjectId !== lockedObjectId) return;
     if (!result.ok || !result.data) {
       tab.lockMessage = result.message || "强制解锁失败。";
       return;
@@ -2761,11 +2864,16 @@ async function overrideActiveDocumentLock() {
   }
 }
 async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
+  const sourceCurrent = captureDocumentAccess("salesOrder");
+  const targetCurrent = captureDocumentAccess("deliveryNotice", "create", "deliveryNotice");
+  const current = () => sourceCurrent() && targetCurrent();
+  if (!current()) return;
   const sourceBillNo = String(row.billNo ?? "");
   if (!sourceBillNo) {
     return;
   }
   const result = await fetchSalesOrderDetail(sourceBillNo);
+  if (!current()) return;
   if (!result.ok || !result.data) {
     formMessage.value = result.message || "销售订单详情加载失败。";
     return;
@@ -2797,6 +2905,7 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
   });
   activeModuleName.value = "销售管理";
   await nextTick();
+  if (!current()) return;
   deliveryNoticeFormRef.value?.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
@@ -2812,11 +2921,16 @@ async function openDeliveryNoticeFromSalesOrder(row: Record<string, unknown>) {
 }
 
 async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
+  const sourceCurrent = captureDocumentAccess("deliveryNotice");
+  const targetCurrent = captureDocumentAccess("salesOut", "create", "salesOut");
+  const current = () => sourceCurrent() && targetCurrent();
+  if (!current()) return;
   const sourceBillNo = String(row.billNo ?? "");
   if (!sourceBillNo) {
     return;
   }
   const result = await fetchDocumentDetail("deliveryNotice", sourceBillNo);
+  if (!current()) return;
   if (!result.ok || !result.data) {
     formMessage.value = result.message || "发货通知单详情加载失败。";
     return;
@@ -2865,6 +2979,7 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
   });
   activeModuleName.value = "销售管理";
   await nextTick();
+  if (!current()) return;
   outboundFormRef.value?.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,
@@ -2879,6 +2994,8 @@ async function openOutboundFromDeliveryNotice(row: Record<string, unknown>) {
   formMessage.value = `已由发货通知单 ${sourceBillNo} 生成销售出库单草稿`;
 }
 async function openPurchaseOrderFromPurchasePlan(billNo: string) {
+  const current = captureDocumentAccess("purchaseOrder", "read", "purchaseOrder");
+  if (!current()) return;
   if (!billNo) {
     return;
   }
@@ -2891,11 +3008,14 @@ async function openPurchaseOrderFromPurchasePlan(billNo: string) {
   });
   activeModuleName.value = "采购管理";
   await nextTick();
+  if (!current()) return;
   await purchaseOrderFormRef.value?.loadByBillNo(billNo);
   formMessage.value = `已打开由采购计划生成的采购订单草稿 ${billNo}`;
 }
 
 async function openPurchasePlanFromPurchaseOrder(billNo: string) {
+  const current = captureDocumentAccess("purchasePlan", "read", "purchasePlan");
+  if (!current()) return;
   if (!billNo) {
     return;
   }
@@ -2908,6 +3028,7 @@ async function openPurchasePlanFromPurchaseOrder(billNo: string) {
   });
   activeModuleName.value = "采购管理";
   await nextTick();
+  if (!current()) return;
   const opened = await purchasePlanFormRef.value?.loadDocument(billNo);
   if (opened) {
     formMessage.value = `已追溯打开来源采购计划 ${billNo}`;
@@ -2915,11 +3036,16 @@ async function openPurchasePlanFromPurchaseOrder(billNo: string) {
 }
 
 async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
+  const sourceCurrent = captureDocumentAccess("purchaseOrder");
+  const targetCurrent = captureDocumentAccess("purchaseIn", "create", "purchaseIn");
+  const current = () => sourceCurrent() && targetCurrent();
+  if (!current()) return;
   const sourceBillNo = String(row.billNo ?? "");
   if (!sourceBillNo) {
     return;
   }
   const result = await fetchDocumentDetail("purchaseOrder", sourceBillNo);
+  if (!current()) return;
   if (!result.ok || !result.data) {
     formMessage.value = result.message || `${"采购"}${"订单"}详情加载失败。`;
     return;
@@ -2951,6 +3077,7 @@ async function openPurchaseInFromPurchaseOrder(row: Record<string, unknown>) {
   });
   activeModuleName.value = "采购管理";
   await nextTick();
+  if (!current()) return;
   purchaseInFormRef.value?.applyPushDownDraft({
     billNo: "",
     sourceOrderNo: sourceBillNo,

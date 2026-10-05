@@ -1,5 +1,6 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.billNo"
     :title="title"
     :subtitle="subtitle"
     :status-label="statusLabel"
@@ -9,7 +10,8 @@
     :can-override-lock="canOverrideLock"
     :dirty="dirty"
     :message="message"
-    :can-save="isDraft && !form.redSourceBillNo"
+    :can-create="canCreate"
+    :can-save="canEdit && isDraft && !form.redSourceBillNo"
     :can-audit="canAudit"
     :can-reverse="canReverse"
     :can-red-reverse="canRedReverse"
@@ -32,7 +34,7 @@
     :push-down-label="pushDownLabel"
     :push-down-test-id="pushDownTestId"
     :show-source-select="showSourceSelect"
-    :can-source-select="canSourceSelect && !form.redSourceBillNo"
+    :can-source-select="canEdit && canSourceSelect && !form.redSourceBillNo"
     :source-select-label="sourceSelectLabel"
     :source-select-test-id="sourceSelectTestId"
     :show-extra-action="showExtraAction"
@@ -77,7 +79,7 @@
           :key="field.name"
           :field="field"
           :value="documentHeadFieldValue(field.name)"
-          :disabled="locked || (headerDraftOnly && !isDraft)"
+          :disabled="locked || !canEdit || (headerDraftOnly && !isDraft)"
           variant="document"
           lookup-keyboard-mode="native"
           id-prefix="document-head"
@@ -140,7 +142,7 @@
       <EntryTable
         :lines="form.lines"
         :test-prefix="testPrefix"
-        :is-draft="isDraft && !locked && !form.redSourceBillNo"
+        :is-draft="canEdit && isDraft && !locked && !form.redSourceBillNo"
         :batch-warehouse-code="batchWarehouseCode"
         :batch-plan-delivery-date="batchPlanDeliveryDate"
         :active-selector="activeSelector"
@@ -280,6 +282,8 @@ const props = withDefaults(defineProps<{
   isDocumentForm: boolean;
   isStockDocumentForm: boolean;
   isDraft: boolean;
+  canCreate?: boolean;
+  canEdit?: boolean;
   canOutput?: boolean;
   canAudit: boolean;
   canReverse: boolean;
@@ -407,6 +411,8 @@ const props = withDefaults(defineProps<{
   showOwnerNameHeadField: true,
   showPriceAmountColumns: true,
   canOutput: true,
+  canCreate: true,
+  canEdit: true,
   partyReadonly: false,
   departmentReadonly: false,
   headerDraftOnly: false,
@@ -602,7 +608,12 @@ function documentHeadFieldValue(name: string) {
   return values[name] ?? "";
 }
 
+function canEditDocumentHead() {
+  return props.canEdit && !props.locked && (!props.headerDraftOnly || props.isDraft);
+}
+
 function updateDocumentHeadField(name: string, value: string) {
+  if (!canEditDocumentHead()) return;
   if (name === "billDate") {
     props.form.billDate = value;
   } else if (name === "sourceOrderNo") {
@@ -623,6 +634,7 @@ function updateDocumentHeadField(name: string, value: string) {
 }
 
 function openDocumentHeadLookup(field: FieldDefinition) {
+  if (!canEditDocumentHead()) return;
   if (field.name !== "partyCode" || props.partyReadonly) {
     return;
   }
@@ -630,6 +642,7 @@ function openDocumentHeadLookup(field: FieldDefinition) {
 }
 
 function inputDocumentHeadLookup(field: FieldDefinition, value: string) {
+  if (!canEditDocumentHead()) return;
   if (field.name !== "partyCode" || props.partyReadonly) {
     return;
   }
@@ -638,6 +651,7 @@ function inputDocumentHeadLookup(field: FieldDefinition, value: string) {
 }
 
 function keydownDocumentHeadLookup(field: FieldDefinition, event: KeyboardEvent) {
+  if (!canEditDocumentHead()) return;
   if (field.name !== "partyCode" || props.partyReadonly) {
     return;
   }
@@ -645,6 +659,7 @@ function keydownDocumentHeadLookup(field: FieldDefinition, event: KeyboardEvent)
 }
 
 function openDocumentHeadLookupDialog(field: FieldDefinition) {
+  if (!canEditDocumentHead()) return;
   if (field.name !== "partyCode" || props.partyReadonly) {
     return;
   }
@@ -652,6 +667,7 @@ function openDocumentHeadLookupDialog(field: FieldDefinition) {
 }
 
 function selectDocumentHeadLookupOption(field: FieldDefinition, option: FieldLookupOption) {
+  if (!canEditDocumentHead()) return;
   if (field.name !== "partyCode" || props.partyReadonly) {
     return;
   }

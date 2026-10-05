@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration(proxyBeanMethods = false)
 public class SalesReportQuerySpec {
-    private static final String PERMISSION = "sales.order.audit";
+    private static final String PERMISSION = "sales.order.read";
 
     private static final String SIGNED_SALES_FACT_SQL = """
         SELECT 'SALES_OUT:' || line.id::text AS "rowKey",

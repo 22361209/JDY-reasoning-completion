@@ -1,0 +1,33 @@
+{
+  "credential": {
+    "scannedScripts": 2,
+    "spawnedBackendExclusions": [],
+    "mainCredentialScripts": [
+      "scripts/a220-document-role-regression.mjs",
+      "scripts/a56-backend-permission-guard-regression.mjs"
+    ],
+    "violations": []
+  },
+  "shared": {
+    "roleMutationScripts": [
+      "scripts/a220-document-role-regression.mjs"
+    ],
+    "directSqlRoleMutationScripts": [
+      "scripts/a220-document-role-regression.mjs"
+    ],
+    "securityMutationScripts": [],
+    "sharedStateMutationScripts": [
+      "scripts/a220-document-role-regression.mjs"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "scripts/a220-document-role-regression.mjs",
+      "sha256": "6d63c256e2b41bb93a97865070245608f7239d22c959bf78caa9e850f2289dea"
+    },
+    {
+      "path": "scripts/a56-backend-permission-guard-regression.mjs",
+      "sha256": "16bd40ef720e0ad37e5c2892a04b6abdb6ad2d96f8848c1729224ba05ccd4000"
+    }
+  ]
+}

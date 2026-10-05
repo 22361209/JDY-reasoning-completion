@@ -19,6 +19,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.jdy.erp.shared.application.OperationLogCommand;
 import com.jdy.erp.shared.application.OperationLogService;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.shared.application.DocumentPermissionPolicy;
 import com.jdy.erp.system.security.CurrentSessionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -32,10 +34,13 @@ public class PurchaseReceiptQuantityService {
     private final ObjectMapper json;
     private final CurrentSessionService session;
     private final OperationLogService logs;
+    private final DocumentPermissionPolicy permissions;
 
     public PurchaseReceiptQuantityService(JdbcTemplate jdbc, ObjectMapper json,
-                                         CurrentSessionService session, OperationLogService logs) {
+                                         CurrentSessionService session, OperationLogService logs,
+                                         DocumentPermissionPolicy permissions) {
         this.jdbc = jdbc; this.json = json; this.session = session; this.logs = logs;
+        this.permissions = permissions;
     }
 
     public record LockedContext(Map<String, Object> header, List<Map<String, Object>> lines,
@@ -281,9 +286,10 @@ public class PurchaseReceiptQuantityService {
             }
         }
         var result = new LinkedHashMap<String, Object>();
+        boolean authorizedConfirm = confirm && permissions.hasPermission("purchaseReturn", DocumentAction.AUDIT);
         result.put("billNo", billNo); result.put("billId", header.get("id")); result.put("expectedVersion", header.get("version"));
-        result.put("snapshotToken", confirm ? digest(encode(Map.of("accountSetId", session.currentAccountSetId(), "document", header, "quantities", snapshotQuantities, "sources", snapshotSources))) : "");
-        result.put("status", status); result.put("canConfirm", confirm);
+        result.put("snapshotToken", authorizedConfirm ? digest(encode(Map.of("accountSetId", session.currentAccountSetId(), "document", header, "quantities", snapshotQuantities, "sources", snapshotSources))) : "");
+        result.put("status", status); result.put("canConfirm", authorizedConfirm);
         result.put("message", switch (status) {
             case "LEGACY_PENDING" -> "历史退货尚未恢复原订单可入库额度；确认仅恢复额度，不改变原库存和应付。";
             case "INVALID" -> "退货来源或恢复依据异常，请核对真实来源后处理。";

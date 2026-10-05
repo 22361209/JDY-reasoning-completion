@@ -1,6 +1,7 @@
 package com.jdy.erp.system.application.list;
 
 import com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,7 +33,16 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
     public ListQueryResult query(ListQueryRequest request, ListQueryContract contract, ListQuerySupport support, ListSeedRowsProvider seedRowsProvider) {
         var filters = support.columnFilters(request);
         var tokens = support.keywordTokens(request.keyword());
-        var spec = sourceSpec(request.listKey());
+        var spec = entryProjection(request.listKey(), sourceSpec(request.listKey()));
+        if (DocumentSourceProjection.supports(request.listKey())) {
+            if (request.exportMode()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "录单来源候选不支持整表导出");
+            }
+            if ((request.sortField() != null && !request.sortField().isBlank() && !isAllowedField(spec, request.sortField()))
+                || filters.keySet().stream().anyMatch(field -> !isAllowedField(spec, field))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "来源查询包含不支持的字段");
+            }
+        }
         var where = new ArrayList<String>();
         var params = new ArrayList<>(spec.params());
         appendKeywordConditions(spec, where, params, contract.keywordFields(), tokens);
@@ -45,7 +55,8 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
         var totalSql = "SELECT COUNT(*) FROM (" + spec.sql() + ") source" + whereSql;
         var total = jdbcTemplate.queryForObject(totalSql, Long.class, params.toArray());
         var rowParams = new ArrayList<>(params);
-        var rowSql = "SELECT * FROM (" + spec.sql() + ") source"
+        var selectedFields = DocumentSourceProjection.supports(request.listKey()) ? String.join(", ", spec.fields().values()) : "*";
+        var rowSql = "SELECT " + selectedFields + " FROM (" + spec.sql() + ") source"
             + whereSql
             + " ORDER BY " + orderExpression(spec, request.sortField(), request.sortOrder())
             + (request.exportMode() ? "" : " LIMIT ? OFFSET ?");
@@ -85,6 +96,17 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             case "outsourcing-receipt-scrap-source-selector" -> outsourcingReceiptSpec("scrap");
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown source selector key: " + listKey);
         };
+    }
+
+    private SourceQuerySpec entryProjection(String purpose, SourceQuerySpec source) {
+        if (!DocumentSourceProjection.supports(purpose)) return source;
+        var allowed = DocumentSourceProjection.fields(purpose);
+        var fields = new LinkedHashMap<String, String>();
+        source.fields().forEach((key, expression) -> {
+            if (allowed.contains(key)) fields.put(key, expression);
+        });
+        if (fields.isEmpty()) throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "来源用途缺少投影字段");
+        return new SourceQuerySpec(source.sql(), source.params(), fields);
     }
 
     private void appendKeywordConditions(SourceQuerySpec spec, List<String> where, List<Object> params, List<String> fields, List<String> tokens) {

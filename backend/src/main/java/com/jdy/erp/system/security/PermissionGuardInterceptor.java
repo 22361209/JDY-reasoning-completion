@@ -63,15 +63,23 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
         if (declarationCount > 1) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口存在冲突的访问语义声明");
         }
-        if (required != null && permissionService.hasPermission(required.value())) {
-            return true;
-        }
         if (required != null) {
-            throw denied(request, "当前角色无权执行该操作：" + required.value());
+            if (required.value().length == 0) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口权限声明不能为空");
+            }
+            for (var permission : required.value()) {
+                if (permission.isBlank()) {
+                    throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "接口权限码不能为空");
+                }
+                if (!permissionService.hasPermission(permission)) {
+                    throw denied(request, "当前角色无权执行该操作：" + permission);
+                }
+            }
+            return true;
         }
         if (documentPermission != null) {
             try {
-                documentPermissionPolicy.requirePermission(documentType(request));
+                documentPermissionPolicy.requirePermission(documentType(request, documentPermission.type()), documentPermission.action());
             } catch (ResponseStatusException exception) {
                 if (exception.getStatusCode().value() == HttpStatus.FORBIDDEN.value()) {
                     auditDenied(request, reason(exception));
@@ -91,9 +99,15 @@ public class PermissionGuardInterceptor implements HandlerInterceptor {
     }
 
     @SuppressWarnings("unchecked")
-    private String documentType(HttpServletRequest request) {
+    private String documentType(HttpServletRequest request, String declaredType) {
         var variables = (Map<String, String>) request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
         var type = variables == null ? null : variables.get("type");
+        if (!declaredType.isBlank()) {
+            if (type != null && !declaredType.equals(type)) {
+                throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "单据权限声明与路由 type 不一致");
+            }
+            return declaredType;
+        }
         if (type == null || type.isBlank()) {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "单据权限路由缺少 type 参数");
         }

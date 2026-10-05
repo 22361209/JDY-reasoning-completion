@@ -5,7 +5,8 @@ import java.util.Map;
 import com.jdy.erp.sales.application.DeliveryNoticeAppService;
 import com.jdy.erp.sales.application.DeliveryNoticeAppService.DeliveryNoticeDraftRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -29,12 +30,13 @@ public class DeliveryNoticeController {
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody DeliveryNoticeDraftRequest request) {
         lockService.assertWritable("deliveryNotice", request.billNo());
@@ -44,29 +46,31 @@ public class DeliveryNoticeController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }
 
     @DeleteMapping("/{billNo}")
-    @RequirePermission("sales.out.audit")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.DELETE)
     public Map<String, Object> delete(@PathVariable String billNo) {
         return appService.delete(billNo);
     }
 
     @GetMapping("/selectable-lines")
+    @RequireDocumentPermission(type = "salesOut", action = DocumentAction.CREATE)
     public Map<String, Object> selectableLines(@RequestParam String customerCode) {
         return appService.selectableLines(customerCode);
     }
 
     @GetMapping("/{billNo}/stock")
+    @RequireDocumentPermission(type = "deliveryNotice", action = DocumentAction.READ)
     public Map<String, Object> stockSnapshot(@PathVariable String billNo) {
         return appService.stockSnapshot(billNo);
     }

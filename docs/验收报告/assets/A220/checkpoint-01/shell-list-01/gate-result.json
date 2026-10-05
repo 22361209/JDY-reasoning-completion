@@ -1,0 +1,17 @@
+{
+  "key": "shell-list-01",
+  "command": [
+    "node",
+    "scripts/a220-shell-list-permission-contract.mjs",
+    "--run-id",
+    "shell-list-01"
+  ],
+  "startedAt": "2026-10-05T17:51:19.360207+00:00",
+  "finishedAt": "2026-10-05T17:51:20.233122+00:00",
+  "elapsedSeconds": 0.873,
+  "exitCode": 1,
+  "inputChanges": [],
+  "status": "FAIL",
+  "inputCount": 185,
+  "logSha256": "1897e780b8bc367c6b348686589b676cf137d2474efea028d489f0d10e96088b"
+}

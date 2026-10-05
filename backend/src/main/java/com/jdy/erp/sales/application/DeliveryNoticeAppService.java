@@ -12,6 +12,7 @@ import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryPostingService;
 import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineQuantityDemand;
@@ -296,7 +297,8 @@ public class DeliveryNoticeAppService {
               AND GREATEST(0, l.qty - COALESCE(out_qty.shipped_qty, 0)) > 0
             ORDER BY dn.bill_date DESC, dn.bill_no DESC, l.line_no
             """, inventoryScopeId(), customerCode == null ? "" : customerCode.trim());
-        return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(), "lines", rows);
+        return Map.of("customerCode", customerCode == null ? "" : customerCode.trim(),
+            "lines", DocumentSourceProjection.projectRows("delivery-notice-source-selector", rows));
     }
 
     public Map<String, Object> delete(String billNo) {

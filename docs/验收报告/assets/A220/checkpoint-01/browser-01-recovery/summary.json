@@ -1,0 +1,52 @@
+{
+  "kind": "A220-first-browser-failure-and-recovery",
+  "recordedAt": "2026-10-05T19:45:13.351418+00:00",
+  "runId": "cdca9249e5b04064947e51da7d6e078f",
+  "childToken": "be7bc02f47d9c24a",
+  "originalStatus": "FAIL",
+  "completeRoleGroups": 0,
+  "expectedRoleGroups": 28,
+  "assertions": 3,
+  "screenshots": 2,
+  "originalUnknownWrite": true,
+  "parentSummaryPublished": false,
+  "recoveryStatus": "COMPLETE",
+  "businessRowsRemoved": 20,
+  "helperActorsClosed": 3,
+  "ownedRolesRemoved": 6,
+  "ownedGrantRemoved": 1,
+  "ownedTablesRemoved": 92,
+  "canonicalLockAbsent": true,
+  "originalProtectedStateVerified": true,
+  "containerRosterVerified": 8,
+  "publicTablesVerified": 105,
+  "originalOtherTenantCount": 0,
+  "privateFailureEvidenceRetained": "/tmp/a220-first-browser-failure-retained",
+  "receipts": {
+    "business-rollback.json": {
+      "sha256": "b257a909f9177b533fafa1b543a51120dc45569edb246391560d6a6cdfce8f40"
+    },
+    "business-commit.json": {
+      "sha256": "5af6bce4912a455e8528a4626bab64a632923675776bdd9239d6915327cd25be"
+    },
+    "identity-closure.json": {
+      "sha256": "79741f91da8db5b81c50a6699878258c25135d0354c42ae9a013fa0504b2f064"
+    },
+    "final-rollback.json": {
+      "sha256": "413ca2fc46443198d7c6c947da92bc1572b582ad56500f477c56652e22a0fd20"
+    },
+    "final-commit.json": {
+      "sha256": "4a75c747b2cd55b9a38675fbd3ef11c888679603edcd5387d27d90dc83b83bf6"
+    },
+    "release.json": {
+      "sha256": "b8e02dc5056682f32c82343f7e33c2068e0ab08a9eebb6ba815f2d4747799040"
+    }
+  },
+  "patchedBrowserScriptSha256": "afd4e74a88ae6e6ecbad686e08d847df503546b455f76352aaa3600b9a5c6081",
+  "limits": [
+    "Recovery is not a passing role test.",
+    "Original child unknownWrite=true remains unchanged; a separate recovery receipt proves later restoration.",
+    "No original tenant existed in this isolated acceptance instance; do not claim other tenant business was exercised.",
+    "Original signed ledger was removed only after actual restoration; the lock directory was relocated by the existing helper and remains private."
+  ]
+}

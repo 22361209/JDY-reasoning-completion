@@ -1,0 +1,190 @@
+{
+  "task": "A220",
+  "runId": "scrap-source-wrapper-01",
+  "startedAt": "2026-10-05T17:22:56.370Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "RC source confirmation applies actual preview despite parent busy lock",
+      "passed": true
+    },
+    {
+      "name": "empty cannot dispatch source or preview",
+      "passed": true
+    },
+    {
+      "name": "R cannot dispatch source or preview",
+      "passed": true
+    },
+    {
+      "name": "RA cannot dispatch source or preview",
+      "passed": true
+    },
+    {
+      "name": "RV cannot dispatch source or preview",
+      "passed": true
+    },
+    {
+      "name": "RD cannot dispatch source or preview",
+      "passed": true
+    },
+    {
+      "name": "C-without-R cannot dispatch source or preview",
+      "passed": true
+    },
+    {
+      "name": "C revoked after selection blocks direct confirm handler",
+      "passed": true
+    },
+    {
+      "name": "external lock before confirm blocks preview dispatch",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after read-revoked",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after create-revoked",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after permission-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after tenant-change",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after tenant-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after session-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after account-code-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after selection-changed",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after selection-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after close",
+      "passed": true
+    },
+    {
+      "name": "Actual preview discarded after unmount",
+      "passed": true
+    },
+    {
+      "name": "Actual wrapper source list discarded after read-revoked",
+      "passed": true
+    },
+    {
+      "name": "Actual wrapper source list discarded after create-revoked",
+      "passed": true
+    },
+    {
+      "name": "Actual wrapper source list discarded after permission-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual wrapper source list discarded after tenant-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual wrapper source list discarded after session-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual wrapper source list discarded after account-code-ABA",
+      "passed": true
+    },
+    {
+      "name": "Actual wrapper source list discarded after unmount",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "mode": "actual-material-scrap-wrapper-source-contract",
+  "provenance": {
+    "code": "Complete current MaterialScrapForm setup compiled by compiler-sfc, real useMaterialScrapDocument, sourceSelectorLifecycle, session refs and documentPermissions.",
+    "vue": "Actual mounted wrapper inside a reactive parent in the real Vue memory renderer; parent locked follows actual materialScrapSharedBusy.",
+    "replacements": [
+      "Child visual components and template rendering",
+      "Two source/preview API transports with fixed controlled responses"
+    ],
+    "expectations": "Fixed permission codes and source/preview fixtures, independent of production permission mapping.",
+    "rawCredentials": false,
+    "realNetworkCalls": 0
+  },
+  "limits": [
+    "No browser, actual template click, HTTP authorization, DB, services, backend source projection or full regression.",
+    "Parent busy-lock coupling is rendered reactively; the full App component and actual lock transport are not mounted.",
+    "This supplements the earlier 138 form and 13/16 lifecycle contracts, and does not replace or rewrite them."
+  ],
+  "inputChanges": [],
+  "finishedAt": "2026-10-05T17:22:56.488Z",
+  "sources": [
+    {
+      "file": "frontend/src/app/documentLifecyclePolicy.ts",
+      "sha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793"
+    },
+    {
+      "file": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "file": "frontend/src/app/sourceSelectorLifecycle.ts",
+      "sha256": "171ebf5c89a8cc6f58b0beaf77eeb1c24230f24d29fda3c233c873897a20013b"
+    },
+    {
+      "file": "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+      "sha256": "298ad61a9aa196fd099234fc0ea0c0e94d79e2a8ca721f6d5bf845cce12298ee"
+    },
+    {
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "sha256": "15966c8fe2831d87e61886800e7efbf89e41f33399743aa3c4ec1c5ca451ca63"
+    },
+    {
+      "file": "frontend/src/stores/session.ts",
+      "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac"
+    }
+  ],
+  "requiredProductFiles": [
+    "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+    "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+    "frontend/src/app/sourceSelectorLifecycle.ts",
+    "frontend/src/stores/session.ts",
+    "frontend/src/app/documentPermissions.ts"
+  ],
+  "count": 27,
+  "passed": 27,
+  "failed": 0,
+  "script": {
+    "file": "scripts/a220-material-scrap-source-wrapper-contract.mjs",
+    "sha256": "b389354be05d27bf37c13bcdad38aa164e34d218ed0b7c4750a23efc73c9baa9"
+  },
+  "toolVersions": {
+    "node": "v26.5.1",
+    "vue": "3.5.38",
+    "typescript": "5.9.3",
+    "compilerSfc": "3.5.38"
+  },
+  "observedApiFunctions": [
+    "fetchMaterialScrapPreview",
+    "fetchSelectableMaterialScrapSources"
+  ],
+  "cleanup": {
+    "mountedAppsRemaining": 0,
+    "pendingTransportResponses": 0
+  }
+}

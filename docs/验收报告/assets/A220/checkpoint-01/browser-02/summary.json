@@ -1,0 +1,42 @@
+{
+  "kind": "A220-role-browser-02-final",
+  "recordedAt": "2026-10-05T19:54:09.057872+00:00",
+  "runId": "a6992ab4179d43f9a993ce568a4f627d",
+  "status": "FAIL",
+  "total": 1,
+  "badCount": 1,
+  "skipped": 0,
+  "completeRoleGroups": 0,
+  "matrixEntries": 0,
+  "assertions": 3,
+  "screenshots": 3,
+  "elapsedSeconds": 332.156,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "ownedRolesRemoved": true,
+  "ownedFixtureRemoved": true,
+  "canonicalLockAbsent": true,
+  "findings": [
+    {
+      "code": "A220-OUT-01",
+      "domain": "salesOrder",
+      "role": "R",
+      "actualCsvHTTP": 200,
+      "responseSha256": "d77c2338440174c4c2bf08d242b185887b6e9596e90f6c45923c78887bddd886",
+      "browserDownloadCount": 0,
+      "message": "Existing form CSV reports success without a browser download"
+    }
+  ],
+  "failure": {
+    "phase": "domain-sales",
+    "message": "page.waitForURL: Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n  navigated to \"\"\n============================================================"
+  },
+  "parentSha256": "2cfd9015de1acd6e4c33a6faeb5ae25e3ad0f3cbf73a336207fdc1224880e14c",
+  "childSha256": "6e0d8279a1fac7b3cf4efc8ad620898c76a1ed23e4f16daaf75ecc6c521388fa",
+  "browserScriptSha256": "afd4e74a88ae6e6ecbad686e08d847df503546b455f76352aaa3600b9a5c6081",
+  "printingDiagnosis": {
+    "classification": "headless PDF navigation limitation consistent with observed timeout; headed rendering not yet verified",
+    "docs": "https://playwright.dev/docs/api/class-page",
+    "originalAssertionsRetained": true
+  }
+}

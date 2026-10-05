@@ -36,7 +36,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useSessionStore } from "../stores/session";
 import ActionBar from "./ActionBar.vue";
 import { buildDocumentActions } from "./actions/documentActionRules";
 import DocumentCommandHeader from "./DocumentCommandHeader.vue";
@@ -52,6 +53,8 @@ const props = withDefaults(defineProps<{
   canOverrideLock?: boolean;
   dirty: boolean;
   message: string;
+  canCreate?: boolean;
+  confirmationContext?: () => string;
   canSave: boolean;
   canAudit: boolean;
   canReverse: boolean;
@@ -92,6 +95,7 @@ const props = withDefaults(defineProps<{
   showSubtitle: false,
   lockMessage: "",
   canOverrideLock: false,
+  canCreate: true,
   canRedReverse: undefined,
   canClose: false,
   canUnclose: false,
@@ -145,10 +149,27 @@ const emit = defineEmits<{
   overrideLock: [];
 }>();
 
+const session = useSessionStore();
 const pendingCreateConfirm = ref(false);
+let disposed = false;
+function clearCreateConfirmation() { pendingCreateConfirm.value = false; }
+// Observe the source values directly: parent renders may batch a revoke/restore or bill ABA.
+watch(() => JSON.stringify([
+  session.masterDataSessionKey.value,
+  session.accountSetId.value || session.accountSetCode.value,
+  session.permissionCodes.value,
+  props.confirmationContext?.()
+]), clearCreateConfirmation, { flush: "sync" });
+onBeforeUnmount(() => { disposed = true; clearCreateConfirmation(); });
 const documentActions = computed(() => buildDocumentActions(props));
+watch(() => [props.locked, props.canCreate, props.showCreate], () => {
+  if (props.locked || !props.canCreate || !props.showCreate) pendingCreateConfirm.value = false;
+}, { flush: "sync" });
 
 function handleAction(key: string) {
+  if (disposed) return;
+  const action = documentActions.value.find(item => item.key === key);
+  if (!action?.visible || !action.enabled) return;
   const handlers: Record<string, () => void> = {
     create: requestCreate,
     save: () => emit("save"),
@@ -171,6 +192,7 @@ function handleAction(key: string) {
 }
 
 function requestCreate() {
+  if (disposed || props.locked || !props.canCreate || !props.showCreate) return;
   if (props.dirty) {
     pendingCreateConfirm.value = true;
     return;
@@ -179,7 +201,9 @@ function requestCreate() {
 }
 
 function confirmCreate() {
+  if (!pendingCreateConfirm.value) return;
   pendingCreateConfirm.value = false;
+  if (disposed || props.locked || !props.canCreate || !props.showCreate) return;
   emit("create");
 }
 </script>

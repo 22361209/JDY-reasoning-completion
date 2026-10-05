@@ -20,6 +20,16 @@ export function usePermissionMatrixPage(options: { canManage: () => boolean }) {
   let loadRequestSeq = 0;
   const selectedRole = computed(() => rolePermissionMatrix.value?.roles.find((role) => role.code === selectedRoleCode.value) ?? null);
   const selectedRolePermissionCount = computed(() => rolePermissionDraft.value.length);
+  const missingReadPermissions = computed(() => {
+    const available = new Set((rolePermissionMatrix.value?.permissions ?? []).map(item => item.permissionCode));
+    const missing = new Set<string>();
+    for (const code of rolePermissionDraft.value) {
+      if (!/\.(create|audit|reverse|delete)$/.test(code)) continue;
+      const readCode = code.replace(/\.[^.]+$/, ".read");
+      if (available.has(readCode) && !rolePermissionDraft.value.includes(readCode)) missing.add(readCode);
+    }
+    return [...missing];
+  });
   const permissionGroups = computed(() => {
     const grouped = new Map<string, PermissionCatalogItem[]>();
     for (const permission of rolePermissionMatrix.value?.permissions ?? []) {
@@ -106,6 +116,10 @@ export function usePermissionMatrixPage(options: { canManage: () => boolean }) {
       rolePermissionMessage.value = "当前角色无权维护权限矩阵。";
       return;
     }
+    if (missingReadPermissions.value.length > 0) {
+      rolePermissionMessage.value = "所选单据动作需要同时勾选对应的读取权限；审核不会自动授予录单、反审核或删除权限。";
+      return;
+    }
     if (roleManagementMode.value === "create") {
       const code = newRoleCode.value.trim().toUpperCase();
       const name = newRoleName.value.trim();
@@ -165,6 +179,7 @@ export function usePermissionMatrixPage(options: { canManage: () => boolean }) {
     saving,
     selectedRole,
     selectedRolePermissionCount,
+    missingReadPermissions,
     permissionGroups,
     loadRolePermissions,
     selectRolePermissionRole,

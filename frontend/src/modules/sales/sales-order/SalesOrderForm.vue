@@ -16,6 +16,9 @@
     :is-document-form="true"
     :is-stock-document-form="false"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="false"
@@ -31,7 +34,7 @@
     :show-delete="document.showDelete.value"
     :can-delete="document.canDelete.value"
     :show-source-select="showSourceSelect"
-    :can-source-select="document.isDraft.value"
+    :can-source-select="document.canEdit.value"
     :source-select-label="sourceSelectLabel"
     :source-select-test-id="sourceSelectTestId"
     :show-push-down="showPushDownSalesOut"
@@ -126,7 +129,7 @@
         <span>币种</span>
         <select
           v-model="document.form.currency"
-          :disabled="locked || !document.isDraft.value"
+          :disabled="locked || !document.canEdit.value"
           data-testid="sales-order-currency"
           @change="document.markDirty"
         >
@@ -162,6 +165,7 @@
 </template>
 
 <script setup lang="ts">
+import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed, ref } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -218,7 +222,7 @@ const showPushDownSalesOut = computed(() => (
   document.form.frozenStatus !== "FROZEN" &&
   document.form.lines.some((line) => Number(line.availableNoticeQty ?? line.remainingQty ?? line.qty ?? 0) > 0 && line.lineFrozenStatus !== "FROZEN")
 ));
-const canPushDownSalesOut = computed(() => showPushDownSalesOut.value && props.hasPermission("sales.out.audit"));
+const canPushDownSalesOut = computed(() => showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "报价单", width: 150, visible: true },
@@ -236,6 +240,8 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ];
 const sourceSelector = useSourceSelectorLifecycle<SelectableSalesQuoteLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorLineKey,
   fetchRows: (query) => fetchSelectableSalesQuoteLines(document.form.partyCode, query),
   quantityField: "sourceQty",
@@ -309,6 +315,7 @@ const dialogHandlers = {
 };
 
 async function openSourceSelector() {
+  if (!document.canEdit.value || props.locked) return;
   const customerCode = document.form.partyCode.trim();
   if (!customerCode) {
     document.message.value = "请先在单头选择客户，再从该客户的已审核销售报价单中选源单。";
@@ -322,6 +329,8 @@ function closeSourceSelector() {
 }
 
 function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条销售报价明细。";

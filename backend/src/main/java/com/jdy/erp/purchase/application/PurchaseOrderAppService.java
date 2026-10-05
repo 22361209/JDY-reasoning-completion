@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.LookupService;
@@ -211,7 +212,8 @@ public class PurchaseOrderAppService {
               AND q.remaining_qty > 0 AND NOT q.invalid_basis
             ORDER BY po.bill_date DESC, po.bill_no DESC, l.line_no
             """.formatted(PurchaseReceiptQuantityQuery.sql()), supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
-        return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(), "lines", rows);
+        return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(),
+            "lines", DocumentSourceProjection.projectRows("purchase-order-source-selector", rows));
     }
 
     public Map<String, Object> selectableRequisitionLines(String supplierCode) {
@@ -253,7 +255,8 @@ public class PurchaseOrderAppService {
               AND GREATEST(0, l.qty - COALESCE(l.ordered_qty, 0) - COALESCE(l.planned_qty, 0)) > 0
             ORDER BY pr.bill_date DESC, pr.bill_no DESC, l.line_no
             """, supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
-        return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(), "lines", rows);
+        return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(),
+            "lines", DocumentSourceProjection.projectRows("purchase-requisition-source-selector", rows));
     }
 
     @Transactional

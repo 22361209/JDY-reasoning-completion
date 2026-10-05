@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-10-05T18:13:04.399690+00:00",
+  "elapsedSeconds": 3.953,
+  "runs": [
+    {
+      "name": "manifest",
+      "exitCode": 0
+    },
+    {
+      "name": "credential",
+      "exitCode": 0
+    }
+  ],
+  "inputChanges": []
+}

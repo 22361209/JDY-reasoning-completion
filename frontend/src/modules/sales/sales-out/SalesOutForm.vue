@@ -16,6 +16,9 @@
     :is-document-form="true"
     :is-stock-document-form="true"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canRead.value && Boolean(document.form.billNo)"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="document.canRedReverse.value"
@@ -31,7 +34,7 @@
     :show-delete="document.showDelete.value"
     :can-delete="document.canDelete.value"
     :show-source-select="true"
-    :can-source-select="document.isDraft.value"
+    :can-source-select="document.canEdit.value"
     source-select-label="选源单"
     source-select-test-id="sales-out-open-source-selector"
     :show-extra-action="canRequestSettlement"
@@ -269,6 +272,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectableDeliveryNoticeLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorLineKey,
   fetchRows: (query) => fetchSelectableDeliveryNoticeLines(document.form.partyCode, query),
   quantityField: "remainingQty",
@@ -321,7 +326,8 @@ function formatOptionalAmount(value: unknown) {
 }
 
 async function openSourceSelector() {
-  if (!document.isDraft.value) {
+  if (!document.canEdit.value || props.locked) return;
+  if (!document.canEdit.value) {
     return;
   }
   const customerCode = document.form.partyCode.trim();
@@ -333,6 +339,8 @@ async function openSourceSelector() {
 }
 
 function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条发货通知明细。";

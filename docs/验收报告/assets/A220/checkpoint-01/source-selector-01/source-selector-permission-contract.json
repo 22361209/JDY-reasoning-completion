@@ -1,0 +1,83 @@
+{
+  "task": "A220",
+  "runId": "source-selector-01",
+  "startedAt": "2026-10-05T17:12:22.194Z",
+  "finishedAt": "2026-10-05T17:12:22.199Z",
+  "status": "PASS",
+  "count": 13,
+  "passed": 13,
+  "checks": [
+    {
+      "name": "empty cannot read fixed source or select",
+      "passed": true
+    },
+    {
+      "name": "read cannot read fixed source or select",
+      "passed": true
+    },
+    {
+      "name": "audit cannot read fixed source or select",
+      "passed": true
+    },
+    {
+      "name": "create-without-read cannot read fixed source or select",
+      "passed": true
+    },
+    {
+      "name": "RC loads exact source values and selection",
+      "passed": true
+    },
+    {
+      "name": "Late source response discarded after revoke",
+      "passed": true
+    },
+    {
+      "name": "Late source response discarded after permission-ABA",
+      "passed": true
+    },
+    {
+      "name": "Late source response discarded after tenant-ABA",
+      "passed": true
+    },
+    {
+      "name": "Late source response discarded after unmount",
+      "passed": true
+    },
+    {
+      "name": "Late source response discarded after close",
+      "passed": true
+    },
+    {
+      "name": "Preview confirmation invalid after revoke",
+      "passed": true
+    },
+    {
+      "name": "Preview confirmation invalid after selection-changed",
+      "passed": true
+    },
+    {
+      "name": "Preview confirmation invalid after context-ABA",
+      "passed": true
+    }
+  ],
+  "inputChanges": [],
+  "sources": [
+    {
+      "file": "frontend/src/stores/session.ts",
+      "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac"
+    },
+    {
+      "file": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "file": "frontend/src/app/sourceSelectorLifecycle.ts",
+      "sha256": "cfc6eac7195c34814b8a30d6cebab2a8d78c7af84a97b493daeea4eb08d58d0c"
+    }
+  ],
+  "scriptSha256": "d0b80be962aa6597b0a6ff0aaf59bb36c675c9d4c80a1a4890bfebff9231b4ac",
+  "cleanup": {
+    "mountedAppsRemaining": 0
+  },
+  "boundary": "Actual Vue, session, permission helper and source lifecycle; synthetic source transport only. No browser/HTTP/DB or wrapper-template coverage."
+}

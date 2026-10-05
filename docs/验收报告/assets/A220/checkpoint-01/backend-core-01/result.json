@@ -1,0 +1,109 @@
+{
+  "startedAt": "2026-10-05T16:48:58.054408+00:00",
+  "endedAt": "2026-10-05T16:49:06.315077+00:00",
+  "exitCode": 0,
+  "inputChanges": [],
+  "requestedTests": [
+    "DocumentActionPermissionIntegrationTest",
+    "BillLifecyclePermissionIntegrationTest",
+    "WriteEndpointAuthorizationIntegrationTest",
+    "DocumentListActionPermissionTest",
+    "DocumentSourceProjectionTest",
+    "DocumentOutputControllerPermissionTest",
+    "ListStubControllerTest",
+    "SalesReturnControllerIntegrationTest",
+    "MaterialScrapControllerIntegrationTest",
+    "InventoryDirectWriteBoundaryIntegrationTest",
+    "CashTransferControllerPermissionTest"
+  ],
+  "results": [
+    {
+      "name": "com.jdy.erp.finance.api.CashTransferControllerPermissionTest",
+      "tests": "1",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.001"
+    },
+    {
+      "name": "com.jdy.erp.system.application.list.DocumentListActionPermissionTest",
+      "tests": "33",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.024"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.DocumentActionPermissionIntegrationTest",
+      "tests": "19",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.065"
+    },
+    {
+      "name": "com.jdy.erp.sales.api.SalesReturnControllerIntegrationTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.525"
+    },
+    {
+      "name": "com.jdy.erp.production.api.MaterialScrapControllerIntegrationTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.365"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.DocumentSourceProjectionTest",
+      "tests": "4",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.006"
+    },
+    {
+      "name": "com.jdy.erp.inventory.api.InventoryDirectWriteBoundaryIntegrationTest",
+      "tests": "6",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.053"
+    },
+    {
+      "name": "com.jdy.erp.reports.api.DocumentOutputControllerPermissionTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.009"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+      "tests": "27",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.167"
+    },
+    {
+      "name": "com.jdy.erp.system.api.ListStubControllerTest",
+      "tests": "14",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.096"
+    },
+    {
+      "name": "com.jdy.erp.system.security.WriteEndpointAuthorizationIntegrationTest",
+      "tests": "16",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.13"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "key": "independent-02",
+  "command": [
+    "node",
+    "scripts/a220-independent-form-permission-contract.mjs",
+    "--run-id",
+    "independent-02"
+  ],
+  "startedAt": "2026-10-05T17:20:37.732577+00:00",
+  "finishedAt": "2026-10-05T17:20:38.353235+00:00",
+  "elapsedSeconds": 0.621,
+  "exitCode": 0,
+  "inputChanges": [],
+  "status": "PASS",
+  "inputCount": 181,
+  "logSha256": "e2a8cd2e3c0a6f1eb026b2282c27fb466d177a31449c89719fc990c8c69a902d"
+}

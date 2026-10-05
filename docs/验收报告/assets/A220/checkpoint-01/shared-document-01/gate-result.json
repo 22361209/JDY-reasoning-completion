@@ -1,0 +1,17 @@
+{
+  "key": "shared-document-01",
+  "command": [
+    "node",
+    "scripts/a220-shared-document-permission-contract.mjs",
+    "--run-id",
+    "shared-document-01"
+  ],
+  "startedAt": "2026-10-05T17:38:03.098761+00:00",
+  "finishedAt": "2026-10-05T17:38:03.727041+00:00",
+  "elapsedSeconds": 0.628,
+  "exitCode": 0,
+  "inputChanges": [],
+  "status": "PASS",
+  "inputCount": 184,
+  "logSha256": "8aa45dba3f975b35fbbf3139e5102dbc1f5e58cfb07356cb5c171f3a26733d04"
+}

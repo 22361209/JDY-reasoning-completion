@@ -1,0 +1,16 @@
+{
+  "key": "frontend-build-04",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "startedAt": "2026-10-05T17:38:03.098764+00:00",
+  "finishedAt": "2026-10-05T17:38:06.976735+00:00",
+  "elapsedSeconds": 3.878,
+  "exitCode": 1,
+  "inputChanges": [],
+  "status": "FAIL",
+  "inputCount": 184,
+  "logSha256": "01fff203b2896ecfd8fb400cb3473078035c31c54dfc0c11bbcea09794213a32"
+}

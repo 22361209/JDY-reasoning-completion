@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.jdy.erp.shared.application.DocumentPermissionPolicy;
+import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.shared.application.OperationActor;
 import com.jdy.erp.shared.application.OperationActorProvider;
 import jakarta.servlet.http.HttpServletResponse;
@@ -46,7 +47,7 @@ class WriteEndpointAuthorizationIntegrationTest {
 
         assertThat(interceptor.preHandle(request, response, handler("documentScoped"))).isTrue();
 
-        verify(documentPolicy).requirePermission("salesOrder");
+        verify(documentPolicy).requirePermission("salesOrder", DocumentAction.AUDIT);
     }
 
     @Test
@@ -74,6 +75,46 @@ class WriteEndpointAuthorizationIntegrationTest {
             () -> interceptor.preHandle(request("POST", "/api/sales-orders/draft"), response, handler("fixedPermission"))
         );
         verify(permissionService).hasPermission("sales.order.audit");
+    }
+
+    @Test
+    void fixedPermissionArraysRequireAllCodesForReadsAndWrites() throws Exception {
+        var permissions = mock(CurrentPermissionService.class);
+        var interceptor = permissionInterceptor(permissions, mock(DocumentPermissionPolicy.class));
+        when(permissions.hasPermission("production.document.read")).thenReturn(true);
+        for (var method : java.util.List.of("GET", "POST")) {
+            assertStatus(HttpStatus.FORBIDDEN,
+                () -> interceptor.preHandle(request(method, "/api/test"), response, handler("fixedAllPermissions")));
+        }
+        when(permissions.hasPermission("production.document.create")).thenReturn(true);
+        assertThat(interceptor.preHandle(request("GET", "/api/test"), response, handler("fixedAllPermissions"))).isTrue();
+        when(permissions.hasPermission("production.document.read")).thenReturn(false);
+        assertStatus(HttpStatus.FORBIDDEN,
+            () -> interceptor.preHandle(request("POST", "/api/test"), response, handler("fixedAllPermissions")));
+    }
+
+    @Test
+    void invalidFixedDeclarationsDoNotActAsPublicAccess() throws Exception {
+        var permissions = mock(CurrentPermissionService.class);
+        var interceptor = permissionInterceptor(permissions, mock(DocumentPermissionPolicy.class));
+        for (var name : java.util.List.of("emptyPermissions", "blankPermission")) {
+            assertStatus(HttpStatus.INTERNAL_SERVER_ERROR,
+                () -> interceptor.preHandle(request("GET", "/api/test"), response, handler(name)));
+        }
+        verifyNoInteractions(permissions);
+    }
+
+    @Test
+    void fixedDocumentTypeReadIsCheckedAndCannotOverrideARouteType() throws Exception {
+        var policy = mock(DocumentPermissionPolicy.class);
+        var interceptor = permissionInterceptor(mock(CurrentPermissionService.class), policy);
+        var request = request("GET", "/api/sales-orders/XSDD000001");
+        assertThat(interceptor.preHandle(request, response, handler("fixedDocumentRead"))).isTrue();
+        verify(policy).requirePermission("salesOrder", DocumentAction.READ);
+        request.setAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE, Map.of("type", "purchaseOrder"));
+        assertStatus(HttpStatus.INTERNAL_SERVER_ERROR,
+            () -> interceptor.preHandle(request, response, handler("fixedDocumentRead")));
+        verify(policy, never()).requirePermission("purchaseOrder", DocumentAction.READ);
     }
 
     @Test
@@ -332,7 +373,23 @@ class WriteEndpointAuthorizationIntegrationTest {
         void fixedPermission() {
         }
 
-        @RequireDocumentPermission
+        @RequirePermission({"production.document.read", "production.document.create"})
+        void fixedAllPermissions() {
+        }
+
+        @RequirePermission({})
+        void emptyPermissions() {
+        }
+
+        @RequirePermission(" ")
+        void blankPermission() {
+        }
+
+        @RequireDocumentPermission(type = "salesOrder", action = DocumentAction.READ)
+        void fixedDocumentRead() {
+        }
+
+        @RequireDocumentPermission(action = DocumentAction.AUDIT)
         void documentScoped() {
         }
 

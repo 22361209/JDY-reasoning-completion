@@ -15,6 +15,7 @@ import java.util.UUID;
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineIdQuantityDemand;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineIdQuantityGuard;
@@ -125,7 +126,9 @@ public class MaterialScrapAppService {
         document.put("businessType", BUSINESS_TYPE);
         document.putAll(workshop);
         document.put("status", "PREVIEW");
-        return Map.of("action", "PREVIEW", "document", document, "lines", previewLines);
+        return Map.of("action", "PREVIEW",
+            "document", DocumentSourceProjection.projectRow("material-scrap-preview-document", document),
+            "lines", DocumentSourceProjection.projectRows("material-scrap-preview-lines", previewLines));
     }
 
     @Transactional

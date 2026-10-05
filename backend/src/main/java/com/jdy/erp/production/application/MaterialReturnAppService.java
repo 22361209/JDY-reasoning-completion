@@ -13,6 +13,7 @@ import java.util.UUID;
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineIdQuantityDemand;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineIdQuantityGuard;
@@ -104,9 +105,11 @@ public class MaterialReturnAppService {
         var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND quota.remaining_qty>0 ORDER BY l.line_no",source.get("id"));
         if(rows.isEmpty()) throw conflict("来源领料单没有剩余可退行");
         for(var row:rows) { row.put("qty",row.get("remainingQty")); row.put("lineRemark",""); }
-        return Map.of("action","PREVIEW","document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
-            "taskNo",source.get("taskNo"),"billDate",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),
-            "status","DRAFT","department",source.get("department")),"lines",rows);
+        return Map.of("action","PREVIEW",
+            "document",DocumentSourceProjection.projectRow("material-return-preview-document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
+                "taskNo",source.get("taskNo"),"billDate",LocalDate.now(ZoneId.of("Asia/Shanghai")).toString(),
+                "status","DRAFT","department",source.get("department"))),
+            "lines",DocumentSourceProjection.projectRows("material-return-source-selector",rows));
     }
 
     public Map<String,Object> detail(String billNo) {

@@ -1,5 +1,8 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.billNo"
+    v-if="canRead"
+    :can-create="canCreate"
     :title="title"
     subtitle=""
     :show-subtitle="false"
@@ -86,7 +89,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
 import {
   auditPurchasePlan,
@@ -99,6 +102,9 @@ import {
 } from "../../../services/purchasePlanningApi";
 import PurchasePlanningEntryTable, { type PurchasePlanningEntryLine } from "../purchase-requisition/PurchasePlanningEntryTable.vue";
 
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { useSessionStore } from "../../../stores/session";
+
 const props = defineProps<{
   title: string;
   dirty: boolean;
@@ -110,6 +116,23 @@ const emit = defineEmits<{
   showExisting: [];
   pushDownPurchaseOrder: [billNo: string];
 }>();
+
+const session = useSessionStore();
+const active = ref(true);
+const canRead = computed(() => hasAction("read"));
+const canCreate = computed(() => hasAction("create"));
+let accessEpoch = 0;
+function hasAction(action: DocumentPermissionAction) {
+  return active.value && hasDocumentPermission(session.hasPermission, "purchasePlan", action);
+}
+function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
+  return epoch === accessEpoch && hasAction(action);
+}
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  accessEpoch += 1;
+  detailRequestSeq += 1;
+}, { flush: "sync" });
+onBeforeUnmount(() => { active.value = false; accessEpoch += 1; detailRequestSeq += 1; });
 
 const message = ref("");
 const status = ref("DRAFT");
@@ -127,20 +150,22 @@ const form = reactive({
 const entryLines = ref<PurchasePlanningEntryLine[]>([]);
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
-const canAudit = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
-const canReverse = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
-const canDelete = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
-const canPushDown = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "AUDITED" && hasRemainingOrderQty.value);
+const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
+const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canDelete = computed(() => hasAction("delete") && Boolean(form.billNo) && !props.dirty && status.value === "DRAFT");
+const canPushDown = computed(() => hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED" && hasRemainingOrderQty.value);
 
 function startNew() {
   message.value = "采购计划由已审核采购申请按供应商下推生成，不支持手工新增。";
 }
 
 async function loadDocument(billNo: string) {
+  if (!canRead.value) return false;
+  const requestEpoch = ++accessEpoch;
   const requestSeq = detailRequestSeq + 1;
   detailRequestSeq = requestSeq;
   const result = await fetchPurchasePlanDetail(billNo);
-  if (requestSeq !== detailRequestSeq) {
+  if (!accessStillCurrent(requestEpoch) || requestSeq !== detailRequestSeq) {
     return false;
   }
   if (!result.ok || !result.data) {
@@ -154,22 +179,30 @@ async function loadDocument(billNo: string) {
 }
 
 async function audit() {
+  if (!canAudit.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || status.value !== "DRAFT") {
     return;
   }
   const result = await auditPurchasePlan(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyLifecycleResult(result, "采购计划已审核");
 }
 
 async function reverse() {
+  if (!canReverse.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
   const result = await reversePurchasePlan(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyLifecycleResult(result, "采购计划已反审核，状态回到草稿");
 }
 
 async function remove() {
+  if (!canDelete.value) return;
+  const requestEpoch = accessEpoch;
   if (!canDelete.value) {
     return;
   }
@@ -177,7 +210,9 @@ async function remove() {
   if (!window.confirm(`确定删除草稿采购计划 ${deletedBillNo} 吗？此操作不可恢复，原计划编号不复用；删除后可按采购申请剩余数量重新下推。`)) {
     return;
   }
+  if (!canDelete.value || !accessStillCurrent(requestEpoch, "delete")) return;
   const result = await deletePurchasePlanDraft(deletedBillNo);
+  if (!accessStillCurrent(requestEpoch, "delete")) return;
   if (!result.ok) {
     message.value = result.message || "采购计划删除失败。";
     return;
@@ -187,16 +222,21 @@ async function remove() {
 }
 
 async function pushDownOrder() {
+  if (!canPushDown.value) return;
+  const requestEpoch = accessEpoch;
   if (!canPushDown.value) {
     return;
   }
   const result = await pushDownPurchaseOrder(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok || !result.data?.purchaseOrderBillNo) {
     message.value = result.message || "采购计划下推采购订单失败。";
     return;
   }
   message.value = `已由采购计划 ${form.billNo} 生成采购订单草稿 ${result.data.purchaseOrderBillNo}`;
-  emit("pushDownPurchaseOrder", result.data.purchaseOrderBillNo);
+  if (hasDocumentPermission(session.hasPermission, "purchaseOrder", "read")) {
+    emit("pushDownPurchaseOrder", result.data.purchaseOrderBillNo);
+  }
 }
 
 function applyLifecycleResult(

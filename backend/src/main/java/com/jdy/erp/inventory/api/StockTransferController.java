@@ -6,7 +6,8 @@ import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.inventory.application.StockTransferAppService;
 import com.jdy.erp.inventory.application.StockTransferAppService.StockTransferDraftRequest;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,12 +29,13 @@ public class StockTransferController {
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("inventory.stock_transfer.audit")
+    @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody StockTransferDraftRequest request) {
         lockService.assertWritable("stockTransfer", request.billNo());
@@ -43,19 +45,19 @@ public class StockTransferController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("inventory.stock_transfer.audit")
+    @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("inventory.stock_transfer.audit")
+    @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }
 
     @PostMapping("/{billNo}/void")
-    @RequirePermission("inventory.stock_transfer.audit")
+    @RequireDocumentPermission(type = "stockTransfer", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody VoidRequest request) {
         return appService.voidBill(billNo, request);
     }

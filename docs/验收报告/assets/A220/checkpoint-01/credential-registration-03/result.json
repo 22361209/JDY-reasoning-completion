@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "credential": {
+    "scannedScripts": 1,
+    "spawnedBackendExclusions": [],
+    "mainCredentialScripts": [
+      "scripts/a220-document-role-regression.mjs"
+    ],
+    "violations": []
+  },
+  "shared": {
+    "roleMutationScripts": [
+      "scripts/a220-document-role-regression.mjs"
+    ],
+    "directSqlRoleMutationScripts": [
+      "scripts/a220-document-role-regression.mjs"
+    ],
+    "securityMutationScripts": [],
+    "sharedStateMutationScripts": [
+      "scripts/a220-document-role-regression.mjs"
+    ]
+  },
+  "input": {
+    "path": "scripts/a220-document-role-regression.mjs",
+    "sha256": "afd4e74a88ae6e6ecbad686e08d847df503546b455f76352aaa3600b9a5c6081"
+  },
+  "scope": "Only changed A220 script; unchanged helper/adversarial coverage retained from prior evidence."
+}

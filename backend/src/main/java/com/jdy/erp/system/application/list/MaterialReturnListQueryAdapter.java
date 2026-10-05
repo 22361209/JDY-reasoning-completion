@@ -1,9 +1,14 @@
 package com.jdy.erp.system.application.list;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
 import com.jdy.erp.production.application.MaterialReturnAppService;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 @Component
 public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
@@ -13,6 +18,15 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
     @Override public ListQueryResult query(ListQueryRequest request,ListQueryContract contract,ListQuerySupport support,ListSeedRowsProvider provider) {
         String sql;
         if("material-return-source-selector".equals(request.listKey())) {
+            var allowed = DocumentSourceProjection.fields(request.listKey());
+            if (request.exportMode()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "录单来源候选不支持整表导出");
+            if ((support.hasText(request.sortField()) && !allowed.contains(request.sortField()))
+                || support.columnFilters(request).keySet().stream().anyMatch(field -> !allowed.contains(field))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "来源查询包含不支持的字段");
+            }
+            contract = new ListQueryContract(contract.listKey(), contract.view(),
+                contract.keywordFields().stream().filter(allowed::contains).toList(), contract.dateField(),
+                contract.lineMatchPolicy(), contract.returnShape(), contract.adapterKey(), contract.supportsSqlPushdown());
             sql=MaterialReturnAppService.sourceLinesSql()+" WHERE "+MaterialReturnAppService.eligibleSourceSql()+
                 " AND l.qty>0 AND quota.remaining_qty>0 ORDER BY i.created_at DESC,l.line_no";
         } else if("material-return-form-list".equals(request.listKey())) {
@@ -43,6 +57,12 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
                     """;
             }
         } else throw new IllegalArgumentException("Unsupported material return list");
-        return ListSqlQuery.query(jdbc,new ListSqlQuery.Source(sql,List.of(),false),request,contract,support);
+        var result = ListSqlQuery.query(jdbc,new ListSqlQuery.Source(sql,List.of(),false),request,contract,support);
+        if ("material-return-source-selector".equals(request.listKey())) {
+            var rows = DocumentSourceProjection.projectRows(request.listKey(), result.rows());
+            return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(), result.sortOrder(),
+                result.total(), result.snapshotToken(), new ArrayList<Map<String, ?>>(rows));
+        }
+        return result;
     }
 }

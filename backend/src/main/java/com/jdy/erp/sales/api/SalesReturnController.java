@@ -5,7 +5,8 @@ import java.util.Map;
 import com.jdy.erp.sales.application.SalesReturnAppService;
 import com.jdy.erp.sales.application.SalesReturnAppService.SalesReturnDraftRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,8 +20,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/sales-returns")
 public class SalesReturnController {
-    private static final String PERMISSION = "sales.out.audit";
-
     private final SalesReturnAppService appService;
     private final DocumentLockService lockService;
 
@@ -30,7 +29,7 @@ public class SalesReturnController {
     }
 
     @PostMapping("/draft")
-    @RequirePermission(PERMISSION)
+    @RequireDocumentPermission(type = "salesReturn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody SalesReturnDraftRequest request) {
         if (request != null && request.billNo() != null && !request.billNo().isBlank()) {
@@ -43,25 +42,25 @@ public class SalesReturnController {
     }
 
     @GetMapping("/{billNo}")
-    @RequirePermission(PERMISSION)
+    @RequireDocumentPermission(type = "salesReturn", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission(PERMISSION)
+    @RequireDocumentPermission(type = "salesReturn", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission(PERMISSION)
+    @RequireDocumentPermission(type = "salesReturn", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }
 
     @DeleteMapping("/{billNo}")
-    @RequirePermission(PERMISSION)
+    @RequireDocumentPermission(type = "salesReturn", action = DocumentAction.DELETE)
     public Map<String, Object> deleteDraft(@PathVariable String billNo) {
         return appService.deleteDraft(billNo);
     }

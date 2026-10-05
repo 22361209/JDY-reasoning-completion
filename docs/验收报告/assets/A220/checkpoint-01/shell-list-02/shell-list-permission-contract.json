@@ -1,0 +1,332 @@
+{
+  "runId": "shell-list-02",
+  "startedAt": "2026-10-05T17:55:42.411Z",
+  "finishedAt": "2026-10-05T17:55:42.641Z",
+  "runScope": "selected",
+  "expectedCount": 136,
+  "fullExpectedCount": 136,
+  "requestedOnlyIds": [
+    "list/purchaseOrder/RD/actions",
+    "list/otherStockIn/RD/actions",
+    "list/materialIssue/RD/actions"
+  ],
+  "selectedIds": [
+    "list/purchaseOrder/RD/actions",
+    "list/otherStockIn/RD/actions",
+    "list/materialIssue/RD/actions"
+  ],
+  "selectedCount": 3,
+  "executedCount": 3,
+  "passedCount": 3,
+  "passed": true,
+  "fullSuitePassed": false,
+  "evidenceBoundary": {
+    "source": "Full actual SFC setup, real Vue watches/hooks, actual singleton session/tabs, actual permission helpers and actual documentApi/listApi/systemApi; fetch boundary only.",
+    "visual": "Nested visual SFC imports and template rendering are inert. UI claims cover actual computed action state and direct handlers, not DOM, browser or backend authorization.",
+    "network": "Memory-only controlled HTTP method/path/body queue. No actual network/API/database/service.",
+    "matrix": "Management revocation is asserted after actual reactive parent prop propagation; same-tick session/tenant/permission ABA cases target App and DataList."
+  },
+  "sourcePins": [
+    {
+      "file": "scripts/a220-shell-list-permission-contract.mjs",
+      "sha256": "05d83e5895eb9860c6789c520b732eed966fadbe81915c763c1bd5bc09607974"
+    },
+    {
+      "file": "frontend/src/stores/session.ts",
+      "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac"
+    },
+    {
+      "file": "frontend/src/stores/tabs.ts",
+      "sha256": "c54779cf56b4fe3afe05e77ac531c54cefdaf4a3bb4139f834ad55ccdee1339f"
+    },
+    {
+      "file": "frontend/src/components/DataListPage.vue",
+      "sha256": "76c361841e90b996ce701a45f89e766abbba6508e72a310dc44807168da361da"
+    },
+    {
+      "file": "frontend/src/components/table/ColumnFilterPopover.vue",
+      "sha256": "133ef00b8ecea47cea7c89324afae40e2413240d6b2fbf3e201f3e5fd20c8786"
+    },
+    {
+      "file": "frontend/src/components/table/ColumnSettingsDialog.vue",
+      "sha256": "d9508293884137bee0f57c0be2137f29ce46eeaef52291a876ce629d60f8459b"
+    },
+    {
+      "file": "frontend/src/components/ActionBar.vue",
+      "sha256": "9cceeca4e400883614dd2729778f416edc0f6bec454d5da1fa5ffd25da2c20cb"
+    },
+    {
+      "file": "frontend/src/components/actions/actionRegistry.ts",
+      "sha256": "7491133ea10f91ad6681f8cd9c26bdd8dbdd5ce8206c20a4cd7ef4bf1fbfebbc"
+    },
+    {
+      "file": "frontend/src/components/table/TableCore.vue",
+      "sha256": "2460ebab2a1da57b25971494f7ace12d0dc9693917b77fb925ec216d3d85cf48"
+    },
+    {
+      "file": "frontend/src/components/table/TableCoreHeaderCell.vue",
+      "sha256": "af0cc4ff85df2e421b048c16dc2516281cf4dfd0c219291fa0d4ae6e55ec18a5"
+    },
+    {
+      "file": "frontend/src/components/table/useColumnFilters.ts",
+      "sha256": "d2c4642a3074e7bcf3dabb70db9166e6a5a7ddeb86b497fa1c8f1ad66ec570f7"
+    },
+    {
+      "file": "frontend/src/components/table/useListColumnFilters.ts",
+      "sha256": "e1a0c3366dd756e9d8b1cc787a0818c8064d7f0f93a7d760b4b1be938e360fa4"
+    },
+    {
+      "file": "frontend/src/components/table/useColumnReorder.ts",
+      "sha256": "23f37ad909dd62e703b3a24c26f96fd92cf7ae926653d2babe42f8515eafda49"
+    },
+    {
+      "file": "frontend/src/services/listApi.ts",
+      "sha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b"
+    },
+    {
+      "file": "frontend/src/services/documentApi.ts",
+      "sha256": "28ffa187d8c3385da4d19dae3d7ed9ffdbda45a4068eb7c3344099b6bde7450b"
+    },
+    {
+      "file": "frontend/src/services/productionApi.ts",
+      "sha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de"
+    },
+    {
+      "file": "frontend/src/services/sourceSelectorListApi.ts",
+      "sha256": "3ff120ca445c5111648f0204ff114c0288fa415009cd1f780fc27b0d64a2f23f"
+    },
+    {
+      "file": "frontend/src/app/documentLifecyclePolicy.ts",
+      "sha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793"
+    },
+    {
+      "file": "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+      "sha256": "f0b0a2963ef7ee24297155ac2a6cd36809a43763581bd4e2cf5d62f3b752a2f7"
+    },
+    {
+      "file": "frontend/src/modules/master-data/registry.ts",
+      "sha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product/ProductMasterForm.vue",
+      "sha256": "b93c094bbd73db0a6cafb278015272e2ef5d66aa72097ea30a3ac50748ad06a3"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product/fields.ts",
+      "sha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product-name/fields.ts",
+      "sha256": "852e0a4e7e1e06fec8ef9d3909b397d6e4137f28b079681a82ed7bfc16de802e"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product-category/fields.ts",
+      "sha256": "beeb48423d808ec8633c48b433faae385ae7742dd107dd1808369a5533dcb168"
+    },
+    {
+      "file": "frontend/src/modules/master-data/unit/fields.ts",
+      "sha256": "48a0756877722705ab5f64a891b6f3193bb041a7e13b80cab9ef28a7c138fa65"
+    },
+    {
+      "file": "frontend/src/modules/master-data/customer/CustomerMasterForm.vue",
+      "sha256": "70e146d285b88c1563ec5fee0ad7160056c4b2c98cbe0fe27ac726a78a271df6"
+    },
+    {
+      "file": "frontend/src/modules/master-data/customer/fields.ts",
+      "sha256": "cf8cf1197dce867a85c713290bbb1d93c853c18a9058a786278b4e137b75a392"
+    },
+    {
+      "file": "frontend/src/modules/master-data/supplier/SupplierMasterForm.vue",
+      "sha256": "93955ed8c0d2ae3a05d3a597e79b1d231522240e5e47efdb0056372606c07317"
+    },
+    {
+      "file": "frontend/src/modules/master-data/supplier/fields.ts",
+      "sha256": "c852d26cb50a769b5c5a777e33c80e3d0d67f0e6b0496c4f254d6f65a603aec4"
+    },
+    {
+      "file": "frontend/src/modules/master-data/warehouse/WarehouseMasterForm.vue",
+      "sha256": "66534143fd3cfd225a7eac9c1dc34ff8e7b2108a71ea1122c4d6e607f2116b93"
+    },
+    {
+      "file": "frontend/src/modules/master-data/warehouse/fields.ts",
+      "sha256": "ccd7d0aa5f3f2e687fd7a37133014358250d7a4d3354cdc508cc215ffd0d6a1e"
+    },
+    {
+      "file": "frontend/src/modules/master-data/production-department/fields.ts",
+      "sha256": "7eeebe9bb80dfd1d5fbc49ada1d405fcece02ee7c5b7965f56c6eefb89403ab6"
+    },
+    {
+      "file": "frontend/src/modules/master-data/employee/fields.ts",
+      "sha256": "bad90db1f201557fe3c53f77cbd28d6b691d1d5a5fcf7fde4121f710b757d209"
+    },
+    {
+      "file": "frontend/src/modules/master-data/financial-account/fields.ts",
+      "sha256": "856e924686dda1bdbcab7a74baf8ada8490049e10bdbb47e96be32b50c7f789b"
+    },
+    {
+      "file": "frontend/src/modules/master-data/auditedMaintenance.ts",
+      "sha256": "de53fa287e4a1ffe03348addabc3b5ad7809ff3def82a0ccbf97462edd4b037e"
+    },
+    {
+      "file": "frontend/src/modules/master-data/import/importRegistry.ts",
+      "sha256": "0598b1e072bf48edc2ed1dca8bc5b6ca64ee7abb9ddec1fb88498677465b33e0"
+    },
+    {
+      "file": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListDefinition.ts",
+      "sha256": "0d263970572207059cd3d3561b6b1ab3e39460b1086f2508e1441cbb6e77e130"
+    },
+    {
+      "file": "frontend/src/modules/metadata/registry.ts",
+      "sha256": "8015ce6b500cca8404752f9c45025865ec5191ea548007774f4dc3f4aea1ddfa"
+    },
+    {
+      "file": "frontend/src/modules/metadata/bills/sales.ts",
+      "sha256": "b6658dbe86707bf3604b4a89aa243cdd95f934e1c027bcc88c5acde665d65f63"
+    },
+    {
+      "file": "frontend/src/modules/metadata/fragments.ts",
+      "sha256": "3849882908fe641847bacd44fc60328f11a8b79b52803544e37a2c35e87a3750"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListColumnPreferences.ts",
+      "sha256": "9fc1e11a63d5739ff539cc52e5d47a237cb833453289c3cacf98daf4acd5924c"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListSelection.ts",
+      "sha256": "4fc09a8adde6404d770fe08a6a7ab327a530845ff0be35131d5516061773cd0b"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListSummary.ts",
+      "sha256": "9c5681bab9212a70907a138a9a1b799379fcb871d86c5b5a6e478154d86aca92"
+    },
+    {
+      "file": "frontend/src/components/list/ListQueryBar.vue",
+      "sha256": "ae75e6cee1790ba62ab7cee52afb32ab245479d1da80c407aa9eb3daee8d52a9"
+    },
+    {
+      "file": "frontend/src/components/ProductCategorySidebar.vue",
+      "sha256": "c18f3217e08f793f10d225ee6d0320a27753839aaf622802cf0ad97e62f1b7c7"
+    },
+    {
+      "file": "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+      "sha256": "e0f90a66eefd44cc90d30f4c685c21807380815cc7f4ccc9e898d248852467bf"
+    },
+    {
+      "file": "frontend/src/components/useProductCategoryFacet.ts",
+      "sha256": "334ab5d35dd7e79e53dcbe219131af7e5c20647dc4e45e98fe25d0df71acc9be"
+    },
+    {
+      "file": "frontend/src/services/masterCandidateApi.ts",
+      "sha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57"
+    },
+    {
+      "file": "frontend/src/app/entryPaste.ts",
+      "sha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9"
+    },
+    {
+      "file": "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+      "sha256": "0117c31189600daba9b6c9077c5d9270b90b38633a5bb01404c3c289aacbd0bf"
+    },
+    {
+      "file": "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+      "sha256": "a60335249d0180f9943e0e84f5639c0078f9f8b20dd0fefe3a68fb9a1b9bbfe3"
+    }
+  ],
+  "checks": [
+    {
+      "id": "list/purchaseOrder/RD/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/otherStockIn/RD/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/materialIssue/RD/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "remainingHarnesses": 0,
+    "errors": []
+  }
+}

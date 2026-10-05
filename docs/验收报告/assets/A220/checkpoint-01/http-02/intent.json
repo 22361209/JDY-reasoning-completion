@@ -1,0 +1,1 @@
+{"command": ["bash", "scripts/backend-test.sh", "-q", "-Dtest=A220RegisteredHttpPermissionIntegrationTest#thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction+legacyOutputsCsvHtmlPdfAndReportsUseReadWithoutAudit", "test"], "startedAt": "2026-10-05T18:06:43.445579+00:00", "expectedTests": 14}

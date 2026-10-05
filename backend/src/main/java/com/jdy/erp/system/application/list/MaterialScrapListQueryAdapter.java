@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.jdy.erp.shared.application.DocumentSourceProjection;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -39,6 +41,14 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
         if (!key().equals(contract.adapterKey())) {
             throw new IllegalArgumentException("MaterialScrapListQueryAdapter received unsupported contract: " + contract);
         }
+        if ("material-scrap-source-selector".equals(request.listKey())) {
+            var allowed = DocumentSourceProjection.fields(request.listKey());
+            if (request.exportMode()) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "录单来源候选不支持整表导出");
+            if ((support.hasText(request.sortField()) && !allowed.contains(request.sortField()))
+                || support.columnFilters(request).keySet().stream().anyMatch(field -> !allowed.contains(field))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "来源查询包含不支持的字段");
+            }
+        }
         var spec = switch (request.listKey()) {
             case "material-scrap-form-list" -> "detail".equals(contract.view())
                 ? documentDetailSpec()
@@ -46,7 +56,13 @@ public class MaterialScrapListQueryAdapter implements ListQueryAdapter {
             case "material-scrap-source-selector" -> sourceSelectorSpec();
             default -> throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown material scrap list key: " + request.listKey());
         };
-        return execute(request, contract, support, spec);
+        var result = execute(request, contract, support, spec);
+        if ("material-scrap-source-selector".equals(request.listKey())) {
+            var rows = DocumentSourceProjection.projectRows(request.listKey(), result.rows());
+            return new ListQueryResult(result.page(), result.pageSize(), result.view(), result.sortField(), result.sortOrder(),
+                result.total(), result.snapshotToken(), new ArrayList<Map<String, ?>>(rows));
+        }
+        return result;
     }
 
     private ListQueryResult execute(

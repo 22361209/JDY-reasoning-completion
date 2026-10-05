@@ -427,6 +427,10 @@ export async function fetchDocumentDetail(type: RoutableDocumentType, billNo: st
   return normalizeDocumentDetail(result.data);
 }
 
+export async function fetchDocumentLockStatus(type: RoutableDocumentType, billNo: string): Promise<{ ok: boolean; message: string; data?: DocumentLockState }> {
+  return callDocumentLock(`/api/document-locks/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}`, "GET");
+}
+
 export async function acquireDocumentLock(type: RoutableDocumentType, billNo: string): Promise<{ ok: boolean; message: string; data?: DocumentLockState }> {
   return callDocumentLock(`/api/document-locks/${encodeURIComponent(type)}/${encodeURIComponent(billNo)}/acquire`, "POST");
 }

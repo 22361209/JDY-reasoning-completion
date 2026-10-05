@@ -167,7 +167,8 @@
       "scripts/a196-password-migration-regression.mjs",
       "scripts/a199-backup-restore-regression.mjs",
       "scripts/a200-material-return-regression.mjs",
-      "scripts/a202-backup-location-regression.mjs"
+      "scripts/a202-backup-location-regression.mjs",
+      "scripts/a220-document-role-regression.mjs"
     ],
     "system": [
       "scripts/a42-operation-log-operator-target-filter-regression.mjs",
@@ -451,7 +452,8 @@
     "scripts/a216-selective-issue-task-quantity-regression.mjs",
     "scripts/a217-partial-completion-material-return-regression.mjs",
     "scripts/a218-task-net-material-demand-regression.mjs",
-    "scripts/a219-purchase-return-replenishment-regression.mjs"
+    "scripts/a219-purchase-return-replenishment-regression.mjs",
+    "scripts/a220-document-role-regression.mjs"
   ],
   "exemptions": [
     {

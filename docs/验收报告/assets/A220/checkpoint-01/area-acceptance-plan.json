@@ -1,0 +1,5178 @@
+{
+  "kind": "A220-readonly-area-acceptance-plan",
+  "generatedAt": "2026-10-05T18:24:31.932491+00:00",
+  "workspace": "/Users/linzhenyue/Projects/JDY 推理补完",
+  "headAtPlanning": "1f39d8c70654c3345351eb0b413348be52d28d7b",
+  "state": "PLAN_ONLY_NO_GATE_EXECUTED_BY_REVIEWER",
+  "contract": "docs/12-当前批次验收清单.md:82-90",
+  "sourcePins": {
+    "manifestSha256": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+    "contractSha256": "8300762a9184959b2747b8da2d425e5bf104a7f89adb52d8f071e5e849253140",
+    "trackedDiffFiles": 102,
+    "trackedDiffSourceHashes": {
+      "backend/src/main/java/com/jdy/erp/inventory/api/OtherStockInController.java": "331c52f4140a905567a9cd36252199efe4e6218806d431931cfe27ce811fd8b4",
+      "backend/src/main/java/com/jdy/erp/inventory/api/OtherStockOutController.java": "dde411f66a21a9508e89d969083a9b0c42a0045b8e30dde9451c52ebd4b99ea8",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java": "64b7d0b7beb1bf57c286bb06ce2a4fd6a727ed0cf29714f39dd7bc7b6aacaf96",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java": "0245f3014b8d6bff97bbeb2c715b6af39939d1b0c96aebfbc877fe7c35969939",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java": "e4a8703a50268a957870f27b517acdcd75a630943c0850202ff123b21d6b8e8a",
+      "backend/src/main/java/com/jdy/erp/inventory/api/StockTransferController.java": "1f966fa600d754f8d24284aee009aca63abf8663ea9e7bdfea612d59babb01b1",
+      "backend/src/main/java/com/jdy/erp/outsourcing/api/OutsourcingController.java": "a5024bde20664056e9f2549df638aa4739834d5b033e6a59ecc89b8526aebeb7",
+      "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java": "4c9e33749d032fca567f15708174c50aa730b4a3f5ddcf5190b084b13025261f",
+      "backend/src/main/java/com/jdy/erp/production/api/MaterialReturnController.java": "ce051af5bbf62e9273804f79eff87c2cf6f5be9559e4ab25ca66f5dcf7d13688",
+      "backend/src/main/java/com/jdy/erp/production/api/MaterialScrapController.java": "50e687481710a8b93bd564a98f0f85119f3f99ffb0e6440c3f10e5ca5ba2897c",
+      "backend/src/main/java/com/jdy/erp/production/api/ProductionController.java": "f3f01fe4236be1c1812fb159d75f86885e16bb8d65c805a501c19e095de92062",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java": "d7d00e304ec3d8d34c3a570ef80c410137a0cedef3dfcdabd93626b488bb7eea",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java": "4417ecc7ff6d37c3d72933c5c3485dac29b49c044f45cfe889c89102db43da73",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapAppService.java": "8398def26a29c17748731d29417f38cc3ca05fc44c5d153920042540b9d53cf0",
+      "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapReportQuerySpec.java": "ab9f6a5781f1509f13f8f6dee401f102898ba926d987c31eb9612f1de2a2de35",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java": "b431ff2910366377fae5cfa0c2c9c39dcfe314159631fd608530516c795257bf",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseOrderController.java": "fb5e9f0411846f5413d0c36f7ad084adbe9a31f882154c7d10fd103cfc86e8a1",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchasePlanController.java": "b8568954e5e5f10587055ecfe85b88cf040fea9aa19895e7f389b32e1e5b6bd5",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseRequisitionController.java": "5f8a6c1c95ac799879892ffac203708ba8580abb3639f30357b0fc85fe94c232",
+      "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java": "7d2bece07f799cd2ddd165f22ec271f966d3afb21810cc8c83201759611320cc",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java": "c938af23f802b73b3679cbea7b4079b6d79af2b49a8f0f09c8067315dea59295",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java": "e4276ccd3e68058aa520ed6187f0dac3bfce422e472d0f23350bfe75410f3931",
+      "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java": "5e08358eaded389b84d5a9dfa3f1a9bc8ba2faefa721be2ed2d1d8254e1b618d",
+      "backend/src/main/java/com/jdy/erp/reports/api/DocumentOutputController.java": "f3c03004c212b572eeda156724e17df43acd7e253d0bae13be5bc54ad1f43025",
+      "backend/src/main/java/com/jdy/erp/sales/api/DeliveryNoticeController.java": "cba5f4b1a8742e8d212a35233c306d344e794e0677207b9314d0a36b5f760a67",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesOrderController.java": "8049d6edbe9d46de00c8e783877f024c2f051eb3267873cbf54de86c0428cb51",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesOutController.java": "368c4c1ceed5010696d3f915f3a428cd6fe50783b7bd8b5bd794f984ba3a588d",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesQuoteController.java": "6137e77c49168b9b545a74cf36cdb9afe2d6dc80004321be06c0d96538198153",
+      "backend/src/main/java/com/jdy/erp/sales/api/SalesReturnController.java": "7d463bdfd88e25d491026c5a1911e10140bc592804278322cb7a6f4dd4772fb6",
+      "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java": "0e8116e18da0a2b1ef4bcc1a741ee604b845443ae4b5f198c2e00e8d8635fd5e",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java": "3291230050de949802ae95cea9d08626f99a4bbf5ac048fc2e9860a5cbfd1e90",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java": "36ff856496d7463834532279cbe686dffe22ff5f93e357902ad32edb67ac6900",
+      "backend/src/main/java/com/jdy/erp/sales/application/SalesReportQuerySpec.java": "0814db0889b433594da8d2c3f77f47405d0602848f12506dd7a9ff75cbd2891d",
+      "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java": "5a10d502fdd0473861afc831c8c2434d9c81daf6d614d43f809eaf467132cdff",
+      "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java": "644dc0d03b694e493539d2baeb924bb0181e77e63486f5534e5f7b639a175e0d",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java": "b40f6a21b61f41d4842d7d905c033c236d7630ecfd7dcd4868195910b6f4f69f",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java": "55f090b30284501daa1bb26063d52450371de2653d1f827e5a0f983c3f3089c8",
+      "backend/src/main/java/com/jdy/erp/system/api/ListStubController.java": "3ad0fe70bb0de4b01e5fc61af5f35d653227b03bb894028911b61b7d80f5afd3",
+      "backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java": "a6baea50bd8b97dc89685415d9edf4a984b36e7bd3fa075764841c5870f1a050",
+      "backend/src/main/java/com/jdy/erp/system/application/list/MaterialReturnListQueryAdapter.java": "cf081a63622beb4bc9028f3c43f5480d91e868d7748063793ac60de43e3b8580",
+      "backend/src/main/java/com/jdy/erp/system/application/list/MaterialScrapListQueryAdapter.java": "7db122a5ad1a45ededc066738b991cbaeba59dbdb87148ec52955ec8b4e64466",
+      "backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java": "190ee64b91882982a71c2ae61113e5a1a19fcc90367ef259ae3395d567e31f43",
+      "backend/src/main/java/com/jdy/erp/system/security/PermissionGuardInterceptor.java": "d5250653612d0cc08a2a776301b20b6bbcff07544ace7b2cc480b383450c2faa",
+      "backend/src/main/java/com/jdy/erp/system/security/RequireDocumentPermission.java": "ddec693e4498bbf9f4d02c47eac25f33699c8ee0564507c148afb45ac6ae78e8",
+      "backend/src/main/java/com/jdy/erp/system/security/RequirePermission.java": "ae4f6231b18ad61da156bf91aea715a55d6327ccb114d3f442f9bfed7368fc82",
+      "backend/src/test/java/com/jdy/erp/finance/api/CashTransferControllerPermissionTest.java": "dab32066a35970f8d697bcc2f9bbfd127cb6e2ece3b19cdec7d7af650e7e35c5",
+      "backend/src/test/java/com/jdy/erp/inventory/api/InventoryDirectWriteBoundaryIntegrationTest.java": "a841cee0e4d70fd8bba9a1c1a33309d7ab3bfe306d284f7797dbc5dd0a1ebb7b",
+      "backend/src/test/java/com/jdy/erp/production/api/MaterialScrapControllerIntegrationTest.java": "a6a4e77ed1494e55ddc187be62cd68c20a292645c2f02dd043054d8e4061aca9",
+      "backend/src/test/java/com/jdy/erp/reports/api/DocumentOutputControllerPermissionTest.java": "7bd3d9a9bc0547e43d4238c271b4fc857267fab2e53029597e351d81dcacb9da",
+      "backend/src/test/java/com/jdy/erp/sales/api/SalesReturnControllerIntegrationTest.java": "411ff4d80896da54d032b853b4186433f59d1e427b9cd1448ae2b6ccfbcef5ce",
+      "backend/src/test/java/com/jdy/erp/shared/application/BillLifecyclePermissionIntegrationTest.java": "7ae2eb09194359de1b4e6c0cb19d86105f3e590d585500f87e292b094ace0735",
+      "backend/src/test/java/com/jdy/erp/system/api/ListStubControllerTest.java": "f47b3adcd6e3623781ce4eca166eb105f1b7ba4f0e380b456c6330793188b427",
+      "backend/src/test/java/com/jdy/erp/system/security/WriteEndpointAuthorizationIntegrationTest.java": "b7e33cbcaa81297432975449e8e2ce401144d16525dde4cd8e21af4c17ab15a4",
+      "config/regression-manifest.json": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+      "docs/plans/erp-delivery-remediation.md": "62944ba575b699d70f048246511f136e81fa798cb68c5dce71d057a07c6c92f0",
+      "frontend/src/app/App.vue": "20623050d59c76b7261486f54e3b7d97d292a0ca4a06b0d19771ec61efbcf0b6",
+      "frontend/src/app/sourceSelectorLifecycle.ts": "171ebf5c89a8cc6f58b0beaf77eeb1c24230f24d29fda3c233c873897a20013b",
+      "frontend/src/components/DataListPage.vue": "76c361841e90b996ce701a45f89e766abbba6508e72a310dc44807168da361da",
+      "frontend/src/components/DocumentForm.vue": "2d785a9a1c549cb9e9fa2b25939bf8c4d54870788a185d394b016d0fce18acf5",
+      "frontend/src/components/StandardDocument.vue": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23",
+      "frontend/src/components/actions/documentActionRules.ts": "e81654a29cd22d18de6e8524f2de82d6fb6ebd52f17a3dd88271cc36f483a366",
+      "frontend/src/components/report/useReportQuery.ts": "765b46edb62acd76ecec02003e27a18c2fc834825f7ab1ef74ca90de7941078a",
+      "frontend/src/modules/catalog.ts": "1e8352bed85867bb48204c2a5d13e75ecc24531c42e11fb2344e0032bc0ac6b8",
+      "frontend/src/modules/documents/useDocumentModule.ts": "a026cbc7693665abae3d3f977af5b97ddee5a99fa373bb54d5e25771bf957ab2",
+      "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4",
+      "frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue": "06019340ecea9fc8621fcd49db9957cfb9d20b5b2214ec45f59f7ac7fa25b388",
+      "frontend/src/modules/inventory/stock-count/StockCountForm.vue": "65559a353da889c36a26cb8eca14440c21bbb17225717ec6fa725b8b451987a7",
+      "frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue": "60db54775dbee6a42d9dfe57804ea457d7bbcea500b08bde8775b0028a29150c",
+      "frontend/src/modules/metadata/bills/sales.ts": "b6658dbe86707bf3604b4a89aa243cdd95f934e1c027bcc88c5acde665d65f63",
+      "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue": "4779a067a80eed0c8387b760570048760a65693c636c56f03f503da22cc71f8f",
+      "frontend/src/modules/production/material-issue/MaterialIssueForm.vue": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca",
+      "frontend/src/modules/production/material-return/MaterialReturnForm.vue": "a556d9794ace07755dea109e1fe856b33d4d7cc070359fa10e2c22872d7b7c21",
+      "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue": "f152ff16e3f4f1fe34ea80bbdcc27bc81804f7840608be351cb81041a97400af",
+      "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts": "15966c8fe2831d87e61886800e7efbf89e41f33399743aa3c4ec1c5ca451ca63",
+      "frontend/src/modules/production/product-in/ProductInForm.vue": "b3836b5722c97e1144e1de7af946bdbaeb04fa9230085a6442cb728b02752d3e",
+      "frontend/src/modules/production/production-plan/ProductionPlanForm.vue": "554c7b1fd53e0488d20d51169587a25c45c44465ccff34d92ff07e094ad1023b",
+      "frontend/src/modules/production/production-task/ProductionTaskForm.vue": "45da110124f1f383ccf74bc24b400b5781862d13f3cd3f3beebd1e4f0fe8b52c",
+      "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue": "2fa30779a960c1c6dbb3d7a26a28779ec11273cb578cc7ca9977058049361ea0",
+      "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3",
+      "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223",
+      "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue": "01455f03f7fc65246cba6b81cf3cacb32f9e611c39dd489f2f8350405d560d09",
+      "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue": "216116574ab7b0d2a1bd1bb3ea3986836654a0f66389c3183d2cc8d4d41293c6",
+      "frontend/src/modules/reports/materialScrapReport.ts": "f18323949221e02878d8372c620f02599aa20b4fcbe48a26a5628eeb9be8b635",
+      "frontend/src/modules/reports/salesReports.ts": "c66610b36004981445e182bc6307def59b9e1e663fff02f088d39cb2cc8a1278",
+      "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue": "9b9aeee2e6ce20020392c6d1b784fbfa9decb3d1f84a054f21d2c3e4268b167e",
+      "frontend/src/modules/sales/sales-order/SalesOrderForm.vue": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298",
+      "frontend/src/modules/sales/sales-out/SalesOutForm.vue": "2b0650697723aa170c3ba591a529b67c3664216799189a57408be347e723c7be",
+      "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts": "9ad66fd191897b45599d3673ba7f900d09d9009983b9776b74c27e2de9a0dfae",
+      "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue": "9e43807cf4e372c7173c24acb9e36ac675502013bba771351a1b24320250ae22",
+      "frontend/src/modules/sales/sales-return/SalesReturnForm.vue": "fcc8c21c76d959aa4e5645439ae053b786fb19983c34a1d6ef620a7f06a4920f",
+      "frontend/src/modules/system/permission/PermissionMatrixPage.vue": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f",
+      "frontend/src/modules/system/permission/usePermissionMatrixPage.ts": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769",
+      "frontend/src/services/documentApi.ts": "28ffa187d8c3385da4d19dae3d7ed9ffdbda45a4068eb7c3344099b6bde7450b",
+      "scripts/a124-lifecycle-contract-scan.mjs": "07bebc294e7fc5235edeb630a66029183af5479dc716cecd8acfdbb9fabecde7",
+      "scripts/a56-backend-permission-guard-regression.mjs": "16bd40ef720e0ad37e5c2892a04b6abdb6ad2d96f8848c1729224ba05ccd4000",
+      "scripts/helpers/regression-owned-account-set-fixture.mjs": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8",
+      "scripts/helpers/regression-preflight.mjs": "e4aaec71b718d7935279ea31fcfaea80c346989151fcfc8bebadc127f699b936",
+      "scripts/regression-admin-credential-contract.mjs": "c1ee422dd8d5f6e39fd7c82ccfabebb68e2c9081558811f60ba64c295f415c9c",
+      "scripts/regression-owned-account-set-fixture-contract.mjs": "e8acdf70a8db2bc46a6283eddfc792c75b0dd1badfe7238485fdddf41c3533bd"
+    },
+    "untrackedCodeFiles": [
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentAction.java",
+      "backend/src/main/java/com/jdy/erp/shared/application/DocumentSourceProjection.java",
+      "backend/src/main/resources/db/migration/V131__document_action_permissions.sql",
+      "backend/src/test/java/com/jdy/erp/reports/application/DocumentReportReadPermissionTest.java",
+      "backend/src/test/java/com/jdy/erp/shared/application/DocumentActionPermissionIntegrationTest.java",
+      "backend/src/test/java/com/jdy/erp/shared/application/DocumentSourceProjectionTest.java",
+      "backend/src/test/java/com/jdy/erp/system/application/list/DocumentListActionPermissionTest.java",
+      "backend/src/test/java/com/jdy/erp/system/security/A220ModuleRoutePermissionContractTest.java",
+      "backend/src/test/java/com/jdy/erp/system/security/A220RegisteredHttpPermissionIntegrationTest.java",
+      "backend/src/test/java/com/jdy/erp/system/security/DocumentActionPermissionMigrationIntegrationTest.java",
+      "frontend/src/app/documentPermissions.ts",
+      "scripts/a220-document-role-regression.mjs",
+      "scripts/a220-independent-form-permission-contract.mjs",
+      "scripts/a220-material-scrap-source-wrapper-contract.mjs",
+      "scripts/a220-shared-document-permission-contract.mjs",
+      "scripts/a220-shell-list-permission-contract.mjs",
+      "scripts/a220-source-selector-permission-contract.mjs"
+    ]
+  },
+  "counts": {
+    "smoke": 13,
+    "security": 31,
+    "sales": 19,
+    "purchase": 18,
+    "inventory": 26,
+    "production": 27,
+    "areaUnionIncludingNewA220": 90,
+    "directAdditional": 6,
+    "withDirect": 96,
+    "lookupAdditional": 1,
+    "necessaryManifestUnique": 97,
+    "necessaryOldEntries": 96,
+    "necessaryNewA220Entries": 1,
+    "historicalA219WholeScriptPassCreditedAsA220": 0,
+    "remainingOnlyInFinalFull": 75,
+    "finalFull": 172
+  },
+  "stages": [
+    {
+      "stage": "01-a220-role",
+      "tier": "area:security",
+      "count": 1,
+      "scripts": [
+        "scripts/a220-document-role-regression.mjs"
+      ],
+      "purpose": "先取得四域28组真实岗位证据，须新脚本独立review关闭并最终冻结。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:security",
+        "--only",
+        "scripts/a220-document-role-regression.mjs"
+      ]
+    },
+    {
+      "stage": "02-smoke",
+      "tier": "smoke",
+      "count": 13,
+      "scripts": [
+        "scripts/a59-formal-login-regression.mjs",
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a176-uat-defects-regression.mjs",
+        "scripts/a179-warehouse-selector-regression.mjs",
+        "scripts/a180-warehouse-selector-initial-filter-regression.mjs"
+      ],
+      "purpose": "当前权限与共享页面下的现有smoke。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "smoke",
+        "--only",
+        "scripts/a59-formal-login-regression.mjs",
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a176-uat-defects-regression.mjs",
+        "scripts/a179-warehouse-selector-regression.mjs",
+        "scripts/a180-warehouse-selector-initial-filter-regression.mjs"
+      ]
+    },
+    {
+      "stage": "03-security-difference",
+      "tier": "area:security",
+      "count": 29,
+      "scripts": [
+        "scripts/a62-user-unlock-regression.mjs",
+        "scripts/a54-role-permission-matrix-regression.mjs",
+        "scripts/a55-permission-driven-ui-regression.mjs",
+        "scripts/a56-backend-permission-guard-regression.mjs",
+        "scripts/a60-password-session-regression.mjs",
+        "scripts/a61-login-lock-audit-regression.mjs",
+        "scripts/a67-cross-tab-session-regression.mjs",
+        "scripts/a68-single-active-session-regression.mjs",
+        "scripts/a69-security-settings-policy-regression.mjs",
+        "scripts/a70-session-timeout-settings-regression.mjs",
+        "scripts/a71-password-policy-settings-regression.mjs",
+        "scripts/a134-security-boundary-regression.mjs",
+        "scripts/a135-public-security-boundary-regression.mjs",
+        "scripts/a136-operation-log-actor-regression.mjs",
+        "scripts/a141-formal-settlement-regression.mjs",
+        "scripts/a142-sales-return-regression.mjs",
+        "scripts/a143-master-data-import-regression.mjs",
+        "scripts/a146-numbering-rule-closure-regression.mjs",
+        "scripts/a147-inventory-source-trace-regression.mjs",
+        "scripts/a148-inventory-movement-report-regression.mjs",
+        "scripts/a151-material-scrap-backend-regression.mjs",
+        "scripts/a152-material-scrap-ui-regression.mjs",
+        "scripts/a153-6e-closure-regression.mjs",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a196-password-security-regression.mjs",
+        "scripts/a196-password-migration-regression.mjs",
+        "scripts/a199-backup-restore-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a202-backup-location-regression.mjs"
+      ],
+      "purpose": "仅运行此前阶段尚未覆盖的本区域条目。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:security",
+        "--only",
+        "scripts/a62-user-unlock-regression.mjs",
+        "scripts/a54-role-permission-matrix-regression.mjs",
+        "scripts/a55-permission-driven-ui-regression.mjs",
+        "scripts/a56-backend-permission-guard-regression.mjs",
+        "scripts/a60-password-session-regression.mjs",
+        "scripts/a61-login-lock-audit-regression.mjs",
+        "scripts/a67-cross-tab-session-regression.mjs",
+        "scripts/a68-single-active-session-regression.mjs",
+        "scripts/a69-security-settings-policy-regression.mjs",
+        "scripts/a70-session-timeout-settings-regression.mjs",
+        "scripts/a71-password-policy-settings-regression.mjs",
+        "scripts/a134-security-boundary-regression.mjs",
+        "scripts/a135-public-security-boundary-regression.mjs",
+        "scripts/a136-operation-log-actor-regression.mjs",
+        "scripts/a141-formal-settlement-regression.mjs",
+        "scripts/a142-sales-return-regression.mjs",
+        "scripts/a143-master-data-import-regression.mjs",
+        "scripts/a146-numbering-rule-closure-regression.mjs",
+        "scripts/a147-inventory-source-trace-regression.mjs",
+        "scripts/a148-inventory-movement-report-regression.mjs",
+        "scripts/a151-material-scrap-backend-regression.mjs",
+        "scripts/a152-material-scrap-ui-regression.mjs",
+        "scripts/a153-6e-closure-regression.mjs",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a196-password-security-regression.mjs",
+        "scripts/a196-password-migration-regression.mjs",
+        "scripts/a199-backup-restore-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a202-backup-location-regression.mjs"
+      ]
+    },
+    {
+      "stage": "04-sales-difference",
+      "tier": "area:sales",
+      "count": 11,
+      "scripts": [
+        "scripts/a20-entry-name-spec-paste-regression.mjs",
+        "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+        "scripts/a92-sales-document-fields-regression.mjs",
+        "scripts/a98-line-level-source-regression.mjs",
+        "scripts/a100-purchase-direct-push-regression.mjs",
+        "scripts/a103-price-memory-regression.mjs",
+        "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "scripts/a126-sales-daily-usability-regression.mjs",
+        "scripts/a149-sales-report-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs"
+      ],
+      "purpose": "仅运行此前阶段尚未覆盖的本区域条目。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:sales",
+        "--only",
+        "scripts/a20-entry-name-spec-paste-regression.mjs",
+        "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+        "scripts/a92-sales-document-fields-regression.mjs",
+        "scripts/a98-line-level-source-regression.mjs",
+        "scripts/a100-purchase-direct-push-regression.mjs",
+        "scripts/a103-price-memory-regression.mjs",
+        "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "scripts/a126-sales-daily-usability-regression.mjs",
+        "scripts/a149-sales-report-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs"
+      ]
+    },
+    {
+      "stage": "05-purchase-difference",
+      "tier": "area:purchase",
+      "count": 9,
+      "scripts": [
+        "scripts/a116-production-plan-pushdown-regression.mjs",
+        "scripts/a116b-production-source-chain-regression.mjs",
+        "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+        "scripts/a162-purchase-publication-regression.mjs",
+        "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "scripts/a172-purchase-planning-concurrency-regression.mjs",
+        "scripts/a176-purchase-plan-order-closure-regression.mjs",
+        "scripts/a219-purchase-return-replenishment-regression.mjs"
+      ],
+      "purpose": "仅运行此前阶段尚未覆盖的本区域条目。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:purchase",
+        "--only",
+        "scripts/a116-production-plan-pushdown-regression.mjs",
+        "scripts/a116b-production-source-chain-regression.mjs",
+        "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+        "scripts/a162-purchase-publication-regression.mjs",
+        "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "scripts/a172-purchase-planning-concurrency-regression.mjs",
+        "scripts/a176-purchase-plan-order-closure-regression.mjs",
+        "scripts/a219-purchase-return-replenishment-regression.mjs"
+      ]
+    },
+    {
+      "stage": "06-inventory-difference",
+      "tier": "area:inventory",
+      "count": 13,
+      "scripts": [
+        "scripts/a87-stock-transfer-regression.mjs",
+        "scripts/a88-stock-count-regression.mjs",
+        "scripts/a88-stock-count-gain-regression.mjs",
+        "scripts/a88-stock-count-loss-regression.mjs",
+        "scripts/a101-stock-alert-regression.mjs",
+        "scripts/a139-list-fail-closed-regression.mjs",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "scripts/a184-a166-usability-regression.mjs",
+        "scripts/a186-production-output-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs",
+        "scripts/a215-stock-count-baseline-regression.mjs"
+      ],
+      "purpose": "仅运行此前阶段尚未覆盖的本区域条目。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:inventory",
+        "--only",
+        "scripts/a87-stock-transfer-regression.mjs",
+        "scripts/a88-stock-count-regression.mjs",
+        "scripts/a88-stock-count-gain-regression.mjs",
+        "scripts/a88-stock-count-loss-regression.mjs",
+        "scripts/a101-stock-alert-regression.mjs",
+        "scripts/a139-list-fail-closed-regression.mjs",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "scripts/a184-a166-usability-regression.mjs",
+        "scripts/a186-production-output-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs",
+        "scripts/a215-stock-count-baseline-regression.mjs"
+      ]
+    },
+    {
+      "stage": "07-production-difference",
+      "tier": "area:production",
+      "count": 14,
+      "scripts": [
+        "scripts/a40-production-document-pdf-regression.mjs",
+        "scripts/a46-document-print-template-regression.mjs",
+        "scripts/a53-production-red-source-print-regression.mjs",
+        "scripts/a64-production-red-source-ui-regression.mjs",
+        "scripts/a114-production-plan-snapshot-regression.mjs",
+        "scripts/a118-outsourcing-chain-regression.mjs",
+        "scripts/a151-material-scrap-migration-regression.mjs",
+        "scripts/a167-production-multi-model-chain-regression.mjs",
+        "scripts/a168-production-plan-entry-ux-regression.mjs",
+        "scripts/a188-production-line-remark-regression.mjs",
+        "scripts/a197-kit-analysis-regression.mjs",
+        "scripts/a216-selective-issue-task-quantity-regression.mjs",
+        "scripts/a217-partial-completion-material-return-regression.mjs",
+        "scripts/a218-task-net-material-demand-regression.mjs"
+      ],
+      "purpose": "仅运行此前阶段尚未覆盖的本区域条目。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:production",
+        "--only",
+        "scripts/a40-production-document-pdf-regression.mjs",
+        "scripts/a46-document-print-template-regression.mjs",
+        "scripts/a53-production-red-source-print-regression.mjs",
+        "scripts/a64-production-red-source-ui-regression.mjs",
+        "scripts/a114-production-plan-snapshot-regression.mjs",
+        "scripts/a118-outsourcing-chain-regression.mjs",
+        "scripts/a151-material-scrap-migration-regression.mjs",
+        "scripts/a167-production-multi-model-chain-regression.mjs",
+        "scripts/a168-production-plan-entry-ux-regression.mjs",
+        "scripts/a188-production-line-remark-regression.mjs",
+        "scripts/a197-kit-analysis-regression.mjs",
+        "scripts/a216-selective-issue-task-quantity-regression.mjs",
+        "scripts/a217-partial-completion-material-return-regression.mjs",
+        "scripts/a218-task-net-material-demand-regression.mjs"
+      ]
+    },
+    {
+      "stage": "08-lifecycle-direct",
+      "tier": "area:lifecycle",
+      "count": 2,
+      "scripts": [
+        "scripts/a95-lifecycle-workbench-regression.mjs",
+        "scripts/a104-document-lock-regression.mjs"
+      ],
+      "purpose": "通用生命周期/工作台及锁接口为本diff直接修改面。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:lifecycle",
+        "--only",
+        "scripts/a95-lifecycle-workbench-regression.mjs",
+        "scripts/a104-document-lock-regression.mjs"
+      ]
+    },
+    {
+      "stage": "09-output-direct",
+      "tier": "area:print",
+      "count": 2,
+      "scripts": [
+        "scripts/a38-document-pdf-output-regression.mjs",
+        "scripts/a39-core-document-pdf-regression.mjs"
+      ],
+      "purpose": "通用整单输出权限R与原能力集合边界。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:print",
+        "--only",
+        "scripts/a38-document-pdf-output-regression.mjs",
+        "scripts/a39-core-document-pdf-regression.mjs"
+      ]
+    },
+    {
+      "stage": "10-tenant-lookup-direct",
+      "tier": "area:system",
+      "count": 3,
+      "scripts": [
+        "scripts/a119-account-set-switch-ui-regression.mjs",
+        "scripts/a119-full-isolation-regression.mjs",
+        "scripts/a140-employee-financial-account-regression.mjs"
+      ],
+      "purpose": "会话/账套上下文保护及录单lookup财务账户兼容。",
+      "state": "NOT_RUN_IN_THIS_REVIEW",
+      "proposedArgv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:system",
+        "--only",
+        "scripts/a119-account-set-switch-ui-regression.mjs",
+        "scripts/a119-full-isolation-regression.mjs",
+        "scripts/a140-employee-financial-account-regression.mjs"
+      ]
+    }
+  ],
+  "currentTargetedEvidenceCarry": [
+    {
+      "source": "verification/a220/backend-core-01",
+      "recordedResult": "11类131 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "纯后端直接合同，不替代HTTP/真实角色/区域",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/backend-report-01",
+      "recordedResult": "24 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "四报表JSON/CSV权限前置，不替代有权真实查询",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/migration-01",
+      "recordedResult": "6 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "当前V131真实Flyway/隔离库迁移，非岗位/登录",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/routes-01",
+      "recordedResult": "1实例/180独立预期路由匹配",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "真实Spring注册与注解声明，非逐路由HTTP",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/independent-02",
+      "recordedResult": "138 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "独立表单实际Vue合同，非浏览器",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/source-selector-02",
+      "recordedResult": "16 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "真实Vue选源及权限/session/tenant ABA，非浏览器",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/scrap-source-wrapper-01",
+      "recordedResult": "27 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "材料报废wrapper合同，非浏览器",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/shared-document-01",
+      "recordedResult": "224 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "共享实际Vue合同，非模板/真实HTTP/浏览器",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/frontend-build-06",
+      "recordedResult": "PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "最新构建；保留build01/02/04等实际历史结果",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/owned-fixture-01",
+      "recordedResult": "145 PASS",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "自有夹具离线cleanup合同，非真实PG清理",
+      "rerunReasonRequired": "仅被测输入后续变化/新失败/未决证据缺口才补相应必要范围；不为凑全绿重复。"
+    },
+    {
+      "source": "verification/a220/http-current-coverage.json",
+      "review": "verification/a220/http-coverage-review.md",
+      "recordedResult": "http-01原5 PASS + http-02仅失败14补验PASS = 精确19实例并集",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "产品399源文件相同、原5方法未变；完整MockMvc/真实DB-session-tenant，非真实TCP/浏览器/Redis网络；保留首轮14 FAIL。"
+    },
+    {
+      "source": "verification/a220/shell-list-current-coverage.json",
+      "recordedResult": "shell-list-01原133 PASS + shell-list-02仅3补验PASS = 精确136场景并集",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "产品输入未变；修复仅独立DELETE能力预期；不称整套重跑，不替代DOM/TCP。"
+    },
+    {
+      "source": "verification/a220/credential-registration-02/result.json",
+      "recordedResult": "完整凭据合同及注册证据由root持有；A56/新角色脚本最后窄修按实际最新classification证据绑定",
+      "disposition": "CARRY_CURRENT_TARGETED_WITH_SOURCE_APPLICABILITY",
+      "scopeLimit": "仅分类/凭据边界，不等于角色业务验收。"
+    }
+  ],
+  "standaloneDirectObligations": [
+    {
+      "script": "scripts/a124-lifecycle-contract-scan.mjs",
+      "scriptSha256AtPlanning": "07bebc294e7fc5235edeb630a66029183af5479dc716cecd8acfdbb9fabecde7",
+      "status": "NEW_EXECUTION_REQUIRED_UNLESS_ROOT_HAS_CURRENT_FROZEN_EVIDENCE",
+      "why": "本diff调整权限注解/action与锁能力集合声明扫描；不在manifest full/areas，单独运行一次其已有静态合同。",
+      "countsInManifest97": false
+    }
+  ],
+  "scripts": [
+    {
+      "fullOrdinal": 1,
+      "script": "scripts/a2-a7-multiline-regression.mjs",
+      "scriptSha256AtPlanning": "608b91e6cf71a35b0949df017a55e3221d593a26e7fe1f878d1e0dc2dd925282",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 2,
+      "script": "scripts/a9-partial-pushdown-regression.mjs",
+      "scriptSha256AtPlanning": "5bd3aa07f4da0507784e2cde9618d26e1c5e4fc7af745965fe08d60d4c1440b8",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 3,
+      "script": "scripts/a10-entry-efficiency-regression.mjs",
+      "scriptSha256AtPlanning": "c156ca586bee5e1e4e405223cdad6a746d8c6332cac9ac5f091ab512e905dd5a",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 4,
+      "script": "scripts/a11-push-confirm-regression.mjs",
+      "scriptSha256AtPlanning": "38b588e2f184cfc32336d63c15ac588500082a9ace9ebd0f5dd81e3b7c8118a9",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 5,
+      "script": "scripts/a12-execution-columns-regression.mjs",
+      "scriptSha256AtPlanning": "cff3ce8a2f660c673acbb711a99841b50c1033ebace9bc08ac7f5d189f9232c9",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 6,
+      "script": "scripts/a13-entry-row-reorder-regression.mjs",
+      "scriptSha256AtPlanning": "4842babbbed75977e6fd8cf3138754f3383690f7369817d726d4e44f9b187143",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 7,
+      "script": "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "scriptSha256AtPlanning": "11e66fb6e581cd823f545fe76099a265347b98f2062a675d47a3e3f1f5aeb4c0",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 8,
+      "script": "scripts/a15-source-trace-regression.mjs",
+      "scriptSha256AtPlanning": "6a122c14045223891436b8b0bc3de33b152d6ad928c3e8afc83ebef2e412cbde",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 9,
+      "script": "scripts/a16-source-line-trace-regression.mjs",
+      "scriptSha256AtPlanning": "0581ff0ede0322b1384270ac9f0d426077f990c11c7fe8cec9f1c14e5d9fae54",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 10,
+      "script": "scripts/a17-entry-excel-paste-regression.mjs",
+      "scriptSha256AtPlanning": "1cf7f8d27d4ea2f949fbad45095697b881d47858e9a671f13a86dc8e4b4d4774",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 11,
+      "script": "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "scriptSha256AtPlanning": "aeef619acfdedc99d7bdad14417c10774d723c40ae1afd19ad166553e0db791a",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 12,
+      "script": "scripts/a19-source-line-focus-regression.mjs",
+      "scriptSha256AtPlanning": "05b9f8a38b74990fa625bc63c099e56bde4dde81f05990f44a43c61ba2e8a110",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 13,
+      "script": "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "scriptSha256AtPlanning": "d0995b01d2ed2fc307ea1b4167d989ac89cffdb590998f5350efb062677077ec",
+      "areas": [
+        "sales"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 14,
+      "script": "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "scriptSha256AtPlanning": "a19bd759c770d9df3e2f6f0f725faee4ce05e4c6a92be693817a3c7167106d8b",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 15,
+      "script": "scripts/a22-source-line-downstream-regression.mjs",
+      "scriptSha256AtPlanning": "c519d235ae62edbe89d4a8af170e11dfd1808a43e5e9591760090d09e77bcfaa",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 16,
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "scriptSha256AtPlanning": "9ccba780f54720db181f4e3fe942e713d65e5d24f0eafdbd4a92c584eb98cd12",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 17,
+      "script": "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "scriptSha256AtPlanning": "74031b545f646e4771f8087014fc85cbe9bec8ca15b85ce7870bafb52d31a426",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 18,
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "scriptSha256AtPlanning": "9e83e4dc2b0a2e44e23c5cec91ed667f08ad69be5ffda326a783d8785a275331",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 19,
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "scriptSha256AtPlanning": "9ad11dfc8dca1eedbd0047f660ba77ea596f140caedd667a9f79c19f72c5796e",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 20,
+      "script": "scripts/a27-entry-enter-next-line-regression.mjs",
+      "scriptSha256AtPlanning": "411283b724e1968d0ec278039a815310ed0d395f052f692d94813e20128648c9",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 21,
+      "script": "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "scriptSha256AtPlanning": "605416767eb03765a9599245c838f6072ea130316d02840c30f6f97b4fc25004",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 22,
+      "script": "scripts/a29-entry-save-validation-regression.mjs",
+      "scriptSha256AtPlanning": "9adb13dd52000d3128591504ae0e62d26fe10325edbb6b989887d8d1c6477aeb",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 23,
+      "script": "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "scriptSha256AtPlanning": "748216d89f392f02c4fadb89b1cd8f5956b779402a848fc9b0636ba903055b31",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 24,
+      "script": "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "scriptSha256AtPlanning": "ba2a0346c0420b45008ea16eac14fed09012d2552346e728ce7fa67e284689f3",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 25,
+      "script": "scripts/a32-line-remark-output-regression.mjs",
+      "scriptSha256AtPlanning": "c47d9292c46408f7b6376edde202361dc6a3e9fbfdda70e6a7bb61d997221ccb",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 26,
+      "script": "scripts/a33-downstream-impact-chain-regression.mjs",
+      "scriptSha256AtPlanning": "282f293614e56ea68cf0ab2eaf9f0bf28a5b3e8fbd409561f59e4c69ae3f8fd8",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 27,
+      "script": "scripts/a34-risky-action-confirm-regression.mjs",
+      "scriptSha256AtPlanning": "cc4334094c8251df976b9ff4bf244b78f7b939ef94638d58ba9acd055be3e471",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 28,
+      "script": "scripts/a35-red-reverse-backlink-regression.mjs",
+      "scriptSha256AtPlanning": "fd394d3a6ec026edd3df25b109dc1c27c1483fca9ced598aa7ece705deefe221",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 29,
+      "script": "scripts/a36-red-source-backlink-regression.mjs",
+      "scriptSha256AtPlanning": "a458a50c84f2c480249551758c3cbfeb0f85c626d9ec2d6404fff78d2e1567a3",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 30,
+      "script": "scripts/a37-operation-log-regression.mjs",
+      "scriptSha256AtPlanning": "c012f6b2a3336e55fbcbbf121e191c90a230582776b96024c8b956b7bc45a6e1",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 31,
+      "script": "scripts/a38-document-pdf-output-regression.mjs",
+      "scriptSha256AtPlanning": "c14b1d92ef2815b0d80229136bf893dc8de29bdee0ce3524a7ec00e654c1268f",
+      "areas": [
+        "print"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "09-output-direct",
+      "reason": [
+        "DocumentOutputController本轮改为独立READ守卫；验证真实PDF/整单输出及原能力集合，旧A219不能覆盖新授权。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 32,
+      "script": "scripts/a39-core-document-pdf-regression.mjs",
+      "scriptSha256AtPlanning": "5b2266c7784ad6ac3de3c5a99990a0f3116b03ff68f1df166200379614224f46",
+      "areas": [
+        "print"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "09-output-direct",
+      "reason": [
+        "DocumentOutputController本轮改为独立READ守卫；验证真实PDF/整单输出及原能力集合，旧A219不能覆盖新授权。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 33,
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "scriptSha256AtPlanning": "2cf92dad15c5dab004cbc35018d7d4f6dfbc095c401708f60524645079202cce",
+      "areas": [
+        "print",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 34,
+      "script": "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "scriptSha256AtPlanning": "e1688abe6dd06f095d477647dacecede30c0137566105651510bafa0787b6b26",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 35,
+      "script": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "scriptSha256AtPlanning": "23543030ca721c9dd9096ea73c6cbff25c7a6bd0ec59a65591b7a47c8dba7f8e",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "PASS",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 0
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 36,
+      "script": "scripts/a43-operation-log-export-regression.mjs",
+      "scriptSha256AtPlanning": "b1612215bb942f7dfa1f4d24d1d81be3b74bde4b6773482f57b0c3acb19beaf8",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "FAIL",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361",
+          "exitStatus": 1
+        },
+        {
+          "scope": "A219-R3-targeted-01",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219-R3/targeted-01/safe-summary.json",
+          "parentRunId": "98df2f27f7d341ee99922aa084b7551d",
+          "limitation": "后续A220再次修改DataListPage/App；不计为A220当前输入PASS，也不改写A219原full失败。"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 37,
+      "script": "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "scriptSha256AtPlanning": "8106c1951977f1f86595e457f0be09a7a7965d0d1e9e2f69a64f0dec1a31539f",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        },
+        {
+          "scope": "A219-R3-targeted-01",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219-R3/targeted-01/safe-summary.json",
+          "parentRunId": "98df2f27f7d341ee99922aa084b7551d",
+          "limitation": "后续A220再次修改DataListPage/App；不计为A220当前输入PASS，也不改写A219原full失败。"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 38,
+      "script": "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "scriptSha256AtPlanning": "09cb7d13c22e21c3529cc1c27cdcd7d89c4efadf7e9413bdc723fd652b9f5cde",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        },
+        {
+          "scope": "A219-R3-targeted-01",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219-R3/targeted-01/safe-summary.json",
+          "parentRunId": "98df2f27f7d341ee99922aa084b7551d",
+          "limitation": "后续A220再次修改DataListPage/App；不计为A220当前输入PASS，也不改写A219原full失败。"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 39,
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "scriptSha256AtPlanning": "80ee506c7e65a90fa9e3a900e14714f0f9f0de8e41967aa875000b2bfc702c97",
+      "areas": [
+        "print",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 40,
+      "script": "scripts/a47-print-template-settings-regression.mjs",
+      "scriptSha256AtPlanning": "76fa35bb903cf5cfeff305d432cb4f48e7b20017e063b82203b1eea6650e99f4",
+      "areas": [
+        "print"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 41,
+      "script": "scripts/a48-print-template-copy-regression.mjs",
+      "scriptSha256AtPlanning": "70cd0e0c3344f6c6857a4c10f25ee3965bf1992f9472915435da34c5240069af",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 42,
+      "script": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "scriptSha256AtPlanning": "f8a1bd0143248c919dbaa98ae2e4c5a38bf23d1a0dd513a03a1f73ce5f836015",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        },
+        {
+          "scope": "A219-R3-targeted-01",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219-R3/targeted-01/safe-summary.json",
+          "parentRunId": "98df2f27f7d341ee99922aa084b7551d",
+          "limitation": "后续A220再次修改DataListPage/App；不计为A220当前输入PASS，也不改写A219原full失败。"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 43,
+      "script": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "scriptSha256AtPlanning": "91546ca93414c2663ab3f471120a5c959840aab079ab26a692041324600d8ebc",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 44,
+      "script": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "scriptSha256AtPlanning": "4a1da2baed49434ae2b3a9bda33cd0c953ef478457be1fb4f7ae72e749eb1e4f",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 45,
+      "script": "scripts/a52-print-template-role-default-regression.mjs",
+      "scriptSha256AtPlanning": "a5128c78e11d6dc6419ede618db0bca46bba2b1a2036c44e5d9db93abb7d6652",
+      "areas": [
+        "print"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 46,
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "scriptSha256AtPlanning": "d40e463c5aa0d8714ab7ea5ad51f05285c5e11edfe1ea03a5a17ab4f4fb5445c",
+      "areas": [
+        "print",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 47,
+      "script": "scripts/a54-role-permission-matrix-regression.mjs",
+      "scriptSha256AtPlanning": "7afc8aa5210b0d03d038e5c103baba6442c415df1fc2b99bf94d91d06b7436ad",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 48,
+      "script": "scripts/a55-permission-driven-ui-regression.mjs",
+      "scriptSha256AtPlanning": "7420501aeab2083d8f3aa70a9961b74ef894fd54d30929f8a813b5bb88431445",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 49,
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "scriptSha256AtPlanning": "16bd40ef720e0ad37e5c2892a04b6abdb6ad2d96f8848c1729224ba05ccd4000",
+      "areas": [
+        "security",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true,
+      "preExecutionAdaptation": {
+        "state": "STATIC_DIFF_REVIEWED_NOT_RUN",
+        "change": "同时验证缺sales.order.read/audit；精确403先拒read。草稿不变/有权audit/共享角色原断言保留。",
+        "noRemainingStaticBlockerInNarrowDiff": true
+      }
+    },
+    {
+      "fullOrdinal": 50,
+      "script": "scripts/a57-session-user-switch-regression.mjs",
+      "scriptSha256AtPlanning": "a6c2dd15376510ddb3c862ecacc2d0f2cc93487276f62361b44d3bc8807b3f86",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 51,
+      "script": "scripts/a58-user-management-regression.mjs",
+      "scriptSha256AtPlanning": "3cb73990f8524f5d1ee4cf9fa59ef3349fd00bee483b3985655152a085cae465",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true,
+      "packageBoundary": "A58历史义务归A223及最终覆盖队列；一次A220 full结果不自动完成该任务。"
+    },
+    {
+      "fullOrdinal": 52,
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "scriptSha256AtPlanning": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/targeted03/recovery-a59-closure.json",
+          "runLabel": "recovery-a59",
+          "parentRunId": "fd8012e0cbff47f0b433fc38e682af1c",
+          "executedScriptSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 53,
+      "script": "scripts/a60-password-session-regression.mjs",
+      "scriptSha256AtPlanning": "1e731f231156b71e2598082aebb445eaec56121c72370ebe0a7a7f80a8402d38",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 54,
+      "script": "scripts/a61-login-lock-audit-regression.mjs",
+      "scriptSha256AtPlanning": "eb7a98415647f456f065d732667b61c32a75566fc4316ea5d59fa16f3ce63f6f",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 55,
+      "script": "scripts/a62-user-unlock-regression.mjs",
+      "scriptSha256AtPlanning": "048522d129ae03c94130694932161d849a9f5fc23aeb9772b06deafbe9ebe1f7",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 56,
+      "script": "scripts/a63-print-page-settings-regression.mjs",
+      "scriptSha256AtPlanning": "41c36132455bee9aee0b1639647a8d4a60b4c4f7d59f5886ca63aa1220103989",
+      "areas": [
+        "print"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 57,
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "scriptSha256AtPlanning": "122ee8e21676221c3a23618df3258d11eeff6783b92a7a5d8949b50c17d26b9b",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 58,
+      "script": "scripts/a65-password-reset-request-regression.mjs",
+      "scriptSha256AtPlanning": "225fd220bc59678b3088a4f2fdbe11e58473215fc2bf61537027555d33e78a6b",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 59,
+      "script": "scripts/a67-cross-tab-session-regression.mjs",
+      "scriptSha256AtPlanning": "2211d3a406ba166e9d60c5c0127596fce6c946c82e4e536b1fe9eb46f7349e35",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 60,
+      "script": "scripts/a68-single-active-session-regression.mjs",
+      "scriptSha256AtPlanning": "dcc01a793baf2a1c9211952039bd316d35b88b490b19314f61488491e960c859",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 61,
+      "script": "scripts/a69-security-settings-policy-regression.mjs",
+      "scriptSha256AtPlanning": "855cc3c71d69f9849a2c158ff28a6d35b90c751d9ab1646013c64d6c4ab08ab4",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 62,
+      "script": "scripts/a70-session-timeout-settings-regression.mjs",
+      "scriptSha256AtPlanning": "4ea61b450e61c19b3b7534179bbf881ba5d95564ad59c6e9167ec870038e649f",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 63,
+      "script": "scripts/a71-password-policy-settings-regression.mjs",
+      "scriptSha256AtPlanning": "989e2c2c5798ca40cae31cfae675931668f69c7a32caf36b4013d30f65bd4dc8",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 64,
+      "script": "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "scriptSha256AtPlanning": "c3380c700f7936d36d87c1cf04e1c5d124ce845aef523300da550c325dc709c6",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 65,
+      "script": "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "scriptSha256AtPlanning": "d2cb25723efe19842242d10a14cf99a5b4fa8bc94ffff9568f0969355c1ec83c",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 66,
+      "script": "scripts/a74-notification-retry-regression.mjs",
+      "scriptSha256AtPlanning": "0c7d9e01e7f278db675861220bc9266a6edaae196425636637dcd854baf64691",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 67,
+      "script": "scripts/a75-notification-auto-retry-regression.mjs",
+      "scriptSha256AtPlanning": "90d4ea8f13e34875fdf7c244d8120520e51249c4d300c94467b5ab17bb239d0d",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 68,
+      "script": "scripts/a76-notification-receipt-regression.mjs",
+      "scriptSha256AtPlanning": "208d559e53e6ef88cda2220427174eee2dcc4d7ae65cea1cbd5db0195def248b",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 69,
+      "script": "scripts/a77-notification-provider-settings-regression.mjs",
+      "scriptSha256AtPlanning": "c4ff137e114e33c8afbb2db087d81e80fe6b78c9ebe2b42cdff910a023fa3349",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 70,
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "scriptSha256AtPlanning": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "areas": [
+        "inventory",
+        "finance"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "财务专门权限finance.settle保持；共享按钮/锁/关联单据现在使用独立动作，必须验证既有结算行为不回退。",
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 71,
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "scriptSha256AtPlanning": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 72,
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "scriptSha256AtPlanning": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 73,
+      "script": "scripts/a87-stock-transfer-regression.mjs",
+      "scriptSha256AtPlanning": "f59fff29892a6a4bc860189c5a31cb959c097ebf01a64a421afb1d55b64016c2",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 74,
+      "script": "scripts/a88-stock-count-gain-regression.mjs",
+      "scriptSha256AtPlanning": "1fe0b1fd2475a9ed9f78db358d8db15bf89a9b8b2b5fb63f11bb909d3d31b28d",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 75,
+      "script": "scripts/a88-stock-count-loss-regression.mjs",
+      "scriptSha256AtPlanning": "af27e0be6bbf2d33c3fb0171a8bf41292a4e86c529e6d8b8660b6ff8f6a56ee6",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 76,
+      "script": "scripts/a88-stock-count-regression.mjs",
+      "scriptSha256AtPlanning": "da8ec71a24211971b344ad32d2dd474239e86beb8a7a28e34725da644521300d",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 77,
+      "script": "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "scriptSha256AtPlanning": "82bb812ae0d17147fe7ea311dd27ed5ee110cca3bedb014b6c82ea7cf1a3afb8",
+      "areas": [
+        "sales"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 78,
+      "script": "scripts/a90-numbering-regression.mjs",
+      "scriptSha256AtPlanning": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "areas": [],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 79,
+      "script": "scripts/a91-frontend-ux-regression.mjs",
+      "scriptSha256AtPlanning": "4ffd621b77547ae50478f3ef5cd6670886e58e1595fa0b70cf7d69c7c87728b9",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 80,
+      "script": "scripts/a92-sales-document-fields-regression.mjs",
+      "scriptSha256AtPlanning": "bcc46313c4b1f023a116a91aa1d4ba1813a803f971f05788a16b399e8defafcd",
+      "areas": [
+        "sales",
+        "purchase"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "属于本合同sales/purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "bcc46313c4b1f023a116a91aa1d4ba1813a803f971f05788a16b399e8defafcd",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 81,
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scriptSha256AtPlanning": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "areas": [
+        "sales"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 82,
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "scriptSha256AtPlanning": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "areas": [
+        "sales",
+        "purchase",
+        "finance"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "属于本合同sales/purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 83,
+      "script": "scripts/a95-lifecycle-workbench-regression.mjs",
+      "scriptSha256AtPlanning": "e68607f57b9bafafb97c00d3078c673848a2819e556956df9eec68be84b49b6f",
+      "areas": [
+        "lifecycle"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "08-lifecycle-direct",
+      "reason": [
+        "BillLifecycleController、DocumentLockController/Service、DocumentPermissionPolicy及共享actionbar本轮修改；R前置与能力集合相交必须实际执行。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 84,
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "scriptSha256AtPlanning": "402d647f82421f67c9ffc28b58519d8444f2f28a541df7b2bd8a8d45b372e8aa",
+      "areas": [
+        "table",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 85,
+      "script": "scripts/a97-entry-table-ux-regression.mjs",
+      "scriptSha256AtPlanning": "4f36b36e90173f476951ad31ce0c47b7006cc78f5837adbdb90b9e5b1966aff0",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 86,
+      "script": "scripts/a98-line-level-source-regression.mjs",
+      "scriptSha256AtPlanning": "984affde50b3262ed85acc67dd95ad7c9bcccf35a491aa72057b414703c73bc6",
+      "areas": [
+        "sales"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 87,
+      "script": "scripts/a99-density-regression.mjs",
+      "scriptSha256AtPlanning": "25ffa3afaf637afc96dbd407a832320273234be523c76b80145ba36fde143575",
+      "areas": [],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 88,
+      "script": "scripts/a100-purchase-direct-push-regression.mjs",
+      "scriptSha256AtPlanning": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+      "areas": [
+        "sales",
+        "purchase"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales/purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+          "historicalFailuresPreserved": [
+            {
+              "script": "scripts/a100-purchase-direct-push-regression.mjs",
+              "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+              "summary": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+              "ok": false,
+              "status": 1
+            }
+          ]
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 89,
+      "script": "scripts/a101-stock-alert-regression.mjs",
+      "scriptSha256AtPlanning": "962b36637f9aaff17b8b3790d2e94020380f7fbc850cc1a7e8a0e2bae26ff201",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 90,
+      "script": "scripts/a102-core-flow-ui-regression.mjs",
+      "scriptSha256AtPlanning": "4ca6147708ba16892414ec4444b9e884021ae6dd631eeddc627eaeee56696ae1",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 91,
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "scriptSha256AtPlanning": "3599f681d52a2fd1b27be4643baeb9725e122ff074066f5976127ea3ef640cfd",
+      "areas": [
+        "sales",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 92,
+      "script": "scripts/a104-document-lock-regression.mjs",
+      "scriptSha256AtPlanning": "6bd6efc2933396cf2a3dd7ea1279d360b9bfe4c614f1f818a44372910283da8d",
+      "areas": [
+        "lifecycle"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "08-lifecycle-direct",
+      "reason": [
+        "BillLifecycleController、DocumentLockController/Service、DocumentPermissionPolicy及共享actionbar本轮修改；R前置与能力集合相交必须实际执行。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 93,
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "scriptSha256AtPlanning": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "areas": [
+        "lifecycle"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 94,
+      "script": "scripts/a106-detail-view-regression.mjs",
+      "scriptSha256AtPlanning": "e149659bd775c8199cf5c99331396f8b40bb97fbd84cdc275ccb8904c5b8f91f",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 95,
+      "script": "scripts/a107-table-structure-regression.mjs",
+      "scriptSha256AtPlanning": "2c3655b0ec81eb3c24c0eeeed16accda366d43ea46232cb2e0f7802ef11ef105",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 96,
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scriptSha256AtPlanning": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "areas": [
+        "sales",
+        "inventory"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "属于本合同sales/inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 97,
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "scriptSha256AtPlanning": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 98,
+      "script": "scripts/a112-table-core-scroll-regression.mjs",
+      "scriptSha256AtPlanning": "6ab46f49043474190597eadbc0da889da848209fdb0c7373e7ddb13301827a04",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 99,
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "scriptSha256AtPlanning": "6edada8b38cacd48d74080f226e14950992e909f05a81b7279f04518eaa472f0",
+      "areas": [
+        "sales",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 100,
+      "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "scriptSha256AtPlanning": "8c306cc5e9a4b1b6a224a9fc5f0b823d29aff3501d1c3c28d587eb1aed4704b3",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 101,
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "scriptSha256AtPlanning": "2e25b2d82e77d24488c6936e2da8dd36f5cfadde106a3618e6b884a4d379abec",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 102,
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scriptSha256AtPlanning": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "areas": [
+        "purchase",
+        "production",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同purchase/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 103,
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "scriptSha256AtPlanning": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "areas": [
+        "purchase",
+        "production",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同purchase/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 104,
+      "script": "scripts/a118-outsourcing-chain-regression.mjs",
+      "scriptSha256AtPlanning": "69fcb9c0dbf9596bf079c21851ccf38ed511878a539eb64f704b67897fbed703",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 105,
+      "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "scriptSha256AtPlanning": "ae6fd9cbdc260f1f9bcf55111cea960840d0bea0d263804ccf32d8ff56c13166",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "10-tenant-lookup-direct",
+      "reason": [
+        "App/DataListPage/共享单据异步上下文与CurrentSession/tenant权限本轮变化；实际账套切换、同号隔离不能由MockMvc或旧PASS替代。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 106,
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "scriptSha256AtPlanning": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "10-tenant-lookup-direct",
+      "reason": [
+        "App/DataListPage/共享单据异步上下文与CurrentSession/tenant权限本轮变化；实际账套切换、同号隔离不能由MockMvc或旧PASS替代。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 107,
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "scriptSha256AtPlanning": "1e459a3fe3cbac25cede3275c4f272d6b490b292d3235e1bb1484253210733be",
+      "areas": [
+        "sales"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 108,
+      "script": "scripts/a128-list-query-unification-regression.mjs",
+      "scriptSha256AtPlanning": "1d030ca8ad9d3ba5287cf0aa19b9a93050314c60bc5eff708c8e052db6cf13c1",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 109,
+      "script": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scriptSha256AtPlanning": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "areas": [
+        "purchase",
+        "lifecycle"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 110,
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "scriptSha256AtPlanning": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+      "areas": [
+        "inventory",
+        "finance",
+        "lifecycle",
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 111,
+      "script": "scripts/a135-public-security-boundary-regression.mjs",
+      "scriptSha256AtPlanning": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76",
+      "areas": [
+        "security",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 112,
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "scriptSha256AtPlanning": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+      "areas": [
+        "security",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 113,
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "scriptSha256AtPlanning": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 114,
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "scriptSha256AtPlanning": "91c36ac4f00652b5d510564308853a91a1dba5a4c646996c1586ed82b6e06a1d",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 115,
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "scriptSha256AtPlanning": "690094152bcd747ad1c045374ab09ed4a626a3452fbf7d6294ac1358298ce8cf",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 116,
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "scriptSha256AtPlanning": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "areas": [
+        "inventory",
+        "table",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 117,
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "scriptSha256AtPlanning": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "areas": [
+        "finance",
+        "table",
+        "system",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "10-tenant-lookup-direct",
+      "reason": [
+        "App/DataListPage/共享录单与lookup的权限、会话、账套守卫变化，须验证员工/资金账户选择以及finance.settle边界不回退。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 118,
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "scriptSha256AtPlanning": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "areas": [
+        "sales",
+        "purchase",
+        "finance",
+        "lifecycle",
+        "table",
+        "security",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "财务专门权限finance.settle保持；共享按钮/锁/关联单据现在使用独立动作，必须验证既有结算行为不回退。",
+        "属于本合同sales/purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 119,
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "scriptSha256AtPlanning": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+      "areas": [
+        "finance",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。",
+        "财务专门权限finance.settle保持；共享按钮/锁/关联单据现在使用独立动作，必须验证既有结算行为不回退。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 120,
+      "script": "scripts/a163-cash-transfer-regression.mjs",
+      "scriptSha256AtPlanning": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0",
+      "areas": [
+        "finance"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 121,
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "scriptSha256AtPlanning": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+      "areas": [
+        "sales",
+        "inventory",
+        "finance",
+        "lifecycle",
+        "table",
+        "security",
+        "system",
+        "print"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "属于本合同sales/inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 122,
+      "script": "scripts/a142-sales-return-migration-regression.mjs",
+      "scriptSha256AtPlanning": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441",
+      "areas": [
+        "finance",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 123,
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "scriptSha256AtPlanning": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+      "areas": [
+        "table",
+        "security",
+        "system",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 124,
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "scriptSha256AtPlanning": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "areas": [
+        "system",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 125,
+      "script": "scripts/a145-report-query-foundation-regression.mjs",
+      "scriptSha256AtPlanning": "4bd57257370e24a6af4acee30909df299532d84587f73695ea219c9cbe554d31",
+      "areas": [
+        "reports"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 126,
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "scriptSha256AtPlanning": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+      "areas": [
+        "table",
+        "security",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 127,
+      "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "scriptSha256AtPlanning": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122",
+      "areas": [
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 128,
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "scriptSha256AtPlanning": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "areas": [
+        "sales",
+        "purchase",
+        "inventory",
+        "lifecycle",
+        "security",
+        "system",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales/purchase/inventory/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 129,
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "scriptSha256AtPlanning": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "areas": [
+        "inventory",
+        "system",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。",
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同inventory/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 130,
+      "script": "scripts/a148-inventory-movement-report-regression.mjs",
+      "scriptSha256AtPlanning": "39265ea7e7c490284592409f6c010f5da3284da7d2559c495a754da66247509b",
+      "areas": [
+        "inventory",
+        "table",
+        "security",
+        "reports"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 131,
+      "script": "scripts/a149-sales-report-regression.mjs",
+      "scriptSha256AtPlanning": "e41fe3b31bad4364ca9369696b66b57dbed3882158024b2088a6305f18c1939e",
+      "areas": [
+        "sales",
+        "reports"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "属于本合同sales必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 132,
+      "script": "scripts/a150-finance-report-regression.mjs",
+      "scriptSha256AtPlanning": "2fd1c5bc1785fd90db73acdaefd264a6807f863f189efe7b146020f9248a3a88",
+      "areas": [
+        "finance",
+        "reports"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "财务专门权限finance.settle保持；共享按钮/锁/关联单据现在使用独立动作，必须验证既有结算行为不回退。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 133,
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "scriptSha256AtPlanning": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+      "areas": [
+        "inventory",
+        "lifecycle",
+        "security",
+        "system",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同inventory/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 134,
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "scriptSha256AtPlanning": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "areas": [
+        "system",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。",
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 135,
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "scriptSha256AtPlanning": "1c8ccf64b313876d418f9faaad715623f71c9b0ddaf3e15fa702f3b163b5af61",
+      "areas": [
+        "lifecycle",
+        "table",
+        "security",
+        "production",
+        "reports"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 136,
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "scriptSha256AtPlanning": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+      "areas": [
+        "security",
+        "system",
+        "reports"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 137,
+      "script": "scripts/a162-purchase-publication-regression.mjs",
+      "scriptSha256AtPlanning": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+      "areas": [
+        "purchase"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "属于本合同purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 138,
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scriptSha256AtPlanning": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "areas": [
+        "purchase",
+        "system",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。",
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同purchase/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 139,
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scriptSha256AtPlanning": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 140,
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "scriptSha256AtPlanning": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+      "areas": [
+        "table",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 141,
+      "script": "scripts/a169-list-density-alignment-regression.mjs",
+      "scriptSha256AtPlanning": "69af730c2d019047b5fc9e6a1eab2204cda518b53c009bbfc7df42de9765579d",
+      "areas": [
+        "table"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 142,
+      "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scriptSha256AtPlanning": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "areas": [
+        "purchase",
+        "table",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "属于本合同purchase/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+          "runLabel": "area-followup13-01",
+          "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+          "executedScriptSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 143,
+      "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scriptSha256AtPlanning": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244",
+      "areas": [
+        "purchase",
+        "lifecycle"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219-R2/targeted-03/summary.json",
+          "runLabel": "R2-targeted-03",
+          "parentRunId": "a3e7de6580ef42aeafcee9878ab8d71e",
+          "executedScriptSha256": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244",
+          "historicalFailuresPreserved": [
+            {
+              "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+              "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+              "summary": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json",
+              "ok": false,
+              "status": 1
+            }
+          ]
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 144,
+      "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scriptSha256AtPlanning": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+      "areas": [
+        "purchase",
+        "lifecycle"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining3-01-summary.json",
+          "runLabel": "area-remaining3-01",
+          "parentRunId": "7600af7542eb4b4589c314124cfc6a61",
+          "executedScriptSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 145,
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "scriptSha256AtPlanning": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "areas": [],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 146,
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "scriptSha256AtPlanning": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "areas": [
+        "sales",
+        "purchase",
+        "inventory",
+        "master-data"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales/purchase/inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 147,
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scriptSha256AtPlanning": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "areas": [
+        "sales",
+        "purchase",
+        "inventory"
+      ],
+      "inSmoke": true,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "02-smoke",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales/purchase/inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。",
+        "当前合同smoke必需项，验证共享录单/列表/登录基础流程；历史smoke不覆盖本轮产品输入。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json",
+          "runLabel": "area-remaining26-01",
+          "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+          "executedScriptSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 148,
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "scriptSha256AtPlanning": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+      "areas": [
+        "inventory",
+        "table",
+        "production",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 149,
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "scriptSha256AtPlanning": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac",
+      "areas": [
+        "sales",
+        "purchase",
+        "inventory",
+        "table",
+        "production",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同sales/purchase/inventory/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219-R2/targeted-03/summary.json",
+          "runLabel": "R2-targeted-03",
+          "parentRunId": "a3e7de6580ef42aeafcee9878ab8d71e",
+          "executedScriptSha256": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac",
+          "historicalFailuresPreserved": [
+            {
+              "script": "scripts/a186-selector-bom-regression.mjs",
+              "parentRunId": "7600af7542eb4b4589c314124cfc6a61",
+              "summary": "docs/验收报告/assets/A219/candidate-02/area-remaining3-01-summary.json",
+              "ok": false,
+              "status": 1
+            }
+          ]
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 150,
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "scriptSha256AtPlanning": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+      "areas": [
+        "table",
+        "security",
+        "system",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 151,
+      "script": "scripts/a186-production-output-regression.mjs",
+      "scriptSha256AtPlanning": "15af9f95a56bf4c3fc0b48a4c354c558c66d1540ddaee555f42ad4c93e9af1eb",
+      "areas": [
+        "inventory",
+        "print",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 152,
+      "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scriptSha256AtPlanning": "8ed88df707f446a44243cd2b53e077245957f6519b88d5ec3d1de4724f775b18",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 153,
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "scriptSha256AtPlanning": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+      "areas": [
+        "print",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 154,
+      "script": "scripts/a196-password-security-regression.mjs",
+      "scriptSha256AtPlanning": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 155,
+      "script": "scripts/a196-password-migration-regression.mjs",
+      "scriptSha256AtPlanning": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "脚本会走当前迁移头/应用启动，V131和权限有效性已改变；旧迁移PASS仅保留历史，A220专项6例不替代该域原迁移合同。",
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 156,
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "scriptSha256AtPlanning": "041eece7006706ccffc637779a2a30c7771e1b7b51e3f045d204776d1617b6c3",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 157,
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "scriptSha256AtPlanning": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "areas": [
+        "sales",
+        "purchase",
+        "inventory",
+        "finance",
+        "system",
+        "production",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "04-sales-difference",
+      "reason": [
+        "真实读取/列表/打印/报表入口及DataListPage受R守卫和在途响应保护影响，保留原查询/输出断言。",
+        "属于本合同sales/purchase/inventory/production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/area-last1-01-summary.json",
+          "runLabel": "area-last1-01",
+          "parentRunId": "1ba91f1e965147248e73b998e836b1b0",
+          "executedScriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 158,
+      "script": "scripts/a199-backup-restore-regression.mjs",
+      "scriptSha256AtPlanning": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "备份/恢复安全域回归需覆盖当前V131权限目录/启动兼容；旧PASS不能证明当前迁移头，原业务与资源保持。",
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 159,
+      "script": "scripts/a200-material-return-regression.mjs",
+      "scriptSha256AtPlanning": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "areas": [
+        "security",
+        "system",
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。",
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 160,
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "scriptSha256AtPlanning": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+      "areas": [
+        "security",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "03-security-difference",
+      "reason": [
+        "备份/恢复安全域回归需覆盖当前V131权限目录/启动兼容；旧PASS不能证明当前迁移头，原业务与资源保持。",
+        "属于本合同security区域，真实登录/角色/权限/会话或被保护模块与本轮R前置、目录迁移、共享壳层变化交叉。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 161,
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "scriptSha256AtPlanning": "d19c73a1f61814b6bbbfc4d22026ad86bb75b7bfd877e1bed727356ecc4de073",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 162,
+      "script": "scripts/a210-material-capability-regression.mjs",
+      "scriptSha256AtPlanning": "3b30579035d6ce0115cc5cb99c493df037f4be39730f19d92adae3e1a628dbb6",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 163,
+      "script": "scripts/a211-product-master-usability-regression.mjs",
+      "scriptSha256AtPlanning": "3f4e526afafb777ab6dcf87accb7467798c5bc53dc13f1cb9103bfa2e64ca7de",
+      "areas": [
+        "inventory",
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 164,
+      "script": "scripts/a212-product-attachments-regression.mjs",
+      "scriptSha256AtPlanning": "70112d48e415fdf5f215ce05851b31ea3971c4520888996530928016c7efb6f8",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 165,
+      "script": "scripts/a213-master-batch-name-import-regression.mjs",
+      "scriptSha256AtPlanning": "d7ff7f10b142149b80e0acc28738c789f426c6a974e084197b0af66837107cd2",
+      "areas": [
+        "master-data"
+      ],
+      "inSmoke": false,
+      "disposition": "FINAL_FULL_ONLY",
+      "stage": null,
+      "reason": [
+        "保留到本包最终唯一172项full；此条不在已冻结必要区域/直接增补集合，不为当前diff再扩大前置区域。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 166,
+      "script": "scripts/a214-opening-activation-regression.mjs",
+      "scriptSha256AtPlanning": "a120407c3c56f6f1eb3ec39239de2484996a8640cebbf072f14892cfaf8da241",
+      "areas": [
+        "inventory",
+        "system"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 167,
+      "script": "scripts/a215-stock-count-baseline-regression.mjs",
+      "scriptSha256AtPlanning": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c",
+      "areas": [
+        "inventory"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "06-inventory-difference",
+      "reason": [
+        "属于本合同inventory必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 168,
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "scriptSha256AtPlanning": "d6f499ede02756e9624d412d785fbbe489587705228b749e3af853b716763c03",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 169,
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "scriptSha256AtPlanning": "774318384eefd5038f0297fcf0ee5d121eb784c4821a18d5e0071c22f96f7ffb",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "旧来源/计划/选择或生产链路需要验证固定目标R+C、来源字段投影、可编辑提示及撤权/上下文失效，同时保持原数量/来源断言。",
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 170,
+      "script": "scripts/a218-task-net-material-demand-regression.mjs",
+      "scriptSha256AtPlanning": "200897d176127191b24bd618ec33ccb1a62a43a715ceefc983dc7d4475223e6b",
+      "areas": [
+        "production"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "07-production-difference",
+      "reason": [
+        "属于本合同production必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 171,
+      "script": "scripts/a219-purchase-return-replenishment-regression.mjs",
+      "scriptSha256AtPlanning": "9533c681d68c0ed74f71ac227d644e9352f176952e2f15e1f7f2de010e0542de",
+      "areas": [
+        "purchase"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "05-purchase-difference",
+      "reason": [
+        "属于本合同purchase必要区域；对应controller/共享单据/菜单/列表本轮改动，不能凭脚本文件未变承接当前产品PASS。"
+      ],
+      "a219HistoricalEvidence": [
+        {
+          "scope": "A219-necessary28",
+          "status": "PASS",
+          "source": "docs/验收报告/assets/A219/candidate-02/targeted05/functional-closure-summary.json",
+          "runLabel": "targeted05",
+          "parentRunId": "c88e0c7b5940460a91f8bbdb34555006",
+          "executedScriptSha256": "9533c681d68c0ed74f71ac227d644e9352f176952e2f15e1f7f2de010e0542de",
+          "historicalFailuresPreserved": []
+        },
+        {
+          "scope": "A219-original-full-01",
+          "status": "NOT_EXECUTED",
+          "source": "verification/a219/full-01/parent-result.json",
+          "parentRunId": "571b08b32eb64b00a91afee52070b361"
+        }
+      ],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    },
+    {
+      "fullOrdinal": 172,
+      "script": "scripts/a220-document-role-regression.mjs",
+      "scriptSha256AtPlanning": "198af1d6de4fc79206c1634e2e619d3dd53da538899765628607fb031fe158de",
+      "areas": [
+        "security"
+      ],
+      "inSmoke": false,
+      "disposition": "NEW_EXECUTION_REQUIRED",
+      "stage": "01-a220-role",
+      "reason": [
+        "本包新增唯一真实角色入口；四域×7角色实际DOM/HTTP及在途权限、业务无变化证据尚须运行。"
+      ],
+      "a219HistoricalEvidence": [],
+      "creditedA220CurrentPass": false,
+      "finalFullRequired": true
+    }
+  ],
+  "historicalBoundaries": {
+    "a219Necessary28": "仅保留历史PASS与原始失败，不抵扣A220当前权限/产品输入",
+    "a219OriginalFull": {
+      "runId": "571b08b32eb64b00a91afee52070b361",
+      "pass": 35,
+      "fail": 1,
+      "notExecuted": 135,
+      "failedScript": "scripts/a43-operation-log-export-regression.mjs",
+      "quotaUsed": "1/1"
+    },
+    "a219R3": "A43/A44/A45/A49后续修复PASS不改写原full；本轮旧病不回退归最终full",
+    "a210": "待验收，R17不自动关闭",
+    "a219Out01": "旧5条RedReverse夹具失败留独立依赖/A223及最终覆盖责任，不借当前区域预记PASS",
+    "a219Out02": "lookup Tab/blur既有问题保留原独立归属",
+    "a58": "A223及最终覆盖队列",
+    "a220Out01": "整单CSV UI不触发下载已静态登记；真实复现与依赖处理不能由HTTP取得CSV替代"
+  },
+  "executionRules": [
+    "仅root串行执行；所有被测输入冻结并绑定源码/manifest/runId。",
+    "role已有实际PASS且输入适用时从后续area差集中扣除；本计划未预记任何当前role/areaPASS。",
+    "每阶段仅运行proposedArgv内差集；禁止再整区重复已过项。",
+    "默认原runner失败即停；每次核父收束/锁/夹具/资源；未知写入或清理缺口先收束。",
+    "新失败先区分当前diff/旧夹具或范围外；按现授权独立依赖处理，不自动复跑整阶段或扩新机制。",
+    "全部必要证据/独立review/干净候选之后唯一full172；full0/1额度需root执行前核对，失败不自动重跑。",
+    "最终full仍运行其全部172，是单独最终门禁；先前97项不抵扣full清单。",
+    "不宣称A220已验收、F095升级、整体13/18或A210完成。"
+  ]
+}

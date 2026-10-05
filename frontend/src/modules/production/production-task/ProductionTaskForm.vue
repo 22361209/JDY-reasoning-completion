@@ -1,5 +1,8 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.billNo"
+    v-if="canRead"
+    :can-create="canCreate"
     :title="title"
     subtitle=""
     :show-subtitle="false"
@@ -248,7 +251,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { DownstreamDocumentRef, OpenableDocumentType } from "../../../services/documentApi";
 import type { EntryPasteConflict, LifecycleDocumentAction } from "../../../app/documentModel";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
@@ -268,13 +271,13 @@ import {
   type ProductionTaskQuantityChangeBlocker
 } from "../../../services/productionApi";
 
-const props = withDefaults(defineProps<{
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { useSessionStore } from "../../../stores/session";
+
+const props = defineProps<{
   title: string;
   dirty: boolean;
-  hasPermission?: (permission: string) => boolean;
-}>(), {
-  hasPermission: () => true
-});
+}>();
 
 const emit = defineEmits<{
   markDirty: [];
@@ -314,6 +317,23 @@ interface TaskHeadInfo {
   quantityChangeBlocked?: boolean;
   quantityChangeBlockers?: ProductionTaskQuantityChangeBlocker[];
 }
+
+const session = useSessionStore();
+const active = ref(true);
+const canRead = computed(() => hasAction("read"));
+const canCreate = computed(() => hasAction("create"));
+let accessEpoch = 0;
+function hasAction(action: DocumentPermissionAction) {
+  return active.value && hasDocumentPermission(session.hasPermission, "productionTask", action);
+}
+function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
+  return epoch === accessEpoch && hasAction(action);
+}
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  accessEpoch += 1;
+  cancelLifecycleAction();
+}, { flush: "sync" });
+onBeforeUnmount(() => { active.value = false; accessEpoch += 1; cancelLifecycleAction(); });
 
 const message = ref("");
 const hasError = ref(false);
@@ -355,7 +375,7 @@ const materialColumns: TableCoreColumn[] = [
 
 const statusLabel = computed(() => backendStatusLabel(form.status, form.closeStatus, form.frozenStatus));
 const statusClass = computed(() => form.status === "AUDITED" ? "audited" : "form");
-const isEditableTask = computed(() => !saving.value && form.status === "DRAFT" && taskHead.sourceKind !== "BOM_CHILD");
+const isEditableTask = computed(() => canCreate.value && !saving.value && form.status === "DRAFT" && taskHead.sourceKind !== "BOM_CHILD");
 const canEditTaskQty = computed(() => isEditableTask.value && !taskHead.quantityChangeBlocked);
 const canEditTaskSource = computed(() => isEditableTask.value && taskHead.sourceKind !== "PLAN_ROOT");
 const canEditProductLineRemark = computed(() => (
@@ -365,13 +385,13 @@ const canEditProductLineRemark = computed(() => (
 ));
 const sourceKindLabel = computed(() => taskHead.sourceKind === "BOM_CHILD" ? "多层 BOM 子任务" : taskHead.sourceKind === "PLAN_ROOT" ? "计划根任务" : "手工任务");
 const canSave = computed(() => isEditableTask.value && !saving.value);
-const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && props.hasPermission("production.task.audit"));
-const canReverse = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && props.hasPermission("production.task.audit"));
-const canVoid = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && props.hasPermission("production.task.audit"));
-const canClose = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && props.hasPermission("production.task.audit"));
-const canUnclose = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus === "CLOSED" && props.hasPermission("production.task.audit"));
-const canFreeze = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && props.hasPermission("production.task.audit"));
-const canUnfreeze = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.frozenStatus === "FROZEN" && props.hasPermission("production.task.audit"));
+const canAudit = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("audit"));
+const canReverse = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && hasAction("reverse"));
+const canVoid = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "DRAFT" && hasAction("delete"));
+const canClose = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && hasAction("audit"));
+const canUnclose = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus === "CLOSED" && hasAction("audit"));
+const canFreeze = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN" && hasAction("audit"));
+const canUnfreeze = computed(() => !saving.value && Boolean(form.billNo.trim()) && !props.dirty && form.status === "AUDITED" && form.frozenStatus === "FROZEN" && hasAction("audit"));
 const canPushDown = computed(() => (
   !saving.value &&
   Boolean(form.billNo.trim()) &&
@@ -380,19 +400,20 @@ const canPushDown = computed(() => (
   form.closeStatus === "OPEN" &&
   form.frozenStatus === "NORMAL" &&
   materialLines.value.length > 0 &&
-  props.hasPermission("production.document.audit")
+  canRead.value && hasDocumentPermission(session.hasPermission, "materialIssue", "create")
 ));
 
 function markDirty() {
+  if (!isEditableTask.value) return;
   emit("markDirty");
   message.value = "";
   hasError.value = false;
 }
 
 function startNew() {
-  if (saving.value) {
-    return;
-  }
+  if (!canCreate.value || saving.value) return;
+  accessEpoch += 1;
+  cancelLifecycleAction();
   draftId.value = crypto.randomUUID();
   form.billNo = "";
   form.planNo = "";
@@ -410,6 +431,8 @@ function startNew() {
 }
 
 async function save() {
+  if (!canSave.value) return;
+  const requestEpoch = accessEpoch;
   if (saving.value) {
     return;
   }
@@ -425,6 +448,7 @@ async function save() {
       qty: Number(form.qty) || 0,
       productLineRemark: String(productInfo.productLineRemark ?? "").trim()
     });
+    if (!accessStillCurrent(requestEpoch, "create")) return;
     if (!result.ok) {
       applyError(result.message);
       return;
@@ -435,6 +459,7 @@ async function save() {
     form.qty = Number(result.data?.qty ?? form.qty) || form.qty;
     applyLifecycleResult(result.data);
     await loadPreview(form.billNo);
+    if (!accessStillCurrent(requestEpoch)) return;
     hasError.value = false;
     message.value = `生产任务草稿已保存：${form.billNo}`;
     emit("clearDirty");
@@ -444,27 +469,34 @@ async function save() {
 }
 
 async function audit() {
+  const requestEpoch = accessEpoch;
   if (!canAudit.value) {
     return;
   }
   const result = await auditProductionTask(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyActionResult(result, "生产任务单已审核");
 }
 
 async function reverse() {
+  const requestEpoch = accessEpoch;
   if (!canReverse.value) {
     return;
   }
   const result = await reverseProductionTask(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyActionResult(result, "生产任务单已反审核，状态回到草稿");
 }
 
 async function loadPreview(billNo: string) {
+  if (!canRead.value) return;
+  const requestEpoch = accessEpoch;
   if (!billNo) {
     clearPreview();
     return;
   }
   const result = await fetchProductionTaskDetail(billNo);
+  if (!accessStillCurrent(requestEpoch)) return;
   if (!result.ok) {
     clearPreview();
     applyError(result.message || "生产任务用料快照加载失败。");
@@ -490,10 +522,14 @@ function applyPreview(preview: MaterialIssuePreview | undefined) {
 }
 
 async function loadByBillNo(billNo: string) {
+  if (!canRead.value) return;
+  const requestEpoch = ++accessEpoch;
+  cancelLifecycleAction();
   if (!billNo) {
     return;
   }
   const result = await fetchProductionTaskDetail(billNo);
+  if (!accessStillCurrent(requestEpoch)) return;
   if (!result.ok) {
     applyError(result.message || "生产任务单详情加载失败。");
     return;
@@ -505,10 +541,12 @@ async function loadByBillNo(billNo: string) {
 }
 
 async function pushDownMaterialIssue() {
+  const requestEpoch = accessEpoch;
   if (!canPushDown.value) {
     return;
   }
   const result = await pushDownProductionTaskMaterialIssue(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "read")) return;
   if (!result.ok) {
     applyError(result.message || "生产任务单下推生产领料单失败。");
     return;
@@ -516,12 +554,22 @@ async function pushDownMaterialIssue() {
   const billNo = String(result.data?.billNo ?? "");
   hasError.value = false;
   message.value = billNo ? `已下推生成生产领料单草稿 ${billNo}` : "已下推生成生产领料单草稿。";
-  if (billNo) {
+  if (billNo && hasDocumentPermission(session.hasPermission, "materialIssue", "read")) {
     emit("requestOpenDocument", { type: "materialIssue", billNo, createdDraft: true });
   }
 }
 
+function lifecycleActionAllowed(action: LifecycleDocumentAction) {
+  if (action === "void") return canVoid.value;
+  if (action === "close") return canClose.value;
+  if (action === "unclose") return canUnclose.value;
+  if (action === "freeze") return canFreeze.value;
+  if (action === "unfreeze") return canUnfreeze.value;
+  return false;
+}
+
 function openLifecycleAction(action: LifecycleDocumentAction) {
+  if (!lifecycleActionAllowed(action)) return;
   pendingLifecycleAction.value = action;
   lifecycleReason.value = defaultLifecycleReason(action);
   voidUsername.value = "";
@@ -537,14 +585,16 @@ function cancelLifecycleAction() {
 
 async function confirmLifecycleAction() {
   const action = pendingLifecycleAction.value;
-  if (!action) {
+  if (!action || !lifecycleActionAllowed(action)) {
     cancelLifecycleAction();
     return;
   }
+  const requestEpoch = accessEpoch;
   const reason = lifecycleReason.value.trim();
   const result = action === "void"
     ? await voidProductionTask(form.billNo, { reason, username: voidUsername.value.trim(), password: voidPassword.value })
     : await lifecycleProductionTask(form.billNo, action, reason);
+  if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
   if (!result.ok) {
     applyError(result.message);
     return;

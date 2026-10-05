@@ -1,0 +1,17 @@
+{
+  "key": "source-selector-02",
+  "command": [
+    "node",
+    "scripts/a220-source-selector-permission-contract.mjs",
+    "--run-id",
+    "source-selector-02"
+  ],
+  "startedAt": "2026-10-05T17:20:37.732586+00:00",
+  "finishedAt": "2026-10-05T17:20:37.980475+00:00",
+  "elapsedSeconds": 0.248,
+  "exitCode": 0,
+  "inputChanges": [],
+  "status": "PASS",
+  "inputCount": 181,
+  "logSha256": "74c35f9cb0f939dbf0950fbeb8bcc3a144df315b5f9b3834201773874a9566fb"
+}

@@ -7,7 +7,8 @@ import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.purchase.application.PurchaseInAppService;
 import com.jdy.erp.purchase.application.PurchaseInAppService.PurchaseInDraftRequest;
 import com.jdy.erp.purchase.application.PurchaseInAppService.RedReverseRequest;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,12 +31,13 @@ public class PurchaseInController {
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("purchase.in.audit")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody PurchaseInDraftRequest request) {
         lockService.assertWritable("purchaseIn", request.billNo());
@@ -45,31 +47,31 @@ public class PurchaseInController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("purchase.in.audit")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("purchase.in.audit")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }
 
     @DeleteMapping("/{billNo}")
-    @RequirePermission("purchase.in.audit")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.DELETE)
     public Map<String, Object> delete(@PathVariable String billNo) {
         return appService.delete(billNo);
     }
 
     @PostMapping("/{billNo}/void")
-    @RequirePermission("purchase.in.audit")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody VoidRequest request) {
         return appService.voidBill(billNo, request);
     }
 
     @PostMapping("/{billNo}/red-reverse")
-    @RequirePermission("purchase.in.audit")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.REVERSE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> redReverse(@PathVariable String billNo, @RequestBody RedReverseRequest request) {
         return appService.redReverse(billNo, request);

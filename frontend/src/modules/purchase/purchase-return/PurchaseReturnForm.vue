@@ -16,6 +16,9 @@
     :is-document-form="true"
     :is-stock-document-form="true"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="false"
@@ -32,7 +35,7 @@
     :show-delete="document.showDelete.value"
     :can-delete="document.canDelete.value"
     :show-source-select="true"
-    :can-source-select="document.isDraft.value"
+    :can-source-select="document.canEdit.value"
     source-select-label="选源单"
     source-select-test-id="purchase-return-open-source-selector"
     :show-extra-action="Boolean(document.form.billNo)"
@@ -222,6 +225,8 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
 ];
 
 const sourceSelector = useSourceSelectorLifecycle<SelectablePurchaseInLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorLineKey,
   fetchRows: (query) => fetchSelectablePurchaseInLines(document.form.partyCode, query),
   quantityField: "remainingQty",
@@ -294,7 +299,8 @@ const dialogHandlers = {
 };
 
 async function openSourceSelector() {
-  if (!document.isDraft.value) {
+  if (!document.canEdit.value || props.locked) return;
+  if (!document.canEdit.value) {
     return;
   }
   const supplierCode = document.form.partyCode.trim();
@@ -310,6 +316,8 @@ function closeSourceSelector() {
 }
 
 function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条采购入库明细。";

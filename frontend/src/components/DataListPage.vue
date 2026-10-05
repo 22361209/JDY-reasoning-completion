@@ -498,6 +498,7 @@ import { useMasterDataMaintenance } from "../modules/master-data/useMasterDataMa
 import { isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import { masterDataImportListKeys } from "../modules/master-data/import/importRegistry";
 import { useSessionStore } from "../stores/session";
+import { hasDocumentPermission, type DocumentPermissionAction } from "../app/documentPermissions";
 import { useDataListDefinition, type KitAnalysisMode, type ListColumn, type OpenableDocumentType } from "./list/useDataListDefinition";
 import {
   isValidColumnPreference as isValidStoredColumnPreference,
@@ -540,6 +541,9 @@ const tableVersion = ref(0);
 const loading = ref(true);
 const listState = ref<"ready" | "empty" | "error" | "forbidden">("ready");
 const stateMessage = ref("");
+let documentContextRevision = 0;
+let listUnmounted = false;
+let pendingDocumentContext = "";
 let reloadSerial = 0;
 let exportSerial = 0;
 let operationLogDetailSerial = 0;
@@ -703,6 +707,57 @@ const auditPermissionByListKey: Partial<Record<string, string>> = {
   "ar-receipt-form-list": "finance.settle",
   "ap-payment-form-list": "finance.settle"
 };
+const documentPermissionTypeByListKey: Readonly<Record<string, string>> = {
+  "sales-quote-form-list": "salesQuote",
+  "sales-order-form-list": "salesOrder",
+  "delivery-notice-form-list": "deliveryNotice",
+  "sales-out-list": "salesOut",
+  "sales-out-form-list": "salesOut",
+  "sales-return-form-list": "salesReturn",
+  "purchase-requisition-list": "purchaseRequisition",
+  "purchase-plan-list": "purchasePlan",
+  "purchase-order-form-list": "purchaseOrder",
+  "purchase-in-list": "purchaseIn",
+  "purchase-in-form-list": "purchaseIn",
+  "purchase-return-list": "purchaseReturn",
+  "purchase-return-form-list": "purchaseReturn",
+  "production-plan-list": "productionPlan",
+  "production-task-form-list": "productionTask",
+  "material-issue-form-list": "materialIssue",
+  "material-return-form-list": "materialReturn",
+  "material-scrap-form-list": "materialScrap",
+  "product-in-form-list": "productIn",
+  "other-in-form-list": "otherStockIn",
+  "other-out-form-list": "otherStockOut",
+  "stock-transfer-form-list": "stockTransfer",
+  "stock-count-form-list": "stockCount",
+  "stock-count-gain-form-list": "stockCountGain",
+  "stock-count-loss-form-list": "stockCountLoss",
+  "ar-receipt-form-list": "receipt",
+  "ap-payment-form-list": "payment",
+  "outsourcing-work-order-list": "outsourcingWorkOrder",
+  "outsourcing-issue-list": "outsourcingIssue",
+  "outsourcing-receipt-list": "outsourcingIn",
+  "outsourcing-return-list": "outsourcingReturn",
+  "outsourcing-scrap-list": "outsourcingScrap",
+};
+function hasListDocumentAction(action: DocumentPermissionAction) {
+  const type = documentPermissionTypeByListKey[props.listKey];
+  return Boolean(type) && hasDocumentPermission(session.hasPermission, type, action);
+}
+const readOnlyDocumentListTypes: Readonly<Record<string, string>> = {
+  "purchase-summary-report": "purchaseOrder",
+  "kit-analysis-list": "productionTask",
+  "task-track-report": "productionTask"
+};
+const canReadCurrentList = computed(() => {
+  const reportType = readOnlyDocumentListTypes[props.listKey];
+  if (reportType) return hasDocumentPermission(session.hasPermission, reportType, "read");
+  if (["ar-receipt-form-list", "ap-payment-form-list"].includes(props.listKey)) {
+    return session.hasPermission("finance.report.view") || session.hasPermission("finance.settle");
+  }
+  return !documentPermissionTypeByListKey[props.listKey] || hasListDocumentAction("read");
+});
 const maintainPermissionByListKey: Partial<Record<string, string>> = {
   "product-master-list": "master.data.manage",
   "product-name-list": "master.data.manage",
@@ -748,9 +803,10 @@ const maintainPermissionByListKey: Partial<Record<string, string>> = {
 };
 const canAuditCurrentList = computed(() => {
   const permission = auditPermissionByListKey[props.listKey];
-  return Boolean(permission) && session.hasPermission(permission);
+  return Boolean(permission) && hasListDocumentAction("audit");
 });
 const canMaintainCurrentList = computed(() => {
+  if (documentPermissionTypeByListKey[props.listKey]) return hasListDocumentAction("create");
   const permission = maintainPermissionByListKey[props.listKey];
   return Boolean(permission) && session.hasPermission(permission);
 });
@@ -814,7 +870,7 @@ const selectedUniqueBillRows = computed(() => {
     return true;
   });
 });
-const canOperateLifecycle = computed(() => canMaintainCurrentList.value && selectedBillRows.value.length > 0 && !selectedContainsLockedRow.value);
+const canOperateLifecycle = computed(() => hasListDocumentAction("audit") && selectedBillRows.value.length > 0 && !selectedContainsLockedRow.value);
 const canBatchAudit = computed(() => supportsBatchAudit.value && canAuditCurrentList.value && selectedBillRows.value.length > 0 && !selectedContainsLockedRow.value && selectedBillRows.value.every(isDraftBillStatus));
 const canBatchClose = computed(() => supportsBatchCloseFreeze.value && canOperateLifecycle.value && selectedBillRows.value.every((row) => isAuditedRow(row) && row.closeStatus !== "CLOSED" && row.frozenStatus !== "FROZEN"));
 const canUncloseSelectedRow = (row: Record<string, unknown>) => {
@@ -826,9 +882,11 @@ const canUncloseSelectedRow = (row: Record<string, unknown>) => {
 const canBatchUnclose = computed(() => supportsBatchCloseFreeze.value && canOperateLifecycle.value && selectedBillRows.value.every(canUncloseSelectedRow));
 const canBatchFreeze = computed(() => supportsBatchCloseFreeze.value && canOperateLifecycle.value && selectedBillRows.value.every((row) => isAuditedRow(row) && row.frozenStatus !== "FROZEN" && row.closeStatus !== "CLOSED"));
 const canBatchUnfreeze = computed(() => supportsBatchCloseFreeze.value && canOperateLifecycle.value && selectedBillRows.value.every((row) => isAuditedRow(row) && row.frozenStatus === "FROZEN"));
-const canBatchVoid = computed(() => Boolean(currentLifecyclePolicy.value?.voidAllowed) && canOperateLifecycle.value && selectedBillRows.value.every(isDraftBillStatus));
+const canOperateDeletion = computed(() => hasListDocumentAction("delete") && selectedBillRows.value.length > 0 && !selectedContainsLockedRow.value);
+const canBatchReverse = computed(() => isReverseableDocumentList.value && hasListDocumentAction("reverse") && selectedBillRows.value.length > 0 && !selectedContainsLockedRow.value && selectedBillRows.value.every(isAuditedRow));
+const canBatchVoid = computed(() => Boolean(currentLifecyclePolicy.value?.voidAllowed) && canOperateDeletion.value && selectedBillRows.value.every(isDraftBillStatus));
 const canBatchDelete = computed(() => supportsBatchDelete.value
-  && canOperateLifecycle.value
+  && canOperateDeletion.value
   && selectedBillRows.value.every(isDraftBillStatus)
   && selectedBillRows.value.every((row) => row.legacy !== true && String(row.legacy ?? "").toLowerCase() !== "true"));
 const selectedBomRows = computed(() => selectedRows.value.filter((row) => String(row.code ?? "").trim()));
@@ -846,7 +904,7 @@ const canPushDownSalesOut = computed(() => {
   const row = selectedRows.value[0];
   return Boolean(
     isSalesOrderList.value &&
-    session.hasPermission("sales.out.audit") &&
+    canReadCurrentList.value && hasDocumentPermission(session.hasPermission, "deliveryNotice", "create") &&
     selectedRows.value.length === 1 &&
     row &&
     isAuditedBillStatus(row) &&
@@ -859,7 +917,7 @@ const canPushDownPurchaseIn = computed(() => {
   const row = selectedRows.value[0];
   return Boolean(
     isPurchaseOrderList.value &&
-    session.hasPermission("purchase.in.audit") &&
+    canReadCurrentList.value && hasDocumentPermission(session.hasPermission, "purchaseIn", "create") &&
     selectedRows.value.length === 1 &&
     row &&
     isAuditedBillStatus(row) &&
@@ -945,7 +1003,7 @@ const listToolbarActions = computed<ActionBarItem[]>(() => [
   defineAction("reverse", {
     key: "batchReverse",
     visible: isReverseableDocumentList.value,
-    enabled: canAuditCurrentList.value && selectedRows.value.length > 0 && !selectedContainsLockedRow.value && selectedRows.value.every(isAuditedRow),
+    enabled: canBatchReverse.value,
     testId: "batch-reverse"
   }),
   defineAction("pushDown", {
@@ -1008,7 +1066,7 @@ const listMoreActions = computed<ActionBarItem[]>(() => [
     testId: "list-import"
   }),
   defineAction("export", {
-    enabled: true,
+    enabled: canReadCurrentList.value,
     testId: "list-export"
   }),
   defineAction("delete", {
@@ -1177,6 +1235,10 @@ watch(masterListContext, () => {
 }, { flush: "sync" });
 
 onUnmounted(() => {
+  listUnmounted = true;
+  documentContextRevision += 1;
+  reloadSerial += 1;
+  exportSerial += 1;
   operationLogPresetLoadSerial += 1;
 });
 
@@ -1226,6 +1288,16 @@ function openColumnSettings() {
 }
 
 async function reload() {
+  if (listUnmounted) return;
+  if (!canReadCurrentList.value) {
+    rows.value = [];
+    selectedRows.value = [];
+    total.value = 0;
+    loading.value = false;
+    listState.value = "forbidden";
+    stateMessage.value = "当前账号没有此单据的读取权限。";
+    return;
+  }
   const context = masterListContext();
   const serial = ++reloadSerial;
   const listKey = props.listKey;
@@ -1245,7 +1317,7 @@ async function reload() {
   total.value = 0;
   if (analysisMode !== undefined && props.masterContextSwitching) return;
   const response = await fetchListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters });
-  if (context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
+  if (listUnmounted || !canReadCurrentList.value || context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
     || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
     return;
   }
@@ -1266,8 +1338,21 @@ async function reload() {
 }
 
 function masterListContext() {
-  return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.listKey]);
+  return JSON.stringify([session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, props.listKey, documentContextRevision]);
 }
+
+watch(() => [props.listKey, session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
+  if (!documentPermissionTypeByListKey[props.listKey] && !readOnlyDocumentListTypes[props.listKey]) return;
+  documentContextRevision += 1;
+  reloadSerial += 1;
+  exportSerial += 1;
+  closePendingAction();
+  selectedRows.value = [];
+  rows.value = [];
+  total.value = 0;
+  batchMessage.value = "";
+  void reload();
+}, { flush: "sync" });
 
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value], () => {
   if (isOperationLogList.value) {
@@ -1322,6 +1407,8 @@ function productCategoryColumnFilters(filters: Record<string, TableColumnFilter>
 }
 
 async function exportCurrentList() {
+  if (listUnmounted || !canReadCurrentList.value) return;
+  const context = masterListContext();
   if (isKitAnalysisList.value && props.masterContextSwitching) return;
   const serial = ++exportSerial;
   const listKey = props.listKey;
@@ -1332,7 +1419,8 @@ async function exportCurrentList() {
   exportMessage.value = "";
   const result = await exportListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: productCategoryColumnFilters(snapshotColumnFilters()) });
   if (
-    serial !== exportSerial
+    listUnmounted || !canReadCurrentList.value || context !== masterListContext()
+    || serial !== exportSerial
     || listKey !== props.listKey
     || view !== (isDetailView.value ? "detail" : "header")
     || (scope !== null && scope !== query.scope)
@@ -1780,6 +1868,8 @@ function goPage(page: number) {
 }
 
 function handleListAction(actionKey: string) {
+  const action = [...listToolbarActions.value, ...listMoreActions.value].find(item => item.key === actionKey);
+  if (!action || action.visible === false || action.enabled === false) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   if (isMasterList.value && ["audit", "reverse", "enable", "disable", "batchDelete"].includes(actionKey)
     && !masterMaintenance.canStart.value) return;
@@ -1898,6 +1988,8 @@ function isStatusColumn(key: string) {
 }
 
 function confirmAction(action: string) {
+  if (!isMasterList.value && !canSubmitDocumentAction(action)) return;
+  pendingDocumentContext = masterListContext();
   pendingAction.value = action;
   pendingReason.value = "";
   pendingVoidPassword.value = "";
@@ -1905,8 +1997,24 @@ function confirmAction(action: string) {
   pendingVoidUsername.value = "admin";
 }
 
+function canSubmitDocumentAction(action: string) {
+  if (listUnmounted) return false;
+  const states: Record<string, boolean> = {
+    "审核": canBatchAudit.value, "反审核": canBatchReverse.value,
+    "关闭": canBatchClose.value, "反关闭": canBatchUnclose.value,
+    "冻结": canBatchFreeze.value, "解冻": canBatchUnfreeze.value,
+    "作废": canBatchVoid.value, "删除": canBatchDelete.value
+  };
+  return states[action] === true;
+}
+
 async function submitPendingAction() {
   const action = pendingAction.value;
+  if (!isMasterList.value && (pendingDocumentContext !== masterListContext() || !canSubmitDocumentAction(action))) {
+    closePendingAction();
+    batchMessage.value = "权限、账套或单据状态已变化，请重新选择操作。";
+    return;
+  }
   pendingActionMessage.value = "";
   if (pendingActionRequiresReason.value && !pendingReason.value.trim()) {
     pendingActionMessage.value = "请填写操作原因。";
@@ -1944,6 +2052,7 @@ async function submitPendingAction() {
 }
 
 function closePendingAction() {
+  pendingDocumentContext = "";
   pendingAction.value = "";
   pendingReason.value = "";
   pendingVoidUsername.value = "";
@@ -1952,6 +2061,8 @@ function closePendingAction() {
 }
 
 async function submitBatchAudit() {
+  if (!canBatchAudit.value) return;
+  const context = masterListContext();
   const type = documentActionTypeByListKey[props.listKey];
   const targets = selectedUniqueBillRows.value.map((row) => String(row.billNo));
   if (!type || targets.length === 0) {
@@ -1959,6 +2070,7 @@ async function submitBatchAudit() {
     return;
   }
   const results = await Promise.all(targets.map((billNo) => auditDocument(type, billNo)));
+  if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查单据状态"}`
@@ -1967,6 +2079,8 @@ async function submitBatchAudit() {
 }
 
 async function submitBatchReverse() {
+  if (!canBatchReverse.value) return;
+  const context = masterListContext();
   const type = documentActionTypeByListKey[props.listKey];
   const targets = selectedUniqueBillRows.value
     .filter(isAuditedRow)
@@ -1977,6 +2091,7 @@ async function submitBatchReverse() {
     return;
   }
   const results = await Promise.all(targets.map((billNo) => reverseDocument(type, billNo)));
+  if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `反审核完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查下游单据约束"}`
@@ -1985,6 +2100,8 @@ async function submitBatchReverse() {
 }
 
 async function submitBatchLifecycle(action: string, reasonInput: string) {
+  if (!canSubmitDocumentAction(action)) return;
+  const context = masterListContext();
   const type = documentActionTypeByListKey[props.listKey];
   const actionMap = {
     "关闭": "close",
@@ -2000,6 +2117,7 @@ async function submitBatchLifecycle(action: string, reasonInput: string) {
   }
   const reason = reasonInput || `列表批量${action}`;
   const results = await Promise.all(targets.map((billNo) => lifecycleDocument(type, billNo, apiAction, reason)));
+  if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `${action}完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查单据状态"}`
@@ -2008,6 +2126,8 @@ async function submitBatchLifecycle(action: string, reasonInput: string) {
 }
 
 async function submitBatchVoid(reason: string, username: string, password: string) {
+  if (!canBatchVoid.value) return;
+  const context = masterListContext();
   const type = documentActionTypeByListKey[props.listKey];
   const targets = selectedUniqueBillRows.value.map((row) => String(row.billNo));
   if (!type || targets.length === 0) {
@@ -2020,6 +2140,7 @@ async function submitBatchVoid(reason: string, username: string, password: strin
     password
   };
   const results = await Promise.all(targets.map((billNo) => voidDocumentHardened(type, billNo, payload)));
+  if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `作废完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "请检查账号密码或下游约束"}`
@@ -2032,6 +2153,8 @@ async function submitBatchDelete() {
     await submitMasterDelete();
     return;
   }
+  if (!canBatchDelete.value) return;
+  const context = masterListContext();
   const type = documentActionTypeByListKey[props.listKey];
   const targets = selectedUniqueBillRows.value
     .filter(isDraftBillStatus)
@@ -2042,6 +2165,7 @@ async function submitBatchDelete() {
     return;
   }
   const results = await Promise.all(targets.map((billNo) => deleteDocument(type, billNo)));
+  if (listUnmounted || context !== masterListContext()) return;
   const failed = results.filter((result) => !result.ok);
   batchMessage.value = failed.length
     ? `删除完成 ${targets.length - failed.length}/${targets.length}，失败：${failed[0]?.message || "只有草稿单据可以删除"}`
@@ -2078,6 +2202,7 @@ function pushDownPurchaseIn() {
 }
 
 function openDocument(row: Record<string, unknown>) {
+  if (!canReadCurrentList.value) return;
   if (openableDocumentType.value) {
     emit("openDocument", { type: openableDocumentType.value, row });
     return;
@@ -2104,6 +2229,7 @@ function openMasterRecord(row: Record<string, unknown>) {
 }
 
 function openCreateDialog() {
+  if (!supportsCreateCurrentList.value || !canMaintainCurrentList.value) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   if (isMasterList.value) {
     emit("createMasterData", { listKey: props.listKey });
@@ -2157,6 +2283,7 @@ function openEditDialog() {
 }
 
 function openCopyDialog() {
+  if (!canMaintainCurrentList.value) return;
   if (isMasterList.value && (masterMaintenance.busy.value || props.masterContextSwitching)) return;
   const row = selectedRows.value[0];
   if (isBomList.value && row) {

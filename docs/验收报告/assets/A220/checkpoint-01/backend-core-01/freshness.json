@@ -1,0 +1,65 @@
+{
+  "checks": [
+    {
+      "test": "com.jdy.erp.finance.api.CashTransferControllerPermissionTest",
+      "currentReport": true,
+      "sha256": "1914b0547944d66e6f2a8e87df2aaa3682a3beb92609c3b376629c25840a8b40"
+    },
+    {
+      "test": "com.jdy.erp.system.application.list.DocumentListActionPermissionTest",
+      "currentReport": true,
+      "sha256": "62e69c9c0ec8df77b11a4109c8d8229cb56ed3ab20ce7f9e9527d87c7bcde767"
+    },
+    {
+      "test": "com.jdy.erp.shared.application.DocumentActionPermissionIntegrationTest",
+      "currentReport": true,
+      "sha256": "ca14e709246500754d959ed6b0e33cd5a4080ba534614617d6f6ab7139c5c38d"
+    },
+    {
+      "test": "com.jdy.erp.sales.api.SalesReturnControllerIntegrationTest",
+      "currentReport": true,
+      "sha256": "c251858b1092eff0819a9fee835d716261bb42b17c1a53c04d6aa2b73de04913"
+    },
+    {
+      "test": "com.jdy.erp.production.api.MaterialScrapControllerIntegrationTest",
+      "currentReport": true,
+      "sha256": "b33b0661fc734a0509b36d9c27df44225b73a49ff5e7312fbd2188baa1747ddf"
+    },
+    {
+      "test": "com.jdy.erp.shared.application.DocumentSourceProjectionTest",
+      "currentReport": true,
+      "sha256": "7326a1b7e2e6ad73a34c801654a19d2d6a51bd825ead46efcde27454c4015107"
+    },
+    {
+      "test": "com.jdy.erp.inventory.api.InventoryDirectWriteBoundaryIntegrationTest",
+      "currentReport": true,
+      "sha256": "89d827007bb1b05ccb54c345fe97c04d55e4cffac32692a91534d4b21c322260"
+    },
+    {
+      "test": "com.jdy.erp.reports.api.DocumentOutputControllerPermissionTest",
+      "currentReport": true,
+      "sha256": "53f96e9ef779f3aa1bc9432d230a37a4869a5c71f85c54480c43091d3b83ac19"
+    },
+    {
+      "test": "com.jdy.erp.shared.application.BillLifecyclePermissionIntegrationTest",
+      "currentReport": true,
+      "sha256": "239897acb8b4cd5d559556157b0e8027337ba4aa3ea4e0f2bae2853505a1e207"
+    },
+    {
+      "test": "com.jdy.erp.system.api.ListStubControllerTest",
+      "currentReport": true,
+      "sha256": "95536eb8ce5d2a4980cc6a589ab7370c542061cce86e5d32505bfbcbfd6220dc"
+    },
+    {
+      "test": "com.jdy.erp.system.security.WriteEndpointAuthorizationIntegrationTest",
+      "currentReport": true,
+      "sha256": "c9962e66079f322225cfe4c06c43351171ee68330c0a490e15dd0005ced51416"
+    }
+  ],
+  "counts": {
+    "tests": 131,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  }
+}

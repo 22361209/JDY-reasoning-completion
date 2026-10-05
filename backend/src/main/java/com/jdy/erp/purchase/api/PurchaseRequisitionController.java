@@ -4,7 +4,8 @@ import java.util.Map;
 
 import com.jdy.erp.purchase.application.PurchaseRequisitionAppService;
 import com.jdy.erp.purchase.application.PurchaseRequisitionAppService.PurchaseRequisitionDraftRequest;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,32 +25,32 @@ public class PurchaseRequisitionController {
     }
 
     @GetMapping("/{billNo}")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody PurchaseRequisitionDraftRequest request) {
         return appService.saveDraft(request);
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchaseRequisition", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }
 
     @PostMapping("/{billNo}/push-down")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchasePlan", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> pushDown(@PathVariable String billNo) {
         return appService.pushDown(billNo);

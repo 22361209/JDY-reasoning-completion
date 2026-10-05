@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "recordedAt": "2026-10-05T19:59:10.183444+00:00",
+  "script": "scripts/a220-document-role-regression.mjs",
+  "scriptSha256": "0a352827122fa105bedee63fa294d2d1729fcdd727786978caec8a6c34b80174",
+  "violations": [
+    {
+      "reason": "manifest regression scripts must use the canonical headless Playwright launch options"
+    }
+  ],
+  "scope": "Actual classifier rejected headless:false; no browser run was started."
+}

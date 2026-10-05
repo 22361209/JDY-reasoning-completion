@@ -1,0 +1,27 @@
+{
+  "command": [
+    "bash",
+    "scripts/backend-test.sh",
+    "-q",
+    "-Dtest=DocumentActionPermissionMigrationIntegrationTest",
+    "test"
+  ],
+  "startedAt": "2026-10-05T17:33:33.064542+00:00",
+  "finishedAt": "2026-10-05T17:33:52.208931+00:00",
+  "elapsedSeconds": 19.144,
+  "exitCode": 0,
+  "inputChanges": [],
+  "freshReports": true,
+  "counts": [
+    {
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "ownedMigrationDatabasesRemain": [],
+  "originalResourcesUnchanged": true,
+  "secretRedactions": 0,
+  "status": "PASS"
+}

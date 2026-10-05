@@ -1,0 +1,30 @@
+{
+  "createdAt": "2026-10-05T17:56:08.753856+00:00",
+  "coverage": "136 fixed scenarios across two runs; not a fresh full rerun",
+  "firstRun": {
+    "id": "shell-list-01",
+    "passed": 133,
+    "failed": 3,
+    "originalStatusPreserved": "FAIL"
+  },
+  "targetedRepair": {
+    "id": "shell-list-02",
+    "selectedIds": [
+      "list/materialIssue/RD/actions",
+      "list/otherStockIn/RD/actions",
+      "list/purchaseOrder/RD/actions"
+    ],
+    "passed": 3,
+    "fullSuitePassed": false
+  },
+  "productInputChanges": [],
+  "testInputChanges": [
+    "scripts/a220-shell-list-permission-contract.mjs"
+  ],
+  "rationale": "Fixed independent preexisting delete capability intersection only; no product or other scenario meaning changed. Full 136 definitions preserved; only the original three failures reran.",
+  "resolvedUniqueScenarios": 136,
+  "cleanup": {
+    "remainingHarnesses": 0,
+    "errors": []
+  }
+}

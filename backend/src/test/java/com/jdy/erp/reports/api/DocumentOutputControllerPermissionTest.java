@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import java.util.Map;
 
 import com.jdy.erp.shared.application.DocumentPermissionPolicy;
+import com.jdy.erp.shared.application.DocumentAction;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -38,14 +39,14 @@ class DocumentOutputControllerPermissionTest {
             var jdbcTemplate = mock(JdbcTemplate.class);
             var controller = new DocumentOutputController(jdbcTemplate, policy);
             doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "denied"))
-                .when(policy).requirePermission(permissionType);
+                .when(policy).requirePermission(permissionType, DocumentAction.READ);
 
             assertThatThrownBy(() -> controller.exportCsv(outputType, "BILL-001"))
                 .isInstanceOfSatisfying(ResponseStatusException.class, exception ->
                     assertThat(exception.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN)
                 );
 
-            verify(policy).requirePermission(permissionType);
+            verify(policy).requirePermission(permissionType, DocumentAction.READ);
             verify(jdbcTemplate, org.mockito.Mockito.never()).queryForList(
                 org.mockito.ArgumentMatchers.anyString(),
                 org.mockito.ArgumentMatchers.<Object[]>any()
@@ -58,13 +59,13 @@ class DocumentOutputControllerPermissionTest {
         var policy = mock(DocumentPermissionPolicy.class);
         var controller = new DocumentOutputController(mock(JdbcTemplate.class), policy);
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "denied"))
-            .when(policy).requirePermission("salesReturn");
+            .when(policy).requirePermission("salesReturn", DocumentAction.READ);
 
         assertForbidden(() -> controller.exportCsv("sales-return", "XSTH000001"));
         assertForbidden(() -> controller.printHtml("sales-return", "XSTH000001"));
         assertForbidden(() -> controller.printPdf("sales-return", "XSTH000001"));
 
-        verify(policy, org.mockito.Mockito.times(3)).requirePermission("salesReturn");
+        verify(policy, org.mockito.Mockito.times(3)).requirePermission("salesReturn", DocumentAction.READ);
     }
 
     @Test
@@ -72,13 +73,13 @@ class DocumentOutputControllerPermissionTest {
         var policy = mock(DocumentPermissionPolicy.class);
         var controller = new DocumentOutputController(mock(JdbcTemplate.class), policy);
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "denied"))
-            .when(policy).requirePermission("stockCountLoss");
+            .when(policy).requirePermission("stockCountLoss", DocumentAction.READ);
 
         assertForbidden(() -> controller.exportCsv("stock-count-loss", "PKD000001"));
         assertForbidden(() -> controller.printHtml("stock-count-loss", "PKD000001"));
         assertForbidden(() -> controller.printPdf("stock-count-loss", "PKD000001"));
 
-        verify(policy, org.mockito.Mockito.times(3)).requirePermission("stockCountLoss");
+        verify(policy, org.mockito.Mockito.times(3)).requirePermission("stockCountLoss", DocumentAction.READ);
     }
 
     private void assertForbidden(Runnable action) {

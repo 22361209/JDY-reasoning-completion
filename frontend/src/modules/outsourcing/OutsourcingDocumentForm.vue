@@ -1,5 +1,8 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.billNo"
+    v-if="canRead"
+    :can-create="canCreate"
     :title="title"
     subtitle=""
     :show-subtitle="false"
@@ -9,8 +12,8 @@
     :dirty="dirty"
     :message="message"
     :can-save="canSave"
-    :can-audit="Boolean(form.billNo) && statusLabel === '草稿'"
-    :can-reverse="Boolean(form.billNo) && statusLabel === '已审核'"
+    :can-audit="canAudit"
+    :can-reverse="canReverse"
     :can-void="false"
     :can-delete="false"
     :can-output="false"
@@ -25,7 +28,7 @@
     :show-export="false"
     :show-print="false"
     :show-source-select="kind !== 'workOrder'"
-    :can-source-select="statusLabel === '草稿' && !form.billNo"
+    :can-source-select="canSourceSelect"
     source-select-label="选源单"
     :source-select-test-id="`${testPrefix}-source-select`"
     :show-push-down="showPrimaryPush"
@@ -53,26 +56,26 @@
         </label>
         <label>
           {{ sourceLabel }}
-          <input v-model.trim="form.sourceBillNo" :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @input="markDirty" />
+          <input :disabled="!canEdit" v-model.trim="form.sourceBillNo" :data-testid="`${testPrefix}-source-bill-no`" :placeholder="sourcePlaceholder" @input="markDirty" />
         </label>
         <label>
           供应商编码
-          <input v-model.trim="form.supplierCode" :disabled="kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`" placeholder="如 GYS001" @input="markDirty" />
+          <input v-model.trim="form.supplierCode" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-supplier-code`" placeholder="如 GYS001" @input="markDirty" />
         </label>
         <label>
           业务日期
-          <input v-model.trim="form.billDate" :data-testid="`${testPrefix}-bill-date`" @input="markDirty" />
+          <input :disabled="!canEdit" v-model.trim="form.billDate" :data-testid="`${testPrefix}-bill-date`" @input="markDirty" />
         </label>
         <label class="form-head-field-wide">
           单据备注
-          <textarea v-model.trim="form.remark" :disabled="kind !== 'workOrder'" :data-testid="`${testPrefix}-remark`" @input="markDirty" />
+          <textarea v-model.trim="form.remark" :disabled="!canEdit || kind !== 'workOrder'" :data-testid="`${testPrefix}-remark`" @input="markDirty" />
         </label>
       </section>
 
       <EntryTable
         :lines="lines"
         :test-prefix="testPrefix"
-        :is-draft="statusLabel === '草稿' && (kind === 'workOrder' || !form.billNo)"
+        :is-draft="canEdit"
         batch-warehouse-code=""
         :active-selector="activeSelector"
         :selector-options="selectorOptions"
@@ -173,7 +176,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, computed, reactive, ref } from "vue";
 import type { EntryLine, MasterOption } from "../../components/EntryTable.vue";
 import EntryTable from "../../components/EntryTable.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../components/SourceSelectorDialog.vue";
@@ -204,6 +207,9 @@ import {
   saveOutsourcingWorkOrder
 } from "../../services/outsourcingApi";
 import { fetchSourceSelectorRows } from "../../services/sourceSelectorListApi";
+
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../app/documentPermissions";
+import { useSessionStore } from "../../stores/session";
 
 type OutsourcingKind = "workOrder" | "issue" | "receipt" | "return" | "scrap";
 interface ComponentDemandLine {
@@ -244,6 +250,34 @@ const emit = defineEmits<{
   clearDirty: [];
 }>();
 
+const session = useSessionStore();
+const active = ref(true);
+const documentType = computed(() => {
+  switch (props.kind) {
+    case "workOrder": return "outsourcingWorkOrder";
+    case "issue": return "outsourcingIssue";
+    case "receipt": return "outsourcingIn";
+    case "return": return "outsourcingReturn";
+    case "scrap": return "outsourcingScrap";
+    default: return "";
+  }
+});
+const canRead = computed(() => hasAction("read"));
+const canCreate = computed(() => hasAction("create"));
+let accessEpoch = 0;
+function hasAction(action: DocumentPermissionAction) {
+  return active.value && hasDocumentPermission(session.hasPermission, documentType.value, action);
+}
+function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
+  return epoch === accessEpoch && hasAction(action);
+}
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), props.kind], () => {
+  accessEpoch += 1;
+  invalidateLineTargets();
+  closeSourcePicker();
+}, { flush: "sync" });
+onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTargets(); closeSourcePicker(); });
+
 const statusLabel = ref("草稿");
 const message = ref("");
 const form = reactive({
@@ -261,11 +295,15 @@ let selectorRequestSeq = 0;
 const knownProductOptions = ref<MasterOption[]>([]);
 const componentLines = reactive<ComponentDemandLine[]>([]);
 const testPrefix = computed(() => `outsourcing-${props.kind}`);
-const canSave = computed(() => statusLabel.value === "草稿" && (props.kind === "workOrder" || (!form.billNo && Boolean(form.sourceBillNo.trim()))));
+const canEdit = computed(() => canCreate.value && statusLabel.value === "草稿" && (props.kind === "workOrder" || !form.billNo));
+const canSave = computed(() => canEdit.value && (props.kind === "workOrder" || Boolean(form.sourceBillNo.trim())));
+const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && statusLabel.value === "草稿");
+const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && statusLabel.value === "已审核");
+const canSourceSelect = computed(() => canEdit.value && props.kind !== "workOrder" && !form.billNo);
 const showPrimaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
-const canPrimaryPush = computed(() => statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const canPrimaryPush = computed(() => showPrimaryPush.value && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
 const showSecondaryPush = computed(() => props.kind === "workOrder" || props.kind === "receipt");
-const canSecondaryPush = computed(() => statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
+const canSecondaryPush = computed(() => showSecondaryPush.value && canCreate.value && !props.dirty && statusLabel.value === "已审核" && Boolean(form.billNo.trim()));
 const primaryPushLabel = computed(() => props.kind === "receipt" ? "下推退货" : "下推发料");
 const secondaryPushLabel = computed(() => props.kind === "receipt" ? "下推报废" : "下推入库");
 const sourceLabel = computed(() => {
@@ -295,11 +333,14 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
 const sourceSelector = useSourceSelectorLifecycle<SourceOption>({
   rowKey: (row) => sourceSelectorRowKey(row),
   fetchRows: async (query) => {
+    if (!canSourceSelect.value) return { ok: false, message: "当前角色无权选择来源。", data: [] };
+    const requestEpoch = accessEpoch;
     const result = await fetchSourceSelectorRows({
       listKey: sourceSelectorListKey(),
       keyword: query.keyword,
       columnFilters: query.columnFilters
     });
+    if (!accessStillCurrent(requestEpoch, "create")) return { ok: false, message: "权限或上下文已变化。", data: [] };
     return {
       ok: result.ok,
       message: result.message || "可选源单加载失败。",
@@ -353,11 +394,14 @@ function isComponentDemandNumberColumn(key: string) {
 }
 
 function markDirty() {
+  if (!canEdit.value) return;
   message.value = "";
   emit("markDirty");
 }
 
 function startNew() {
+  if (!canCreate.value) return;
+  accessEpoch += 1;
   invalidateLineTargets();
   form.billNo = "";
   form.sourceBillNo = "";
@@ -373,7 +417,11 @@ function startNew() {
 }
 
 async function loadDocument(billNo: string) {
+  if (!canRead.value) return;
+  const requestEpoch = ++accessEpoch;
+  invalidateLineTargets(); closeSourcePicker();
   const result = await fetchDetailByKind(billNo);
+  if (!accessStillCurrent(requestEpoch)) return;
   if (!result.ok || !result.data) {
     message.value = result.message || "委外单据详情加载失败。";
     return;
@@ -401,6 +449,8 @@ function applyDetail(data: Record<string, unknown>) {
 }
 
 async function save() {
+  if (!canSave.value) return;
+  const requestEpoch = accessEpoch;
   const result = props.kind === "workOrder"
     ? await saveOutsourcingWorkOrder({
       billNo: form.billNo.trim(),
@@ -412,6 +462,7 @@ async function save() {
       remark: form.remark.trim()
     })
     : await generateFromSource();
+  if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok) {
     message.value = result.message;
     return;
@@ -426,13 +477,10 @@ async function save() {
 }
 
 async function audit() {
-  if (!form.billNo && props.kind !== "workOrder") {
-    await save();
-  }
-  if (!form.billNo) {
-    return;
-  }
+  if (!canAudit.value) return;
+  const requestEpoch = accessEpoch;
   const result = await auditByKind();
+  if (!accessStillCurrent(requestEpoch, "audit")) return;
   if (!result.ok) {
     message.value = result.message;
     return;
@@ -443,10 +491,13 @@ async function audit() {
 }
 
 async function reverse() {
+  if (!canReverse.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo) {
     return;
   }
   const result = await reverseByKind();
+  if (!accessStillCurrent(requestEpoch, "reverse")) return;
   if (!result.ok) {
     message.value = result.message;
     return;
@@ -457,7 +508,10 @@ async function reverse() {
 }
 
 async function openSourcePicker() {
+  if (!canSourceSelect.value) return;
+  const requestEpoch = accessEpoch;
   const ok = await sourceSelector.openAndLoad({ keyword: "", columnFilters: {} });
+  if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!ok) {
     message.value = sourceSelectorMessage.value || "可选源单加载失败。";
     sourceSelector.close();
@@ -471,6 +525,7 @@ function closeSourcePicker() {
 }
 
 async function confirmSourcePicker() {
+  if (!canSourceSelect.value) return;
   const source = sourceSelector.selectedRowList.value[0];
   if (!source) {
     sourceSelectorMessage.value = "请先选择一条源单。";
@@ -480,12 +535,14 @@ async function confirmSourcePicker() {
 }
 
 async function selectSource(source: SourceOption) {
+  if (!canSourceSelect.value) return;
+  const requestEpoch = accessEpoch;
   const requestSeq = selectorRequestSeq + 1;
   selectorRequestSeq = requestSeq;
   let componentSourceLines: EntryLine[] = [];
   if (props.kind === "issue") {
     const detail = await fetchOutsourcingWorkOrder(source.billNo);
-    if (requestSeq !== selectorRequestSeq) {
+    if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== selectorRequestSeq) {
       return;
     }
     const components = detail.ok && detail.data && Array.isArray(detail.data.components)
@@ -493,7 +550,7 @@ async function selectSource(source: SourceOption) {
       : [];
     componentSourceLines = components.map((component) => lineFromComponentSource(source.billNo, component));
   }
-  if (requestSeq !== selectorRequestSeq) {
+  if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== selectorRequestSeq) {
     return;
   }
   invalidateLineTargets();
@@ -523,30 +580,39 @@ async function selectSource(source: SourceOption) {
 }
 
 async function primaryPush() {
+  if (!canPrimaryPush.value) return;
+  const requestEpoch = accessEpoch;
   if (props.kind === "workOrder") {
     const result = await pushOutsourcingIssue(form.billNo);
+    if (!accessStillCurrent(requestEpoch, "create")) return;
     handlePushResult(result, "已下推生成委外发料单");
     return;
   }
   if (props.kind === "receipt") {
     const result = await pushOutsourcingReturn(form.billNo);
+    if (!accessStillCurrent(requestEpoch, "create")) return;
     handlePushResult(result, "已下推生成委外产品退货单");
   }
 }
 
 async function secondaryPush() {
+  if (!canSecondaryPush.value) return;
+  const requestEpoch = accessEpoch;
   if (props.kind === "workOrder") {
     const result = await pushOutsourcingReceipt(form.billNo);
+    if (!accessStillCurrent(requestEpoch, "create")) return;
     handlePushResult(result, "已下推生成委外产品入库单");
     return;
   }
   if (props.kind === "receipt") {
     const result = await pushOutsourcingScrap(form.billNo);
+    if (!accessStillCurrent(requestEpoch, "create")) return;
     handlePushResult(result, "已下推生成委外产品报废单");
   }
 }
 
 async function generateFromSource() {
+  if (!canSave.value) return { ok: false, message: "当前角色无权生成草稿。", data: undefined };
   if (props.kind === "issue") {
     return pushOutsourcingIssue(form.sourceBillNo.trim());
   }
@@ -629,12 +695,14 @@ function handlePushResult(result: { ok: boolean; message: string; data?: Record<
 }
 
 function insertLineAfter(index: number) {
+  if (!canEdit.value) return;
   invalidateLineTargets();
   lines.splice(index + 1, 0, emptyLine());
   markDirty();
 }
 
 function removeLine(index: number) {
+  if (!canEdit.value) return;
   if (lines.length <= 1) {
     return;
   }
@@ -644,6 +712,7 @@ function removeLine(index: number) {
 }
 
 function copyLine(index: number) {
+  if (!canEdit.value) return;
   const line = lines[index];
   if (!line) {
     return;
@@ -654,6 +723,7 @@ function copyLine(index: number) {
 }
 
 function addLine() {
+  if (!canEdit.value) return;
   invalidateLineTargets();
   lines.push(emptyLine());
   markDirty();
@@ -667,11 +737,13 @@ function invalidateLineTargets() {
 }
 
 function handleMasterInput(type: string, keyword: string, selectorId: string) {
+  if (!canEdit.value) return;
   markDirty();
   void searchMasterOptions(type, keyword, selectorId);
 }
 
 async function searchMasterOptions(type: string, keyword: string, selectorId: string) {
+  if (!canEdit.value) return;
   activeSelector.value = selectorId;
   selectorOptions.value = [];
   selectorCursorIndex.value = 0;
@@ -691,6 +763,7 @@ async function searchMasterOptions(type: string, keyword: string, selectorId: st
 }
 
 function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
+  if (!canEdit.value) return;
   if (event.key === "Escape") {
     activeSelector.value = "";
     return;
@@ -716,6 +789,7 @@ function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
 }
 
 function selectLineProduct(option: MasterOption, lineIndex = 0) {
+  if (!canEdit.value) return;
   const line = lines[lineIndex];
   if (!line) {
     return;
@@ -731,6 +805,7 @@ function selectLineProduct(option: MasterOption, lineIndex = 0) {
 }
 
 function selectWarehouseOption(option: MasterOption, lineIndex = 0) {
+  if (!canEdit.value) return;
   const line = lines[lineIndex];
   if (!line) {
     return;

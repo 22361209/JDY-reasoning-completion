@@ -1,0 +1,27 @@
+{
+  "command": [
+    "bash",
+    "scripts/backend-test.sh",
+    "-q",
+    "-Dtest=A220ModuleRoutePermissionContractTest",
+    "test"
+  ],
+  "startedAt": "2026-10-05T17:34:09.167838+00:00",
+  "finishedAt": "2026-10-05T17:34:16.603221+00:00",
+  "elapsedSeconds": 7.435,
+  "exitCode": 0,
+  "inputChanges": [],
+  "freshReports": true,
+  "counts": [
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "ownedMigrationDatabasesRemain": [],
+  "originalResourcesUnchanged": true,
+  "secretRedactions": 0,
+  "status": "PASS"
+}

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "startedAt": "2026-10-05T18:12:47.171633+00:00",
+  "finishedAt": "2026-10-05T18:13:16.636836+00:00",
+  "containersUnchanged": true,
+  "backendFingerprint": "048fb5a162bb08512ae3445d2a55e579b82aba065289980c8cec21c00fb60651",
+  "frontendStatus": 200,
+  "ownershipVerified": true
+}

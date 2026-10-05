@@ -9,6 +9,7 @@ import java.util.Map;
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
@@ -195,7 +196,8 @@ public class PurchaseReturnAppService {
               AND GREATEST(0, l.qty - COALESCE(returned.returned_qty, 0)) > 0
             ORDER BY pi.bill_date DESC, pi.bill_no DESC, l.line_no
             """, supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
-        return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(), "lines", rows);
+        return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(),
+            "lines", DocumentSourceProjection.projectRows("purchase-in-source-selector", rows));
     }
 
     @Transactional

@@ -9,6 +9,7 @@ import java.util.UUID;
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryTraceLifecycleService;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.BillLifecycleService;
 import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.application.ProductSnapshotService;
@@ -336,9 +337,9 @@ public class MaterialIssueAppService {
         }
         return Map.of(
             "action", "PREVIEW",
-            "document", task,
-            "productInfo", productRows.isEmpty() ? Map.of() : productRows.get(0),
-            "lines", lines
+            "document", DocumentSourceProjection.projectRow("material-issue-preview-document", task),
+            "productInfo", DocumentSourceProjection.projectRow("material-issue-preview-product", productRows.isEmpty() ? Map.of() : productRows.get(0)),
+            "lines", DocumentSourceProjection.projectRows("material-issue-preview-lines", lines)
         );
     }
 

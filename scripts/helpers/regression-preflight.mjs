@@ -20,7 +20,8 @@ const accountSetSchema = "public";
 const declaredDirectSqlRoleMutators = new Set([
   "scripts/a140-employee-financial-account-regression.mjs",
   "scripts/a141-formal-settlement-regression.mjs",
-  "scripts/a142-sales-return-regression.mjs"
+  "scripts/a142-sales-return-regression.mjs",
+  "scripts/a220-document-role-regression.mjs"
 ]);
 const directSqlRoleMutationPattern = /\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE(?:\s+TABLE)?)\s+(?:public\.)?sys_(?:role|permission)\b/i;
 const spawnedBackendAdminLiteralScripts = new Set([
@@ -87,7 +88,8 @@ const restrictedRegressionLocalModuleImporters = new Map([
     "scripts/a216-selective-issue-task-quantity-regression.mjs",
     "scripts/a217-partial-completion-material-return-regression.mjs",
     "scripts/a218-task-net-material-demand-regression.mjs",
-    "scripts/a219-purchase-return-replenishment-regression.mjs"
+    "scripts/a219-purchase-return-replenishment-regression.mjs",
+    "scripts/a220-document-role-regression.mjs"
   ])],
   ["scripts/helpers/legacy-backup-material-return-compatibility.mjs", new Set([
     "scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"
@@ -279,7 +281,7 @@ export function classifyRunScopedAdminUsage(sources) {
       violations.push({ script, reason: "manifest regression scripts cannot use unsafe child_process execution" });
     }
     if (analysis.unsafePlaywrightLaunchCount > 0) {
-      violations.push({ script, reason: "manifest regression scripts must use the canonical headless Playwright launch options" });
+      violations.push({ script, reason: "manifest regression scripts must use the canonical Playwright launch options" });
     }
     if (analysis.unapprovedLocalModuleReferenceCount > 0) {
       violations.push({ script, reason: "local module dependencies must use the audited static regression module set" });
@@ -847,6 +849,11 @@ function analyzeAdminCredentialSource(script, source) {
       if (!name || properties.has(name)) return false;
       properties.set(name, property.initializer);
     }
+    // A220 exercises the actual PDF viewer in a fresh, runner-owned Chromium profile.
+    // The matching runtime guard proves the executable and complete default argv separately.
+    if (script === "scripts/a220-document-role-regression.mjs"
+      && properties.size === 1
+      && properties.get("headless")?.kind === ts.SyntaxKind.FalseKeyword) return true;
     if (properties.get("headless")?.kind !== ts.SyntaxKind.TrueKeyword) return false;
     if ([...properties.keys()].some((name) => !["headless", "args"].includes(name))) return false;
     if (!properties.has("args")) return properties.size === 1;

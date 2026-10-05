@@ -11,7 +11,9 @@ import java.util.Map;
 import com.jdy.erp.sales.application.SalesReturnAppService;
 import com.jdy.erp.sales.application.SalesReturnAppService.SalesReturnDraftRequest;
 import com.jdy.erp.sales.application.SalesReturnAppService.SalesReturnLineRequest;
+import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.shared.application.DocumentLockService;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import com.jdy.erp.system.security.RequirePermission;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -27,16 +29,26 @@ class SalesReturnControllerIntegrationTest {
     }
 
     @Test
-    void everyReadAndWriteEndpointRequiresTheExistingSalesOutPermission() {
-        for (var methodName : List.of("saveDraft", "detail", "audit", "reverse", "deleteDraft")) {
+    void everyReadAndWriteEndpointRequiresItsFixedSalesReturnAction() {
+        var expectedActions = Map.of(
+            "saveDraft", DocumentAction.CREATE,
+            "detail", DocumentAction.READ,
+            "audit", DocumentAction.AUDIT,
+            "reverse", DocumentAction.REVERSE,
+            "deleteDraft", DocumentAction.DELETE
+        );
+        assertThat(SalesReturnController.class.getAnnotation(RequirePermission.class)).isNull();
+        expectedActions.forEach((methodName, action) -> {
             var method = Arrays.stream(SalesReturnController.class.getDeclaredMethods())
                 .filter(candidate -> candidate.getName().equals(methodName))
                 .findFirst()
                 .orElseThrow();
-            var permission = method.getAnnotation(RequirePermission.class);
+            var permission = method.getAnnotation(RequireDocumentPermission.class);
             assertThat(permission).as(methodName).isNotNull();
-            assertThat(permission.value()).as(methodName).isEqualTo("sales.out.audit");
-        }
+            assertThat(permission.type()).as(methodName).isEqualTo("salesReturn");
+            assertThat(permission.action()).as(methodName).isEqualTo(action);
+            assertThat(method.getAnnotation(RequirePermission.class)).as(methodName).isNull();
+        });
         assertThat(Arrays.stream(SalesReturnController.class.getDeclaredMethods())
             .filter(method -> method.getName().equals("saveDraft"))
             .findFirst()

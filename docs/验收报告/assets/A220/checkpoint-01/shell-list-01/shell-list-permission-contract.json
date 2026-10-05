@@ -1,0 +1,6101 @@
+{
+  "runId": "shell-list-01",
+  "startedAt": "2026-10-05T17:51:19.501Z",
+  "finishedAt": "2026-10-05T17:51:20.217Z",
+  "expectedCount": 136,
+  "executedCount": 136,
+  "passedCount": 133,
+  "passed": false,
+  "evidenceBoundary": {
+    "source": "Full actual SFC setup, real Vue watches/hooks, actual singleton session/tabs, actual permission helpers and actual documentApi/listApi/systemApi; fetch boundary only.",
+    "visual": "Nested visual SFC imports and template rendering are inert. UI claims cover actual computed action state and direct handlers, not DOM, browser or backend authorization.",
+    "network": "Memory-only controlled HTTP method/path/body queue. No actual network/API/database/service.",
+    "matrix": "Management revocation is asserted after actual reactive parent prop propagation; same-tick session/tenant/permission ABA cases target App and DataList."
+  },
+  "sourcePins": [
+    {
+      "file": "scripts/a220-shell-list-permission-contract.mjs",
+      "sha256": "7c6785e7404c9e3618a5f30b19cde78bcf118dcb8a98597c799b7df9a26de544"
+    },
+    {
+      "file": "frontend/src/stores/session.ts",
+      "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac"
+    },
+    {
+      "file": "frontend/src/stores/tabs.ts",
+      "sha256": "c54779cf56b4fe3afe05e77ac531c54cefdaf4a3bb4139f834ad55ccdee1339f"
+    },
+    {
+      "file": "frontend/src/app/App.vue",
+      "sha256": "20623050d59c76b7261486f54e3b7d97d292a0ca4a06b0d19771ec61efbcf0b6"
+    },
+    {
+      "file": "frontend/src/app/featureScope.ts",
+      "sha256": "b77dfcb9cab34d732ffb8f1aeacc6c701a852c14cb0e81b857d529c590d6de5e"
+    },
+    {
+      "file": "frontend/src/app/documentModel.ts",
+      "sha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a"
+    },
+    {
+      "file": "frontend/src/modules/catalog.ts",
+      "sha256": "1e8352bed85867bb48204c2a5d13e75ecc24531c42e11fb2344e0032bc0ac6b8"
+    },
+    {
+      "file": "frontend/src/modules/inventory/stock-alert/definition.ts",
+      "sha256": "dd485124179a47d6b7e41e7dff60f07a56dbadc3f0c45847e27fb9587764ed55"
+    },
+    {
+      "file": "frontend/src/components/DataListPage.vue",
+      "sha256": "76c361841e90b996ce701a45f89e766abbba6508e72a310dc44807168da361da"
+    },
+    {
+      "file": "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+      "sha256": "f0b0a2963ef7ee24297155ac2a6cd36809a43763581bd4e2cf5d62f3b752a2f7"
+    },
+    {
+      "file": "frontend/src/services/listApi.ts",
+      "sha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b"
+    },
+    {
+      "file": "frontend/src/modules/master-data/registry.ts",
+      "sha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product/ProductMasterForm.vue",
+      "sha256": "b93c094bbd73db0a6cafb278015272e2ef5d66aa72097ea30a3ac50748ad06a3"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product/fields.ts",
+      "sha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product-name/fields.ts",
+      "sha256": "852e0a4e7e1e06fec8ef9d3909b397d6e4137f28b079681a82ed7bfc16de802e"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product-category/fields.ts",
+      "sha256": "beeb48423d808ec8633c48b433faae385ae7742dd107dd1808369a5533dcb168"
+    },
+    {
+      "file": "frontend/src/modules/master-data/unit/fields.ts",
+      "sha256": "48a0756877722705ab5f64a891b6f3193bb041a7e13b80cab9ef28a7c138fa65"
+    },
+    {
+      "file": "frontend/src/modules/master-data/customer/CustomerMasterForm.vue",
+      "sha256": "70e146d285b88c1563ec5fee0ad7160056c4b2c98cbe0fe27ac726a78a271df6"
+    },
+    {
+      "file": "frontend/src/modules/master-data/customer/fields.ts",
+      "sha256": "cf8cf1197dce867a85c713290bbb1d93c853c18a9058a786278b4e137b75a392"
+    },
+    {
+      "file": "frontend/src/modules/master-data/supplier/SupplierMasterForm.vue",
+      "sha256": "93955ed8c0d2ae3a05d3a597e79b1d231522240e5e47efdb0056372606c07317"
+    },
+    {
+      "file": "frontend/src/modules/master-data/supplier/fields.ts",
+      "sha256": "c852d26cb50a769b5c5a777e33c80e3d0d67f0e6b0496c4f254d6f65a603aec4"
+    },
+    {
+      "file": "frontend/src/modules/master-data/warehouse/WarehouseMasterForm.vue",
+      "sha256": "66534143fd3cfd225a7eac9c1dc34ff8e7b2108a71ea1122c4d6e607f2116b93"
+    },
+    {
+      "file": "frontend/src/modules/master-data/warehouse/fields.ts",
+      "sha256": "ccd7d0aa5f3f2e687fd7a37133014358250d7a4d3354cdc508cc215ffd0d6a1e"
+    },
+    {
+      "file": "frontend/src/modules/master-data/production-department/fields.ts",
+      "sha256": "7eeebe9bb80dfd1d5fbc49ada1d405fcece02ee7c5b7965f56c6eefb89403ab6"
+    },
+    {
+      "file": "frontend/src/modules/master-data/employee/fields.ts",
+      "sha256": "bad90db1f201557fe3c53f77cbd28d6b691d1d5a5fcf7fde4121f710b757d209"
+    },
+    {
+      "file": "frontend/src/modules/master-data/financial-account/fields.ts",
+      "sha256": "856e924686dda1bdbcab7a74baf8ada8490049e10bdbb47e96be32b50c7f789b"
+    },
+    {
+      "file": "frontend/src/modules/master-data/auditedMaintenance.ts",
+      "sha256": "de53fa287e4a1ffe03348addabc3b5ad7809ff3def82a0ccbf97462edd4b037e"
+    },
+    {
+      "file": "frontend/src/components/report/ReportQueryPage.vue",
+      "sha256": "bd3b9ad414ad429f8aa40f0c57188e6bcab544626a7528f4ba9dcaae02b8efe7"
+    },
+    {
+      "file": "frontend/src/components/fields/fieldOptions.ts",
+      "sha256": "e0e3e586cb3d6b69cfc5304627b6e21966d39a0dd86031902d0ccfabf3e4470e"
+    },
+    {
+      "file": "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+      "sha256": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4"
+    },
+    {
+      "file": "frontend/src/modules/inventory/other-stock-out/OtherStockOutForm.vue",
+      "sha256": "06019340ecea9fc8621fcd49db9957cfb9d20b5b2214ec45f59f7ac7fa25b388"
+    },
+    {
+      "file": "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+      "sha256": "65559a353da889c36a26cb8eca14440c21bbb17225717ec6fa725b8b451987a7"
+    },
+    {
+      "file": "frontend/src/modules/inventory/stock-transfer/StockTransferForm.vue",
+      "sha256": "60db54775dbee6a42d9dfe57804ea457d7bbcea500b08bde8775b0028a29150c"
+    },
+    {
+      "file": "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+      "sha256": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca"
+    },
+    {
+      "file": "frontend/src/modules/production/material-return/MaterialReturnForm.vue",
+      "sha256": "a556d9794ace07755dea109e1fe856b33d4d7cc070359fa10e2c22872d7b7c21"
+    },
+    {
+      "file": "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+      "sha256": "f152ff16e3f4f1fe34ea80bbdcc27bc81804f7840608be351cb81041a97400af"
+    },
+    {
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "sha256": "15966c8fe2831d87e61886800e7efbf89e41f33399743aa3c4ec1c5ca451ca63"
+    },
+    {
+      "file": "frontend/src/app/documentLifecyclePolicy.ts",
+      "sha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793"
+    },
+    {
+      "file": "frontend/src/services/documentApi.ts",
+      "sha256": "28ffa187d8c3385da4d19dae3d7ed9ffdbda45a4068eb7c3344099b6bde7450b"
+    },
+    {
+      "file": "frontend/src/services/productionApi.ts",
+      "sha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de"
+    },
+    {
+      "file": "frontend/src/services/sourceSelectorListApi.ts",
+      "sha256": "3ff120ca445c5111648f0204ff114c0288fa415009cd1f780fc27b0d64a2f23f"
+    },
+    {
+      "file": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "file": "frontend/src/modules/production/bom/BomForm.vue",
+      "sha256": "83113eb956866fdf9903d3f6fc52337b049ba09b1ddcf4d35fcd1581a5bdf770"
+    },
+    {
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "sha256": "554c7b1fd53e0488d20d51169587a25c45c44465ccff34d92ff07e094ad1023b"
+    },
+    {
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "sha256": "45da110124f1f383ccf74bc24b400b5781862d13f3cd3f3beebd1e4f0fe8b52c"
+    },
+    {
+      "file": "frontend/src/modules/production/product-in/ProductInForm.vue",
+      "sha256": "b3836b5722c97e1144e1de7af946bdbaeb04fa9230085a6442cb728b02752d3e"
+    },
+    {
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "sha256": "4779a067a80eed0c8387b760570048760a65693c636c56f03f503da22cc71f8f"
+    },
+    {
+      "file": "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue",
+      "sha256": "2fa30779a960c1c6dbb3d7a26a28779ec11273cb578cc7ca9977058049361ea0"
+    },
+    {
+      "file": "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "sha256": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3"
+    },
+    {
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "sha256": "8cb4a3a57dfeeb41eb1e21014cf35bd34d3737ff1759fef3ac8a8e5fac38c223"
+    },
+    {
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "sha256": "01455f03f7fc65246cba6b81cf3cacb32f9e611c39dd489f2f8350405d560d09"
+    },
+    {
+      "file": "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+      "sha256": "216116574ab7b0d2a1bd1bb3ea3986836654a0f66389c3183d2cc8d4d41293c6"
+    },
+    {
+      "file": "frontend/src/modules/sales/sales-quote/SalesQuoteForm.vue",
+      "sha256": "9e43807cf4e372c7173c24acb9e36ac675502013bba771351a1b24320250ae22"
+    },
+    {
+      "file": "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+      "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298"
+    },
+    {
+      "file": "frontend/src/modules/sales/delivery-notice/DeliveryNoticeForm.vue",
+      "sha256": "9b9aeee2e6ce20020392c6d1b784fbfa9decb3d1f84a054f21d2c3e4268b167e"
+    },
+    {
+      "file": "frontend/src/modules/sales/sales-out/SalesOutForm.vue",
+      "sha256": "2b0650697723aa170c3ba591a529b67c3664216799189a57408be347e723c7be"
+    },
+    {
+      "file": "frontend/src/modules/sales/sales-return/SalesReturnForm.vue",
+      "sha256": "fcc8c21c76d959aa4e5645439ae053b786fb19983c34a1d6ef620a7f06a4920f"
+    },
+    {
+      "file": "frontend/src/modules/finance/SettlementDocumentForm.vue",
+      "sha256": "1b5438fd41367524765d5eaf8451dca88738a0d1f807cf537eab1f14439d38f0"
+    },
+    {
+      "file": "frontend/src/modules/finance/CashTransferForm.vue",
+      "sha256": "28424be31644d33fc6af3f05b2830847c6b40dff7c58dc0e7d1da83a273d56b4"
+    },
+    {
+      "file": "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+      "sha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product/attachments.ts",
+      "sha256": "cf0576cf2d32cbb7a8bf0f494917cd2eab8b48681befc0183868363871f49a60"
+    },
+    {
+      "file": "frontend/src/modules/master-data/product/referencePrice.ts",
+      "sha256": "6be12e7411ed8ff4238fff543bcf180e8b20e658b737fe928ed9d85771256d93"
+    },
+    {
+      "file": "frontend/src/modules/master-data/import/MasterDataImportPage.vue",
+      "sha256": "19f95b569408d49f38715d0fb1984df45da1d862864197ec3ae5524709901f8c"
+    },
+    {
+      "file": "frontend/src/modules/master-data/import/importRegistry.ts",
+      "sha256": "0598b1e072bf48edc2ed1dca8bc5b6ca64ee7abb9ddec1fb88498677465b33e0"
+    },
+    {
+      "file": "frontend/src/modules/reports/reportRegistry.ts",
+      "sha256": "802e459ab5ca583e1e2318c4fae1dc8243c602f2c991c0a0606648d67a428da5"
+    },
+    {
+      "file": "frontend/src/modules/reports/financeReports.ts",
+      "sha256": "9573867979387a0a35f94dadc9d1fa1c36fe7a50da18116c4434aeaec6541e30"
+    },
+    {
+      "file": "frontend/src/modules/reports/inventoryMovementReport.ts",
+      "sha256": "79aaf3d95c34ea614c67b0d3bcbc3a6aae2d454ebf4b790a3eb422ccede5f0d6"
+    },
+    {
+      "file": "frontend/src/modules/reports/materialScrapReport.ts",
+      "sha256": "f18323949221e02878d8372c620f02599aa20b4fcbe48a26a5628eeb9be8b635"
+    },
+    {
+      "file": "frontend/src/modules/reports/salesReports.ts",
+      "sha256": "c66610b36004981445e182bc6307def59b9e1e663fff02f088d39cb2cc8a1278"
+    },
+    {
+      "file": "frontend/src/modules/system/auth/LoginPage.vue",
+      "sha256": "f176681f7db4dee86f7a09ddd6a33aaf60864c0575fbd577f6bc62e45b80796b"
+    },
+    {
+      "file": "frontend/src/modules/system/auth/PasswordChangeDialog.vue",
+      "sha256": "be097442aef007dc068298e13ca61385564d8cc4b104dbf5ee960ee1db0b28b8"
+    },
+    {
+      "file": "frontend/src/modules/shell/formatters.ts",
+      "sha256": "8cbae1504590eb76af600e66a73c66ea2fc2768231c7df242a7ac364bc2690ad"
+    },
+    {
+      "file": "frontend/src/modules/shell/useShellSession.ts",
+      "sha256": "b10a18cfa91ac777aa66d5cd643449f247a3e2876fe36bf7a6648df176ed26ed"
+    },
+    {
+      "file": "frontend/src/services/systemApi.ts",
+      "sha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40"
+    },
+    {
+      "file": "frontend/src/modules/system/notification/NotificationProviderSettingsPage.vue",
+      "sha256": "74c351e48ffd8dfd1ba9887a1e425e9e5c0acfa31bcf6d6451aa2c6227934211"
+    },
+    {
+      "file": "frontend/src/modules/system/account-set/AccountSetSettingsPage.vue",
+      "sha256": "652915239c52141868bff12568b8e90da21550629bd494499ea21bd24ad876aa"
+    },
+    {
+      "file": "frontend/src/modules/system/numbering/NumberingRuleSettingsPage.vue",
+      "sha256": "cacd2ccd08f1a8217812531b7179c05f8f42306e06a34ffb470c5c07897d9936"
+    },
+    {
+      "file": "frontend/src/modules/inventory/opening-stock/OpeningStockPage.vue",
+      "sha256": "4a4ff2613a2f7c78303841141c072c927bfbc65b1122d3a4a4a0ea116633be34"
+    },
+    {
+      "file": "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+      "sha256": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f"
+    },
+    {
+      "file": "frontend/src/modules/system/security/SecuritySettingsPage.vue",
+      "sha256": "b67141dd45020709766ac27ed4b56230379cb8a8908516881ff429d09077934c"
+    },
+    {
+      "file": "frontend/src/modules/system/user/UserManagementPage.vue",
+      "sha256": "f9f76be8b069f65fdd12636504862b36f351fc3cf0b1bd9cb06eeef0823cfaa8"
+    },
+    {
+      "file": "frontend/src/services/salesOrderApi.ts",
+      "sha256": "a5f66c492bfe0ab64d92771dc325b1d2606653cfce3645ed4bb44be4449e8425"
+    },
+    {
+      "file": "frontend/src/stores/preferences.ts",
+      "sha256": "58813c830e02688853b27477598059789441788a6a86bb89dbd06b3e108be43a"
+    },
+    {
+      "file": "frontend/src/components/table/ColumnFilterPopover.vue",
+      "sha256": "133ef00b8ecea47cea7c89324afae40e2413240d6b2fbf3e201f3e5fd20c8786"
+    },
+    {
+      "file": "frontend/src/components/table/ColumnSettingsDialog.vue",
+      "sha256": "d9508293884137bee0f57c0be2137f29ce46eeaef52291a876ce629d60f8459b"
+    },
+    {
+      "file": "frontend/src/components/ActionBar.vue",
+      "sha256": "9cceeca4e400883614dd2729778f416edc0f6bec454d5da1fa5ffd25da2c20cb"
+    },
+    {
+      "file": "frontend/src/components/actions/actionRegistry.ts",
+      "sha256": "7491133ea10f91ad6681f8cd9c26bdd8dbdd5ce8206c20a4cd7ef4bf1fbfebbc"
+    },
+    {
+      "file": "frontend/src/components/table/TableCore.vue",
+      "sha256": "2460ebab2a1da57b25971494f7ace12d0dc9693917b77fb925ec216d3d85cf48"
+    },
+    {
+      "file": "frontend/src/components/table/TableCoreHeaderCell.vue",
+      "sha256": "af0cc4ff85df2e421b048c16dc2516281cf4dfd0c219291fa0d4ae6e55ec18a5"
+    },
+    {
+      "file": "frontend/src/components/table/useColumnFilters.ts",
+      "sha256": "d2c4642a3074e7bcf3dabb70db9166e6a5a7ddeb86b497fa1c8f1ad66ec570f7"
+    },
+    {
+      "file": "frontend/src/components/table/useListColumnFilters.ts",
+      "sha256": "e1a0c3366dd756e9d8b1cc787a0818c8064d7f0f93a7d760b4b1be938e360fa4"
+    },
+    {
+      "file": "frontend/src/components/table/useColumnReorder.ts",
+      "sha256": "23f37ad909dd62e703b3a24c26f96fd92cf7ae926653d2babe42f8515eafda49"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListDefinition.ts",
+      "sha256": "0d263970572207059cd3d3561b6b1ab3e39460b1086f2508e1441cbb6e77e130"
+    },
+    {
+      "file": "frontend/src/modules/metadata/registry.ts",
+      "sha256": "8015ce6b500cca8404752f9c45025865ec5191ea548007774f4dc3f4aea1ddfa"
+    },
+    {
+      "file": "frontend/src/modules/metadata/bills/sales.ts",
+      "sha256": "b6658dbe86707bf3604b4a89aa243cdd95f934e1c027bcc88c5acde665d65f63"
+    },
+    {
+      "file": "frontend/src/modules/metadata/fragments.ts",
+      "sha256": "3849882908fe641847bacd44fc60328f11a8b79b52803544e37a2c35e87a3750"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListColumnPreferences.ts",
+      "sha256": "9fc1e11a63d5739ff539cc52e5d47a237cb833453289c3cacf98daf4acd5924c"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListSelection.ts",
+      "sha256": "4fc09a8adde6404d770fe08a6a7ab327a530845ff0be35131d5516061773cd0b"
+    },
+    {
+      "file": "frontend/src/components/list/useDataListSummary.ts",
+      "sha256": "9c5681bab9212a70907a138a9a1b799379fcb871d86c5b5a6e478154d86aca92"
+    },
+    {
+      "file": "frontend/src/components/list/ListQueryBar.vue",
+      "sha256": "ae75e6cee1790ba62ab7cee52afb32ab245479d1da80c407aa9eb3daee8d52a9"
+    },
+    {
+      "file": "frontend/src/components/ProductCategorySidebar.vue",
+      "sha256": "c18f3217e08f793f10d225ee6d0320a27753839aaf622802cf0ad97e62f1b7c7"
+    },
+    {
+      "file": "frontend/src/modules/master-data/MasterDataBatchResult.vue",
+      "sha256": "e0f90a66eefd44cc90d30f4c685c21807380815cc7f4ccc9e898d248852467bf"
+    },
+    {
+      "file": "frontend/src/components/useProductCategoryFacet.ts",
+      "sha256": "334ab5d35dd7e79e53dcbe219131af7e5c20647dc4e45e98fe25d0df71acc9be"
+    },
+    {
+      "file": "frontend/src/services/masterCandidateApi.ts",
+      "sha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57"
+    },
+    {
+      "file": "frontend/src/app/entryPaste.ts",
+      "sha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9"
+    },
+    {
+      "file": "frontend/src/modules/system/operation-log/OperationLogDetailDrawer.vue",
+      "sha256": "0117c31189600daba9b6c9077c5d9270b90b38633a5bb01404c3c289aacbd0bf"
+    },
+    {
+      "file": "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+      "sha256": "a60335249d0180f9943e0e84f5639c0078f9f8b20dd0fefe3a68fb9a1b9bbfe3"
+    },
+    {
+      "file": "frontend/src/components/DocumentCommandHeader.vue",
+      "sha256": "12d4f8dc3d6b0ad940594be5acf28882f34721c3b65cff51476fd4f6f312af4a"
+    },
+    {
+      "file": "frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+      "sha256": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769"
+    }
+  ],
+  "checks": [
+    {
+      "id": "app/salesOrder/R/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/sales-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/salesOrder/RC/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/sales-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/salesOrder/RA/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/sales-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/salesOrder/RV/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/sales-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/salesOrder/RD/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/sales-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/salesOrder/noR/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/salesOrder/empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/salesOrder/ADMIN-empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/R/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/purchase-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/purchaseOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/RC/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/purchase-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/purchaseOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/RA/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/purchase-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/purchaseOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/RV/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/purchase-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/purchaseOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/RD/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/purchase-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/purchaseOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/noR/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/purchaseOrder/ADMIN-empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/R/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/other-stock-ins/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/otherStockIn/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/RC/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/other-stock-ins/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/otherStockIn/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/RA/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/other-stock-ins/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/otherStockIn/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/RV/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/other-stock-ins/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/otherStockIn/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/RD/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/other-stock-ins/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/otherStockIn/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/noR/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/otherStockIn/ADMIN-empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/R/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/production/material-issues/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/materialIssue/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/RC/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/production/material-issues/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/materialIssue/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/RA/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/production/material-issues/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/materialIssue/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/RV/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/production/material-issues/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/materialIssue/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/RD/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/production/material-issues/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/materialIssue/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/noR/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/materialIssue/ADMIN-empty/entry-and-lock",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-status/action-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-status/read-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-status/permission-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-status/session-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-status/tenant-id-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-status/tenant-code-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-acquire/owned",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "DELETE",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-acquire/foreign",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-acquire/failure",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-acquire/new-session-no-release",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/stale-acquire/new-tenant-no-release",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/newer-acquire-protects-same-bill",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/revoked-owner-can-close-and-release",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "DELETE",
+          "pathname": "/api/document-locks/salesOrder/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/override/R+override",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/override/RA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/override/RA+override",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/salesOrder/MEM-1/override",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/material-scrap-release-restoration/session",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "DELETE",
+          "pathname": "/api/document-locks/materialScrap/MEM-OLD",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/material-scrap-release-restoration/permission-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "DELETE",
+          "pathname": "/api/document-locks/materialScrap/MEM-OLD",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "app/material-scrap-release-restoration/same-owner-page-change",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/session",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/system/account-sets",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "DELETE",
+          "pathname": "/api/document-locks/materialScrap/MEM-OLD",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/document-locks/materialScrap/MEM-OLD/acquire",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/salesOrder/R/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/salesOrder/RC/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/salesOrder/RA/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/sales-orders/MEM-1/audit",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/salesOrder/RV/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/sales-orders/MEM-1/reverse",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/salesOrder/RD/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "DELETE",
+          "pathname": "/api/sales-orders/MEM-1",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/salesOrder/noR/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/salesOrder/empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/salesOrder/ADMIN-empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/purchaseOrder/R/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/purchaseOrder/RC/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/purchaseOrder/RA/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/purchase-orders/MEM-1/audit",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/purchaseOrder/RV/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/purchase-orders/MEM-1/reverse",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/purchaseOrder/RD/actions",
+      "passed": false,
+      "error": "Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:371:110\n    at withHarness (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:228:25)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:466:28\n    at withHarness (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:239:19)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:466:28",
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/purchaseOrder/noR/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/purchaseOrder/empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/purchaseOrder/ADMIN-empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/otherStockIn/R/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/otherStockIn/RC/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/otherStockIn/RA/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/other-stock-ins/MEM-1/audit",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/otherStockIn/RV/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/other-stock-ins/MEM-1/reverse",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/otherStockIn/RD/actions",
+      "passed": false,
+      "error": "Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:371:110\n    at withHarness (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:228:25)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:466:28\n    at withHarness (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:239:19)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:466:28",
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/other-in-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/otherStockIn/noR/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/otherStockIn/empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/otherStockIn/ADMIN-empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/materialIssue/R/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/materialIssue/RC/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/materialIssue/RA/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/production/material-issues/MEM-1/audit",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/materialIssue/RV/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/production/material-issues/MEM-1/reverse",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/materialIssue/RD/actions",
+      "passed": false,
+      "error": "Error: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nfalse !== true\n\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:371:110\n    at withHarness (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:228:25)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:466:28\n    at withHarness (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:239:19)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a220-shell-list-permission-contract.mjs:466:28",
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/material-issue-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/materialIssue/noR/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/materialIssue/empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/materialIssue/ADMIN-empty/actions",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/confirmation/RA/action-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RA/read-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RA/permission-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RA/session-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-b\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RA/tenant-id-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RA/tenant-code-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RV/action-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RV/read-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RV/permission-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RV/session-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-b\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RV/tenant-id-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RV/tenant-code-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RD/action-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RD/read-revoked",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RD/permission-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RD/session-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-b\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RD/tenant-id-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/confirmation/RD/tenant-code-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-reload/permission-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-export/permission-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list/export.csv",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "1000",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-reload/session-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-b\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-export/session-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list/export.csv",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "1000",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-b\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-reload/tenant-id-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-export/tenant-id-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list/export.csv",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "1000",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-reload/tenant-code-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/inflight-export/tenant-code-ABA",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list/export.csv",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "1000",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-B"
+          }
+        },
+        {
+          "method": "GET",
+          "pathname": "/api/lists/sales-order-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-CODE-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/read-only-report/purchase-summary-report/audit-only",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/read-only-report/purchase-summary-report/R",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/purchase-summary-report",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/read-only-report/kit-analysis-list/audit-only",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/read-only-report/kit-analysis-list/R",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/kit-analysis-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current",
+            "analysisMode": "TASK"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/read-only-report/task-track-report/audit-only",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": []
+    },
+    {
+      "id": "list/read-only-report/task-track-report/R",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/task-track-report",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/finance-report-only/ar-receipt-form-list",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/ar-receipt-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "list/finance-report-only/ap-payment-form-list",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/lists/ap-payment-form-list",
+          "query": {
+            "keyword": "",
+            "page": "1",
+            "pageSize": "200",
+            "view": "header",
+            "scope": "current"
+          },
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/sales.order/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "sales.order.read",
+              "sales.order.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/sales.out/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "sales.out.read",
+              "sales.out.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/purchase.order/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "purchase.order.read",
+              "purchase.order.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/purchase.in/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "purchase.in.read",
+              "purchase.in.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/purchase.return/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "purchase.return.read",
+              "purchase.return.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/production.task/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "production.task.read",
+              "production.task.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/production.document/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "production.document.read",
+              "production.document.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/inventory.other_stock_in/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "inventory.other_stock_in.read",
+              "inventory.other_stock_in.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/inventory.other_stock_out/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "inventory.other_stock_out.read",
+              "inventory.other_stock_out.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/inventory.stock_transfer/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "inventory.stock_transfer.read",
+              "inventory.stock_transfer.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/inventory.stock_count/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "inventory.stock_count.read",
+              "inventory.stock_count.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/inventory.stock_count_gain/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "inventory.stock_count_gain.read",
+              "inventory.stock_count_gain.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/inventory.stock_count_loss/exact-R+A",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "PUT",
+          "pathname": "/api/system/roles/MEM_ROLE/permissions",
+          "query": {},
+          "body": {
+            "permissionCodes": [
+              "inventory.stock_count_loss.read",
+              "inventory.stock_count_loss.audit"
+            ]
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/missing-R/create",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/missing-R/audit",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/missing-R/reverse",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/missing-R/delete",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/new-role-empty",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        },
+        {
+          "method": "POST",
+          "pathname": "/api/system/roles",
+          "query": {},
+          "body": {
+            "code": "MEM_NEW",
+            "name": "内存空角色",
+            "permissionCodes": []
+          },
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    },
+    {
+      "id": "matrix/revoked-management-direct-save",
+      "passed": true,
+      "cleanup": {
+        "pendingBeforeDrain": 0,
+        "queue": 0,
+        "pending": 0,
+        "listeners": 0,
+        "timers": 0
+      },
+      "http": [
+        {
+          "method": "GET",
+          "pathname": "/api/system/role-permissions",
+          "query": {},
+          "body": null,
+          "owner": {
+            "sessionKey": "[\"memory-actor-a\",1]",
+            "accountSetKey": "MEM-TENANT-A"
+          }
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "remainingHarnesses": 0,
+    "errors": []
+  }
+}

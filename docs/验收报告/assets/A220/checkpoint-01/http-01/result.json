@@ -1,0 +1,29 @@
+{
+  "command": [
+    "bash",
+    "scripts/backend-test.sh",
+    "-q",
+    "-Dtest=A220RegisteredHttpPermissionIntegrationTest",
+    "test"
+  ],
+  "startedAt": "2026-10-05T18:03:28.104552+00:00",
+  "finishedAt": "2026-10-05T18:04:02.095813+00:00",
+  "elapsedSeconds": 33.991,
+  "exitCode": 1,
+  "inputChanges": [],
+  "freshReports": true,
+  "counts": [
+    {
+      "tests": 19,
+      "failures": 14,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "ownedMigrationDatabasesRemain": [],
+  "ownedHttpFixturesRemain": [],
+  "platformTableChanges": [],
+  "originalResourcesUnchanged": true,
+  "secretRedactions": 0,
+  "status": "FAIL"
+}

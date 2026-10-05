@@ -3,6 +3,7 @@ package com.jdy.erp.shared.application;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.jdy.erp.system.security.CurrentPermissionService;
 import com.jdy.erp.system.security.CurrentSessionService;
@@ -16,6 +17,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class DocumentLockService {
     private static final int LOCK_TIMEOUT_MINUTES = 30;
     private static final String OVERRIDE_PERMISSION = "document.lock.override";
+    // Authorization-only registrations must not silently create lock capabilities.
+    private static final Set<String> LOCK_TYPES = Set.of(
+        "salesQuote", "salesOrder", "deliveryNotice", "salesOut", "salesReturn",
+        "purchaseOrder", "purchaseIn", "purchaseReturn", "receipt", "payment",
+        "productionTask", "materialIssue", "materialReturn", "materialScrap", "productIn",
+        "otherStockIn", "otherStockOut", "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"
+    );
     private final JdbcTemplate jdbcTemplate;
     private final CurrentSessionService currentSessionService;
     private final CurrentPermissionService permissionService;
@@ -216,7 +224,8 @@ public class DocumentLockService {
     }
 
     boolean supportsDocumentType(String documentType) {
-        return documentPermissionPolicy.supportedDocumentTypes().contains(documentType);
+        return documentType != null && LOCK_TYPES.contains(documentType)
+            && documentPermissionPolicy.supportedDocumentTypes().contains(documentType);
     }
 
     private boolean isSupported(String documentType) {

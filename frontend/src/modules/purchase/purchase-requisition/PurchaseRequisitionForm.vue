@@ -1,5 +1,8 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.billNo"
+    v-if="canRead"
+    :can-create="canCreate"
     :title="title"
     subtitle=""
     :show-subtitle="false"
@@ -67,7 +70,7 @@
       <PurchasePlanningEntryTable
         mode="requisition"
         :lines="entryLines"
-        :is-draft="isDraft"
+        :is-draft="canEdit"
         :supplier-options="supplierLookupOptions"
         :active-supplier-lookup-index="activeSupplierLookupIndex"
         :supplier-lookup-cursor="supplierLookupCursor"
@@ -95,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, computed, onMounted, reactive, ref } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import StandardDocument from "../../../components/StandardDocument.vue";
@@ -111,6 +114,9 @@ import {
 } from "../../../services/purchasePlanningApi";
 import PurchasePlanningEntryTable, { type PurchasePlanningEntryLine } from "./PurchasePlanningEntryTable.vue";
 
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { useSessionStore } from "../../../stores/session";
+
 const props = defineProps<{
   title: string;
   dirty: boolean;
@@ -121,6 +127,23 @@ const emit = defineEmits<{
   clearDirty: [];
   showExisting: [];
 }>();
+
+const session = useSessionStore();
+const active = ref(true);
+const canRead = computed(() => hasAction("read"));
+const canCreate = computed(() => hasAction("create"));
+let accessEpoch = 0;
+function hasAction(action: DocumentPermissionAction) {
+  return active.value && hasDocumentPermission(session.hasPermission, "purchaseRequisition", action);
+}
+function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
+  return epoch === accessEpoch && hasAction(action);
+}
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  accessEpoch += 1;
+  closeSupplierLookup(); closeSupplierSelector();
+}, { flush: "sync" });
+onBeforeUnmount(() => { active.value = false; accessEpoch += 1; closeSupplierLookup(); closeSupplierSelector(); });
 
 const message = ref("");
 const status = ref("DRAFT");
@@ -145,12 +168,13 @@ const entryLines = ref<PurchasePlanningEntryLine[]>([]);
 
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => status.value === "DRAFT");
+const canEdit = computed(() => isDraft.value && canCreate.value);
 const hasValidLines = computed(() => entryLines.value.length > 0
   && entryLines.value.every((line) => Boolean(line.id) && Number(line.qty) > 0));
-const canSave = computed(() => Boolean(form.billNo) && isDraft.value && hasValidLines.value);
-const canAudit = computed(() => Boolean(form.billNo) && !props.dirty && isDraft.value);
-const canReverse = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
-const canPushDown = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canSave = computed(() => Boolean(form.billNo) && canEdit.value && hasValidLines.value);
+const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canPushDown = computed(() => canRead.value && hasDocumentPermission(session.hasPermission, "purchasePlan", "create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function startNew() {
   closeSupplierLookup();
@@ -159,12 +183,14 @@ function startNew() {
 }
 
 async function loadDocument(billNo: string) {
+  if (!canRead.value) return false;
+  const requestEpoch = ++accessEpoch;
   closeSupplierLookup();
   closeSupplierSelector();
   const requestSeq = detailRequestSeq + 1;
   detailRequestSeq = requestSeq;
   const result = await fetchPurchaseRequisitionDetail(billNo);
-  if (requestSeq !== detailRequestSeq) {
+  if (!accessStillCurrent(requestEpoch) || requestSeq !== detailRequestSeq) {
     return false;
   }
   if (!result.ok || !result.data) {
@@ -178,11 +204,13 @@ async function loadDocument(billNo: string) {
 }
 
 function markDirty() {
+  if (!canEdit.value) return;
   emit("markDirty");
   message.value = "";
 }
 
 function removeLine(index: number) {
+  if (!canEdit.value) return;
   if (!isDraft.value || !entryLines.value[index]) {
     return;
   }
@@ -193,6 +221,7 @@ function removeLine(index: number) {
 }
 
 function openSupplierSelector(index: number) {
+  if (!canEdit.value) return;
   if (!isDraft.value || !entryLines.value[index]) {
     return;
   }
@@ -209,6 +238,7 @@ function closeSupplierSelector() {
 }
 
 function selectSupplier(option: MasterOption) {
+  if (!canEdit.value) return;
   const index = supplierSelectorLineIndex.value;
   if (index == null || !entryLines.value[index]) {
     closeSupplierSelector();
@@ -220,6 +250,7 @@ function selectSupplier(option: MasterOption) {
 }
 
 function applySupplierOption(option: MasterOption, index: number) {
+  if (!canEdit.value) return;
   if (!isEligibleSupplierOption(option)) {
     message.value = `供应商 ${text(option.code)} 未审核或已禁用，不能用于采购申请`;
     return false;
@@ -236,6 +267,7 @@ function applySupplierOption(option: MasterOption, index: number) {
 }
 
 function handleSupplierInput(keyword: string, index: number) {
+  if (!canEdit.value) return;
   const line = entryLines.value[index];
   if (!line || !isDraft.value) {
     return;
@@ -246,6 +278,8 @@ function handleSupplierInput(keyword: string, index: number) {
 }
 
 async function searchSupplierOptions(keyword: string, index: number) {
+  if (!canEdit.value) return;
+  const requestEpoch = accessEpoch;
   if (!isDraft.value || !entryLines.value[index]) {
     return;
   }
@@ -267,7 +301,7 @@ async function searchSupplierOptions(keyword: string, index: number) {
       auditStatus: { operator: "等于", value: "已审核" }
     }
   });
-  if (requestSeq !== supplierLookupRequestSeq || activeSupplierLookupIndex.value !== index) {
+  if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== supplierLookupRequestSeq || activeSupplierLookupIndex.value !== index) {
     return;
   }
   supplierLookupOptions.value = result.ok && result.data
@@ -277,6 +311,7 @@ async function searchSupplierOptions(keyword: string, index: number) {
 }
 
 function handleSupplierKeydown(event: KeyboardEvent, index: number) {
+  if (!canEdit.value) return;
   if (event.isComposing) {
     return;
   }
@@ -307,6 +342,7 @@ function handleSupplierKeydown(event: KeyboardEvent, index: number) {
 }
 
 function selectInlineSupplier(option: MasterOption, index: number) {
+  if (!canEdit.value) return;
   applySupplierOption(option, index);
 }
 
@@ -346,6 +382,8 @@ function isEligibleSupplierOption(option: MasterOption) {
 }
 
 async function save() {
+  if (!canSave.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || !isDraft.value) {
     return;
   }
@@ -362,6 +400,7 @@ async function save() {
       supplierCode: line.supplierCode.trim()
     }))
   });
+  if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请保存失败。";
     return;
@@ -372,27 +411,36 @@ async function save() {
 }
 
 async function audit() {
+  if (!canAudit.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || !isDraft.value) {
     return;
   }
   const result = await auditPurchaseRequisition(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyLifecycleResult(result, "采购申请已审核");
 }
 
 async function reverse() {
+  if (!canReverse.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
   const result = await reversePurchaseRequisition(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyLifecycleResult(result, "采购申请已反审核，状态回到草稿");
 }
 
 async function pushDown() {
+  if (!canPushDown.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
   const billNo = form.billNo;
   const result = await pushDownPurchaseRequisition(billNo);
+  if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok || !result.data) {
     message.value = result.message || "采购申请下推失败。";
     return;
@@ -400,7 +448,9 @@ async function pushDown() {
   const purchasePlans = Array.isArray(result.data.purchasePlans) ? result.data.purchasePlans : [];
   const planNumbers = purchasePlans.map((plan) => text(plan.billNo)).filter(Boolean);
   const successMessage = `已按供应商下推采购计划 ${purchasePlans.length} 张${planNumbers.length ? `（${planNumbers.join("、")}）` : ""}`;
+  const refreshEpoch = accessEpoch + 1;
   const refreshed = await loadDocument(billNo);
+  if (!accessStillCurrent(refreshEpoch)) return;
   message.value = refreshed ? successMessage : `${successMessage}；详情刷新失败，请重新打开本单。`;
 }
 

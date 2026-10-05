@@ -1,0 +1,852 @@
+{
+  "task": "A220",
+  "runId": "independent-02",
+  "startedAt": "2026-10-05T17:20:37.929Z",
+  "status": "PASS",
+  "mode": "actual-setup-and-composable-permission-contract",
+  "provenance": {
+    "setup": "Complete current SFC setup compiled with @vue/compiler-sfc; ordinary compiler return bindings inspected through the mounted Vue instance.",
+    "composables": "Actual exported composables called inside a real mounted Vue setup.",
+    "session": "Actual stores/session.ts refs and hasPermission; actual app/documentPermissions.ts; neither is mocked.",
+    "renderer": "Real Vue custom in-memory renderer with mounted, watch, nextTick and beforeUnmount.",
+    "replaced": [
+      "Child visual components and template rendering",
+      "API transport functions with call-recording controlled responses"
+    ],
+    "expectations": "Fixed role codes and expected capabilities written independently of production permission mapping.",
+    "rawCredentials": false,
+    "realNetworkCalls": 0
+  },
+  "limits": [
+    "This is a deterministic frontend contract, not browser, HTTP authorization, database, lock-transport, migration or full-regression acceptance.",
+    "It executes setup and action handlers; it does not render or click StandardDocument or EntryTable templates.",
+    "Service transport is replaced. Source-projection payload minimization, backend scope and dedicated BOM permissions require separate gates.",
+    "Controlled late detail responses cover each of the seven entries; this does not enumerate every asynchronous candidate/output helper."
+  ],
+  "checks": [
+    {
+      "name": "outsourcing fixed empty action matrix",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing fixed R action matrix",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing fixed RC action matrix",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing fixed RA action matrix",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing fixed RV action matrix",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing fixed RD action matrix",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing create without R fails closed",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing audit without R fails closed",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing reverse without R fails closed",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing delete without R fails closed",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition fixed empty action matrix",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition fixed R action matrix",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition fixed RC action matrix",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition fixed RA action matrix",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition fixed RV action matrix",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition fixed RD action matrix",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition create without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition audit without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition reverse without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition delete without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan fixed empty action matrix",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan fixed R action matrix",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan fixed RC action matrix",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan fixed RA action matrix",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan fixed RV action matrix",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan fixed RD action matrix",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan create without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan audit without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan reverse without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan delete without R fails closed",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan fixed empty action matrix",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan fixed R action matrix",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan fixed RC action matrix",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan fixed RA action matrix",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan fixed RV action matrix",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan fixed RD action matrix",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan create without R fails closed",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan audit without R fails closed",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan reverse without R fails closed",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan delete without R fails closed",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask fixed empty action matrix",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask fixed R action matrix",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask fixed RC action matrix",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask fixed RA action matrix",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask fixed RV action matrix",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask fixed RD action matrix",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask create without R fails closed",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask audit without R fails closed",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask reverse without R fails closed",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask delete without R fails closed",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "salesOut fixed empty action matrix",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut fixed R action matrix",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut fixed RC action matrix",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut fixed RA action matrix",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut fixed RV action matrix",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut fixed RD action matrix",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut create without R fails closed",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut audit without R fails closed",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut reverse without R fails closed",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut delete without R fails closed",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap fixed empty action matrix",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap fixed R action matrix",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap fixed RC action matrix",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap fixed RA action matrix",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap fixed RV action matrix",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap fixed RD action matrix",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap create without R fails closed",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap audit without R fails closed",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap reverse without R fails closed",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap delete without R fails closed",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "outsourcing workOrder saved RA audit never saves",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing workOrder unsaved or RC cannot audit",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing issue saved RA audit never saves",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing issue unsaved or RC cannot audit",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing receipt saved RA audit never saves",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing receipt unsaved or RC cannot audit",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing return saved RA audit never saves",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing return unsaved or RC cannot audit",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing scrap saved RA audit never saves",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing scrap unsaved or RC cannot audit",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "unknown outsourcing kind fails closed",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition startNew preserves generated-only capability",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan startNew preserves generated-only capability",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "production plan compound push uses only production R+C",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "production task push requires target create and retains source read",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask void confirmation rechecks revoked D",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "salesOut void confirmation rechecks revoked D",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap void confirmation rechecks revoked D",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut reverse confirmation rechecks revoked V",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut delete confirmation rechecks revoked D",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap reverse confirmation rechecks revoked V",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap delete confirmation rechecks revoked D",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "sales unknown risky action cannot fall back to reverse",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "sales red reverse requires V and does not require C",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "production task close uses A and rechecks confirmation",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "production task freeze uses A and rechecks confirmation",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "material scrap stock actions fixed empty",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "material scrap stock actions fixed R",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "material scrap stock actions fixed RC",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "material scrap stock actions fixed RA",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "material scrap stock actions fixed RV",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "material scrap stock actions fixed RD",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "material scrap shared entry uses real R/C and current tenant",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "outsourcing late detail discarded after read-revoked",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing late detail discarded after permission-ABA",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing late detail discarded after tenant-ABA",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing late detail discarded after session-ABA",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "outsourcing late detail discarded after unmount",
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition late detail discarded after read-revoked",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition late detail discarded after permission-ABA",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition late detail discarded after tenant-ABA",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition late detail discarded after session-ABA",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "requisition late detail discarded after unmount",
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan late detail discarded after read-revoked",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan late detail discarded after permission-ABA",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan late detail discarded after tenant-ABA",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan late detail discarded after session-ABA",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "purchasePlan late detail discarded after unmount",
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan late detail discarded after read-revoked",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan late detail discarded after permission-ABA",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan late detail discarded after tenant-ABA",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan late detail discarded after session-ABA",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionPlan late detail discarded after unmount",
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask late detail discarded after read-revoked",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask late detail discarded after permission-ABA",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask late detail discarded after tenant-ABA",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask late detail discarded after session-ABA",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "productionTask late detail discarded after unmount",
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "passed": true
+    },
+    {
+      "name": "salesOut late detail discarded after read-revoked",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut late detail discarded after permission-ABA",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut late detail discarded after tenant-ABA",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut late detail discarded after session-ABA",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "salesOut late detail discarded after unmount",
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap late detail discarded after read-revoked",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap late detail discarded after permission-ABA",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap late detail discarded after tenant-ABA",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap late detail discarded after session-ABA",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    },
+    {
+      "name": "materialScrap late detail discarded after unmount",
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-10-05T17:20:38.328Z",
+  "sources": [
+    {
+      "file": "frontend/src/app/documentLifecyclePolicy.ts",
+      "sha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793"
+    },
+    {
+      "file": "frontend/src/app/documentModel.ts",
+      "sha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a"
+    },
+    {
+      "file": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "file": "frontend/src/app/entryPaste.ts",
+      "sha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9"
+    },
+    {
+      "file": "frontend/src/app/sourceSelectorLifecycle.ts",
+      "sha256": "171ebf5c89a8cc6f58b0beaf77eeb1c24230f24d29fda3c233c873897a20013b"
+    },
+    {
+      "file": "frontend/src/app/taxAmounts.ts",
+      "sha256": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5"
+    },
+    {
+      "file": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+      "sha256": "c056d75455802de1aae47f2b6bc0255070de58314c9df8546ffd8707ecc390bb"
+    },
+    {
+      "file": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+      "sha256": "15966c8fe2831d87e61886800e7efbf89e41f33399743aa3c4ec1c5ca451ca63"
+    },
+    {
+      "file": "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+      "sha256": "e2aeb1c806415f813118b488d473bf96cfe4fe9985d701ae40c1f1ff3a69d5d2"
+    },
+    {
+      "file": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "sha256": "75b4ef9b19e418d450f6eb7f7f95da88efeebbbf6bcdd49da3344917d48b0471"
+    },
+    {
+      "file": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+      "sha256": "817ae6bc38106594cb35f93c202ce729c40ffda9917faace2adc35d591dadc32"
+    },
+    {
+      "file": "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+      "sha256": "a0f7b5b442d01204aa5f0d7a7c7f2d14a65c815302379f35e355dcd513979edd"
+    },
+    {
+      "file": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+      "sha256": "9ad66fd191897b45599d3673ba7f900d09d9009983b9776b74c27e2de9a0dfae"
+    },
+    {
+      "file": "frontend/src/stores/session.ts",
+      "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac"
+    }
+  ],
+  "sourceFileCount": 14,
+  "requiredProductFiles": [
+    "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+    "frontend/src/modules/purchase/purchase-requisition/PurchaseRequisitionForm.vue",
+    "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+    "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+    "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+    "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+    "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts"
+  ],
+  "count": 138,
+  "passed": 138,
+  "failed": 0,
+  "toolVersions": {
+    "node": "v26.5.1",
+    "vue": "3.5.38",
+    "typescript": "5.9.3",
+    "compilerSfc": "3.5.38"
+  },
+  "script": {
+    "file": "scripts/a220-independent-form-permission-contract.mjs",
+    "sha256": "e0afe303fd347bfc88482e4f3e805a06d83e264ba01d4ea305fa6ebf6348d750"
+  },
+  "observedApiFunctions": [
+    "auditDocument",
+    "auditMaterialScrap",
+    "auditOutsourcingIssue",
+    "auditOutsourcingReceipt",
+    "auditOutsourcingReturn",
+    "auditOutsourcingScrap",
+    "auditOutsourcingWorkOrder",
+    "auditProductionPlan",
+    "auditProductionTask",
+    "auditPurchasePlan",
+    "auditPurchaseRequisition",
+    "createProductionPlan",
+    "createProductionTask",
+    "deleteDocument",
+    "deleteMaterialScrap",
+    "deletePurchasePlanDraft",
+    "fetchDocumentDetail",
+    "fetchMaterialScrapDetail",
+    "fetchOutsourcingIssue",
+    "fetchOutsourcingReceipt",
+    "fetchOutsourcingReturn",
+    "fetchOutsourcingScrap",
+    "fetchOutsourcingWorkOrder",
+    "fetchProductionPlanDetail",
+    "fetchProductionTaskDetail",
+    "fetchPurchasePlanDetail",
+    "fetchPurchaseRequisitionDetail",
+    "lifecycleProductionTask",
+    "pushDownProductionPlan",
+    "pushDownProductionTaskMaterialIssue",
+    "redReverseDocument",
+    "reverseDocument",
+    "reverseMaterialScrap",
+    "reverseOutsourcingWorkOrder",
+    "reverseProductionPlan",
+    "reverseProductionTask",
+    "reversePurchasePlan",
+    "reversePurchaseRequisition",
+    "reverseStockInMaterialScrap",
+    "saveDocumentDraft",
+    "saveMaterialScrapDraft",
+    "saveOutsourcingWorkOrder",
+    "savePurchaseRequisitionDraft",
+    "stockInMaterialScrap",
+    "voidDocumentHardened",
+    "voidProductionTask"
+  ],
+  "cleanup": {
+    "mountedAppsRemaining": 0
+  }
+}

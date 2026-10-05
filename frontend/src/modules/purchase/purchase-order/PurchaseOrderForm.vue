@@ -16,6 +16,9 @@
     :is-document-form="true"
     :is-stock-document-form="false"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-void="document.canVoid.value"
@@ -29,7 +32,7 @@
     :show-unfreeze="document.showCloseFreezeActions.value"
     :can-delete="document.canDelete.value"
     :show-source-select="true"
-    :can-source-select="document.isDraft.value"
+    :can-source-select="document.canEdit.value"
     source-select-label="选源单"
     source-select-test-id="purchase-open-source-selector"
     :source-actions-wide="true"
@@ -118,7 +121,7 @@
         <span>币种</span>
         <select
           v-model="document.form.currency"
-          :disabled="locked || !document.isDraft.value"
+          :disabled="locked || !document.canEdit.value"
           data-testid="purchase-order-currency"
           @change="document.markDirty"
         >
@@ -244,6 +247,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectablePurchaseOrderLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorLineKey,
   fetchRows: (query) => fetchSelectablePurchaseRequisitionLines(document.form.partyCode, query),
   quantityField: "remainingQty",
@@ -315,7 +320,8 @@ const dialogHandlers = {
 function noop() {}
 
 async function openSourceSelector() {
-  if (!document.isDraft.value) {
+  if (!document.canEdit.value || props.locked) return;
+  if (!document.canEdit.value) {
     return;
   }
   const supplierCode = document.form.partyCode.trim();
@@ -331,6 +337,8 @@ function closeSourceSelector() {
 }
 
 function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条采购申请明细。";

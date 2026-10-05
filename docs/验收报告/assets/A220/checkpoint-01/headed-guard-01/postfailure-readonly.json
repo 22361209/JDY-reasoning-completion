@@ -1,0 +1,7 @@
+{
+  "observedAt": "2026-10-05T20:19:19.698765+00:00",
+  "matchingProcesses": [],
+  "newContractTempRootsRemaining": [],
+  "canonicalSuiteLockPresent": false,
+  "scope": "Read-only process/temp-root check after failed direct contract; no ERP business data touched by this command."
+}

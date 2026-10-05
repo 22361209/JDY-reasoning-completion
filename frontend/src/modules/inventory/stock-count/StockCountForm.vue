@@ -16,6 +16,8 @@
     :is-document-form="true"
     :is-stock-document-form="variant !== 'count'"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
     :source-fixed-quantities="sourceAdjustment"
     :source-actions-wide="true"
     :source-order-no-head-readonly="sourceAdjustment"

@@ -1,0 +1,1 @@
+{"command": ["bash", "scripts/backend-test.sh", "-q", "-Dtest=A220RegisteredHttpPermissionIntegrationTest", "test"], "startedAt": "2026-10-05T18:03:28.104552+00:00", "expectedTests": 19}

@@ -16,6 +16,9 @@
     :is-document-form="true"
     :is-stock-document-form="false"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="false"
@@ -31,7 +34,7 @@
     :show-delete="document.showDelete.value"
     :can-delete="document.canDelete.value"
     :show-source-select="true"
-    :can-source-select="document.isDraft.value"
+    :can-source-select="document.canEdit.value"
     source-select-label="选源单"
     source-select-test-id="delivery-notice-open-source-selector"
     :show-push-down="showPushDownSalesOut"
@@ -147,6 +150,7 @@
 </template>
 
 <script setup lang="ts">
+import { hasDocumentPermission } from "../../../app/documentPermissions";
 import { computed } from "vue";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -187,7 +191,7 @@ const document = useDeliveryNoticeDocument({
 });
 
 const showPushDownSalesOut = computed(() => document.form.status === "AUDITED" && document.form.lines.some((line) => Number(line.remainingQty ?? line.qty ?? 0) > 0));
-const canPushDownSalesOut = computed(() => showPushDownSalesOut.value && props.hasPermission("sales.out.audit"));
+const canPushDownSalesOut = computed(() => showPushDownSalesOut.value && document.canRead.value && hasDocumentPermission(props.hasPermission, "salesOut", "create"));
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   { key: "billNo", title: "销售订单", width: 150, visible: true },
@@ -206,6 +210,8 @@ const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
 ];
 const sourceSelector = useSourceSelectorLifecycle<SelectableSalesOrderLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorLineKey,
   fetchRows: (query) => fetchSelectableSalesOrderLines(document.form.partyCode, query),
   quantityField: "remainingQty",
@@ -279,6 +285,7 @@ const dialogHandlers = {
 };
 
 async function openSourceSelector() {
+  if (!document.canEdit.value || props.locked) return;
   const customerCode = document.form.partyCode.trim();
   if (!customerCode) {
     document.message.value = "请先在单头选择客户，再从该客户的已审核销售订单中选源单。";
@@ -292,6 +299,8 @@ function closeSourceSelector() {
 }
 
 function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const selectedLines = sourceSelector.selectedRowList.value;
   if (selectedLines.length === 0) {
     sourceSelectorMessage.value = "请至少勾选一条销售订单明细。";

@@ -1,4 +1,4 @@
-import { computed, reactive, ref, type Ref } from "vue";
+import { computed, onBeforeUnmount, watch, reactive, ref, type Ref } from "vue";
 import { documentLifecycleStatusLabel } from "../../../app/documentLifecyclePolicy";
 import { voidDocumentHardened, type DocumentDetail } from "../../../services/documentApi";
 import {
@@ -13,6 +13,9 @@ import {
   type MaterialScrapDocument,
   type MaterialScrapLine
 } from "../../../services/productionApi";
+
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { useSessionStore } from "../../../stores/session";
 
 type PendingAction = "reverse" | "delete" | "void" | "stockIn" | "reverseStockIn" | "";
 
@@ -105,7 +108,9 @@ export function resetMaterialScrapRuntime(accountSetKey?: string) {
 }
 
 export function startNewMaterialScrapSharedRuntime(accountSetKey: string) {
-  if (!accountSetKey) return false;
+  const session = useSessionStore();
+  if (!accountSetKey || accountSetKey !== (session.accountSetId.value || session.accountSetCode.value)
+    || !hasDocumentPermission(session.hasPermission, "materialScrap", "create")) return false;
   const target = materialScrapSharedRuntime(accountSetKey);
   if (target.saving.value || target.operationInFlight.value || target.previewing.value) return false;
   target.epoch.value += 1;
@@ -124,7 +129,9 @@ export function applyMaterialScrapSharedDetail(
   expectedBillNo: string,
   loadedMessage = ""
 ) {
-  if (!accountSetKey) return false;
+  const session = useSessionStore();
+  if (!accountSetKey || accountSetKey !== (session.accountSetId.value || session.accountSetCode.value)
+    || !hasDocumentPermission(session.hasPermission, "materialScrap", "read")) return false;
   const payload = detail as MaterialScrapDetail;
   const document = normalizeDocument(payload.document ?? {});
   if (!expectedBillNo || document.billNo !== expectedBillNo) return false;
@@ -144,26 +151,43 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   const shared = materialScrapSharedRuntime(ownerAccountSetKey);
   const { state, message, pendingAction, voidReason, voidUsername, voidPassword, saving, operationInFlight, previewing, dirty } = shared;
 
+  const session = useSessionStore();
+  const active = ref(true);
+  const canRead = computed(() => hasAction("read"));
+  const canCreate = computed(() => hasAction("create"));
+  let accessEpoch = 0;
+  let operationAccessEpoch = 0;
+  let detailRequestSeq = 0;
+  function hasAction(action: DocumentPermissionAction) {
+    return active.value && hasDocumentPermission(runtime.hasPermission, "materialScrap", action);
+  }
+  watch(() => [runtime.accountSetKey(), session.masterDataSessionKey.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
+    accessEpoch += 1;
+    detailRequestSeq += 1;
+    clearMaterialScrapSharedActionState(shared);
+  }, { flush: "sync" });
+  onBeforeUnmount(() => { active.value = false; accessEpoch += 1; detailRequestSeq += 1; });
+
   const mutationInFlight = computed(() => saving.value || operationInFlight.value || previewing.value);
-  const editable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value);
+  const draftActionable = computed(() => state.document.status === "DRAFT" && !runtime.isLocked() && !mutationInFlight.value);
+  const editable = computed(() => canCreate.value && draftActionable.value);
   const persisted = computed(() => Boolean(state.document.billNo));
-  const hasPermission = computed(() => runtime.hasPermission("production.document.audit"));
-  const canSave = computed(() => !saving.value && editable.value && hasPermission.value && Boolean(state.document.sourceIssueNo) && state.lines.length > 0);
+  const canSave = computed(() => !saving.value && editable.value && canCreate.value && Boolean(state.document.sourceIssueNo) && state.lines.length > 0);
   const canSourceSelect = computed(() => editable.value && !persisted.value);
-  const canAudit = computed(() => editable.value && persisted.value && hasPermission.value && !dirty.value && !mutationInFlight.value);
+  const canAudit = computed(() => draftActionable.value && persisted.value && hasAction("audit") && !dirty.value && !mutationInFlight.value);
   const canReverse = computed(() => (
     state.document.status === "AUDITED" &&
     state.document.stockInStatus !== "STOCKED_IN" &&
-    hasPermission.value &&
+    hasAction("reverse") &&
     !runtime.isLocked() &&
     !mutationInFlight.value
   ));
-  const canVoid = computed(() => editable.value && persisted.value && hasPermission.value && !mutationInFlight.value);
-  const canDelete = computed(() => editable.value && persisted.value && hasPermission.value && !mutationInFlight.value);
+  const canVoid = computed(() => draftActionable.value && persisted.value && hasAction("delete") && !mutationInFlight.value);
+  const canDelete = computed(() => draftActionable.value && persisted.value && hasAction("delete") && !mutationInFlight.value);
   const hasStockInLines = computed(() => state.lines.some((line) => line.isStockIn));
   const showStockAction = computed(() => state.document.status === "AUDITED" && hasStockInLines.value);
   const stockActionLabel = computed(() => state.document.stockInStatus === "STOCKED_IN" ? "撤销报废入库" : "报废入库");
-  const canStockAction = computed(() => showStockAction.value && hasPermission.value && !runtime.isLocked() && !mutationInFlight.value);
+  const canStockAction = computed(() => showStockAction.value && hasAction(state.document.stockInStatus === "STOCKED_IN" ? "reverse" : "audit") && !runtime.isLocked() && !mutationInFlight.value);
   const canConfirmPendingAction = computed(() => pendingActionAllowed(pendingAction.value));
   const statusLabel = computed(() => documentLifecycleStatusLabel(
     state.document.status,
@@ -186,6 +210,9 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   } as Record<string, string>)[pendingAction.value] ?? "");
 
   function startNew() {
+    if (!canCreate.value || mutationInFlight.value) return;
+    shared.epoch.value += 1;
+    detailRequestSeq += 1;
     replaceState(blankState());
     clearMaterialScrapSharedActionState(shared);
     message.value = "请先选择已审核且仍有可报废数量的生产领料单。";
@@ -193,10 +220,13 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   async function loadByBillNo(billNo: string, loadedMessage = "") {
+    if (!canRead.value || !accountSetStillCurrent()) return;
+    const requestAccessEpoch = accessEpoch;
+    const requestSeq = ++detailRequestSeq;
     const normalized = billNo.trim();
     if (!normalized) return;
     const result = await fetchMaterialScrapDetail(normalized);
-    if (!accountSetStillCurrent()) return;
+    if (!canRead.value || requestAccessEpoch !== accessEpoch || requestSeq !== detailRequestSeq || !accountSetStillCurrent()) return;
     if (!result.ok || !result.data) {
       message.value = result.message || "材料报废单加载失败。";
       return;
@@ -205,6 +235,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function applyDetail(detail: MaterialScrapDetail | DocumentDetail, loadedMessage = "", _sourceLineNo: number | null = null) {
+    if (!canRead.value || !accountSetStillCurrent()) return;
     const payload = detail as MaterialScrapDetail;
     const document = normalizeDocument(payload.document ?? {});
     const lines = Array.isArray(payload.lines) ? payload.lines.map(normalizeLine) : [];
@@ -216,6 +247,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function applyPreview(detail: MaterialScrapDetail) {
+    if (!canCreate.value || !accountSetStillCurrent()) return;
     const previewDocument = normalizeDocument(detail.document ?? {});
     previewDocument.billNo = "";
     previewDocument.status = "DRAFT";
@@ -252,11 +284,11 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
           targetWarehouseCode: line.isStockIn ? line.targetWarehouseCode.trim() : undefined
         }))
       });
+      if (!operationStillCurrent(requestEpoch)) return;
       if (!result.ok || !result.data) {
         message.value = result.message || "材料报废草稿保存失败。";
         return;
       }
-      if (!operationStillCurrent(requestEpoch)) return;
       const savedHeader = result.data as Partial<MaterialScrapDocument>;
       const billNo = stringValue(savedHeader.billNo || state.document.billNo);
       state.document = normalizeDocument({ ...state.document, ...savedHeader, billNo });
@@ -304,7 +336,7 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function requestAction(action: PendingAction) {
-    if (!action || mutationInFlight.value) return;
+    if (!action || mutationInFlight.value || !pendingActionAllowed(action)) return;
     pendingAction.value = action;
     voidReason.value = "";
     voidUsername.value = "";
@@ -359,7 +391,8 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
       }
       cancelAction();
       if (action === "delete") {
-        startNew();
+        replaceState(blankState());
+        setMaterialScrapSharedDirty(shared, false);
         message.value = `已删除材料报废草稿 ${billNo}。`;
         return;
       }
@@ -423,20 +456,21 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   function accountSetStillCurrent() {
-    return runtime.accountSetKey() === ownerAccountSetKey && sharedRuntime === shared;
+    return active.value && canRead.value && runtime.accountSetKey() === ownerAccountSetKey && sharedRuntime === shared;
   }
 
   function beginOperationEpoch() {
+    operationAccessEpoch = accessEpoch;
     shared.epoch.value += 1;
     return shared.epoch.value;
   }
 
   function operationStillCurrent(epoch: number) {
-    return accountSetStillCurrent() && shared.epoch.value === epoch;
+    return accountSetStillCurrent() && operationAccessEpoch === accessEpoch && shared.epoch.value === epoch;
   }
 
   function beginPreviewOperation() {
-    if (mutationInFlight.value) return 0;
+    if (!canSourceSelect.value || mutationInFlight.value) return 0;
     const epoch = beginOperationEpoch();
     previewing.value = true;
     syncMaterialScrapSharedBusy(shared);
@@ -449,6 +483,9 @@ export function useMaterialScrapDocument(runtime: RuntimeOptions) {
   }
 
   return {
+    canRead,
+    canCreate,
+    canEdit: editable,
     state,
     message,
     pendingAction,

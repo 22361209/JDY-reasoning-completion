@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.jdy.erp.inventory.application.InventoryPostingCommand;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
+import com.jdy.erp.shared.application.DocumentSourceProjection;
 import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.application.NumberingService;
 import com.jdy.erp.shared.application.OperationLogCommand;
@@ -449,8 +450,11 @@ public class OutsourcingDocumentAppService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> workOrderSources(String target) {
+        if (!"issue".equals(target) && !"receipt".equals(target)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不支持的委外加工来源用途");
+        }
         if ("receipt".equals(target)) {
-            return jdbcTemplate.queryForList("""
+            return DocumentSourceProjection.projectRows("outsourcing-work-order-receipt-source-selector", jdbcTemplate.queryForList("""
                 SELECT h.bill_no AS "billNo",
                        h.supplier_code_snapshot AS "supplierCode",
                        h.supplier_name_snapshot AS "supplierName",
@@ -467,9 +471,9 @@ public class OutsourcingDocumentAppService {
                   AND l.qty > l.received_qty
                 ORDER BY h.updated_at DESC
                 LIMIT 50
-                """);
+                """));
         }
-        return jdbcTemplate.queryForList("""
+        return DocumentSourceProjection.projectRows("outsourcing-work-order-issue-source-selector", jdbcTemplate.queryForList("""
             SELECT h.bill_no AS "billNo",
                    h.supplier_code_snapshot AS "supplierCode",
                    h.supplier_name_snapshot AS "supplierName",
@@ -487,12 +491,17 @@ public class OutsourcingDocumentAppService {
                      l.product_code_snapshot, l.product_name_snapshot, l.product_unit_snapshot, h.updated_at
             ORDER BY h.updated_at DESC
             LIMIT 50
-            """);
+            """));
     }
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> receiptSources(String target) {
-        return jdbcTemplate.queryForList("""
+        if (!"return".equals(target) && !"scrap".equals(target)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "不支持的委外入库来源用途");
+        }
+        var purpose = "return".equals(target)
+            ? "outsourcing-receipt-return-source-selector" : "outsourcing-receipt-scrap-source-selector";
+        return DocumentSourceProjection.projectRows(purpose, jdbcTemplate.queryForList("""
             SELECT h.bill_no AS "billNo",
                    h.source_work_order_no AS "sourceBillNo",
                    h.supplier_code_snapshot AS "supplierCode",
@@ -511,7 +520,7 @@ public class OutsourcingDocumentAppService {
               AND l.qty > l.returned_qty + l.scrapped_qty
             ORDER BY h.updated_at DESC
             LIMIT 50
-            """, validationService.optionalText(target));
+            """, validationService.optionalText(target)));
     }
 
     private Map<String, Object> pushReceiptAdjustment(String kind, String receiptBillNo, QtyRequest request) {

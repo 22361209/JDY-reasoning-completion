@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-10-05T20:11:24.447237+00:00",
+  "command": [
+    "node",
+    "scripts/regression-admin-credential-contract.mjs"
+  ],
+  "scope": "Static credential classifier and all existing adversarial cases plus exact A220 headed options; no browser/API/DB operation.",
+  "inputs": [
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "26d6791f106eec0a128a4773d7a50dabf7162c3c150b27850abb49c975614aa5"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "b18a782e9db5c56af2c86f57fce1394a238e5ffc445a4faa69a054ecac2f4bbf"
+    },
+    {
+      "path": "scripts/helpers/regression-child-process-guard.mjs",
+      "sha256": "9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e"
+    },
+    {
+      "path": "scripts/a220-document-role-regression.mjs",
+      "sha256": "0a352827122fa105bedee63fa294d2d1729fcdd727786978caec8a6c34b80174"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e"
+    }
+  ]
+}

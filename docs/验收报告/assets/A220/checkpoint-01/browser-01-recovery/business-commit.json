@@ -1,0 +1,65 @@
+{
+  "kind": "A220-owned-business-commit",
+  "runId": "cdca9249e5b04064947e51da7d6e078f",
+  "snapshotSha256": "1075dade066923f129445d569eed3a0401dbf892737637ef3999d7c8d0cf5b81",
+  "authorizationSha256": "d4926d20cd156a4ea44ac3c519468723dcad3d50c4980a25bc20e8c79ddae238",
+  "claimVerifierSha256": "a7f2f400f0573488a00462e9d7e11ce5b963d2811a6b4158a1725a5163159f33",
+  "rowIds": {
+    "inv_stock_txn": [],
+    "inv_stock_opening": [],
+    "inv_stock_balance": [],
+    "production_material_issue_line": [],
+    "production_material_issue": [],
+    "production_task_material_snapshot": [],
+    "production_task": [
+      "a4486be4-b775-4a15-b14d-af91bc5d4eb1"
+    ],
+    "prod_bom_line": [
+      "74763fbd-6f1f-4e8b-bcab-78bceb1c404d"
+    ],
+    "prod_bom": [
+      "4087f6ff-8407-4c15-b3b3-609e612b0cfa"
+    ],
+    "other_stock_in_line": [
+      "6751d871-84b7-490f-895d-baaf07daf6ae"
+    ],
+    "other_stock_in": [
+      "8b1aff81-8ba9-431d-a766-e05cb46c9412"
+    ],
+    "sales_order_line": [
+      "9e42671d-ee7e-47cc-8031-40937d3be7fc",
+      "b90a90d4-36fb-430d-88a2-40336ee9c447"
+    ],
+    "sales_order": [
+      "b41912db-e608-4a81-80b5-955a4227f59b",
+      "efbeeb44-5fd7-4f60-9463-632b73275021"
+    ],
+    "purchase_order_line": [],
+    "purchase_order": [],
+    "ar_receivable": [],
+    "ap_payable": [],
+    "md_product": [
+      "b782b2ee-fcc4-4d8a-875f-502f6fe7064d",
+      "bc400500-1884-4180-9243-c23cb75a75e3"
+    ],
+    "md_customer": [
+      "a6ac0be0-183d-48a5-820e-2495bd74d998"
+    ],
+    "md_supplier": [
+      "285f16f1-2588-47a5-bdb4-b2ff172d9d5a"
+    ],
+    "document_number_sequence": [
+      "207481c7-9ef9-4f1d-a5d0-52ee7c90d134",
+      "7b8052a4-e121-4542-b487-ec95a167a322",
+      "8cbbfae0-d7ea-40a7-aca4-ac971dcfe6b7"
+    ],
+    "sys_operation_log": [
+      "1a0e4a71-7b22-42e3-bd67-1d51963a668f",
+      "1b36b25e-da5f-47fe-94b6-2b987e3dc72f",
+      "84a6ec44-086d-46b5-a22f-5365d233c49d",
+      "fa3d70c2-03e4-4b1c-b57a-82bdd874213c"
+    ]
+  },
+  "externalUnchanged": true,
+  "allRowsDeleted": true
+}

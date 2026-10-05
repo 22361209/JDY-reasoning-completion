@@ -1,4 +1,5 @@
-import { computed, onBeforeUnmount, reactive, ref } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, watch } from "vue";
+import { useSessionStore } from "../../stores/session";
 import { exportReportRows, fetchReportRows } from "../../services/reportApi";
 import type {
   ReportDefinition,
@@ -9,6 +10,9 @@ import type {
 } from "../../modules/reports/reportTypes";
 
 export function useReportQuery(definition: ReportDefinition) {
+  const session = useSessionStore();
+  let unmounted = false;
+  const canRead = () => !unmounted && session.hasPermission(definition.permission);
   const initialDates = currentMonthDates();
   const filters = reactive<Record<string, string>>(emptyFilters(definition));
   const dateFrom = ref(initialDates.dateFrom);
@@ -42,7 +46,16 @@ export function useReportQuery(definition: ReportDefinition) {
   const generatedAt = computed(() => response.value?.generatedAt ?? "");
   const hasLoaded = computed(() => response.value !== null);
 
+  watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, JSON.stringify(session.permissionCodes.value)], () => {
+    invalidateRequests();
+    response.value = null;
+    exportMessage.value = "";
+    errorKind.value = canRead() ? "" : "forbidden";
+    errorMessage.value = canRead() ? "" : "当前账号没有此报表的读取权限。";
+  }, { flush: "sync" });
+
   onBeforeUnmount(() => {
+    unmounted = true;
     invalidateRequests();
   });
 
@@ -98,6 +111,7 @@ export function useReportQuery(definition: ReportDefinition) {
   }
 
   async function exportCsv() {
+    if (!canRead()) return;
     exportController?.abort();
     exportController = new AbortController();
     const serial = ++exportSerial;
@@ -106,7 +120,7 @@ export function useReportQuery(definition: ReportDefinition) {
     const exportQuery = response.value?.query ?? appliedQuery.value;
     try {
       const result = await exportReportRows(definition.reportKey, exportQuery, exportController.signal);
-      if (serial !== exportSerial) return;
+      if (!canRead() || serial !== exportSerial) return;
       if (!result.ok || !result.blob) {
         exportMessage.value = result.message;
         return;
@@ -122,7 +136,7 @@ export function useReportQuery(definition: ReportDefinition) {
       }
       exportMessage.value = `已引出 ${total.value} 行，与当前服务端筛选一致。`;
     } catch (error) {
-      if (!isAbort(error)) {
+      if (canRead() && serial === exportSerial && !isAbort(error)) {
         exportMessage.value = "网络异常，报表引出失败。请检查连接后重试。";
       }
     } finally {
@@ -146,6 +160,12 @@ export function useReportQuery(definition: ReportDefinition) {
   }
 
   async function loadAppliedQuery() {
+    if (!canRead()) {
+      response.value = null;
+      errorKind.value = "forbidden";
+      errorMessage.value = "当前账号没有此报表的读取权限。";
+      return;
+    }
     invalidateExportForQueryChange();
     queryController?.abort();
     queryController = new AbortController();
@@ -155,7 +175,7 @@ export function useReportQuery(definition: ReportDefinition) {
     errorMessage.value = "";
     try {
       const result = await fetchReportRows(definition.reportKey, appliedQuery.value, queryController.signal);
-      if (serial !== querySerial) return;
+      if (!canRead() || serial !== querySerial) return;
       if (!result.ok || !result.data) {
         response.value = null;
         errorKind.value = result.kind || "server";

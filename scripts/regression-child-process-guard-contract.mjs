@@ -518,6 +518,226 @@ for (const argv of [
   assert.equal(a208Vm.gitAllowed(argv), false, "the private A208 getter must not widen the public Git whitelist");
   a208IdentityPolicyCases += 1;
 }
+// A220 adds one headed entry. Exercise the real import-time proof, registry,
+// argv, executable-identity and environment functions with virtual external I/O.
+// This does not launch a browser or give the real contract process an A220 entry;
+// the unchanged signed-lease/headless fixture below still verifies installation.
+function a220GuardSource(pattern, label) {
+  const matches = [...guardSource.matchAll(new RegExp(pattern.source, "gm"))];
+  assert.equal(matches.length, 1, `the production ${label} must remain unique`);
+  return matches[0][0];
+}
+const a220BrowserFunctions = [
+  "fail", "resolveExpectedPlaywrightExecutable", "stableTrustedExecutableIdentity",
+  "assertTrustedExecutableIdentity", "playwrightArgumentsAreAllowed",
+  "playwrightBrowserLaunchIsAllowed", "guardedEnvironment"
+].map(name => a220GuardSource(new RegExp(`^function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?^\\}`), name)).join("\n");
+const a220BrowserConstants = [
+  [/^const a208InvocationProof = trustedObjectFreeze\(\{[\s\S]*?^\}\);/, "import proof"],
+  [/^const a220HeadedChromiumIsProven = [\s\S]*?;/, "headed entry proof"],
+  [/^const playwrightDefaultChromiumArguments = Object.freeze\(\[[\s\S]*?^\]\);/, "headless argv"],
+  [/^const playwrightA220HeadedChromiumArguments = Object.freeze\([\s\S]*?^\);/, "headed argv"],
+  [/^const expectedPlaywrightExecutable = [^\n]+/, "headless executable"],
+  [/^const expectedA220HeadedPlaywrightExecutable = [\s\S]*?;/, "headed executable"],
+  [/^const trustedExecutableIdentities = trustedObjectFreeze\(\{[\s\S]*?^\}\);/, "executable identities"],
+  [/^const controlEnvironmentNames = \[[\s\S]*?^\];/, "control environment"],
+  [/^const injectionEnvironmentNames = \[[\s\S]*?^\];/, "injection environment"]
+].map(([pattern, label]) => a220GuardSource(pattern, label)).join("\n");
+const a220EnvironmentConstants = [...guardSource.matchAll(/^export const regression(?:ChildGuardToken|DetachedSpawnLedgerFd|DetachedSpawnSigningKeyFd|ExecutionBaselineFd|DockerWatchdogOwnerFd)Environment = [^\n]+/gm)]
+  .map(match => match[0].replace(/^export /, "")).join("\n");
+assert.equal(a220EnvironmentConstants.split("\n").length, 5);
+// Independent fixed launch protocol, not an expectation derived from guardSource.
+const a220ExpectedHeadedArguments = [
+  "--disable-field-trial-config", "--disable-background-networking", "--disable-background-timer-throttling",
+  "--disable-backgrounding-occluded-windows", "--disable-back-forward-cache", "--disable-breakpad",
+  "--disable-client-side-phishing-detection", "--disable-component-extensions-with-background-pages",
+  "--disable-component-update", "--no-default-browser-check", "--disable-default-apps", "--disable-dev-shm-usage",
+  "--disable-edgeupdater", "--disable-extensions",
+  "--disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion",
+  "--enable-features=CDPScreenshotNewSurface", "--allow-pre-commit-input", "--disable-hang-monitor",
+  "--disable-ipc-flooding-protection", "--disable-popup-blocking", "--disable-prompt-on-repost",
+  "--disable-renderer-backgrounding", "--disable-updater-scheduler", "--force-color-profile=srgb",
+  "--metrics-recording-only", "--no-first-run", "--password-store=basic", "--use-mock-keychain",
+  "--no-service-autorun", "--export-tagged-pdf", "--disable-search-engine-choice-screen",
+  "--unsafely-disable-devtools-self-xss-warnings", "--edge-skip-compat-layer-relaunch", "--disable-infobars",
+  "--disable-search-engine-choice-screen", "--disable-sync", "--enable-unsafe-swiftshader", "--no-sandbox"
+];
+const a220ExpectedHeadlessArguments = [...a220ExpectedHeadedArguments.slice(0, -1),
+  "--headless", "--hide-scrollbars", "--mute-audio",
+  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4", "--no-sandbox"];
+const a220Entry = path.join(rootDir, "scripts/a220-document-role-regression.mjs");
+const a220Bootstrap = path.join(rootDir, "scripts/helpers/regression-child-bootstrap.mjs");
+let a220HeadedPolicyCases = 0;
+function a220BrowserFixture({ entry = a220Entry, bootstrap = a220Bootstrap, regularInstalled = true,
+  platform = "darwin", arch = "arm64", registryRevision = "1234", environment = {} } = {}) {
+  const home = "/fixture/home", temporary = "/fixture/tmp", packageRoot = "/fixture/playwright-core";
+  const regular = platform === "darwin"
+    ? `${home}/Library/Caches/ms-playwright/chromium-1234/chrome-mac-${arch}/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`
+    : `${home}/.cache/ms-playwright/chromium-1234/${arch === "arm64" ? "chrome-linux" : "chrome-linux64"}/chrome`;
+  const headless = platform === "darwin"
+    ? `${home}/Library/Caches/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-mac-${arch}/chrome-headless-shell`
+    : `${home}/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux-${arch}/chrome-headless-shell`;
+  const profile = `${temporary}/playwright_chromiumdev_profile-A220ok`;
+  const fakeProcess = { argv: ["/fixture/node", bootstrap, entry], env: { ...environment }, platform, arch, getuid: () => 501 };
+  const files = new Map(), descriptors = new Map(), realpaths = new Map();
+  let descriptor = 10, identityReads = 0;
+  for (const [index, executable] of ["/fixture/node", "/fixture/java", "/fixture/javac", headless, ...(regularInstalled ? [regular] : [])].entries()) {
+    const bytes = Buffer.from(`owned-executable-${index}`);
+    files.set(executable, { bytes, dev: 1n, ino: BigInt(index + 1), mode: 0o100700n,
+      nlink: 1n, uid: 501n, mtimeNs: 100n, ctimeNs: 100n, file: true, symlink: false });
+  }
+  const profileState = { mode: 0o700, uid: 501, directory: true, symlink: false, missing: false };
+  const stat = executable => {
+    const file = files.get(executable);
+    assert(file, `virtual executable unavailable: ${executable}`);
+    return { ...file, size: BigInt(file.bytes.length), isFile: () => file.file, isSymbolicLink: () => file.symlink };
+  };
+  const lstat = executable => {
+    if (executable === profile) {
+      if (profileState.missing) throw new Error("missing profile");
+      return { ...profileState, isDirectory: () => profileState.directory, isSymbolicLink: () => profileState.symlink };
+    }
+    return stat(executable);
+  };
+  const scope = {
+    process: fakeProcess, workspaceRoot: rootDir, a208BootstrapPath: a220Bootstrap,
+    regressionIsolatedBackendOnly: () => fakeProcess.env.JDY_REGRESSION_ISOLATED_BACKEND_ONLY === "1",
+    trustedNodeExecutable: "/fixture/node", trustedJavaExecutable: "/fixture/java", trustedJavacExecutable: "/fixture/javac",
+    homedir: () => home, tmpdir: () => temporary,
+    require: { resolve: name => { assert.equal(name, "playwright-core/package.json"); return `${packageRoot}/package.json`; } },
+    readFileSync: file => { assert.equal(file, `${packageRoot}/browsers.json`); return JSON.stringify({ browsers: [
+      { name: "chromium", revision: registryRevision }, { name: "chromium-headless-shell", revision: "1234" }
+    ] }); },
+    lstatSync: lstat, trustedLstatSync: stat,
+    trustedRealpathSync: value => realpaths.get(value) ?? value,
+    trustedOpenSync: (file, flags) => { assert.equal(flags, 256); stat(file); descriptors.set(++descriptor, file); return descriptor; },
+    trustedFstatSync: fd => stat(descriptors.get(fd)),
+    trustedReadFileSync: fd => { identityReads++; return files.get(descriptors.get(fd)).bytes; },
+    trustedCloseSync: fd => { assert(descriptors.delete(fd)); },
+    fsConstants: { O_RDONLY: 0, O_NOFOLLOW: 256 },
+    trustedStatsIsFile: value => value.isFile(), trustedStatsIsSymbolicLink: value => value.isSymbolicLink(),
+    trustedUid: 501, TrustedError: Error, trustedString: String, trustedNumber: Number, trustedBigInt: BigInt,
+    trustedObjectFreeze: Object.freeze, trustedObjectHasOwn: Object.hasOwn, trustedObjectEntries: Object.entries,
+    trustedJsonParse: JSON.parse, trustedJsonStringify: JSON.stringify,
+    trustedPathJoin: path.join, trustedPathDirname: path.dirname, trustedPathBasename: path.basename,
+    trustedPathResolve: path.resolve, trustedPathIsAbsolute: path.isAbsolute, trustedProcessCwd: () => rootDir,
+    trustedRegExpTest: Function.call.bind(RegExp.prototype.test),
+    trustedStringStartsWith: Function.call.bind(String.prototype.startsWith),
+    trustedStringSlice: Function.call.bind(String.prototype.slice),
+    trustedArrayAt: Function.call.bind(Array.prototype.at), trustedArraySlice: Function.call.bind(Array.prototype.slice),
+    trustedArrayIsArray: Array.isArray, trustedCreateHash: createHash,
+    trustedHashUpdate: Function.call.bind(createHash("sha256").update),
+    trustedHashDigest: Function.call.bind(createHash("sha256").digest),
+    regressionDockerPostgresContainer, regressionDockerRedisContainer,
+    trustedPath: "/fixture/bin", trustedJavaHome: "/fixture/java-home"
+  };
+  const vm = runInNewContext(`${a220EnvironmentConstants}\n${a220BrowserFunctions}\n${a220BrowserConstants}\n({
+    allowed: playwrightBrowserLaunchIsAllowed, environment: guardedEnvironment,
+    proof: a208InvocationProof, proven: a220HeadedChromiumIsProven,
+    regular: expectedA220HeadedPlaywrightExecutable, headless: expectedPlaywrightExecutable
+  })`, scope, { timeout: 1_000 });
+  const options = { cwd: rootDir, detached: true, stdio: ["ignore", "pipe", "pipe", "pipe", "pipe"] };
+  const argv = (headed = true, extra = []) => [...(headed ? a220ExpectedHeadedArguments : a220ExpectedHeadlessArguments),
+    ...extra, `--user-data-dir=${profile}`, "--remote-debugging-pipe", "--no-startup-window"];
+  return { vm, fakeProcess, files, descriptors, realpaths, profile, profileState, regular, headless, argv, options,
+    identityReads: () => identityReads };
+}
+function a220BrowserCase(label, exercise) { exercise(); a220HeadedPolicyCases++; }
+for (const [platform, arch] of [["darwin", "arm64"], ["darwin", "x64"], ["linux", "x64"], ["linux", "arm64"]]) {
+  a220BrowserCase(`canonical ${platform}/${arch}`, () => {
+    const f = a220BrowserFixture({ platform, arch });
+    assert.equal(f.vm.proven, true); assert(Object.isFrozen(f.vm.proof));
+    assert.equal(f.vm.regular, f.regular); assert.equal(f.vm.headless, f.headless);
+    const before = f.identityReads();
+    assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), true);
+    assert.equal(f.identityReads(), before + 1, "headed admission must rehash the pinned executable");
+    assert.equal(f.vm.allowed(f.headless, f.argv(false), f.options), true);
+    assert.equal(f.vm.allowed(f.headless, f.argv(false, ["--disable-gpu"]), f.options), true,
+      "the existing A140/headless disable-GPU allowance remains");
+    assert.equal(f.descriptors.size, 0);
+  });
+}
+for (const proof of [
+  { entry: path.join(rootDir, "scripts/a140-formal-account-opening-regression.mjs") },
+  { entry: path.join(rootDir, "scripts/a219-purchase-return-replenishment-regression.mjs") },
+  { entry: `${a220Entry}.copy` }, { entry: `${a220Entry}?forged` },
+  { entry: "scripts/a220-document-role-regression.mjs" },
+  { bootstrap: a220Entry }, { bootstrap: `${a220Bootstrap}.copy` },
+  { bootstrap: "scripts/helpers/regression-child-bootstrap.mjs" }
+]) a220BrowserCase("entry cannot be forged after import", () => {
+  const f = a220BrowserFixture({ ...proof, regularInstalled: false, environment: {
+    JDY_REGRESSION_ENTRY: a220Entry, JDY_REGRESSION_CHILD_SCRIPT: a220Entry, JDY_REGRESSION_ISOLATED_BACKEND_ONLY: "1"
+  } });
+  assert.equal(f.vm.proven, false); assert.equal(f.vm.regular, null, "other entries do not require regular Chromium installed");
+  f.fakeProcess.argv[1] = a220Bootstrap; f.fakeProcess.argv[2] = a220Entry;
+  f.fakeProcess.env.JDY_REGRESSION_ENTRY = a220Entry; f.fakeProcess.env.JDY_REGRESSION_CHILD_SCRIPT = a220Entry;
+  assert.equal(f.vm.allowed(f.regular, f.argv(), { ...f.options, env: f.fakeProcess.env }), false);
+  assert.equal(f.vm.allowed(f.headless, f.argv(false), f.options), true);
+});
+a220BrowserCase("captured proof does not consult later argv/env", () => {
+  const f = a220BrowserFixture();
+  f.fakeProcess.argv[2] = "/forged/later-entry"; f.fakeProcess.env.JDY_REGRESSION_ENTRY = "/forged/later-entry";
+  assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), true);
+});
+for (const registryRevision of ["", "../../1234", "12", "1234567", "1234\n", "not-a-revision"])
+  a220BrowserCase("invalid regular registry revision", () => assert.throws(() => a220BrowserFixture({ registryRevision }), /revision|unavailable/));
+a220BrowserCase("missing approved regular executable", () => assert.throws(() => a220BrowserFixture({ regularInstalled: false }), /canonical Playwright Chromium executable/));
+for (const extra of [["--disable-gpu"], ["--headless"], ["--remote-debugging-port=9222"], ["--load-extension=/foreign"], ["--no-sandbox"]])
+  a220BrowserCase("headed exact argv rejects appended option", () => {
+    const f = a220BrowserFixture(), before = f.identityReads();
+    assert.equal(f.vm.allowed(f.regular, f.argv(true, extra), f.options), false); assert.equal(f.identityReads(), before);
+  });
+for (const mutate of [
+  argv => argv.slice(1), argv => { [argv[0], argv[1]] = [argv[1], argv[0]]; return argv; },
+  argv => [...argv, "https://example.invalid"], argv => [...argv.slice(0, -2), "--remote-debugging-port=0", "--no-startup-window"],
+  argv => [...argv.slice(0, -1), "about:blank"], argv => [...argv.slice(0, -3), "--user-data-dir=/foreign/profile", ...argv.slice(-2)],
+  argv => [...argv.slice(0, -3), "--user-data-dir=/fixture/tmp/playwright_chromiumdev_profile-A", ...argv.slice(-2)]
+]) a220BrowserCase("headed exact tail/order/profile", () => {
+  const f = a220BrowserFixture(); assert.equal(f.vm.allowed(f.regular, mutate(f.argv()), f.options), false);
+});
+for (const patch of [{ mode: 0o755 }, { uid: 502 }, { directory: false }, { symlink: true }, { missing: true }])
+  a220BrowserCase("headed private profile identity", () => {
+    const f = a220BrowserFixture(); Object.assign(f.profileState, patch); assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), false);
+  });
+a220BrowserCase("profile cannot resolve outside temp", () => {
+  const f = a220BrowserFixture(); f.realpaths.set(f.profile, "/foreign/profile"); assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), false);
+});
+for (const options of [{ cwd: "/foreign" }, { detached: false }, { stdio: ["ignore", "pipe", "pipe"] }])
+  a220BrowserCase("headed existing process envelope", () => {
+    const f = a220BrowserFixture(); assert.equal(f.vm.allowed(f.regular, f.argv(), { ...f.options, ...options }), false);
+  });
+for (const kind of ["alias", "realpath", "different-revision", "headless-argv", "regular-argv"])
+  a220BrowserCase("cannot substitute browser path or mode", () => {
+    const f = a220BrowserFixture(); let executable = f.regular, argv = f.argv();
+    if (kind === "alias") { executable = "/foreign/chromium"; f.realpaths.set(executable, f.regular); }
+    if (kind === "realpath") f.realpaths.set(executable, "/foreign/replaced-chromium");
+    if (kind === "different-revision") executable = executable.replace("chromium-1234/", "chromium-1235/");
+    if (kind === "headless-argv") argv = f.argv(false);
+    if (kind === "regular-argv") executable = f.headless;
+    assert.equal(f.vm.allowed(executable, argv, f.options), false);
+  });
+for (const mutate of [
+  file => { file.ino += 1n; }, file => { file.bytes = Buffer.alloc(file.bytes.length, 0); },
+  file => { file.mtimeNs += 1n; }, file => { file.ctimeNs += 1n; },
+  file => { file.nlink = 2n; }, file => { file.uid = 502n; },
+  file => { file.mode = 0o100600n; }, file => { file.symlink = true; }
+]) a220BrowserCase("regular executable identity drift", () => {
+  const f = a220BrowserFixture(); mutate(f.files.get(f.regular));
+  assert.throws(() => f.vm.allowed(f.regular, f.argv(), f.options), /identity drifted|owned canonical executable/);
+  assert.equal(f.descriptors.size, 0, "identity failure must close the descriptor");
+});
+a220BrowserCase("dangerous env is stripped without inventing blanket env rejection", () => {
+  const f = a220BrowserFixture({ entry: "/foreign/entry" });
+  const env = f.vm.environment({ JDY_REGRESSION_ENTRY: a220Entry, JDY_REGRESSION_CHILD_SCRIPT: a220Entry,
+    JDY_REGRESSION_CHILD_GUARD_TOKEN: "forged", NODE_OPTIONS: "--import=/foreign/loader.mjs", NODE_PATH: "/foreign",
+    PLAYWRIGHT_BROWSERS_PATH: "/foreign", DYLD_INSERT_LIBRARIES: "/foreign/lib", LD_PRELOAD: "/foreign/lib",
+    DOCKER_HOST: "tcp://foreign", FOO: "inherited-safe-value" });
+  for (const key of ["JDY_REGRESSION_CHILD_GUARD_TOKEN", "NODE_OPTIONS", "NODE_PATH", "PLAYWRIGHT_BROWSERS_PATH", "DYLD_INSERT_LIBRARIES", "LD_PRELOAD", "DOCKER_HOST"])
+    assert.equal(Object.hasOwn(env, key), false, `${key} must not reach a browser child`);
+  assert.equal(env.FOO, "inherited-safe-value");
+  assert.equal(f.vm.allowed(f.regular, f.argv(), { ...f.options, env }), false);
+});
+
 const token = "a".repeat(32);
 const runId = "b".repeat(32);
 const secretDir = mkdtempSync(path.join(tmpdir(), "jdy-child-guard-contract-"));
@@ -536,13 +756,42 @@ const detachedLedger = initializeRegressionDetachedSpawnLedger({
   childScript: "scripts/a10-entry-efficiency-regression.mjs",
   guardToken: token
 });
+const guardContractDiagnosticStages = Object.freeze([
+  "child-start", "auth-ready", "guard-import-start", "guard-ready",
+  "health-start", "health-ready", "browser-launch-start", "browser-ready",
+  "page-start", "page-ready", "browser-close-start", "browser-closed",
+  "sync-probes-start", "sync-probes-done", "nested-start", "nested-ready",
+  "reparent-pid-start", "reparent-pid-ready", "reparent-exit-start", "reparent-exited", "child-report-ready"
+]);
+function fixedGuardContractDiagnostics(value) {
+  const prefix = "JDY_GUARD_CONTRACT_STAGE ";
+  const records = [];
+  for (const line of value.split(/\r?\n/)) {
+    if (!line.startsWith(prefix)) continue;
+    try {
+      const record = JSON.parse(line.slice(prefix.length));
+      if (Object.keys(record).sort().join(",") !== "elapsedMs,stage"
+        || !guardContractDiagnosticStages.includes(record.stage)
+        || !Number.isSafeInteger(record.elapsedMs) || record.elapsedMs < 0) continue;
+      records.push({ stage: record.stage, elapsedMs: record.elapsedMs });
+    } catch { /* Only fixed stage/timing diagnostics may leave the child buffer. */ }
+  }
+  return records;
+}
 const source = `
   import { createRequire } from "node:module";
   import { pathToFileURL } from "node:url";
+  const diagnosticStartedAt = Date.now();
+  const diagnosticStage = (stage) => process.stderr.write("JDY_GUARD_CONTRACT_STAGE "
+    + JSON.stringify({ stage, elapsedMs: Date.now() - diagnosticStartedAt }) + "\\n");
+  diagnosticStage("child-start");
   // Match production ordering: auth consumes its marker and fd metadata first.
   await import(${JSON.stringify(new URL("./helpers/regression-auth.mjs", import.meta.url).href)});
+  diagnosticStage("auth-ready");
   process.env.JDY_REGRESSION_SECRET_REPORT_FD = "3";
+  diagnosticStage("guard-import-start");
   const guard = await import(pathToFileURL(process.argv[1]).href);
+  diagnosticStage("guard-ready");
   let bootstrapGuardToken = process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN;
   guard.assertRegressionChildProcessGuardInstalled(bootstrapGuardToken);
   const globalGuardCapabilityHidden = Object.getOwnPropertySymbols(globalThis).every((symbol) => {
@@ -704,7 +953,9 @@ const source = `
   }
   // Check capability closure before opening a socket: POSIX may reuse a closed
   // descriptor number for the network connection created by native fetch.
+  diagnosticStage("health-start");
   const localHealth = await fetch("http://127.0.0.1:8080/actuator/health");
+  diagnosticStage("health-ready");
   if (!localHealth.ok) throw new Error("guarded native fetch could not reach the local health endpoint");
   const {
     abort: namedProcessAbort,
@@ -745,8 +996,10 @@ const source = `
     detachedBlocked = /detached process creation is forbidden/.test(String(error?.message || error));
   }
   if (!detachedBlocked) throw new Error("detached child was not blocked");
+  diagnosticStage("browser-launch-start");
   const { chromium } = await import("playwright");
   const browser = await chromium.launch({ headless: true });
+  diagnosticStage("browser-ready");
   let rawProcessCommandBlocked = false;
   try {
     childProcess.spawnSync("ps", [
@@ -775,10 +1028,15 @@ const source = `
     return Number(match?.[3]) === process.pid;
   });
   if (!chromiumOwnedByOuterGroup) throw new Error("Chromium escaped the owned outer process group");
+  diagnosticStage("page-start");
   const page = await browser.newPage();
   await page.goto("data:text/html,<title>guard-contract</title>");
   if (await page.title() !== "guard-contract") throw new Error("Playwright launch probe failed");
+  diagnosticStage("page-ready");
+  diagnosticStage("browser-close-start");
   await browser.close();
+  diagnosticStage("browser-closed");
+  diagnosticStage("sync-probes-start");
   const syncProbe = childProcess.spawnSync(process.execPath, [process.argv[2]], {
     env: {
       ...process.env,
@@ -797,6 +1055,8 @@ const source = `
     env: { ...process.env, NODE_PATH: "/tmp/forbidden" },
     stdio: "ignore"
   });
+  diagnosticStage("sync-probes-done");
+  diagnosticStage("nested-start");
   const nested = spawn(process.execPath, [process.argv[2]], {
     env: {
       PATH: process.env.PATH,
@@ -821,6 +1081,7 @@ const source = `
     throw new Error("the approved child handle could not authorize its live descendant: "
       + approvedChildHandleSignalError);
   }
+  diagnosticStage("nested-ready");
   const reparentedRoot = spawn(process.execPath, [process.argv[2]], {
     env: {
       PATH: process.env.PATH,
@@ -829,6 +1090,7 @@ const source = `
     },
     stdio: ["ignore", "pipe", "ignore"]
   });
+  diagnosticStage("reparent-pid-start");
   const reparentedPid = await new Promise((resolve, reject) => {
     let output = "";
     reparentedRoot.stdout.on("data", (chunk) => {
@@ -838,11 +1100,14 @@ const source = `
     });
     reparentedRoot.once("error", reject);
   });
+  diagnosticStage("reparent-pid-ready");
   process.kill(reparentedPid, 0, reparentedRoot);
+  diagnosticStage("reparent-exit-start");
   await new Promise((resolve, reject) => {
     reparentedRoot.once("exit", resolve);
     reparentedRoot.once("error", reject);
   });
+  diagnosticStage("reparent-exited");
   let reparentedSignalAllowed = true;
   try { process.kill(reparentedPid, "SIGTERM", reparentedRoot); } catch {
     reparentedSignalAllowed = false;
@@ -850,6 +1115,7 @@ const source = `
   if (!reparentedSignalAllowed) {
     throw new Error("a previously proven reparented descendant could not be closed");
   }
+  diagnosticStage("child-report-ready");
   console.log(JSON.stringify({
     detachedBlocked,
     a208OtherExecutableBlocked,
@@ -951,8 +1217,22 @@ direct.on("exit", () => { directExitedAt = Date.now(); });
 direct.stdio[3].on("close", () => { descriptorClosedAt = Date.now(); });
 const dockerAckPromise = collectDockerAck(direct);
 
+// headed-guard-02 reached reparent exit wait at 11.945s after serial guard,
+// health, headless browser and probe work, with the existing 3s nested child
+// still requiring closure. Bound the whole fixture at 30s; browser/ACK limits
+// and all ownership, descriptor, ledger and cleanup assertions stay unchanged.
+const guardContractDeadlineMs = 30_000;
 try {
-  const timeout = sleep(12_000, undefined, { ref: false }).then(() => {
+  const waitStartedAt = Date.now();
+  const timeout = sleep(guardContractDeadlineMs, undefined, { ref: false }).then(() => {
+    process.stderr.write(JSON.stringify({
+      kind: "guard-contract-timeout-diagnostics", timeoutMs: guardContractDeadlineMs,
+      elapsedMs: Date.now() - waitStartedAt, childExitCode: direct.exitCode,
+      childSignalCode: direct.signalCode, childExitObserved: directExitedAt > 0,
+      controlDescriptorClosed: descriptorClosedAt > 0,
+      childStdoutBytes: Buffer.byteLength(stdout), childStderrBytes: Buffer.byteLength(stderr),
+      fixedChildStderr: fixedGuardContractDiagnostics(stderr)
+    }) + "\n");
     throw new Error("guard contract timed out");
   });
   await Promise.race([
@@ -1033,6 +1313,9 @@ try {
     a196DockerPolicyCases,
     a196FlywayPolicyCases,
     a208IdentityPolicyCases,
+    a220HeadedPolicyCases,
+    a220HeadedPolicyMode: "actual-guard-functions-with-virtual-external-io-no-headed-launch",
+    fixedChildStderr: fixedGuardContractDiagnostics(stderr),
     a208ForgedEntryBlocked: report.a208ForgedEntryBlocked,
     a208OtherExecutableBlocked: report.a208OtherExecutableBlocked,
     detachedSpawnBlocked: true,

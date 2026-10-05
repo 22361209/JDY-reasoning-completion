@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-05T18:28:06.099897+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "scriptSha256": "198af1d6de4fc79206c1634e2e619d3dd53da538899765628607fb031fe158de",
+  "scope": "4 domains x 7 roles; 28 real browser role groups",
+  "fullRunsUsed": 0
+}

@@ -1,0 +1,29 @@
+{
+  "command": [
+    "bash",
+    "scripts/backend-test.sh",
+    "-q",
+    "-Dtest=A220RegisteredHttpPermissionIntegrationTest#thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction+legacyOutputsCsvHtmlPdfAndReportsUseReadWithoutAudit",
+    "test"
+  ],
+  "startedAt": "2026-10-05T18:06:43.445579+00:00",
+  "finishedAt": "2026-10-05T18:07:16.717228+00:00",
+  "elapsedSeconds": 33.271,
+  "exitCode": 0,
+  "inputChanges": [],
+  "freshReports": true,
+  "counts": [
+    {
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "ownedMigrationDatabasesRemain": [],
+  "ownedHttpFixturesRemain": [],
+  "platformTableChanges": [],
+  "originalResourcesUnchanged": true,
+  "secretRedactions": 0,
+  "status": "PASS"
+}

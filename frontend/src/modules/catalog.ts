@@ -6,16 +6,16 @@ export const moduleCatalog = [
     short: "销",
     groups: [
       { title: "销售业务", entries: [
-        { id: "sales-quote-form", label: "销售报价单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.audit" },
-        { id: "sales-order-form", label: "销售订单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.audit" },
-        { id: "delivery-notice-form", label: "发货通知单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.audit" },
-        { id: "sales-out-form", label: "销售出库单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.audit" },
-        { id: "sales-return-form", label: "销售退货单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.audit" }
+        { id: "sales-quote-form", label: "销售报价单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.read" },
+        { id: "sales-order-form", label: "销售订单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.order.read" },
+        { id: "delivery-notice-form", label: "发货通知单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.read" },
+        { id: "sales-out-form", label: "销售出库单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.read" },
+        { id: "sales-return-form", label: "销售退货单", module: "销售管理", mode: "form", queryable: true, dirty: true, permission: "sales.out.read" }
       ] },
       { title: "报表查询", entries: [
-        { id: "sales-detail", label: "销售明细", module: "销售管理", mode: "report", queryable: true, permission: "sales.order.audit" },
-        { id: "sales-summary", label: "销售汇总", module: "销售管理", mode: "report", queryable: true, permission: "sales.order.audit" },
-        { id: "sales-order-tracking", label: "销售订单跟踪", module: "销售管理", mode: "report", queryable: true, permission: "sales.order.audit" }
+        { id: "sales-detail", label: "销售明细", module: "销售管理", mode: "report", queryable: true, permission: "sales.order.read" },
+        { id: "sales-summary", label: "销售汇总", module: "销售管理", mode: "report", queryable: true, permission: "sales.order.read" },
+        { id: "sales-order-tracking", label: "销售订单跟踪", module: "销售管理", mode: "report", queryable: true, permission: "sales.order.read" }
       ] }
     ]
   },
@@ -24,14 +24,14 @@ export const moduleCatalog = [
     short: "采",
     groups: [
       { title: "采购业务", entries: [
-        { id: "purchase-requisition-list", label: "采购申请单", module: "采购管理", mode: "list", queryable: true, permission: "purchase.order.audit" },
-        { id: "purchase-plan-list", label: "采购计划单", module: "采购管理", mode: "list", queryable: true, permission: "purchase.order.audit" },
-        { id: "purchase-order-form", label: "采购订单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.order.audit" },
-        { id: "purchase-in-form", label: "采购入库单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.in.audit" },
-        { id: "purchase-return-form", label: "采购退货单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.return.audit" }
+        { id: "purchase-requisition-list", label: "采购申请单", module: "采购管理", mode: "list", queryable: true, permission: "purchase.order.read" },
+        { id: "purchase-plan-list", label: "采购计划单", module: "采购管理", mode: "list", queryable: true, permission: "purchase.order.read" },
+        { id: "purchase-order-form", label: "采购订单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.order.read" },
+        { id: "purchase-in-form", label: "采购入库单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.in.read" },
+        { id: "purchase-return-form", label: "采购退货单", module: "采购管理", mode: "form", queryable: true, dirty: true, permission: "purchase.return.read" }
       ] },
       { title: "报表查询", entries: [
-        { id: "purchase-summary-report", label: "采购汇总表", module: "采购管理", mode: "report", queryable: true, permission: "purchase.order.audit" }
+        { id: "purchase-summary-report", label: "采购汇总表", module: "采购管理", mode: "report", queryable: true, permission: "purchase.order.read" }
       ] }
     ]
   },
@@ -43,12 +43,12 @@ export const moduleCatalog = [
         { id: "inventory-query-list", label: "库存查询", module: "库存管理", mode: "report", queryable: true, permission: "inventory.stock.view" },
         { id: "opening-stock-settings", label: "库存期初数", module: "库存管理", mode: "shell", permission: "inventory.opening_stock.manage" },
         stockAlertListEntry,
-        { id: "stock-transfer-form", label: "调拨单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_transfer.audit" },
-        { id: "stock-count-form", label: "盘点单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count.audit" },
-        { id: "stock-count-gain-form", label: "盘盈单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count_gain.audit" },
-        { id: "stock-count-loss-form", label: "盘亏单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count_loss.audit" },
-        { id: "other-in-form", label: "其他入库单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.other_stock_in.audit" },
-        { id: "other-out-form", label: "其他出库单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.other_stock_out.audit" }
+        { id: "stock-transfer-form", label: "调拨单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_transfer.read" },
+        { id: "stock-count-form", label: "盘点单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count.read" },
+        { id: "stock-count-gain-form", label: "盘盈单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count_gain.read" },
+        { id: "stock-count-loss-form", label: "盘亏单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.stock_count_loss.read" },
+        { id: "other-in-form", label: "其他入库单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.other_stock_in.read" },
+        { id: "other-out-form", label: "其他出库单", module: "库存管理", mode: "form", queryable: true, dirty: true, permission: "inventory.other_stock_out.read" }
       ] },
       { title: "报表查询", entries: [
         { id: "inventory-movement-detail", label: "商品收发明细", module: "库存管理", mode: "report", queryable: true, permission: "inventory.stock.view" }
@@ -77,18 +77,18 @@ export const moduleCatalog = [
     short: "产",
     groups: [
       { title: "生产执行", entries: [
-        { id: "production-plan-list", label: "生产计划", module: "生产管理", mode: "list", queryable: true, permission: "production.task.audit" },
-        { id: "production-task-form", label: "生产任务单", module: "生产管理", mode: "form", queryable: true, permission: "production.task.audit" },
-        { id: "material-issue-form", label: "生产领料单", module: "生产管理", mode: "form", queryable: true, permission: "production.document.audit" },
-        { id: "material-return-form", label: "生产退料单", module: "生产管理", mode: "form", queryable: true, permission: "production.document.audit" },
-        { id: "material-scrap-form", label: "材料报废单", module: "生产管理", mode: "form", queryable: true, dirty: true, permission: "production.document.audit" },
-        { id: "product-in-form", label: "产品入库单", module: "生产管理", mode: "form", queryable: true, permission: "production.document.audit" }
+        { id: "production-plan-list", label: "生产计划", module: "生产管理", mode: "list", queryable: true, permission: "production.task.read" },
+        { id: "production-task-form", label: "生产任务单", module: "生产管理", mode: "form", queryable: true, permission: "production.task.read" },
+        { id: "material-issue-form", label: "生产领料单", module: "生产管理", mode: "form", queryable: true, permission: "production.document.read" },
+        { id: "material-return-form", label: "生产退料单", module: "生产管理", mode: "form", queryable: true, permission: "production.document.read" },
+        { id: "material-scrap-form", label: "材料报废单", module: "生产管理", mode: "form", queryable: true, dirty: true, permission: "production.document.read" },
+        { id: "product-in-form", label: "产品入库单", module: "生产管理", mode: "form", queryable: true, permission: "production.document.read" }
       ] },
       { title: "BOM 与报表", entries: [
         { id: "bom-list", label: "BOM维护", module: "生产管理", mode: "list", queryable: true },
-        { id: "kit-analysis-list", label: "齐套分析", module: "生产管理", mode: "list", queryable: true, permission: "production.task.audit" },
-        { id: "task-track-report", label: "生产任务跟踪表", module: "生产管理", mode: "report", queryable: true, permission: "production.task.audit" },
-        { id: "material-scrap-summary", label: "材料报废统计", module: "生产管理", mode: "report", queryable: true, permission: "production.document.audit" }
+        { id: "kit-analysis-list", label: "齐套分析", module: "生产管理", mode: "list", queryable: true, permission: "production.task.read" },
+        { id: "task-track-report", label: "生产任务跟踪表", module: "生产管理", mode: "report", queryable: true, permission: "production.task.read" },
+        { id: "material-scrap-summary", label: "材料报废统计", module: "生产管理", mode: "report", queryable: true, permission: "production.document.read" }
       ] }
     ]
   },
@@ -97,11 +97,11 @@ export const moduleCatalog = [
     short: "委",
     groups: [
       { title: "委外业务", entries: [
-        { id: "outsourcing-work-order-list", label: "委外加工单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.audit" },
-        { id: "outsourcing-issue-list", label: "委外发料单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.audit" },
-        { id: "outsourcing-receipt-list", label: "委外产品入库单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.audit" },
-        { id: "outsourcing-return-list", label: "委外产品退货单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.audit" },
-        { id: "outsourcing-scrap-list", label: "委外产品报废单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.audit" }
+        { id: "outsourcing-work-order-list", label: "委外加工单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
+        { id: "outsourcing-issue-list", label: "委外发料单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
+        { id: "outsourcing-receipt-list", label: "委外产品入库单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
+        { id: "outsourcing-return-list", label: "委外产品退货单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" },
+        { id: "outsourcing-scrap-list", label: "委外产品报废单", module: "委外管理", mode: "list", queryable: true, permission: "production.document.read" }
       ] }
     ]
   },

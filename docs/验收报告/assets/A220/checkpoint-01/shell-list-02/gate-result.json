@@ -1,0 +1,23 @@
+{
+  "key": "shell-list-02",
+  "command": [
+    "node",
+    "scripts/a220-shell-list-permission-contract.mjs",
+    "--run-id",
+    "shell-list-02",
+    "--only",
+    "list/purchaseOrder/RD/actions",
+    "--only",
+    "list/otherStockIn/RD/actions",
+    "--only",
+    "list/materialIssue/RD/actions"
+  ],
+  "startedAt": "2026-10-05T17:55:42.253067+00:00",
+  "finishedAt": "2026-10-05T17:55:42.659908+00:00",
+  "elapsedSeconds": 0.407,
+  "exitCode": 0,
+  "inputChanges": [],
+  "status": "PASS",
+  "inputCount": 185,
+  "logSha256": "3609d9ae9b62a45ae1e07691f7cfbda00b4603fa3b20f973277af97620525116"
+}

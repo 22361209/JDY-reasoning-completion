@@ -3,6 +3,7 @@ package com.jdy.erp.shared.api;
 import java.util.Map;
 
 import com.jdy.erp.shared.application.BillLifecycleService;
+import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.system.security.RequireDocumentPermission;
@@ -16,7 +17,7 @@ import org.springframework.http.HttpStatus;
 
 @RestController
 @RequestMapping("/api/document-lifecycle")
-@RequireDocumentPermission
+@RequireDocumentPermission(action = DocumentAction.AUDIT)
 public class BillLifecycleController {
     private static final Map<String, BillLifecycleTarget> TARGETS = Map.ofEntries(
         Map.entry("salesQuote", new BillLifecycleTarget("sales_quote", "sales_quote_line", "quote_id", "SALES", "sales_quote")),
@@ -69,6 +70,7 @@ public class BillLifecycleController {
     }
 
     @PostMapping("/{type}/{billNo}/void")
+    @RequireDocumentPermission(action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String type, @PathVariable String billNo, @RequestBody VoidRequest request) {
         return lifecycleService.voidBill(target(type), billNo, request);
     }

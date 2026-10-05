@@ -24,6 +24,9 @@
     :is-document-form="true"
     :is-stock-document-form="false"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canOutput.value"
     :source-locked-lines="true"
     :department-readonly="true"
     remaining-qty-label="可退数量"
@@ -44,7 +47,7 @@
     :can-delete="document.canDelete.value"
     :show-delete="document.showDelete.value"
     :show-source-select="true"
-    :can-source-select="document.isDraft.value && !document.form.billNo"
+    :can-source-select="document.canEdit.value && !document.form.billNo"
     source-select-label="选择领料来源"
     source-select-test-id="material-return-open-source-selector"
     :can-trace-source-order="document.canTraceSourceOrder.value"
@@ -275,6 +278,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   ].map(([key, title, width]) => ({ key: String(key), title: String(title), width: Number(width), visible: true }))
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectableMaterialReturnLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorRowKey, fetchRows: fetchSelectableMaterialReturnSources,
   countLabel: (count) => `${count} 行已选`,
   emptyMessage: "没有可退的原仓领料行；已关闭任务须先反关闭。", loadErrorMessage: "领料来源加载失败。", formatQty
@@ -341,13 +346,16 @@ const dialogHandlers = {
 };
 
 async function openSourceSelector() {
-  if (!document.isDraft.value) {
+  if (!document.canEdit.value || props.locked) return;
+  if (!document.canEdit.value) {
     return;
   }
   await sourceSelector.openAndLoad({ keyword: document.form.sourceOrderNo || "", columnFilters: {} });
 }
 
 async function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const rows = sourceSelector.selectedRowList.value;
   const source = rows[0];
   if (!source?.billNo || rows.some(row => row.billNo !== source.billNo)) {

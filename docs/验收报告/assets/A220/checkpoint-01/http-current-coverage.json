@@ -1,0 +1,252 @@
+{
+  "scope": "19 MockMvc instances via original 5 PASS plus failed-method 14 PASS retry; original FAIL retained",
+  "runs": [
+    {
+      "run": "http-01",
+      "result": {
+        "command": [
+          "bash",
+          "scripts/backend-test.sh",
+          "-q",
+          "-Dtest=A220RegisteredHttpPermissionIntegrationTest",
+          "test"
+        ],
+        "startedAt": "2026-10-05T18:03:28.104552+00:00",
+        "finishedAt": "2026-10-05T18:04:02.095813+00:00",
+        "elapsedSeconds": 33.991,
+        "exitCode": 1,
+        "inputChanges": [],
+        "freshReports": true,
+        "counts": [
+          {
+            "tests": 19,
+            "failures": 14,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "ownedMigrationDatabasesRemain": [],
+        "ownedHttpFixturesRemain": [],
+        "platformTableChanges": [],
+        "originalResourcesUnchanged": true,
+        "secretRedactions": 0,
+        "status": "FAIL"
+      },
+      "cases": [
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "revocationIsImmediateAndSameBillNumberDoesNotCrossTenantOrRevokedAccountGrant",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "sourceSelectorRequiresTargetReadCreateAndReturnsFixedProjectionWithoutSourceRead",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "newlyCreatedRoleHasNoImplicitRightsAndOldAuditNeverActsAsWildcard",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "realCreateAuditReverseDeleteAndLifecycleUseIndependentActions",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "legacyOutputsCsvHtmlPdfAndReportsUseReadWithoutAudit",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "lockOwnershipRevocationOverrideAndNewTypeCapabilityBoundariesAreReal",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[1]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[2]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[3]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[4]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[5]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[6]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[7]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[8]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[9]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[10]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[11]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[12]",
+          "passed": false
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[13]",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "run": "http-02",
+      "result": {
+        "command": [
+          "bash",
+          "scripts/backend-test.sh",
+          "-q",
+          "-Dtest=A220RegisteredHttpPermissionIntegrationTest#thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction+legacyOutputsCsvHtmlPdfAndReportsUseReadWithoutAudit",
+          "test"
+        ],
+        "startedAt": "2026-10-05T18:06:43.445579+00:00",
+        "finishedAt": "2026-10-05T18:07:16.717228+00:00",
+        "elapsedSeconds": 33.271,
+        "exitCode": 0,
+        "inputChanges": [],
+        "freshReports": true,
+        "counts": [
+          {
+            "tests": 14,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          }
+        ],
+        "ownedMigrationDatabasesRemain": [],
+        "ownedHttpFixturesRemain": [],
+        "platformTableChanges": [],
+        "originalResourcesUnchanged": true,
+        "secretRedactions": 0,
+        "status": "PASS"
+      },
+      "cases": [
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "legacyOutputsCsvHtmlPdfAndReportsUseReadWithoutAudit",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[1]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[2]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[3]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[4]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[5]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[6]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[7]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[8]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[9]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[10]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[11]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[12]",
+          "passed": true
+        },
+        {
+          "class": "com.jdy.erp.system.security.A220RegisteredHttpPermissionIntegrationTest",
+          "name": "thirteenGroupsRequireReadAndOnlyTheSelectedWriteAction(Module)[13]",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "distinctPassingInstances": 19,
+  "inputChangesBetweenRuns": [
+    "/tmp/a220-backend-test-runtime.py",
+    "/Users/linzhenyue/Projects/JDY 推理补完/backend/src/test/java/com/jdy/erp/system/security/A220RegisteredHttpPermissionIntegrationTest.java"
+  ],
+  "productionInputChanges": [],
+  "independentReview": "http-coverage-review.md",
+  "notProven": [
+    "TCP transport",
+    "Redis session transport",
+    "browser roles",
+    "full acceptance"
+  ],
+  "unchangedProductionInputCount": 399
+}

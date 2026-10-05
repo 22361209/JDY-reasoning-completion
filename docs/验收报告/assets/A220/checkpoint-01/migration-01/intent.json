@@ -1,0 +1,1 @@
+{"command": ["bash", "scripts/backend-test.sh", "-q", "-Dtest=DocumentActionPermissionMigrationIntegrationTest", "test"], "startedAt": "2026-10-05T17:33:33.064542+00:00", "expectedTests": 6}

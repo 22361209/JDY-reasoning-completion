@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-10-05T20:26:13.378213+00:00",
+  "command": [
+    "node",
+    "scripts/regression-child-process-guard-contract.mjs"
+  ],
+  "scope": "Direct guard contract after measured fixed-stage evidence justified a 30 second whole-fixture deadline; original assertions/cleanup unchanged. No headed/PDF/ERP acceptance claim.",
+  "inputs": {
+    "scripts/regression-child-process-guard-contract.mjs": "5459acd0bea271f8ba20f92b83cc86570fa2a191604654100a764841cbfb0891",
+    "scripts/helpers/regression-child-process-guard.mjs": "9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e",
+    "scripts/helpers/regression-child-guard-probe.mjs": "89710088962e05aa0bede09858849825de42c6f22f82bfafdead5c844180f6f0",
+    "scripts/helpers/regression-auth.mjs": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+    "scripts/helpers/regression-detached-spawn-ledger.mjs": "c01f7a799b1b129c868c0bd5ce13ce739c8b67141bb7b0491dbdccf413691e77",
+    "scripts/helpers/regression-docker-lease.mjs": "a1ac5d027031a9541f55de67405f8fb46199e1cd719086d0febb643b61ad872e",
+    "scripts/helpers/regression-docker-lease-watchdog.mjs": "fcb4ee5276b2be5b0423dc3e455499705711b884ae7f5bb3f25ebc0bf52334e6",
+    "scripts/helpers/regression-execution-integrity.mjs": "7f438b3d8c56a96f322f12e85074a8c43ab8c50458f0485d6506de12f6169da7",
+    "scripts/helpers/regression-preflight.mjs": "b18a782e9db5c56af2c86f57fce1394a238e5ffc445a4faa69a054ecac2f4bbf",
+    "scripts/regression-admin-credential-contract.mjs": "26d6791f106eec0a128a4773d7a50dabf7162c3c150b27850abb49c975614aa5",
+    "scripts/a220-document-role-regression.mjs": "0a352827122fa105bedee63fa294d2d1729fcdd727786978caec8a6c34b80174",
+    "config/regression-manifest.json": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+    "frontend/package.json": "ba3b707f25f2d1c59f31e833149148df3ef245d172edb1659dd3c4cf18f7cec5",
+    "frontend/package-lock.json": "11a509eb69e2a55fd3c48576500718e542a9aca453acefec85488560265a15cf"
+  }
+}

@@ -138,7 +138,7 @@ const listActionTypes = parseDocumentActionListTypes(dataListSource);
 const failures = [];
 const warnings = [];
 
-if (!/@RequireDocumentPermission\s+public class BillLifecycleController/.test(controllerSource)) {
+if (!/@RequireDocumentPermission\(action\s*=\s*DocumentAction\.AUDIT\)\s+public class BillLifecycleController/.test(controllerSource)) {
   failures.push("BillLifecycleController must require dynamic document permission before lifecycle writes");
 }
 if (!/RequireDocumentPermission/.test(permissionGuardSource)
@@ -154,9 +154,15 @@ for (const type of Object.keys(controllerTargets)) {
   }
 }
 
+const authorizationOnlyTypes = new Set(["purchaseRequisition", "purchasePlan", "productionPlan"]);
 for (const type of Object.keys(documentPermissions)) {
-  if (!controllerTargets[type]) {
+  if (!controllerTargets[type] && !authorizationOnlyTypes.has(type)) {
     failures.push(`document permission mapping ${type} has no BillLifecycleController target`);
+  }
+}
+for (const type of authorizationOnlyTypes) {
+  if (!documentPermissions[type] || controllerTargets[type]) {
+    failures.push(`authorization-only type ${type} must have permission mapping without lifecycle capabilities`);
   }
 }
 
@@ -167,7 +173,17 @@ if (!/@PostMapping\("\/\{type\}\/\{billNo\}\/acquire"\)\s+@RequireDocumentPermis
   failures.push("document lock acquire must require the mapped document permission");
 }
 if (!/documentPermissionPolicy\.supportedDocumentTypes\(\)\.contains\(documentType\)/.test(documentLockServiceSource)) {
-  failures.push("DocumentLockService must derive supported types from the unique DocumentPermissionPolicy registry");
+  failures.push("DocumentLockService supported types must be a subset of the permission registry");
+}
+const lockTypesBlock = documentLockServiceSource.match(/LOCK_TYPES\s*=\s*Set\.of\(([\s\S]*?)\);/);
+const lockTypes = new Set(Array.from(lockTypesBlock?.[1].matchAll(/"([^"]+)"/g) ?? [], match => match[1]));
+const originalLockTypes = ["salesQuote", "salesOrder", "deliveryNotice", "salesOut", "salesReturn",
+  "purchaseOrder", "purchaseIn", "purchaseReturn", "receipt", "payment", "productionTask",
+  "materialIssue", "materialReturn", "materialScrap", "productIn", "otherStockIn", "otherStockOut",
+  "stockTransfer", "stockCount", "stockCountGain", "stockCountLoss"];
+if (lockTypes.size !== originalLockTypes.length || originalLockTypes.some(type => !lockTypes.has(type))
+  || !/LOCK_TYPES\.contains\(documentType\)/.test(documentLockServiceSource)) {
+  failures.push("DocumentLockService must retain exactly its 21 existing lock capabilities");
 }
 
 for (const [type, frontPolicy] of Object.entries(frontendPolicies)) {

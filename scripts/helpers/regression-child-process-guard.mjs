@@ -206,6 +206,10 @@ const a208InvocationProof = trustedObjectFreeze({
   entryPath: process.argv[2],
   isolatedBackend: regressionIsolatedBackendOnly()
 });
+// The PDF role check needs regular Chromium. Fix its entry before the manifest
+// can mutate argv; no other script receives this additional browser capability.
+const a220HeadedChromiumIsProven = a208InvocationProof.bootstrapPath === a208BootstrapPath
+  && a208InvocationProof.entryPath === trustedPathJoin(workspaceRoot, "scripts/a220-document-role-regression.mjs");
 const a208SourceSelectors = trustedObjectFreeze([
   "backend", "frontend/src", "frontend/package.json", "frontend/package-lock.json",
   "frontend/vite.config.ts", "scripts", "config"
@@ -368,6 +372,12 @@ const playwrightDefaultChromiumArguments = Object.freeze([
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
   "--no-sandbox"
 ]);
+const playwrightA220HeadedChromiumArguments = Object.freeze(
+  playwrightDefaultChromiumArguments.filter((argument) => ![
+    "--headless", "--hide-scrollbars", "--mute-audio",
+    "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
+  ].includes(argument))
+);
 
 function fail(message, admittedCount = null) {
   const error = new TrustedError(`regression child process guard rejected execution: ${message}`);
@@ -994,7 +1004,7 @@ function containsParentPathSegment(value) {
   return false;
 }
 
-function resolveExpectedPlaywrightExecutable() {
+function resolveExpectedPlaywrightExecutable(headed = false) {
   const packageRoot = trustedPathDirname(require.resolve("playwright-core/package.json"));
   let browsers;
   try {
@@ -1002,19 +1012,24 @@ function resolveExpectedPlaywrightExecutable() {
   } catch {
     fail("Playwright browser registry is unreadable");
   }
-  const revision = trustedString(browsers?.browsers?.find(({ name }) => name === "chromium-headless-shell")?.revision || "");
+  const browserName = headed ? "chromium" : "chromium-headless-shell";
+  const revision = trustedString(browsers?.browsers?.find(({ name }) => name === browserName)?.revision || "");
   if (!trustedRegExpTest(/^\d{3,6}$/, revision)) fail("Playwright Chromium revision is invalid");
   let browserRoot;
   let relativeCandidates;
   if (process.platform === "darwin") {
     browserRoot = trustedPathJoin(homedir(), "Library/Caches/ms-playwright");
-    relativeCandidates = [
+    relativeCandidates = headed ? [
+      trustedPathJoin(`chromium-${revision}`, `chrome-mac-${process.arch}`, "Google Chrome for Testing.app", "Contents/MacOS/Google Chrome for Testing")
+    ] : [
       trustedPathJoin(`chromium_headless_shell-${revision}`, `chrome-headless-shell-mac-${process.arch}`, "chrome-headless-shell")
     ];
   } else if (process.platform === "linux") {
     browserRoot = trustedPathJoin(homedir(), ".cache/ms-playwright");
     const architecture = process.arch === "arm64" ? "arm64" : "x64";
-    relativeCandidates = [
+    relativeCandidates = headed ? [
+      trustedPathJoin(`chromium-${revision}`, process.arch === "arm64" ? "chrome-linux" : "chrome-linux64", "chrome")
+    ] : [
       trustedPathJoin(`chromium_headless_shell-${revision}`, `chrome-headless-shell-linux-${architecture}`, "chrome-headless-shell"),
       trustedPathJoin(`chromium_headless_shell-${revision}`, "chrome-headless-shell-linux64", "chrome-headless-shell")
     ];
@@ -1036,6 +1051,9 @@ function resolveExpectedPlaywrightExecutable() {
 }
 
 const expectedPlaywrightExecutable = resolveExpectedPlaywrightExecutable();
+const expectedA220HeadedPlaywrightExecutable = a220HeadedChromiumIsProven
+  ? resolveExpectedPlaywrightExecutable(true)
+  : null;
 const trustedJavaExecutable = trustedRealpathSync(trustedPathJoin(trustedJavaHome, "bin/java"));
 const trustedJavacExecutable = trustedRealpathSync(trustedPathJoin(trustedJavaHome, "bin/javac"));
 
@@ -1107,14 +1125,17 @@ const trustedExecutableIdentities = trustedObjectFreeze({
   node: stableTrustedExecutableIdentity(trustedNodeExecutable, "Node executable"),
   java: stableTrustedExecutableIdentity(trustedJavaExecutable, "Java executable"),
   javac: stableTrustedExecutableIdentity(trustedJavacExecutable, "Javac executable"),
-  chromium: stableTrustedExecutableIdentity(expectedPlaywrightExecutable, "Playwright Chromium executable")
+  chromium: stableTrustedExecutableIdentity(expectedPlaywrightExecutable, "Playwright Chromium executable"),
+  a220HeadedChromium: expectedA220HeadedPlaywrightExecutable
+    ? stableTrustedExecutableIdentity(expectedA220HeadedPlaywrightExecutable, "A220 headed Chromium executable")
+    : null
 });
 
 function assertTrustedExecutableIdentity(executable, label, expected) {
   stableTrustedExecutableIdentity(executable, label, expected);
 }
 
-function playwrightArgumentsAreAllowed(argv) {
+function playwrightArgumentsAreAllowed(argv, headed = false) {
   if (argv.length < 3) return false;
   const userDataArgument = trustedArrayAt(argv, -3);
   if (!trustedStringStartsWith(trustedString(userDataArgument), "--user-data-dir=")
@@ -1138,6 +1159,9 @@ function playwrightArgumentsAreAllowed(argv) {
     return false;
   }
   const configured = trustedArraySlice(argv, 0, -3);
+  if (headed) {
+    return trustedJsonStringify(configured) === trustedJsonStringify(playwrightA220HeadedChromiumArguments);
+  }
   const allowedConfigured = trustedArrayAt(configured, -1) === "--disable-gpu"
     ? trustedArraySlice(configured, 0, -1)
     : configured;
@@ -1151,18 +1175,22 @@ function playwrightBrowserLaunchIsAllowed(executable, argv, options) {
   } catch {
     return false;
   }
+  const headed = a220HeadedChromiumIsProven
+    && expectedA220HeadedPlaywrightExecutable !== null
+    && trustedPathResolve(executable) === expectedA220HeadedPlaywrightExecutable;
+  const expectedExecutable = headed ? expectedA220HeadedPlaywrightExecutable : expectedPlaywrightExecutable;
   const allowed = trustedPathIsAbsolute(executable)
-    && trustedPathResolve(executable) === expectedPlaywrightExecutable
-    && canonicalExecutable === expectedPlaywrightExecutable
-    && playwrightArgumentsAreAllowed(argv)
+    && trustedPathResolve(executable) === expectedExecutable
+    && canonicalExecutable === expectedExecutable
+    && playwrightArgumentsAreAllowed(argv, headed)
     && trustedPathResolve(trustedString(options?.cwd || trustedProcessCwd())) === workspaceRoot
     && options?.detached === (process.platform !== "win32")
     && trustedJsonStringify(options?.stdio) === trustedJsonStringify(["ignore", "pipe", "pipe", "pipe", "pipe"]);
   if (allowed) {
     assertTrustedExecutableIdentity(
-      expectedPlaywrightExecutable,
-      "Playwright Chromium executable",
-      trustedExecutableIdentities.chromium
+      expectedExecutable,
+      headed ? "A220 headed Chromium executable" : "Playwright Chromium executable",
+      headed ? trustedExecutableIdentities.a220HeadedChromium : trustedExecutableIdentities.chromium
     );
   }
   return allowed;
@@ -1176,7 +1204,7 @@ function invocationPolicy(command, args, options) {
       allowed: true,
       allowDetached: false,
       rewriteDetachedIntoOwnedGroup: true,
-      executable: expectedPlaywrightExecutable
+      executable: trustedPathResolve(executable)
     };
   }
   if (executable === "docker") {

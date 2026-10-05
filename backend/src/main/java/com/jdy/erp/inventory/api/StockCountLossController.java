@@ -7,7 +7,8 @@ import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.inventory.application.StockCountLossAppService;
 import com.jdy.erp.inventory.application.StockCountLossAppService.StockCountLossDraftRequest;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,12 +30,13 @@ public class StockCountLossController {
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "stockCountLoss", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("inventory.stock_count_loss.audit")
+    @RequireDocumentPermission(type = "stockCountLoss", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody StockCountLossDraftRequest request) {
         lockService.assertWritable("stockCountLoss", request.billNo());
@@ -44,19 +46,19 @@ public class StockCountLossController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("inventory.stock_count_loss.audit")
+    @RequireDocumentPermission(type = "stockCountLoss", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo, @RequestBody(required = false) MutationRequest request) {
         return appService.audit(billNo, request);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("inventory.stock_count_loss.audit")
+    @RequireDocumentPermission(type = "stockCountLoss", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo, @RequestBody(required = false) MutationRequest request) {
         return appService.reverse(billNo, request);
     }
 
     @PostMapping("/{billNo}/void")
-    @RequirePermission("inventory.stock_count_loss.audit")
+    @RequireDocumentPermission(type = "stockCountLoss", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody VoidRequest request) {
         return appService.voidBill(billNo, request);
     }

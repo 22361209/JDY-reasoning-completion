@@ -5,6 +5,7 @@ import {
   lifecyclePolicyFor
 } from "../../app/documentLifecyclePolicy";
 import { taxAmounts } from "../../app/taxAmounts";
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../app/documentPermissions";
 import {
   zeroReasonOptions,
   type DownstreamTraceState,
@@ -125,6 +126,7 @@ type PreparedEntryLines = {
 type DocumentModuleSnapshot = {
   form: OrderForm;
   hasPersistedDraft: boolean;
+  dirty: boolean;
   message: string;
   batchWarehouseCode: string;
   batchPlanDeliveryDate: string;
@@ -152,25 +154,26 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   // Purchase return lifecycle reloads must reject stale responses as well as explicit review requests.
   const protectsResponseContext = usesStockCountProtocol || config.documentType === "purchaseReturn";
   const session = useSessionStore();
-  const stockCountSessionKey = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value]));
+  const stockCountSessionKey = computed(() => JSON.stringify([session.accountSetId.value || session.accountSetCode.value, session.masterDataSessionKey.value]));
+  const documentSessionKey = ref(stockCountSessionKey.value);
   let stockCountFormSessionKey = stockCountSessionKey.value;
   const stockCountContextRevision = ref(0);
   const stockCountBusy = ref(false);
-  let stockCountDisposed = false;
+  const stockCountDisposed = ref(false);
   function invalidateStockCountContext() {
+    stockCountContextRevision.value += 1;
     if (protectsResponseContext) {
-      stockCountContextRevision.value += 1;
       stockCountBusy.value = false;
     }
   }
-  function captureStockCountRequest() {
-    if (!protectsResponseContext) return () => true;
+  function captureStockCountRequest(action: DocumentPermissionAction = "read", protectFormContents = true) {
     const revision = stockCountContextRevision.value;
     const sessionKey = stockCountSessionKey.value;
     const contents = JSON.stringify(form);
     return () => {
-      if (stockCountDisposed || revision !== stockCountContextRevision.value || sessionKey !== stockCountSessionKey.value) return false;
-      if (contents !== JSON.stringify(form)) {
+      if (stockCountDisposed.value || revision !== stockCountContextRevision.value || sessionKey !== stockCountSessionKey.value) return false;
+      if (!hasDocumentPermission(runtime.hasPermission, config.documentType, action)) return false;
+      if (protectFormContents && protectsResponseContext && contents !== JSON.stringify(form)) {
         stockCountBusy.value = false;
         message.value = "操作期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。";
         return false;
@@ -214,6 +217,16 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const pendingLifecycleLineNo = ref<number | null>(null);
   const pendingDeleteDocument = ref(false);
   const hasPersistedDraft = ref(false);
+  const locallyDirty = ref(false);
+  const hasUnsavedChanges = computed(() => locallyDirty.value || Boolean(runtime.isDirty?.()));
+  function markDocumentDirty() {
+    locallyDirty.value = true;
+    runtime.markDirty();
+  }
+  function clearDocumentDirty() {
+    locallyDirty.value = false;
+    runtime.clearDirty();
+  }
   const lifecycleReason = ref("");
   const voidUsername = ref("");
   const voidPassword = ref("");
@@ -223,39 +236,51 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const linePriceRequestSeq = new WeakMap<OrderLineForm, number>();
 
   const isDraft = computed(() => form.status === "DRAFT");
+  const canRead = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "read"));
+  const canCreate = computed(() => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, "create"));
+  const canEdit = computed(() => canCreate.value && isDraft.value && documentSessionKey.value === stockCountSessionKey.value);
+  const canSave = computed(() => Boolean(config.saveType) && canEdit.value && !form.redSourceBillNo);
+  const hasAction = (action: DocumentPermissionAction) => !stockCountDisposed.value && hasDocumentPermission(runtime.hasPermission, config.documentType, action)
+    && (action === "read" || documentSessionKey.value === stockCountSessionKey.value);
   const isFixedStockCountSource = computed(() => (config.documentType === "stockCountGain" || config.documentType === "stockCountLoss")
     && Boolean(form.sourceOrderNo || form.lines.some((line) => line.sourceOrderNo)));
   const lifecyclePolicy = computed(() => lifecyclePolicyFor(config.saveType ?? null));
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
-  const canAudit = computed(() => Boolean(config.saveType) && isDraft.value && runtime.hasPermission(config.auditPermission));
-  const canReverse = computed(() => Boolean(config.reversible && config.saveType && form.status === "AUDITED" && !form.redReverseBillNo));
-  const canRedReverse = computed(() => Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
-  const canVoid = computed(() => Boolean(config.saveType && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
-  const canClose = computed(() => Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
+  const canAudit = computed(() => Boolean(config.saveType && hasPersistedDraft.value && form.billNo) && isDraft.value && !hasUnsavedChanges.value && hasAction("audit"));
+  const canReverse = computed(() => hasAction("reverse") && Boolean(config.reversible && config.saveType && form.status === "AUDITED" && !form.redReverseBillNo));
+  const canRedReverse = computed(() => hasAction("reverse") && Boolean(config.saveType && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
+  const canVoid = computed(() => hasAction("delete") && Boolean(config.saveType && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
+  const canClose = computed(() => hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
   const canUnclose = computed(() => Boolean(
+    hasAction("audit") &&
     config.saveType &&
     lifecyclePolicy.value?.closeFreezeAllowed &&
     form.status === "AUDITED" &&
     form.closeStatus === "CLOSED" &&
     (config.documentType !== "salesOrder" || form.closeMode === "MANUAL")
   ));
-  const canFreeze = computed(() => Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
-  const canUnfreeze = computed(() => Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
+  const canFreeze = computed(() => hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
+  const canUnfreeze = computed(() => hasAction("audit") && Boolean(config.saveType && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
   const showDelete = computed(() => Boolean(config.allowDraftDelete));
   const canDelete = computed(() => Boolean(
     config.allowDraftDelete &&
     config.saveType &&
-    runtime.hasPermission(config.auditPermission) &&
+    hasAction("delete") &&
     form.status === "DRAFT" &&
     hasPersistedDraft.value &&
     form.billNo
   ));
   const canOutput = computed(() => Boolean(
+    canRead.value &&
+    documentSessionKey.value === stockCountSessionKey.value &&
     hasPersistedDraft.value &&
     form.billNo.trim() &&
     (form.status === "DRAFT" || form.status === "AUDITED")
   ));
-  const canTraceSourceOrder = computed(() => Boolean(config.sourceTraceType && form.lines.some((line) => line.sourceOrderNo?.trim())));
+  const canTraceSourceOrder = computed(() => Boolean(canRead.value
+    && documentSessionKey.value === stockCountSessionKey.value
+    && config.sourceTraceType && hasDocumentPermission(runtime.hasPermission, config.sourceTraceType, "read")
+    && form.lines.some((line) => line.sourceOrderNo?.trim())));
   const showSourceLineColumn = computed(() => Boolean(config.sourceTraceType && form.lines.some((line) => line.sourceOrderNo?.trim())));
   const showExecutionColumns = computed(() => Boolean(config.executionQtyLabel || config.remainingQtyLabel) || form.lines.some((line) => line.executedQty !== undefined || line.remainingQty !== undefined));
   const showTargetWarehouseColumn = computed(() => Boolean(config.showTargetWarehouseColumn));
@@ -282,7 +307,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const entryPasteConflictsResolved = computed(() => Boolean(pendingEntryPaste.value?.conflicts.every((conflict) => conflict.selectedCode)));
 
   onMounted(() => {
-    const snapshot = documentModuleSnapshots.get(usesStockCountProtocol ? `${config.documentType}:${stockCountSessionKey.value}` : config.documentType);
+    if (!canRead.value) return;
+    const snapshot = documentModuleSnapshots.get(`${config.documentType}:${stockCountSessionKey.value}`);
     if (!snapshot) {
       applyConfiguredParty();
       return;
@@ -292,19 +318,28 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   });
 
   onBeforeUnmount(() => {
-    const snapshotKey = usesStockCountProtocol ? `${config.documentType}:${stockCountSessionKey.value}` : config.documentType;
-    if (!usesStockCountProtocol || (form.expectedAccountSetId === session.accountSetId.value && stockCountFormSessionKey === stockCountSessionKey.value)) {
+    const snapshotKey = `${config.documentType}:${stockCountSessionKey.value}`;
+    if (canRead.value && documentSessionKey.value === stockCountSessionKey.value
+      && (!usesStockCountProtocol || (form.expectedAccountSetId === session.accountSetId.value && stockCountFormSessionKey === stockCountSessionKey.value))) {
       documentModuleSnapshots.set(snapshotKey, snapshotState());
     }
-    stockCountDisposed = true;
+    stockCountDisposed.value = true;
     invalidateStockCountContext();
     invalidateLineTargets();
+    clearPendingDocumentActions();
   });
 
   watch(stockCountSessionKey, () => {
-    if (!protectsResponseContext) return;
     invalidateStockCountContext();
+    invalidateLineTargets();
+    clearPendingDocumentActions();
     message.value = "登录或账套已变化，请重新打开单据或新增单据。";
+  }, { flush: "sync" });
+
+  watch(() => JSON.stringify(session.permissionCodes.value), () => {
+    invalidateStockCountContext();
+    invalidateLineTargets();
+    clearPendingDocumentActions();
   }, { flush: "sync" });
 
   watch(
@@ -314,8 +349,19 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   );
 
   async function startNew() {
+    if (!canCreate.value) {
+      message.value = "当前角色无权录入该单据。";
+      return;
+    }
+    resetToEmptyDocument();
+    markDocumentDirty();
+  }
+
+  function resetToEmptyDocument() {
     invalidateStockCountContext();
     invalidateLineTargets();
+    clearPendingDocumentActions();
+    documentSessionKey.value = stockCountSessionKey.value;
     form.billDate = todayText();
     form.billNo = "";
     form.version = undefined;
@@ -347,12 +393,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     form.lines = config.sourceLockedLines ? [] : [blankLine()];
     hasPersistedDraft.value = false;
     message.value = "新单据将在首次保存时生成编号";
-    runtime.markDirty();
   }
 
   function fillFromDetail(detail: DocumentDetail) {
     invalidateStockCountContext();
     invalidateLineTargets();
+    clearPendingDocumentActions();
+    documentSessionKey.value = stockCountSessionKey.value;
     const document = detail.document;
     form.billNo = document.billNo;
     form.version = normalizeDocumentVersion(document.version);
@@ -463,8 +510,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function loadByBillNo(billNo: string, loadedMessage = "") {
+    if (!canRead.value) {
+      message.value = "当前角色无权读取该单据。";
+      return false;
+    }
     invalidateStockCountContext();
     invalidateLineTargets();
+    clearPendingDocumentActions();
     if (!protectsResponseContext) form.lines = [];
     const isCurrent = captureStockCountRequest();
     if (usesStockCountProtocol) stockCountBusy.value = true;
@@ -483,16 +535,19 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     fillFromDetail(result.data);
     message.value = loadedMessage || `已打开${config.title} ${billNo}`;
-    runtime.clearDirty();
+    clearDocumentDirty();
     return true;
   }
 
   async function refreshStock() {
+    if (!canRead.value || documentSessionKey.value !== stockCountSessionKey.value) return;
     if (!form.billNo) {
       message.value = "请先保存或打开单据后再更新库存。";
       return;
     }
+    const isCurrent = captureStockCountRequest();
     const result = await fetchDocumentDetail(config.documentType, form.billNo);
+    if (!isCurrent()) return;
     if (!result.ok || !result.data) {
       message.value = result.message || "库存更新失败。";
       return;
@@ -512,6 +567,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function applyDetail(detail: DocumentDetail, loadedMessage = "", sourceLineNo: number | null = null) {
+    if (!canRead.value) return;
     if (usesStockCountProtocol && detail.document.expectedAccountSetId !== session.accountSetId.value) {
       message.value = "单据响应的账套与当前账套不一致，请重新打开单据。";
       return;
@@ -520,7 +576,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     highlightedSourceBillNo.value = sourceLineNo ? form.billNo : "";
     highlightedSourceLineNo.value = sourceLineNo;
     message.value = loadedMessage;
-    runtime.clearDirty();
+    clearDocumentDirty();
     if (sourceLineNo) {
       void scrollHighlightedSourceLineIntoView(sourceLineNo);
     }
@@ -541,6 +597,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     ownerName: string;
     lines: PendingPushLine[];
   }) {
+    if (!canCreate.value) return;
+    invalidateStockCountContext();
+    clearPendingDocumentActions();
+    documentSessionKey.value = stockCountSessionKey.value;
     invalidateLineTargets();
     form.billNo = draft.billNo;
     form.sourceOrderNo = "";
@@ -578,10 +638,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       planDeliveryDate: String(line.planDeliveryDate ?? "") || defaultPlanDeliveryDateForDocument()
     }));
     message.value = `已由${draft.sourceOrderNo}按确认数量生成${config.title}草稿`;
-    runtime.markDirty();
+    markDocumentDirty();
   }
 
   async function save(allowZeroValues = false) {
+    if (!canSave.value) {
+      message.value = "当前角色无权保存，或单据不是可编辑草稿。";
+      return false;
+    }
     if (usesStockCountProtocol && stockCountBusy.value) return false;
     if (usesStockCountProtocol && (form.expectedAccountSetId !== session.accountSetId.value || stockCountFormSessionKey !== stockCountSessionKey.value)) {
       message.value = "账套已变化，请重新打开单据或新增单据。";
@@ -617,7 +681,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     invalidateLineTargets();
     form.lines = preparedLines.formLines;
-    const isCurrent = captureStockCountRequest();
+    const isCurrent = captureStockCountRequest("create");
     if (usesStockCountProtocol) stockCountBusy.value = true;
     const result = config.saveDraft
       ? await config.saveDraft(form, preparedLines.formLines)
@@ -650,43 +714,47 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       } else {
         form.status = "DRAFT";
         hasPersistedDraft.value = true;
-        runtime.clearDirty();
+        clearDocumentDirty();
       }
     }
     return result.ok;
   }
 
   async function audit() {
-    if (usesStockCountProtocol && stockCountBusy.value) return;
-    if (usesStockCountProtocol && runtime.isDirty?.()) {
+    if (hasUnsavedChanges.value) {
       message.value = "请先保存当前修改，再审核单据。";
       return;
     }
+    if (!canAudit.value) {
+      message.value = "当前角色无权审核，或尚未保存草稿。";
+      return;
+    }
+    if (usesStockCountProtocol && stockCountBusy.value) return;
     if (!config.saveType) {
       message.value = "当前单据由生产任务生成，不能在此直接审核。";
       return;
     }
-    if (!runtime.hasPermission(config.auditPermission)) {
-      message.value = "当前角色无权审核该单据。";
-      return;
-    }
-    const isCurrent = captureStockCountRequest();
+    const isCurrent = captureStockCountRequest("audit");
     if (usesStockCountProtocol) stockCountBusy.value = true;
     const result = await auditDocument(config.saveType, form.billNo, stockCountMutation());
     if (!isCurrent()) return;
     stockCountBusy.value = false;
+    if (hasUnsavedChanges.value) {
+      message.value = "审核期间表单已变化，已保留当前编辑。请重新打开已保存单据核对后继续。";
+      return;
+    }
     message.value = result.ok ? "审核成功" : result.message;
     if (result.ok) {
       if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
         if (config.documentType === "purchaseReturn") {
           form.status = "AUDITED";
-          runtime.clearDirty();
+          clearDocumentDirty();
         }
         await loadByBillNo(form.billNo, "审核成功");
         return;
       }
       form.status = "AUDITED";
-      runtime.clearDirty();
+      clearDocumentDirty();
     }
   }
 
@@ -704,7 +772,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   async function confirmRiskyAction() {
     const action = pendingRiskyDocumentAction.value;
-    if (!action || !config.saveType) {
+    if ((action !== "redReverse" && action !== "reverse") || !config.saveType) {
       pendingRiskyDocumentAction.value = null;
       return;
     }
@@ -717,11 +785,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function reverse() {
-    if (!config.saveType) {
+    if (!config.saveType || !canReverse.value) {
       return;
     }
     if (usesStockCountProtocol && stockCountBusy.value) return;
-    const isCurrent = captureStockCountRequest();
+    const isCurrent = captureStockCountRequest("reverse");
     if (usesStockCountProtocol) stockCountBusy.value = true;
     const result = await reverseDocument(config.saveType, form.billNo, stockCountMutation());
     if (!isCurrent()) return;
@@ -732,14 +800,14 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
         if (config.documentType === "purchaseReturn") {
           form.status = "DRAFT";
-          runtime.clearDirty();
+          clearDocumentDirty();
         }
         await loadByBillNo(form.billNo, successMessage);
         return;
       }
       const reversed = result.data as { status?: unknown } | undefined;
       form.status = typeof reversed?.status === "string" ? formStatusByBackendStatus[reversed.status] ?? "DRAFT" : "DRAFT";
-      runtime.clearDirty();
+      clearDocumentDirty();
     }
   }
 
@@ -757,6 +825,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function confirmDeleteDocument() {
+    if (!pendingDeleteDocument.value) return;
     if (!config.saveType || !canDelete.value) {
       pendingDeleteDocument.value = false;
       message.value = `只有草稿${config.title}可以删除。`;
@@ -764,17 +833,37 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const deletedBillNo = form.billNo;
     pendingDeleteDocument.value = false;
+    const isCurrent = captureStockCountRequest("delete");
     const result = await deleteDocument(config.saveType, deletedBillNo);
+    if (!isCurrent()) return;
     if (!result.ok) {
       message.value = result.message || "删除失败。";
       return;
     }
-    runtime.clearDirty();
-    await startNew();
-    message.value = `已删除草稿${config.title} ${deletedBillNo}，并生成新草稿号。`;
+    clearDocumentDirty();
+    resetToEmptyDocument();
+    message.value = `已删除草稿${config.title} ${deletedBillNo}。`;
+  }
+
+  function lifecycleActionAllowed(action: LifecycleDocumentAction, lineNo?: number) {
+    if (lineNo == null) {
+      return ({ close: canClose.value, unclose: canUnclose.value, freeze: canFreeze.value,
+        unfreeze: canUnfreeze.value, void: canVoid.value })[action] === true;
+    }
+    if (!hasAction("audit") || form.status !== "AUDITED" || !lifecyclePolicy.value?.lineCloseFreezeAllowed) return false;
+    const line = form.lines.find((item, index) => Number(item.lineNo ?? index + 1) === lineNo);
+    if (!line) return false;
+    switch (action) {
+      case "close": return line.lineCloseStatus !== "CLOSED" && line.lineFrozenStatus !== "FROZEN";
+      case "unclose": return line.lineCloseStatus === "CLOSED";
+      case "freeze": return line.lineFrozenStatus !== "FROZEN" && line.lineCloseStatus !== "CLOSED";
+      case "unfreeze": return line.lineFrozenStatus === "FROZEN";
+      default: return false;
+    }
   }
 
   function openLifecycleAction(action: LifecycleDocumentAction, lineNo?: number) {
+    if (!lifecycleActionAllowed(action, lineNo)) return;
     pendingLifecycleAction.value = action;
     pendingLifecycleLineNo.value = lineNo ?? null;
     lifecycleReason.value = defaultLifecycleReason(action, lineNo);
@@ -792,12 +881,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
 
   async function confirmLifecycleAction() {
     const action = pendingLifecycleAction.value;
-    if (!action || !config.saveType) {
+    if (!action || !config.saveType || !lifecycleActionAllowed(action, pendingLifecycleLineNo.value ?? undefined)) {
       cancelLifecycleAction();
       return;
     }
     const lineNo = pendingLifecycleLineNo.value;
     const reason = lifecycleReason.value.trim();
+    const isCurrent = captureStockCountRequest(action === "void" ? "delete" : "audit");
     let result;
     if (action === "void") {
       result = await voidDocumentHardened(config.saveType, form.billNo, {
@@ -810,22 +900,25 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     } else {
       result = await lifecycleDocument(config.saveType, form.billNo, action, reason);
     }
+    if (!isCurrent()) return;
     message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
     if (result.ok) {
       applyLifecycleLocal(action, lineNo);
       cancelLifecycleAction();
-      runtime.clearDirty();
+      clearDocumentDirty();
     }
   }
 
   async function redReverse() {
-    if (!config.saveType) {
+    if (!config.saveType || !canRedReverse.value) {
       return;
     }
+    const isCurrent = captureStockCountRequest("reverse");
     const result = await redReverseDocument(config.saveType, form.billNo, {
       billDate: form.billDate,
       ownerName: form.ownerName
     });
+    if (!isCurrent()) return;
     const saved = result.data as { billNo?: unknown } | undefined;
     const generatedBillNo = String(saved?.billNo ?? "");
 	    message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
@@ -841,7 +934,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = "请先保存单据后再引出。";
       return;
     }
+    const isCurrent = captureStockCountRequest("read", false);
     const result = await exportDocument(config.outputType, form.billNo);
+    if (!isCurrent() || !canOutput.value) return;
     message.value = result.ok ? "引出文件已生成" : result.message;
   }
 
@@ -850,7 +945,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       message.value = "请先保存单据后再打印。";
       return;
     }
+    const isCurrent = captureStockCountRequest("read", false);
     const result = await printDocument(config.outputType, form.billNo);
+    if (!isCurrent() || !canOutput.value) {
+      if (result.ok && result.data?.startsWith("blob:")) URL.revokeObjectURL(result.data);
+      return;
+    }
     if (result.ok && result.data) {
       window.open(result.data, "_blank", "noopener");
     }
@@ -872,6 +972,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function traceSourceOrder(sourceLineNo?: number, sourceOrderNo?: string) {
+    if (!canRead.value || documentSessionKey.value !== stockCountSessionKey.value
+      || !config.sourceTraceType || !hasDocumentPermission(runtime.hasPermission, config.sourceTraceType, "read")) return;
     const billNo = sourceOrderNo?.trim() || form.lines.find((line) => line.sourceOrderNo?.trim())?.sourceOrderNo?.trim() || form.sourceOrderNo?.trim();
     if (!billNo || !config.sourceTraceType) {
       return;
@@ -881,6 +983,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function openDownstreamTrace(line: OrderLineForm, index: number) {
+    if (!canRead.value || documentSessionKey.value !== stockCountSessionKey.value) return;
     if (!line.downstreamDocs?.length) {
       return;
     }
@@ -893,6 +996,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function openDownstreamDocument(doc: DownstreamDocumentRef) {
+    if (!canRead.value || documentSessionKey.value !== stockCountSessionKey.value
+      || !doc.type || !hasDocumentPermission(runtime.hasPermission, doc.type, "read")) return;
     if (!doc.billNo || !doc.type) {
       return;
     }
@@ -901,8 +1006,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function markDirty() {
+    if (!canEdit.value) return;
     invalidateEntryPasteForEdit();
-    runtime.markDirty();
+    markDocumentDirty();
   }
 
   function invalidateEntryPasteForEdit() {
@@ -914,7 +1020,8 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function markDirtyPreservingPaste() {
-    runtime.markDirty();
+    if (!canEdit.value) return;
+    markDocumentDirty();
   }
 
   function invalidateSalesLinePrice(lineIndex: number) {
@@ -926,26 +1033,26 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function addLine() {
-    if (!isDraft.value || config.sourceLockedLines || isFixedStockCountSource.value) {
+    if (!canEdit.value || config.sourceLockedLines || isFixedStockCountSource.value) {
       return;
     }
     invalidateLineTargets();
     form.lines.push(blankLine());
-    runtime.markDirty();
+    markDocumentDirty();
   }
 
   function insertLineAfter(index: number) {
-    if (!isDraft.value || config.sourceLockedLines || isFixedStockCountSource.value) {
+    if (!canEdit.value || config.sourceLockedLines || isFixedStockCountSource.value) {
       return;
     }
     invalidateLineTargets();
     form.lines.splice(index + 1, 0, blankLine());
-    runtime.markDirty();
+    markDocumentDirty();
     void focusLineCell(index + 1, "product", config.testPrefix);
   }
 
   function copyLine(index: number) {
-    if (!isDraft.value || config.sourceLockedLines || isFixedStockCountSource.value) {
+    if (!canEdit.value || config.sourceLockedLines || isFixedStockCountSource.value) {
       return;
     }
     const source = form.lines[index];
@@ -959,21 +1066,21 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       ...(config.newLineDefaults?.(form) ?? {}),
       lineNo: undefined
     });
-    runtime.markDirty();
+    markDocumentDirty();
     void focusLineCell(index + 1, "product", config.testPrefix);
   }
 
   function removeLine(index: number) {
-    if (!isDraft.value || isFixedStockCountSource.value || (!config.sourceLockedLines && form.lines.length <= 1)) {
+    if (!canEdit.value || isFixedStockCountSource.value || (!config.sourceLockedLines && form.lines.length <= 1)) {
       return;
     }
     invalidateLineTargets();
     form.lines.splice(index, 1);
-    runtime.markDirty();
+    markDocumentDirty();
   }
 
   function handleLineDragStart(event: DragEvent, index: number) {
-    if (!isDraft.value || isFixedStockCountSource.value) {
+    if (!canEdit.value || isFixedStockCountSource.value) {
       event.preventDefault();
       return;
     }
@@ -985,13 +1092,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function handleLineDragOver(event: DragEvent) {
-    if (isDraft.value && event.dataTransfer) {
+    if (canEdit.value && event.dataTransfer) {
       event.dataTransfer.dropEffect = "move";
     }
   }
 
   function handleLineDrop(targetIndex: number) {
-    if (!isDraft.value || isFixedStockCountSource.value || draggingLineIndex.value === null || draggingLineIndex.value === targetIndex) {
+    if (!canEdit.value || isFixedStockCountSource.value || draggingLineIndex.value === null || draggingLineIndex.value === targetIndex) {
       draggingLineIndex.value = null;
       return;
     }
@@ -999,13 +1106,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (line) {
       invalidateLineTargets();
       form.lines.splice(targetIndex, 0, line);
-      runtime.markDirty();
+      markDocumentDirty();
     }
     draggingLineIndex.value = null;
   }
 
   function applyBatchWarehouse() {
-    if (!isDraft.value || isFixedStockCountSource.value) {
+    if (!canEdit.value || isFixedStockCountSource.value) {
       return;
     }
     const warehouseCode = batchWarehouseCode.value.trim();
@@ -1019,11 +1126,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       }
     });
     activeSelector.value = "";
-    runtime.markDirty();
+    markDocumentDirty();
   }
 
   function applyBatchPlanDeliveryDate(lineIndexes: number[]) {
-    if (!isDraft.value || !showPlanDeliveryDateColumn.value) {
+    if (!canEdit.value || !showPlanDeliveryDateColumn.value) {
       return;
     }
     const planDate = batchPlanDeliveryDate.value.trim();
@@ -1036,11 +1143,11 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         line.planDeliveryDate = planDate;
       }
     });
-    runtime.markDirty();
+    markDocumentDirty();
   }
 
   async function handleEntryPaste(event: ClipboardEvent, startIndex: number) {
-    if (!isDraft.value || config.sourceLockedLines || isFixedStockCountSource.value) {
+    if (!canEdit.value || config.sourceLockedLines || isFixedStockCountSource.value) {
       return;
     }
     const text = event.clipboardData?.getData("text/plain") ?? "";
@@ -1057,7 +1164,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const requestSeq = entryPasteRequestSeq + 1;
     entryPasteRequestSeq = requestSeq;
+    const isCurrent = captureStockCountRequest("create", false);
     const candidates = await loadEntryPasteCandidates(text, productSelection);
+    if (!isCurrent() || !canEdit.value) return;
     const resolvedStartIndex = form.lines.indexOf(targetLine);
     if (requestSeq !== entryPasteRequestSeq || resolvedStartIndex < 0) {
       return;
@@ -1084,6 +1193,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function applyPastedEntryLines(startIndex: number, pastedLines: OrderLineForm[]) {
+    if (!canEdit.value) return;
     invalidateLineTargets();
     pastedLines.forEach((line, offset) => {
       const targetIndex = startIndex + offset;
@@ -1095,11 +1205,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     });
     activeSelector.value = "";
     message.value = `已粘贴 ${pastedLines.length} 行分录`;
-    runtime.markDirty();
+    markDocumentDirty();
     void focusLineCell(startIndex + pastedLines.length - 1, "qty", config.testPrefix);
   }
 
   function handleMasterInput(type: string, keywordValue: string, selectorId: string) {
+    if (!canEdit.value) return;
     if (type === "organization" && config.partyKind === "organization") {
       applyConfiguredParty();
       void searchMasterOptions(type, "", selectorId);
@@ -1116,6 +1227,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function searchMasterOptions(type: string, keywordValue: string, selectorId: string) {
+    if (!canEdit.value) return;
     const requestSeq = selectorRequestSeq + 1;
     selectorRequestSeq = requestSeq;
     activeSelector.value = selectorId;
@@ -1142,7 +1254,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       page: 1,
       pageSize: 20
     };
+    const isCurrent = captureStockCountRequest("create", false);
     const result = type === "product" ? await fetchProductCandidates(query, productSelection) : await fetchMasterCandidates(listKey, query);
+    if (!isCurrent() || !canEdit.value) return;
     if (requestSeq !== selectorRequestSeq || activeSelector.value !== selectorId) {
       return;
     }
@@ -1156,6 +1270,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function openMasterSelectorDialog(type: string, selectorId: string, keywordValue: string) {
+    if (!canEdit.value) return;
     activeSelector.value = "";
     masterSelectorDialogOpen.value = true;
     masterSelectorDialogType.value = type;
@@ -1168,6 +1283,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function selectMasterSelectorDialogRow(option: MasterOption) {
+    if (!canEdit.value) return;
     const selectorId = masterSelectorDialogSelectorId.value;
     if (!selectorId) {
       return;
@@ -1185,6 +1301,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
+    if (!canEdit.value) return;
     if (event.key === "Escape") {
       activeSelector.value = "";
       return;
@@ -1209,6 +1326,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function chooseSelectorOption(selectorId: string) {
+    if (!canEdit.value) return;
     const option = selectorOptions.value[selectorCursorIndex.value] ?? selectorOptions.value[0];
     if (!option) {
       return;
@@ -1225,6 +1343,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function selectPartyOption(option: MasterOption, selectorId = selectorIdForParty(config.testPrefix)) {
+    if (!canEdit.value) return;
     const selectedOption = config.partyKind === "organization"
       ? config.partyOptions?.()[0] ?? option
       : option;
@@ -1253,6 +1372,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function selectWarehouseOption(option: MasterOption, lineIndex = 0, selectorId = selectorIdForLine(lineIndex, "warehouse", config.testPrefix)) {
+    if (!canEdit.value) return;
     if (isFixedStockCountSource.value) return;
     const line = form.lines[lineIndex];
     if (!line) {
@@ -1265,6 +1385,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function selectTargetWarehouseOption(option: MasterOption, lineIndex = 0, selectorId = selectorIdForLine(lineIndex, "target-warehouse", config.testPrefix)) {
+    if (!canEdit.value) return;
     if (isFixedStockCountSource.value) return;
     const line = form.lines[lineIndex];
     if (!line) {
@@ -1277,6 +1398,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function selectLineProduct(option: MasterOption, lineIndex = 0, selectorId = selectorIdForLine(lineIndex, "product", config.testPrefix)) {
+    if (!canEdit.value) return;
     if (isFixedStockCountSource.value) return;
     const line = form.lines[lineIndex];
     if (!line) {
@@ -1296,7 +1418,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function refreshSalesLinePrices() {
-    if (!isSalesPriceMemoryEnabled(config) || !isDraft.value) {
+    if (!isSalesPriceMemoryEnabled(config) || !canEdit.value) {
       return;
     }
     const requestSeq = priceRequestSeq + 1;
@@ -1305,7 +1427,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function refreshSalesLinePrice(lineIndex: number, requestSeq = priceRequestSeq) {
-    if (!isSalesPriceMemoryEnabled(config) || !isDraft.value) {
+    if (!isSalesPriceMemoryEnabled(config) || !canEdit.value) {
       return;
     }
     const line = form.lines[lineIndex];
@@ -1316,7 +1438,9 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     }
     const lineRequestSeq = (linePriceRequestSeq.get(line) ?? 0) + 1;
     linePriceRequestSeq.set(line, lineRequestSeq);
+    const isCurrent = captureStockCountRequest("create", false);
     const result = await fetchSalesUnitPriceQuote(customerCode, productCode);
+    if (!isCurrent() || !canEdit.value) return;
     if (requestSeq !== priceRequestSeq || linePriceRequestSeq.get(line) !== lineRequestSeq || !result.ok || !result.data) {
       return;
     }
@@ -1325,7 +1449,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     line.unitPrice = Number(result.data.unitPrice ?? 0);
-    runtime.markDirty();
+    markDocumentDirty();
   }
 
   function cancelZeroEntrySave() {
@@ -1334,6 +1458,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   async function confirmZeroEntrySave() {
+    if (!canEdit.value) return;
     const pending = pendingZeroEntrySave.value;
     if (!pending) {
       return;
@@ -1350,6 +1475,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function selectEntryPasteCandidate(lineIndex: number, code: string) {
+    if (!canEdit.value) return;
     const pending = pendingEntryPaste.value;
     if (!pending) {
       return;
@@ -1373,6 +1499,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function handleEntryPasteConflictKeydown(event: KeyboardEvent) {
+    if (!canEdit.value) return;
     if (!pendingEntryPaste.value) {
       return;
     }
@@ -1398,6 +1525,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function confirmPendingEntryPaste() {
+    if (!canEdit.value) return;
     const pending = pendingEntryPaste.value;
     if (!pending || !entryPasteConflictsResolved.value) {
       return;
@@ -1412,7 +1540,17 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     pendingEntryPaste.value = null;
   }
 
+  function clearPendingDocumentActions() {
+    pendingDeleteDocument.value = false;
+    pendingRiskyDocumentAction.value = null;
+    pendingZeroEntrySave.value = null;
+    downstreamTrace.value = null;
+    cancelLifecycleAction();
+  }
+
   function invalidateLineTargets() {
+    priceRequestSeq += 1;
+    draggingLineIndex.value = null;
     activeSelector.value = "";
     selectorOptions.value = [];
     selectorCursorIndex.value = 0;
@@ -1423,6 +1561,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function moveEntryPasteCandidate(delta: number) {
+    if (!canEdit.value) return;
     const conflict = activeEntryPasteConflict();
     if (!conflict || conflict.candidates.length === 0) {
       return;
@@ -1433,6 +1572,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function chooseActiveEntryPasteCandidate() {
+    if (!canEdit.value) return;
     const conflict = activeEntryPasteConflict();
     if (!conflict || conflict.candidates.length === 0) {
       return;
@@ -1459,7 +1599,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     if (selectorId) {
       handleSelectorKeydown(event, selectorId);
     }
-    if (!isDraft.value || selectorWasOpen || event.defaultPrevented) {
+    if (!canEdit.value || selectorWasOpen || event.defaultPrevented) {
       return;
     }
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -1608,6 +1748,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     voidPassword,
     zeroReasonOptions,
     isDraft,
+    canRead,
+    canCreate,
+    canEdit,
+    canSave,
     canAudit,
     canReverse,
     canRedReverse,
@@ -1767,6 +1911,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     return {
       form: plainClone(form),
       hasPersistedDraft: hasPersistedDraft.value,
+      dirty: hasUnsavedChanges.value,
       message: message.value,
       batchWarehouseCode: batchWarehouseCode.value,
       batchPlanDeliveryDate: batchPlanDeliveryDate.value,
@@ -1776,6 +1921,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   }
 
   function restoreSnapshot(snapshot: DocumentModuleSnapshot) {
+    if (!canRead.value) return;
+    invalidateStockCountContext();
+    invalidateLineTargets();
+    clearPendingDocumentActions();
     if (config.documentType === "stockCount") {
       const { lines, ...header } = snapshot.form;
       // Restore identity first so synchronous context invalidation cannot cancel restored pending lookups.
@@ -1788,6 +1937,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       });
     }
     hasPersistedDraft.value = snapshot.hasPersistedDraft ?? Boolean(snapshot.form.billNo?.trim());
+    if (snapshot.dirty) markDocumentDirty(); else clearDocumentDirty();
     message.value = snapshot.message;
     batchWarehouseCode.value = snapshot.batchWarehouseCode;
     batchPlanDeliveryDate.value = snapshot.batchPlanDeliveryDate;

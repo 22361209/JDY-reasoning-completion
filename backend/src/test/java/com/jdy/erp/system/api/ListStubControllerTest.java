@@ -98,6 +98,7 @@ class ListStubControllerTest {
 
     @Test
     void realListPermissionsCoverPublicKeysAndEquivalentAliases() {
+        when(currentPermissionService.hasPermission(org.mockito.ArgumentMatchers.anyString())).thenReturn(true);
         var guard = new ListStubStateGuard(new ListQueryContractRegistry(), currentPermissionService);
 
         List.of(
@@ -115,19 +116,20 @@ class ListStubControllerTest {
             "sales-out-return-source-selector"
         ).forEach(guard::assertReadable);
 
-        verify(currentPermissionService).requirePermission("purchase.order.audit");
-        verify(currentPermissionService, times(3)).requirePermission("production.task.audit");
-        verify(currentPermissionService, times(2)).requirePermission("inventory.stock_count.audit");
-        verify(currentPermissionService, times(2)).requirePermission("inventory.stock_count_gain.audit");
-        verify(currentPermissionService, times(2)).requirePermission("inventory.stock_count_loss.audit");
-        verify(currentPermissionService, times(2)).requirePermission("sales.out.audit");
+        verify(currentPermissionService).requirePermission("purchase.order.read");
+        verify(currentPermissionService).requirePermission("production.task.read");
+        verify(currentPermissionService, times(2)).hasPermission("production.task.read");
+        verify(currentPermissionService, times(2)).hasPermission("inventory.stock_count.read");
+        verify(currentPermissionService, times(2)).hasPermission("inventory.stock_count_gain.read");
+        verify(currentPermissionService, times(2)).hasPermission("inventory.stock_count_loss.read");
+        verify(currentPermissionService, times(2)).hasPermission("sales.out.read");
+        verify(currentPermissionService).hasPermission("sales.out.create");
     }
 
     @Test
     void salesReturnListAndSelectorCannotBypassSalesOutPermission() {
         var guard = new ListStubStateGuard(new ListQueryContractRegistry(), currentPermissionService);
-        doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "Missing permission"))
-            .when(currentPermissionService).requirePermission("sales.out.audit");
+        when(currentPermissionService.hasPermission("sales.out.read")).thenReturn(false);
 
         assertForbidden(() -> guard.assertReadable("sales-return-form-list"));
         assertForbidden(() -> guard.assertReadable("sales-out-return-source-selector"));
@@ -136,8 +138,7 @@ class ListStubControllerTest {
     @Test
     void stockCountAliasesCannotBypassTheFormListPermission() {
         var guard = new ListStubStateGuard(new ListQueryContractRegistry(), currentPermissionService);
-        doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "Missing permission"))
-            .when(currentPermissionService).requirePermission("inventory.stock_count.audit");
+        when(currentPermissionService.hasPermission("inventory.stock_count.read")).thenReturn(false);
 
         assertForbidden(() -> guard.assertReadable("stock-count-form-list"));
         assertForbidden(() -> guard.assertReadable("stock-count-list"));
@@ -147,7 +148,7 @@ class ListStubControllerTest {
     void productionTaskAliasesCannotBypassTheReportPermission() {
         var guard = new ListStubStateGuard(new ListQueryContractRegistry(), currentPermissionService);
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "Missing permission"))
-            .when(currentPermissionService).requirePermission("production.task.audit");
+            .when(currentPermissionService).requirePermission("production.task.read");
 
         assertForbidden(() -> guard.assertReadable("task-track-report"));
         assertForbidden(() -> guard.assertReadable("production-task-list"));
@@ -157,7 +158,7 @@ class ListStubControllerTest {
     @Test
     void kitHeaderSourcesAndExportCannotBypassProductionReadPermission() {
         doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "Missing permission"))
-            .when(currentPermissionService).requirePermission("production.task.audit");
+            .when(currentPermissionService).requirePermission("production.task.read");
         for (var mode : List.of("PLAN", "TASK")) for (var view : List.of("header", "detail")) {
             assertForbidden(() -> controller.rows("kit-analysis-list", "", "", 1, 20, view, "", "asc", "",
                 "", "", "", "", "", "current", "", "", "", mode));

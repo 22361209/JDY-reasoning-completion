@@ -5,7 +5,8 @@ import java.util.Map;
 import com.jdy.erp.sales.application.SalesQuoteAppService;
 import com.jdy.erp.sales.application.SalesQuoteAppService.SalesQuoteDraftRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,8 +30,8 @@ public class SalesQuoteController {
     }
 
     @PostMapping("/draft")
+    @RequireDocumentPermission(type = "salesQuote", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
-    @RequirePermission("sales.order.audit")
     public Map<String, Object> saveDraft(@RequestBody SalesQuoteDraftRequest request) {
         lockService.assertWritable("salesQuote", request.billNo());
         var result = appService.saveDraft(request);
@@ -39,35 +40,37 @@ public class SalesQuoteController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("sales.order.audit")
+    @RequireDocumentPermission(type = "salesQuote", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("sales.order.audit")
+    @RequireDocumentPermission(type = "salesQuote", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }
 
     @DeleteMapping("/{billNo}")
-    @RequirePermission("sales.order.audit")
+    @RequireDocumentPermission(type = "salesQuote", action = DocumentAction.DELETE)
     public Map<String, Object> delete(@PathVariable String billNo) {
         return appService.delete(billNo);
     }
 
     @PostMapping("/{billNo}/valid")
-    @RequirePermission("sales.order.audit")
+    @RequireDocumentPermission(type = "salesQuote", action = DocumentAction.AUDIT)
     public Map<String, Object> setValid(@PathVariable String billNo, @RequestBody Map<String, Boolean> request) {
         return appService.setValid(billNo, Boolean.TRUE.equals(request.get("valid")));
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "salesQuote", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @GetMapping("/selectable-lines")
+    @RequireDocumentPermission(type = "salesOrder", action = DocumentAction.CREATE)
     public Map<String, Object> selectableLines(@RequestParam String customerCode) {
         return appService.selectableLines(customerCode);
     }

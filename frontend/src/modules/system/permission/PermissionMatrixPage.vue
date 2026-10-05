@@ -2,7 +2,7 @@
   <div class="role-permission-page">
     <DocumentCommandHeader
       title="权限矩阵"
-      subtitle="按角色维护系统权限，保存后写入后端 RBAC 表。"
+      subtitle="按岗位分配读取、录单、审核、反审核和删除权限。"
       show-subtitle
       status-label="设置"
       status-class="draft"
@@ -56,6 +56,10 @@
             </label>
           </div>
         </div>
+        <p class="form-message" data-testid="permission-read-dependency">
+          录单、审核、反审核和删除都需要对应的读取权限。各动作独立勾选，审核权限不会附带其他写权限。
+          <span v-if="page.missingReadPermissions.value.length">当前缺少：{{ page.missingReadPermissions.value.join('、') }}</span>
+        </p>
         <p v-if="page.rolePermissionMessage.value" class="form-message" data-testid="role-permission-message">{{ page.rolePermissionMessage.value }}</p>
       </div>
     </section>

@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.jdy.erp.shared.application.DocumentPermissionPolicy;
+import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.system.security.RequirePermission;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -281,7 +282,7 @@ public class DocumentOutputController {
     }
 
     private DocumentPayload payload(String documentType, String billNo) {
-        documentPermissionPolicy.requirePermission(permissionDocumentType(documentType));
+        documentPermissionPolicy.requirePermission(permissionDocumentType(documentType), DocumentAction.READ);
         return switch (documentType) {
             case "sales-quote" -> salesQuotePayload(billNo);
             case "sales-order" -> salesOrderPayload(billNo);

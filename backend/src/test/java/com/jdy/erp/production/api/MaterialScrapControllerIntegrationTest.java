@@ -29,9 +29,11 @@ import com.jdy.erp.production.application.MaterialScrapAppService;
 import com.jdy.erp.production.application.MaterialScrapAppService.ScrapDraftRequest;
 import com.jdy.erp.production.application.MaterialScrapAppService.ScrapLineRequest;
 import com.jdy.erp.shared.api.ResponseStatusExceptionHandler;
+import com.jdy.erp.shared.application.DocumentAction;
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.shared.application.OperationLogFailureService;
 import com.jdy.erp.system.security.CurrentSessionService;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import com.jdy.erp.system.security.RequirePermission;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.annotation.AnnotationUtils;
@@ -88,18 +90,26 @@ class MaterialScrapControllerIntegrationTest {
             "POST /production/material-scraps/{billNo}/reverse-stock-in"
         );
 
-        for (var methodName : List.of(
-            "detail", "previewFromIssue", "pushFromIssue", "saveDraft", "deleteDraft",
-            "audit", "reverse", "stockIn", "reverseStockIn"
-        )) {
+        var expectedActions = Map.of(
+            "detail", DocumentAction.READ,
+            "previewFromIssue", DocumentAction.CREATE,
+            "pushFromIssue", DocumentAction.CREATE,
+            "saveDraft", DocumentAction.CREATE,
+            "deleteDraft", DocumentAction.DELETE,
+            "audit", DocumentAction.AUDIT,
+            "reverse", DocumentAction.REVERSE,
+            "stockIn", DocumentAction.AUDIT,
+            "reverseStockIn", DocumentAction.REVERSE
+        );
+        assertThat(AnnotationUtils.findAnnotation(MaterialScrapController.class, RequirePermission.class)).isNull();
+        expectedActions.forEach((methodName, action) -> {
             var method = method(methodName);
-            var permission = AnnotationUtils.findAnnotation(method, RequirePermission.class);
-            if (permission == null) {
-                permission = AnnotationUtils.findAnnotation(MaterialScrapController.class, RequirePermission.class);
-            }
+            var permission = AnnotationUtils.findAnnotation(method, RequireDocumentPermission.class);
             assertThat(permission).as(methodName).isNotNull();
-            assertThat(permission.value()).as(methodName).isEqualTo("production.document.audit");
-        }
+            assertThat(permission.type()).as(methodName).isEqualTo("materialScrap");
+            assertThat(permission.action()).as(methodName).isEqualTo(action);
+            assertThat(AnnotationUtils.findAnnotation(method, RequirePermission.class)).as(methodName).isNull();
+        });
     }
 
     @Test

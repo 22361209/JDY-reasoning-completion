@@ -14,6 +14,8 @@ import com.jdy.erp.production.application.ProductionTaskAppService.BomAuditReque
 import com.jdy.erp.production.application.ProductionTaskAppService.BomRequest;
 import com.jdy.erp.production.application.ProductionTaskAppService.PlanRequest;
 import com.jdy.erp.production.application.ProductionTaskAppService.TaskRequest;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import com.jdy.erp.system.security.RequirePermission;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.http.HttpStatus;
@@ -43,11 +45,13 @@ public class ProductionController {
     }
 
     @GetMapping("/material-issues/{billNo}")
+    @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.READ)
     public Map<String, Object> issueDetail(@PathVariable String billNo) {
         return materialIssueAppService.detail(billNo);
     }
 
     @GetMapping("/product-ins/{billNo}")
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.READ)
     public Map<String, Object> completionDetail(@PathVariable String billNo) {
         return productInAppService.detail(billNo);
     }
@@ -102,149 +106,149 @@ public class ProductionController {
     }
 
     @PostMapping("/tasks")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionTask", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createTask(@RequestBody TaskRequest request) {
         return taskAppService.createTask(request);
     }
 
     @GetMapping("/tasks/{billNo}")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionTask", action = DocumentAction.READ)
     public Map<String, Object> taskDetail(@PathVariable String billNo) {
         return taskAppService.taskDetail(billNo);
     }
 
     @PostMapping("/tasks/{billNo}/audit")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionTask", action = DocumentAction.AUDIT)
     public Map<String, Object> auditTask(@PathVariable String billNo) {
         return taskAppService.auditTask(billNo);
     }
 
     @PostMapping("/tasks/{billNo}/reverse")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionTask", action = DocumentAction.REVERSE)
     public Map<String, Object> reverseTask(@PathVariable String billNo) {
         return taskAppService.reverseTask(billNo);
     }
 
     @PostMapping("/plans")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createPlan(@RequestBody PlanRequest request) {
         return taskAppService.createPlan(request);
     }
 
     @GetMapping("/plans/{billNo}")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.READ)
     public Map<String, Object> planDetail(@PathVariable String billNo) {
         return taskAppService.planDetail(billNo);
     }
 
     @PostMapping("/plans/{billNo}/audit")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.AUDIT)
     public Map<String, Object> auditPlan(@PathVariable String billNo) {
         return taskAppService.auditPlan(billNo);
     }
 
     @PostMapping("/plans/{billNo}/reverse")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.REVERSE)
     public Map<String, Object> reversePlan(@PathVariable String billNo) {
         return taskAppService.reversePlan(billNo);
     }
 
     @PostMapping("/plans/{billNo}/push-down")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> pushDownPlan(@PathVariable String billNo) {
         return taskAppService.pushDownPlan(billNo);
     }
 
     @PostMapping("/plans/{billNo}/tasks")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionTask", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> createTaskFromPlan(@PathVariable String billNo, @RequestBody TaskRequest request) {
         return taskAppService.createTaskFromPlan(billNo, request);
     }
 
     @GetMapping("/plans/{billNo}/kit-analysis")
-    @RequirePermission("production.task.audit")
+    @RequireDocumentPermission(type = "productionPlan", action = DocumentAction.READ)
     public Map<String, Object> kitAnalysis(@PathVariable String billNo) {
         return Map.of("planNo", billNo, "rows", taskAppService.kitAnalysis(billNo));
     }
 
     @PostMapping("/tasks/{billNo}/issue")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> issue(@PathVariable String billNo, @RequestBody IssueRequest request) {
         return materialIssueAppService.issue(billNo, request);
     }
 
     @GetMapping("/tasks/{billNo}/material-issue-preview")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
     public Map<String, Object> materialIssuePreview(@PathVariable String billNo) {
         return materialIssueAppService.previewFromTask(billNo);
     }
 
     @PostMapping("/material-issues/draft")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveIssueDraft(@RequestBody IssueDraftRequest request) {
         return materialIssueAppService.saveDraft(request);
     }
 
     @PostMapping("/material-issues/{billNo}/audit")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.AUDIT)
     public Map<String, Object> auditIssue(@PathVariable String billNo) {
         return materialIssueAppService.audit(billNo);
     }
 
     @PostMapping("/material-issues/{billNo}/reverse")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.REVERSE)
     public Map<String, Object> reverseIssue(@PathVariable String billNo) {
         return materialIssueAppService.reverse(billNo);
     }
 
     @PostMapping("/material-issues/{billNo}/red-reverse")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "materialIssue", action = DocumentAction.REVERSE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> redReverseIssue(@PathVariable String billNo, @RequestBody RedReverseRequest request) {
         return materialIssueAppService.redReverse(billNo, request);
     }
 
     @PostMapping("/material-issues/{billNo}/push-product-in")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> pushProductInFromIssue(@PathVariable String billNo, @RequestBody(required = false) CompleteRequest request) {
         return productInAppService.completeFromIssue(billNo, request);
     }
 
     @PostMapping("/product-ins/draft")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveProductInDraft(@RequestBody ProductInDraftRequest request) {
         return productInAppService.saveDraft(request);
     }
 
     @PostMapping("/product-ins/{billNo}/audit")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.AUDIT)
     public Map<String, Object> auditCompletion(@PathVariable String billNo) {
         return productInAppService.audit(billNo);
     }
 
     @PostMapping("/tasks/{billNo}/complete")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> complete(@PathVariable String billNo, @RequestBody CompleteRequest request) {
         return productInAppService.complete(billNo, request);
     }
 
     @PostMapping("/product-ins/{billNo}/reverse")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.REVERSE)
     public Map<String, Object> reverseCompletion(@PathVariable String billNo) {
         return productInAppService.reverse(billNo);
     }
 
     @PostMapping("/product-ins/{billNo}/red-reverse")
-    @RequirePermission("production.document.audit")
+    @RequireDocumentPermission(type = "productIn", action = DocumentAction.REVERSE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> redReverseCompletion(@PathVariable String billNo, @RequestBody RedReverseRequest request) {
         return productInAppService.redReverse(billNo, request);

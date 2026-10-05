@@ -7,7 +7,8 @@ import com.jdy.erp.purchase.application.PurchaseReturnAppService.PurchaseReturnD
 import com.jdy.erp.purchase.application.PurchaseReturnAppService.ReplenishmentReviewRequest;
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -31,24 +32,25 @@ public class PurchaseReturnController {
     }
 
     @GetMapping("/{billNo}")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @GetMapping("/selectable-lines")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.CREATE)
     public Map<String, Object> selectableLines(@RequestParam String supplierCode) {
         return appService.selectableLines(supplierCode);
     }
 
     @GetMapping("/{billNo}/replenishment-preview")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.READ)
     public Map<String, Object> replenishmentPreview(@PathVariable String billNo) {
         return appService.replenishmentPreview(billNo);
     }
 
     @PostMapping("/{billNo}/replenishment-review")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.AUDIT)
     public Map<String, Object> reviewReplenishment(@PathVariable String billNo,
                                                  @RequestBody ReplenishmentReviewRequest request) {
         lockService.assertWritable("purchaseReturn", billNo);
@@ -56,7 +58,7 @@ public class PurchaseReturnController {
     }
 
     @PostMapping("/draft")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody PurchaseReturnDraftRequest request) {
         lockService.assertWritable("purchaseReturn", request.billNo());
@@ -66,25 +68,25 @@ public class PurchaseReturnController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }
 
     @DeleteMapping("/{billNo}")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.DELETE)
     public Map<String, Object> delete(@PathVariable String billNo) {
         return appService.delete(billNo);
     }
 
     @PostMapping("/{billNo}/void")
-    @RequirePermission("purchase.return.audit")
+    @RequireDocumentPermission(type = "purchaseReturn", action = DocumentAction.DELETE)
     public Map<String, Object> voidBill(@PathVariable String billNo, @RequestBody VoidRequest request) {
         return appService.voidBill(billNo, request);
     }

@@ -14,6 +14,7 @@ const batch = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
 const deniedRoleCode = "WAREHOUSE";
 const deniedUsername = "warehouse";
 const deniedPermissions = [
+  "sales.order.read",
   "sales.order.audit",
   "system.print_template.manage",
   "master.data.manage"
@@ -141,8 +142,8 @@ try {
   }
 
   assertions.push({
-    name: "sales order audit blocked without sales.order.audit",
-    ...(await requireForbidden(deniedRoleCookie, `/api/sales-orders/${encodeURIComponent(billNo)}/audit`, "当前角色无权执行该操作：sales.order.audit", { method: "POST" }))
+    name: "sales order audit blocked by read prerequisite when read and audit are absent",
+    ...(await requireForbidden(deniedRoleCookie, `/api/sales-orders/${encodeURIComponent(billNo)}/audit`, "当前角色无权执行该操作：sales.order.read", { method: "POST" }))
   });
   const draftAfterBlockedAudit = await requireJson(`/api/sales-orders/${encodeURIComponent(billNo)}`);
   assert(detailStatus(draftAfterBlockedAudit) === "DRAFT", "blocked audit should not change sales order status");

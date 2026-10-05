@@ -1,0 +1,42 @@
+{
+  "kind": "A220-owned-identities-closed",
+  "runId": "cdca9249e5b04064947e51da7d6e078f",
+  "controllerPid": 72132,
+  "claimEpoch": 6,
+  "businessCommitReceiptSha256": "5af6bce4912a455e8528a4626bab64a632923675776bdd9239d6915327cd25be",
+  "actors": [
+    {
+      "userId": "45e4fa16-b546-4020-b315-1219558ddc00",
+      "closed": true,
+      "principalDeleted": false,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "81079a23-2e74-46c1-a4a2-db1a5d4a1fa5",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "83fda46b-ba4f-45f0-b850-5e00bfd36ea7",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    }
+  ],
+  "residue": {
+    "users": 0,
+    "roles": 0,
+    "grants": 0,
+    "scopes": 0,
+    "suiteTombstoneUnchanged": true,
+    "suiteFenceClosed": true,
+    "suiteActiveCount": 0
+  }
+}

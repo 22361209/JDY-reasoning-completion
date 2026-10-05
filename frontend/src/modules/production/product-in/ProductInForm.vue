@@ -24,6 +24,9 @@
     :is-document-form="true"
     :is-stock-document-form="false"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="document.canRedReverse.value"
@@ -38,7 +41,7 @@
     :show-unfreeze="document.showCloseFreezeActions.value"
     :can-delete="document.canDelete.value"
     :show-source-select="true"
-    :can-source-select="document.isDraft.value"
+    :can-source-select="document.canEdit.value"
     source-select-label="选择生产任务"
     source-select-test-id="product-in-open-source-selector"
     :can-trace-source-order="document.canTraceSourceOrder.value"
@@ -194,6 +197,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
 ]);
 
 const sourceSelector = useSourceSelectorLifecycle<SelectableProductionTaskLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorRowKey,
   fetchRows: fetchSelectableProductInTasks,
   quantityField: "completableQty",
@@ -264,13 +269,16 @@ const dialogHandlers = {
 };
 
 async function openSourceSelector() {
-  if (!document.isDraft.value) {
+  if (!document.canEdit.value || props.locked) return;
+  if (!document.canEdit.value) {
     return;
   }
   await sourceSelector.openAndLoad({ keyword: document.form.sourceOrderNo || "", columnFilters: {} });
 }
 
 async function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const source = sourceSelector.selectedRowList.value[0];
   if (!source?.billNo) {
     sourceSelector.setMessage("请先选择一张生产任务单。");

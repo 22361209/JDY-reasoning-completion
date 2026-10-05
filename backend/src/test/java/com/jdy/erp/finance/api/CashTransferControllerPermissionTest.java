@@ -25,6 +25,6 @@ class CashTransferControllerPermissionTest {
         assertThat(permission)
             .as("CashTransferController.%s must declare a permission", methodName)
             .isNotNull();
-        assertThat(permission.value()).isEqualTo(CASH_TRANSFER_PERMISSION);
+        assertThat(permission.value()).containsExactly(CASH_TRANSFER_PERMISSION);
     }
 }

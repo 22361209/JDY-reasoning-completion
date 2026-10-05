@@ -1,0 +1,1238 @@
+{
+  "task": "A220",
+  "runId": "shared-document-01",
+  "startedAt": "2026-10-05T17:38:03.286Z",
+  "status": "PASS",
+  "checks": [
+    {
+      "name": "sales.order / empty fixed permission and action intersection",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "sales.order / R fixed permission and action intersection",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "sales.order / RC fixed permission and action intersection",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "sales.order / RA fixed permission and action intersection",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "sales.order / RV fixed permission and action intersection",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "sales.order / RD fixed permission and action intersection",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "sales.order / writes-without-R fixed permission and action intersection",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "sales.out / empty fixed permission and action intersection",
+      "type": "deliveryNotice",
+      "passed": true
+    },
+    {
+      "name": "sales.out / R fixed permission and action intersection",
+      "type": "deliveryNotice",
+      "passed": true
+    },
+    {
+      "name": "sales.out / RC fixed permission and action intersection",
+      "type": "deliveryNotice",
+      "passed": true
+    },
+    {
+      "name": "sales.out / RA fixed permission and action intersection",
+      "type": "deliveryNotice",
+      "passed": true
+    },
+    {
+      "name": "sales.out / RV fixed permission and action intersection",
+      "type": "deliveryNotice",
+      "passed": true
+    },
+    {
+      "name": "sales.out / RD fixed permission and action intersection",
+      "type": "deliveryNotice",
+      "passed": true
+    },
+    {
+      "name": "sales.out / writes-without-R fixed permission and action intersection",
+      "type": "deliveryNotice",
+      "passed": true
+    },
+    {
+      "name": "purchase.order / empty fixed permission and action intersection",
+      "type": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "purchase.order / R fixed permission and action intersection",
+      "type": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "purchase.order / RC fixed permission and action intersection",
+      "type": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "purchase.order / RA fixed permission and action intersection",
+      "type": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "purchase.order / RV fixed permission and action intersection",
+      "type": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "purchase.order / RD fixed permission and action intersection",
+      "type": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "purchase.order / writes-without-R fixed permission and action intersection",
+      "type": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "purchase.in / empty fixed permission and action intersection",
+      "type": "purchaseIn",
+      "passed": true
+    },
+    {
+      "name": "purchase.in / R fixed permission and action intersection",
+      "type": "purchaseIn",
+      "passed": true
+    },
+    {
+      "name": "purchase.in / RC fixed permission and action intersection",
+      "type": "purchaseIn",
+      "passed": true
+    },
+    {
+      "name": "purchase.in / RA fixed permission and action intersection",
+      "type": "purchaseIn",
+      "passed": true
+    },
+    {
+      "name": "purchase.in / RV fixed permission and action intersection",
+      "type": "purchaseIn",
+      "passed": true
+    },
+    {
+      "name": "purchase.in / RD fixed permission and action intersection",
+      "type": "purchaseIn",
+      "passed": true
+    },
+    {
+      "name": "purchase.in / writes-without-R fixed permission and action intersection",
+      "type": "purchaseIn",
+      "passed": true
+    },
+    {
+      "name": "purchase.return / empty fixed permission and action intersection",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchase.return / R fixed permission and action intersection",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchase.return / RC fixed permission and action intersection",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchase.return / RA fixed permission and action intersection",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchase.return / RV fixed permission and action intersection",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchase.return / RD fixed permission and action intersection",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchase.return / writes-without-R fixed permission and action intersection",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "production.task / empty fixed permission and action intersection",
+      "type": "productionTask",
+      "passed": true
+    },
+    {
+      "name": "production.task / R fixed permission and action intersection",
+      "type": "productionTask",
+      "passed": true
+    },
+    {
+      "name": "production.task / RC fixed permission and action intersection",
+      "type": "productionTask",
+      "passed": true
+    },
+    {
+      "name": "production.task / RA fixed permission and action intersection",
+      "type": "productionTask",
+      "passed": true
+    },
+    {
+      "name": "production.task / RV fixed permission and action intersection",
+      "type": "productionTask",
+      "passed": true
+    },
+    {
+      "name": "production.task / RD fixed permission and action intersection",
+      "type": "productionTask",
+      "passed": true
+    },
+    {
+      "name": "production.task / writes-without-R fixed permission and action intersection",
+      "type": "productionTask",
+      "passed": true
+    },
+    {
+      "name": "production.document / empty fixed permission and action intersection",
+      "type": "materialIssue",
+      "passed": true
+    },
+    {
+      "name": "production.document / R fixed permission and action intersection",
+      "type": "materialIssue",
+      "passed": true
+    },
+    {
+      "name": "production.document / RC fixed permission and action intersection",
+      "type": "materialIssue",
+      "passed": true
+    },
+    {
+      "name": "production.document / RA fixed permission and action intersection",
+      "type": "materialIssue",
+      "passed": true
+    },
+    {
+      "name": "production.document / RV fixed permission and action intersection",
+      "type": "materialIssue",
+      "passed": true
+    },
+    {
+      "name": "production.document / RD fixed permission and action intersection",
+      "type": "materialIssue",
+      "passed": true
+    },
+    {
+      "name": "production.document / writes-without-R fixed permission and action intersection",
+      "type": "materialIssue",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_in / empty fixed permission and action intersection",
+      "type": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_in / R fixed permission and action intersection",
+      "type": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_in / RC fixed permission and action intersection",
+      "type": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_in / RA fixed permission and action intersection",
+      "type": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_in / RV fixed permission and action intersection",
+      "type": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_in / RD fixed permission and action intersection",
+      "type": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_in / writes-without-R fixed permission and action intersection",
+      "type": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_out / empty fixed permission and action intersection",
+      "type": "otherStockOut",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_out / R fixed permission and action intersection",
+      "type": "otherStockOut",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_out / RC fixed permission and action intersection",
+      "type": "otherStockOut",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_out / RA fixed permission and action intersection",
+      "type": "otherStockOut",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_out / RV fixed permission and action intersection",
+      "type": "otherStockOut",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_out / RD fixed permission and action intersection",
+      "type": "otherStockOut",
+      "passed": true
+    },
+    {
+      "name": "inventory.other_stock_out / writes-without-R fixed permission and action intersection",
+      "type": "otherStockOut",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_transfer / empty fixed permission and action intersection",
+      "type": "stockTransfer",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_transfer / R fixed permission and action intersection",
+      "type": "stockTransfer",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_transfer / RC fixed permission and action intersection",
+      "type": "stockTransfer",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_transfer / RA fixed permission and action intersection",
+      "type": "stockTransfer",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_transfer / RV fixed permission and action intersection",
+      "type": "stockTransfer",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_transfer / RD fixed permission and action intersection",
+      "type": "stockTransfer",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_transfer / writes-without-R fixed permission and action intersection",
+      "type": "stockTransfer",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count / empty fixed permission and action intersection",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count / R fixed permission and action intersection",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count / RC fixed permission and action intersection",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count / RA fixed permission and action intersection",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count / RV fixed permission and action intersection",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count / RD fixed permission and action intersection",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count / writes-without-R fixed permission and action intersection",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_gain / empty fixed permission and action intersection",
+      "type": "stockCountGain",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_gain / R fixed permission and action intersection",
+      "type": "stockCountGain",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_gain / RC fixed permission and action intersection",
+      "type": "stockCountGain",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_gain / RA fixed permission and action intersection",
+      "type": "stockCountGain",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_gain / RV fixed permission and action intersection",
+      "type": "stockCountGain",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_gain / RD fixed permission and action intersection",
+      "type": "stockCountGain",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_gain / writes-without-R fixed permission and action intersection",
+      "type": "stockCountGain",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_loss / empty fixed permission and action intersection",
+      "type": "stockCountLoss",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_loss / R fixed permission and action intersection",
+      "type": "stockCountLoss",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_loss / RC fixed permission and action intersection",
+      "type": "stockCountLoss",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_loss / RA fixed permission and action intersection",
+      "type": "stockCountLoss",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_loss / RV fixed permission and action intersection",
+      "type": "stockCountLoss",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_loss / RD fixed permission and action intersection",
+      "type": "stockCountLoss",
+      "passed": true
+    },
+    {
+      "name": "inventory.stock_count_loss / writes-without-R fixed permission and action intersection",
+      "type": "stockCountLoss",
+      "passed": true
+    },
+    {
+      "name": "Unknown types/actions fail closed and foreign group C cannot grant local C",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "RA cannot audit a local dirty saved draft",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "RA cannot audit a parent dirty saved draft",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "RA cannot audit unsaved new document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Clean persisted RA audit succeeds without dispatching save",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Generic audit response preserves content dirtied while request is pending",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Real cached clean persisted draft restores RA audit state",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Real cached dirty persisted draft restores RA audit state",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Cache is not restored after read revocation",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Cache is isolated by actual session and tenant",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "All exposed edit/master/paste/source handlers are inert without C",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized RC copy and inbound draft handlers really mutate",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Target read permission gates source and downstream full-document navigation",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized positive control: detail",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "detail ignores late response after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized positive control: master",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "master ignores late response after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized positive control: product",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "product ignores late response after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized positive control: paste",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "paste ignores late response after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized positive control: price",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "price ignores late response after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized positive control: print",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "print ignores late response after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Authorized positive control: export",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "export ignores late response after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "delete confirmation discarded after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "reverse confirmation discarded after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after write-revoked",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "close confirmation discarded after unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Zero-value save confirmation is cleared on permission ABA and document change",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "stockCount clean RA audit follows real special reload branch",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "stockCount revoke A during audit prevents stale transition/reload",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "stockCount content changes during detail keep the edited form",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "purchaseReturn clean RA audit follows real special reload branch",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchaseReturn revoke A during audit prevents stale transition/reload",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "purchaseReturn content changes during detail keep the edited form",
+      "type": "purchaseReturn",
+      "passed": true
+    },
+    {
+      "name": "stockCount rejects wrong-account response and retains exact saved version",
+      "type": "stockCount",
+      "passed": true
+    },
+    {
+      "name": "Actual DocumentForm head handlers refuse R writes",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual DocumentForm head handlers refuse RA writes",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual DocumentForm head handlers refuse RV writes",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual DocumentForm head handlers refuse RD writes",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual DocumentForm head handlers refuse writes-without-R writes",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual DocumentForm RC head edits and lock guard",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument draft actions use current empty booleans",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument draft actions use current R booleans",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument draft actions use current RC booleans",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument draft actions use current RA booleans",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument draft actions use current RV booleans",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument draft actions use current RD booleans",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument draft actions use current writes-without-R booleans",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument pending create clears on revoke",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument pending create clears on permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument pending create clears on lock",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument pending create clears on hide",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument create confirmation discards same-tick permission-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument create confirmation discards same-tick session-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument create confirmation discards same-tick tenant-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument create confirmation discards same-tick code-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument create confirmation discards same-tick replace-document",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument create confirmation discards same-tick document-ABA",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument create confirmation discards same-tick unmount",
+      "type": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "Actual StandardDocument clean RC confirm emits only once",
+      "type": "salesOrder",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "provenance": {
+    "code": "Actual complete useDocumentModule, session, documentPermissions, masterCandidateApi and entryPaste sources; real DocumentForm and StandardDocument complete setup when marked.",
+    "renderer": "Real Vue memory renderer with mounted/unmounted hooks, reactive parent props, watches and ordinary SFC setup bindings.",
+    "transport": "documentApi and listApi exports are controlled call-recording transport; master candidate eligibility and clipboard parsing stay real.",
+    "expectations": "Thirteen fixed permission groups and fixed R/RC/RA/RV/RD/missing-R expectations are literal test inputs, not read from implementation mapping.",
+    "rawCredentials": false,
+    "realNetworkCalls": 0
+  },
+  "limits": [
+    "No templates, browser clicks, HTTP authorization, DB, actual lock transport, migration or full-regression acceptance.",
+    "The 13-group matrix exercises the real shared module with explicit unit configuration, not every business wrapper and its additional capability restrictions.",
+    "A215/A219 cases exercise the shared stockCount/purchaseReturn request/lifecycle branches, not stock-count book-quantity/recount or purchase-return replenishment workflows.",
+    "Output checks cover dispatch, stale message rejection, real module window.open calls and stale blob revocation; generated CSV/PDF contents and backend scope are outside this transport contract."
+  ],
+  "inputChanges": [],
+  "finishedAt": "2026-10-05T17:38:03.702Z",
+  "sources": [
+    {
+      "file": "frontend/src/app/documentLifecyclePolicy.ts",
+      "sha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793"
+    },
+    {
+      "file": "frontend/src/app/documentModel.ts",
+      "sha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a"
+    },
+    {
+      "file": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "file": "frontend/src/app/entryPaste.ts",
+      "sha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9"
+    },
+    {
+      "file": "frontend/src/app/taxAmounts.ts",
+      "sha256": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5"
+    },
+    {
+      "file": "frontend/src/components/actions/actionRegistry.ts",
+      "sha256": "7491133ea10f91ad6681f8cd9c26bdd8dbdd5ce8206c20a4cd7ef4bf1fbfebbc"
+    },
+    {
+      "file": "frontend/src/components/actions/documentActionRules.ts",
+      "sha256": "e81654a29cd22d18de6e8524f2de82d6fb6ebd52f17a3dd88271cc36f483a366"
+    },
+    {
+      "file": "frontend/src/components/DocumentForm.vue",
+      "sha256": "2d785a9a1c549cb9e9fa2b25939bf8c4d54870788a185d394b016d0fce18acf5"
+    },
+    {
+      "file": "frontend/src/components/StandardDocument.vue",
+      "sha256": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23"
+    },
+    {
+      "file": "frontend/src/modules/documents/useDocumentModule.ts",
+      "sha256": "a026cbc7693665abae3d3f977af5b97ddee5a99fa373bb54d5e25771bf957ab2"
+    },
+    {
+      "file": "frontend/src/services/masterCandidateApi.ts",
+      "sha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57"
+    },
+    {
+      "file": "frontend/src/stores/session.ts",
+      "sha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac"
+    }
+  ],
+  "requiredProductFiles": [
+    "frontend/src/modules/documents/useDocumentModule.ts",
+    "frontend/src/components/DocumentForm.vue",
+    "frontend/src/components/StandardDocument.vue",
+    "frontend/src/components/actions/documentActionRules.ts",
+    "frontend/src/app/documentPermissions.ts",
+    "frontend/src/stores/session.ts",
+    "frontend/src/services/masterCandidateApi.ts",
+    "frontend/src/app/entryPaste.ts"
+  ],
+  "count": 224,
+  "passed": 224,
+  "failed": 0,
+  "expectedCount": 224,
+  "script": {
+    "file": "scripts/a220-shared-document-permission-contract.mjs",
+    "sha256": "2163b5588dee02e31eacf8a01321056cfdfbaba323587d0511b3810cec5e7fc9"
+  },
+  "toolVersions": {
+    "node": "v26.5.1",
+    "vue": "3.5.38",
+    "typescript": "5.9.3",
+    "compilerSfc": "3.5.38"
+  },
+  "observedApiFunctions": [
+    "auditDocument",
+    "deleteDocument",
+    "exportDocument",
+    "fetchDocumentDetail",
+    "fetchListRows",
+    "fetchSalesUnitPriceQuote",
+    "lifecycleDocument",
+    "lifecycleLine",
+    "printDocument",
+    "redReverseDocument",
+    "reverseDocument",
+    "saveDocumentDraft",
+    "voidDocumentHardened"
+  ],
+  "cleanup": {
+    "mountedAppsRemaining": 0,
+    "pendingTransportResponses": 0
+  }
+}

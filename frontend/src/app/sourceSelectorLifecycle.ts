@@ -1,4 +1,5 @@
-import { computed, reactive, ref, shallowRef } from "vue";
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from "vue";
+import { useSessionStore } from "../stores/session";
 import type { SourceSelectorQueryChange, SourceSelectorSummaryItem } from "../components/SourceSelectorDialog.vue";
 
 export interface SourceSelectorFetchResult<T> {
@@ -9,6 +10,8 @@ export interface SourceSelectorFetchResult<T> {
 
 export interface SourceSelectorLifecycleOptions<T extends object> {
   rowKey: (row: T) => string;
+  canUse?: () => boolean;
+  contextKey?: () => string;
   fetchRows: (query: SourceSelectorQueryChange) => Promise<SourceSelectorFetchResult<T>>;
   quantityField?: keyof T & string;
   countLabel?: (count: number) => string;
@@ -23,6 +26,7 @@ export interface SourceSelectorLifecycleOptions<T extends object> {
 }
 
 export function useSourceSelectorLifecycle<T extends object>(options: SourceSelectorLifecycleOptions<T>) {
+  const session = useSessionStore();
   const open = ref(false);
   const loading = ref(false);
   const message = ref("");
@@ -31,6 +35,22 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   const selected = reactive<Record<string, boolean>>({});
   const selectedRows = reactive<Record<string, T>>({});
   let requestSeq = 0;
+  let selectionRevision = 0;
+  let unmounted = false;
+  const allowed = () => !unmounted && (options.canUse?.() ?? true);
+  watch(() => [options.canUse?.() ?? true, options.contextKey?.() ?? "", session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value], () => {
+    close();
+    rawRows.value = [];
+    clearSelection();
+  }, { flush: "sync" });
+  onBeforeUnmount(() => { unmounted = true; close(); rawRows.value = []; clearSelection(); });
+  function captureContext() {
+    const seq = requestSeq;
+    const selection = selectionRevision;
+    const context = options.contextKey?.() ?? "";
+    return () => allowed() && open.value && seq === requestSeq && selection === selectionRevision
+      && context === (options.contextKey?.() ?? "");
+  }
 
   const rows = computed<T[]>(() => rawRows.value.map(adjustRowAvailability).filter((row) => {
     if (!options.quantityField) {
@@ -62,6 +82,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   });
 
   async function openAndLoad(query: SourceSelectorQueryChange = { keyword: "", columnFilters: {} }) {
+    if (!allowed()) return false;
     keyword.value = query.keyword;
     message.value = "";
     clearSelection();
@@ -70,12 +91,13 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   }
 
   async function load(query: SourceSelectorQueryChange) {
+    if (!allowed() || !open.value) return false;
     const currentRequestSeq = requestSeq + 1;
     requestSeq = currentRequestSeq;
     keyword.value = query.keyword;
     loading.value = true;
     const result = await options.fetchRows(query);
-    if (currentRequestSeq !== requestSeq) {
+    if (!allowed() || !open.value || currentRequestSeq !== requestSeq) {
       return false;
     }
     loading.value = false;
@@ -97,11 +119,14 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
   }
 
   function clearSelection() {
+    selectionRevision += 1;
     Object.keys(selected).forEach((key) => delete selected[key]);
     Object.keys(selectedRows).forEach((key) => delete selectedRows[key]);
   }
 
   function toggleRow(row: unknown, checked: boolean) {
+    if (!allowed() || !open.value) return;
+    selectionRevision += 1;
     const typedRow = row as T;
     const key = options.rowKey(typedRow);
     if (checked) {
@@ -155,6 +180,7 @@ export function useSourceSelectorLifecycle<T extends object>(options: SourceSele
     selectedRowList,
     countLabel,
     summaryItems,
+    captureContext,
     openAndLoad,
     load,
     close,

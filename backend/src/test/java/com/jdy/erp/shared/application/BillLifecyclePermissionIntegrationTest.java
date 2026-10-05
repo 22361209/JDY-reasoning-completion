@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
 import java.util.Map;
+import java.util.HashSet;
 
 import com.jdy.erp.shared.api.BillLifecycleController;
 import com.jdy.erp.shared.api.DocumentLockController;
@@ -73,18 +74,20 @@ class BillLifecyclePermissionIntegrationTest {
     void mapsEverySupportedDocumentTypeToItsExistingModulePermission(String type, String permission) {
         var policy = new DocumentPermissionPolicy(mock(CurrentPermissionService.class));
 
-        assertThat(policy.permissionCode(type)).isEqualTo(permission);
+        assertThat(policy.permissionCode(type, DocumentAction.AUDIT)).isEqualTo(permission);
     }
 
     @Test
     void exposesExactlyTheContractedDocumentTypes() {
         var policy = new DocumentPermissionPolicy(mock(CurrentPermissionService.class));
 
-        assertThat(policy.supportedDocumentTypes()).containsExactlyInAnyOrderElementsOf(EXPECTED_PERMISSIONS.keySet());
+        var expected = new HashSet<>(EXPECTED_PERMISSIONS.keySet());
+        expected.addAll(java.util.Set.of("purchaseRequisition", "purchasePlan", "productionPlan"));
+        assertThat(policy.supportedDocumentTypes()).containsExactlyInAnyOrderElementsOf(expected);
     }
 
     @Test
-    void documentLocksDeriveTheirSupportedTypesFromThePermissionRegistry() {
+    void documentLocksRetainTheirExplicitCapabilitiesWithinThePermissionRegistry() {
         var policy = new DocumentPermissionPolicy(mock(CurrentPermissionService.class));
         var lockService = new DocumentLockService(
             mock(org.springframework.jdbc.core.JdbcTemplate.class),
@@ -96,15 +99,19 @@ class BillLifecyclePermissionIntegrationTest {
         assertThat(EXPECTED_PERMISSIONS.keySet())
             .allMatch(lockService::supportsDocumentType);
         assertThat(lockService.supportsDocumentType("unknown")).isFalse();
+        for (var type : java.util.List.of("purchaseRequisition", "purchasePlan", "productionPlan", "outsourcingWorkOrder")) {
+            assertThat(lockService.supportsDocumentType(type)).as(type).isFalse();
+        }
     }
 
     @Test
     void rejectsMissingPermissionBeforeTheControllerCanWrite() {
         var permissionService = mock(CurrentPermissionService.class);
         when(permissionService.hasPermission("sales.order.audit")).thenReturn(false);
+        when(permissionService.hasPermission("sales.order.read")).thenReturn(true);
         var policy = new DocumentPermissionPolicy(permissionService);
 
-        assertThatThrownBy(() -> policy.requirePermission("salesOrder"))
+        assertThatThrownBy(() -> policy.requirePermission("salesOrder", DocumentAction.AUDIT))
             .isInstanceOfSatisfying(ResponseStatusException.class, error -> {
                 assertThat(error.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
                 assertThat(error.getReason()).contains("sales.order.audit");
@@ -116,9 +123,10 @@ class BillLifecyclePermissionIntegrationTest {
     void allowsTheMappedPermission() {
         var permissionService = mock(CurrentPermissionService.class);
         when(permissionService.hasPermission("inventory.stock_transfer.audit")).thenReturn(true);
+        when(permissionService.hasPermission("inventory.stock_transfer.read")).thenReturn(true);
         var policy = new DocumentPermissionPolicy(permissionService);
 
-        policy.requirePermission("stockTransfer");
+        policy.requirePermission("stockTransfer", DocumentAction.AUDIT);
 
         verify(permissionService).hasPermission("inventory.stock_transfer.audit");
     }
@@ -127,16 +135,17 @@ class BillLifecyclePermissionIntegrationTest {
     void rejectsUnknownDocumentTypeAsNotFound() {
         var policy = new DocumentPermissionPolicy(mock(CurrentPermissionService.class));
 
-        assertThatThrownBy(() -> policy.requirePermission("unknown"))
+        assertThatThrownBy(() -> policy.requirePermission("unknown", DocumentAction.READ))
             .isInstanceOfSatisfying(ResponseStatusException.class, error ->
                 assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     @Test
     void lifecycleAndLockEndpointsDeclareTheExpectedAccessSemantics() throws Exception {
-        assertThat(BillLifecycleController.class.isAnnotationPresent(RequireDocumentPermission.class)).isTrue();
-        assertThat(method(DocumentLockController.class, "status").isAnnotationPresent(RequireDocumentPermission.class)).isTrue();
-        assertThat(method(DocumentLockController.class, "acquire").isAnnotationPresent(RequireDocumentPermission.class)).isTrue();
+        assertThat(BillLifecycleController.class.getAnnotation(RequireDocumentPermission.class).action()).isEqualTo(DocumentAction.AUDIT);
+        assertThat(method(BillLifecycleController.class, "voidBill").getAnnotation(RequireDocumentPermission.class).action()).isEqualTo(DocumentAction.DELETE);
+        assertThat(method(DocumentLockController.class, "status").getAnnotation(RequireDocumentPermission.class).action()).isEqualTo(DocumentAction.READ);
+        assertThat(method(DocumentLockController.class, "acquire").getAnnotation(RequireDocumentPermission.class).action()).isEqualTo(DocumentAction.LOCK);
         var releaseAccess = method(DocumentLockController.class, "release").getAnnotation(WriteAccess.class);
         assertThat(releaseAccess).isNotNull();
         assertThat(releaseAccess.value()).isEqualTo(WriteAccess.Policy.RELEASE_OWN_DOCUMENT_LOCK);

@@ -1,5 +1,8 @@
 <template>
   <StandardDocument
+    :confirmation-context="() => form.billNo"
+    v-if="canRead"
+    :can-create="canCreate"
     :title="title"
     subtitle=""
     :show-subtitle="false"
@@ -44,24 +47,24 @@
         </label>
         <label>
           来源类型
-          <select v-model="form.sourceType" data-testid="production-plan-source-type" :disabled="!isDraft" @change="markDirty">
+          <select v-model="form.sourceType" data-testid="production-plan-source-type" :disabled="!canEdit" @change="markDirty">
             <option value="SELF">自发计划</option>
             <option value="SALES">销售需求</option>
           </select>
         </label>
         <label>
           统一完工仓库
-          <input v-model.trim="form.warehouseCode" data-testid="production-plan-default-warehouse-code" :disabled="!isDraft" placeholder="可空；优先取分录或母件默认仓库" @input="markDirty" />
+          <input v-model.trim="form.warehouseCode" data-testid="production-plan-default-warehouse-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认仓库" @input="markDirty" />
         </label>
         <label>
           统一生产部门
-          <input v-model.trim="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!isDraft" placeholder="可空；优先取分录或母件默认车间" @input="markDirty" />
+          <input v-model.trim="form.departmentCode" data-testid="production-plan-default-department-code" :disabled="!canEdit" placeholder="可空；优先取分录或母件默认车间" @input="markDirty" />
         </label>
       </section>
 
       <ProductionPlanEntryTable
         :lines="entryLines"
-        :is-draft="isDraft"
+        :is-draft="canEdit"
         :product-options="productLookupOptions"
         :product-lookup-message="productLookupMessage"
         :active-product-lookup-index="activeProductLookupIndex"
@@ -93,7 +96,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref } from "vue";
+import { onBeforeUnmount, watch, computed, nextTick, onMounted, reactive, ref } from "vue";
 import type { MasterOption } from "../../../components/entry-table/types";
 import MasterSelectorDialog from "../../../components/MasterSelectorDialog.vue";
 import ProductionPlanEntryTable, { type ProductionPlanEntryLine } from "../../../components/ProductionPlanEntryTable.vue";
@@ -108,6 +111,9 @@ import {
   reverseProductionPlan
 } from "../../../services/productionApi";
 
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { useSessionStore } from "../../../stores/session";
+
 const props = defineProps<{
   title: string;
   dirty: boolean;
@@ -118,6 +124,23 @@ const emit = defineEmits<{
   clearDirty: [];
   showExisting: [];
 }>();
+
+const session = useSessionStore();
+const active = ref(true);
+const canRead = computed(() => hasAction("read"));
+const canCreate = computed(() => hasAction("create"));
+let accessEpoch = 0;
+function hasAction(action: DocumentPermissionAction) {
+  return active.value && hasDocumentPermission(session.hasPermission, "productionPlan", action);
+}
+function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
+  return epoch === accessEpoch && hasAction(action);
+}
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0")], () => {
+  accessEpoch += 1;
+  closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear();
+}, { flush: "sync" });
+onBeforeUnmount(() => { active.value = false; accessEpoch += 1; closeProductLookup(); closeProductSelector(); productApplyRequestSeq.clear(); });
 
 const message = ref("");
 const hasError = ref(false);
@@ -143,13 +166,14 @@ const entryLines = ref<ProductionPlanEntryLine[]>([blankLine()]);
 const displayMessage = computed(() => message.value);
 const statusLabel = computed(() => backendStatusLabel(status.value));
 const isDraft = computed(() => status.value === "DRAFT");
+const canEdit = computed(() => isDraft.value && canCreate.value);
 const requestedLines = computed(() => entryLines.value.filter((line) => line.productCode.trim()));
 const hasValidLine = computed(() => requestedLines.value.length > 0
   && requestedLines.value.every((line) => line.productId.trim() && Number(line.qty) > 0));
-const canSave = computed(() => isDraft.value && hasValidLine.value);
-const canAudit = computed(() => Boolean(form.billNo) && !props.dirty && isDraft.value);
-const canReverse = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
-const canPushDown = computed(() => Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canSave = computed(() => canEdit.value && hasValidLine.value);
+const canAudit = computed(() => hasAction("audit") && Boolean(form.billNo) && !props.dirty && isDraft.value);
+const canReverse = computed(() => hasAction("reverse") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
+const canPushDown = computed(() => hasAction("create") && Boolean(form.billNo) && !props.dirty && status.value === "AUDITED");
 
 function blankLine(): ProductionPlanEntryLine {
   return {
@@ -175,12 +199,15 @@ function blankLine(): ProductionPlanEntryLine {
 }
 
 function markDirty() {
+  if (!canEdit.value) return;
   emit("markDirty");
   message.value = "";
   hasError.value = false;
 }
 
 function startNew() {
+  if (!canCreate.value) return;
+  accessEpoch += 1;
   closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
@@ -196,10 +223,13 @@ function startNew() {
 }
 
 async function loadPlan(billNo: string) {
+  if (!canRead.value) return false;
+  const requestEpoch = ++accessEpoch;
   closeProductLookup();
   closeProductSelector();
   productApplyRequestSeq.clear();
   const result = await fetchProductionPlanDetail(billNo);
+  if (!accessStillCurrent(requestEpoch)) return false;
   if (!result.ok || !result.data) {
     hasError.value = true;
     message.value = result.message || "生产计划加载失败。";
@@ -209,19 +239,23 @@ async function loadPlan(billNo: string) {
   hasError.value = false;
   message.value = "";
   emit("clearDirty");
+  return true;
 }
 
 function appendLine() {
+  if (!canEdit.value) return;
   entryLines.value.push(blankLine());
   markDirty();
 }
 
 function insertLineAfter(index: number) {
+  if (!canEdit.value) return;
   entryLines.value.splice(index + 1, 0, blankLine());
   markDirty();
 }
 
 function removeLine(index: number) {
+  if (!canEdit.value) return;
   if (entryLines.value.length <= 1) {
     return;
   }
@@ -231,6 +265,7 @@ function removeLine(index: number) {
 }
 
 function openProductSelector(index: number) {
+  if (!canEdit.value) return;
   if (!isDraft.value) {
     return;
   }
@@ -251,6 +286,7 @@ function closeProductSelector() {
 }
 
 async function selectProduct(option: MasterOption) {
+  if (!canEdit.value) return;
   const index = productSelectorLineIndex.value;
   if (index == null || !entryLines.value[index]) {
     closeProductSelector();
@@ -263,6 +299,7 @@ async function selectProduct(option: MasterOption) {
 }
 
 async function applyProductOption(option: MasterOption, index: number) {
+  if (!canEdit.value) return;
   if (!isTruthy(option.isProduce)) {
     hasError.value = true;
     message.value = `物料 ${String(option.code ?? "")} 未启用“可自制”，不能作为生产计划母件`;
@@ -352,6 +389,7 @@ async function resolveCurrentBom(productCode: string) {
 }
 
 function handleProductInput(keyword: string, index: number) {
+  if (!canEdit.value) return;
   const line = entryLines.value[index];
   if (!line || !isDraft.value) {
     return;
@@ -370,6 +408,8 @@ function handleProductInput(keyword: string, index: number) {
 }
 
 async function searchProductOptions(keyword: string, index: number) {
+  if (!canEdit.value) return;
+  const requestEpoch = accessEpoch;
   if (!isDraft.value || !entryLines.value[index]) {
     return;
   }
@@ -383,7 +423,7 @@ async function searchProductOptions(keyword: string, index: number) {
   const requestSeq = productLookupRequestSeq + 1;
   productLookupRequestSeq = requestSeq;
   const result = await fetchProductCandidates({ keyword, page: 1, pageSize: 20 }, "produce");
-  if (requestSeq !== productLookupRequestSeq || activeProductLookupIndex.value !== index) {
+  if (!accessStillCurrent(requestEpoch, "create") || requestSeq !== productLookupRequestSeq || activeProductLookupIndex.value !== index) {
     return;
   }
   productLookupMessage.value = result.ok && result.data
@@ -395,6 +435,7 @@ async function searchProductOptions(keyword: string, index: number) {
 }
 
 function handleProductKeydown(event: KeyboardEvent, index: number) {
+  if (!canEdit.value) return;
   if (event.isComposing) {
     return;
   }
@@ -425,6 +466,7 @@ function handleProductKeydown(event: KeyboardEvent, index: number) {
 }
 
 async function selectInlineProduct(option: MasterOption, index: number) {
+  if (!canEdit.value) return;
   if (await applyProductOption(option, index)) {
     focusWarehouseInput(index);
   }
@@ -474,6 +516,8 @@ function isEligibleProductOption(option: MasterOption) {
 }
 
 async function save() {
+  if (!canSave.value) return;
+  const requestEpoch = accessEpoch;
   if (requestedLines.value.some((line) => !line.productId.trim())) {
     hasError.value = true;
     message.value = "请从输入联想或完整物料选择器中选择生产计划母件。";
@@ -504,6 +548,7 @@ async function save() {
     departmentCode: form.departmentCode.trim(),
     lines
   });
+  if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok || !result.data) {
     hasError.value = true;
     message.value = result.message || "生产计划保存失败。";
@@ -516,26 +561,35 @@ async function save() {
 }
 
 async function audit() {
+  if (!canAudit.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || !isDraft.value) {
     return;
   }
   const result = await auditProductionPlan(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "audit")) return;
   applyLifecycleResult(result, "生产计划已审核");
 }
 
 async function reverse() {
+  if (!canReverse.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
   const result = await reverseProductionPlan(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "reverse")) return;
   applyLifecycleResult(result, "生产计划已反审核，状态回到草稿");
 }
 
 async function pushDown() {
+  if (!canPushDown.value) return;
+  const requestEpoch = accessEpoch;
   if (!form.billNo || props.dirty || status.value !== "AUDITED") {
     return;
   }
   const result = await pushDownProductionPlan(form.billNo);
+  if (!accessStillCurrent(requestEpoch, "create")) return;
   if (!result.ok) {
     hasError.value = true;
     message.value = result.message;
@@ -550,7 +604,9 @@ async function pushDown() {
   const taskNumbers = productionTasks.map((task) => String(task.billNo ?? "")).filter(Boolean);
   hasError.value = false;
   message.value = `已下推：生产任务 ${productionTasks.length} 张${taskNumbers.length ? `（${taskNumbers.join("、")}）` : ""}，采购申请 ${purchaseRequisitions.length} 张`;
+  const refreshEpoch = accessEpoch + 1;
   await loadPlan(form.billNo);
+  if (!accessStillCurrent(refreshEpoch)) return;
   message.value = `已下推：生产任务 ${productionTasks.length} 张${taskNumbers.length ? `（${taskNumbers.join("、")}）` : ""}，采购申请 ${purchaseRequisitions.length} 张`;
 }
 

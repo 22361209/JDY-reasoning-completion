@@ -1,0 +1,19 @@
+{
+  "kind": "A220-role-browser-retry-intent",
+  "startedAt": "2026-10-05T19:46:09.275330+00:00",
+  "head": "1f39d8c70654c3345351eb0b413348be52d28d7b",
+  "scriptSha256": "afd4e74a88ae6e6ecbad686e08d847df503546b455f76352aaa3600b9a5c6081",
+  "argv": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "priorRun": "cdca9249e5b04064947e51da7d6e078f",
+  "priorRunStatus": "FAIL",
+  "recoveryReceiptSha256": "b8e02dc5056682f32c82343f7e33c2068e0ab08a9eebb6ba815f2d4747799040",
+  "requiredGroups": 28,
+  "fullGateRuns": 0,
+  "repoFrozenDuringRun": true
+}

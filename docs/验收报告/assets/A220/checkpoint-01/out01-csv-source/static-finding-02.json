@@ -1,0 +1,27 @@
+{
+  "task": "A220-OUT-01",
+  "status": "static-finding-needs-browser-reproduction",
+  "baseline": "1f39d8c70654c3345351eb0b413348be52d28d7b",
+  "finding": "Whole-document export fetches CSV text and reports success, but these call paths do not create a browser download; existed before A220. Keep separate dependency task; do not alter current permission diff.",
+  "records": [
+    {
+      "file": "frontend/src/modules/documents/useDocumentModule.ts",
+      "function": "exportCurrent",
+      "baseline": "async function exportCurrent() {\n    if (!canOutput.value) {\n      message.value = \"请先保存单据后再引出。\";\n      return;\n    }\n    const result = await exportDocument(config.outputType, form.billNo);\n    message.value = result.ok ? \"引出文件已生成\" : result.message;\n  }",
+      "current": "async function exportCurrent() {\n    if (!canOutput.value) {\n      message.value = \"请先保存单据后再引出。\";\n      return;\n    }\n    const isCurrent = captureStockCountRequest(\"read\", false);\n    const result = await exportDocument(config.outputType, form.billNo);\n    if (!isCurrent() || !canOutput.value) return;\n    message.value = result.ok ? \"引出文件已生成\" : result.message;\n  }"
+    },
+    {
+      "file": "frontend/src/services/documentApi.ts",
+      "function": "exportDocument",
+      "baseline": "export async function exportDocument(type: OutputDocumentType, billNo: string) {\n  return callTextDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/export.csv`);\n}",
+      "current": "export async function exportDocument(type: OutputDocumentType, billNo: string) {\n  return callTextDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/export.csv`);\n}"
+    },
+    {
+      "file": "frontend/src/services/documentApi.ts",
+      "function": "callTextDocument",
+      "baseline": "async function callTextDocument(url: string): Promise<{ ok: boolean; message: string; data?: string }> {\n  try {\n    const response = await fetch(url);\n    if (!response.ok) {\n      return { ok: false, message: await readDocumentErrorMessage(response) };\n    }\n    return { ok: true, message: \"\", data: await response.text() };\n  } catch {\n    return { ok: false, message: \"网络异常，单据输出失败。\" };\n  }\n}",
+      "current": "async function callTextDocument(url: string): Promise<{ ok: boolean; message: string; data?: string }> {\n  try {\n    const response = await fetch(url);\n    if (!response.ok) {\n      return { ok: false, message: await readDocumentErrorMessage(response) };\n    }\n    return { ok: true, message: \"\", data: await response.text() };\n  } catch {\n    return { ok: false, message: \"网络异常，单据输出失败。\" };\n  }\n}"
+    }
+  ],
+  "captureCorrection": "Previous extractor stopped at callTextDocument return-type brace. This capture reads actual function body; original file retained."
+}

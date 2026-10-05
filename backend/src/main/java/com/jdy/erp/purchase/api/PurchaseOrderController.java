@@ -5,7 +5,8 @@ import java.util.Map;
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.purchase.application.PurchaseOrderAppService;
 import com.jdy.erp.purchase.application.PurchaseOrderAppService.PurchaseOrderDraftRequest;
-import com.jdy.erp.system.security.RequirePermission;
+import com.jdy.erp.shared.application.DocumentAction;
+import com.jdy.erp.system.security.RequireDocumentPermission;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,22 +29,25 @@ public class PurchaseOrderController {
     }
 
     @GetMapping("/{billNo}")
+    @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.READ)
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
 
     @GetMapping("/selectable-lines")
+    @RequireDocumentPermission(type = "purchaseIn", action = DocumentAction.CREATE)
     public Map<String, Object> selectableLines(@RequestParam String supplierCode) {
         return appService.selectableLines(supplierCode);
     }
 
     @GetMapping("/selectable-requisition-lines")
+    @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.CREATE)
     public Map<String, Object> selectableRequisitionLines(@RequestParam String supplierCode) {
         return appService.selectableRequisitionLines(supplierCode);
     }
 
     @PostMapping("/draft")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.CREATE)
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> saveDraft(@RequestBody PurchaseOrderDraftRequest request) {
         lockService.assertWritable("purchaseOrder", request.billNo());
@@ -53,13 +57,13 @@ public class PurchaseOrderController {
     }
 
     @PostMapping("/{billNo}/audit")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.AUDIT)
     public Map<String, Object> audit(@PathVariable String billNo) {
         return appService.audit(billNo);
     }
 
     @PostMapping("/{billNo}/reverse")
-    @RequirePermission("purchase.order.audit")
+    @RequireDocumentPermission(type = "purchaseOrder", action = DocumentAction.REVERSE)
     public Map<String, Object> reverse(@PathVariable String billNo) {
         return appService.reverse(billNo);
     }

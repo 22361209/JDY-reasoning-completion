@@ -12,7 +12,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration(proxyBeanMethods = false)
 public class MaterialScrapReportQuerySpec {
     static final String REPORT_KEY = "material-scrap-summary";
-    static final String PERMISSION = "production.document.audit";
+    static final String PERMISSION = "production.document.read";
 
     @Bean
     public ReportQuerySpec materialScrapSummaryReportQuerySpec() {

@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
+import { watch, computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
 import {
   initialSalesOutForm,
   normalizeDocumentCurrency,
@@ -45,6 +45,9 @@ import {
   type SelectableDeliveryNoticeLine,
   type SalesOrderDetail
 } from "../../../services/salesOrderApi";
+
+import { hasDocumentPermission, type DocumentPermissionAction } from "../../../app/documentPermissions";
+import { useSessionStore } from "../../../stores/session";
 
 interface SalesOutDocumentOptions {
   userName: () => string;
@@ -98,6 +101,20 @@ const formStatusByBackendStatus: Record<string, OrderForm["status"]> = {
 };
 
 export function useSalesOutDocument(options: SalesOutDocumentOptions) {
+  const session = useSessionStore();
+  const active = ref(true);
+  const canRead = computed(() => hasAction("read"));
+  const canCreate = computed(() => hasAction("create"));
+  const locallyDirty = ref(false);
+  let accessEpoch = 0;
+  function hasAction(action: DocumentPermissionAction) {
+    return active.value && hasDocumentPermission(options.hasPermission, "salesOut", action);
+  }
+  function accessStillCurrent(epoch: number, action: DocumentPermissionAction = "read") {
+    return epoch === accessEpoch && hasAction(action);
+  }
+  function markDocumentDirty() { locallyDirty.value = true; options.markDirty(); }
+  function clearDocumentDirty() { locallyDirty.value = false; options.clearDirty(); }
   const form = reactive<OrderForm>({
     ...initialSalesOutForm,
     lines: initialSalesOutForm.lines.map((line) => ({ ...line }))
@@ -109,7 +126,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const selectorOptions = ref<MasterOption[]>([]);
   const selectorMessage = ref("");
   const productSelection = "sale-inventory" as const;
-  onBeforeUnmount(() => invalidateLineTargets());
+  onBeforeUnmount(() => { active.value = false; accessEpoch += 1; invalidateLineTargets(); });
   const selectorCursorIndex = ref(0);
   const masterSelectorDialogOpen = ref(false);
   const masterSelectorDialogType = ref("");
@@ -134,20 +151,32 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   let priceRequestSeq = 0;
   const linePriceRequestSeq = new WeakMap<OrderLineForm, number>();
 
+  watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value, session.permissionCodes.value.join("\0"), canRead.value, canCreate.value, hasAction("audit"), hasAction("reverse"), hasAction("delete")], () => {
+    accessEpoch += 1;
+    priceRequestSeq += 1;
+    invalidateLineTargets();
+    clearPendingDocumentActions();
+  }, { flush: "sync" });
+
   const isDraft = computed(() => form.status === "DRAFT");
+  const canEdit = computed(() => isDraft.value && canCreate.value);
+  const canSave = computed(() => canEdit.value);
   const lifecyclePolicy = computed(() => lifecyclePolicyFor("salesOut"));
   const showCloseFreezeActions = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed));
-  const canAudit = computed(() => isDraft.value && options.hasPermission("sales.out.audit"));
-  const canReverse = computed(() => form.status === "AUDITED" && !form.redReverseBillNo);
-  const canRedReverse = computed(() => Boolean(lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
-  const canVoid = computed(() => Boolean(lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
-  const canClose = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
-  const canUnclose = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus === "CLOSED"));
-  const canFreeze = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
-  const canUnfreeze = computed(() => Boolean(lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
+  const canAudit = computed(() => isDraft.value && hasPersistedDraft.value && Boolean(form.billNo) && !locallyDirty.value && hasAction("audit"));
+  const canReverse = computed(() => hasAction("reverse") && !locallyDirty.value && form.status === "AUDITED" && !form.redReverseBillNo);
+  const canRedReverse = computed(() => Boolean(hasAction("reverse") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.redReverseAllowed && form.status === "AUDITED" && !form.redReverseBillNo && !form.redSourceBillNo));
+  const canVoid = computed(() => Boolean(hasAction("delete") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.voidAllowed && form.status === "DRAFT"));
+  const canClose = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus !== "CLOSED" && form.frozenStatus !== "FROZEN"));
+  const canUnclose = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.closeStatus === "CLOSED"));
+  const canFreeze = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus !== "FROZEN" && form.closeStatus !== "CLOSED"));
+  const canUnfreeze = computed(() => Boolean(hasAction("audit") && !locallyDirty.value && hasPersistedDraft.value && lifecyclePolicy.value?.closeFreezeAllowed && form.status === "AUDITED" && form.frozenStatus === "FROZEN"));
   const showDelete = computed(() => true);
-  const canDelete = computed(() => Boolean(options.hasPermission("sales.out.audit") && form.status === "DRAFT" && hasPersistedDraft.value && form.billNo));
-  const canTraceSourceOrder = computed(() => Boolean(form.lines.some((line) => line.sourceOrderNo?.trim())));
+  const canDelete = computed(() => Boolean(hasAction("delete") && form.status === "DRAFT" && hasPersistedDraft.value && form.billNo));
+  const canTraceSourceOrder = computed(() => canRead.value && form.lines.some((line) => {
+    const billNo = line.sourceOrderNo?.trim();
+    return Boolean(billNo && hasDocumentPermission(options.hasPermission, billNo.startsWith("FHTZD") ? "deliveryNotice" : "salesOrder", "read"));
+  }));
   const statusLabel = computed(() => documentLifecycleStatusLabel(form.status, form.closeStatus, form.frozenStatus));
   const totalAmount = computed(() => form.lines.reduce((sum, line) => sum + taxAmounts(line.qty, line.unitPrice, line.taxRate).priceTaxTotal, 0).toFixed(2));
   const masterSelectorDialogLabel = computed(() => masterSelectorLabel(masterSelectorDialogType.value));
@@ -165,6 +194,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   const entryPasteConflictsResolved = computed(() => Boolean(pendingEntryPaste.value?.conflicts.every((conflict) => conflict.selectedCode)));
 
   async function startNew() {
+    if (!canCreate.value) return;
+    accessEpoch += 1;
+    clearPendingDocumentActions();
     invalidateLineTargets();
     const today = new Date();
     form.billDate = [
@@ -188,7 +220,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     form.lines = [blankLine()];
     hasPersistedDraft.value = false;
     message.value = "新单据将在首次保存时生成编号";
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function fillFromDetail(detail: DocumentDetail) {
@@ -243,30 +275,40 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function loadByBillNo(billNo: string, loadedMessage = "") {
+    if (!canRead.value) return;
+    const requestEpoch = ++accessEpoch;
+    clearPendingDocumentActions();
     invalidateLineTargets();
     form.lines = [];
     const result = await fetchDocumentDetail("salesOut", billNo);
+    if (!accessStillCurrent(requestEpoch)) return;
     if (!result.ok || !result.data) {
       message.value = result.message || "单据详情加载失败。";
       return;
     }
     fillFromDetail(result.data);
     message.value = loadedMessage || `已打开销售出库单 ${billNo}`;
-    options.clearDirty();
+    clearDocumentDirty();
   }
 
   function applyDetail(detail: DocumentDetail, loadedMessage = "", sourceLineNo: number | null = null) {
+    if (!canRead.value) return;
+    accessEpoch += 1;
+    clearPendingDocumentActions();
     fillFromDetail(detail);
     highlightedSourceBillNo.value = sourceLineNo ? form.billNo : "";
     highlightedSourceLineNo.value = sourceLineNo;
     message.value = loadedMessage;
-    options.clearDirty();
+    clearDocumentDirty();
     if (sourceLineNo) {
       void scrollHighlightedSourceLineIntoView(sourceLineNo);
     }
   }
 
   function applyPushDownDraft(draft: SalesOutPushDownDraft) {
+    if (!canCreate.value) return;
+    accessEpoch += 1;
+    clearPendingDocumentActions();
     invalidateLineTargets();
     form.billNo = draft.billNo;
     form.sourceOrderNo = "";
@@ -305,10 +347,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       planDeliveryDate: String(line.planDeliveryDate ?? "") || todayText()
     }));
     message.value = `已由${draft.sourceOrderNo}按剩余数量生成销售出库单草稿`;
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function applySalesOrderLines(order: SalesOrderDetail["order"], lines: PendingPushLine[], loadedMessage: string) {
+    if (!canEdit.value) return;
     invalidateLineTargets();
     const today = new Date();
     form.sourceOrderNo = "";
@@ -344,10 +387,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       planDeliveryDate: String(line.planDeliveryDate ?? "") || todayText()
     }));
     message.value = loadedMessage;
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function appendSalesOrderLines(order: SalesOrderDetail["order"], lines: PendingPushLine[], loadedMessage: string) {
+    if (!canEdit.value) return;
     const today = new Date();
     if (!form.partyCode) {
       form.partyCode = order.customerCode || "";
@@ -386,10 +430,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     })));
     form.sourceOrderNo = "";
     message.value = loadedMessage;
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function appendFormLines(lines: OrderLineForm[]) {
+    if (!canEdit.value) return;
     invalidateLineTargets();
     if (form.lines.length === 1 && (isStarterLine(form.lines[0]) || isBlankEntryLine(form.lines[0]))) {
       form.lines = lines;
@@ -399,7 +444,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function loadSourceOrderNo() {
-    if (!isDraft.value) {
+    if (!hasDocumentPermission(options.hasPermission, "salesOrder", "read")) return;
+    const requestEpoch = accessEpoch;
+    if (!canEdit.value) {
       return;
     }
     const sourceOrderNo = form.sourceOrderNo?.trim();
@@ -408,6 +455,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       return;
     }
     const result = await fetchSalesOrderDetail(sourceOrderNo);
+    if (!accessStillCurrent(requestEpoch, "create") || !hasDocumentPermission(options.hasPermission, "salesOrder", "read")) return;
     if (!result.ok || !result.data) {
       message.value = result.message || "销售订单详情加载失败。";
       return;
@@ -421,6 +469,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function appendSourceSelectorLines(selectedLines: SelectableDeliveryNoticeLine[]) {
+    if (!canEdit.value) return;
     const first = selectedLines[0];
     if (!first) {
       return;
@@ -432,10 +481,12 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     form.currency = normalizeDocumentCurrency(first);
     appendFormLines(selectedLines.map((line) => selectableLineToFormLine(line)));
     message.value = `已追加 ${selectedLines.length} 行发货通知剩余可出明细`;
-    options.markDirty();
+    markDocumentDirty();
   }
 
   async function save(allowZeroValues = false) {
+    if (!canSave.value) return;
+    const requestEpoch = accessEpoch;
     if (!allowZeroValues) {
       pendingZeroEntrySave.value = null;
     }
@@ -467,6 +518,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       remark: form.remark,
       lines: preparedLines.documentLines
     });
+    if (!accessStillCurrent(requestEpoch, "create")) return;
     const successMessage = saveSuccessMessage(preparedLines.removedBlankCount, allowZeroValues ? zeroWarnings.length : 0);
     message.value = result.ok ? successMessage : result.message;
     if (result.ok) {
@@ -477,21 +529,23 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       } else {
         form.status = "DRAFT";
         hasPersistedDraft.value = true;
-        options.clearDirty();
+        clearDocumentDirty();
       }
     }
   }
 
   async function audit() {
-    if (!options.hasPermission("sales.out.audit")) {
+    const requestEpoch = accessEpoch;
+    if (!canAudit.value) {
       message.value = "当前角色无权审核该单据。";
       return;
     }
     const result = await auditDocument("salesOut", form.billNo);
+    if (!accessStillCurrent(requestEpoch, "audit")) return;
     message.value = result.ok ? "审核成功" : result.message;
     if (result.ok) {
       form.status = "AUDITED";
-      options.clearDirty();
+      clearDocumentDirty();
     }
   }
 
@@ -509,6 +563,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function confirmDeleteDocument() {
+    const requestEpoch = accessEpoch;
     if (!canDelete.value) {
       pendingDeleteDocument.value = false;
       message.value = "只有草稿销售出库单可以删除。";
@@ -517,16 +572,27 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     const deletedBillNo = form.billNo;
     pendingDeleteDocument.value = false;
     const result = await deleteDocument("salesOut", deletedBillNo);
+    if (!accessStillCurrent(requestEpoch, "delete")) return;
     if (!result.ok) {
       message.value = result.message || "删除失败。";
       return;
     }
-    options.clearDirty();
-    await startNew();
-    message.value = `已删除草稿销售出库单 ${deletedBillNo}，并生成新草稿号。`;
+    clearDocumentDirty();
+    const clearedEpoch = accessEpoch + 1;
+    if (canCreate.value) {
+      await startNew();
+    } else {
+      accessEpoch += 1;
+      invalidateLineTargets();
+      Object.assign(form, initialSalesOutForm, { billNo: "", lines: [] });
+      hasPersistedDraft.value = false;
+    }
+    if (!accessStillCurrent(clearedEpoch)) return;
+    message.value = `已删除草稿销售出库单 ${deletedBillNo}。`;
   }
 
   function openRiskyAction(action: RiskyDocumentAction) {
+    if (action !== "redReverse" && action !== "reverse") return;
     if ((action === "redReverse" && !canRedReverse.value) || (action === "reverse" && !canReverse.value)) {
       return;
     }
@@ -541,7 +607,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 
   async function confirmRiskyAction() {
     const action = pendingRiskyDocumentAction.value;
-    if (!action) {
+    if (action !== "redReverse" && action !== "reverse") {
       return;
     }
     pendingRiskyDocumentAction.value = null;
@@ -553,7 +619,10 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function reverse() {
+    if (!canReverse.value) return;
+    const requestEpoch = accessEpoch;
     const result = await reverseDocument("salesOut", form.billNo);
+    if (!accessStillCurrent(requestEpoch, "reverse")) return;
     message.value = result.ok ? "反审核成功，状态回到草稿；库存流水已冲销" : result.message;
     if (result.ok) {
       const reversed = result.data as { status?: unknown } | undefined;
@@ -561,7 +630,20 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
   }
 
+  function lifecycleActionAllowed(action: LifecycleDocumentAction, lineNo?: number | null) {
+    if (action === "void") return lineNo == null && canVoid.value;
+    if (!["close", "unclose", "freeze", "unfreeze"].includes(action)) return false;
+    if (lineNo != null) return hasAction("audit") && !locallyDirty.value && form.status === "AUDITED"
+      && Boolean(lifecyclePolicy.value?.closeFreezeAllowed)
+      && form.lines.some((line, index) => lineLineNo(line, index) === lineNo);
+    if (action === "close") return canClose.value;
+    if (action === "unclose") return canUnclose.value;
+    if (action === "freeze") return canFreeze.value;
+    return canUnfreeze.value;
+  }
+
   function openLifecycleAction(action: LifecycleDocumentAction, lineNo?: number) {
+    if (!lifecycleActionAllowed(action, lineNo)) return;
     pendingLifecycleAction.value = action;
     pendingLifecycleLineNo.value = lineNo ?? null;
     lifecycleReason.value = defaultLifecycleReason(action, lineNo);
@@ -578,8 +660,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function confirmLifecycleAction() {
+    const requestEpoch = accessEpoch;
     const action = pendingLifecycleAction.value;
-    if (!action) {
+    if (!action || !lifecycleActionAllowed(action, pendingLifecycleLineNo.value)) {
       cancelLifecycleAction();
       return;
     }
@@ -593,25 +676,30 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     } else {
       result = await lifecycleDocument("salesOut", form.billNo, action, reason);
     }
+    if (!accessStillCurrent(requestEpoch, action === "void" ? "delete" : "audit")) return;
     message.value = result.ok ? lifecycleSuccessMessage(action, lineNo) : result.message;
     if (result.ok) {
       applyLifecycleLocal(action, lineNo, form);
       cancelLifecycleAction();
-      options.clearDirty();
+      clearDocumentDirty();
     }
   }
 
   async function redReverse() {
+    if (!canRedReverse.value) return;
+    const requestEpoch = accessEpoch;
     const result = await redReverseDocument("salesOut", form.billNo, {
       billDate: form.billDate,
       ownerName: form.ownerName
     });
+    if (!accessStillCurrent(requestEpoch, "reverse")) return;
     const saved = result.data as { billNo?: unknown } | undefined;
     const generatedBillNo = String(saved?.billNo ?? "");
 	    message.value = result.ok && generatedBillNo ? `红字草稿已生成：${generatedBillNo}，审核后生效` : result.ok ? "红字草稿已生成，请刷新列表查看系统生成的红字单。" : result.message;
     if (result.ok) {
       if (generatedBillNo) {
         const detail = await fetchDocumentDetail("salesOut", generatedBillNo);
+        if (!accessStillCurrent(requestEpoch)) return;
         if (detail.ok && detail.data) {
           fillFromDetail(detail.data);
 	        } else {
@@ -619,17 +707,23 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
 	          form.status = "DRAFT";
 	        }
       }
-      options.clearDirty();
+      clearDocumentDirty();
     }
   }
 
   async function exportCurrent() {
+    if (!canRead.value) return;
+    const requestEpoch = accessEpoch;
     const result = await exportDocument("salesOut", form.billNo);
+    if (!accessStillCurrent(requestEpoch)) return;
     message.value = result.ok ? "引出文件已生成" : result.message;
   }
 
   async function printCurrent() {
+    if (!canRead.value) return;
+    const requestEpoch = accessEpoch;
     const result = await printDocument("salesOut", form.billNo);
+    if (!accessStillCurrent(requestEpoch)) return;
     if (result.ok && result.data) {
       window.open(result.data, "_blank", "noopener");
     }
@@ -657,8 +751,10 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     const sourceLine = form.lines.find((line) => line.sourceOrderNo?.trim() === billNo && (sourceLineNo == null || line.sourceLineNo === sourceLineNo));
     const opensDeliveryNotice = billNo.startsWith("FHTZD");
+    const targetType = opensDeliveryNotice ? "deliveryNotice" : "salesOrder";
+    if (!canRead.value || !hasDocumentPermission(options.hasPermission, targetType, "read")) return;
     options.requestOpenDocument({
-      type: opensDeliveryNotice ? "deliveryNotice" : "salesOrder",
+      type: targetType,
       billNo,
       sourceLineNo: opensDeliveryNotice
         ? sourceLine?.sourceDeliveryLineNo ?? sourceLineNo ?? null
@@ -667,6 +763,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function openDownstreamTrace(line: OrderLineForm, index: number) {
+    if (!canRead.value) return;
     if (!line.downstreamDocs?.length) {
       return;
     }
@@ -679,7 +776,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function openDownstreamDocument(doc: DownstreamDocumentRef) {
-    if (doc.billNo && doc.type) {
+    if (canRead.value && doc.billNo && doc.type && hasDocumentPermission(options.hasPermission, doc.type, "read")) {
       downstreamTrace.value = null;
       options.requestOpenDocument({ type: doc.type, billNo: doc.billNo });
     }
@@ -694,26 +791,26 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function addLine() {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     invalidateLineTargets();
     form.lines.push(blankLine());
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function insertLineAfter(index: number) {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     invalidateLineTargets();
     form.lines.splice(index + 1, 0, blankLine());
-    options.markDirty();
+    markDocumentDirty();
     void focusLineCell(index + 1, "product");
   }
 
   function copyLine(index: number) {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     const source = form.lines[index];
@@ -722,21 +819,21 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     invalidateLineTargets();
     form.lines.splice(index + 1, 0, { ...source });
-    options.markDirty();
+    markDocumentDirty();
     void focusLineCell(index + 1, "product");
   }
 
   function removeLine(index: number) {
-    if (!isDraft.value || form.lines.length <= 1) {
+    if (!canEdit.value || form.lines.length <= 1) {
       return;
     }
     invalidateLineTargets();
     form.lines.splice(index, 1);
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function handleLineDragStart(event: DragEvent, index: number) {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       event.preventDefault();
       return;
     }
@@ -748,13 +845,13 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function handleLineDragOver(event: DragEvent) {
-    if (isDraft.value && event.dataTransfer) {
+    if (canEdit.value && event.dataTransfer) {
       event.dataTransfer.dropEffect = "move";
     }
   }
 
   function handleLineDrop(targetIndex: number) {
-    if (!isDraft.value || draggingLineIndex.value === null || draggingLineIndex.value === targetIndex) {
+    if (!canEdit.value || draggingLineIndex.value === null || draggingLineIndex.value === targetIndex) {
       draggingLineIndex.value = null;
       return;
     }
@@ -764,11 +861,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       form.lines.splice(targetIndex, 0, line);
     }
     draggingLineIndex.value = null;
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function applyBatchWarehouse() {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     const warehouseCode = batchWarehouseCode.value.trim();
@@ -779,11 +876,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       line.warehouseCode = warehouseCode;
     });
     activeSelector.value = "";
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function applyBatchPlanDeliveryDate(lineIndexes: number[]) {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     const planDate = batchPlanDeliveryDate.value.trim();
@@ -796,11 +893,11 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
         line.planDeliveryDate = planDate;
       }
     });
-    options.markDirty();
+    markDocumentDirty();
   }
 
   async function handleEntryPaste(event: ClipboardEvent, startIndex: number) {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     const text = event.clipboardData?.getData("text/plain") ?? "";
@@ -841,6 +938,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function applyPastedEntryLines(startIndex: number, pastedLines: OrderLineForm[]) {
+    if (!canEdit.value) return;
     invalidateLineTargets();
     pastedLines.forEach((line, offset) => {
       const targetIndex = startIndex + offset;
@@ -852,7 +950,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     });
     activeSelector.value = "";
     message.value = `已粘贴 ${pastedLines.length} 行分录`;
-    options.markDirty();
+    markDocumentDirty();
     void focusLineCell(startIndex + pastedLines.length - 1, "qty");
   }
 
@@ -862,6 +960,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function confirmPendingEntryPaste() {
+    if (!canEdit.value) return;
     const pending = pendingEntryPaste.value;
     if (!pending || !entryPasteConflictsResolved.value) {
       return;
@@ -874,6 +973,14 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     applyPastedEntryLines(startIndex, pending.lines);
     pendingEntryPaste.value = null;
+  }
+
+  function clearPendingDocumentActions() {
+    pendingZeroEntrySave.value = null;
+    pendingRiskyDocumentAction.value = null;
+    pendingDeleteDocument.value = false;
+    cancelLifecycleAction();
+    downstreamTrace.value = null;
   }
 
   function invalidateLineTargets() {
@@ -895,8 +1002,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function markDirty() {
+    if (!canEdit.value) return;
     invalidateEntryPasteForEdit();
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function invalidateEntryPasteForEdit() {
@@ -908,10 +1016,12 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function markDirtyPreservingPaste() {
-    options.markDirty();
+    if (!canEdit.value) return;
+    markDocumentDirty();
   }
 
   function selectEntryPasteCandidate(lineIndex: number, code: string) {
+    if (!canEdit.value) return;
     const pending = pendingEntryPaste.value;
     const conflict = pending?.conflicts.find((item) => item.lineIndex === lineIndex);
     const candidate = conflict?.candidates.find((item) => item.code === code);
@@ -935,6 +1045,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function handleEntryPasteConflictKeydown(event: KeyboardEvent) {
+    if (!canEdit.value) return;
     if (!pendingEntryPaste.value) {
       return;
     }
@@ -955,6 +1066,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function moveEntryPasteCandidate(delta: number) {
+    if (!canEdit.value) return;
     const conflict = activeEntryPasteConflict(pendingEntryPaste.value);
     if (!conflict || conflict.candidates.length === 0) {
       return;
@@ -963,6 +1075,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function chooseActiveEntryPasteCandidate() {
+    if (!canEdit.value) return;
     const conflict = activeEntryPasteConflict(pendingEntryPaste.value);
     if (!conflict || conflict.candidates.length === 0) {
       return;
@@ -982,7 +1095,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     if (selectorId) {
       handleSelectorKeydown(event, selectorId);
     }
-    if (!isDraft.value || selectorWasOpen || event.defaultPrevented) {
+    if (!canEdit.value || selectorWasOpen || event.defaultPrevented) {
       return;
     }
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
@@ -1013,6 +1126,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function searchMasterOptions(type: string, keywordValue: string, selectorId: string) {
+    if (!canEdit.value) return;
     activeSelector.value = selectorId;
     selectorOptions.value = [];
     selectorMessage.value = "正在查询可选资料…";
@@ -1037,6 +1151,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function openMasterSelectorDialog(type: string, selectorId: string, keywordValue: string) {
+    if (!canEdit.value) return;
     activeSelector.value = "";
     masterSelectorDialogOpen.value = true;
     masterSelectorDialogType.value = type;
@@ -1049,6 +1164,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function selectMasterSelectorDialogRow(option: MasterOption) {
+    if (!canEdit.value) return;
     const selectorId = masterSelectorDialogSelectorId.value;
     if (!selectorId) {
       return;
@@ -1064,11 +1180,13 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function handleMasterInput(type: string, keywordValue: string, selectorId: string) {
+    if (!canEdit.value) return;
     markDirty();
     void searchMasterOptions(type, keywordValue, selectorId);
   }
 
   function handleSelectorKeydown(event: KeyboardEvent, selectorId: string) {
+    if (!canEdit.value) return;
     if (event.key === "Escape") {
       activeSelector.value = "";
       return;
@@ -1093,6 +1211,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function chooseSelectorOption(selectorId: string) {
+    if (!canEdit.value) return;
     const option = selectorOptions.value[selectorCursorIndex.value] ?? selectorOptions.value[0];
     if (!option) {
       return;
@@ -1107,6 +1226,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function selectPartyOption(option: MasterOption, selectorId = "sales-out-party") {
+    if (!canEdit.value) return;
     form.partyCode = option.code;
     form.partyName = option.name;
     activeSelector.value = "";
@@ -1116,6 +1236,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function selectWarehouseOption(option: MasterOption, lineIndex = 0, selectorId = selectorIdForLine(lineIndex, "warehouse")) {
+    if (!canEdit.value) return;
     const line = form.lines[lineIndex];
     if (!line) {
       return;
@@ -1127,6 +1248,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   function selectLineProduct(option: MasterOption, lineIndex = 0, selectorId = selectorIdForLine(lineIndex, "product")) {
+    if (!canEdit.value) return;
     const line = form.lines[lineIndex];
     if (!line) {
       return;
@@ -1145,7 +1267,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function refreshSalesLinePrices() {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     const requestSeq = priceRequestSeq + 1;
@@ -1154,7 +1276,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   async function refreshSalesLinePrice(lineIndex: number, requestSeq = priceRequestSeq) {
-    if (!isDraft.value) {
+    if (!canEdit.value) {
       return;
     }
     const line = form.lines[lineIndex];
@@ -1165,7 +1287,9 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
     }
     const lineRequestSeq = (linePriceRequestSeq.get(line) ?? 0) + 1;
     linePriceRequestSeq.set(line, lineRequestSeq);
+    const requestEpoch = accessEpoch;
     const result = await fetchSalesUnitPriceQuote(customerCode, productCode);
+    if (!accessStillCurrent(requestEpoch, "create")) return;
     if (requestSeq !== priceRequestSeq || linePriceRequestSeq.get(line) !== lineRequestSeq || !result.ok || !result.data) {
       return;
     }
@@ -1174,7 +1298,7 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
       return;
     }
     line.unitPrice = Number(result.data.unitPrice ?? 0);
-    options.markDirty();
+    markDocumentDirty();
   }
 
   function cancelZeroEntrySave() {
@@ -1200,6 +1324,10 @@ export function useSalesOutDocument(options: SalesOutDocumentOptions) {
   }
 
   return {
+    canRead,
+    canCreate,
+    canEdit,
+    canSave,
     form,
     message,
     batchWarehouseCode,

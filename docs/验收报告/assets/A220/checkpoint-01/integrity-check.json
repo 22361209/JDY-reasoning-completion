@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-05T20:32:51.921015+00:00",
+  "status": "PASS",
+  "indexedFiles": 137,
+  "jsonFilesParsed": 99,
+  "textFilesScanned": 132,
+  "binaryFilesHashChecked": 5,
+  "errors": [],
+  "limits": [
+    "Text credential patterns and structured sensitive keys were checked; binary PNG checks prove byte integrity only.",
+    "Run identifiers and SHA256 digests are retained; raw recovery capabilities and runtime dumps were excluded before selection.",
+    "This is archival integrity checking, not a business or release gate."
+  ]
+}

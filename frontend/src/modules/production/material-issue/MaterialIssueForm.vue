@@ -24,6 +24,9 @@
     :is-document-form="true"
     :is-stock-document-form="false"
     :is-draft="document.isDraft.value"
+    :can-create="document.canCreate.value"
+    :can-edit="document.canEdit.value"
+    :can-output="document.canOutput.value"
     :can-audit="document.canAudit.value"
     :can-reverse="document.canReverse.value"
     :can-red-reverse="document.canRedReverse.value"
@@ -38,7 +41,7 @@
     :show-unfreeze="document.showCloseFreezeActions.value"
     :can-delete="document.canDelete.value"
     :show-source-select="true"
-    :can-source-select="document.isDraft.value"
+    :can-source-select="document.canEdit.value"
     source-select-label="选源单"
     source-select-test-id="material-issue-open-source-selector"
     :show-push-down="true"
@@ -154,7 +157,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { hasDocumentPermission } from "../../../app/documentPermissions";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useSessionStore } from "../../../stores/session";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
@@ -221,6 +226,8 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "remainingQty", title: "剩余可领", width: 110, visible: true }
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectableProductionTaskLine>({
+  canUse: () => document.canEdit.value && !props.locked,
+  contextKey: () => JSON.stringify([document.form.billNo, document.form.partyCode, document.form.sourceOrderNo]),
   rowKey: sourceSelectorRowKey,
   fetchRows: fetchSelectableProductionTasks,
   quantityField: "remainingQty",
@@ -244,7 +251,7 @@ const sourceSelectorSummaryItems = sourceSelector.summaryItems;
 const canPushDownProductIn = computed(() => (
   document.form.status === "AUDITED" &&
   Boolean(document.form.billNo) &&
-  props.hasPermission("production.document.audit")
+  document.canRead.value && hasDocumentPermission(props.hasPermission, "productIn", "create")
 ));
 const materialScrapPushEligible = ref(false);
 const hasMaterialScrapPushHeader = computed(() => (
@@ -254,12 +261,20 @@ const hasMaterialScrapPushHeader = computed(() => (
   !document.form.redSourceBillNo &&
   !document.form.redReverseBillNo &&
   Boolean(document.form.billNo) &&
-  props.hasPermission("production.document.audit")
+  document.canRead.value && hasDocumentPermission(props.hasPermission, "materialScrap", "create")
 ));
 const canPushDownMaterialScrap = computed(() => (
   hasMaterialScrapPushHeader.value && materialScrapPushEligible.value
 ));
 let materialScrapEligibilityRequest = 0;
+const session = useSessionStore();
+const sourceContextRevision = ref(0);
+let wrapperActive = true;
+watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value,
+  JSON.stringify(session.permissionCodes.value), document.form.billNo], () => {
+  sourceContextRevision.value += 1;
+}, { flush: "sync" });
+onBeforeUnmount(() => { wrapperActive = false; sourceContextRevision.value += 1; materialScrapEligibilityRequest += 1; });
 
 watch(
   () => [
@@ -268,26 +283,27 @@ watch(
     document.form.closeStatus,
     document.form.frozenStatus,
     document.form.redSourceBillNo,
-    document.form.redReverseBillNo
+    document.form.redReverseBillNo,
+    sourceContextRevision.value
   ] as const,
   async () => {
     const currentRequest = materialScrapEligibilityRequest + 1;
     materialScrapEligibilityRequest = currentRequest;
     materialScrapPushEligible.value = false;
-    if (!hasMaterialScrapPushHeader.value) {
+    if (!wrapperActive || !hasMaterialScrapPushHeader.value) {
       return;
     }
     const checkedBillNo = document.form.billNo;
     const result = await checkMaterialScrapPushEligibility(checkedBillNo);
     if (
-      currentRequest === materialScrapEligibilityRequest
+      wrapperActive && currentRequest === materialScrapEligibilityRequest
       && checkedBillNo === document.form.billNo
       && hasMaterialScrapPushHeader.value
     ) {
       materialScrapPushEligible.value = result.ok && result.eligible;
     }
   },
-  { immediate: true }
+  { immediate: true, flush: "sync" }
 );
 
 const dialogBindings = computed(() => ({
@@ -342,7 +358,8 @@ const dialogHandlers = {
 function noop() {}
 
 async function openSourceSelector() {
-  if (!document.isDraft.value) {
+  if (!document.canEdit.value || props.locked) return;
+  if (!document.canEdit.value) {
     return;
   }
   await sourceSelector.openAndLoad({ keyword: document.form.sourceOrderNo || "", columnFilters: {} });
@@ -357,12 +374,15 @@ function resetSourceColumns() {
 }
 
 async function confirmSourceSelector() {
+  const current = sourceSelector.captureContext();
+  if (!current() || !document.canEdit.value || props.locked) return;
   const source = sourceSelector.selectedRowList.value[0];
   if (!source?.billNo) {
     sourceSelector.setMessage("请先选择一张生产任务单。");
     return;
   }
   const result = await fetchMaterialIssuePreviewFromTask(source.billNo);
+  if (!current()) return;
   if (!result.ok) {
     sourceSelector.setMessage(result.message || "生产任务领料预览加载失败。");
     return;
@@ -425,7 +445,10 @@ async function pushDownProductIn() {
   if (!canPushDownProductIn.value) {
     return;
   }
-  const result = await pushDownMaterialIssueProductIn(document.form.billNo);
+  const revision = sourceContextRevision.value;
+  const billNoAtDispatch = document.form.billNo;
+  const result = await pushDownMaterialIssueProductIn(billNoAtDispatch);
+  if (!wrapperActive || revision !== sourceContextRevision.value || !canPushDownProductIn.value) return;
   if (!result.ok) {
     document.message.value = result.message || "生产领料单下推产品入库失败。";
     return;
