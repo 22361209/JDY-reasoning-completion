@@ -1,0 +1,7 @@
+{
+  "checkedAt": "2026-10-05T23:22:29.183556+00:00",
+  "exitCode": 0,
+  "sourceSha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b",
+  "output": "",
+  "reason": "review-requested mismatch evidence and success receipt order changed after syntax01"
+}

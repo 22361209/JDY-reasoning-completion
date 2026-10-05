@@ -1,0 +1,819 @@
+{
+  "files": [
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-ADMIN.png",
+      "path": "roles/inventory-ADMIN.png",
+      "bytes": 98904,
+      "sha256": "9ceb1a1feac5fbb1f560d9fc426c52d0045349bbb6ee5a8d76e735ebfe5047c5"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-ADMIN.txt",
+      "path": "roles/inventory-ADMIN.txt",
+      "bytes": 3413,
+      "sha256": "41f03d2c033883a92585468fb98b9ba44c5c1400afaa201a16fc4cdcc4469cb6"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-EMPTY.png",
+      "path": "roles/inventory-EMPTY.png",
+      "bytes": 62685,
+      "sha256": "c7ae8f6ae7486f2d4f4494c14d0d67b79f0c9f884a507a1e3dc2a556f2afbcf0"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-EMPTY.txt",
+      "path": "roles/inventory-EMPTY.txt",
+      "bytes": 335,
+      "sha256": "b5a916d2167678b5c33b1ee9c65c3e0e962502df5086e67b50b731d721884ba8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-R.png",
+      "path": "roles/inventory-R.png",
+      "bytes": 98763,
+      "sha256": "168225c81632b6e9cd9c5ab43826fe74dcc2ca0999e7fc14566374e4f412647d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-R.txt",
+      "path": "roles/inventory-R.txt",
+      "bytes": 3339,
+      "sha256": "3b77ab816fa18e8fbfe7de6b476521fd9a7c2fbf22801329f223b490e79769f5"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RA.png",
+      "path": "roles/inventory-RA.png",
+      "bytes": 98647,
+      "sha256": "42846f194e8eb70a3caefa040c556358c99da86e66bee2595de1e6fe69c4d9c6"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RA.txt",
+      "path": "roles/inventory-RA.txt",
+      "bytes": 3284,
+      "sha256": "1e23de127f25a827c57c6f8123f59ea6d4023e6ce24be3980a3a2eff65c7484e"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RC.png",
+      "path": "roles/inventory-RC.png",
+      "bytes": 98449,
+      "sha256": "ae596b4ef3971fe3b4fa4fc650049c3e73182479d83b25b8c82ac1fdfc1371a4"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RC.txt",
+      "path": "roles/inventory-RC.txt",
+      "bytes": 3430,
+      "sha256": "d101160a9d6d9c1760d2d8e230f17b545eee71917ae86723964f0c0ff23ed63d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RD.png",
+      "path": "roles/inventory-RD.png",
+      "bytes": 99603,
+      "sha256": "531cfd14cb5ed71b85527ec066575d61bdaf744ac2905af3b1c535e97d9ed2b3"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RD.txt",
+      "path": "roles/inventory-RD.txt",
+      "bytes": 3321,
+      "sha256": "04277ccc25bd6bab3c97c4625d306cc52fc28639b9bf9540e72b7c7c2924724c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RV.png",
+      "path": "roles/inventory-RV.png",
+      "bytes": 99019,
+      "sha256": "02177956ca073acbd0a1f661f433ca40fd2580511e29fe090fb4f0765a2e7876"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/inventory-RV.txt",
+      "path": "roles/inventory-RV.txt",
+      "bytes": 3287,
+      "sha256": "b6e77f65724323026e0d4fe8bc5b98097b26bbb38910ab4747e57c1305d46bbe"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-ADMIN-document-download.png",
+      "path": "roles/materialIssue-ADMIN-document-download.png",
+      "bytes": 119107,
+      "sha256": "91f28b20dad4b72b97a2087c171ff1ae8968b57deb782d7d37550cfb55b0b69d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-ADMIN-document-download.txt",
+      "path": "roles/materialIssue-ADMIN-document-download.txt",
+      "bytes": 4121,
+      "sha256": "ecbc3746f1229a777c61e9a24499fe85ecf400841525692c40ed0d8c2804d941"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-ADMIN-document.csv",
+      "path": "roles/materialIssue-ADMIN-document.csv",
+      "bytes": 392,
+      "sha256": "2269e6fdf25958f9efc27d8c7359bee7a387b75751cf0fff77eb5b5082fa0d5c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-ADMIN-list.csv",
+      "path": "roles/materialIssue-ADMIN-list.csv",
+      "bytes": 236,
+      "sha256": "3f301132acf98ca4d3eb9b78ba10c28a02a972015a7aa3aae5a055be04cae9bc"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-R-document-download.png",
+      "path": "roles/materialIssue-R-document-download.png",
+      "bytes": 118949,
+      "sha256": "4d1a450d17bb8d5d0f901ad2272e0101b566f4fc571aec79abe899ec19ae714c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-R-document-download.txt",
+      "path": "roles/materialIssue-R-document-download.txt",
+      "bytes": 3989,
+      "sha256": "55d294f4ee39fac9e28db0a257e892d2e43209d602568c86c2d770e9bf831b0e"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-R-document.csv",
+      "path": "roles/materialIssue-R-document.csv",
+      "bytes": 399,
+      "sha256": "6582f97613eb8cda5332f7f5aab91fdc977d28eec87c29c7c9862de8a69ceffa"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-R-list.csv",
+      "path": "roles/materialIssue-R-list.csv",
+      "bytes": 236,
+      "sha256": "b61bfbd3ab72ce05b20c777b15c0e3f44dc41997661af5344095a0d40582f175"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-RC-revoked.png",
+      "path": "roles/materialIssue-RC-revoked.png",
+      "bytes": 49315,
+      "sha256": "9a031bdd13663618fe1135dc35acb305c07f231d93e6d2c9044326948c5e3eb2"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/materialIssue-RC-revoked.txt",
+      "path": "roles/materialIssue-RC-revoked.txt",
+      "bytes": 79,
+      "sha256": "e36982c0c68904c35de0d950d113b7abd76a9bd4a91ad6eac3c5e67f0c209caf"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-materialIssue-RA.png",
+      "path": "roles/matrix-materialIssue-RA.png",
+      "bytes": 231618,
+      "sha256": "a5baae1d238d376a2bdadba165e5e932fbe2016c2087c1516ec6ed6ffa02747f"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-materialIssue-RA.txt",
+      "path": "roles/matrix-materialIssue-RA.txt",
+      "bytes": 12205,
+      "sha256": "2455a75e979a987969467bc60c69e211ac41a629fdfbd96db7ef8d34555fe578"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-otherStockIn-RA.png",
+      "path": "roles/matrix-otherStockIn-RA.png",
+      "bytes": 231617,
+      "sha256": "6afea20824d41211725b420d5892f4246b90c3e84f8c5031f8311daa0670cd06"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-otherStockIn-RA.txt",
+      "path": "roles/matrix-otherStockIn-RA.txt",
+      "bytes": 12205,
+      "sha256": "b2fff0c9e99f76f959d6f95c09b853c96d198941d7087bb21f5f2797acc7c9ec"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-purchaseOrder-RA.png",
+      "path": "roles/matrix-purchaseOrder-RA.png",
+      "bytes": 231994,
+      "sha256": "a5aae470e44baf738750051435d8d0c67d083fa3e873a62fc1a9ffdcdeedf8c3"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-purchaseOrder-RA.txt",
+      "path": "roles/matrix-purchaseOrder-RA.txt",
+      "bytes": 12205,
+      "sha256": "76e4b0b74dd93a21e879418c17a47a532db1dabeae6297977f4de0e9afbcffb9"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-salesOrder-RA.png",
+      "path": "roles/matrix-salesOrder-RA.png",
+      "bytes": 232014,
+      "sha256": "17984c0bce7e23ea520b9dd330dc2a8e3bc21c552020858147dc6461c52e8337"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/matrix-salesOrder-RA.txt",
+      "path": "roles/matrix-salesOrder-RA.txt",
+      "bytes": 12205,
+      "sha256": "2ae690386bab9f8fe2102ca3004770c55b04959c965d2f4d03ea0a911d3d10b2"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-ADMIN-document-download.png",
+      "path": "roles/otherStockIn-ADMIN-document-download.png",
+      "bytes": 97392,
+      "sha256": "36a539503980f9cef3e46d164b99fbcd6de70fe69b7bd7bfc49c8e43b5c5aca7"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-ADMIN-document-download.txt",
+      "path": "roles/otherStockIn-ADMIN-document-download.txt",
+      "bytes": 3399,
+      "sha256": "34faf38a113fa3556075ebe1c50912c58471f2f4fb0bf5c2f52b7e0f76d8c7aa"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-ADMIN-document.csv",
+      "path": "roles/otherStockIn-ADMIN-document.csv",
+      "bytes": 378,
+      "sha256": "98706cb36a7b9ef19edcdbacc1e651e59dec5da35a03162bf4b2fce546059e2b"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-ADMIN-list.csv",
+      "path": "roles/otherStockIn-ADMIN-list.csv",
+      "bytes": 381,
+      "sha256": "0890f963e10fb2cc3c861de43221c5a87862aa2fe62c24237e14a49fe819833c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-R-document-download.png",
+      "path": "roles/otherStockIn-R-document-download.png",
+      "bytes": 97075,
+      "sha256": "0505b4851586fc6e2b0ab904f20ffb7f94dcf5579f8ba093c06f03293174487c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-R-document-download.txt",
+      "path": "roles/otherStockIn-R-document-download.txt",
+      "bytes": 3318,
+      "sha256": "92f6115a3c68f525035189b092af0b6b39a5b48ddd17b28eeb061263b031a4ce"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-R-document.csv",
+      "path": "roles/otherStockIn-R-document.csv",
+      "bytes": 385,
+      "sha256": "8441d9eec1463c3a0d8295baf05c11892b56c4ddc2b1b5476f276d8bb59123b4"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-R-list.csv",
+      "path": "roles/otherStockIn-R-list.csv",
+      "bytes": 381,
+      "sha256": "741696e238b039ee8e13711b0055ca8aa1679ef86452c6029e57659d94042197"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-RC-revoked.png",
+      "path": "roles/otherStockIn-RC-revoked.png",
+      "bytes": 49357,
+      "sha256": "d5c208f9feaae2ef4d09f4fbec219c58404a6b237cfeaee8f1a6c3e85482935f"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/otherStockIn-RC-revoked.txt",
+      "path": "roles/otherStockIn-RC-revoked.txt",
+      "bytes": 79,
+      "sha256": "e36982c0c68904c35de0d950d113b7abd76a9bd4a91ad6eac3c5e67f0c209caf"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-ADMIN.png",
+      "path": "roles/production-ADMIN.png",
+      "bytes": 120540,
+      "sha256": "a806bf1982344fe86e03714d44b0fcbfa822cc3d5ba5fe9c76da526a3e1a5311"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-ADMIN.txt",
+      "path": "roles/production-ADMIN.txt",
+      "bytes": 4135,
+      "sha256": "271765fb13d1c9cec11c6ac9df9bfd6cf0776c9ea36d7eab7654f97a4d41f487"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-EMPTY.png",
+      "path": "roles/production-EMPTY.png",
+      "bytes": 62685,
+      "sha256": "c7ae8f6ae7486f2d4f4494c14d0d67b79f0c9f884a507a1e3dc2a556f2afbcf0"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-EMPTY.txt",
+      "path": "roles/production-EMPTY.txt",
+      "bytes": 335,
+      "sha256": "b5a916d2167678b5c33b1ee9c65c3e0e962502df5086e67b50b731d721884ba8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-R.png",
+      "path": "roles/production-R.png",
+      "bytes": 120804,
+      "sha256": "b84983263330e3d57a975e2a35eaa9bba4b175005bdf4d477ecbfb731614eb4b"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-R.txt",
+      "path": "roles/production-R.txt",
+      "bytes": 4010,
+      "sha256": "91b629cc9e35d578f75ccb96c02ea5047aec6fc034434721124fb30f38b09f6c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RA.png",
+      "path": "roles/production-RA.png",
+      "bytes": 122851,
+      "sha256": "f5803fce5b0f4380286fae7cff0ab1d4c5273fdcbafe8d5fb6b1c43a123c9a1d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RA.txt",
+      "path": "roles/production-RA.txt",
+      "bytes": 3968,
+      "sha256": "7bcfd57b98452699f999c271bb204af1368a0611c5b430572dae8dbbce8e54d8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RC-minimal-source-only.png",
+      "path": "roles/production-RC-minimal-source-only.png",
+      "bytes": 98218,
+      "sha256": "c5db0af3ccc1f97bd47e4db3d6209155c0cb4f3aa6f0fde19548604093ca4f46"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RC-minimal-source-only.txt",
+      "path": "roles/production-RC-minimal-source-only.txt",
+      "bytes": 8050,
+      "sha256": "1d2c5b2301b5dcfb5f46823662f476a5520f178aabe4aa2a7dc9a586f0ff045a"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RC-source-confirmed.png",
+      "path": "roles/production-RC-source-confirmed.png",
+      "bytes": 122592,
+      "sha256": "f8255110efbbfaefe5735c6870816e4da96cc1c01ae4da3b6cdc67043b2f43a8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RC-source-confirmed.txt",
+      "path": "roles/production-RC-source-confirmed.txt",
+      "bytes": 4067,
+      "sha256": "e9d102bf84340bc9461a40e92b41dc008a9eec2d018369cb68ca7161071d3d01"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RC.png",
+      "path": "roles/production-RC.png",
+      "bytes": 120483,
+      "sha256": "1dde945433087fa945e5454c5d6ae4209c3f6bf8e0d6319a3f2696ec0e3db937"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RC.txt",
+      "path": "roles/production-RC.txt",
+      "bytes": 4152,
+      "sha256": "4efbb2a852a656e46016bd79d9ec7c5cabe9f539a3090cc07b23d4f9b5c0701c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RD.png",
+      "path": "roles/production-RD.png",
+      "bytes": 121522,
+      "sha256": "49e4ef3e437dadba1c78a94f963eca0d9eafa9e176f20c538822d69f6a4a7a4e"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RD.txt",
+      "path": "roles/production-RD.txt",
+      "bytes": 3992,
+      "sha256": "196f23128f429eef147806e02365d55bc94c8cb9b66d8dbb4491a90f034f2402"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RV.png",
+      "path": "roles/production-RV.png",
+      "bytes": 124387,
+      "sha256": "a5d950010381befa9e8632c47d7e4714d8f37d84672400fa3990a503c6e9d041"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/production-RV.txt",
+      "path": "roles/production-RV.txt",
+      "bytes": 3987,
+      "sha256": "7f5b21bbb491b7af7cc2d629e21d7bfd7fe31045d8242105b33fb49a8bbe6106"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-ADMIN.png",
+      "path": "roles/purchase-ADMIN.png",
+      "bytes": 131784,
+      "sha256": "1e105f446b3c3e2f9e7d9457c4b1c76e4bc0c8e0ad0cbe23f50acf8377fd2500"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-ADMIN.txt",
+      "path": "roles/purchase-ADMIN.txt",
+      "bytes": 5377,
+      "sha256": "8b98d3bcc734aa564db5513be7aeb55facf8be62dce0dab4ceeab508b8a2ce83"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-EMPTY.png",
+      "path": "roles/purchase-EMPTY.png",
+      "bytes": 62685,
+      "sha256": "c7ae8f6ae7486f2d4f4494c14d0d67b79f0c9f884a507a1e3dc2a556f2afbcf0"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-EMPTY.txt",
+      "path": "roles/purchase-EMPTY.txt",
+      "bytes": 335,
+      "sha256": "b5a916d2167678b5c33b1ee9c65c3e0e962502df5086e67b50b731d721884ba8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-R.png",
+      "path": "roles/purchase-R.png",
+      "bytes": 130905,
+      "sha256": "73c2ff37457487d59bd2eb3db2acb4407b608588ca8e681bbf80e0d153e2f2eb"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-R.txt",
+      "path": "roles/purchase-R.txt",
+      "bytes": 5347,
+      "sha256": "3ad0fc8e247d53e688ecf2426696ae8a1be5d2073c182b4885088b1973dd905d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RA.png",
+      "path": "roles/purchase-RA.png",
+      "bytes": 131413,
+      "sha256": "d72352cc23c352e740c28101a5122043b817559cc9d424b86c2b88c877435e02"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RA.txt",
+      "path": "roles/purchase-RA.txt",
+      "bytes": 5293,
+      "sha256": "ee088a265312a4252cbcdd1ac006cc7a2a30dbd2776a53e091035539697f29a3"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RC.png",
+      "path": "roles/purchase-RC.png",
+      "bytes": 130977,
+      "sha256": "63652b63ea7919cd46dd27e99594e85e3c0bbd64ee797001fee183348c704187"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RC.txt",
+      "path": "roles/purchase-RC.txt",
+      "bytes": 5394,
+      "sha256": "5358d917450bb19b1dbb6170b54ceca78bc1fd79fb03069a4bf32dabcaea13ae"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RD.png",
+      "path": "roles/purchase-RD.png",
+      "bytes": 131550,
+      "sha256": "d4873b69011d0b47abbf720bd845bd15ac74a5ed50d051f73ee78903f1188bd9"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RD.txt",
+      "path": "roles/purchase-RD.txt",
+      "bytes": 5305,
+      "sha256": "b4881e7863343651296a6bac01a0e960467f20900f9aad155674b8339790e0de"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RV.png",
+      "path": "roles/purchase-RV.png",
+      "bytes": 132248,
+      "sha256": "904732e859fbc141915dd684f9335eee10506e46e35702e5be1d3e48f7904257"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchase-RV.txt",
+      "path": "roles/purchase-RV.txt",
+      "bytes": 5296,
+      "sha256": "00bb058a20ef5cd56d6458f1ef3abff91e93138c57bc0d7110456514ca792e99"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-ADMIN-document-download.png",
+      "path": "roles/purchaseOrder-ADMIN-document-download.png",
+      "bytes": 129932,
+      "sha256": "a98f04fa714f0c6397df962ca3b63ee70c32284b337fa0fe7e5b8a3a304de074"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-ADMIN-document-download.txt",
+      "path": "roles/purchaseOrder-ADMIN-document-download.txt",
+      "bytes": 5366,
+      "sha256": "710a07380cbbbe63d2e6380a3e73cef54504cbfd043a339c3da3531e6feeddf7"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-ADMIN-document.csv",
+      "path": "roles/purchaseOrder-ADMIN-document.csv",
+      "bytes": 392,
+      "sha256": "3c9605878392ca050031ebcf478402f283673dd341b0126b743671068221534f"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-ADMIN-list.csv",
+      "path": "roles/purchaseOrder-ADMIN-list.csv",
+      "bytes": 464,
+      "sha256": "0ffceb4f5d2c302d2b6ee6c31c2ceb48ea4c69e1be0d9c322abb369764a9f5e0"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-R-document-download.png",
+      "path": "roles/purchaseOrder-R-document-download.png",
+      "bytes": 129158,
+      "sha256": "a022acdd2fdaccc61790392ffb40d1fefaa342c3e5f8713e434a7cc6c0ad8aad"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-R-document-download.txt",
+      "path": "roles/purchaseOrder-R-document-download.txt",
+      "bytes": 5329,
+      "sha256": "3cb0813fe32714ab8e22c7025ffdc5e33b2cac2fd447d99197de1f4061d75bf6"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-R-document.csv",
+      "path": "roles/purchaseOrder-R-document.csv",
+      "bytes": 399,
+      "sha256": "a4f5906ec3131309534ae767d198cf0456ef7d859f142977e149c400f7029634"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-R-list.csv",
+      "path": "roles/purchaseOrder-R-list.csv",
+      "bytes": 464,
+      "sha256": "9facc58f4932fbae2f5f864d4883d12fd63b733b849df5728e6cc4dbd93359b6"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-RC-revoked.png",
+      "path": "roles/purchaseOrder-RC-revoked.png",
+      "bytes": 48779,
+      "sha256": "8fb9ebec41c8612c63383fa24d410a81974d4b2889337da7ddb6cb837f26fc49"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/purchaseOrder-RC-revoked.txt",
+      "path": "roles/purchaseOrder-RC-revoked.txt",
+      "bytes": 79,
+      "sha256": "e36982c0c68904c35de0d950d113b7abd76a9bd4a91ad6eac3c5e67f0c209caf"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/result.json",
+      "path": "roles/result.json",
+      "bytes": 73943,
+      "sha256": "8ee957266d02f79def04b0b7f2e5394b1efc5bf1177b06ccca4bd9618cd4eed8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-ADMIN.png",
+      "path": "roles/sales-ADMIN.png",
+      "bytes": 107698,
+      "sha256": "aec56e1ce3de13e767c016e3006e6a33dd21a068846cca36bfa28cfbb6c8e9f1"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-ADMIN.txt",
+      "path": "roles/sales-ADMIN.txt",
+      "bytes": 6525,
+      "sha256": "ed7b6411ba506a6cdda5de7d86245b4e02c400a5e7ab442f15cfd764e999689f"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-EMPTY.png",
+      "path": "roles/sales-EMPTY.png",
+      "bytes": 62685,
+      "sha256": "c7ae8f6ae7486f2d4f4494c14d0d67b79f0c9f884a507a1e3dc2a556f2afbcf0"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-EMPTY.txt",
+      "path": "roles/sales-EMPTY.txt",
+      "bytes": 335,
+      "sha256": "b5a916d2167678b5c33b1ee9c65c3e0e962502df5086e67b50b731d721884ba8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-R.png",
+      "path": "roles/sales-R.png",
+      "bytes": 107329,
+      "sha256": "f4f897526236deb6e1f1defddfafa3ed59bbfc918e17fa2f17d5da0338558907"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-R.txt",
+      "path": "roles/sales-R.txt",
+      "bytes": 6369,
+      "sha256": "212223e152b361de33c73442d7801f67ceec0aaa132f3b5910b9f3d11ccd920e"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RA.png",
+      "path": "roles/sales-RA.png",
+      "bytes": 108478,
+      "sha256": "2bef76e1cd99e1db14d6dd2c58dce55d8fe522cf0bc444078724938d1762d786"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RA.txt",
+      "path": "roles/sales-RA.txt",
+      "bytes": 6325,
+      "sha256": "8a291ad0ff585a0b22e41fdd316e7dd8cae06293bb5b7e3a17002e4318cf9316"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RC.png",
+      "path": "roles/sales-RC.png",
+      "bytes": 107393,
+      "sha256": "9c8a592013ecbeee628514efed8649d60f0ddc4a7e28cc13488316114dad7fdf"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RC.txt",
+      "path": "roles/sales-RC.txt",
+      "bytes": 6560,
+      "sha256": "03c37a86f57cc889c4e807a8bf5999da41367ec600373cd69dfbcce8967ef97d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RD.png",
+      "path": "roles/sales-RD.png",
+      "bytes": 108808,
+      "sha256": "701e8e12096f029e156259de230f28c35d45fc71eb15c0925633a81e665260f9"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RD.txt",
+      "path": "roles/sales-RD.txt",
+      "bytes": 6326,
+      "sha256": "03eebb549649aa44e4cb3061766a9ba3220708c7acff46fe23ab3727d28ef3e3"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RV.png",
+      "path": "roles/sales-RV.png",
+      "bytes": 110599,
+      "sha256": "18be29454bedf1fa63aafb6e17386e71c6ff70485d3505262c307357c2eab521"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/sales-RV.txt",
+      "path": "roles/sales-RV.txt",
+      "bytes": 6369,
+      "sha256": "974a857657d082d106c87eb662b550842e64343879a463ec855be9eed4b10bfc"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-ADMIN-document-download.png",
+      "path": "roles/salesOrder-ADMIN-document-download.png",
+      "bytes": 105946,
+      "sha256": "1f216e0061a70f6f45a4840f975e6fc0f937a0d2d0508f3a1b345d5c49fc59a8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-ADMIN-document-download.txt",
+      "path": "roles/salesOrder-ADMIN-document-download.txt",
+      "bytes": 6514,
+      "sha256": "ccfd1a16ffe7a8e89877da162cb9ec54252453688fd6bf91afe0499e25ebf5ee"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-ADMIN-document.csv",
+      "path": "roles/salesOrder-ADMIN-document.csv",
+      "bytes": 386,
+      "sha256": "b813e44031094c6bbff8ff7489f04199b9922dde618349254400fb352705be36"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-ADMIN-list.csv",
+      "path": "roles/salesOrder-ADMIN-list.csv",
+      "bytes": 488,
+      "sha256": "304d9553dc460d679d68c0d8fa25972eb62d77ff9a2408cfa0cca059745ca2ce"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-R-document-download.png",
+      "path": "roles/salesOrder-R-document-download.png",
+      "bytes": 105612,
+      "sha256": "376a69d39b2b7ec81ba67841895a97763ba2f9fd8371baaf24565539af4b3d30"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-R-document-download.txt",
+      "path": "roles/salesOrder-R-document-download.txt",
+      "bytes": 6351,
+      "sha256": "732240935507c583c72ace9ecba5ecd6d17a1b023c2c6bac4076af85a2b228fb"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-R-document.csv",
+      "path": "roles/salesOrder-R-document.csv",
+      "bytes": 393,
+      "sha256": "7b1a5832f8b9f0c2cce8afd8b963af5a8f38281f5415675fd7162e170d1ee25f"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-R-list.csv",
+      "path": "roles/salesOrder-R-list.csv",
+      "bytes": 495,
+      "sha256": "3deea44ef7ca1ee54d1c255364806483e5864436a6ac02248c1227a55de3fc97"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-RC-revoked.png",
+      "path": "roles/salesOrder-RC-revoked.png",
+      "bytes": 48671,
+      "sha256": "d947c6317a28f9585d48c6c1c6c162204d71cf8b87dac3628beb01f232ed9be4"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/roles/4c91ece72979ab5e/salesOrder-RC-revoked.txt",
+      "path": "roles/salesOrder-RC-revoked.txt",
+      "bytes": 79,
+      "sha256": "e36982c0c68904c35de0d950d113b7abd76a9bd4a91ad6eac3c5e67f0c209caf"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/activation.json",
+      "path": "implementation/activation.json",
+      "bytes": 137,
+      "sha256": "c387e782bc1a5afb66b774529b74e439daefceed15291c88cf9210339d781c8d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/capacity-decision-01.json",
+      "path": "implementation/capacity-decision-01.json",
+      "bytes": 1525,
+      "sha256": "7b1a6cc6944ddbe9cde1f09b74a8837915e70a0932972d9ca043e8cc462e800a"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/capacity-observation-01.json",
+      "path": "implementation/capacity-observation-01.json",
+      "bytes": 644,
+      "sha256": "8d24cd60457ac408ed6430464c87fe50b86265e4cf2bd4167b84c8a386a425a1"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/capacity-plan.md",
+      "path": "implementation/capacity-plan.md",
+      "bytes": 12582,
+      "sha256": "83f1dc05a80ac38c99bcaffb3b4ea09291b6230c966f78e321a44bc6c415f355"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/docs-governance-pre-run-01.json",
+      "path": "implementation/docs-governance-pre-run-01.json",
+      "bytes": 71,
+      "sha256": "897fb5ff55f82d21dc56cef113e91cc14c0deb30fb84e4a64d0a8437d786d5ee"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/docs-governance-pre-run-01.log",
+      "path": "implementation/docs-governance-pre-run-01.log",
+      "bytes": 82,
+      "sha256": "19b040658e8b149a6014f4dc84383b8517cf0757b189022fc36c3f184ebdbafb"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/docs-governance-pre-run-02.json",
+      "path": "implementation/docs-governance-pre-run-02.json",
+      "bytes": 146,
+      "sha256": "a90adcbd6719e861cc8ac72b3ea1abb4112232e80c3331d0c72fb1000b587e92"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/docs-governance-pre-run-02.log",
+      "path": "implementation/docs-governance-pre-run-02.log",
+      "bytes": 183,
+      "sha256": "4cf4eb98e62026a799687d956690c48d2ed17f3de53b78dc4c465931f956384f"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/goal-start.json",
+      "path": "implementation/goal-start.json",
+      "bytes": 1493,
+      "sha256": "f60c1eb8719009476c4a3d78d3bfa9c19600e8105d2c86d8b2e2e9b91aecd36d"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/parent-result.json",
+      "path": "implementation/parent-result.json",
+      "bytes": 30968,
+      "sha256": "69092ce55928d56fccae3b639aed0420a844bc405c5b992e98e2ee5aebe3161b"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/query-direct-01-failure.json",
+      "path": "implementation/query-direct-01-failure.json",
+      "bytes": 452,
+      "sha256": "2f995903a84452abb30b5f809f2815cb2f470ae9008ad3444608feefad3b96e8"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/query-direct-02-failure.json",
+      "path": "implementation/query-direct-02-failure.json",
+      "bytes": 382,
+      "sha256": "143941a95b519c445894ac06c4c3ebe70ee8481247c1dbc9226345cc9541a871"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/query-direct-03.json",
+      "path": "implementation/query-direct-03.json",
+      "bytes": 874,
+      "sha256": "88a59f3038a27f308d8b084d7771879a55b4ae80e2946b40be24ddf431e72093"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/query-review.md",
+      "path": "implementation/query-review.md",
+      "bytes": 6069,
+      "sha256": "3a08ff2f4204b4fb97d7195fd681f4d3f18c6f2751e4d41f47874a1b549b1364"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/source-review.md",
+      "path": "implementation/source-review.md",
+      "bytes": 4690,
+      "sha256": "bbb3da655bdc9470e27ef8654dd8b61175092fa8da3dd4f9f0c3e79b19824ab7"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/syntax-01.json",
+      "path": "implementation/syntax-01.json",
+      "bytes": 173,
+      "sha256": "75a19d0cea9a185b92414ac997f2eadcc27707798112f9a987311e9a8dce25bc"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/syntax-02.json",
+      "path": "implementation/syntax-02.json",
+      "bytes": 272,
+      "sha256": "cf9efa999b988c88217b09b6a6cc34dbacc94bd98f6027aca34989720b689929"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/browser-01/intent.json",
+      "path": "browser-01/intent.json",
+      "bytes": 528,
+      "sha256": "099ea2541471e2cde1c77869c4164c554bc165b9aed20a2e01ab6347861f5285"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/browser-01/process.json",
+      "path": "browser-01/process.json",
+      "bytes": 124,
+      "sha256": "9b86497b9fdd8a54d9ba802da6454663a2cd2f8b736070f961aaeaf760725e5c"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r5/browser-01/runner-completion.json",
+      "path": "browser-01/runner-completion.json",
+      "bytes": 627,
+      "sha256": "4c2ab976652e195f203a1e27cac134e88f28af789078f735200b0a467147d483"
+    },
+    {
+      "source": "/tmp/a220-r5-business-review-prep.md",
+      "path": "reviews/business-review-prep.md",
+      "bytes": 8783,
+      "sha256": "b5c4bd9a40c9bdf0ae8d6cd78495bf51a2e066f58b317345a7f5d7a89a6d4df4"
+    },
+    {
+      "source": "/tmp/a220-r5-cleanup-review-prep.md",
+      "path": "reviews/cleanup-review-prep.md",
+      "bytes": 6689,
+      "sha256": "e2349ad1fc8a48567fe88aab6bbc3cb6611285453e37c70b8eaa8465fe73c912"
+    },
+    {
+      "source": "/tmp/a220-r5-business-evidence-review.md",
+      "path": "reviews/business-evidence-review.md",
+      "bytes": 8611,
+      "sha256": "16066153c41aabb45012643c651b7a10b94e9fdb65a2d6cad99e05a1f22c4370"
+    },
+    {
+      "source": "/tmp/a220-r5-cleanup-evidence-review.md",
+      "path": "reviews/cleanup-evidence-review.md",
+      "bytes": 8797,
+      "sha256": "566686ad685e062d234e2cc0966b20e4df1fd5514c9f4de46aeb9cc835611c6a"
+    },
+    {
+      "source": "/tmp/a220-r5-goal-end-sample.json",
+      "path": "budget-sample.json",
+      "bytes": 1494,
+      "sha256": "6f2ca630955449f0efa91c570df528633539ad7a24d0e4deeda149f329cdb236"
+    },
+    {
+      "source": "derived from fixed evidence",
+      "path": "summary.json",
+      "bytes": 2131,
+      "sha256": "eec7abcab126095d011a1b6cb822017cf1f4a973d537f57d61be8633747815ed"
+    }
+  ],
+  "derivedChecksExcluded": [
+    "docs-governance-final.log",
+    "docs-governance-final.json",
+    "archive-check.json"
+  ]
+}

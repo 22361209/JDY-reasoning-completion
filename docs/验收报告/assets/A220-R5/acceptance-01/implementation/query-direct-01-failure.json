@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "phase": "read-only direct harness",
+  "sourceSha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b",
+  "error": "cross-VM-realm deepStrictEqual compared host query arrays with VM derived arrays",
+  "observed": [
+    "public"
+  ],
+  "expected": [
+    "public"
+  ],
+  "databaseMutation": false,
+  "fix": "parse SQL JSON inside each VM realm; source unchanged",
+  "checkedAt": "2026-10-05T23:22:12.879763+00:00"
+}

@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-10-05T23:19:44.652249+00:00",
+  "readOnly": true,
+  "containerIdentityUnchanged": true,
+  "nonPublicAccounts": 0,
+  "operationLogSchemas": 1,
+  "redisPrimarySessions": 0,
+  "redisExpirationSets": 0,
+  "redisExpirationMemberTotal": 0,
+  "redisExpirationMaxCardinality": 0,
+  "duringOwnedFixtureLogSchemasIfNoExternalChange": 2,
+  "limits": [
+    "Counts are a current observation, not a bound on concurrent external changes.",
+    "No session key, member, cookie or credential is emitted or saved.",
+    "The future creator session adds its own primary and expiration entries; final required closure is not waived."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "ok": false,
+  "phase": "read-only direct harness",
+  "sourceSha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b",
+  "error": "old.api.readLocks was selected but omitted from temporary exported function set",
+  "databaseMutation": false,
+  "fix": "export selected readLocks function; source unchanged",
+  "checkedAt": "2026-10-05T23:22:41.837745+00:00"
+}

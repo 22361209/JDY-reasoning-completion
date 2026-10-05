@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-05T23:24:32.228527+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "baseHead": "924e0160a7771176b8f4900c49d721d2e0aa6dcb",
+  "scriptSha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b",
+  "scope": "A220-R5 combined complete queries and committed full readback; original28 roles and all session/permission/business/cleanup checks; unchanged1024 guard; no full."
+}

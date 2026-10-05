@@ -1,0 +1,33 @@
+{
+  "sourceSha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b",
+  "chosenStrategy": [
+    "188 adjacent complete read combinations",
+    "32 original schema roster plus fresh full digest combinations",
+    "21 committed business deletion batches with post-COMMIT full snapshot in same psql call"
+  ],
+  "referencePathSavings": 241,
+  "savingsBeforeOriginalIdentityFailureAtLeast": 227,
+  "savingsInUnreachedTail": 14,
+  "sample": "capacity-observation-01.json",
+  "samplePrimarySessions": 0,
+  "sampleExpirationSets": 0,
+  "sampleLogSchemas": 1,
+  "expectedLogSchemasWithOwnedFixture": 2,
+  "conditionalWorstCaseFormula": "1009 + E + 2*x + 2*M + deltaPrefix (six remaining identities, <=3 stable-log rounds, S<=2, P<=64, creator one primary, first exact release clears)",
+  "illustrativeSamePrefixBound": 1014,
+  "illustrativeMargin": 10,
+  "conditions": [
+    "E=1, x=1, M=1 for illustrative bound; new isolated creator session, not current measured state",
+    "Current empty Redis and no other non-public account support the planned isolated run; concurrent external changes remain a limit",
+    "Actual runner remains protected by unchanged1024 cap and complete cleanup assertions; no guaranteed total is asserted"
+  ],
+  "rejected": [
+    "cookie/session reuse",
+    "guard changes",
+    "per-domain guard reset",
+    "assertion reduction"
+  ],
+  "readOnlyDirectStatus": "PASS query-direct-03 (prior 2 harness-only failures retained)",
+  "maxGeneratedSqlBytes": 72391,
+  "sqlByteLimit": 122880
+}

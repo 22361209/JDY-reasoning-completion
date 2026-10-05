@@ -68,6 +68,9 @@ function sql(statement) {
   catch (error) { rememberFailure(error); throw new Error('A220 controlled SQL failed; see private recovery'); }
 }
 const jsonSql = statement => JSON.parse(sql(statement));
+// Each value is observed in the same SELECT; callers retain all complete-row assertions.
+const combinedRead = queries => jsonSql(`SELECT jsonb_build_object(${Object.entries(queries)
+  .map(([key, query]) => `${literal(key)},(${query})`).join(',')})`);
 async function persist(stage) {
   try {
     await mkdir(privateDirectory, { recursive: true, mode: 0o700 });
@@ -82,7 +85,7 @@ async function persist(stage) {
 function tableRowsSql(schema, table) { return `SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb) FROM ${identifier(schema)}.${identifier(table)} r`; }
 function snapshotSql(fixture) { return `SELECT jsonb_build_object(${snapshotTables.map(table => `${literal(table)},(${tableRowsSql(fixture.account.schemaName, table)})`).join(',')})`; }
 const snapshot = fixture => jsonSql(snapshotSql(fixture));
-const serverClock = () => jsonSql('SELECT to_jsonb(clock_timestamp()::text)');
+const serverClockSql = 'SELECT to_jsonb(clock_timestamp()::text)';
 function actorProfile(actor) {
   if (!actorProfiles.has(actor.userId)) {
     const profile = jsonSql(`SELECT jsonb_build_object('userId',id::text,'username',username,'displayName',display_name) FROM public.sys_user WHERE id=${literal(actor.userId)}::uuid AND username=${literal(actor.username)}`);
@@ -90,19 +93,26 @@ function actorProfile(actor) {
   }
   return actorProfiles.get(actor.userId);
 }
-function registry(fixture) { return jsonSql(`SELECT to_jsonb(a) FROM public.sys_account_set a WHERE id=${literal(fixture.account.id)}::uuid`); }
+const registrySql = fixture => `SELECT to_jsonb(a) FROM public.sys_account_set a WHERE id=${literal(fixture.account.id)}::uuid`;
+const registry = fixture => jsonSql(registrySql(fixture));
 function protectedSnapshot() {
-  const schemas = jsonSql("SELECT COALESCE(jsonb_agg(DISTINCT schema_name ORDER BY schema_name),'[]'::jsonb) FROM public.sys_account_set WHERE schema_name<>''")
-    .filter(schema => !fixtures.some(fixture => fixture.account?.schemaName === schema));
+  const ownedSchemas = fixtures.flatMap(fixture => fixture.account ? [fixture.account.schemaName] : []);
+  const schemasSql = `SELECT COALESCE(jsonb_agg(DISTINCT schema_name ORDER BY schema_name),'[]'::jsonb) FROM public.sys_account_set WHERE schema_name<>''${ownedSchemas.length ? ` AND schema_name NOT IN (${ownedSchemas.map(literal).join(',')})` : ''}`;
+  // Only the original schema roster is fixed. All rows/digests and the current roster are read afresh.
+  const schemas = protectedBefore
+    ? [...new Set(Object.keys(protectedBefore.business).map(key => key.split('.')[0]))].sort()
+    : jsonSql(schemasSql);
   const roleIds = ownedRoles.filter(role => role.confirmed && !role.removed).map(role => { uuid(role.id); return `${literal(role.id)}::uuid`; }).join(',') || 'NULL::uuid';
   const exclude = roleIds === 'NULL::uuid' ? '' : ` WHERE r.id NOT IN (${roleIds})`;
   const excludePermissions = roleIds === 'NULL::uuid' ? '' : ` WHERE r.role_id NOT IN (${roleIds})`;
-  return jsonSql(`SELECT jsonb_build_object('business',(SELECT jsonb_object_agg(scope,digest) FROM (VALUES ${schemas.flatMap(schema => inventoryTables.map(table =>
+  const observed = jsonSql(`SELECT jsonb_build_object('schemas',(${schemasSql}),'business',(SELECT jsonb_object_agg(scope,digest) FROM (VALUES ${schemas.flatMap(schema => inventoryTables.map(table =>
     `(${literal(`${schema}.${table}`)},(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY to_jsonb(r)::text),'[]'::jsonb)::text,'sha256'),'hex') FROM ${identifier(schema)}.${identifier(table)} r))`)).join(',')}) s(scope,digest)),
     'admin',(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb)::text,'sha256'),'hex') FROM public.sys_user r WHERE username='admin'),
     'roles',(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb)::text,'sha256'),'hex') FROM public.sys_role r${exclude}),
     'permissions',(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY id),'[]'::jsonb)::text,'sha256'),'hex') FROM public.sys_permission r${excludePermissions}),
     'catalog',(SELECT encode(public.digest(COALESCE(jsonb_agg(to_jsonb(r) ORDER BY permission_code),'[]'::jsonb)::text,'sha256'),'hex') FROM public.sys_permission_catalog r))`);
+  assert.deepEqual(observed.schemas, schemas, 'A220 original schema roster changed');
+  const { schemas: currentSchemas, ...state } = observed; return state;
 }
 async function assertProtected(stage) { assert.deepEqual(protectedSnapshot(), protectedBefore, `A220 original state changed: ${stage}`); (result.protectedChecks ||= []).push(stage); await persist(`protected-${stage}`); }
 function metadataSql(fixture) {
@@ -216,9 +226,10 @@ function scopeUuid(database, schema) {
 }
 function noOtherChanges(before, next, allowed) { for (const table of snapshotTables) if (!allowed.includes(table)) assert.deepEqual(next[table], before[table], `A220 unexpected ${table} mutation`); }
 async function adopt(fixture, stage, allowed, validate = () => {}) {
-  await drainClients(); const next = snapshot(fixture); noOtherChanges(fixture.expected, next, allowed); validate(next, fixture.expected);
+  await drainClients(); const observed = combinedRead({ snapshot: snapshotSql(fixture), ...(fixture.businessRegistry ? { registry: registrySql(fixture) } : {}) });
+  const next = observed.snapshot; noOtherChanges(fixture.expected, next, allowed); validate(next, fixture.expected);
   for (const old of fixture.expected.sys_operation_log) assert.deepEqual(next.sys_operation_log.find(row => row.id === old.id), old, 'prior log changed');
-  if (fixture.businessRegistry) assert.deepEqual(registry(fixture), fixture.businessRegistry);
+  if (fixture.businessRegistry) assert.deepEqual(observed.registry, fixture.businessRegistry);
   fixture.expected = next; await persist(stage); return next;
 }
 async function initializeFixture(fixture) {
@@ -341,10 +352,9 @@ async function productionPrerequisites(fixture) {
   await api(fixture.admin, `/api/production/tasks/${fixture.task.billNo}/audit`, { method: 'POST' });
   await adopt(fixture, 'task-audited', ['production_task', 'sys_operation_log'], next => assert.equal(next.production_task[0].status, 'AUDITED'));
 }
-function roleState(role) {
-  return jsonSql(`SELECT jsonb_build_object('role',(SELECT to_jsonb(r) FROM public.sys_role r WHERE code=${literal(role.code)}),
-    'permissions',(SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY p.id),'[]'::jsonb) FROM public.sys_permission p JOIN public.sys_role r ON r.id=p.role_id WHERE r.code=${literal(role.code)}))`);
-}
+const roleStateSql = role => `SELECT jsonb_build_object('role',(SELECT to_jsonb(r) FROM public.sys_role r WHERE code=${literal(role.code)}),
+    'permissions',(SELECT COALESCE(jsonb_agg(to_jsonb(p) ORDER BY p.id),'[]'::jsonb) FROM public.sys_permission p JOIN public.sys_role r ON r.id=p.role_id WHERE r.code=${literal(role.code)}))`;
+const roleState = role => jsonSql(roleStateSql(role));
 function exactRole(role, permissionCodes) {
   const state = roleState(role); assert(state.role); uuid(state.role.id); assert.equal(state.role.code, role.code); assert.equal(state.role.name, role.name); assert.equal(state.role.enabled, true);
   if (role.id) assert.equal(state.role.id, role.id);
@@ -425,7 +435,8 @@ async function capture(fixture, name, actor, permissionSet) {
     width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20), actorId: actor.userId, role: actor.roleCode, permissionSet, accountSetId: fixture.account.id, snapshotSha256: hash(canonical(before)) });
 }
 async function deniedWrites(fixture, config, actor, expectedActions, draft, audited) {
-  const before = snapshot(fixture); assert.deepEqual(before, fixture.expected); const startedAt = serverClock(); const denied = [];
+  const start = combinedRead({ snapshot: snapshotSql(fixture), clock: serverClockSql });
+  const before = start.snapshot; assert.deepEqual(before, fixture.expected); const startedAt = start.clock; const denied = [];
   const cases = [
     { action: 'create', method: 'POST', pathname: `${config.api}/draft`, body: draftBody(fixture, config, draft.billNo), template: `${config.api}/draft` },
     { action: 'audit', method: 'POST', pathname: `${config.api}/${draft.billNo}/audit`, template: `${config.api}/{billNo}/audit` },
@@ -437,7 +448,8 @@ async function deniedWrites(fixture, config, actor, expectedActions, draft, audi
   for (const item of cases.filter(item => !expectedActions.includes('read') || !expectedActions.includes(item.action))) {
     const receipt = await api(actor, item.pathname, { method: item.method, body: item.body, status: 403 }); denied.push({ ...item, receipt });
   }
-  const finishedAt = serverClock(), after = snapshot(fixture); noOtherChanges(before, after, ['sys_operation_log']);
+  const finish = combinedRead({ clock: serverClockSql, snapshot: snapshotSql(fixture) });
+  const finishedAt = finish.clock, after = finish.snapshot; noOtherChanges(before, after, ['sys_operation_log']);
   const added = after.sys_operation_log.filter(row => !before.sys_operation_log.some(old => old.id === row.id)); assert.equal(added.length, denied.length);
   const remaining = [...added]; const profile = actorProfile(actor);
   for (const { receipt, method, template } of denied) {
@@ -685,10 +697,11 @@ async function exerciseDomain(fixture, name, config) {
     if (roleKey !== 'ADMIN') { await actor.logout(cookies.get(actor)); cookies.delete(actor); }
   }
 }
-function readLocks(fixture) { return jsonSql(`SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY document_type,bill_no),'[]'::jsonb) FROM ${identifier(fixture.account.schemaName)}.doc_edit_lock r`); }
+const locksSql = fixture => `SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY document_type,bill_no),'[]'::jsonb) FROM ${identifier(fixture.account.schemaName)}.doc_edit_lock r`;
+const readLocks = fixture => jsonSql(locksSql(fixture));
 async function releaseLocks(fixture, onlyActor = null) {
-  assert(!unknown && !recoveryFailed); await drainClients(); const before = snapshot(fixture); assert.deepEqual(before, fixture.expected);
-  let locks = readLocks(fixture);
+  assert(!unknown && !recoveryFailed); await drainClients(); const initial = combinedRead({ snapshot: snapshotSql(fixture), locks: locksSql(fixture) });
+  const before = initial.snapshot; assert.deepEqual(before, fixture.expected); let locks = initial.locks;
   for (const lock of [...locks]) {
     if (onlyActor && lock.holder_user_id !== onlyActor.userId) continue;
     const actor = actors.find(item => item.userId === lock.holder_user_id && fixture.actors.includes(item.userId)); assert(actor && cookies.has(actor), 'lock is not owned by a current run actor');
@@ -706,10 +719,12 @@ async function releaseLocks(fixture, onlyActor = null) {
     const acquisition = receipts.filter(item => item.state === 'RECEIPT' && item.transport === 'browser' && item.actorId === actor.userId && item.pathname === `${pathname}/acquire`).at(-1);
     assert(acquisition && acquisition.status === 200 && acquisition.data.holderUsername === actor.username && acquisition.data.mode === 'editable');
     assert.equal(lock.holder_username, actor.username); assert.equal(lock.holder_display_name, actorProfile(actor).displayName);
-    assert(locks.every(item => Date.parse(item.expires_at) > Date.parse(serverClock())), 'expired lock cleanup is not implicitly authorized');
-    assert.deepEqual(readLocks(fixture), locks); await persist('owned-lock-release-plan');
+    const current = combinedRead({ clock: serverClockSql, locks: locksSql(fixture) });
+    assert(locks.every(item => Date.parse(item.expires_at) > Date.parse(current.clock)), 'expired lock cleanup is not implicitly authorized');
+    assert.deepEqual(current.locks, locks); await persist('owned-lock-release-plan');
     const receipt = await api(actor, pathname, { method: 'DELETE' }); assert.deepEqual(receipt.data, { ok: true, released: true });
-    locks = locks.filter(item => item.document_type !== lock.document_type || item.bill_no !== lock.bill_no); assert.deepEqual(readLocks(fixture), locks); assert.deepEqual(snapshot(fixture), before);
+    locks = locks.filter(item => item.document_type !== lock.document_type || item.bill_no !== lock.bill_no);
+    const after = combinedRead({ locks: locksSql(fixture), snapshot: snapshotSql(fixture) }); assert.deepEqual(after.locks, locks); assert.deepEqual(after.snapshot, before);
   }
   await persist('owned-lock-release-confirmed');
 }
@@ -732,9 +747,10 @@ async function deleteOwnedRoles() {
   assert(clientsClosed && !unknown && !recoveryFailed && fixtures.every(fixture => fixture.cleanup.identitiesClosed));
   assert.deepEqual(jsonSql(roleMetadataSql()), initialRoleMetadata); assertRoleMetadata(initialRoleMetadata);
   for (const role of ownedRoles.filter(item => !item.removed)) {
-    assert(role.confirmed, 'unconfirmed role must be preserved'); assert.deepEqual(roleState(role), role.expected);
-    assert.equal(Number(sql(`SELECT count(*) FROM public.sys_user_role WHERE role_id=${literal(role.id)}::uuid`)), 0);
-    assert.equal(Number(sql(`SELECT count(*) FROM public.sys_user_account_set WHERE role_code=${literal(role.code)}`)), 0);
+    assert(role.confirmed, 'unconfirmed role must be preserved');
+    const before = combinedRead({ state: roleStateSql(role), users: `SELECT count(*) FROM public.sys_user_role WHERE role_id=${literal(role.id)}::uuid`,
+      grants: `SELECT count(*) FROM public.sys_user_account_set WHERE role_code=${literal(role.code)}` });
+    assert.deepEqual(before.state, role.expected); assert.equal(Number(before.users), 0); assert.equal(Number(before.grants), 0);
     receipts.push({ transport: 'sql', state: 'INTENT', kind: 'exact-owned-role-delete', role: { ...role }, metadata: initialRoleMetadata }); await persist('role-delete-intent');
     try {
       sql(`BEGIN; SET LOCAL lock_timeout='5s'; LOCK TABLE public.sys_role,public.sys_permission,public.sys_user_role,public.sys_user_account_set IN SHARE ROW EXCLUSIVE MODE;
@@ -755,8 +771,9 @@ async function deleteOwnedRoles() {
 }
 async function deleteOwnedBusiness(fixture) {
   assert(clientsClosed && fixture.cleanup.drained && fixture.cleanup.loggedOut && !unknown && !recoveryFailed);
-  assert.deepEqual(snapshot(fixture), fixture.expected); assert.deepEqual(readLocks(fixture), []); assert.deepEqual(registry(fixture), fixture.businessRegistry);
-  assert.deepEqual(jsonSql(metadataSql(fixture)), fixture.metadata); validateMetadata(fixture, fixture.metadata);
+  const initial = combinedRead({ snapshot: snapshotSql(fixture), locks: locksSql(fixture), registry: registrySql(fixture), metadata: metadataSql(fixture) });
+  assert.deepEqual(initial.snapshot, fixture.expected); assert.deepEqual(initial.locks, []); assert.deepEqual(initial.registry, fixture.businessRegistry);
+  assert.deepEqual(initial.metadata, fixture.metadata); validateMetadata(fixture, fixture.metadata);
   fixture.cleanup.exactRows = Object.fromEntries(businessTables.map(table => [table, { count: fixture.expected[table].length, sha256: hash(canonical(fixture.expected[table])) }]));
   // Bounded complete-row CAS batches avoid exceeding the runner SQL byte cap.
   // Every batch follows client/fence closure; remaining complete rows are rechecked before and after.
@@ -771,8 +788,9 @@ async function deleteOwnedBusiness(fixture) {
       return `IF EXISTS(SELECT 1 FROM ${identifier(fk.schema)}.${identifier(fk.table)} WHERE ${identifier(fk.column)} IN(${ids})${ownBatch}) THEN RAISE EXCEPTION 'A220 referenced owned rows cannot be removed'; END IF;`;
     }).join('\n');
     receipts.push({ transport: 'sql', state: 'INTENT', kind: 'exact-business-delete', table, rows, beforeSha256: hash(canonical(fixture.expected)) }); await persist('business-delete-intent');
+    let after;
     try {
-      sql(`BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='30s'; LOCK TABLE ${qualified} IN ACCESS EXCLUSIVE MODE;
+      after = jsonSql(`BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='30s'; LOCK TABLE ${qualified} IN ACCESS EXCLUSIVE MODE;
         DO $owned$ DECLARE n bigint; BEGIN
           IF (${metadataSql(fixture)}) IS DISTINCT FROM ${literal(JSON.stringify(fixture.metadata))}::jsonb
             OR (SELECT to_jsonb(a) FROM public.sys_account_set a WHERE id=${literal(fixture.account.id)}::uuid) IS DISTINCT FROM ${literal(JSON.stringify(fixture.businessRegistry))}::jsonb
@@ -783,11 +801,17 @@ async function deleteOwnedBusiness(fixture) {
           ${guards}
           DELETE FROM ${qualified} WHERE id IN(${ids}); GET DIAGNOSTICS n=ROW_COUNT;
           IF n<>${rows.length} THEN RAISE EXCEPTION 'A220 exact delete count'; END IF;
-        END $owned$; COMMIT;`);
+        END $owned$; COMMIT; ${snapshotSql(fixture)};`);
     } catch (error) { unknown = true; throw error; }
-    const planned = { ...fixture.expected, [table]: fixture.expected[table].slice(rows.length) }, after = snapshot(fixture);
+    const planned = { ...fixture.expected, [table]: fixture.expected[table].slice(rows.length) };
+    try { assert.deepEqual(after, planned); }
+    catch (error) {
+      unknown = true;
+      receipts.push({ transport: 'sql', state: 'UNVERIFIED', kind: 'exact-business-delete-observation', table, ids: rows.map(row => row.id), observed: after });
+      await persist('business-delete-mismatch'); throw error;
+    }
     receipts.push({ transport: 'sql', state: 'RECEIPT', kind: 'exact-business-delete', table, ids: rows.map(row => row.id), observed: after }); await persist('business-delete-receipt');
-    assert.deepEqual(after, planned); fixture.expected = after;
+    fixture.expected = after;
   }
   assert(Object.values(snapshot(fixture)).every(rows => rows.length === 0)); fixture.cleanup.businessRemoved = true; await persist('business-removed');
 }

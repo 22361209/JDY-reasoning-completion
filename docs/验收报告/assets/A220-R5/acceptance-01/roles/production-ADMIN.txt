@@ -1,0 +1,119 @@
+- heading "生产领料单" [level=2]
+- text: 草稿
+- button "新增"
+- button "保存"
+- button "审核"
+- button "反审核" [disabled]
+- button "作废"
+- button "选源单"
+- button "下推产品入库" [disabled]
+- button "删除" [disabled]
+- button "引出"
+- button "打印"
+- text: 已打开生产领料单 SOUT000005
+- heading "表头" [level=3]
+- text: 单据编号
+- textbox "单据编号": SOUT000005
+- text: 单据日期
+- textbox "单据日期": 2026-10-06
+- text: 选源单
+- textbox "选源单": SCRW000001
+- text: 领料车间
+- textbox "领料车间": 生产部
+- text: 单据备注
+- textbox "单据备注": A220-4c91ece72979ab5e-production-ADMIN
+- heading "产品信息" [level=3]
+- text: 产品编码
+- textbox "产品编码" [disabled]: A220-4c91ece72979ab5e-FG
+- text: 产品名称
+- textbox "产品名称" [disabled]: A220-4c91ece72979ab5e产成品
+- text: 规格型号
+- textbox "规格型号" [disabled]: A220
+- text: 单位
+- textbox "单位" [disabled]: PCS
+- text: 生产任务数量
+- textbox "生产任务数量" [disabled]: "20"
+- text: 生产剩余数量
+- textbox "生产剩余数量" [disabled]: "20"
+- text: BOM
+- textbox "BOM" [disabled]: A220-4c91ece72979ab5e-BOM
+- text: BOM 版本
+- textbox "BOM 版本" [disabled]: "1"
+- heading "子件信息" [level=3]
+- button "列设置"
+- button "更新"
+- table:
+  - rowgroup:
+    - row "序号 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库批量填充 仓库过滤 本次数量 本次数量批量填充 本次数量过滤 应领数量 应领数量过滤 子件库存数量 子件库存数量过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库批量填充 仓库过滤":
+        - text: 仓库
+        - button "仓库批量填充"
+        - button "仓库过滤"
+      - columnheader "本次数量 本次数量批量填充 本次数量过滤":
+        - text: 本次数量
+        - button "本次数量批量填充"
+        - button "本次数量过滤"
+      - columnheader "应领数量 应领数量过滤":
+        - text: 应领数量
+        - button "应领数量过滤"
+      - columnheader "子件库存数量 子件库存数量过滤":
+        - text: 子件库存数量
+        - button "子件库存数量过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 A220-4c91ece72979ab5e-MAT 整列表选择 A220-4c91ece72979ab5e岗位物料 A220 PCS CK-001 整列表选择 1 19 101 A220-4c91ece72979ab5e-production-ADMIN":
+      - cell "1"
+      - cell "A220-4c91ece72979ab5e-MAT 整列表选择":
+        - textbox: A220-4c91ece72979ab5e-MAT
+        - button "整列表选择": ...
+      - cell "A220-4c91ece72979ab5e岗位物料"
+      - cell "A220"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell "CK-001 整列表选择":
+        - textbox: CK-001
+        - button "整列表选择": ...
+      - cell "1":
+        - textbox: "1"
+      - cell "19"
+      - cell "101"
+      - cell "A220-4c91ece72979ab5e-production-ADMIN":
+        - textbox: A220-4c91ece72979ab5e-production-ADMIN
+- table:
+  - rowgroup:
+    - row "合计 1":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "1"
+      - cell
+      - cell
+      - cell

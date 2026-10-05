@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "exitCode": 0,
+  "command": [
+    "node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "logSha256": "a3728c4c52250685d3efbfb46cf96f93109893b2b3cfe8fc2fbb5a693a23e846",
+  "checkedAt": "2026-10-05T23:49:41.644703+00:00"
+}

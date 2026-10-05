@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "sourceSha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b",
+  "readOnlyByDefaultTransaction": true,
+  "dockerQueries": 14,
+  "checks": [
+    "first dynamic original schema roster: 2 reads",
+    "later full fresh protected snapshot: 1 read; exactly equals HEAD",
+    "injected unexpected schema: rejected",
+    "combined full business/registry/locks/metadata: equal to independent original reads",
+    "combined role full state and numeric zero dependencies: equal",
+    "quiet psql actual COMMIT then complete SELECT JSON: parses and equals prior snapshot",
+    "PG identity unchanged"
+  ],
+  "limitations": [
+    "No business mutation, fixture creation, or actual cleanup was performed.",
+    "Original roles/groups/cleanup acceptance remains pending the standard full role entry."
+  ],
+  "checkedAt": "2026-10-05T23:22:43.684Z"
+}

@@ -1,0 +1,2 @@
+﻿billNo,customerCode,customer,billDate,planDeliveryDate,statusCode,status,auditStatus,voidStatus,outStatus,closeStatus,closeMode,closeStatusLabel,frozenStatus,frozenStatusLabel,qty,shippedQty,remainingQty,amount,priceTaxTotal,remark,owner
+XSDD000001,A220-4c91ece72979ab5e-CUS,A220-4c91ece72979ab5e客户,2026-10-06,,DRAFT,草稿,未审核,未作废,未出库,OPEN,,未关闭,NORMAL,未冻结,1,0,1,1.00,1.00,A220-4c91ece72979ab5e-sales-denial-draft,隔离回归系统管理员 a220_main_admin
