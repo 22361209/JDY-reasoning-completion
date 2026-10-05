@@ -4,7 +4,7 @@
     :subtitle="subtitle"
     :status-label="document.statusLabel.value"
     :status-class="statusClass"
-    :locked="locked"
+    :locked="locked || document.replenishmentReviewBusy.value"
     :lock-message="lockMessage"
     :can-override-lock="canOverrideLock"
     :dirty="dirty"
@@ -35,6 +35,11 @@
     :can-source-select="document.isDraft.value"
     source-select-label="选源单"
     source-select-test-id="purchase-return-open-source-selector"
+    :show-extra-action="Boolean(document.form.billNo)"
+    :can-extra-action="document.canOpenReplenishment.value"
+    :extra-action-label="document.replenishment.value?.status === 'LEGACY_PENDING' ? '复核原单补齐' : '查看原单补齐'"
+    extra-action-test-id="purchase-return-replenishment-open"
+    :source-actions-wide="true"
     :can-trace-source-order="document.canTraceSourceOrder.value"
     :show-source-line-column="document.showSourceLineColumn.value"
     :show-execution-columns="document.showExecutionColumns.value"
@@ -67,6 +72,7 @@
     @freeze-document="document.openLifecycleAction('freeze')"
     @unfreeze-document="document.openLifecycleAction('unfreeze')"
     @source-select="openSourceSelector"
+    @extra-action="document.openReplenishment"
     @delete-document="document.deleteCurrent"
     @export-document="document.exportCurrent"
     @print-document="document.printCurrent"
@@ -96,7 +102,18 @@
     @copy-line="document.copyLine"
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
-  />
+  >
+    <template #sourceActions>
+      <section class="purchase-return-replenishment-note" data-testid="purchase-return-replenishment-note">
+        <strong data-testid="purchase-return-replenishment-status">{{ document.form.billNo ? document.replenishmentStatusLabel.value : '审核后恢复原单可入库额度' }}</strong>
+        <p>新退货审核后，按真实来源恢复原采购订单可继续入库数量；历史待复核退货须确认后才恢复额度。</p>
+        <p v-if="document.replenishment.value?.message" data-testid="purchase-return-replenishment-message">{{ document.replenishment.value.message }}</p>
+        <p v-if="document.replenishment.value?.reviewedAt" data-testid="purchase-return-replenishment-record-summary">复核人：{{ document.replenishment.value.reviewedBy || '—' }} · {{ document.replenishment.value.reviewedAt }}</p>
+        <p v-if="document.replenishmentError.value && !document.replenishmentDialogOpen.value" class="purchase-return-replenishment-error" role="alert" data-testid="purchase-return-replenishment-panel-error">{{ document.replenishmentError.value }}</p>
+        <button v-if="document.replenishmentError.value && !document.replenishmentDialogOpen.value" type="button" :disabled="document.replenishmentBusy.value" data-testid="purchase-return-replenishment-panel-retry" @click="document.refreshReplenishment">重新读取补齐状态</button>
+      </section>
+    </template>
+  </DocumentForm>
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
     test-prefix="purchase-return"
@@ -120,6 +137,22 @@
     @confirm="confirmSourceSelector"
   />
   <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
+  <PurchaseReturnReplenishmentDialog
+    :open="document.replenishmentDialogOpen.value"
+    :preview="document.replenishment.value"
+    :busy="document.replenishmentBusy.value"
+    :submitting="document.replenishmentReviewBusy.value"
+    :can-confirm="document.canConfirmReplenishment.value"
+    :needs-preview="document.replenishmentNeedsPreview.value"
+    :error="document.replenishmentError.value"
+    :notice="document.replenishmentNotice.value"
+    :reason="document.replenishmentReason.value"
+    @update:reason="document.replenishmentReason.value = $event"
+    @close="document.closeReplenishment"
+    @refresh="document.refreshReplenishment"
+    @confirm="document.confirmReplenishment"
+    @open-document="openReplenishmentSource"
+  />
 </template>
 
 <script setup lang="ts">
@@ -132,6 +165,7 @@ import type { OrderLineForm } from "../../../app/documentModel";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import { fetchSelectablePurchaseInLines, type SelectablePurchaseInLine } from "../../../services/purchaseInApi";
 import { usePurchaseReturnDocument } from "./usePurchaseReturnDocument";
+import PurchaseReturnReplenishmentDialog from "./PurchaseReturnReplenishmentDialog.vue";
 
 const props = defineProps<{
   title: string;
@@ -158,8 +192,15 @@ const document = usePurchaseReturnDocument({
   hasPermission: props.hasPermission,
   markDirty: () => emit("markDirty"),
   clearDirty: () => emit("clearDirty"),
+  isDirty: () => props.dirty,
+  isLocked: () => props.locked,
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
+
+function openReplenishmentSource(payload: { type: "purchaseIn" | "purchaseOrder"; billNo: string; sourceLineNo?: number | null }) {
+  document.closeReplenishment();
+  emit("requestOpenDocument", payload);
+}
 
 const sourceSelectorColumns: SourceSelectorColumn[] = [
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
@@ -407,3 +448,9 @@ function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number 
 
 defineExpose({ loadByBillNo, startNew, applyDetail });
 </script>
+
+<style scoped>
+.purchase-return-replenishment-note { grid-column: 1 / -1; width: 100%; min-width: 0; color: #435468; font-size: 13px; line-height: 1.5; }
+.purchase-return-replenishment-note p { margin: 5px 0 0; }
+.purchase-return-replenishment-error { color: #b42318; white-space: pre-wrap; }
+</style>

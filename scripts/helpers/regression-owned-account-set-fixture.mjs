@@ -85,7 +85,7 @@ export function assertA214RejectedWriteLogAppend({ before, after, receipt, actor
  * created tenant and the actual closure results of its registered identities. */
 export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, sql, owner }) {
   assert.equal(apiBase, "http://127.0.0.1:8080");
-  assert.match(label, /^(?:(?:a141|a142|a163)_(?:main|fault)|a214_(?:main|isolation)|a215_main|a216_main|a217_main|a218_main)$/);
+  assert.match(label, /^(?:(?:a141|a142|a163)_(?:main|fault)|a214_(?:main|isolation)|a215_main|a216_main|a217_main|a218_main|a219_main)$/);
   assert.match(runId, /^[a-zA-Z0-9_-]{8,80}$/);
   assert.equal(typeof sql, "function");
   assertActor(owner);
@@ -94,17 +94,18 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
   const selectiveIssueFixture = label === "a216_main";
   const partialReturnFixture = label === "a217_main";
   const taskDemandFixture = label === "a218_main";
-  const manualActivationFixture = countBaselineFixture || selectiveIssueFixture || partialReturnFixture || taskDemandFixture;
+  const replenishmentFixture = label === "a219_main";
+  const manualActivationFixture = countBaselineFixture || selectiveIssueFixture || partialReturnFixture || taskDemandFixture || replenishmentFixture;
   const accountLifecycleFixture = openingActivationFixture || manualActivationFixture;
   const suffix = randomBytes(8).toString("hex");
   const plan = {
-    code: `${taskDemandFixture ? "A218" : partialReturnFixture ? "A217" : selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "A209R6"}-${label.toUpperCase()}-${suffix.toUpperCase()}`,
-    schemaName: `tenant_${taskDemandFixture ? "a218" : partialReturnFixture ? "a217" : selectiveIssueFixture ? "a216" : countBaselineFixture ? "a215" : openingActivationFixture ? "a214" : "r6"}_${label}_${suffix}`,
-    name: `${taskDemandFixture ? "A218" : partialReturnFixture ? "A217" : selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} ${label} ${suffix}`,
-    environment: `${taskDemandFixture ? "A218" : partialReturnFixture ? "A217" : selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} owned ${runId}`,
+    code: `${replenishmentFixture ? "A219" : taskDemandFixture ? "A218" : partialReturnFixture ? "A217" : selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "A209R6"}-${label.toUpperCase()}-${suffix.toUpperCase()}`,
+    schemaName: `tenant_${replenishmentFixture ? "a219" : taskDemandFixture ? "a218" : partialReturnFixture ? "a217" : selectiveIssueFixture ? "a216" : countBaselineFixture ? "a215" : openingActivationFixture ? "a214" : "r6"}_${label}_${suffix}`,
+    name: `${replenishmentFixture ? "A219" : taskDemandFixture ? "A218" : partialReturnFixture ? "A217" : selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} ${label} ${suffix}`,
+    environment: `${replenishmentFixture ? "A219" : taskDemandFixture ? "A218" : partialReturnFixture ? "A217" : selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} owned ${runId}`,
     accountingPeriod: "2026-10", businessPeriod: "2026-10"
   };
-  const directory = path.join(rootDir, "verification", taskDemandFixture ? "a218-owned" : partialReturnFixture ? "a217-owned" : selectiveIssueFixture ? "a216-owned" : countBaselineFixture ? "a215-owned" : openingActivationFixture ? "a214-owned" : "a209-r6");
+  const directory = path.join(rootDir, "verification", replenishmentFixture ? "a219-owned" : taskDemandFixture ? "a218-owned" : partialReturnFixture ? "a217-owned" : selectiveIssueFixture ? "a216-owned" : countBaselineFixture ? "a215-owned" : openingActivationFixture ? "a214-owned" : "a209-r6");
   mkdirSync(directory, { recursive: true });
   const prefix = path.join(directory, `${label}-${suffix}`);
   const actors = new Map([[owner.userId, owner]]);

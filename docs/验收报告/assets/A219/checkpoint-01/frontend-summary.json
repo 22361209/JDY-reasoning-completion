@@ -1,0 +1,34 @@
+{
+  "projectionVersion": 1,
+  "kind": "frontend build",
+  "projectedAt": "2026-10-05T08:38:55.439103+00:00",
+  "scope": "A219 completed prerequisite evidence only",
+  "claimsOverallA219Acceptance": false,
+  "projectionMethod": "Explicit allowlist of outcomes, test names, timestamps and source-file hashes; no raw environment, fixture identities or response payloads.",
+  "status": "BUILD_COMPLETION_RECORDED",
+  "sources": [
+    {
+      "path": "verification/a219/frontend-build-02.log",
+      "sha256": "a03ce98d0d59760a74464780fe75a4bfc3186125ed00deb3e657ac5586fbda85",
+      "bytes": 14955,
+      "role": "frontend build02 completion log"
+    }
+  ],
+  "command": "vue-tsc -b && vite build",
+  "typecheckReachedBundler": true,
+  "bundler": "vite",
+  "bundlerVersion": "7.3.5",
+  "transformedModules": 273,
+  "bundlerElapsedSeconds": 1.81,
+  "completionMarker": "built in 1.81s",
+  "exitCode": null,
+  "warningSummary": [
+    "Some output chunks exceed 500 kB after minification."
+  ],
+  "limits": [
+    "The supplied source is the build02 log; it contains completed bundling after the chained typecheck command, but no separate exit-code result is provided.",
+    "Bundler elapsed time is not total build elapsed time.",
+    "No raw build log, environment or output asset listings are copied.",
+    "This proves build completion only, not browser functionality or overall acceptance."
+  ]
+}

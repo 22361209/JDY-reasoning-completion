@@ -209,7 +209,7 @@ class TenantPurchaseChainIsolationTest {
 
         useTenant(tenantA);
         assertRequisitionSelectable("A119 账套A采购物料", "4.0000");
-        assertPurchaseOrderSelectable("A119 账套A采购物料", orderNoA, "5.0000", "3.0000");
+        assertPurchaseOrderSelectable("A119 账套A采购物料", orderNoA, "3.0000", "5.0000");
         assertReturnSelectable("A119 账套A采购物料", inNoA, "2.0000", "3.0000");
         assertBalance("3.0000", "0.0000", "3.0000");
         assertThat(countSuppliersNamed("A119 账套B供应商")).isZero();

@@ -64,6 +64,7 @@ public class PurchaseReturnAppService {
     private final TaxAmountCalculator taxAmountCalculator;
     private final ProductSnapshotService productSnapshotService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
+    private final PurchaseReceiptQuantityService receiptQuantities;
 
     public PurchaseReturnAppService(
         JdbcTemplate jdbcTemplate,
@@ -74,7 +75,8 @@ public class PurchaseReturnAppService {
         NumberingService numberingService,
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService
+        InventoryTraceLifecycleService inventoryTraceLifecycleService,
+        PurchaseReceiptQuantityService receiptQuantities
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -85,6 +87,7 @@ public class PurchaseReturnAppService {
         this.taxAmountCalculator = taxAmountCalculator;
         this.productSnapshotService = productSnapshotService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
+        this.receiptQuantities = receiptQuantities;
     }
 
     public Map<String, Object> detail(String billNo) {
@@ -143,7 +146,7 @@ public class PurchaseReturnAppService {
             WHERE pr.bill_no = ?
             ORDER BY l.line_no
             """, billNo);
-        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines);
+        return Map.of("action", "DETAIL", "document", billRows.get(0), "lines", lines, "replenishment", receiptQuantities.preview(billNo));
     }
 
     public Map<String, Object> selectableLines(String supplierCode) {
@@ -187,6 +190,8 @@ public class PurchaseReturnAppService {
             ) returned ON returned.source_in_no = pi.bill_no AND returned.source_line_no = l.line_no
             WHERE s.code = ?
               AND pi.status = ?
+              AND pi.red_source_bill_id IS NULL
+              AND NOT EXISTS (SELECT 1 FROM purchase_in red WHERE red.red_source_bill_id=pi.id AND red.status<>'VOID')
               AND GREATEST(0, l.qty - COALESCE(returned.returned_qty, 0)) > 0
             ORDER BY pi.bill_date DESC, pi.bill_no DESC, l.line_no
             """, supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
@@ -234,6 +239,7 @@ public class PurchaseReturnAppService {
         }
         var bill = bills.getFirst();
         var billId = bill.get("id");
+        receiptQuantities.preservePolicyBeforeDraftReplacement(billId);
         inventoryTraceLifecycleService.prepareForLineReplacement("PURCHASE_RETURN", billId);
         jdbcTemplate.update("DELETE FROM purchase_return_line WHERE bill_id = ?::uuid", billId);
         insertLines(billId, request.lines());
@@ -242,11 +248,17 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        var context = receiptQuantities.lockReturn(billNo);
+        if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货单不存在或已审核");
         lifecycleService.guardPositiveLineQuantities(LIFECYCLE_TARGET, billNo, "采购退货数量必须大于 0");
         var lines = postingLines(billNo);
         var sourceDemands = sourceLineDemands(lines);
         lockAuditedSourcePurchaseIns(sourceDemands.stream().map(SourceLineQuantityDemand::sourceBillNo).toList());
         lifecycleService.guardSourceLineQuantities(PURCHASE_IN_RETURN_QUANTITY_GUARD, sourceDemands, billNo);
+        var potentialDeltas = receiptQuantities.returnDeltas(billNo, false, false);
+        var automatic = receiptQuantities.prepareReturnAudit(context);
+        var deltas = automatic ? potentialDeltas : Map.<String, BigDecimal>of();
+        receiptQuantities.guardDeltas(context, deltas);
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -258,6 +270,7 @@ public class PurchaseReturnAppService {
             "purchase_return",
             "采购退货单不存在或已审核"
         );
+        receiptQuantities.applyDeltas(context, deltas);
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, ((BigDecimal) line.get("qty")).negate(), "PURCHASE_RETURN", PostingAction.AUDIT));
         }
@@ -267,6 +280,11 @@ public class PurchaseReturnAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
+        var context = receiptQuantities.lockReturn(billNo);
+        if (!BillStatus.AUDITED.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货单不存在或不能反审核");
+        var deltas = receiptQuantities.returnDeltas(billNo, true, true);
+        receiptQuantities.guardDeltas(context, deltas);
+        receiptQuantities.preserveLegacyOnReverse(context);
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -278,6 +296,7 @@ public class PurchaseReturnAppService {
             "purchase_return",
             "采购退货单不存在或不能反审核"
         );
+        receiptQuantities.applyDeltas(context, deltas);
         for (var line : postingLines(billNo)) {
             postingPipeline.post(inventoryContext(line, (BigDecimal) line.get("qty"), "PURCHASE_RETURN_REVERSE", PostingAction.REVERSE));
         }
@@ -388,7 +407,7 @@ public class PurchaseReturnAppService {
     }
 
     private void validateSourceCurrencies(List<PurchaseReturnLineRequest> lines, String supplierId) {
-        lockAuditedSourcePurchaseIns(lines.stream()
+        receiptQuantities.lockReturnSources(lines.stream()
             .map(line -> requiredStoredSource(line.sourceOrderNo(), "采购退货必须选择来源采购入库单"))
             .toList());
         var currencies = new LinkedHashSet<String>();
@@ -398,11 +417,15 @@ public class PurchaseReturnAppService {
             var rows = jdbcTemplate.queryForList(
                 """
                 SELECT pi.currency,
-                       pi.supplier_id::text AS "supplierId"
+                       pi.supplier_id::text AS "supplierId",
+                       pil.product_id::text AS "productId",
+                       pil.warehouse_id::text AS "warehouseId"
                 FROM purchase_in pi
                 JOIN purchase_in_line pil ON pil.bill_id = pi.id AND pil.line_no = ?
                 WHERE pi.bill_no = ?
                   AND pi.status = ?
+                  AND pi.red_source_bill_id IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM purchase_in red WHERE red.red_source_bill_id=pi.id AND red.status<>'VOID')
                 """,
                 sourceLineNo,
                 sourceBillNo,
@@ -413,6 +436,12 @@ public class PurchaseReturnAppService {
             }
             if (!supplierId.equals(String.valueOf(rows.getFirst().get("supplierId")))) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货供应商必须与来源采购入库一致");
+            }
+            var product = productSnapshotService.resolveForReference(line.productId(), line.productCode(), "商品");
+            var warehouseId = lookupService.lookupEnabledId("md_warehouse", line.warehouseCode(), "仓库");
+            if (!product.id().equals(String.valueOf(rows.getFirst().get("productId")))
+                || !warehouseId.equals(String.valueOf(rows.getFirst().get("warehouseId")))) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "采购退货物料和仓库必须与来源采购入库行一致");
             }
             currencies.add(String.valueOf(rows.getFirst().get("currency")));
         }
@@ -493,6 +522,18 @@ public class PurchaseReturnAppService {
         }
         return LocalDate.parse(String.valueOf(value));
     }
+
+    public Map<String, Object> replenishmentPreview(String billNo) {
+        return receiptQuantities.preview(billNo);
+    }
+
+    @Transactional
+    public Map<String, Object> reviewReplenishment(String billNo, ReplenishmentReviewRequest request) {
+        if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "缺少复核内容");
+        return receiptQuantities.review(billNo, request.expectedVersion(), request.snapshotToken(), request.reason());
+    }
+
+    public record ReplenishmentReviewRequest(long expectedVersion, String snapshotToken, String reason) {}
 
     public record PurchaseReturnDraftRequest(String billNo, String supplierCode, String billDate, String department, String ownerName, String remark, List<PurchaseReturnLineRequest> lines) {
         public PurchaseReturnDraftRequest {

@@ -18,8 +18,8 @@ export function usePurchaseOrderDocument(options: Parameters<typeof useDocumentM
     reversible: true,
     showSupplierMaterialCodeColumn: true,
     showTaxColumns: true,
-    executionQtyLabel: "已入库数量",
-    remainingQtyLabel: "未入库数量",
+    executionQtyLabel: "订单净已入库",
+    remainingQtyLabel: "可继续入库",
     initialForm: initialPurchaseOrderForm
   }, options);
 }

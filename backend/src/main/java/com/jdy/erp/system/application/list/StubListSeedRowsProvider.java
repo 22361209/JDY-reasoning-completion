@@ -1,5 +1,7 @@
 package com.jdy.erp.system.application.list;
 
+import com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery;
+
 import java.util.List;
 import java.util.Map;
 
@@ -355,8 +357,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                        COALESCE(w.name, '') AS warehouse,
                        trim(to_char(l.qty, 'FM9999999990.####')) AS qty,
-                       trim(to_char(GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0)), 'FM9999999990.####')) AS "receivedQty",
-                       trim(to_char(GREATEST(0, l.qty - GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0))), 'FM9999999990.####')) AS "remainingQty",
+                       trim_scale(q.effective_received_qty)::text AS "receivedQty",
+                       trim_scale(q.remaining_qty)::text AS "remainingQty",
+                       trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
+                   trim_scale(q.total_returned_qty)::text AS "returnedQty",
+                   trim_scale(q.net_received_qty)::text AS "netReceivedQty",
+                   trim_scale(q.pending_review_qty)::text AS "pendingReviewQty",
                        trim(to_char(l.unit_price, 'FM9999999990.00')) AS "unitPrice",
                        trim(to_char(round(l.unit_price * (1 + COALESCE(l.tax_rate, 0) / 100), 2), 'FM9999999990.00')) AS "taxInclusiveUnitPrice",
                        trim(to_char(COALESCE(l.tax_rate, 13), 'FM9999999990.####')) AS "taxRate",
@@ -369,17 +375,9 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                 JOIN md_supplier s ON s.id = po.supplier_id
                 JOIN md_product p ON p.id = l.product_id
                 LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-                LEFT JOIN (
-                    SELECT pil.source_order_no,
-                           pil.source_line_no,
-                           SUM(pil.qty) AS received_qty
-                    FROM purchase_in_line pil
-                    JOIN purchase_in pi ON pi.id = pil.bill_id
-                    WHERE pi.status = 'AUDITED'
-                    GROUP BY pil.source_order_no, pil.source_line_no
-                ) in_qty ON in_qty.source_order_no = po.bill_no AND in_qty.source_line_no = l.line_no
+                JOIN (%s) q ON q.order_line_id = l.id
                 ORDER BY po.updated_at DESC, l.line_no
-                """);
+                """.formatted(PurchaseReceiptQuantityQuery.sql()));
             case "sales-out-list", "sales-out-form-list" -> queryDetailRows("""
                 SELECT concat(so.id::text, '-', l.line_no) AS id,
                        so.bill_no AS "billNo",
@@ -1157,8 +1155,12 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    po.close_status AS "closeStatus",
                    po.frozen_status AS "frozenStatus",
                    trim(to_char(COALESCE(extra.qty, 0), 'FM9999999990.####')) AS qty,
-                   trim(to_char(COALESCE(extra.received_qty, 0), 'FM9999999990.####')) AS "receivedQty",
-                   trim(to_char(GREATEST(0, COALESCE(extra.qty, 0) - COALESCE(extra.received_qty, 0)), 'FM9999999990.####')) AS "remainingQty",
+                   trim_scale(COALESCE(extra.received_qty, 0))::text AS "receivedQty",
+                   trim_scale(COALESCE(extra.remaining_qty, 0))::text AS "remainingQty",
+                   trim_scale(COALESCE(extra.gross_received_qty, 0))::text AS "grossReceivedQty",
+                   trim_scale(COALESCE(extra.total_returned_qty, 0))::text AS "returnedQty",
+                   trim_scale(COALESCE(extra.net_received_qty, 0))::text AS "netReceivedQty",
+                   trim_scale(COALESCE(extra.pending_review_qty, 0))::text AS "pendingReviewQty",
                    trim(to_char(COALESCE(extra.amount, 0), 'FM9999999990.00')) AS amount,
                    trim(to_char(po.total_amount, 'FM9999999990.00')) AS "priceTaxTotal",
                    COALESCE(po.owner_name, '') AS owner
@@ -1167,23 +1169,19 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN (
                 SELECT pol.order_id,
                        SUM(pol.qty) AS qty,
-                       SUM(GREATEST(COALESCE(pol.received_qty, 0), COALESCE(in_qty.received_qty, 0))) AS received_qty,
+                       SUM(q.effective_received_qty) AS received_qty,
+                       SUM(q.remaining_qty) AS remaining_qty,
+                       SUM(q.gross_received_qty) AS gross_received_qty,
+                       SUM(q.total_returned_qty) AS total_returned_qty,
+                       SUM(q.net_received_qty) AS net_received_qty,
+                       SUM(q.pending_review_qty) AS pending_review_qty,
                        SUM(pol.amount) AS amount
                 FROM purchase_order_line pol
-                JOIN purchase_order po2 ON po2.id = pol.order_id
-                LEFT JOIN (
-                    SELECT pil.source_order_no,
-                           pil.source_line_no,
-                           SUM(pil.qty) AS received_qty
-                    FROM purchase_in_line pil
-                    JOIN purchase_in pi ON pi.id = pil.bill_id
-                    WHERE pi.status = 'AUDITED'
-                    GROUP BY pil.source_order_no, pil.source_line_no
-                ) in_qty ON in_qty.source_order_no = po2.bill_no AND in_qty.source_line_no = pol.line_no
+                JOIN (%s) q ON q.order_line_id = pol.id
                 GROUP BY pol.order_id
             ) extra ON extra.order_id = po.id
             ORDER BY po.updated_at DESC
-            """);
+            """.formatted(PurchaseReceiptQuantityQuery.sql()));
     }
 
     private ListSqlQuery.Source salesQuoteRows() {
@@ -1316,11 +1314,14 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                        p.code AS product_code,
                        p.name AS product_name,
                        SUM(l.qty) AS order_qty,
+                       SUM(q.remaining_qty) AS remaining_qty,
+                       SUM(q.pending_review_qty) AS pending_review_qty,
                        SUM(l.amount) AS order_amount,
                        SUM(l.price_tax_total) AS order_tax_amount
                 FROM purchase_order po
                 JOIN md_supplier s ON s.id = po.supplier_id
                 JOIN purchase_order_line l ON l.order_id = po.id
+                JOIN (%s) q ON q.order_line_id = l.id
                 JOIN md_product p ON p.id = l.product_id
                 WHERE po.status = 'AUDITED'
                 GROUP BY s.code, s.name, p.code, p.name
@@ -1362,7 +1363,8 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
                    trim(to_char(COALESCE(o.order_qty, 0), 'FM9999999990.####')) AS "orderQty",
                    trim(to_char(COALESCE(i.in_qty, 0), 'FM9999999990.####')) AS "inQty",
                    trim(to_char(COALESCE(r.return_qty, 0), 'FM9999999990.####')) AS "returnQty",
-                   trim(to_char(GREATEST(0, COALESCE(o.order_qty, 0) - COALESCE(i.in_qty, 0) + COALESCE(r.return_qty, 0)), 'FM9999999990.####')) AS "remainingQty",
+                   trim_scale(COALESCE(o.remaining_qty, 0))::text AS "remainingQty",
+                   trim_scale(COALESCE(o.pending_review_qty, 0))::text AS "pendingReviewQty",
                    trim(to_char(COALESCE(o.order_amount, 0), 'FM9999999990.00')) AS "orderAmount",
                    trim(to_char(COALESCE(i.in_amount, 0), 'FM9999999990.00')) AS "inAmount",
                    trim(to_char(COALESCE(r.return_amount, 0), 'FM9999999990.00')) AS "returnAmount",
@@ -1373,7 +1375,7 @@ public class StubListSeedRowsProvider implements ListSeedRowsProvider {
             LEFT JOIN md_supplier s ON s.code = COALESCE(o.supplier_code, i.supplier_code, r.supplier_code)
             LEFT JOIN md_product p ON p.code = COALESCE(o.product_code, i.product_code, r.product_code)
             ORDER BY COALESCE(o.supplier_code, i.supplier_code, r.supplier_code), COALESCE(o.product_code, i.product_code, r.product_code)
-            """);
+            """.formatted(PurchaseReceiptQuantityQuery.sql()));
     }
 
     private ListSqlQuery.Source salesOutRows() {

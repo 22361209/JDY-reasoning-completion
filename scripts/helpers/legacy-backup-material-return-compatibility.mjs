@@ -8,8 +8,8 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 const identifierPattern = /^[a-z_][a-z0-9_]{0,62}$/;
 const hashPattern = /^[0-9a-f]{64}$/;
 const workspaceRoot = path.resolve(import.meta.dirname, "../..");
-// Reviewed heads retain the two-table, data-only repair. V129 additionally permits
-// only its exact nullable stock_count registry column to be absent from old backups.
+// Reviewed heads retain the two-table, data-only repair. V129/V130 additionally
+// permit only their exact nullable metadata columns to be absent from old backups.
 const reviewedCurrentMigrations = Object.freeze([
   Object.freeze({ version: "126", script: "V126__normalize_material_return_status_constraint.sql", checksum: -859030951,
     sourceSha256: "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0" }),
@@ -18,7 +18,9 @@ const reviewedCurrentMigrations = Object.freeze([
   Object.freeze({ version: "128", script: "V128__account_set_inventory_activation.sql", checksum: 1818653541,
     sourceSha256: "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763" }),
   Object.freeze({ version: "129", script: "V129__stock_count_baseline_registry.sql", checksum: -482538685,
-    sourceSha256: "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4" })
+    sourceSha256: "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4" }),
+  Object.freeze({ version: "130", script: "V130__purchase_return_replenishment_basis.sql", checksum: -58723461,
+    sourceSha256: "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2" })
 ]);
 const fixtureSources = new Map([
   ["scripts/a141-settlement-migration-regression.mjs", { version: "101", tableCount: 74, prefix: "jdy_a141_mig_" }],
@@ -64,7 +66,7 @@ export function assertLegacyBackupReviewedHistory(history) {
   const suffix = history.slice(baseIndex);
   assert(suffix.length <= reviewedCurrentMigrations.length
     && suffix.every((row, index) => row.version === reviewedCurrentMigrations[index].version),
-    "only reviewed V126 with ordered suffix [], [127], [127,128] or [127,128,129] is supported");
+    "only reviewed V126 with ordered suffix [], [127], [127,128], [127,128,129] or [127,128,129,130] is supported");
   for (const [index, row] of suffix.entries()) {
     const reviewed = reviewedCurrentMigrations[index];
     assert.equal(row.type, "SQL", `reviewed V${row.version} must be SQL`);
@@ -275,14 +277,18 @@ function validateOrigin(state, target, proofs) {
 // Full physical metadata remains in schemaDigest and must stay unchanged during apply.
 const columnShape = (columns) => columns.map(({ name, typeOid, typeMod, collation }) => ({ name, typeOid, typeMod, collation }));
 function legacyColumnShape(template, head) {
-  if (head !== "129" || template.name !== "stock_count") return columnShape(template.columns);
-  const registryColumns = template.columns.filter((column) => column.name === "baseline_registry");
-  assert.equal(registryColumns.length, 1, "V129 stock count registry column missing or duplicated");
+  const metadata = ["129", "130"].includes(head) && template.name === "stock_count"
+    ? { name: "baseline_registry", label: "V129 stock count registry" }
+    : head === "130" && template.name === "purchase_return"
+      ? { name: "replenishment_basis", label: "V130 purchase return replenishment basis" } : null;
+  if (!metadata) return columnShape(template.columns);
+  const registryColumns = template.columns.filter((column) => column.name === metadata.name);
+  assert.equal(registryColumns.length, 1, `${metadata.label} column missing or duplicated`);
   const registry = registryColumns[0];
   assert(template.columns.at(-1) === registry && registry.typeOid === "3802" && registry.typeMod === -1
     && registry.collation === "0" && registry.notNull === false && registry.default === null
     && registry.identity === "" && registry.generated === "",
-    "V129 stock count registry column must be the reviewed trailing nullable JSONB without default");
+    `${metadata.label} column must be the reviewed trailing nullable JSONB without default`);
   // Preserve the old table verbatim. Restore already accepts missing nullable columns;
   // adding a column to the backup here would change its frozen structure and digest.
   return columnShape(template.columns.slice(0, -1));

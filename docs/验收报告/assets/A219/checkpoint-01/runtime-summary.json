@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "startedAt": "2026-10-05T08:21:41.313767+00:00",
+  "endedAt": "2026-10-05T08:22:14.350910+00:00",
+  "expectedFingerprint": "3e42fbb637523dfebf2b2614be4211226ffa67231a711cf3bf94334e97127511",
+  "frontendHttp": 200,
+  "runtimeStateUnchanged": true,
+  "postgresId": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+  "redisId": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+  "beforeRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d"
+}

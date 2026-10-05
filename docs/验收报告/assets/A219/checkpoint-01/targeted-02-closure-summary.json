@@ -1,0 +1,37 @@
+{
+  "runId": "fc6bc96f66d34eda8ed01846fb34a6a8",
+  "childRun": "A219-1f881f160c8e5eb2",
+  "ok": false,
+  "passedBusinessAssertions": 14,
+  "screenshots": 1,
+  "failure": {
+    "phase": "real-source-replenish",
+    "kind": "TimeoutError",
+    "message": "A219 failed; see protected recovery evidence"
+  },
+  "parentClosure": {
+    "setup": true,
+    "identity": true,
+    "auxiliary": true,
+    "process": true,
+    "docker": true,
+    "integrity": true,
+    "secret": true,
+    "postflight": true,
+    "release": true
+  },
+  "childCleanup": [
+    {
+      "label": "main",
+      "ok": true,
+      "businessRemoved": true,
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "documentLocksReleased": true,
+      "errors": []
+    }
+  ],
+  "childResultSha256": "a02457a0ef0cb27eac9797e88751e7b4d1f7b1557a7b064d1a2a387c3824b885",
+  "visualLimitation": "First PNG shows remaining total 10 but the seven row quantity columns are horizontally clipped. Third run must scroll normally and assert visible bounds.",
+  "retryScope": "Wrong action test id and screenshot framing in A219 browser script only; business sources unchanged."
+}

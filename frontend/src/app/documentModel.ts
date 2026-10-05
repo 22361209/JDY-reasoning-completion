@@ -52,6 +52,10 @@ export interface OrderLineForm {
   qty: number;
   executedQty?: number;
   remainingQty?: number;
+  /** Read-only purchase fulfillment quantities; excluded from save payloads. */
+  grossReceivedQty?: number | string;
+  netReceivedQty?: number | string;
+  pendingReviewQty?: number | string;
   /** Read-only production-return facts; never included in document save payloads. */
   taskQty?: number | string | null;
   completedQty?: number | string | null;

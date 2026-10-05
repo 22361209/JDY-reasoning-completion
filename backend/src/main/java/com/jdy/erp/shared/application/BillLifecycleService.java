@@ -613,6 +613,10 @@ public class BillLifecycleService {
             );
         }
         for (var demand : grouped.values()) {
+            if (isPurchaseReceiptGuard(guard)) {
+                guardPurchaseReceiptQuantity(guard, demand);
+                continue;
+            }
             var rows = jdbcTemplate.queryForList("""
                 SELECT l.%s - COALESCE(used.used_qty, 0) AS remaining_qty
                 FROM %s h
@@ -660,6 +664,39 @@ public class BillLifecycleService {
             if (remaining == null || remaining.compareTo(demand.qty()) < 0) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, guard.quantityExceededMessage());
             }
+        }
+    }
+
+    private boolean isPurchaseReceiptGuard(SourceLineQuantityGuard guard) {
+        return "purchase_order".equals(guard.sourceSpec().headerTable())
+            && "purchase_order_line".equals(guard.sourceSpec().lineTable())
+            && "purchase_in".equals(guard.downstreamHeaderTable())
+            && "purchase_in_line".equals(guard.downstreamLineTable());
+    }
+
+    /** Purchase callers lock the complete source graph before checking a draft's net demand. */
+    private void guardPurchaseReceiptQuantity(SourceLineQuantityGuard guard, SourceLineQuantityDemand demand) {
+        var rows = jdbcTemplate.queryForList("""
+            SELECT q.remaining_qty, q.invalid_basis
+            FROM purchase_order h
+            JOIN purchase_order_line l ON l.order_id = h.id
+            JOIN (%s) q ON q.order_line_id = l.id
+            WHERE h.bill_no = ? AND l.line_no = ?
+              AND h.status = 'AUDITED' AND h.close_status = 'OPEN' AND h.frozen_status = 'NORMAL'
+              AND l.line_close_status = 'OPEN' AND l.line_frozen_status = 'NORMAL'
+            """.formatted(com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery.sql()),
+            demand.sourceBillNo(), demand.sourceLineNo());
+        if (rows.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, guard.sourceNotExecutableMessage());
+        }
+        var row = rows.getFirst();
+        if (Boolean.TRUE.equals(row.get("invalid_basis"))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "采购订单 " + demand.sourceBillNo() + " 的退货补齐依据或累计数量异常，请先复核来源");
+        }
+        var remaining = (BigDecimal) row.get("remaining_qty");
+        if (remaining == null || remaining.compareTo(demand.qty()) < 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, guard.quantityExceededMessage());
         }
     }
 

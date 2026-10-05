@@ -115,7 +115,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-order-form-list": {
     title: "采购订单列表",
-    subtitle: "采购订单列表承载供应商、审核状态、入库状态和金额查询。",
+    subtitle: "订单净已入库按累计入库扣除已生效退货计算；历史待复核退货不自动恢复额度，可继续入库仅计已审核且未关闭/冻结的行。",
     keywordPlaceholder: "单据编号、供应商、商品",
     statuses: ["草稿", "已审核", "已反审核", "已作废"],
     columns: [
@@ -126,8 +126,12 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "status", title: "状态", width: 100, visible: true },
       { field: "inStatus", title: "入库状态", width: 110, visible: true },
       { field: "qty", title: "数量", width: 110, align: "right", visible: true },
-      { field: "receivedQty", title: "已入库数量", width: 120, align: "right", visible: true },
-      { field: "remainingQty", title: "未入库数量", width: 120, align: "right", visible: true },
+      { field: "receivedQty", title: "订单净已入库", width: 120, align: "right", visible: true },
+      { field: "remainingQty", title: "可继续入库", width: 120, align: "right", visible: true },
+      { field: "grossReceivedQty", title: "累计入库数量", width: 130, align: "right", visible: false },
+      { field: "returnedQty", title: "已退货数量", width: 120, align: "right", visible: false },
+      { field: "netReceivedQty", title: "实际净入库", width: 130, align: "right", visible: false },
+      { field: "pendingReviewQty", title: "历史待复核退货", width: 150, align: "right", visible: true },
       { field: "amount", title: "金额", width: 120, align: "right", visible: true },
       { field: "priceTaxTotal", title: "含税金额", width: 120, align: "right", visible: true },
       { field: "owner", title: "经办人", width: 120, visible: true }
@@ -223,7 +227,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "purchase-summary-report": {
     title: "采购汇总表",
-    subtitle: "按供应商和物料汇总采购订单、入库、退货与净采购金额。",
+    subtitle: "按供应商和物料汇总实际入库与退货；可继续入库汇总原订单可执行额度，历史退货复核前不释放额度。",
     keywordPlaceholder: "供应商、物料编码、物料名称",
     statuses: ["全部"],
     columns: [
@@ -237,7 +241,8 @@ const rawDefinitions: Record<string, RawListDefinition> = {
       { field: "orderQty", title: "订单数量", width: 110, align: "right", visible: true },
       { field: "inQty", title: "入库数量", width: 110, align: "right", visible: true },
       { field: "returnQty", title: "退货数量", width: 110, align: "right", visible: true },
-      { field: "remainingQty", title: "未入库数量", width: 120, align: "right", visible: true },
+      { field: "remainingQty", title: "可继续入库", width: 120, align: "right", visible: true },
+      { field: "pendingReviewQty", title: "历史待复核退货", width: 150, align: "right", visible: true },
       { field: "orderAmount", title: "订单金额", width: 120, align: "right", visible: true },
       { field: "inAmount", title: "入库金额", width: 120, align: "right", visible: true },
       { field: "returnAmount", title: "退货金额", width: 120, align: "right", visible: true },
@@ -1139,8 +1144,12 @@ export function useDataListDefinition(listKey: () => string, kitAnalysisMode: ()
         { field: "remainingQty", title: "未出库数量", width: 120, align: "right", visible: true }
       ] satisfies ListColumn[] : []),
       ...(listKey() === "purchase-order-form-list" ? [
-        { field: "receivedQty", title: "已入库数量", width: 120, align: "right", visible: true },
-        { field: "remainingQty", title: "未入库数量", width: 120, align: "right", visible: true }
+        { field: "receivedQty", title: "订单净已入库", width: 120, align: "right", visible: true },
+        { field: "remainingQty", title: "可继续入库", width: 120, align: "right", visible: true },
+        { field: "grossReceivedQty", title: "累计入库数量", width: 130, align: "right", visible: false },
+        { field: "returnedQty", title: "已退货数量", width: 120, align: "right", visible: false },
+        { field: "netReceivedQty", title: "实际净入库", width: 130, align: "right", visible: false },
+        { field: "pendingReviewQty", title: "历史待复核退货", width: 150, align: "right", visible: true }
       ] satisfies ListColumn[] : []),
       { field: "unitPrice", title: "单价", width: 120, align: "right", visible: true },
       { field: "taxInclusiveUnitPrice", title: "含税单价", width: 120, align: "right", visible: true },

@@ -32,6 +32,7 @@
     :can-source-select="document.isDraft.value"
     source-select-label="选源单"
     source-select-test-id="purchase-open-source-selector"
+    :source-actions-wide="true"
     :can-trace-source-order="document.canTraceSourceOrder.value"
     :show-source-line-column="document.showSourceLineColumn.value"
     :show-execution-columns="document.showExecutionColumns.value"
@@ -125,6 +126,23 @@
           <option value="USD">美元 / USD</option>
         </select>
       </label>
+      <div class="purchase-order-quantity-note" data-testid="purchase-order-quantity-note">
+        <p>订单净已入库用于核对原订单履约；已生效退货会释放可继续入库数量。历史待复核退货暂不释放额度，实际净入库单独列示。</p>
+        <details v-if="document.form.billNo" data-testid="purchase-order-quantity-details">
+          <summary>查看累计入库、退货与历史待复核数量</summary>
+          <div class="purchase-order-quantity-table-wrap">
+            <table>
+              <thead><tr><th>行 / 物料</th><th>累计入库</th><th>已审核退货</th><th>实际净入库</th><th>历史待复核退货</th><th>订单净已入库</th><th>可继续入库</th></tr></thead>
+              <tbody><tr v-for="(line, index) in document.form.lines" :key="index" :data-testid="`purchase-order-quantity-line-${index + 1}`">
+                <td>#{{ index + 1 }} · {{ line.productCode }}</td>
+                <td>{{ quantityText(line.grossReceivedQty) }}</td><td>{{ quantityText(line.returnedQty) }}</td>
+                <td>{{ quantityText(line.netReceivedQty) }}</td><td>{{ quantityText(line.pendingReviewQty) }}</td>
+                <td>{{ quantityText(line.executedQty) }}</td><td>{{ quantityText(line.remainingQty) }}</td>
+              </tr></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
     </template>
   </DocumentForm>
   <SourceSelectorDialog
@@ -199,6 +217,11 @@ const sourcePurchasePlanNos = computed(() => Array.from(new Set(
     .map((line) => String(line.sourcePurchasePlanNo ?? "").trim())
     .filter(Boolean)
 )));
+
+function quantityText(value: number | string | null | undefined) {
+  return value === null || value === undefined || value === "" ? "—"
+    : String(value).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+}
 
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
@@ -460,6 +483,14 @@ defineExpose({ loadByBillNo, startNew, applyDetail });
 </script>
 
 <style scoped>
+.purchase-order-quantity-note { grid-column: 1 / -1; width: 100%; min-width: 0; font-size: 13px; line-height: 1.5; color: #435468; }
+.purchase-order-quantity-note p { margin: 6px 0; }
+.purchase-order-quantity-note summary { cursor: pointer; color: #24658f; }
+.purchase-order-quantity-table-wrap { margin-top: 7px; max-width: 100%; overflow: auto; }
+.purchase-order-quantity-table-wrap table { min-width: 810px; width: 100%; border-collapse: collapse; }
+.purchase-order-quantity-table-wrap th, .purchase-order-quantity-table-wrap td { padding: 7px 9px; text-align: right; border: 1px solid #dce3e9; white-space: nowrap; }
+.purchase-order-quantity-table-wrap th { background: #f4f6f8; font-weight: 500; }
+.purchase-order-quantity-table-wrap th:first-child, .purchase-order-quantity-table-wrap td:first-child { text-align: left; }
 .purchase-order-plan-trace {
   display: inline-flex;
   align-items: end;

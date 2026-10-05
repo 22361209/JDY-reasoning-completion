@@ -123,7 +123,7 @@
     :open="sourceSelectorOpen"
     test-prefix="purchase-in"
     title="选择采购订单"
-    :description="`${document.form.partyCode || '未限定供应商'} ${document.form.partyName || ''} 已审核且有剩余可入数量的采购订单明细。`"
+    :description="`${document.form.partyCode || '未限定供应商'} ${document.form.partyName || ''} 已审核且有可继续入库数量的采购订单明细，包含已生效退货恢复的额度；历史待复核退货暂不释放额度。`"
     v-model:keyword="sourceSelectorKeyword"
     search-placeholder="供应商/商品/订单号"
     :loading="sourceSelectorLoading"
@@ -209,8 +209,12 @@ const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "grossWeight", title: "毛重", width: 90, visible: true },
   { key: "warehouseCode", title: "仓库", width: 110, visible: true },
   { key: "sourceQty", title: "订单数量", width: 100, visible: true },
-  { key: "receivedQty", title: "已入库", width: 100, visible: true },
-  { key: "remainingQty", title: "剩余可入", width: 110, visible: true },
+  { key: "receivedQty", title: "订单净已入库", width: 130, visible: true },
+  { key: "remainingQty", title: "可继续入库", width: 120, visible: true },
+  { key: "grossReceivedQty", title: "累计入库", width: 110, visible: true },
+  { key: "returnedQty", title: "已审核退货", width: 110, visible: true },
+  { key: "netReceivedQty", title: "实际净入库", width: 110, visible: true },
+  { key: "pendingReviewQty", title: "历史待复核退货", width: 140, visible: true },
   { key: "unitPrice", title: "单价", width: 100, visible: true },
   { key: "priceTaxTotal", title: "含税金额", width: 110, visible: true },
   { key: "lineRemark", title: "行备注", width: 160, visible: true }
@@ -219,7 +223,7 @@ const sourceSelector = useSourceSelectorLifecycle<SelectablePurchaseOrderLine>({
   rowKey: sourceSelectorLineKey,
   fetchRows: (query) => fetchSelectablePurchaseOrderLines(document.form.partyCode, query),
   quantityField: "remainingQty",
-  quantityLabel: "剩余可入合计",
+  quantityLabel: "可继续入库合计",
   selectedQuantityLabel: "已选数量",
   emptyMessage: "当前过滤条件下暂无可选采购订单明细。",
   loadErrorMessage: "采购订单选单列表加载失败。",
@@ -329,7 +333,7 @@ function confirmSourceSelector() {
   appendSourceLines(selectedLines.map(selectableLineToFormLine));
   sourceSelector.commitLocalAllocation();
   sourceSelector.close();
-  document.message.value = `已追加 ${selectedLines.length} 行采购订单剩余可入明细`;
+  document.message.value = `已追加 ${selectedLines.length} 行采购订单可继续入库明细`;
   document.markDirty();
 }
 
@@ -389,11 +393,20 @@ function formatSourceSelectorCell(row: unknown, columnKey: string) {
     sourceQty: formatQty(line.sourceQty),
     receivedQty: formatQty(line.receivedQty),
     remainingQty: formatQty(line.remainingQty),
+    grossReceivedQty: quantityText(line.grossReceivedQty),
+    returnedQty: quantityText(line.returnedQty),
+    netReceivedQty: quantityText(line.netReceivedQty),
+    pendingReviewQty: quantityText(line.pendingReviewQty),
     unitPrice: formatAmount(line.unitPrice),
     priceTaxTotal: formatAmount(line.priceTaxTotal),
     lineRemark: String(line.lineRemark || "")
   };
   return values[columnKey] ?? "";
+}
+
+function quantityText(value: number | string | null | undefined) {
+  return value === null || value === undefined || value === "" ? "—"
+    : String(value).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
 }
 
 function formatOptionalAmount(value: unknown) {

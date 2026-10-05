@@ -1,0 +1,903 @@
+{
+  "projectionVersion": 1,
+  "kind": "Vue real-module in-memory behavior",
+  "projectedAt": "2026-10-05T08:38:55.439103+00:00",
+  "scope": "A219 completed prerequisite evidence only",
+  "claimsOverallA219Acceptance": false,
+  "projectionMethod": "Explicit allowlist of outcomes, test names, timestamps and source-file hashes; no raw environment, fixture identities or response payloads.",
+  "status": "PASS",
+  "startedAt": "2026-10-05T08:09:42.936Z",
+  "finishedAt": "2026-10-05T08:09:42.964Z",
+  "elapsedMs": 28,
+  "sources": [
+    {
+      "path": "/tmp/a219-frontend-context-harness.result.json",
+      "sha256": "cb86cb73f595acffff08e563473d8fc2eaef36d81d29bcbdb0936979a06e2af7",
+      "bytes": 149944,
+      "role": "original behavioral harness result"
+    },
+    {
+      "path": "/tmp/a219-frontend-context-harness.build.json",
+      "sha256": "605b435d8ca472cbc95ec6a3d57d508ca576da9d2bad8d801301890930a62409",
+      "bytes": 12307,
+      "role": "original bundle input hashes and tool versions"
+    },
+    {
+      "path": "/tmp/a219-frontend-context-harness.ts",
+      "sha256": "556ba9b2d300ce3743463c406cb04610ade382315bff1099aea4ddb95de11342",
+      "bytes": 21336,
+      "role": "reproduction entry retained in original temporary location"
+    },
+    {
+      "path": "/tmp/a219-frontend-context-harness.build.mjs",
+      "sha256": "dca9d6e22e724b3ebdf71cf624f398d26d336f5cea1d57fec9bdaa3fc3689c61",
+      "bytes": 1673,
+      "role": "reproduction bundler retained in original temporary location"
+    },
+    {
+      "path": "/tmp/a219-frontend-context-harness.run01.log",
+      "sha256": "24a804c84e6dacfc85f315d52f30f0ba9580e30bbf35c373e16074b20b04fbb5",
+      "bytes": 457,
+      "role": "original first-run log"
+    }
+  ],
+  "passedScenarios": 6,
+  "totalScenarios": 6,
+  "passedAssertions": 116,
+  "totalAssertions": 116,
+  "toolVersions": {
+    "node": "v26.5.1",
+    "esbuild": "0.27.7",
+    "vue": "3.5.38",
+    "typescript": "5.9.3"
+  },
+  "scenarios": [
+    {
+      "name": "audit_success_get_500",
+      "status": "PASS",
+      "assertions": 16,
+      "passedAssertions": 16,
+      "checks": [
+        {
+          "name": "AUDIT500: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "AUDIT500: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "AUDIT500: starting status",
+          "passed": true
+        },
+        {
+          "name": "AUDIT500: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "POST success sets audited status despite GET500",
+          "passed": true
+        },
+        {
+          "name": "entire form retained except confirmed status",
+          "passed": true
+        },
+        {
+          "name": "all original detail lines retained",
+          "passed": true
+        },
+        {
+          "name": "message distinguishes action success and refresh failure",
+          "passed": true
+        },
+        {
+          "name": "successful mutation clears dirty exactly once",
+          "passed": true
+        },
+        {
+          "name": "failure did not dirty document",
+          "passed": true
+        },
+        {
+          "name": "exact request paths, order, and counts",
+          "passed": true
+        },
+        {
+          "name": "purchase return mutations do not send stock count identity payload",
+          "passed": true
+        },
+        {
+          "name": "planned fetch queue completely consumed",
+          "passed": true
+        },
+        {
+          "name": "no unplanned requests or native network fallthrough",
+          "passed": true
+        },
+        {
+          "name": "Vue lifecycle and watcher errors absent",
+          "passed": true
+        },
+        {
+          "name": "Vue warnings absent",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "reverse_success_get_network_failure",
+      "status": "PASS",
+      "assertions": 17,
+      "passedAssertions": 17,
+      "checks": [
+        {
+          "name": "REVERSE_NET: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "REVERSE_NET: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "REVERSE_NET: starting status",
+          "passed": true
+        },
+        {
+          "name": "REVERSE_NET: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "reverse confirmation uses real public action",
+          "passed": true
+        },
+        {
+          "name": "POST success sets draft status despite network failure",
+          "passed": true
+        },
+        {
+          "name": "entire form retained except confirmed status",
+          "passed": true
+        },
+        {
+          "name": "all original detail lines retained",
+          "passed": true
+        },
+        {
+          "name": "message distinguishes reverse success and refresh network failure",
+          "passed": true
+        },
+        {
+          "name": "successful reverse clears dirty exactly once",
+          "passed": true
+        },
+        {
+          "name": "reverse confirmation is consumed",
+          "passed": true
+        },
+        {
+          "name": "exact request paths, order, and counts",
+          "passed": true
+        },
+        {
+          "name": "purchase return mutations do not send stock count identity payload",
+          "passed": true
+        },
+        {
+          "name": "planned fetch queue completely consumed",
+          "passed": true
+        },
+        {
+          "name": "no unplanned requests or native network fallthrough",
+          "passed": true
+        },
+        {
+          "name": "Vue lifecycle and watcher errors absent",
+          "passed": true
+        },
+        {
+          "name": "Vue warnings absent",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "delayed_lifecycle_get_start_new",
+      "status": "PASS",
+      "assertions": 19,
+      "passedAssertions": 19,
+      "checks": [
+        {
+          "name": "NEW: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "NEW: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "NEW: starting status",
+          "passed": true
+        },
+        {
+          "name": "NEW: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "audit status updated before delayed GET",
+          "passed": true
+        },
+        {
+          "name": "lines retained while GET pending",
+          "passed": true
+        },
+        {
+          "name": "POST success already cleared dirty",
+          "passed": true
+        },
+        {
+          "name": "new document has no assigned bill number",
+          "passed": true
+        },
+        {
+          "name": "new document is a draft",
+          "passed": true
+        },
+        {
+          "name": "new document blank line",
+          "passed": true
+        },
+        {
+          "name": "new document marks dirty once",
+          "passed": true
+        },
+        {
+          "name": "late GET cannot replace any new form/message/dirty state",
+          "passed": true
+        },
+        {
+          "name": "new document message remains visible",
+          "passed": true
+        },
+        {
+          "name": "exact request paths, order, and counts",
+          "passed": true
+        },
+        {
+          "name": "purchase return mutations do not send stock count identity payload",
+          "passed": true
+        },
+        {
+          "name": "planned fetch queue completely consumed",
+          "passed": true
+        },
+        {
+          "name": "no unplanned requests or native network fallthrough",
+          "passed": true
+        },
+        {
+          "name": "Vue lifecycle and watcher errors absent",
+          "passed": true
+        },
+        {
+          "name": "Vue warnings absent",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "delayed_lifecycle_get_apply_other_detail",
+      "status": "PASS",
+      "assertions": 18,
+      "passedAssertions": 18,
+      "checks": [
+        {
+          "name": "OTHER: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "OTHER: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "OTHER: starting status",
+          "passed": true
+        },
+        {
+          "name": "OTHER: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "reverse confirmation uses real public action",
+          "passed": true
+        },
+        {
+          "name": "reverse status updated before delayed GET",
+          "passed": true
+        },
+        {
+          "name": "original lines retained during reverse reload",
+          "passed": true
+        },
+        {
+          "name": "other detail bill number applied",
+          "passed": true
+        },
+        {
+          "name": "other detail audited status applied",
+          "passed": true
+        },
+        {
+          "name": "other detail distinct line identity applied",
+          "passed": true
+        },
+        {
+          "name": "late GET cannot replace other form/message/dirty state",
+          "passed": true
+        },
+        {
+          "name": "dirty cleared only by successful POST and explicit other detail",
+          "passed": true
+        },
+        {
+          "name": "exact request paths, order, and counts",
+          "passed": true
+        },
+        {
+          "name": "purchase return mutations do not send stock count identity payload",
+          "passed": true
+        },
+        {
+          "name": "planned fetch queue completely consumed",
+          "passed": true
+        },
+        {
+          "name": "no unplanned requests or native network fallthrough",
+          "passed": true
+        },
+        {
+          "name": "Vue lifecycle and watcher errors absent",
+          "passed": true
+        },
+        {
+          "name": "Vue warnings absent",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "delayed_post_account_or_login_session_change",
+      "status": "PASS",
+      "assertions": 24,
+      "passedAssertions": 24,
+      "checks": [
+        {
+          "name": "accountSet: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "accountSet: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "accountSet: starting status",
+          "passed": true
+        },
+        {
+          "name": "accountSet: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "accountSet: real sync watcher immediately announces change",
+          "passed": true
+        },
+        {
+          "name": "accountSet: late POST cannot mutate current form/message/dirty",
+          "passed": true
+        },
+        {
+          "name": "accountSet: old POST cannot change local draft status",
+          "passed": true
+        },
+        {
+          "name": "accountSet: original form and lines remain intact",
+          "passed": true
+        },
+        {
+          "name": "accountSet: late POST does not clear current dirty state",
+          "passed": true
+        },
+        {
+          "name": "loginSession: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "loginSession: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "loginSession: starting status",
+          "passed": true
+        },
+        {
+          "name": "loginSession: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "loginSession: real sync watcher immediately announces change",
+          "passed": true
+        },
+        {
+          "name": "loginSession: late POST cannot mutate current form/message/dirty",
+          "passed": true
+        },
+        {
+          "name": "loginSession: old POST cannot change local draft status",
+          "passed": true
+        },
+        {
+          "name": "loginSession: original form and lines remain intact",
+          "passed": true
+        },
+        {
+          "name": "loginSession: late POST does not clear current dirty state",
+          "passed": true
+        },
+        {
+          "name": "exact request paths, order, and counts",
+          "passed": true
+        },
+        {
+          "name": "purchase return mutations do not send stock count identity payload",
+          "passed": true
+        },
+        {
+          "name": "planned fetch queue completely consumed",
+          "passed": true
+        },
+        {
+          "name": "no unplanned requests or native network fallthrough",
+          "passed": true
+        },
+        {
+          "name": "Vue lifecycle and watcher errors absent",
+          "passed": true
+        },
+        {
+          "name": "Vue warnings absent",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "name": "unmount_rejects_late_post_and_get",
+      "status": "PASS",
+      "assertions": 22,
+      "passedAssertions": 22,
+      "checks": [
+        {
+          "name": "UNMOUNT_POST: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "UNMOUNT_POST: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "UNMOUNT_POST: starting status",
+          "passed": true
+        },
+        {
+          "name": "UNMOUNT_POST: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "POST: actual beforeUnmount hook ran exactly once",
+          "passed": true
+        },
+        {
+          "name": "POST: disposed module ignores late form/message/dirty writes",
+          "passed": true
+        },
+        {
+          "name": "POST: only already-confirmed server mutation changes status",
+          "passed": true
+        },
+        {
+          "name": "POST: clearDirty reflects only pre-unmount confirmations",
+          "passed": true
+        },
+        {
+          "name": "UNMOUNT_GET: real mounted hook ran",
+          "passed": true
+        },
+        {
+          "name": "UNMOUNT_GET: starting detail line count",
+          "passed": true
+        },
+        {
+          "name": "UNMOUNT_GET: starting status",
+          "passed": true
+        },
+        {
+          "name": "UNMOUNT_GET: detail application cleared dirty once",
+          "passed": true
+        },
+        {
+          "name": "GET: actual beforeUnmount hook ran exactly once",
+          "passed": true
+        },
+        {
+          "name": "GET: disposed module ignores late form/message/dirty writes",
+          "passed": true
+        },
+        {
+          "name": "GET: only already-confirmed server mutation changes status",
+          "passed": true
+        },
+        {
+          "name": "GET: clearDirty reflects only pre-unmount confirmations",
+          "passed": true
+        },
+        {
+          "name": "exact request paths, order, and counts",
+          "passed": true
+        },
+        {
+          "name": "purchase return mutations do not send stock count identity payload",
+          "passed": true
+        },
+        {
+          "name": "planned fetch queue completely consumed",
+          "passed": true
+        },
+        {
+          "name": "no unplanned requests or native network fallthrough",
+          "passed": true
+        },
+        {
+          "name": "Vue lifecycle and watcher errors absent",
+          "passed": true
+        },
+        {
+          "name": "Vue warnings absent",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "inputSha256Proof": [
+    {
+      "path": "frontend/node_modules/@vue/shared/dist/shared.cjs.prod.js",
+      "beforeSha256": "6df1aae1db2191a1164159362c5536104e00fc545ab088cd67755e9e629e5176",
+      "afterSha256": "6df1aae1db2191a1164159362c5536104e00fc545ab088cd67755e9e629e5176",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/shared/dist/shared.cjs.js",
+      "beforeSha256": "482c3bc2127ee6ca9703c874dcb2bdd40c2dc259287da043f513be49650fd3ea",
+      "afterSha256": "482c3bc2127ee6ca9703c874dcb2bdd40c2dc259287da043f513be49650fd3ea",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/shared/index.js",
+      "beforeSha256": "22aeabedc1f2782f67b05c54df4382d4e52a0e0c384ff02349372e2acd9974ed",
+      "afterSha256": "22aeabedc1f2782f67b05c54df4382d4e52a0e0c384ff02349372e2acd9974ed",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/entities/dist/commonjs/decode-codepoint.js",
+      "beforeSha256": "98d97fd43e4db015e5afa7c69b1055cd1ade8114530ea01734add86184125271",
+      "afterSha256": "98d97fd43e4db015e5afa7c69b1055cd1ade8114530ea01734add86184125271",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/entities/dist/commonjs/internal/decode-shared.js",
+      "beforeSha256": "e68061084a578fa4f95bd96407f2a4e272bb38615ae1b1076d1181981ce95549",
+      "afterSha256": "e68061084a578fa4f95bd96407f2a4e272bb38615ae1b1076d1181981ce95549",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/entities/dist/commonjs/generated/decode-data-html.js",
+      "beforeSha256": "80b85ad02696af10d597c1353db7eb01fbbe4db5b922ac8693c29cbe18d53ac4",
+      "afterSha256": "80b85ad02696af10d597c1353db7eb01fbbe4db5b922ac8693c29cbe18d53ac4",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/entities/dist/commonjs/generated/decode-data-xml.js",
+      "beforeSha256": "07e89fa83ca837b188e4cc52a8d6d2b6983fc5a63b15abad789da9be2ea777b6",
+      "afterSha256": "07e89fa83ca837b188e4cc52a8d6d2b6983fc5a63b15abad789da9be2ea777b6",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/entities/dist/commonjs/internal/bin-trie-flags.js",
+      "beforeSha256": "ddb6a8fcaab3a1fb6d60c576bf10302a554d71869b6466a14fc11a800264559a",
+      "afterSha256": "ddb6a8fcaab3a1fb6d60c576bf10302a554d71869b6466a14fc11a800264559a",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/entities/dist/commonjs/decode.js",
+      "beforeSha256": "e318cd751279428b7d7e6e9e4c0dc7cc8a4c78e8c2bd00d42da9f8e7b3ef5c07",
+      "afterSha256": "e318cd751279428b7d7e6e9e4c0dc7cc8a4c78e8c2bd00d42da9f8e7b3ef5c07",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@babel/parser/lib/index.js",
+      "beforeSha256": "201724d1415df7749087d9d6e88af50f2bcafe2eb68dfbe9347f49d3361ff426",
+      "afterSha256": "201724d1415df7749087d9d6e88af50f2bcafe2eb68dfbe9347f49d3361ff426",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/estree-walker/dist/umd/estree-walker.js",
+      "beforeSha256": "183597c40a43d2a2ebda3dc85ae2dd70e107b3e5cec305b02a5bffa54e0f4b9b",
+      "afterSha256": "183597c40a43d2a2ebda3dc85ae2dd70e107b3e5cec305b02a5bffa54e0f4b9b",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/base64.js",
+      "beforeSha256": "651bf433cf05e9ec8cee0b94639483236a605d48279e83d3d5c5de81c21d6599",
+      "afterSha256": "651bf433cf05e9ec8cee0b94639483236a605d48279e83d3d5c5de81c21d6599",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/base64-vlq.js",
+      "beforeSha256": "f3407e528f54ec0787bd0a71eeac0c99fffd98445916fcbe116dc69ca3be928b",
+      "afterSha256": "f3407e528f54ec0787bd0a71eeac0c99fffd98445916fcbe116dc69ca3be928b",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/util.js",
+      "beforeSha256": "0629f3ae2f3049cda3a2e87ea651dcf0cc71108f4681795ab989a8ac1573fc03",
+      "afterSha256": "0629f3ae2f3049cda3a2e87ea651dcf0cc71108f4681795ab989a8ac1573fc03",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/array-set.js",
+      "beforeSha256": "163bb3055aaea7140167740036a83161fd912c344b14f992754b80f21477d754",
+      "afterSha256": "163bb3055aaea7140167740036a83161fd912c344b14f992754b80f21477d754",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/mapping-list.js",
+      "beforeSha256": "35ddb82861f11a70ab84cb47d620fcb28d7f884bb444644e06bde815b836ef9e",
+      "afterSha256": "35ddb82861f11a70ab84cb47d620fcb28d7f884bb444644e06bde815b836ef9e",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/source-map-generator.js",
+      "beforeSha256": "645482e8d23fd49cd025a0ad07c2e2beb173995138370d6a73e596e18e889bd8",
+      "afterSha256": "645482e8d23fd49cd025a0ad07c2e2beb173995138370d6a73e596e18e889bd8",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/binary-search.js",
+      "beforeSha256": "c7f4a47a125af0bd860443dfd71d2f412d1a97dcb53ab7038189d63b91dc32bd",
+      "afterSha256": "c7f4a47a125af0bd860443dfd71d2f412d1a97dcb53ab7038189d63b91dc32bd",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/quick-sort.js",
+      "beforeSha256": "72ed4911cdc72232cac53cac995e28e865cd4302186173bba74ff6436c089915",
+      "afterSha256": "72ed4911cdc72232cac53cac995e28e865cd4302186173bba74ff6436c089915",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/source-map-consumer.js",
+      "beforeSha256": "78f7a8f6d20f51a99a9cbd8d552321b1a72de9b9fb9c39dbeb27dc84eb2eade5",
+      "afterSha256": "78f7a8f6d20f51a99a9cbd8d552321b1a72de9b9fb9c39dbeb27dc84eb2eade5",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/lib/source-node.js",
+      "beforeSha256": "b45db8183550ca1e6259976f6ceee89f6764360c56cf206701bd2f7471144e31",
+      "afterSha256": "b45db8183550ca1e6259976f6ceee89f6764360c56cf206701bd2f7471144e31",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/source-map-js/source-map.js",
+      "beforeSha256": "dc098456c2d9ab90a4c0a17cca9be16665b9813df20906553a98b0088a157be7",
+      "afterSha256": "dc098456c2d9ab90a4c0a17cca9be16665b9813df20906553a98b0088a157be7",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.prod.js",
+      "beforeSha256": "9a173adee372f092630565d15c56937c54d8587784a43bbde4443a4e33ffd5d4",
+      "afterSha256": "9a173adee372f092630565d15c56937c54d8587784a43bbde4443a4e33ffd5d4",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js",
+      "beforeSha256": "d43c4d62f5fe9cb65598df67f868ba4992074d9bd29d1239cc97939f4c68aa98",
+      "afterSha256": "d43c4d62f5fe9cb65598df67f868ba4992074d9bd29d1239cc97939f4c68aa98",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/compiler-core/index.js",
+      "beforeSha256": "ccc969ede88026f2168f8a6ca482913664ac12b2e0cfe1e34cd211767e521a60",
+      "afterSha256": "ccc969ede88026f2168f8a6ca482913664ac12b2e0cfe1e34cd211767e521a60",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.prod.js",
+      "beforeSha256": "aae00994fea22c1c12997fd3b01d7e199851dff839265e30d06a7cb53106f52d",
+      "afterSha256": "aae00994fea22c1c12997fd3b01d7e199851dff839265e30d06a7cb53106f52d",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.js",
+      "beforeSha256": "66755ef508df08fbdfe39129d0ef4d4a773e491622d6f503b602e48fb2f5c88a",
+      "afterSha256": "66755ef508df08fbdfe39129d0ef4d4a773e491622d6f503b602e48fb2f5c88a",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/compiler-dom/index.js",
+      "beforeSha256": "21407fc5cebe255208627dd039f2284156be88abbd9123281a79581d349b48c1",
+      "afterSha256": "21407fc5cebe255208627dd039f2284156be88abbd9123281a79581d349b48c1",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/reactivity/dist/reactivity.cjs.prod.js",
+      "beforeSha256": "a3fabcc08dc7cf0e662b135d4aada45831dcdb38d33946615eea0bac70da4ee6",
+      "afterSha256": "a3fabcc08dc7cf0e662b135d4aada45831dcdb38d33946615eea0bac70da4ee6",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/reactivity/dist/reactivity.cjs.js",
+      "beforeSha256": "75e10e46cd148606630e1e812e5368d401447a4dc160121e54bb641263680a3d",
+      "afterSha256": "75e10e46cd148606630e1e812e5368d401447a4dc160121e54bb641263680a3d",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/reactivity/index.js",
+      "beforeSha256": "ea58baa61892122ece77249d50c4b4bcdda46dd5233d6908d86d6bb4f874a109",
+      "afterSha256": "ea58baa61892122ece77249d50c4b4bcdda46dd5233d6908d86d6bb4f874a109",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/runtime-core/dist/runtime-core.cjs.prod.js",
+      "beforeSha256": "f7db4ccc23e65903a6b5d7efa3c6052b93b0f5bae0d33d275043e21ad751bca0",
+      "afterSha256": "f7db4ccc23e65903a6b5d7efa3c6052b93b0f5bae0d33d275043e21ad751bca0",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js",
+      "beforeSha256": "987760dd617ef403c612200aee0ecfc69ce3d4d231fbadcad1485cb54b62d9c8",
+      "afterSha256": "987760dd617ef403c612200aee0ecfc69ce3d4d231fbadcad1485cb54b62d9c8",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/runtime-core/index.js",
+      "beforeSha256": "62c7b9f4f1090dd5217eccacffb381d56a5d27f60c0256e7f04915a77489ef82",
+      "afterSha256": "62c7b9f4f1090dd5217eccacffb381d56a5d27f60c0256e7f04915a77489ef82",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.prod.js",
+      "beforeSha256": "ca5057f9df4e2ab2f3f393a79a8f639744ab640fb5d4f9477e97ac00c9db7145",
+      "afterSha256": "ca5057f9df4e2ab2f3f393a79a8f639744ab640fb5d4f9477e97ac00c9db7145",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js",
+      "beforeSha256": "4683e09e1b63b3fe34ce6ed2816022a0a82b5a1e8254eb9d885e409a8bbea37d",
+      "afterSha256": "4683e09e1b63b3fe34ce6ed2816022a0a82b5a1e8254eb9d885e409a8bbea37d",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/@vue/runtime-dom/index.js",
+      "beforeSha256": "32a727cae7f8ef6ff93696552dd16b5fd355207439f74421dd9f19d7193f866f",
+      "afterSha256": "32a727cae7f8ef6ff93696552dd16b5fd355207439f74421dd9f19d7193f866f",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/vue/dist/vue.cjs.prod.js",
+      "beforeSha256": "b0d3133e1f6121f1803928bc43e4ee07b54bf7f85b213ae8a0c5a7e6ad2126ac",
+      "afterSha256": "b0d3133e1f6121f1803928bc43e4ee07b54bf7f85b213ae8a0c5a7e6ad2126ac",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/vue/dist/vue.cjs.js",
+      "beforeSha256": "1e0a86cb349246d3adfe41c452d791899ba2cdc279ee8a140bbd84894ba84c07",
+      "afterSha256": "1e0a86cb349246d3adfe41c452d791899ba2cdc279ee8a140bbd84894ba84c07",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/vue/index.js",
+      "beforeSha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928",
+      "afterSha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/node_modules/vue/index.mjs",
+      "beforeSha256": "be2f35590bee45e69850d0d8d48f0b8c8f5c0ef0ecf8a7265ab12fb7add6584d",
+      "afterSha256": "be2f35590bee45e69850d0d8d48f0b8c8f5c0ef0ecf8a7265ab12fb7add6584d",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/app/entryPaste.ts",
+      "beforeSha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9",
+      "afterSha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/app/documentLifecyclePolicy.ts",
+      "beforeSha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+      "afterSha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/app/taxAmounts.ts",
+      "beforeSha256": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5",
+      "afterSha256": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/app/documentModel.ts",
+      "beforeSha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+      "afterSha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/services/listApi.ts",
+      "beforeSha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+      "afterSha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/services/masterCandidateApi.ts",
+      "beforeSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+      "afterSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/stores/session.ts",
+      "beforeSha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac",
+      "afterSha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/services/documentApi.ts",
+      "beforeSha256": "a821d6ae90406e778c38014732114742dfcf2d67a2ba6e7778c3e53419c72944",
+      "afterSha256": "a821d6ae90406e778c38014732114742dfcf2d67a2ba6e7778c3e53419c72944",
+      "unchanged": true
+    },
+    {
+      "path": "frontend/src/modules/documents/useDocumentModule.ts",
+      "beforeSha256": "4836004269643fc15d6cd33304b3b6e176257f381f392c6221075605cffcaebd",
+      "afterSha256": "4836004269643fc15d6cd33304b3b6e176257f381f392c6221075605cffcaebd",
+      "unchanged": true
+    },
+    {
+      "path": "/private/tmp/a219-frontend-context-harness.ts",
+      "beforeSha256": "556ba9b2d300ce3743463c406cb04610ade382315bff1099aea4ddb95de11342",
+      "afterSha256": "556ba9b2d300ce3743463c406cb04610ade382315bff1099aea4ddb95de11342",
+      "unchanged": true
+    }
+  ],
+  "inputCount": 51,
+  "allInputsUnchangedDuringRun": true,
+  "projectSourceInputs": 9,
+  "dependencyInputs": 41,
+  "temporaryEntryInputs": 1,
+  "vueWarningCount": 0,
+  "vueErrorCount": 0,
+  "unexpectedRequestCount": 0,
+  "realNetworkCalls": 0,
+  "businessFunctionsReplaced": [],
+  "sourceTextAssertions": false,
+  "retainedReproductionSources": [
+    "/tmp/a219-frontend-context-harness.ts",
+    "/tmp/a219-frontend-context-harness.build.mjs"
+  ],
+  "excludedArtifacts": [
+    "compiled bundle",
+    "source map",
+    "full form or identity snapshots",
+    "request bodies or response bodies"
+  ],
+  "limits": [
+    "Real useDocumentModule/useSessionStore are bundled and mounted with Vue createRenderer; only fetch is a strict queued substitute.",
+    "All listed input SHA values are historical before/after proof from this harness run; no new execution or blanket current-source applicability is claimed.",
+    "The full .cjs bundle and .cjs.map source map are not copied.",
+    "This is shared composable behavior coverage only, not the purchase return wrapper/dialog, a visible browser, backend integration, area or full acceptance."
+  ]
+}

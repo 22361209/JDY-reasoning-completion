@@ -4,6 +4,7 @@ import java.util.Map;
 
 import com.jdy.erp.purchase.application.PurchaseReturnAppService;
 import com.jdy.erp.purchase.application.PurchaseReturnAppService.PurchaseReturnDraftRequest;
+import com.jdy.erp.purchase.application.PurchaseReturnAppService.ReplenishmentReviewRequest;
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
 import com.jdy.erp.shared.application.DocumentLockService;
 import com.jdy.erp.system.security.RequirePermission;
@@ -30,6 +31,7 @@ public class PurchaseReturnController {
     }
 
     @GetMapping("/{billNo}")
+    @RequirePermission("purchase.return.audit")
     public Map<String, Object> detail(@PathVariable String billNo) {
         return appService.detail(billNo);
     }
@@ -37,6 +39,20 @@ public class PurchaseReturnController {
     @GetMapping("/selectable-lines")
     public Map<String, Object> selectableLines(@RequestParam String supplierCode) {
         return appService.selectableLines(supplierCode);
+    }
+
+    @GetMapping("/{billNo}/replenishment-preview")
+    @RequirePermission("purchase.return.audit")
+    public Map<String, Object> replenishmentPreview(@PathVariable String billNo) {
+        return appService.replenishmentPreview(billNo);
+    }
+
+    @PostMapping("/{billNo}/replenishment-review")
+    @RequirePermission("purchase.return.audit")
+    public Map<String, Object> reviewReplenishment(@PathVariable String billNo,
+                                                 @RequestBody ReplenishmentReviewRequest request) {
+        lockService.assertWritable("purchaseReturn", billNo);
+        return appService.reviewReplenishment(billNo, request);
     }
 
     @PostMapping("/draft")

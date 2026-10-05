@@ -54,7 +54,8 @@
       "scripts/a179-warehouse-selector-regression.mjs",
       "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
       "scripts/a186-selector-bom-regression.mjs",
-      "scripts/a198-database-pagination-regression.mjs"
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a219-purchase-return-replenishment-regression.mjs"
     ],
     "inventory": [
       "scripts/a85-finance-posting-regression.mjs",
@@ -445,7 +446,8 @@
     "scripts/a215-stock-count-baseline-regression.mjs",
     "scripts/a216-selective-issue-task-quantity-regression.mjs",
     "scripts/a217-partial-completion-material-return-regression.mjs",
-    "scripts/a218-task-net-material-demand-regression.mjs"
+    "scripts/a218-task-net-material-demand-regression.mjs",
+    "scripts/a219-purchase-return-replenishment-regression.mjs"
   ],
   "exemptions": [
     {

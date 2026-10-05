@@ -1,5 +1,7 @@
 package com.jdy.erp.system.application.list;
 
+import com.jdy.erp.purchase.application.PurchaseReceiptQuantityQuery;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -526,8 +528,12 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
-                   GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0)) AS "receivedQty",
-                   GREATEST(0, l.qty - GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0))) AS "remainingQty",
+                   q.effective_received_qty AS "receivedQty",
+                   q.remaining_qty AS "remainingQty",
+                   trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
+                   trim_scale(q.total_returned_qty)::text AS "returnedQty",
+                   trim_scale(q.net_received_qty)::text AS "netReceivedQty",
+                   trim_scale(q.pending_review_qty)::text AS "pendingReviewQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    COALESCE(l.supplier_material_code, '') AS "supplierMaterialCode",
@@ -543,25 +549,17 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             JOIN purchase_order_line l ON l.order_id = po.id
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-            LEFT JOIN (
-                SELECT pil.source_order_no,
-                       pil.source_line_no,
-                       SUM(pil.qty) AS received_qty
-                FROM purchase_in_line pil
-                JOIN purchase_in pi ON pi.id = pil.bill_id
-                WHERE pi.status = 'AUDITED'
-                GROUP BY pil.source_order_no, pil.source_line_no
-            ) in_qty ON in_qty.source_order_no = po.bill_no AND in_qty.source_line_no = l.line_no
+            JOIN (%s) q ON q.order_line_id = l.id
             WHERE po.status = 'AUDITED'
               AND po.close_status = 'OPEN'
               AND po.frozen_status = 'NORMAL'
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
-              AND GREATEST(0, l.qty - GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0))) > 0
-            """, List.of(), sourceFields(
+              AND q.remaining_qty > 0 AND NOT q.invalid_basis
+            """.formatted(PurchaseReceiptQuantityQuery.sql()), List.of(), sourceFields(
                 "billNo", "supplierCode", "supplier", "billDate", "currency", "department", "ownerName",
                 "lineNo", "productId", "productCode", "productName", "spec", "unit", "netWeight", "grossWeight",
-                "warehouseCode", "sourceQty", "receivedQty", "remainingQty", "lineCloseStatus",
+                "warehouseCode", "sourceQty", "receivedQty", "remainingQty", "grossReceivedQty", "returnedQty", "netReceivedQty", "pendingReviewQty", "lineCloseStatus",
                 "lineFrozenStatus", "supplierMaterialCode", "unitPrice", "taxInclusiveUnitPrice", "taxRate", "taxAmount",
                 "priceTaxTotal", "lineRemark", "planDeliveryDate"
             ));
@@ -607,6 +605,9 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                 GROUP BY source_in_no, source_line_no
             ) returned ON returned.source_in_no = pi.bill_no AND returned.source_line_no = l.line_no
             WHERE pi.status = 'AUDITED'
+              AND pi.red_source_bill_id IS NULL
+              AND NOT EXISTS (SELECT 1 FROM purchase_in red
+                              WHERE red.red_source_bill_id = pi.id AND red.status <> 'VOID')
               AND GREATEST(0, l.qty - COALESCE(returned.returned_qty, 0)) > 0
             """, List.of(), sourceFields(
                 "billNo", "supplierCode", "supplier", "billDate", "currency", "department", "ownerName",

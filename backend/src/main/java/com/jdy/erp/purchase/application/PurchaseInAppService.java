@@ -16,7 +16,6 @@ import com.jdy.erp.shared.application.BillLifecycleService.BillLifecycleTarget;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineQuantityDemand;
 import com.jdy.erp.shared.application.BillLifecycleService.SourceLineQuantityGuard;
 import com.jdy.erp.shared.application.BillLifecycleService.VoidRequest;
-import com.jdy.erp.shared.application.ConversionService;
 import com.jdy.erp.shared.application.ConversionService.SourceExecutionSpec;
 import com.jdy.erp.shared.application.LookupService;
 import com.jdy.erp.shared.application.NumberingService;
@@ -68,13 +67,13 @@ public class PurchaseInAppService {
     private final ValidationService validationService;
     private final BillLifecycleService lifecycleService;
     private final PostingPipeline postingPipeline;
-    private final ConversionService conversionService;
     private final OperationLogService operationLogService;
     private final NumberingService numberingService;
     private final TaxAmountCalculator taxAmountCalculator;
     private final ProductSnapshotService productSnapshotService;
     private final RedReverseGuardService redReverseGuardService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
+    private final PurchaseReceiptQuantityService receiptQuantities;
 
     public PurchaseInAppService(
         JdbcTemplate jdbcTemplate,
@@ -82,26 +81,26 @@ public class PurchaseInAppService {
         ValidationService validationService,
         BillLifecycleService lifecycleService,
         PostingPipeline postingPipeline,
-        ConversionService conversionService,
         OperationLogService operationLogService,
         NumberingService numberingService,
         TaxAmountCalculator taxAmountCalculator,
         ProductSnapshotService productSnapshotService,
         RedReverseGuardService redReverseGuardService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService
+        InventoryTraceLifecycleService inventoryTraceLifecycleService,
+        PurchaseReceiptQuantityService receiptQuantities
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
         this.lifecycleService = lifecycleService;
         this.postingPipeline = postingPipeline;
-        this.conversionService = conversionService;
         this.operationLogService = operationLogService;
         this.numberingService = numberingService;
         this.taxAmountCalculator = taxAmountCalculator;
         this.productSnapshotService = productSnapshotService;
         this.redReverseGuardService = redReverseGuardService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
+        this.receiptQuantities = receiptQuantities;
     }
 
     public Map<String, Object> detail(String billNo) {
@@ -220,6 +219,19 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> audit(String billNo) {
+        var context = receiptQuantities.lockReceipt(billNo);
+        if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核");
+        var deltas = receiptQuantities.receiptDeltas(context, false);
+        receiptQuantities.guardDeltas(context, deltas);
+        if (isRedBill(context.header())) {
+            validateRedSourceStillAudited(context.header().get("redSourceBillId"));
+            var sourceNo = jdbcTemplate.queryForObject("SELECT bill_no FROM purchase_in WHERE id=?::uuid", String.class, context.header().get("redSourceBillId"));
+            receiptQuantities.assertReceiptHasNoReturns(sourceNo);
+            validateRedLinesMatchSource(billNo, context.header().get("redSourceBillId"));
+        } else {
+            productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.PURCHASE, Capability.INVENTORY);
+            lifecycleService.guardSourceLineQuantities(PURCHASE_ORDER_IN_QUANTITY_GUARD, sourceLineDemands(postingLines(billNo)), billNo);
+        }
         var row = lifecycleService.transition(
             BILL_TABLE,
             billNo,
@@ -231,24 +243,11 @@ public class PurchaseInAppService {
             "purchase_in",
             "采购入库单不存在或已审核"
 	        );
-	        if (isRedBill(row)) {
-	            return auditRedBill(row, billNo);
-	        }
-	        productSnapshotService.requireForBill(LIFECYCLE_TARGET, billNo, Capability.PURCHASE, Capability.INVENTORY);
-	        var lines = postingLines(billNo);
-        lifecycleService.guardSourceLineQuantities(PURCHASE_ORDER_IN_QUANTITY_GUARD, sourceLineDemands(lines), billNo);
-        for (var line : lines) {
-            var sourceOrderId = sourceOrderIdFromLine(line);
-            if (sourceOrderId != null) {
-                conversionService.increaseExecutedQuantity(
-                    PURCHASE_ORDER_IN_SPEC,
-                    sourceOrderId,
-                    line.get("sourceLineNo"),
-                    (BigDecimal) line.get("qty")
-                );
-            }
+        receiptQuantities.applyDeltas(context, deltas);
+        if (isRedBill(row)) {
+            return auditRedBill(row, billNo);
         }
-        refreshPurchaseSourceStatuses(lines);
+        var lines = postingLines(billNo);
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, (BigDecimal) line.get("qty"), "PURCHASE_IN", PostingAction.AUDIT));
         }
@@ -258,7 +257,10 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
-        lockPurchaseInHeader(billNo);
+        var context = receiptQuantities.lockReceipt(billNo);
+        if (!BillStatus.AUDITED.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或不能反审核");
+        var deltas = receiptQuantities.receiptDeltas(context, true);
+        receiptQuantities.guardDeltas(context, deltas);
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "采购入库单", "反审核");
         assertNoPurchaseReturns(billNo);
         var row = lifecycleService.transition(
@@ -272,25 +274,14 @@ public class PurchaseInAppService {
             "purchase_in",
             "采购入库单不存在或不能反审核"
 	        );
-	        if (isRedBill(row)) {
-	            return reverseRedBill(row, billNo);
-	        }
+        receiptQuantities.applyDeltas(context, deltas);
+        if (isRedBill(row)) {
+            return reverseRedBill(row, billNo);
+        }
 	        var lines = postingLines(billNo);
         for (var line : lines) {
             postingPipeline.post(inventoryContext(line, ((BigDecimal) line.get("qty")).negate(), "PURCHASE_IN_REVERSE", PostingAction.REVERSE));
         }
-        for (var line : lines) {
-            var sourceOrderId = sourceOrderIdFromLine(line);
-            if (sourceOrderId != null) {
-                conversionService.decreaseExecutedQuantity(
-                    PURCHASE_ORDER_IN_SPEC,
-                    sourceOrderId,
-                    line.get("sourceLineNo"),
-                    (BigDecimal) line.get("qty")
-                );
-            }
-        }
-        refreshPurchaseSourceStatuses(lines);
         postingPipeline.post(financeContext(row, "PURCHASE_IN_REVERSE"));
         return row;
     }
@@ -306,6 +297,9 @@ public class PurchaseInAppService {
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        var context = receiptQuantities.lockReceipt(billNo);
+        if (isRedBill(context.header())) throw new ResponseStatusException(HttpStatus.CONFLICT, "红字采购入库单不能再次红冲");
+        receiptQuantities.assertReceiptHasNoReturns(billNo);
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id,
                    source_order_id::text AS "sourceOrderId",
@@ -406,17 +400,7 @@ public class PurchaseInAppService {
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "采购入库红字单分录数量必须为负数");
 	            postingPipeline.post(inventoryContext(line, qty.negate(), "PURCHASE_IN_RED", PostingAction.RED_AUDIT));
-	            var sourceOrderId = sourceOrderIdFromLine(line);
-	            if (sourceOrderId != null) {
-	                conversionService.decreaseExecutedQuantity(
-	                    PURCHASE_ORDER_IN_SPEC,
-	                    sourceOrderId,
-	                    line.get("sourceLineNo"),
-	                    qty
-	                );
-	            }
 	        }
-	        refreshPurchaseSourceStatuses(lines);
 	        postingPipeline.post(financeContext(row, "PURCHASE_IN_RED"));
 	        operationLogService.logCurrent(OperationLogCommand.success(
 	            "PURCHASE", "RED_REVERSE", "purchase_in",
@@ -432,17 +416,7 @@ public class PurchaseInAppService {
 	        for (var line : lines) {
 	            var qty = positiveRedQty(line, "采购入库红字单分录数量必须为负数");
 	            postingPipeline.post(inventoryContext(line, qty, "PURCHASE_IN_RED_REVERSE", PostingAction.RED_REVERSE));
-	            var sourceOrderId = sourceOrderIdFromLine(line);
-	            if (sourceOrderId != null) {
-	                conversionService.increaseExecutedQuantity(
-	                    PURCHASE_ORDER_IN_SPEC,
-	                    sourceOrderId,
-	                    line.get("sourceLineNo"),
-	                    qty
-	                );
-	            }
 	        }
-	        refreshPurchaseSourceStatuses(lines);
 	        postingPipeline.post(financeContext(row, "PURCHASE_IN_RED_REVERSE"));
 	        return row;
 	    }
@@ -624,22 +598,6 @@ public class PurchaseInAppService {
 	        }
 	    }
 
-	    private String sourceOrderIdFromLine(Map<String, Object> line) {
-        var sourceOrderNo = line.get("sourceOrderNo");
-        if (sourceOrderNo == null || String.valueOf(sourceOrderNo).isBlank() || line.get("sourceLineNo") == null) {
-            return null;
-        }
-        return sourceOrderId(String.valueOf(sourceOrderNo));
-    }
-
-    private void refreshPurchaseSourceStatuses(List<Map<String, Object>> lines) {
-        lines.stream()
-            .map(this::sourceOrderIdFromLine)
-            .filter(id -> id != null && !id.isBlank())
-            .distinct()
-            .forEach(id -> conversionService.refreshSourceStatus(PURCHASE_ORDER_IN_SPEC, id));
-    }
-
     private List<SourceLineQuantityDemand> sourceLineDemands(List<Map<String, Object>> lines) {
         return lines.stream()
             .filter(line -> line.get("sourceOrderNo") != null && line.get("sourceLineNo") != null)
@@ -665,17 +623,15 @@ public class PurchaseInAppService {
             return normalizeCurrency(request.currency());
         }
         var currencies = new LinkedHashSet<String>();
-        for (var sourceBillNo : sourceBillNos) {
-            var rows = jdbcTemplate.queryForList(
-                "SELECT currency FROM purchase_order WHERE bill_no = ? AND status = ?",
-                sourceBillNo,
-                BillStatus.AUDITED.name()
-            );
-            if (rows.isEmpty()) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库来源采购订单不存在或未审核");
-            }
-            currencies.add(String.valueOf(rows.getFirst().get("currency")));
+        var placeholders = String.join(",", java.util.Collections.nCopies(sourceBillNos.size(), "?"));
+        var sourceRows = jdbcTemplate.queryForList(
+            "SELECT id::text AS id, bill_no, currency, status FROM purchase_order WHERE bill_no IN ("
+                + placeholders + ") ORDER BY id FOR SHARE", sourceBillNos.toArray());
+        if (sourceRows.size() != sourceBillNos.size()
+            || sourceRows.stream().anyMatch(row -> !BillStatus.AUDITED.name().equals(row.get("status")))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库来源采购订单不存在或未审核");
         }
+        for (var row : sourceRows) currencies.add(String.valueOf(row.get("currency")));
         if (currencies.size() != 1) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "一张采购入库单不能混用不同币种的采购订单");
         }
@@ -711,14 +667,6 @@ public class PurchaseInAppService {
         if (downstream != null && downstream > 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单已有采购退货下游，不能反审核");
         }
-    }
-
-    private void lockPurchaseInHeader(String billNo) {
-        jdbcTemplate.queryForList(
-            "SELECT id::text FROM purchase_in WHERE bill_no = ? FOR UPDATE",
-            String.class,
-            billNo
-        );
     }
 
     public record PurchaseInDraftRequest(String billNo, String sourceOrderNo, String supplierCode, String billDate, String department, String ownerName, String currency, String remark, List<PurchaseInLineRequest> lines) {

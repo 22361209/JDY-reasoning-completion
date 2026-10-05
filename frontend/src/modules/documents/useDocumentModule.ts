@@ -149,6 +149,8 @@ const formStatusByBackendStatus: Record<string, OrderForm["status"]> = {
 
 export function useDocumentModule(config: DocumentModuleOptions, runtime: RuntimeOptions) {
   const usesStockCountProtocol = ["stockCount", "stockCountGain", "stockCountLoss"].includes(config.documentType);
+  // Purchase return lifecycle reloads must reject stale responses as well as explicit review requests.
+  const protectsResponseContext = usesStockCountProtocol || config.documentType === "purchaseReturn";
   const session = useSessionStore();
   const stockCountSessionKey = computed(() => JSON.stringify([session.accountSetId.value, session.masterDataSessionKey.value]));
   let stockCountFormSessionKey = stockCountSessionKey.value;
@@ -156,13 +158,13 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   const stockCountBusy = ref(false);
   let stockCountDisposed = false;
   function invalidateStockCountContext() {
-    if (usesStockCountProtocol) {
+    if (protectsResponseContext) {
       stockCountContextRevision.value += 1;
       stockCountBusy.value = false;
     }
   }
   function captureStockCountRequest() {
-    if (!usesStockCountProtocol) return () => true;
+    if (!protectsResponseContext) return () => true;
     const revision = stockCountContextRevision.value;
     const sessionKey = stockCountSessionKey.value;
     const contents = JSON.stringify(form);
@@ -300,7 +302,7 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   });
 
   watch(stockCountSessionKey, () => {
-    if (!usesStockCountProtocol) return;
+    if (!protectsResponseContext) return;
     invalidateStockCountContext();
     message.value = "登录或账套已变化，请重新打开单据或新增单据。";
   }, { flush: "sync" });
@@ -423,6 +425,12 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         executedQty: documentLineExecutedQty(line),
         remainingQty: config.documentType === "materialReturn" && line.remainingQty == null
           ? undefined : documentLineRemainingQty(line),
+        ...(config.documentType === "purchaseOrder" ? {
+          grossReceivedQty: line.grossReceivedQty,
+          returnedQty: line.returnedQty,
+          netReceivedQty: line.netReceivedQty,
+          pendingReviewQty: line.pendingReviewQty
+        } : {}),
         ...(config.documentType === "materialReturn" ? {
           taskQty: line.taskQty,
           completedQty: line.completedQty,
@@ -457,14 +465,16 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
   async function loadByBillNo(billNo: string, loadedMessage = "") {
     invalidateStockCountContext();
     invalidateLineTargets();
-    if (!usesStockCountProtocol) form.lines = [];
+    if (!protectsResponseContext) form.lines = [];
     const isCurrent = captureStockCountRequest();
     if (usesStockCountProtocol) stockCountBusy.value = true;
     const result = await fetchDocumentDetail(config.documentType, billNo);
     if (!isCurrent()) return false;
     stockCountBusy.value = false;
     if (!result.ok || !result.data) {
-      message.value = result.message || "单据详情加载失败。";
+      message.value = config.documentType === "purchaseReturn" && loadedMessage
+        ? `${loadedMessage}；单据详情刷新失败：${result.message || "请重新打开本单核对。"}`
+        : result.message || "单据详情加载失败。";
       return false;
     }
     if (usesStockCountProtocol && result.data.document.expectedAccountSetId !== session.accountSetId.value) {
@@ -668,6 +678,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     message.value = result.ok ? "审核成功" : result.message;
     if (result.ok) {
       if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
+        if (config.documentType === "purchaseReturn") {
+          form.status = "AUDITED";
+          runtime.clearDirty();
+        }
         await loadByBillNo(form.billNo, "审核成功");
         return;
       }
@@ -716,6 +730,10 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
     message.value = result.ok ? successMessage : result.message;
     if (result.ok) {
       if ((config.reloadAfterLifecycle || usesStockCountProtocol) && form.billNo) {
+        if (config.documentType === "purchaseReturn") {
+          form.status = "DRAFT";
+          runtime.clearDirty();
+        }
         await loadByBillNo(form.billNo, successMessage);
         return;
       }

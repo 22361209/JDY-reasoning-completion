@@ -235,6 +235,9 @@ export interface DocumentDetail {
     targetWarehouseCode?: string;
     qty?: number | string;
     receivedQty?: number | string;
+    grossReceivedQty?: number | string;
+    netReceivedQty?: number | string;
+    pendingReviewQty?: number | string;
     shippedQty?: number | string;
     remainingQty?: number | string;
     availableNoticeQty?: number | string;

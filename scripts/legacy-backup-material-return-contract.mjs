@@ -24,7 +24,7 @@ const otherBackupId = "14100000-0000-4000-8000-000000000002";
 const accountId = "14100000-0000-4000-8000-000000000003";
 const backupSchema = `bk_a141_mig_${runId}`;
 const addedTables = ["production_material_return", "production_material_return_line"];
-const oldNames = [...Array.from({ length: 89 }, (_, index) => `mock_table_${String(index + 1).padStart(3, "0")}`), "stock_count"];
+const oldNames = [...Array.from({ length: 88 }, (_, index) => `mock_table_${String(index + 1).padStart(3, "0")}`), "purchase_return", "stock_count"];
 const clone = (value) => JSON.parse(JSON.stringify(value));
 const sha256 = (value) => createHash("sha256").update(value).digest("hex");
 const mockDigest = (value) => sha256(canonicalLegacyBackupJson(value));
@@ -37,7 +37,7 @@ const report = {
   cases: [],
   limitations: [
     "No database, network, browser, child process or migration is executed.",
-    "The mock uses synthetic tables, OIDs, rows and digests; only V126/V127/V128/V129 use fixed reviewed checksums. Other checksums remain synthetic, and no mock row proves actual Flyway execution.",
+    "The mock uses synthetic tables, OIDs, rows and digests; only V126/V127/V128/V129/V130 use fixed reviewed checksums. Other checksums remain synthetic, and no mock row proves actual Flyway execution.",
     "SQL is observed and answered by a mock. SQL ordering assertions do not prove PostgreSQL syntax, locks, CTAS shape, rollback or data preservation.",
     "Proof, pending and receipt files use the real helper filesystem path; an injected committed response followed by receipt write failure does not prove database commit behavior.",
     "Historical provenance, real restore behavior and transaction semantics require the separately authorized PostgreSQL contract and A141/A151 runs."
@@ -45,7 +45,7 @@ const report = {
 };
 
 // Only the reviewed head rows use real pins; the remaining version*17 values are deliberately synthetic.
-const reviewedChecksums = new Map([["126", -859030951], ["127", 197296285], ["128", 1818653541], ["129", -482538685]]);
+const reviewedChecksums = new Map([["126", -859030951], ["127", 197296285], ["128", 1818653541], ["129", -482538685], ["130", -58723461]]);
 const historyRows = [
   ...readdirSync(path.join(rootDir, "backend/src/main/resources/db/migration")).filter((name) => /^V\d+__.*\.sql$/.test(name)).map((script) => ({ script, type: "SQL" })),
   ...readdirSync(path.join(rootDir, "backend/src/main/java/db/migration")).filter((name) => /^V\d+__.*\.java$/.test(name)).map((name) => ({ script: `db.migration.${name.slice(0, -5)}`, type: "JDBC" }))
@@ -53,7 +53,7 @@ const historyRows = [
   const version = script.match(/V(\d+)__/)[1];
   return { version, description: `MOCK migration ${version}`, type, script, checksum: reviewedChecksums.get(version) ?? Number(version) * 17,
     installed_by: "mock_owner", installed_on: "2026-01-01T00:00:00", execution_time: 0, success: true };
-}).filter((row) => Number(row.version) <= 129).sort((left, right) => Number(left.version) - Number(right.version))
+}).filter((row) => Number(row.version) <= 130).sort((left, right) => Number(left.version) - Number(right.version))
   .map((row, index) => ({ installed_rank: index + 1, ...row }));
 
 function column() {
@@ -92,8 +92,10 @@ function mockState(historical = false, headVersion = 126) {
     database: { name: database, oid: "16384", owner: "10", systemIdentifier: "7414100000000000000" },
     history: clone(historyRows.filter((row) => Number(row.version) <= (historical ? 101 : headVersion))),
     catalog: catalogNames.map((table_name, index) => ({ table_name, restore_order: index + 1 })),
-    templates: [...catalogNames].sort().map((name) => ({ name, columns: !historical && headVersion === 129 && name === "stock_count"
-      ? [column(), { ...column(), name: "baseline_registry", position: 2, typeOid: "3802", storage: "x" }] : [column()] })),
+    templates: [...catalogNames].sort().map((name) => ({ name, columns: !historical && [129, 130].includes(headVersion) && name === "stock_count"
+      ? [column(), { ...column(), name: "baseline_registry", position: 2, typeOid: "3802", storage: "x" }]
+      : !historical && headVersion === 130 && name === "purchase_return"
+        ? [column(), { ...column(), name: "replenishment_basis", position: 2, typeOid: "3802", storage: "x" }] : [column()] })),
     accounts: [account], clientBackends: [],
     targets: [{
       backup: { id: backupId, account_set_id: accountId, account_set_code: account.code, account_set_name: account.name,
@@ -187,7 +189,7 @@ function rejectBeforeMutation(f, runtime, overrides, expected) {
 }
 
 try {
-  for (const headVersion of [126, 127, 128, 129]) run(`V${headVersion} public capture/inspect/prepare/apply and exact receipt repeat`, () => {
+  for (const headVersion of [126, 127, 128, 129, 130]) run(`V${headVersion} public capture/inspect/prepare/apply and exact receipt repeat`, () => {
     const f = fixture(headVersion);
     assert.equal(privateMode(f.proof.filePath), 0o600);
     assert.equal(f.proof.sha256, sha256(readFileSync(f.proof.filePath)));
@@ -300,7 +302,7 @@ try {
     const changes = [
       ["missing V128", (s) => { s.history = s.history.filter((row) => row.version !== "128"); }, /ordered suffix/],
       ["duplicate V129", (s) => { s.history.push({ ...clone(s.history.at(-1)), installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
-      ["future V130", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "130", script: "V130__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["future V131", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "131", script: "V131__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
       ["wrong V129 checksum", (s) => { s.history.at(-1).checksum++; }, /checksum changed/],
       ["wrong V129 script", (s) => { s.history.at(-1).script = "V129__unknown.sql"; }, /script changed/],
       ["wrong V129 type", (s) => { s.history.at(-1).type = "JDBC"; }, /must be SQL/],
@@ -317,6 +319,42 @@ try {
     ];
     for (const [label, mutate, expected] of changes) {
       const candidate = fixture(129);
+      mutate(candidate.current); refreshMockDigests(candidate.current);
+      assert.throws(() => prepare(candidate), expected, label);
+      rejectBeforeMutation(candidate, mockSql(candidate.current, candidate.pendingPath), {}, expected);
+    }
+  });
+
+  run("V130 exact head preserves both old metadata-free tables and rejects drift", () => {
+    const f = fixture(130);
+    const before = clone(f.current.targets[0].schema.tables);
+    const runtime = mockSql(f.current, f.pendingPath);
+    assert.equal(apply(f, runtime).ok, true);
+    for (const name of ["purchase_return", "stock_count"]) {
+      assert.deepEqual(runtime.state.targets[0].schema.tables.find((t) => t.name === name), before.find((t) => t.name === name));
+    }
+    const changes = [
+      ["missing V129", (s) => { s.history = s.history.filter((row) => row.version !== "129"); }, /ordered suffix/],
+      ["duplicate V130", (s) => { s.history.push({ ...clone(s.history.at(-1)), installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["future V131", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "131", script: "V131__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["wrong V130 checksum", (s) => { s.history.at(-1).checksum++; }, /checksum changed/],
+      ["wrong V130 script", (s) => { s.history.at(-1).script = "V130__unknown.sql"; }, /script changed/],
+      ["wrong V130 type", (s) => { s.history.at(-1).type = "JDBC"; }, /must be SQL/]
+    ];
+    for (const [name, metadata] of [["purchase_return", "replenishment_basis"], ["stock_count", "baseline_registry"]]) {
+      const columns = (s) => s.templates.find((t) => t.name === name).columns;
+      changes.push(
+        [`missing ${metadata}`, (s) => { columns(s).pop(); }, /column missing or duplicated/],
+        [`duplicate ${metadata}`, (s) => { columns(s).push(clone(columns(s).at(-1))); }, /column missing or duplicated/],
+        [`nontrailing ${metadata}`, (s) => { columns(s).reverse(); }, /trailing nullable JSONB/],
+        [`old backup already has ${metadata}`, (s) => { s.targets[0].schema.tables.find((t) => t.name === name).columns.push(clone(columns(s).at(-1))); }, /unknown legacy table column shape/]
+      );
+      for (const [key, value] of [["typeOid", "25"], ["typeMod", 1], ["collation", "100"], ["notNull", true], ["default", "'{}'::jsonb"], ["identity", "a"], ["generated", "s"]]) {
+        changes.push([`${metadata} ${key} drift`, (s) => { columns(s).at(-1)[key] = value; }, /trailing nullable JSONB/]);
+      }
+    }
+    for (const [label, mutate, expected] of changes) {
+      const candidate = fixture(130);
       mutate(candidate.current); refreshMockDigests(candidate.current);
       assert.throws(() => prepare(candidate), expected, label);
       rejectBeforeMutation(candidate, mockSql(candidate.current, candidate.pendingPath), {}, expected);

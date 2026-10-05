@@ -20,6 +20,10 @@ export interface SelectablePurchaseOrderLine {
   planDeliveryDate?: string;
   sourceQty: number | string;
   receivedQty?: number | string;
+  grossReceivedQty?: number | string;
+  returnedQty?: number | string;
+  netReceivedQty?: number | string;
+  pendingReviewQty?: number | string;
   remainingQty: number | string;
   unitPrice: number | string;
   amount?: number | string;

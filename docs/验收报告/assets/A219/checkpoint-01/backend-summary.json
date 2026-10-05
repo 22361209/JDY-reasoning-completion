@@ -1,0 +1,1209 @@
+{
+  "projectionVersion": 1,
+  "kind": "backend",
+  "projectedAt": "2026-10-05T08:38:55.439103+00:00",
+  "scope": "A219 completed prerequisite evidence only",
+  "claimsOverallA219Acceptance": false,
+  "projectionMethod": "Explicit allowlist of outcomes, test names, timestamps and source-file hashes; no raw environment, fixture identities or response payloads.",
+  "status": "CROSS_RUN_TARGETED_PASS_WITH_FIVE_OUT01_FAILURES_OPEN",
+  "sources": [
+    {
+      "path": "verification/a219/backend-cross-run-summary.json",
+      "sha256": "f9d4b17584c142991444217526ceda15b93bd24d27185e284b333fab426e8f39",
+      "bytes": 29128,
+      "role": "cross-run accepted index"
+    },
+    {
+      "path": "verification/a219/backend-01/result.json",
+      "sha256": "795ed1305d8fbd38198ee3497b6e983c626f060fdf9754237697dcdbfa90d364",
+      "bytes": 143,
+      "role": "backend-01 runner result"
+    },
+    {
+      "path": "verification/a219/backend-01/intent.json",
+      "sha256": "652cb4f733456a0eb541254345278bd0b21ff6dbe9413d6163b34214ce0c0910",
+      "bytes": 431,
+      "role": "backend-01 selection metadata"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest.xml",
+      "sha256": "a7cec2251b1ab681ffa759c867d3f017d2a66d3dcb11e042418d124f6918edb2",
+      "bytes": 39513,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml",
+      "sha256": "967bf9d39172774d9e299df2f66687f2e8e2b8958c5752cd3bfbf6963a514803",
+      "bytes": 84257,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml",
+      "sha256": "8e59d4d8e041067e7f25d3a4913c62393ac45d71b52b9844feeb837efc0998e3",
+      "bytes": 94354,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest.xml",
+      "sha256": "32019ba737ddf5d70388746468006f2e4e0a154b9f94e05838818fec6a5b5098",
+      "bytes": 118371,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml",
+      "sha256": "2220094134457cf6764003602ac833f69d7e4e7a6389e9fa9f98e5e65226c823",
+      "bytes": 38996,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest.xml",
+      "sha256": "57ada3004e506dc166c2b4838353f8fefa8295dab04c293929e9312b15cd9715",
+      "bytes": 62573,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest.xml",
+      "sha256": "2dffab17e7bc75764dc8e358e9ea0f35110cf944e3049c3a351781a60a68e9da",
+      "bytes": 42789,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-01/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "sha256": "5f3398465444d5dbc26de5d08720c3794754bdd880076e5de53d0a3bf04c732b",
+      "bytes": 46442,
+      "role": "backend-01 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-02/result.json",
+      "sha256": "19931310482335c1e02a9358f2c1453e067ebc50f6612cf4865ed332f6f0b88c",
+      "bytes": 517,
+      "role": "backend-02 runner result"
+    },
+    {
+      "path": "verification/a219/backend-02/intent.json",
+      "sha256": "e11ce7fa688338b41f9e21994c51bc37ed3b7e706089148884e3f8ae874aca4c",
+      "bytes": 384,
+      "role": "backend-02 selection metadata"
+    },
+    {
+      "path": "verification/a219/backend-02/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml",
+      "sha256": "4e9fdf9ac672dce763d95024642e4efd3a8fe9c06f96a118fd7e7d45fd47ed8e",
+      "bytes": 49638,
+      "role": "backend-02 original XML reference only; raw XML excluded"
+    },
+    {
+      "path": "verification/a219/backend-03/result.json",
+      "sha256": "539326c046dca146e3ef8ea640263f283cc7862acc45808a13974eef68399b3f",
+      "bytes": 516,
+      "role": "backend-03 runner result"
+    },
+    {
+      "path": "verification/a219/backend-03/intent.json",
+      "sha256": "138535a52b654489e4ed687a24b7d40d578a275afef8de5430bde3102d691407",
+      "bytes": 384,
+      "role": "backend-03 selection metadata"
+    },
+    {
+      "path": "verification/a219/backend-03/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml",
+      "sha256": "464893deb526cd8b1773479f61c8ec3a9e153be4a8b61275fe8431f072ab2476",
+      "bytes": 46522,
+      "role": "backend-03 original XML reference only; raw XML excluded"
+    }
+  ],
+  "runs": [
+    {
+      "run": "backend-01",
+      "status": "FAIL",
+      "exitCode": 1,
+      "startedAt": 1791187018.1642041,
+      "finishedAt": null,
+      "elapsedSeconds": 56.39,
+      "selection": "A219PurchaseReplenishmentIntegrationTest,PurchaseReturnReplenishmentMigrationIntegrationTest,PurchaseReturnReplenishmentPermissionTest,RedReverseOperationLogIntegrationTest,RedReverseTransactionIntegrationTest,TenantPurchaseChainIsolationTest,A210PurchaseCapabilityIntegrationTest,WriteEndpointPermissionCoverageTest",
+      "suites": [
+        {
+          "name": "com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest",
+          "tests": 3,
+          "assertionFailures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 0.887,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest#detailPreviewAndReviewRequirePurchaseReturnPermissionBeforeServiceOrLock",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest#conflictingDocumentLockPreventsReviewMutation",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest#authorizedPreviewIsReadOnlyAndReviewBindsOriginalVersionTokenAndReasonAfterLock",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest",
+          "tests": 18,
+          "assertionFailures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 5.139,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#requisitionSaveCanRemoveAnIneligibleLineWithoutRewritingRetainedSnapshots",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#generatedRequisitionChecksCurrentCapabilityAndKeepsSourceSnapshot(boolean)[1]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#generatedRequisitionChecksCurrentCapabilityAndKeepsSourceSnapshot(boolean)[2]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[1]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[2]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[3]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[4]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[5]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[6]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[1]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[2]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[3]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[4]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[5]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningAndOrderingNeedPurchaseNotInventoryAndReverseStillReleasesReservations",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[1]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[2]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[3]",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest",
+          "tests": 46,
+          "assertionFailures": 1,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 20.572,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#redDraftAndReturnDraftAreMutuallyExclusive",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#legacyRequiresExplicitReviewAndDoesNotRepostStockOrFinance",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#oneReceiptAndReturnCanRestoreTwoDistinctOriginalOrders",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#autoReturnRestoresOriginalOrderAndAllDirectReads",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#removingDraftSourceAllowsOriginalOrderReverse",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#actualReturnSourceAdapterExcludesRedDraftAndAuditedRed",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#duplicateSourceLinesAreGroupedAndRollbackOverReturn",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#orderCannotReverseWhileAnyAuditedReceiptExistsEvenNetZero",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#actualListAdaptersAgreeForNewReturnHistoricalPendingAndReviewed",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#legacyReverseReauditCannotWashAwayReviewRequirement",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#returnReverseWaitsForSupplementAndRejectsOverfill",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[1]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[2]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[3]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[4]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[5]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[6]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[7]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[8]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[9]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[10]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#duplicateOrChangedBasisLinesInvalidateWholeDocument",
+              "status": "FAIL"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#missingOrderSourceNeverBecomesNoOrder",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#oppositeMultiOrderLineSequenceUsesSameLockOrder",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[1]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[2]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[3]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[4]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[5]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#reviewedReverseAndChangedDraftRequireFreshReview",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#basisPreservesFullNumericEighteenFourQuantity",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#orderReversePreventsConcurrentDraftCreation",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#redSourceIsAbsentFromReturnCandidatesAndCannotSaveReturn",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#receiptDraftSaveLocksOrderAgainstReverse",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#replenishmentBlocksReturnReverseUntilSupplementReversed",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#staleReviewVersionOrQuantitySnapshotCannotCommit",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#receiptDraftProtectsSourceOrderUntilVoided",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#identicalSourceSnapshotCannotReuseTokenUnderDifferentAccountIdentity",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#closedOrderDisplaysNoActionableRemainingButKeepsFacts",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#reverseRedCannotOverfillOrderAfterReplacement",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#sameNumbersInAnotherTenantDoNotShareCredit",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#wrongUuidOrQuantityCannotReuseStoredCredit(String)[1]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#wrongUuidOrQuantityCannotReuseStoredCredit(String)[2]",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#competingSupplementsWaitThenOnlyOneUsesQuota",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#concurrentReturnsWaitThenCannotExceedSource",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#realNoOrderReceiptReturnsNormallyWithoutOrderCredit",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "name": "com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest",
+          "tests": 2,
+          "assertionFailures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 17.422,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest#migrationOnlyAddsUnknownBasisAndPreservesHistoricalPurchaseStockAndPayableFacts",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest#sevenMalformedRegisteredTargetsRejectAndRollbackWithoutChangingAnyFacts",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest",
+          "tests": 10,
+          "assertionFailures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 0.42,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#salesRedAuditLogsDomainEventAfterAllReverseFacts",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#ordinarySalesAuditKeepsGenericAuditWithoutRedDomainEvent",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#purchaseRedDraftWritesOnlyCreateDraftEvent",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#purchaseRedAuditLogsDomainEventAfterAllReverseFacts",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#repeatedPurchaseRedAuditDoesNotWriteDomainEvent",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#failedSalesRedAuditDoesNotWriteDomainEvent",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#failedPurchaseRedAuditDoesNotWriteDomainEvent",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#ordinaryPurchaseAuditKeepsGenericAuditWithoutRedDomainEvent",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#repeatedSalesRedAuditDoesNotWriteDomainEvent",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#salesRedDraftWritesOnlyCreateDraftEvent",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest",
+          "tests": 5,
+          "assertionFailures": 2,
+          "errors": 3,
+          "skipped": 0,
+          "elapsedSeconds": 0.655,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#salesRedAuditCommitsThreeDomainEventsExactlyOnceAndRepeatFailureIsAudited",
+              "status": "ERROR"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedAuditRollsBackAuditInventorySourceStatusFinanceAndDomainEventOnLateFailure",
+              "status": "FAIL"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedAuditCommitsThreeDomainEventsExactlyOnceAndRepeatFailureIsAudited",
+              "status": "ERROR"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#salesRedAuditRollsBackAuditInventorySourceStatusFinanceAndDomainEventOnLateFailure",
+              "status": "FAIL"
+            },
+            {
+              "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedReauditRollsBackWhenTheReversalFactHasBeenSettled",
+              "status": "ERROR"
+            }
+          ]
+        },
+        {
+          "name": "com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest",
+          "tests": 2,
+          "assertionFailures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 0.35,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest#namedWritePoliciesIncludeTheTestOnlyFenceControlBoundary",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest#everyRegisteredApiWriteHandlerHasExactlyOneExplicitAccessSemantic",
+              "status": "PASS"
+            }
+          ]
+        },
+        {
+          "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+          "tests": 3,
+          "assertionFailures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 2.549,
+          "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest#paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest#purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest#purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "counts": {
+        "executed": 89,
+        "passed": 83,
+        "assertionFailures": 3,
+        "errors": 3,
+        "skipped": 0
+      }
+    },
+    {
+      "run": "backend-02",
+      "status": "FAIL",
+      "exitCode": 1,
+      "startedAt": "2026-10-05T08:16:21.702946+00:00",
+      "finishedAt": "2026-10-05T08:16:33.179230+00:00",
+      "elapsedSeconds": 11.476069124997593,
+      "selection": "A219PurchaseReplenishmentIntegrationTest#duplicateOrChangedBasisLinesInvalidateWholeDocument+purchaseRedAuditReverseAndReauditConserveFactsAndRejectDuplicates+purchaseRedAuditAndReverseRollBackEveryTableAfterRealFinanceWrites",
+      "suites": [
+        {
+          "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest",
+          "tests": 3,
+          "assertionFailures": 2,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 5.45,
+          "sourcePath": "verification/a219/backend-02/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#duplicateOrChangedBasisLinesInvalidateWholeDocument",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditAndReverseRollBackEveryTableAfterRealFinanceWrites",
+              "status": "FAIL"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditReverseAndReauditConserveFactsAndRejectDuplicates",
+              "status": "FAIL"
+            }
+          ]
+        }
+      ],
+      "recordedTestSourceSha256": "6ea65f1dc1c581ab348dd7606c6e4c26af2295f6cf7133474ccdc29026ac25f9",
+      "testSourceUnchangedDuringRun": true,
+      "counts": {
+        "executed": 3,
+        "passed": 1,
+        "assertionFailures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "run": "backend-03",
+      "status": "PASS",
+      "exitCode": 0,
+      "startedAt": "2026-10-05T08:19:25.215840+00:00",
+      "finishedAt": "2026-10-05T08:19:37.017866+00:00",
+      "elapsedSeconds": 11.80173854099121,
+      "selection": "A219PurchaseReplenishmentIntegrationTest#duplicateOrChangedBasisLinesInvalidateWholeDocument+purchaseRedAuditReverseAndReauditConserveFactsAndRejectDuplicates+purchaseRedAuditAndReverseRollBackEveryTableAfterRealFinanceWrites",
+      "suites": [
+        {
+          "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest",
+          "tests": 3,
+          "assertionFailures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "elapsedSeconds": 6.384,
+          "sourcePath": "verification/a219/backend-03/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml",
+          "testInstances": [
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#duplicateOrChangedBasisLinesInvalidateWholeDocument",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditAndReverseRollBackEveryTableAfterRealFinanceWrites",
+              "status": "PASS"
+            },
+            {
+              "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditReverseAndReauditConserveFactsAndRejectDuplicates",
+              "status": "PASS"
+            }
+          ]
+        }
+      ],
+      "recordedTestSourceSha256": "ad8a2e27dd705b9ea665fc26c648fdf71861592af4d6b8f18e185f504daaf29d",
+      "testSourceUnchangedDuringRun": true,
+      "counts": {
+        "executed": 3,
+        "passed": 3,
+        "assertionFailures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "acceptedPassInstances": 86,
+  "a219PassInstances": 48,
+  "acceptedPassedTests": [
+    {
+      "name": "com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest#detailPreviewAndReviewRequirePurchaseReturnPermissionBeforeServiceOrLock",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest#conflictingDocumentLockPreventsReviewMutation",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest#authorizedPreviewIsReadOnlyAndReviewBindsOriginalVersionTokenAndReasonAfterLock",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.api.PurchaseReturnReplenishmentPermissionTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#requisitionSaveCanRemoveAnIneligibleLineWithoutRewritingRetainedSnapshots",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#generatedRequisitionChecksCurrentCapabilityAndKeepsSourceSnapshot(boolean)[1]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#generatedRequisitionChecksCurrentCapabilityAndKeepsSourceSnapshot(boolean)[2]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[1]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[2]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[3]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[4]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[5]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#directUuidAndCodeCannotBypassDraftSave(String, String, String, boolean)[6]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[1]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[2]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[3]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[4]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningEntryPointsCannotReuseAProductWhosePurchaseCapabilityWasRemoved(String)[5]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#planningAndOrderingNeedPurchaseNotInventoryAndReverseStillReleasesReservations",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[1]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[2]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest#oldDraftAuditRechecksCurrentFlagsAndRollsBackAllEffects(String, String, String)[3]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A210PurchaseCapabilityIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#redDraftAndReturnDraftAreMutuallyExclusive",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#legacyRequiresExplicitReviewAndDoesNotRepostStockOrFinance",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#oneReceiptAndReturnCanRestoreTwoDistinctOriginalOrders",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#autoReturnRestoresOriginalOrderAndAllDirectReads",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#removingDraftSourceAllowsOriginalOrderReverse",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#actualReturnSourceAdapterExcludesRedDraftAndAuditedRed",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#duplicateSourceLinesAreGroupedAndRollbackOverReturn",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#orderCannotReverseWhileAnyAuditedReceiptExistsEvenNetZero",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#actualListAdaptersAgreeForNewReturnHistoricalPendingAndReviewed",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#legacyReverseReauditCannotWashAwayReviewRequirement",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#returnReverseWaitsForSupplementAndRejectsOverfill",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[1]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[2]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[3]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[4]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[5]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[6]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[7]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[8]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[9]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#everySourceEligibilityAndDisplayedFactInvalidatesReviewSnapshot(String)[10]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#missingOrderSourceNeverBecomesNoOrder",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#oppositeMultiOrderLineSequenceUsesSameLockOrder",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[1]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[2]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[3]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[4]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#malformedBasisNeverGrantsCreditOrThrowsQueryCast(String)[5]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#reviewedReverseAndChangedDraftRequireFreshReview",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#basisPreservesFullNumericEighteenFourQuantity",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#orderReversePreventsConcurrentDraftCreation",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#redSourceIsAbsentFromReturnCandidatesAndCannotSaveReturn",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#receiptDraftSaveLocksOrderAgainstReverse",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#replenishmentBlocksReturnReverseUntilSupplementReversed",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#staleReviewVersionOrQuantitySnapshotCannotCommit",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#receiptDraftProtectsSourceOrderUntilVoided",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#identicalSourceSnapshotCannotReuseTokenUnderDifferentAccountIdentity",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#closedOrderDisplaysNoActionableRemainingButKeepsFacts",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#reverseRedCannotOverfillOrderAfterReplacement",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#sameNumbersInAnotherTenantDoNotShareCredit",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#wrongUuidOrQuantityCannotReuseStoredCredit(String)[1]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#wrongUuidOrQuantityCannotReuseStoredCredit(String)[2]",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#competingSupplementsWaitThenOnlyOneUsesQuota",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#concurrentReturnsWaitThenCannotExceedSource",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#realNoOrderReceiptReturnsNormallyWithoutOrderCredit",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest#migrationOnlyAddsUnknownBasisAndPreservesHistoricalPurchaseStockAndPayableFacts",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest#sevenMalformedRegisteredTargetsRejectAndRollbackWithoutChangingAnyFacts",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.purchase.application.PurchaseReturnReplenishmentMigrationIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#salesRedAuditLogsDomainEventAfterAllReverseFacts",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#ordinarySalesAuditKeepsGenericAuditWithoutRedDomainEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#purchaseRedDraftWritesOnlyCreateDraftEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#purchaseRedAuditLogsDomainEventAfterAllReverseFacts",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#repeatedPurchaseRedAuditDoesNotWriteDomainEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#failedSalesRedAuditDoesNotWriteDomainEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#failedPurchaseRedAuditDoesNotWriteDomainEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#ordinaryPurchaseAuditKeepsGenericAuditWithoutRedDomainEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#repeatedSalesRedAuditDoesNotWriteDomainEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest#salesRedDraftWritesOnlyCreateDraftEvent",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.shared.application.RedReverseOperationLogIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest#namedWritePoliciesIncludeTheTestOnlyFenceControlBoundary",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest#everyRegisteredApiWriteHandlerHasExactlyOneExplicitAccessSemantic",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.system.security.WriteEndpointPermissionCoverageTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest#paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest#purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest#purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+      "acceptedRun": "backend-01",
+      "sourcePath": "verification/a219/backend-01/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#duplicateOrChangedBasisLinesInvalidateWholeDocument",
+      "acceptedRun": "backend-03",
+      "sourcePath": "verification/a219/backend-03/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditAndReverseRollBackEveryTableAfterRealFinanceWrites",
+      "acceptedRun": "backend-03",
+      "sourcePath": "verification/a219/backend-03/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    },
+    {
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditReverseAndReauditConserveFactsAndRejectDuplicates",
+      "acceptedRun": "backend-03",
+      "sourcePath": "verification/a219/backend-03/TEST-com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest.xml"
+    }
+  ],
+  "historicalFailedInstances": [
+    {
+      "run": "backend-01",
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#duplicateOrChangedBasisLinesInvalidateWholeDocument",
+      "originalStatus": "FAIL",
+      "originalFailurePreserved": true,
+      "resolution": "LATER_TARGETED_PASS_ORIGINAL_FAILURE_RETAINED",
+      "acceptedRun": "backend-03"
+    },
+    {
+      "run": "backend-01",
+      "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#salesRedAuditCommitsThreeDomainEventsExactlyOnceAndRepeatFailureIsAudited",
+      "originalStatus": "ERROR",
+      "originalFailurePreserved": true,
+      "resolution": "OPEN_A219_OUT_01",
+      "acceptedRun": null
+    },
+    {
+      "run": "backend-01",
+      "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedAuditRollsBackAuditInventorySourceStatusFinanceAndDomainEventOnLateFailure",
+      "originalStatus": "FAIL",
+      "originalFailurePreserved": true,
+      "resolution": "OPEN_A219_OUT_01",
+      "acceptedRun": null
+    },
+    {
+      "run": "backend-01",
+      "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedAuditCommitsThreeDomainEventsExactlyOnceAndRepeatFailureIsAudited",
+      "originalStatus": "ERROR",
+      "originalFailurePreserved": true,
+      "resolution": "OPEN_A219_OUT_01",
+      "acceptedRun": null
+    },
+    {
+      "run": "backend-01",
+      "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#salesRedAuditRollsBackAuditInventorySourceStatusFinanceAndDomainEventOnLateFailure",
+      "originalStatus": "FAIL",
+      "originalFailurePreserved": true,
+      "resolution": "OPEN_A219_OUT_01",
+      "acceptedRun": null
+    },
+    {
+      "run": "backend-01",
+      "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedReauditRollsBackWhenTheReversalFactHasBeenSettled",
+      "originalStatus": "ERROR",
+      "originalFailurePreserved": true,
+      "resolution": "OPEN_A219_OUT_01",
+      "acceptedRun": null
+    },
+    {
+      "run": "backend-02",
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditAndReverseRollBackEveryTableAfterRealFinanceWrites",
+      "originalStatus": "FAIL",
+      "originalFailurePreserved": true,
+      "resolution": "LATER_TARGETED_PASS_ORIGINAL_FAILURE_RETAINED",
+      "acceptedRun": "backend-03"
+    },
+    {
+      "run": "backend-02",
+      "name": "com.jdy.erp.purchase.application.A219PurchaseReplenishmentIntegrationTest#purchaseRedAuditReverseAndReauditConserveFactsAndRejectDuplicates",
+      "originalStatus": "FAIL",
+      "originalFailurePreserved": true,
+      "resolution": "LATER_TARGETED_PASS_ORIGINAL_FAILURE_RETAINED",
+      "acceptedRun": "backend-03"
+    }
+  ],
+  "unclosedOutOfScope": {
+    "task": "A219-OUT-01",
+    "status": "OPEN_NOT_PASSED",
+    "count": 5,
+    "tests": [
+      {
+        "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#salesRedAuditCommitsThreeDomainEventsExactlyOnceAndRepeatFailureIsAudited",
+        "originalRun": "backend-01",
+        "originalStatus": "ERROR"
+      },
+      {
+        "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedAuditRollsBackAuditInventorySourceStatusFinanceAndDomainEventOnLateFailure",
+        "originalRun": "backend-01",
+        "originalStatus": "FAIL"
+      },
+      {
+        "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedAuditCommitsThreeDomainEventsExactlyOnceAndRepeatFailureIsAudited",
+        "originalRun": "backend-01",
+        "originalStatus": "ERROR"
+      },
+      {
+        "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#salesRedAuditRollsBackAuditInventorySourceStatusFinanceAndDomainEventOnLateFailure",
+        "originalRun": "backend-01",
+        "originalStatus": "FAIL"
+      },
+      {
+        "name": "com.jdy.erp.shared.application.RedReverseTransactionIntegrationTest#purchaseRedReauditRollsBackWhenTheReversalFactHasBeenSettled",
+        "originalRun": "backend-01",
+        "originalStatus": "ERROR"
+      }
+    ],
+    "summary": "Existing RedReverseTransactionIntegrationTest fixture/account-context failures remain unclosed. New owned-tenant A219 coverage does not change their failed outcome."
+  },
+  "observationCounts": {
+    "allRunInstances": 95,
+    "passObservationsIncludingRepeat": 87,
+    "historicalFailedObservations": 8,
+    "uniqueAcceptedPasses": 86
+  },
+  "limits": [
+    "83/89 passed in backend-01, 1/3 in backend-02, 3/3 in backend-03; this is not one clean aggregate run.",
+    "The 48 A219 accepted instances are included within the 86 cross-run accepted instances; do not add them together.",
+    "All original XML files are referenced by SHA only; properties, failure bodies, system-out, system-err and raw logs are excluded.",
+    "Backend-01 original failures and backend-02 original failures are preserved; five OUT01 methods have no accepted PASS.",
+    "Browser, area and full acceptance are outside this projection."
+  ]
+}

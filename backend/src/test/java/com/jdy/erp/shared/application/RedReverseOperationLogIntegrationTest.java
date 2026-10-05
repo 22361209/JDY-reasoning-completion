@@ -21,6 +21,8 @@ import java.util.Map;
 import com.jdy.erp.inventory.application.InventoryPostingCommand.PostingAction;
 import com.jdy.erp.inventory.application.InventoryPostingService;
 import com.jdy.erp.purchase.application.PurchaseInAppService;
+import com.jdy.erp.purchase.application.PurchaseReceiptQuantityService;
+import com.jdy.erp.purchase.application.PurchaseReceiptQuantityService.LockedContext;
 import com.jdy.erp.sales.application.SalesOutAppService;
 import com.jdy.erp.shared.application.ConversionService.SourceExecutionSpec;
 import com.jdy.erp.shared.domain.BillStatus;
@@ -75,6 +77,9 @@ class RedReverseOperationLogIntegrationTest {
     @Mock
     private com.jdy.erp.inventory.application.InventoryTraceLifecycleService inventoryTraceLifecycleService;
 
+    @Mock
+    private PurchaseReceiptQuantityService receiptQuantities;
+
     private SalesOutAppService salesOutAppService;
     private PurchaseInAppService purchaseInAppService;
 
@@ -102,13 +107,13 @@ class RedReverseOperationLogIntegrationTest {
             validationService,
             lifecycleService,
             postingPipeline,
-            conversionService,
             operationLogService,
             numberingService,
             taxAmountCalculator,
             productSnapshotService,
             redReverseGuardService,
-            inventoryTraceLifecycleService
+            inventoryTraceLifecycleService,
+            receiptQuantities
         );
     }
 
@@ -183,17 +188,16 @@ class RedReverseOperationLogIntegrationTest {
 
         purchaseInAppService.audit(RED_BILL_NO);
 
-        InOrder order = inOrder(postingPipeline, conversionService, operationLogService);
+        InOrder order = inOrder(receiptQuantities, lifecycleService, postingPipeline, operationLogService);
+        order.verify(receiptQuantities).lockReceipt(RED_BILL_NO);
+        order.verify(receiptQuantities).receiptDeltas(any(LockedContext.class), eq(false));
+        order.verify(receiptQuantities).guardDeltas(any(LockedContext.class), eq(Map.of(SOURCE_BILL_ID, new BigDecimal("-2"))));
+        order.verify(receiptQuantities).assertReceiptHasNoReturns(SOURCE_BILL_NO);
+        order.verify(lifecycleService).transition(eq("purchase_in"),eq(RED_BILL_NO),eq(BillStatus.DRAFT),eq(BillStatus.AUDITED),anyString(),eq("PURCHASE"),eq("AUDIT"),eq("purchase_in"),anyString());
+        order.verify(receiptQuantities).applyDeltas(any(LockedContext.class), eq(Map.of(SOURCE_BILL_ID, new BigDecimal("-2"))));
         order.verify(postingPipeline).post(argThat(context ->
             InventoryPostingHook.CHANNEL.equals(context.channel()) && "PURCHASE_IN_RED".equals(context.txnType())
         ));
-        order.verify(conversionService).decreaseExecutedQuantity(
-            any(SourceExecutionSpec.class),
-            eq(SOURCE_BILL_ID),
-            eq(1),
-            eq(new BigDecimal("2"))
-        );
-        order.verify(conversionService).refreshSourceStatus(any(SourceExecutionSpec.class), eq(SOURCE_BILL_ID));
         order.verify(postingPipeline).post(argThat(context ->
             FinancePosting.CHANNEL.equals(context.channel()) && "PURCHASE_IN_RED".equals(context.txnType())
         ));
@@ -236,6 +240,7 @@ class RedReverseOperationLogIntegrationTest {
 
     @Test
     void ordinaryPurchaseAuditKeepsGenericAuditWithoutRedDomainEvent() {
+        stubPurchaseLock(ordinaryPurchaseAuditRow(), true);
         when(lifecycleService.transition(
             eq("purchase_in"),
             eq(RED_BILL_NO),
@@ -308,17 +313,7 @@ class RedReverseOperationLogIntegrationTest {
 
     @Test
     void repeatedPurchaseRedAuditDoesNotWriteDomainEvent() {
-        when(lifecycleService.transition(
-            eq("purchase_in"),
-            eq(RED_BILL_NO),
-            eq(BillStatus.DRAFT),
-            eq(BillStatus.AUDITED),
-            anyString(),
-            eq("PURCHASE"),
-            eq("AUDIT"),
-            eq("purchase_in"),
-            anyString()
-        )).thenThrow(new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核"));
+        when(receiptQuantities.lockReceipt(RED_BILL_NO)).thenReturn(new LockedContext(purchaseRedAuditRow(),List.of(),Map.of()));
 
         assertThatThrownBy(() -> purchaseInAppService.audit(RED_BILL_NO))
             .isInstanceOf(ResponseStatusException.class)
@@ -356,6 +351,7 @@ class RedReverseOperationLogIntegrationTest {
     }
 
     private void stubPurchaseRedDraft() {
+        when(receiptQuantities.lockReceipt(SOURCE_BILL_NO)).thenReturn(new LockedContext(purchaseSourceRow(),List.of(),Map.of()));
         when(jdbcTemplate.queryForList(contains("FROM purchase_in"), any(Object[].class)))
             .thenReturn(List.of(purchaseSourceRow()));
         when(numberingService.nextBillNo("purchaseIn")).thenReturn(RED_BILL_NO);
@@ -396,32 +392,26 @@ class RedReverseOperationLogIntegrationTest {
     }
 
     private void stubPurchaseRedAudit(boolean sourceAudited) {
-        when(lifecycleService.transition(
-            eq("purchase_in"),
-            eq(RED_BILL_NO),
-            eq(BillStatus.DRAFT),
-            eq(BillStatus.AUDITED),
-            anyString(),
-            eq("PURCHASE"),
-            eq("AUDIT"),
-            eq("purchase_in"),
-            anyString()
-        )).thenReturn(purchaseRedAuditRow());
+        stubPurchaseLock(purchaseRedAuditRow(), true);
         when(jdbcTemplate.queryForObject(contains("FROM purchase_in"), eq(Integer.class), eq(SOURCE_BILL_ID)))
             .thenReturn(sourceAudited ? 1 : 0);
-        if (!sourceAudited) {
-            return;
-        }
+        if (!sourceAudited) return;
+        when(lifecycleService.transition(eq("purchase_in"),eq(RED_BILL_NO),eq(BillStatus.DRAFT),eq(BillStatus.AUDITED),
+            anyString(),eq("PURCHASE"),eq("AUDIT"),eq("purchase_in"),anyString())).thenReturn(purchaseRedAuditRow());
+        when(jdbcTemplate.queryForObject(contains("SELECT bill_no FROM purchase_in"), eq(String.class),eq(SOURCE_BILL_ID))).thenReturn(SOURCE_BILL_NO);
         when(jdbcTemplate.queryForMap(contains("SELECT COUNT(*) FROM purchase_in_line"), any(Object[].class)))
             .thenReturn(Map.of("sourceCount", 1L, "redCount", 1L));
-        when(jdbcTemplate.queryForList(contains("JOIN purchase_in source"), any(Object[].class)))
-            .thenReturn(List.of());
-        when(jdbcTemplate.queryForList(contains("LEFT JOIN purchase_in_line source_line"), any(Object[].class)))
-            .thenReturn(List.of());
-        when(jdbcTemplate.queryForList(contains("w.code AS \"warehouseCode\""), any(Object[].class)))
-            .thenReturn(List.of(postingLine()));
-        when(jdbcTemplate.queryForList(contains("FROM purchase_order WHERE bill_no"), any(Object[].class)))
-            .thenReturn(List.of(Map.of("id", SOURCE_BILL_ID)));
+        when(jdbcTemplate.queryForList(contains("JOIN purchase_in source"), any(Object[].class))).thenReturn(List.of());
+        when(jdbcTemplate.queryForList(contains("LEFT JOIN purchase_in_line source_line"), any(Object[].class))).thenReturn(List.of());
+        when(jdbcTemplate.queryForList(contains("w.code AS \"warehouseCode\""), any(Object[].class))).thenReturn(List.of(postingLine()));
+    }
+
+    private void stubPurchaseLock(Map<String,Object> row, boolean draft) {
+        var header=new HashMap<>(row); if (draft) header.put("status","DRAFT");
+        var locked=new LockedContext(header,List.of(),Map.of());
+        when(receiptQuantities.lockReceipt(RED_BILL_NO)).thenReturn(locked);
+        when(receiptQuantities.receiptDeltas(locked,false)).thenReturn(row.containsKey("redSourceBillId")
+            ? Map.of(SOURCE_BILL_ID,new BigDecimal("-2")) : Map.of());
     }
 
     private Map<String, Object> redBillDraft() {

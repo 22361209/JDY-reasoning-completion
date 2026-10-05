@@ -90,8 +90,12 @@ public class PurchaseOrderAppService {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    w.code AS "warehouseCode",
                    l.qty,
-                   l.received_qty AS "receivedQty",
-                   GREATEST(0, l.qty - l.received_qty) AS "remainingQty",
+                   q.effective_received_qty AS "receivedQty",
+                   q.remaining_qty AS "remainingQty",
+                   trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
+                   trim_scale(q.total_returned_qty)::text AS "returnedQty",
+                   trim_scale(q.net_received_qty)::text AS "netReceivedQty",
+                   trim_scale(q.pending_review_qty)::text AS "pendingReviewQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    COALESCE(l.supplier_material_code, '') AS "supplierMaterialCode",
@@ -113,9 +117,10 @@ public class PurchaseOrderAppService {
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
             JOIN purchase_order po ON po.id = l.order_id
+            JOIN (%s) q ON q.order_line_id = l.id
             WHERE po.bill_no = ?
             ORDER BY l.line_no
-            """, billNo);
+            """.formatted(PurchaseReceiptQuantityQuery.sql()), billNo);
         var sourceOrderId = String.valueOf(orderRows.get(0).get("id"));
         var enrichedLines = lines.stream().map(line -> {
             var copy = new HashMap<String, Object>(line);
@@ -175,8 +180,12 @@ public class PurchaseOrderAppService {
                    trim(to_char(COALESCE(l.gross_weight_snapshot, p.gross_weight), 'FM9999999990.00')) AS "grossWeight",
                    w.code AS "warehouseCode",
                    l.qty AS "sourceQty",
-                   GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0)) AS "receivedQty",
-                   GREATEST(0, l.qty - GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0))) AS "remainingQty",
+                   q.effective_received_qty AS "receivedQty",
+                   q.remaining_qty AS "remainingQty",
+                   trim_scale(q.gross_received_qty)::text AS "grossReceivedQty",
+                   trim_scale(q.total_returned_qty)::text AS "returnedQty",
+                   trim_scale(q.net_received_qty)::text AS "netReceivedQty",
+                   trim_scale(q.pending_review_qty)::text AS "pendingReviewQty",
                    l.line_close_status AS "lineCloseStatus",
                    l.line_frozen_status AS "lineFrozenStatus",
                    COALESCE(l.supplier_material_code, '') AS "supplierMaterialCode",
@@ -192,24 +201,16 @@ public class PurchaseOrderAppService {
             JOIN purchase_order_line l ON l.order_id = po.id
             JOIN md_product p ON p.id = l.product_id
             LEFT JOIN md_warehouse w ON w.id = l.warehouse_id
-            LEFT JOIN (
-                SELECT pil.source_order_no,
-                       pil.source_line_no,
-                       SUM(pil.qty) AS received_qty
-                FROM purchase_in_line pil
-                JOIN purchase_in pi ON pi.id = pil.bill_id
-                WHERE pi.status = 'AUDITED'
-                GROUP BY pil.source_order_no, pil.source_line_no
-            ) in_qty ON in_qty.source_order_no = po.bill_no AND in_qty.source_line_no = l.line_no
+            JOIN (%s) q ON q.order_line_id = l.id
             WHERE s.code = ?
               AND po.status = ?
               AND po.close_status = 'OPEN'
               AND po.frozen_status = 'NORMAL'
               AND l.line_close_status = 'OPEN'
               AND l.line_frozen_status = 'NORMAL'
-              AND GREATEST(0, l.qty - GREATEST(COALESCE(l.received_qty, 0), COALESCE(in_qty.received_qty, 0))) > 0
+              AND q.remaining_qty > 0 AND NOT q.invalid_basis
             ORDER BY po.bill_date DESC, po.bill_no DESC, l.line_no
-            """, supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
+            """.formatted(PurchaseReceiptQuantityQuery.sql()), supplierCode == null ? "" : supplierCode.trim(), BillStatus.AUDITED.name());
         return Map.of("supplierCode", supplierCode == null ? "" : supplierCode.trim(), "lines", rows);
     }
 
@@ -305,6 +306,9 @@ public class PurchaseOrderAppService {
         }
         var order = orders.get(0);
         var orderId = order.get("id");
+        // The upsert holds the order header lock. Preserve source-line identities
+        // for existing receipt drafts as well as audited downstream documents.
+        requireNoActivePurchaseIn(billNo);
         jdbcTemplate.update("DELETE FROM purchase_order_line WHERE order_id = ?::uuid", orderId);
         var lineNo = 1;
         for (var line : request.lines()) {
@@ -373,7 +377,7 @@ public class PurchaseOrderAppService {
     public Map<String, Object> reverse(String billNo) {
         var normalizedBillNo = validationService.required(billNo, "采购订单单号");
         var order = lockPurchaseOrderForReverse(normalizedBillNo);
-        requireNoAuditedPurchaseIn(normalizedBillNo);
+        requireNoActivePurchaseIn(normalizedBillNo);
         var requisitionSources = lockPurchaseRequisitionSources(purchaseRequisitionDemands(normalizedBillNo));
         var planSources = lockPurchasePlanSourcesForRelease(normalizedBillNo, String.valueOf(order.get("supplierId")));
         var row = lifecycleService.transition(
@@ -685,16 +689,16 @@ public class PurchaseOrderAppService {
         return rows.get(0);
     }
 
-    private void requireNoAuditedPurchaseIn(String billNo) {
+    private void requireNoActivePurchaseIn(String billNo) {
         var count = jdbcTemplate.queryForObject("""
             SELECT COUNT(*)
             FROM purchase_in_line line
             JOIN purchase_in purchase_in ON purchase_in.id = line.bill_id
             WHERE line.source_order_no = ?
-              AND purchase_in.status = 'AUDITED'
+              AND purchase_in.status <> 'VOID'
             """, Integer.class, billNo);
         if (count != null && count > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "已有已审核采购入库，不能反审核采购订单");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "已有未作废采购入库引用，请先处理下游单据后再修改采购订单");
         }
     }
 

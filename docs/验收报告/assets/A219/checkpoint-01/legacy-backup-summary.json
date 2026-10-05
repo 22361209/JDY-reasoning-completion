@@ -1,0 +1,188 @@
+{
+  "projectionVersion": 1,
+  "kind": "legacy backup PostgreSQL contract",
+  "projectedAt": "2026-10-05T08:38:55.439103+00:00",
+  "scope": "A219 completed prerequisite evidence only",
+  "claimsOverallA219Acceptance": false,
+  "projectionMethod": "Explicit allowlist of outcomes, test names, timestamps and source-file hashes; no raw environment, fixture identities or response payloads.",
+  "status": "PASS",
+  "startedAt": "2026-10-05T08:05:30.409Z",
+  "finishedAt": "2026-10-05T08:07:31.120Z",
+  "sources": [
+    {
+      "path": "verification/a219/legacy-pg-01/result.json",
+      "sha256": "3ab08da5b83c9153ac23e67aa527f5cf2275a643ea17424960242533be1f4e4f",
+      "bytes": 163654,
+      "role": "A219 preserved result copy"
+    },
+    {
+      "path": "verification/a209-r5/contract-6e29ed82878d/result.json",
+      "sha256": "74bc06e5ae13240baa68a2375d3ae2086154a65a5ffb370b7bc29d305c807d93",
+      "bytes": 163606,
+      "role": "original 29-case result"
+    },
+    {
+      "path": "verification/a219/legacy-pg-01/intent.json",
+      "sha256": "34a23a0edb4d6c555a7127116a290b4bb5109b35f57d4e708bcb7dbe76421c30",
+      "bytes": 310,
+      "role": "recorded execution intent; runtime fields excluded"
+    }
+  ],
+  "sourceCopyComparison": {
+    "sameParsedJson": true,
+    "sameBytes": false,
+    "note": "Both source hashes are retained; byte differences are formatting only because parsed JSON is equal."
+  },
+  "recordedContractSource": {
+    "path": "scripts/legacy-backup-material-return-pg-contract.mjs",
+    "sha256": "ee32c0f937c7e4a2e7d6137897256044392a15ca5961c6aeaa0826b1bec22fb4",
+    "provenance": "execution intent"
+  },
+  "sourceProof": {
+    "path": "verification/a209-r5/contract-6e29ed82878d/v123-source-proof.json",
+    "sha256": "30ce7a281f2e4d98842a29d6ea15094d8da32f8bd27e737d91ad7e30d1822e91",
+    "historicalVersion": "123",
+    "catalogCount": 90
+  },
+  "cases": [
+    {
+      "name": "v129-legacy-count-column-is-absent-and-current-template-nullable",
+      "status": "PASS"
+    },
+    {
+      "name": "v130-legacy-return-basis-is-absent-and-current-template-nullable",
+      "status": "PASS"
+    },
+    {
+      "name": "cli-inspect-is-review-only",
+      "status": "PASS"
+    },
+    {
+      "name": "no-source-proof",
+      "status": "PASS"
+    },
+    {
+      "name": "no-maintenance-window",
+      "status": "PASS"
+    },
+    {
+      "name": "normal92-not-authorized-legacy",
+      "status": "PASS"
+    },
+    {
+      "name": "damaged92-not-authorized-legacy",
+      "status": "PASS"
+    },
+    {
+      "name": "false-old90-not-authorized-legacy",
+      "status": "PASS"
+    },
+    {
+      "name": "sparse6-not-authorized-legacy",
+      "status": "PASS"
+    },
+    {
+      "name": "sparse3-not-authorized-legacy",
+      "status": "PASS"
+    },
+    {
+      "name": "sparse4-not-authorized-legacy",
+      "status": "PASS"
+    },
+    {
+      "name": "single-missing-table",
+      "status": "PASS"
+    },
+    {
+      "name": "extra-missing-table",
+      "status": "PASS"
+    },
+    {
+      "name": "return-name-is-view",
+      "status": "PASS"
+    },
+    {
+      "name": "backup-registration-drift",
+      "status": "PASS"
+    },
+    {
+      "name": "public-schema-overlap",
+      "status": "PASS"
+    },
+    {
+      "name": "disabled-live-tenant-overlap",
+      "status": "PASS"
+    },
+    {
+      "name": "schema-oid-drift",
+      "status": "PASS"
+    },
+    {
+      "name": "old-table-structure-drift",
+      "status": "PASS"
+    },
+    {
+      "name": "old-table-data-drift",
+      "status": "PASS"
+    },
+    {
+      "name": "public-template-drift",
+      "status": "PASS"
+    },
+    {
+      "name": "v129-registry-default-is-not-compatible",
+      "status": "PASS"
+    },
+    {
+      "name": "v130-replenishment-default-is-not-compatible",
+      "status": "PASS"
+    },
+    {
+      "name": "second-target-preflight-rejection",
+      "status": "PASS"
+    },
+    {
+      "name": "second-target-ddl-transaction-rollback",
+      "status": "PASS"
+    },
+    {
+      "name": "two-proven-old-backups-repaired",
+      "status": "PASS"
+    },
+    {
+      "name": "receipt-bound-repeat",
+      "status": "PASS"
+    },
+    {
+      "name": "repaired-shape-without-receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "forged-receipt",
+      "status": "PASS"
+    }
+  ],
+  "passedCases": 29,
+  "totalCases": 29,
+  "acceptedRepairFacts": {
+    "publicUnchanged": true,
+    "liveTenantUnchanged": true,
+    "unselectedBackupCount": 6,
+    "oldTableCountPerTarget": 90,
+    "newEmptyTableCountPerTarget": 2
+  },
+  "cleanup": {
+    "ok": true,
+    "errors": 0,
+    "remainingDatabases": 0,
+    "remainingRedisKeys": 0,
+    "processesChecked": 1,
+    "allProcessesClosed": true
+  },
+  "limits": [
+    "Contract exercises authorized repair of two proven old backups, including the V129/V130 missing-column compatibility boundaries; it is not a browser test.",
+    "The accepted repair changes the two selected backup shapes by adding two empty tables; whole protected before/after digests are not expected to be identical. Preservation claims are limited to the explicit public/live/unselected/old-table assertions.",
+    "Runtime connection settings, generated database/schema/account identifiers, process identities, fixture records, raw migration histories, receipts and complete before/after snapshots are excluded.",
+    "No browser/current targeted outcome is read or projected."
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "checkpoint": "A219 unfinished",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2598,
+      "sha256": "9acecd89760fd8495bcecc3230a1db8bf6519a67e786f4b6b4f3919b24e5dfd7"
+    },
+    {
+      "path": "backend-summary.json",
+      "bytes": 66291,
+      "sha256": "60f2d791236af7a4a627ecd0640df31299708177405fb908675194b8bbd25fcc"
+    },
+    {
+      "path": "frontend-summary.json",
+      "bytes": 1394,
+      "sha256": "0c06c8c28b8db31fc57a45fc3ed465d8a7d019128bfcf2d4ef15a4571a032380"
+    },
+    {
+      "path": "legacy-backup-summary.json",
+      "bytes": 5410,
+      "sha256": "42ebe27ef9b839a50257d41974f49d4154660e875de5265552c4b49e8d12660e"
+    },
+    {
+      "path": "partial-source-selector.png",
+      "bytes": 138470,
+      "sha256": "e252ca3a26509b266b6caba156f8f75b2ad714639a43ef001897f66d36628bc5",
+      "dimensions": [
+        1920,
+        1080
+      ]
+    },
+    {
+      "path": "reviews/a219-backend-independent-review.md",
+      "bytes": 9987,
+      "sha256": "3b26550f88838117bde2ca1c3c5dcdf34624ef51f86ce25b2b1b623be6bfbcce"
+    },
+    {
+      "path": "reviews/a219-browser-selector-audit.md",
+      "bytes": 14363,
+      "sha256": "d286943f5e56735c95a5a2390058b46e067d325b100dc8f2df68375d81ad6e46"
+    },
+    {
+      "path": "reviews/a219-browser-visual-review-02.md",
+      "bytes": 3610,
+      "sha256": "3455d1fc43eafb961950ae161d46c75d3a7731966321eee42955adfcde8274a4"
+    },
+    {
+      "path": "reviews/a219-dependency-review.md",
+      "bytes": 11592,
+      "sha256": "3fb6b047a4f163141fefceb609318bda5961297fd43e1de82007b880a5debfd8"
+    },
+    {
+      "path": "reviews/a219-frontend-independent-review.md",
+      "bytes": 10752,
+      "sha256": "55205b9107136dcb03def1194436d2b0f7b0ea433813c8620f170c5737f20820"
+    },
+    {
+      "path": "reviews/a219-popup-script-review.md",
+      "bytes": 4036,
+      "sha256": "0da06ff90c53db01c4fb2e3105ff78eb0a3987767b9de78d8515c3b1733b4965"
+    },
+    {
+      "path": "reviews/a219-red-test-independent-review.md",
+      "bytes": 8327,
+      "sha256": "e82717f61baeb883673f10a1d00a5e6ef032c94d4c2d9ff82e0757985b67ad68"
+    },
+    {
+      "path": "reviews/a219-screenshot-scroll-review.md",
+      "bytes": 4423,
+      "sha256": "fce635cb81dd3568b7b844668ddefc994f0146c0c99cfbeb7394e7aacfdfe835"
+    },
+    {
+      "path": "reviews/a219-selector-timeout-review.md",
+      "bytes": 9348,
+      "sha256": "9b0fa5ad313a1580159309e6a4a7fe826d37cb9dc447edbb84164698e06976cd"
+    },
+    {
+      "path": "runtime-summary.json",
+      "bytes": 529,
+      "sha256": "ee252d36ade405093ca76090a0d459329850f1ef4dfbf3fd4dfa3f01597fdb7c"
+    },
+    {
+      "path": "targeted-01-closure-summary.json",
+      "bytes": 968,
+      "sha256": "40c764cbdee3d7d67ed9c4172d22b174a9a5e3486270c69cc0df0f845ed5f801"
+    },
+    {
+      "path": "targeted-02-closure-summary.json",
+      "bytes": 1140,
+      "sha256": "aa791e200f25d1e9892b0aa73117e2bc3ccf10aed69b770cd983318c5f0ab05f"
+    },
+    {
+      "path": "vue-context-summary.json",
+      "bytes": 31572,
+      "sha256": "f83b0241160cf5821e43cd2f02f9de6625819c69a387197fa2518407047ef2c2"
+    }
+  ],
+  "checkedFiles": 18,
+  "sensitivePatternFindings": [],
+  "limitations": [
+    "One partial screenshot preserves an original failed run; its horizontally clipped quantity columns are not accepted as visible evidence.",
+    "No original Surefire environment XML or private identity/credential payload is archived."
+  ],
+  "scannedAt": "2026-10-05T08:49:47.887862+00:00"
+}

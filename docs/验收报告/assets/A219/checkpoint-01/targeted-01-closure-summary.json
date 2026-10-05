@@ -1,0 +1,32 @@
+{
+  "runId": "095b9c348e3e45c48d41f5e970693803",
+  "childRun": "A219-b542c1fc83b9a0c6",
+  "ok": false,
+  "passedBusinessAssertions": 9,
+  "screenshots": 0,
+  "failure": "Supplier candidate menu remained open after asynchronous lookup; query click intercepted. Script did not wait for and select the actual supplier candidate.",
+  "parentClosure": {
+    "setup": true,
+    "identity": true,
+    "auxiliary": true,
+    "process": true,
+    "docker": true,
+    "integrity": true,
+    "secret": true,
+    "postflight": true,
+    "release": true
+  },
+  "childCleanup": [
+    {
+      "label": "main",
+      "ok": true,
+      "businessRemoved": true,
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "documentLocksReleased": true,
+      "errors": []
+    }
+  ],
+  "childResultSha256": "967051e944dec3f2d2f538a7e0500d05ca6fb8d5ed45b442fec39f319faa7e29",
+  "retryScope": "Only A219 browser script after real candidate selection fix; no backend/build rerun."
+}
