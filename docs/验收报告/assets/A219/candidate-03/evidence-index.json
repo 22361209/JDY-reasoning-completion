@@ -1,0 +1,22 @@
+{
+  "kind": "PREFULL_READINESS_ONLY",
+  "checkedAt": "2026-10-05T14:33:41.772444+00:00",
+  "files": [
+    {
+      "path": "a219-necessary28-coverage.json",
+      "bytes": 49585,
+      "sha256": "db71ea004801743ea598c761840f5c6b4953b99fd2fc5d44e95d5639c6e34d3f",
+      "source": "/tmp/a219-necessary28-coverage.json"
+    },
+    {
+      "path": "a219-prefull-readiness-review.md",
+      "bytes": 7338,
+      "sha256": "023d74ab0d1cd6ddec78dcf9c927bead895a329bee41e0017829409105647e77",
+      "source": "/tmp/a219-prefull-readiness-review.md"
+    }
+  ],
+  "copyHashesJsonAndCredentialPatternsChecked": true,
+  "findings": [],
+  "fullExecuted": false,
+  "mainAccepted": false
+}
