@@ -1,0 +1,2145 @@
+{
+  "task": "A216",
+  "generatedAt": "2026-10-05T00:17:57.526139+00:00",
+  "reviewer": "a216_review",
+  "mode": "read-only applicability review; no gate execution",
+  "baseHead": "aecddf8d",
+  "A215AcceptedCommit": "f9abb2f0",
+  "counts": {
+    "expected": 38,
+    "currentRunRequired": 20,
+    "carryForward": 18
+  },
+  "all38": [
+    "scripts/a59-formal-login-regression.mjs",
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a40-production-document-pdf-regression.mjs",
+    "scripts/a46-document-print-template-regression.mjs",
+    "scripts/a53-production-red-source-print-regression.mjs",
+    "scripts/a64-production-red-source-ui-regression.mjs",
+    "scripts/a114-production-plan-snapshot-regression.mjs",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a118-outsourcing-chain-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs",
+    "scripts/a152-material-scrap-ui-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a184-a166-usability-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs"
+  ],
+  "currentRunRequired": [
+    "scripts/a40-production-document-pdf-regression.mjs",
+    "scripts/a46-document-print-template-regression.mjs",
+    "scripts/a53-production-red-source-print-regression.mjs",
+    "scripts/a64-production-red-source-ui-regression.mjs",
+    "scripts/a114-production-plan-snapshot-regression.mjs",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a118-outsourcing-chain-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "scripts/a152-material-scrap-ui-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs"
+  ],
+  "carryForward": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "b2ee530abca94183a3aa89ffca2361b3",
+      "priorParentOk": true,
+      "priorScriptResult": {
+        "script": "scripts/a59-formal-login-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 7669,
+        "startedAt": "2026-10-04T22:28:10.601Z",
+        "finishedAt": "2026-10-04T22:28:18.270Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/area-a59-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "dc1494c690e9181e51870a843f80db3dfe7d827ae4b73b1838e63f0871737596",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/a59.json",
+      "retainedEvidenceSha256": "5b0d0e60dc74902899660988a53366d6258af3d066c7230c8fd537dab84dd6f2",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "currentScriptSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "sourceAndInputReason": "正式登录/managed-users会话路径；认证和身份工具未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a90-numbering-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 10417,
+        "startedAt": "2026-10-04T22:39:23.554Z",
+        "finishedAt": "2026-10-04T22:39:33.971Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "currentScriptSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "sourceAndInputReason": "销售单编号路径；NumberingService/销售保存未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a85-finance-posting-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 38071,
+        "startedAt": "2026-10-04T22:39:34.193Z",
+        "finishedAt": "2026-10-04T22:40:12.264Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "currentScriptSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "sourceAndInputReason": "销售/采购出入库及收付款过账；本包未改共享PostingPipeline或相关业务服务。",
+      "directReadInputPins": [
+        {
+          "path": "frontend/src/components/DataListPage.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "currentSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/catalog.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "currentSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a86-other-stock-in-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 35082,
+        "startedAt": "2026-10-04T22:40:12.484Z",
+        "finishedAt": "2026-10-04T22:40:47.566Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "currentScriptSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "sourceAndInputReason": "其他入库页面及服务；本包未改共享文档或其他入库。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a87-other-stock-out-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 42919,
+        "startedAt": "2026-10-04T22:40:47.788Z",
+        "finishedAt": "2026-10-04T22:41:30.707Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "currentScriptSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "sourceAndInputReason": "其他出库页面及服务；本包未改共享文档或其他出库。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 9220,
+        "startedAt": "2026-10-04T22:41:30.928Z",
+        "finishedAt": "2026-10-04T22:41:40.148Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "currentScriptSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "sourceAndInputReason": "销售出库选源；SalesOrder/SalesOut与共享选源未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/sales-pages.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "currentSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a94-tax-amount-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 7111,
+        "startedAt": "2026-10-04T22:41:40.365Z",
+        "finishedAt": "2026-10-04T22:41:47.476Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "currentScriptSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "sourceAndInputReason": "销售/采购单据税额；TaxAmountCalculator及对应写接口未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/entry-table-actions.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "currentSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a105-bill-lifecycle-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 25730,
+        "startedAt": "2026-10-04T22:41:47.698Z",
+        "finishedAt": "2026-10-04T22:42:13.428Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "currentScriptSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "sourceAndInputReason": "销售订单/销售出库生命周期；BillLifecycleService/Policy及对应服务未改。",
+      "directReadInputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "currentSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "currentSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+          "currentSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+          "currentSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "currentSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "currentSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+          "currentSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "currentSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+          "currentSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "currentSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "currentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+          "currentSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "currentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/app/App.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "currentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/components/DataListPage.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "currentSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a01362c81180d4e45f04bcfbf3ebba3d82a13c2fc73e5efc3bba76370be338b9",
+          "currentSha256": "a01362c81180d4e45f04bcfbf3ebba3d82a13c2fc73e5efc3bba76370be338b9",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "5bcd8d36f759e390e347974f7664040faff210d4dcca36bd304af8237e61d905",
+          "currentSha256": "5bcd8d36f759e390e347974f7664040faff210d4dcca36bd304af8237e61d905",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 10676,
+        "startedAt": "2026-10-04T22:42:13.648Z",
+        "finishedAt": "2026-10-04T22:42:24.324Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "currentScriptSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "sourceAndInputReason": "销售发货通知预留；DeliveryNotice/SalesOut/共享库存未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a110-table-display-brand-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 6883,
+        "startedAt": "2026-10-04T22:42:24.546Z",
+        "finishedAt": "2026-10-04T22:42:31.429Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "currentScriptSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "sourceAndInputReason": "销售表格展示/品牌；共享表格和销售文档未改，局部生产任务CSS不影响。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a176-uat-defects-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 2315,
+        "startedAt": "2026-10-04T22:42:31.645Z",
+        "finishedAt": "2026-10-04T22:42:33.960Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "currentScriptSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "sourceAndInputReason": "只读静态合同仅systemApi/App/MasterDataRecordPage/masterCandidateApi；全部输入未改。",
+      "directReadInputPins": [
+        {
+          "path": "frontend/src/app/App.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "currentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+          "currentSha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/services/masterCandidateApi.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "currentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/services/systemApi.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40",
+          "currentSha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a179-warehouse-selector-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 2344,
+        "startedAt": "2026-10-04T22:42:34.177Z",
+        "finishedAt": "2026-10-04T22:42:36.521Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "currentScriptSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "sourceAndInputReason": "只读仓库候选合同；实际读取列表/共享单据/销售/采购/委外/主数据候选源码，全未改。",
+      "directReadInputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+          "currentSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "currentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/app/documentModel.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+          "currentSha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "currentSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/master-data/product/fields.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+          "currentSha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/master-data/registry.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+          "currentSha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "d9d244f982b0941361380e437ea35b45ac0fa807f9523a6d8ee1409ddb7d354c",
+          "currentSha256": "d9d244f982b0941361380e437ea35b45ac0fa807f9523a6d8ee1409ddb7d354c",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+          "currentSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "156b9e9a71a88ca2b1b535002544a1bb6d0ed112e5e0d95a71f288efc17218ef",
+          "currentSha256": "156b9e9a71a88ca2b1b535002544a1bb6d0ed112e5e0d95a71f288efc17218ef",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+          "currentSha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "currentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+          "currentSha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/services/masterCandidateApi.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "currentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 2277,
+        "startedAt": "2026-10-04T22:42:36.743Z",
+        "finishedAt": "2026-10-04T22:42:39.020Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "currentScriptSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "sourceAndInputReason": "只读仓库初始筛选合同；useDocumentModule/useSalesOutDocument/EntryTable三输入全未改。",
+      "directReadInputPins": [
+        {
+          "path": "frontend/src/components/EntryTable.vue",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "currentSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "currentSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "unchanged": true
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "currentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "corresponding existing sales/finance/inventory/system service and unchanged shared components"
+      ]
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 179981,
+        "startedAt": "2026-10-04T22:54:29.344Z",
+        "finishedAt": "2026-10-04T22:57:29.325Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "currentScriptSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "sourceAndInputReason": "库存来源迁移/备份形状与独立启动，无生产任务或领料业务写接口。A215已经在V129后执行；迁移/数据库迁移启动/备份服务和工具输入均未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "backend/src/main/resources/db/migration",
+        "backend/src/main/java/db/migration",
+        "backend/src/main/java/com/jdy/erp/system/application"
+      ]
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a184-a166-usability-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 7012,
+        "startedAt": "2026-10-04T22:57:35.021Z",
+        "finishedAt": "2026-10-04T22:57:42.033Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+      "currentScriptSha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+      "sourceAndInputReason": "物料名称/BOM候选竞态和期初库存页面；不打开ProductionTaskForm，不调用task/issue保存。共享列表、选择器、期初库存组件自A215未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "frontend/src/modules/master-data",
+        "frontend/src/modules/production/bom",
+        "frontend/src/modules/inventory/opening-stock",
+        "frontend/src/components/MasterDataSelectorDialog.vue"
+      ]
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a186-selector-bom-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 10610,
+        "startedAt": "2026-10-04T22:57:42.252Z",
+        "finishedAt": "2026-10-04T22:57:52.862Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "currentScriptSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "sourceAndInputReason": "销售/委外候选与mock生产计划保存和BOM查询；无任务表单/任务保存/领料保存路径。计划表单及通用选择器未改；productionApi仅加TS类型。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "frontend/src/modules/production/production-plan/ProductionPlanForm.vue",
+        "frontend/src/modules/sales",
+        "frontend/src/modules/outsourcing",
+        "frontend/src/components"
+      ]
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "93603076d7584a5b866ea4d28415ddcd",
+      "priorParentOk": false,
+      "priorScriptResult": {
+        "script": "scripts/a198-database-pagination-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 75165,
+        "startedAt": "2026-10-04T22:58:09.810Z",
+        "finishedAt": "2026-10-04T22:59:24.975Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/inventory-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "retainedEvidenceSha256": "224ef50027a6acd110990f9d2e9f085c400c0799ca45efd6b01fb9da845bc11c",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "currentScriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "sourceAndInputReason": "605条自有物料的列表/候选数据库分页、权限及清理；未调用task/issue保存。列表后端、共享列表前端及主数据未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "backend/src/main/java/com/jdy/erp/system/application/list",
+        "frontend/src/components/DataListPage.vue",
+        "frontend/src/modules/master-data"
+      ]
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "decision": "carry-forward-A215-PASS",
+      "priorParentRunId": "c20aa5f00129450bb4da8df727aaf85d",
+      "priorParentOk": true,
+      "priorScriptResult": {
+        "script": "scripts/a151-material-scrap-migration-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 206967,
+        "startedAt": "2026-10-04T23:24:51.608Z",
+        "finishedAt": "2026-10-04T23:28:18.575Z"
+      },
+      "originalParentFile": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a215/direct-system-01/parent-result.json",
+      "originalParentSha256FromArchivedBinding": "22481481d9f4c33544340c9e98418646d5374c91b20107a6ed7d044831dd08b6",
+      "originalRawFileReread": false,
+      "retainedEvidenceFile": "docs/验收报告/assets/A215/integration/direct-system-01.json",
+      "retainedEvidenceSha256": "335da848869503d29b8e3b8b7ebc221df1dfb0b19ebeca8e74c7a31f4e668d97",
+      "retainedEvidenceIsSafeProjection": true,
+      "sourceScriptSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "currentScriptSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "sourceAndInputReason": "V108及当前迁移头备份兼容；A215在V129后实跑，本包无迁移/恢复源码变更，旧备份兼容helper未改。",
+      "directReadInputPins": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "currentSha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        }
+      ],
+      "additionalDependencyScopes": [
+        "backend/src/main/resources/db/migration",
+        "backend/src/main/java/db/migration",
+        "scripts/helpers/legacy-backup-material-return-compatibility.mjs"
+      ]
+    }
+  ],
+  "migrationInputPins": [
+    {
+      "path": "backend/src/main/resources/db/migration/V100__employee_financial_account_master_data.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "bf7bf8dd6ea0085f2c1a22e216c4bd318ea9a129a0d8fc0e608dd80b184a2a22",
+      "currentSha256": "bf7bf8dd6ea0085f2c1a22e216c4bd318ea9a129a0d8fc0e608dd80b184a2a22",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V101__session_account_scope_authority.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "23ae6cbc2791f3d8febac72a98c91cac43861b544032026f476e94d129e978a2",
+      "currentSha256": "23ae6cbc2791f3d8febac72a98c91cac43861b544032026f476e94d129e978a2",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V102__formal_receipt_payment_documents.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "b30d6e24d283fd191f7896ffda885aa01ec5dc726fc2a4b412e62e1cfece6810",
+      "currentSha256": "b30d6e24d283fd191f7896ffda885aa01ec5dc726fc2a4b412e62e1cfece6810",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V103__sales_return_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+      "currentSha256": "c947d34775a8ac71048e9c48e4cba380435056c7b0f9a8bbd288d3d4a1adbc33",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V104__master_data_excel_import.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "8db059956bc08dbf3889e46f8ba596d4b1ea8c1588619b1d0e565be76bb01615",
+      "currentSha256": "8db059956bc08dbf3889e46f8ba596d4b1ea8c1588619b1d0e565be76bb01615",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V105__numbering_rule_reliability.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2",
+      "currentSha256": "c38985f32760888d379e69ec71bee71c2a08cfdce302ed6be570b40b48c244a2",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V106__inventory_source_trace.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+      "currentSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+      "currentSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+      "currentSha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V109__cash_transfer_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "ebc0aff46d283191012877abec2855809d16332ef018abb627340525b689a691",
+      "currentSha256": "ebc0aff46d283191012877abec2855809d16332ef018abb627340525b689a691",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V10__red_reversal_source_links.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "589becbba07919dc5cef58d5b4abe14f64f03db38d482e77f848148016fe1425",
+      "currentSha256": "589becbba07919dc5cef58d5b4abe14f64f03db38d482e77f848148016fe1425",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V110__production_plan_multi_line.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118",
+      "currentSha256": "9cb9b6155e77a047e91ec3328aa28996835e5ff96d2e63ef3567b06939887118",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V111__multilevel_production_purchase_planning.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157",
+      "currentSha256": "67834d67791fbe5906f6772b2cda49b21af9a122b607c8005a26880f44574157",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V112__recalculate_purchase_plan_reservations.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "2cf9d6e02581f83d0790ba6eecc55e9ee965eaa4e32064b1c24b8e6636847b49",
+      "currentSha256": "2cf9d6e02581f83d0790ba6eecc55e9ee965eaa4e32064b1c24b8e6636847b49",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V113__recalculate_backup_purchase_plan_reservations.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "6f919813ed068f7748057b79bcdf98de499dcea6e2ac868c4b5c8ed9877354a2",
+      "currentSha256": "6f919813ed068f7748057b79bcdf98de499dcea6e2ac868c4b5c8ed9877354a2",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V114__product_name_master_data.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "951393e99fb8fc93921cca7eea5008820a32c8e3eccbe51021cf53838a0d232e",
+      "currentSha256": "951393e99fb8fc93921cca7eea5008820a32c8e3eccbe51021cf53838a0d232e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V115__purchase_plan_to_order_source_trace.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "901dd3c9f4dc476ef65ac0efbcf8a60bb5f37e4ae395ed57bec27a61f1b0d736",
+      "currentSha256": "901dd3c9f4dc476ef65ac0efbcf8a60bb5f37e4ae395ed57bec27a61f1b0d736",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V116__purchase_plan_price_snapshots.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "cbadcfc1909adc75e0a31dd499210218acb7b6fe49152917ef516c2b776d1ceb",
+      "currentSha256": "cbadcfc1909adc75e0a31dd499210218acb7b6fe49152917ef516c2b776d1ceb",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V117__uat_lifecycle_and_purchase_remark.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "3df66992c2283ec1a2e5a31e06a22f5900c52e564398c50e2b5ccf14dc2542fe",
+      "currentSha256": "3df66992c2283ec1a2e5a31e06a22f5900c52e564398c50e2b5ccf14dc2542fe",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V118__harden_payable_reversal_and_transfer_version.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "7da16c6c7f62c286ee986e9a6ea2f51a479ebe5fb8a978a0504a14f9a5223876",
+      "currentSha256": "7da16c6c7f62c286ee986e9a6ea2f51a479ebe5fb8a978a0504a14f9a5223876",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "7ea4e13e0f0c86800085935768b91def16d570191f7f7318368eed7f12005f65",
+      "currentSha256": "7ea4e13e0f0c86800085935768b91def16d570191f7f7318368eed7f12005f65",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V11__list_filter_presets.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "539a8af3492d905c99e9c40458b6d2365499384bc6b5279830502d257cbc4e8d",
+      "currentSha256": "539a8af3492d905c99e9c40458b6d2365499384bc6b5279830502d257cbc4e8d",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V120__red_payable_reversal_shape_guard.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "58e7aa8564255e3713eaa0d4144c5a83a5e5f9b6b1cc177d55dd917758f27e59",
+      "currentSha256": "58e7aa8564255e3713eaa0d4144c5a83a5e5f9b6b1cc177d55dd917758f27e59",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V121__production_inventory_header_remarks.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "51ae101b120f1feaa6464c4ef5a5ca9cb0b2b0b14c80be9946c0a9db2f1bf9cf",
+      "currentSha256": "51ae101b120f1feaa6464c4ef5a5ca9cb0b2b0b14c80be9946c0a9db2f1bf9cf",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V122__standard_document_header_remarks.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "bec79dffb7fd94ca3320de92772227ccb7fad78c43573053d117cf041f5c10c3",
+      "currentSha256": "bec79dffb7fd94ca3320de92772227ccb7fad78c43573053d117cf041f5c10c3",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V123__production_line_remark_snapshots.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "946a2ecabfc552473107448ac8861cf43b5be580506507583386b48bbd17d4d1",
+      "currentSha256": "946a2ecabfc552473107448ac8861cf43b5be580506507583386b48bbd17d4d1",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V125__production_material_return.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63",
+      "currentSha256": "90d63d6aab81579b2823ae0a67c537c80b7a018bcddf42250dc143940f550a63",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V126__normalize_material_return_status_constraint.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+      "currentSha256": "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V127__product_name_import_type.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "9967fa0c9f6196f1ece73b3bd07623bdce1ca9c7b47c265114b1873814af1f11",
+      "currentSha256": "9967fa0c9f6196f1ece73b3bd07623bdce1ca9c7b47c265114b1873814af1f11",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V128__account_set_inventory_activation.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763",
+      "currentSha256": "269380f02f3cacd0e04a859ee134ec7c5e684b00d50d1c60fd07cfcd7a6a8763",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+      "currentSha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V12__print_templates.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "8a7ab2841a715fe1469a14138b1318ded6820a0929f38423adb0e274922762b4",
+      "currentSha256": "8a7ab2841a715fe1469a14138b1318ded6820a0929f38423adb0e274922762b4",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V13__list_filter_preset_defaults.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "1a37dda2747d71f322e7b5f52736b535806545abcc50ff694d9ec78d7aee940b",
+      "currentSha256": "1a37dda2747d71f322e7b5f52736b535806545abcc50ff694d9ec78d7aee940b",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V14__operation_log_default_preset_status.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "7f1376e8ecfd7a5deed7df50ed03284c50069a7836ba9f14c8c736472e6a40ad",
+      "currentSha256": "7f1376e8ecfd7a5deed7df50ed03284c50069a7836ba9f14c8c736472e6a40ad",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V15__list_filter_preset_role_scope.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "e19b9146431d25722b301b3196266aab59a3edc9a2fd14ad36a9a80cdb0eb559",
+      "currentSha256": "e19b9146431d25722b301b3196266aab59a3edc9a2fd14ad36a9a80cdb0eb559",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V16__list_filter_preset_user_scope.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "53f53400b089d66afc9bd4811aa86c08551617f215d602df6d1804a3e314a8b6",
+      "currentSha256": "53f53400b089d66afc9bd4811aa86c08551617f215d602df6d1804a3e314a8b6",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V17__print_template_role_scope.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "80afe6453993ed5e259542cc38a9accbbec46b8054ebe4d60884173b46aac753",
+      "currentSha256": "80afe6453993ed5e259542cc38a9accbbec46b8054ebe4d60884173b46aac753",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V18__production_red_source_links.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "ca161706035c612d7720e0234e0020b34e5367a24bc0c61128f1ac60851d8699",
+      "currentSha256": "ca161706035c612d7720e0234e0020b34e5367a24bc0c61128f1ac60851d8699",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V19__permission_catalog.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "b6810f7699a158005865dfe91e4291d407779553188f8ffd317b9b4d3585460a",
+      "currentSha256": "b6810f7699a158005865dfe91e4291d407779553188f8ffd317b9b4d3585460a",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V1__baseline.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+      "currentSha256": "b9e1c4f50b5648d8f2a940779808a8b1dbd8c3ad0c1dba88b6c34c61e5bb6352",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V20__local_login_users.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f",
+      "currentSha256": "c5c59351c223e7c3fe67e1c44db3369db0a85e9f8641581d5c390f3381d6841f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V21__login_lock_audit.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "d83e618de123d5fd7174e96151adf298e5ea397033d2b81845302004f21706ac",
+      "currentSha256": "d83e618de123d5fd7174e96151adf298e5ea397033d2b81845302004f21706ac",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V22__print_template_page_settings.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "32a44f6dea2d140f27a4634838e1ec17c90e3b0d132fb6bf5a1544aeb427d1bd",
+      "currentSha256": "32a44f6dea2d140f27a4634838e1ec17c90e3b0d132fb6bf5a1544aeb427d1bd",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V23__password_reset_requests.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "fd5b1dbf95c840c722277bd346691ae8dd84c260a41d24d65ff7b457cbb9e00f",
+      "currentSha256": "fd5b1dbf95c840c722277bd346691ae8dd84c260a41d24d65ff7b457cbb9e00f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V24__single_active_session.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "c25147e4efc55e0163b412e81301b1eeed39cd1cc36aa7640069498f7d32c6d4",
+      "currentSha256": "c25147e4efc55e0163b412e81301b1eeed39cd1cc36aa7640069498f7d32c6d4",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V25__security_settings.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "373d28350daf1dcd45b72c919f38e65b9e620fd8c3edf08827397f30de1365e4",
+      "currentSha256": "373d28350daf1dcd45b72c919f38e65b9e620fd8c3edf08827397f30de1365e4",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V26__session_timeout_setting.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "e447d1f7ee0b5e83a58abd9214a390352367f4023a1b46bbdda837497be30bed",
+      "currentSha256": "e447d1f7ee0b5e83a58abd9214a390352367f4023a1b46bbdda837497be30bed",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V27__password_policy_settings.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "010bb55fecf6e2414a749a4a174ac80fc668790e06e1909810bbc2d97d61edcf",
+      "currentSha256": "010bb55fecf6e2414a749a4a174ac80fc668790e06e1909810bbc2d97d61edcf",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V28__notification_outbox.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a7d7c39ad5d0315e75ecb8904d750a6d4dee8edb64277f31d69320ba6130830f",
+      "currentSha256": "a7d7c39ad5d0315e75ecb8904d750a6d4dee8edb64277f31d69320ba6130830f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V29__notification_retry_fields.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "eb2d671fe937d4830554dd22b200f237a07b44f71804384e014f8c8e7a8e6a18",
+      "currentSha256": "eb2d671fe937d4830554dd22b200f237a07b44f71804384e014f8c8e7a8e6a18",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V2__master_data_seed.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "currentSha256": "853faa0ec63636783bf6684ada7364013b0b0f587f5cf785f09d971496413fa0",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V30__notification_provider_receipts.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "df2ad336c1ddbacf2900fb59afa44a4aed56a9628a3719865e4bda185d386821",
+      "currentSha256": "df2ad336c1ddbacf2900fb59afa44a4aed56a9628a3719865e4bda185d386821",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V31__notification_provider_settings.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "2c1187f51d6b5a7f9ca7ba32f7b864edbcb67e17a3849df5e9ad7312b94dc42a",
+      "currentSha256": "2c1187f51d6b5a7f9ca7ba32f7b864edbcb67e17a3849df5e9ad7312b94dc42a",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V32__other_stock_in_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "ee8000d02e444bec6ffe7850e0cf071673bf69d8bbf1ec3827078aae4fa2042a",
+      "currentSha256": "ee8000d02e444bec6ffe7850e0cf071673bf69d8bbf1ec3827078aae4fa2042a",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V33__other_stock_out_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "7591c018f5904f2433727d9ef851a602fb26310a685da5b5f531099ff3b4a165",
+      "currentSha256": "7591c018f5904f2433727d9ef851a602fb26310a685da5b5f531099ff3b4a165",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V34__stock_transfer_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "75c7592763d411557f7b5508f8e930ff71da161095713d4e28d80c019d9a9e04",
+      "currentSha256": "75c7592763d411557f7b5508f8e930ff71da161095713d4e28d80c019d9a9e04",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V35__stock_count_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "ccf6c07e0eff5449a34a088ceb4a22bb9bb6ad594c86539bf818f8d9636f0446",
+      "currentSha256": "ccf6c07e0eff5449a34a088ceb4a22bb9bb6ad594c86539bf818f8d9636f0446",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V36__stock_count_gain_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "6c0da09d5f533ac3252309d34acb9091403a003faf9c003de0afc816a417e781",
+      "currentSha256": "6c0da09d5f533ac3252309d34acb9091403a003faf9c003de0afc816a417e781",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V37__stock_count_loss_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "44ccee2087ff420801ca135ba764f88ff2b824f576a55938d04b821b464029d7",
+      "currentSha256": "44ccee2087ff420801ca135ba764f88ff2b824f576a55938d04b821b464029d7",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V38__sales_order_reverse_timestamps.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "782414f53c46d9beb8aa252a55894d741b6082266fffcfe6cbe23b48eb3a8da8",
+      "currentSha256": "782414f53c46d9beb8aa252a55894d741b6082266fffcfe6cbe23b48eb3a8da8",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V39__sales_document_fields.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "5eee7665807bd6a3be0526c5134676b70a794a6346379b5107111a83e295b3f1",
+      "currentSha256": "5eee7665807bd6a3be0526c5134676b70a794a6346379b5107111a83e295b3f1",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V3__sales_order_draft.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "62c2ce1a50aebca6e43d5ae16e8538c3f2dc6a750a3b953b317a63ed3090c63c",
+      "currentSha256": "62c2ce1a50aebca6e43d5ae16e8538c3f2dc6a750a3b953b317a63ed3090c63c",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V40__document_tax_amounts.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "75a2073c0c238bcc02ed014917d567fb96dd26e8217b549ef26db2768a5a347d",
+      "currentSha256": "75a2073c0c238bcc02ed014917d567fb96dd26e8217b549ef26db2768a5a347d",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V41__production_document_version_columns.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "460dae2d78c3f0778dc30e3cfe7fd7d615564fcc3003c46b2321a3ee69c56700",
+      "currentSha256": "460dae2d78c3f0778dc30e3cfe7fd7d615564fcc3003c46b2321a3ee69c56700",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V42__production_document_updated_at_columns.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "94252ca0379802e80463691a155aa9d2504312adfc47e436456f1f56eb0909a7",
+      "currentSha256": "94252ca0379802e80463691a155aa9d2504312adfc47e436456f1f56eb0909a7",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V43__line_level_source_order_no.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "74f64c0dbc7312db6be8d4d3c7d671bfc24def125db391a236fe207c5c7d9490",
+      "currentSha256": "74f64c0dbc7312db6be8d4d3c7d671bfc24def125db391a236fe207c5c7d9490",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V44__inventory_stock_alert_settings.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "f3ba9e72913c9c45f5636f5996cacd5419a52e84728dd087906e9f1d60422e65",
+      "currentSha256": "f3ba9e72913c9c45f5636f5996cacd5419a52e84728dd087906e9f1d60422e65",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V45__inventory_stock_alert_role_permissions.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "cd5975b7fd4fa00fbb73287ef90bb2ddc71713f67974412185b6ac850bc429f5",
+      "currentSha256": "cd5975b7fd4fa00fbb73287ef90bb2ddc71713f67974412185b6ac850bc429f5",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V46__bill_lifecycle_close_freeze_void.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "21c85aafe91cc8fab5b30acf5a3acc5e08883681c2b1e69d191d65f3914e77d3",
+      "currentSha256": "21c85aafe91cc8fab5b30acf5a3acc5e08883681c2b1e69d191d65f3914e77d3",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V47__product_default_sale_price.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "665a08e37056d85aedc3750985304fc385449cd28f014477dc6fa8761bb5f140",
+      "currentSha256": "665a08e37056d85aedc3750985304fc385449cd28f014477dc6fa8761bb5f140",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V48__document_edit_locks.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "81d034b2cf00e502c554f84c571ad4ca8fe88ffb61abf841a3475a907fd12a5e",
+      "currentSha256": "81d034b2cf00e502c554f84c571ad4ca8fe88ffb61abf841a3475a907fd12a5e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V49__delivery_notice_and_reserved_stock.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "801cb301b7af6868153800f7d269280e686b7fb84fb0b9fb2e70978fe6901b33",
+      "currentSha256": "801cb301b7af6868153800f7d269280e686b7fb84fb0b9fb2e70978fe6901b33",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V4__purchase_and_stock_documents.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "86ed1544a5fb9bff6077871b63e7f8773e59792770b82e0fb529f8823a0cc1a9",
+      "currentSha256": "86ed1544a5fb9bff6077871b63e7f8773e59792770b82e0fb529f8823a0cc1a9",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V50__delivery_notice_lifecycle_columns.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "60f9d71eef05cf038aa4d73dd3ae9147be36a12a38174f00e59c35ede72813c9",
+      "currentSha256": "60f9d71eef05cf038aa4d73dd3ae9147be36a12a38174f00e59c35ede72813c9",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V51__document_number_sequence.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "95956b7699ed9c4f2876d4d8060f332b30b9229df72a3b16e6fb7aa5a1cd19c9",
+      "currentSha256": "95956b7699ed9c4f2876d4d8060f332b30b9229df72a3b16e6fb7aa5a1cd19c9",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V52__sales_quote.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "4723842a033b9122101762fbfc236b4f55d283036e1f8a05f6fabc1354bb3711",
+      "currentSha256": "4723842a033b9122101762fbfc236b4f55d283036e1f8a05f6fabc1354bb3711",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V53__sales_order_quote_source.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "1a8012cea828fca4e4cbbeb04455bc111e92378e55efd3e6ee1d71fe5a491a8f",
+      "currentSha256": "1a8012cea828fca4e4cbbeb04455bc111e92378e55efd3e6ee1d71fe5a491a8f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V54__sales_quote_valid_until.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "1a5ec89d008603d6577aa834e48273914a6e20379dab879cf48a766d3669d736",
+      "currentSha256": "1a5ec89d008603d6577aa834e48273914a6e20379dab879cf48a766d3669d736",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V55__master_data_enrichment.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "3ecc1b1bcf9f582287e60297c8a7c389314d4562056a38274ea34ce53fd7d552",
+      "currentSha256": "3ecc1b1bcf9f582287e60297c8a7c389314d4562056a38274ea34ce53fd7d552",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V56__product_material_facets.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "currentSha256": "cc7362e81b5385c47bd3cbd0e77c67368248c255e3069af7f309bf51ee9fa66e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V57__production_plan_and_material_snapshot.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "03a3c1ea390adca4d17f87a208f510874576fd6ea0af05dba6bd93004610f8f9",
+      "currentSha256": "03a3c1ea390adca4d17f87a208f510874576fd6ea0af05dba6bd93004610f8f9",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V58__production_snapshot_bom_line_nullable.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "1243475703ec2a0f181b1cbd6ee0a0d0de884f775e04a4772e448d1235c5f494",
+      "currentSha256": "1243475703ec2a0f181b1cbd6ee0a0d0de884f775e04a4772e448d1235c5f494",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V59__product_default_workshop.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "785f64098d92721c7bd6048d160bd49f4d1d261e5534bd7abe08c00ba788d3b5",
+      "currentSha256": "785f64098d92721c7bd6048d160bd49f4d1d261e5534bd7abe08c00ba788d3b5",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V5__advanced_business_closure.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "634202b24210e7fb73af60840ea38e550d503443e7bd44fdad5ee4524de7c19e",
+      "currentSha256": "634202b24210e7fb73af60840ea38e550d503443e7bd44fdad5ee4524de7c19e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V60__partner_product_codes_and_customer_order_no.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "1cc4b53b3a632984762681e999051a7a8eca0c1afeb9936330490edef14d3e6e",
+      "currentSha256": "1cc4b53b3a632984762681e999051a7a8eca0c1afeb9936330490edef14d3e6e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V61__rename_customer_material_code.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "143c22bbde8ef930b6f02ec4f8a37ca16aaf76bb9ca331b321774d6a78899019",
+      "currentSha256": "143c22bbde8ef930b6f02ec4f8a37ca16aaf76bb9ca331b321774d6a78899019",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V62__sales_customer_order_no_restore.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "34346b0204bf142f4661dbf789ff1cf1a7a57647e938d580064bcb64ada08f22",
+      "currentSha256": "34346b0204bf142f4661dbf789ff1cf1a7a57647e938d580064bcb64ada08f22",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V63__backfill_price_tax_totals.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a145bd6b1e6d168d7e634b4550c4725f0c71388c57456fbd2a6022ac0f5647b2",
+      "currentSha256": "a145bd6b1e6d168d7e634b4550c4725f0c71388c57456fbd2a6022ac0f5647b2",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V64__purchase_return_document.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "4756e157bed4738fba5db6cac80b258abaa5cba1c348595c42713333cc9373c9",
+      "currentSha256": "4756e157bed4738fba5db6cac80b258abaa5cba1c348595c42713333cc9373c9",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V65__purchase_order_supplier_material_and_delivery_date.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "61f87038071254ab2ae5b124603acb166d561426e3e3c3bd1409059ed3ce83fc",
+      "currentSha256": "61f87038071254ab2ae5b124603acb166d561426e3e3c3bd1409059ed3ce83fc",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V66__product_display_snapshots.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05",
+      "currentSha256": "16d51c7f97e66640670840c0dac1d4bea5ccc7ed25278d3af957561bb8acbc05",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V67__master_data_visible_system_no.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "7392f2d79928a5885ced13cc2579fb108bc0208ed6392e2b5909d0cafa36700d",
+      "currentSha256": "7392f2d79928a5885ced13cc2579fb108bc0208ed6392e2b5909d0cafa36700d",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V68__material_category_unit_master_data.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "b3ea0ef05c7df8c7485440ef5d5328b9eacd7f1f71beb9d6dbd367e9dfed3b94",
+      "currentSha256": "b3ea0ef05c7df8c7485440ef5d5328b9eacd7f1f71beb9d6dbd367e9dfed3b94",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V69__product_unit_weight_snapshots.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083",
+      "currentSha256": "87311073492eac3204b69d4ab997d85299f8998774bfc935f1589b7e3161a083",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V6__business_closure_seed_and_indexes.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "bcdb471e79777c99d389bd662705bec91ea40a3689c669650fead3b61b74fa8e",
+      "currentSha256": "bcdb471e79777c99d389bd662705bec91ea40a3689c669650fead3b61b74fa8e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V70__master_audit_production_dept_outsourcing.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "currentSha256": "0cd3f13deaec01e0610ebcdb16e08e5172d0f2fe2c589d8ce43f702dd9e23e20",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V71__product_attachment_fields.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "adfce7502376330cfc3ce9e6f09bec29fcc5cb8a7c4c526b9c86bb62d1810fc3",
+      "currentSha256": "adfce7502376330cfc3ce9e6f09bec29fcc5cb8a7c4c526b9c86bb62d1810fc3",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V72__product_master_reference_ids.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a767b1ce30d7bc6749a986b3d63188b6c6b66010ae121acdaeaf53162a153297",
+      "currentSha256": "a767b1ce30d7bc6749a986b3d63188b6c6b66010ae121acdaeaf53162a153297",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V73__production_plan_pushdown_purchase_requisition.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "da1588741f3acbaf3d9e5eed2b067462f751945da9374252e80f8d7360f6b267",
+      "currentSha256": "da1588741f3acbaf3d9e5eed2b067462f751945da9374252e80f8d7360f6b267",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V74__bom_history_constraints.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "03538bb906b39ea9f67b3053150d8dc667422bc8e34192122017b91000de8968",
+      "currentSha256": "03538bb906b39ea9f67b3053150d8dc667422bc8e34192122017b91000de8968",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V75__account_sets_opening_stock_numbering_rules.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc",
+      "currentSha256": "db79ba66077817645f8e83c91baeddc097c46ea45989d8c6d8bb90a4bddd3ebc",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V76__bom_document_hardening.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "e3a8ba452d75a53851f9cebd3310bc368af7da57c86b4381a7bc02da0cae939f",
+      "currentSha256": "e3a8ba452d75a53851f9cebd3310bc368af7da57c86b4381a7bc02da0cae939f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V77__outsourcing_document_chain.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce",
+      "currentSha256": "095c2512c9a298e4cbea6a8a09a4b716cbcb64204c22b6312e711078b40778ce",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V78__account_set_user_grants.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "91080f13c25c4234b9b1dd426cb5d2771432c57251579bac175678f71f86c0b6",
+      "currentSha256": "91080f13c25c4234b9b1dd426cb5d2771432c57251579bac175678f71f86c0b6",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V79__account_set_operations_maintenance.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a1bceaf4817825056bd6ad72084dbfdf48664dacca6bafa58fb3ae0bd7641a97",
+      "currentSha256": "a1bceaf4817825056bd6ad72084dbfdf48664dacca6bafa58fb3ae0bd7641a97",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V7__production_document_lines.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "47f3d7f5f5c4662cc74d0562fbbca748b5c092a1e4ee4b132c27c92bcbff6853",
+      "currentSha256": "47f3d7f5f5c4662cc74d0562fbbca748b5c092a1e4ee4b132c27c92bcbff6853",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V80__production_plan_draft_lifecycle.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "71e7a1a6ee18fe3de2ec1b98d64275689b20b3b96b8e9ba4ff3715dcb08a5246",
+      "currentSha256": "71e7a1a6ee18fe3de2ec1b98d64275689b20b3b96b8e9ba4ff3715dcb08a5246",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V81__sales_order_close_mode.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "612c4b61afc8e8fd7043cd45f182f113ab308b306f2ae8df24e8e51a409b4398",
+      "currentSha256": "612c4b61afc8e8fd7043cd45f182f113ab308b306f2ae8df24e8e51a409b4398",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V82__bom_last_modified_user.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "bb2c014efc7c82f99a24e2de691e89395baf1b35431c20015d7234a578c2988c",
+      "currentSha256": "bb2c014efc7c82f99a24e2de691e89395baf1b35431c20015d7234a578c2988c",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V83__bom_last_modified_user_backfill.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "e496d06db35e748ad6805617659e2e94ab4dba656b4b34e4588ea690e0ec30ff",
+      "currentSha256": "e496d06db35e748ad6805617659e2e94ab4dba656b4b34e4588ea690e0ec30ff",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V84__production_task_lifecycle.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "693beba76a8d6abdebd0a24adac155a1209c107c667154588b3c7173a5c2b523",
+      "currentSha256": "693beba76a8d6abdebd0a24adac155a1209c107c667154588b3c7173a5c2b523",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V85__outsourcing_work_order_source_completion.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "97da6124049f2b81ad041af06f7bacae2299831871c5f764b23966a3a25d74ec",
+      "currentSha256": "97da6124049f2b81ad041af06f7bacae2299831871c5f764b23966a3a25d74ec",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V86__drop_document_tax_inclusive_headers.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "8205f37cc7d1cf0138ab605b7bc9e52c9ce7a410177916dbd3c756033902dc2a",
+      "currentSha256": "8205f37cc7d1cf0138ab605b7bc9e52c9ce7a410177916dbd3c756033902dc2a",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V87__production_task_status_lifecycle_only.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "3a95cba488be7b72d8d486db1c5d1fab7c42ce25fec998c50bed559c0484debf",
+      "currentSha256": "3a95cba488be7b72d8d486db1c5d1fab7c42ce25fec998c50bed559c0484debf",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V88__recalculate_purchase_requisition_ordered_qty.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a547eef486bd1f1e254284af586822f378dfe000f2003db79a454203a9a52abf",
+      "currentSha256": "a547eef486bd1f1e254284af586822f378dfe000f2003db79a454203a9a52abf",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V89__seed_factory_production_workshops.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a1ea6044b14909e4e771bc476e76a171ecda767669a1ce7bed783daba222abb4",
+      "currentSha256": "a1ea6044b14909e4e771bc476e76a171ecda767669a1ce7bed783daba222abb4",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V8__source_line_trace.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a09bb15dff71c3c7588789ebfcfe5087137fbc271dfc95a854f00239070a5346",
+      "currentSha256": "a09bb15dff71c3c7588789ebfcfe5087137fbc271dfc95a854f00239070a5346",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V92__seed_default_workshop_warehouses.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "6e68971226725327c5f49cb3ffaa787089da2d10acd931e959d9a87e93c1ae5f",
+      "currentSha256": "6e68971226725327c5f49cb3ffaa787089da2d10acd931e959d9a87e93c1ae5f",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V93__rename_default_workshop_warehouses.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "699c3b83b41f14bee62614fda0ebfc6cfe89196a91897a762a6cb59a7bd0a31e",
+      "currentSha256": "699c3b83b41f14bee62614fda0ebfc6cfe89196a91897a762a6cb59a7bd0a31e",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V94__retire_generic_production_department.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "efd5bb30405e387d52309abdbf57e93f5f567584b80cdc321aa2ffcefe5b28b5",
+      "currentSha256": "efd5bb30405e387d52309abdbf57e93f5f567584b80cdc321aa2ffcefe5b28b5",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V95__enforce_factory_workshops_across_tenants.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "65b8e0ec40038da1886b118e4381fc31f66da585b3fc0fa7cf248d01bbc3a494",
+      "currentSha256": "65b8e0ec40038da1886b118e4381fc31f66da585b3fc0fa7cf248d01bbc3a494",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V96__password_reset_request_abuse_limits.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "101c8c73c8dbda867696b142fbab4e3ac48b7c4d5ba292f30baf08460122fcd1",
+      "currentSha256": "101c8c73c8dbda867696b142fbab4e3ac48b7c4d5ba292f30baf08460122fcd1",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V97__operation_log_actor_provenance.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "a440f7a3e2fe99bd347aaded6ea3b4df471a6fcf150a5452cc4dfa2411f16f9a",
+      "currentSha256": "a440f7a3e2fe99bd347aaded6ea3b4df471a6fcf150a5452cc4dfa2411f16f9a",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V98__tenant_schema_constraint_parity.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+      "currentSha256": "c8fea70ac33b3f24c077b77c48f9c502bfa0f7d988a6002fb818b03313690a02",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V99__tenant_schema_exemption_runtime_guard.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7",
+      "currentSha256": "aa1628b6776e00b1ce5fe6546d24c833ad27347a505d1d1db50720ddb9fd33a7",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V9__document_line_remarks.sql",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "f1b11432f26f7173dfbbd0c828b65ac3bf643366aa36bbe591f8ab4a0496eb02",
+      "currentSha256": "f1b11432f26f7173dfbbd0c828b65ac3bf643366aa36bbe591f8ab4a0496eb02",
+      "unchanged": true
+    },
+    {
+      "path": "backend/src/main/java/db/migration/V124__secure_user_passwords.java",
+      "baselineCommit": "f9abb2f0",
+      "baselineSha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "currentSha256": "66fc028536f1848d1b2a206dfc939e1f33eb2b589f9c06b82fce121963eea210",
+      "unchanged": true
+    }
+  ],
+  "trackedNonDocumentDeltaSinceA215": [
+    "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+    "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java",
+    "backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+    "config/regression-manifest.json",
+    "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+    "frontend/src/services/productionApi.ts",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a170-role-session-contract.mjs",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs",
+    "scripts/helpers/regression-preflight.mjs",
+    "scripts/regression-admin-credential-contract.mjs",
+    "scripts/regression-owned-account-set-fixture-contract.mjs"
+  ],
+  "globalApplicability": [
+    "Current business changes are task create/save/detail and private blocker logic, issue selected-line save, purchase read-only blocker query, task form and productionApi type declarations. Shared lifecycle/posting/stock/list/auth/selector business implementations remain unchanged.",
+    "f9abb2f0..aecddf8d intervening executable changes are A170 script/contract only, outside all 18 carried scripts.",
+    "Owned fixture admits exact a216_main and retains existing label semantics; none of the 18 carried scripts imports that helper. Preflight adds one exact importer without modifying earlier allowlists. Root-reported 121 contracts pass is separate evidence, not rerun by reviewer.",
+    "A215 inventory-01 parent has A88 failure; accepted script PASS rows remain individual PASS. This mapping does not rewrite the parent to successful.",
+    "Semantic carry-forward does not claim current runtime rerun or current whole-workspace fingerprint parity. Current frontend build and fresh production checks remain required."
+  ],
+  "a167MigrationNotCarried": {
+    "priorRunId": "fc194b70d2504bd1bbd32eb7bb29eec1",
+    "priorSourceScriptSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+    "reason": "A214 PASS preceded V129. Script dynamically checks currentMigrationHead and entire migration source set. Changed input is not covered by unchanged script SHA; no post-V129 A167 PASS found in supplied adjacent acceptance indices."
+  },
+  "remainingCondition": "Recheck only affected mapping if final source diff expands beyond listed boundaries. All currentRunRequired entries remain pending execution.",
+  "rootRawVerification": {
+    "at": "2026-10-05T00:19:25.372855+00:00",
+    "rows": [
+      {
+        "script": "scripts/a59-formal-login-regression.mjs",
+        "parentRunId": "b2ee530abca94183a3aa89ffca2361b3",
+        "parentOk": true,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f"
+      },
+      {
+        "script": "scripts/a90-numbering-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e"
+      },
+      {
+        "script": "scripts/a85-finance-posting-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13"
+      },
+      {
+        "script": "scripts/a86-other-stock-in-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e"
+      },
+      {
+        "script": "scripts/a87-other-stock-out-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724"
+      },
+      {
+        "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6"
+      },
+      {
+        "script": "scripts/a94-tax-amount-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8"
+      },
+      {
+        "script": "scripts/a105-bill-lifecycle-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc"
+      },
+      {
+        "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5"
+      },
+      {
+        "script": "scripts/a110-table-display-brand-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede"
+      },
+      {
+        "script": "scripts/a176-uat-defects-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d"
+      },
+      {
+        "script": "scripts/a179-warehouse-selector-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a"
+      },
+      {
+        "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f"
+      },
+      {
+        "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686"
+      },
+      {
+        "script": "scripts/a184-a166-usability-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93"
+      },
+      {
+        "script": "scripts/a186-selector-bom-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b"
+      },
+      {
+        "script": "scripts/a198-database-pagination-regression.mjs",
+        "parentRunId": "93603076d7584a5b866ea4d28415ddcd",
+        "parentOk": false,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b"
+      },
+      {
+        "script": "scripts/a151-material-scrap-migration-regression.mjs",
+        "parentRunId": "c20aa5f00129450bb4da8df727aaf85d",
+        "parentOk": true,
+        "scriptPassed": true,
+        "originalParentRereadAndHashBound": true,
+        "sourceSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253"
+      }
+    ],
+    "knownParentFailurePreserved": "93603076d7584a5b866ea4d28415ddcd parent remains FAIL from A88; only its explicit passed scripts are carried"
+  }
+}

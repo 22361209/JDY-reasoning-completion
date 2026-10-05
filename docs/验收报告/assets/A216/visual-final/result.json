@@ -1,0 +1,407 @@
+{
+  "ok": true,
+  "run": "A216-78d85b00a814827e",
+  "token": "78d85b00a814827e",
+  "startedAt": "2026-10-05T01:33:08.015Z",
+  "endedAt": "2026-10-05T01:36:07.438Z",
+  "elapsedSeconds": 179.423,
+  "assertions": [
+    "仅自有账套四个物料；真实期初API建立A100/B0，B全程无补库存",
+    "真实UI任务下推后删除B，仅A4保存并关闭标签；列表重新打开仍只有A4，保存未改库存",
+    "B缺货不阻断A4审核，A余额96且仅A一条EXACT流水，B库存/已领完整行不变",
+    "未选B仍完整保留后续可领数量10",
+    "API反审核精确关联原A流水并恢复A100，B继续0且已领0",
+    "直接API将有关联根任务10改5返回409，仅追加一条精确HTTP失败审计；根/子/申请/快照/库存全量不变",
+    "有关联根任务数量禁改并显示真实子任务/申请单号；10.0000与10相等保存不重建快照，UI保存刷新后保护仍在",
+    "BOM子任务原有数量与保存只读规则保留",
+    "从受限根切换到无关联普通草稿后保护清空，真实UI数量10改5保存成功且新用料需求各5",
+    "从受限根直接新建时保护与旧关联清空，未保存的新建不产生业务写入"
+  ],
+  "coverageDependencies": [
+    "Backend targeted integration owns the complete invalid-input, repeated-source, red-reversal, tenant and lock-wait matrices; this script proves real UI, unchanged rejected facts, exact A-only posting/reversal and saved quantity guards."
+  ],
+  "limits": [
+    "Only one run-owned schema is writable. Four run-owned SQL products use the owned default warehouse/workshop. A100/B0 inventory facts come only from the opening API and A4 issue/reverse APIs.",
+    "Any uncontrolled unknown write, unconfirmed lifecycle, changed complete row or failed client/fence closure retains the schema; no stock correction, unlock, business retry or broad deletion is used."
+  ],
+  "sourcePins": [
+    {
+      "path": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "sha256": "d6f499ede02756e9624d412d785fbbe489587705228b749e3af853b716763c03"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "3ef174928ca7683aee60a936a8e2e0cbf1281d69211beb1e2c750d207d8f16dc"
+    },
+    {
+      "path": "scripts/helpers/document-actions.mjs",
+      "sha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+      "sha256": "ca6c53ec312cca34848588c4044f599ec99bcda9a61b1dc81325964b3d782459"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java",
+      "sha256": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java",
+      "sha256": "5a7b2bc443f6ff5807d8f02942aeeca99f096c92f2c0cf0cf4a48f42e9f5be25"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/api/ProductionController.java",
+      "sha256": "018535363fcf45c5d8baf7cdbe44ea8f481da662531191732689047488306ded"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+      "sha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69"
+    },
+    {
+      "path": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+      "sha256": "a42591559524daff8d20ce7480a505a2befc8819afc72693b15dc5310ed19ab6"
+    },
+    {
+      "path": "frontend/src/services/productionApi.ts",
+      "sha256": "db66c38a6abe82d6f106724abab519f956c0401609f811fd07a16aec7defbf61"
+    },
+    {
+      "path": "frontend/src/modules/documents/useDocumentModule.ts",
+      "sha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197"
+    },
+    {
+      "path": "frontend/src/components/EntryTable.vue",
+      "sha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+    }
+  ],
+  "postedTraces": [
+    {
+      "action": "AUDIT",
+      "issueId": "a8e90d54-267b-48a0-a016-b6865bd2ce09",
+      "lineId": "84c2329f-762d-4e9c-bea0-84594563aa9d",
+      "txnId": "49cfa700-095d-4d89-a344-e1c7897cd255",
+      "reversalOf": null,
+      "delta": -4,
+      "onHand": 96,
+      "traceQuality": "EXACT"
+    },
+    {
+      "action": "REVERSE",
+      "issueId": "a8e90d54-267b-48a0-a016-b6865bd2ce09",
+      "lineId": "84c2329f-762d-4e9c-bea0-84594563aa9d",
+      "txnId": "5d4a8c3f-ad7c-4b94-8149-e9ab935c4763",
+      "reversalOf": "49cfa700-095d-4d89-a344-e1c7897cd255",
+      "delta": 4,
+      "onHand": 100,
+      "traceQuality": "EXACT"
+    }
+  ],
+  "rejectedWriteAudit": {
+    "id": "de146e74-02cc-4df6-95e4-2f428b43e412",
+    "pathname": "/api/production/plans/SCJH000001/tasks",
+    "status": 409,
+    "sha256": "ba8d26fed3daf18456986086f5643d0277b6c4cb883834c4213db546a9a5a9e7",
+    "unchangedBusinessSha256": "5013946a49bd666923d7ccf7da643e200a0a05b4d9495a8d2e90f5e546dc1ead"
+  },
+  "businessFacts": {
+    "accountSetId": "da3edae9-22ac-43a4-91e5-7f5ff4baf863",
+    "scopeId": "8faeb44c-f658-3c71-b0ab-543825af9307",
+    "schema": "tenant_a216_a216_main_b64c0f88fbe9119f",
+    "issueTask": {
+      "id": "74c20da9-2ba4-423a-a8fd-7ea75b7141d5",
+      "billNo": "SCRW000001"
+    },
+    "issue": {
+      "id": "a8e90d54-267b-48a0-a016-b6865bd2ce09",
+      "billNo": "SOUT000001"
+    },
+    "tree": {
+      "plan": {
+        "id": "77613c26-5695-4e13-a2a7-c0d315152f8e",
+        "billNo": "SCJH000001"
+      },
+      "rootTask": {
+        "id": "981f5ec1-a705-4349-85db-a9d88a7c5c53",
+        "billNo": "SCRW000002",
+        "departmentCode": "HJ",
+        "bomCode": "A216-78d85b00a814827e-BOM-ROOT",
+        "bomVersionNo": 1,
+        "qty": 10,
+        "status": "DRAFT",
+        "sourceKind": "PLAN_ROOT",
+        "sourceLevel": 0,
+        "bomPath": "ROOT",
+        "productLineRemark": "A216-78d85b00a814827e",
+        "planLineNo": 1,
+        "rootTaskId": "981f5ec1-a705-4349-85db-a9d88a7c5c53",
+        "parentTaskId": null,
+        "sourceBomLineId": null
+      },
+      "childTask": {
+        "id": "00cd28db-1633-4c41-a05d-7f48f03f8912",
+        "billNo": "SCRW000003",
+        "departmentCode": "HJ",
+        "bomCode": "A216-78d85b00a814827e-BOM-MID",
+        "bomVersionNo": 1,
+        "qty": 10,
+        "status": "DRAFT",
+        "sourceKind": "BOM_CHILD",
+        "sourceLevel": 1,
+        "bomPath": "ROOT/1",
+        "productLineRemark": null,
+        "planLineNo": 1,
+        "rootTaskId": "981f5ec1-a705-4349-85db-a9d88a7c5c53",
+        "parentTaskId": "981f5ec1-a705-4349-85db-a9d88a7c5c53",
+        "sourceBomLineId": "a2ad6a80-da7a-42d6-97c4-4c4015f3cf19"
+      },
+      "requisition": {
+        "id": "f7f7bfb7-5cd6-41a4-9da1-2c96d9ee3e5e",
+        "billNo": "CGSQ000001",
+        "sourcePlanNo": "SCJH000001",
+        "supplierId": null,
+        "supplierCode": null,
+        "supplierName": null,
+        "supplier": null,
+        "status": "DRAFT",
+        "lineCount": 2,
+        "totalQty": 20
+      }
+    },
+    "ordinary": {
+      "id": "bbaa5916-5356-4783-bf6c-2b49cf65313e",
+      "billNo": "SCRW000004"
+    },
+    "exactTableCounts": {
+      "inv_stock_txn": 4,
+      "inv_stock_opening": 2,
+      "inv_stock_balance": 2,
+      "production_material_issue_line": 1,
+      "production_material_issue": 1,
+      "purchase_requisition_line": 2,
+      "purchase_requisition": 1,
+      "production_task_material_snapshot": 7,
+      "production_task": 4,
+      "production_plan_line": 1,
+      "production_plan": 1,
+      "prod_bom_line": 3,
+      "prod_bom": 2,
+      "md_product": 4,
+      "document_number_sequence": 4,
+      "sys_operation_log": 21
+    },
+    "finalInventory": [
+      {
+        "productId": "4376f174-2b11-4659-a176-fd5674642e2e",
+        "onHand": 0,
+        "available": 0
+      },
+      {
+        "productId": "0bbb00db-1513-4b34-84d0-3a0ef1a408f3",
+        "onHand": 100,
+        "available": 100
+      }
+    ],
+    "snapshotSha256": "66932dbd414257cacd458bba5ab8cf30188d78f3c6cc20b594660f47f97afd53",
+    "numberingRows": [
+      {
+        "id": "1b185cd3-8521-4ac4-bdfb-aeb34e4d51db",
+        "type": "materialIssue",
+        "lastNumber": 1,
+        "sha256": "5d8f4b6f6ffebcda1506d6e25e980a4a769aa34f2019b450d84a6398123afbd2"
+      },
+      {
+        "id": "4b4c285c-9d37-4eb5-bc9d-8100071235c6",
+        "type": "productionPlan",
+        "lastNumber": 1,
+        "sha256": "4351691320bac7870b4e4ac94e61a5b5862dbd25271034e0af6e4cee152416f5"
+      },
+      {
+        "id": "8672a01c-ee71-4b43-ab35-321619ac91a1",
+        "type": "productionTask",
+        "lastNumber": 4,
+        "sha256": "33ca7d822cd72fca45d0185be34115b3b306d1300bee4aed242829961a4851b6"
+      },
+      {
+        "id": "a39fc627-15f8-4352-90e5-f0f1e95b392c",
+        "type": "purchaseRequisition",
+        "lastNumber": 1,
+        "sha256": "8ff899e7bdd03bdfc52867081c4002fca520be951fbf4c600fef338b075e301e"
+      }
+    ]
+  },
+  "protectedChecks": [
+    {
+      "stage": "business-complete",
+      "equal": true
+    },
+    {
+      "stage": "final",
+      "equal": true
+    }
+  ],
+  "businessComplete": true,
+  "sourcePinsUnchanged": true,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "cleanup": [
+    {
+      "label": "main",
+      "documentLocksReleased": true,
+      "releasedDocumentLockCount": 1,
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "exactRows": {
+        "inv_stock_txn": {
+          "ids": [
+            "1a48ae2b-4f90-45ba-9294-656f795fc465",
+            "49cfa700-095d-4d89-a344-e1c7897cd255",
+            "5d4a8c3f-ad7c-4b94-8149-e9ab935c4763",
+            "f0676b4d-6fe4-49c4-82a0-a8db2c711ce5"
+          ],
+          "sha256": "32e9f8d1400fbc754e031fcb080636a6bf6f9a72c6f3849954445786cdc23359"
+        },
+        "inv_stock_opening": {
+          "ids": [
+            "4227ca56-9a80-43b0-a59b-110c87526874",
+            "88791c64-d2d1-41a8-b503-ed7b4720916e"
+          ],
+          "sha256": "f6cc15dc0c474b8ea130f07b9ae0be4c960cd1921dc01ecc7690da6f95e4d273"
+        },
+        "inv_stock_balance": {
+          "ids": [
+            "10cadd0d-c3af-452c-a674-8fab82664972",
+            "9c038e6b-067e-478b-99b2-ee3ab21939d2"
+          ],
+          "sha256": "1d60199a831f3649f1299eab1acb9bb3c745b6735aa7ae6f4031a470d7f84cac"
+        },
+        "production_material_issue_line": {
+          "ids": [
+            "84c2329f-762d-4e9c-bea0-84594563aa9d"
+          ],
+          "sha256": "b1b220e03dd47f493aafda65daeb5ac9d4db883b3c341f249560216b155a6f7a"
+        },
+        "production_material_issue": {
+          "ids": [
+            "a8e90d54-267b-48a0-a016-b6865bd2ce09"
+          ],
+          "sha256": "a6fa3b24fff0674b3d45236da6c9462ec9b7ab1915be3c6c4d4ad80f6375c375"
+        },
+        "purchase_requisition_line": {
+          "ids": [
+            "146b407f-cb9b-4ab3-9d90-7a38a530a4f6",
+            "9b20ad0d-f70c-4505-bf7a-eecd7402aba1"
+          ],
+          "sha256": "e89edb99c8bb67f725ad03471b36d43c34e7ac2453b23f33609561c3a768cd74"
+        },
+        "purchase_requisition": {
+          "ids": [
+            "f7f7bfb7-5cd6-41a4-9da1-2c96d9ee3e5e"
+          ],
+          "sha256": "9e7f0faff6b22635da7788541de9208b3b1f652ee91845b16a6b45a5a3446443"
+        },
+        "production_task_material_snapshot": {
+          "ids": [
+            "53185c28-edf3-4cf8-b512-83653ee75eab",
+            "53c0f332-3aa4-469c-a50a-1ad111160d8d",
+            "61af1596-a925-4b61-9457-b98bccbb93f1",
+            "738ca7b4-f213-4e02-92ea-c29ac57b45f4",
+            "95398c8b-b7ba-4196-b7be-439c56234eac",
+            "d510b565-980e-431d-b84a-073c5c8ae773",
+            "da351b31-74be-4949-ad27-9395d8edbd5e"
+          ],
+          "sha256": "66932dbd414257cacd458bba5ab8cf30188d78f3c6cc20b594660f47f97afd53"
+        },
+        "production_task": {
+          "ids": [
+            "00cd28db-1633-4c41-a05d-7f48f03f8912",
+            "74c20da9-2ba4-423a-a8fd-7ea75b7141d5",
+            "981f5ec1-a705-4349-85db-a9d88a7c5c53",
+            "bbaa5916-5356-4783-bf6c-2b49cf65313e"
+          ],
+          "sha256": "889cae8100b3e3ac941a1f7d970b2fc00c14d7fbb2c1b2a03b75783cf3278e34"
+        },
+        "production_plan_line": {
+          "ids": [
+            "e92ebf53-5d1a-4ea7-9cfd-2ce6a772e55e"
+          ],
+          "sha256": "4d1272e354298e863404bf6304bf93a7d510885b1ef8b85e8c5b43107ad0e81f"
+        },
+        "production_plan": {
+          "ids": [
+            "77613c26-5695-4e13-a2a7-c0d315152f8e"
+          ],
+          "sha256": "92a54ae6159abab0745b4a88b4e7a843a8275b9db7a170472290170e3c02fa2a"
+        },
+        "prod_bom_line": {
+          "ids": [
+            "7ca9430a-c3b2-4bc4-8d22-58ed8a9148ec",
+            "81c219ae-e2af-4194-93b7-3aa36107abe2",
+            "a2ad6a80-da7a-42d6-97c4-4c4015f3cf19"
+          ],
+          "sha256": "cd0aeea542bc61e851675e9b04c3addead61d6313adce634cc9b65882f88bf82"
+        },
+        "prod_bom": {
+          "ids": [
+            "013157f7-2fab-49ea-ac07-da8485253ee0",
+            "7fc48e1b-8a91-48f0-aaec-83ad6f1434f5"
+          ],
+          "sha256": "85b5a84056421b4e091b2614c1f3d161bcaa1c8862ced5c9b35600a0bef34469"
+        },
+        "md_product": {
+          "ids": [
+            "0bbb00db-1513-4b34-84d0-3a0ef1a408f3",
+            "29d93ea0-2c13-465c-a0cb-188f1a633671",
+            "4376f174-2b11-4659-a176-fd5674642e2e",
+            "885731ab-9eb2-40ca-bc42-2bfbc34cc790"
+          ],
+          "sha256": "53106f6bba7b5e36807d4c2bee62312fed914f106a7077200a304ce82606ca7e"
+        },
+        "document_number_sequence": {
+          "ids": [
+            "1b185cd3-8521-4ac4-bdfb-aeb34e4d51db",
+            "4b4c285c-9d37-4eb5-bc9d-8100071235c6",
+            "8672a01c-ee71-4b43-ab35-321619ac91a1",
+            "a39fc627-15f8-4352-90e5-f0f1e95b392c"
+          ],
+          "sha256": "c026c6f9d6e3f20fce77a47ed025913706f927d0fb811ac94d5453d802005e4d"
+        },
+        "sys_operation_log": {
+          "ids": [
+            "07854b12-25a8-4b4f-a538-d2538c5ec6b8",
+            "120fc6f3-138c-40cc-ab9a-7d7dc9a54e9a",
+            "1ea4a755-7bc8-42dd-b479-b954101a5c95",
+            "41d35724-9b20-4823-9ad4-c0cf9fc07475",
+            "4517f147-3b8f-4114-a254-36ae7f9d87a9",
+            "48b08a6d-5d73-43b9-9d26-6ad157af1617",
+            "4cb2883f-0d44-4e4b-a087-f0aafb88f657",
+            "536f8547-681a-438f-97b1-fede528eb1d5",
+            "72cb3279-9a7b-4560-b351-1fe57d084a08",
+            "7cb5f576-da27-426d-b4d4-cc298cbae90a",
+            "84120f61-9a19-42a1-8f34-4e39073ec76a",
+            "86c2374d-712b-45f2-9e0c-782684e3ca93",
+            "8dc0fdaa-dfd6-4eaa-bd0d-f0f96e2645a8",
+            "b0245555-3f52-4d0b-9ec4-f0cf53d98a5b",
+            "b22813ce-97ee-439d-880e-eb8c00da1e48",
+            "c306f050-6448-4d61-a557-16d180516918",
+            "d7e60b82-e09f-46e2-9ac2-a649b89d75f0",
+            "de146e74-02cc-4df6-95e4-2f428b43e412",
+            "e51195e6-e360-4661-a4c3-f0ad240804da",
+            "f3f856c2-c160-4f9a-bcaf-6ea04ba3ef2a",
+            "fbdcf873-4d57-4acd-9f2c-8d401dde5959"
+          ],
+          "sha256": "a4ce43a5a4f36231e2b16241854b811231eb70e0a61958180b89f5167b7a102b"
+        }
+      },
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true
+    }
+  ]
+}

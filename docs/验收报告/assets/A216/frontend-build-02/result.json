@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-10-05T01:31:41.989610+00:00",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "reason": "Only sourceLineNo visibility added after real screenshot review",
+  "pins": {
+    "frontend/src/modules/production/production-task/ProductionTaskForm.vue": "a42591559524daff8d20ce7480a505a2befc8819afc72693b15dc5310ed19ab6",
+    "frontend/src/services/productionApi.ts": "db66c38a6abe82d6f106724abab519f956c0401609f811fd07a16aec7defbf61"
+  },
+  "exitCode": 0,
+  "endedAt": "2026-10-05T01:31:47.506028+00:00",
+  "sourcePinsUnchanged": true,
+  "buildLogSha256": "d0875e35c6081147de7103a346c0ec9ca3a65bff51c36b7fb7a01c11ba51629b"
+}

@@ -1,0 +1,33 @@
+{
+  "ok": false,
+  "run": "A216-046f0211b83fbd7e",
+  "token": "046f0211b83fbd7e",
+  "startedAt": "2026-10-05T00:34:47.343Z",
+  "endedAt": "2026-10-05T00:36:12.229Z",
+  "elapsedSeconds": 84.886,
+  "assertions": [
+    "仅自有账套四个物料；真实期初API建立A100/B0，B全程无补库存",
+    "真实UI任务下推后删除B，仅A4保存并关闭标签；列表重新打开仍只有A4，保存未改库存",
+    "B缺货不阻断A4审核，A余额96且仅A一条EXACT流水，B库存/已领完整行不变",
+    "未选B仍完整保留后续可领数量10"
+  ],
+  "failure": {
+    "phase": "selective-issue",
+    "kind": "AssertionError",
+    "message": "A216 failed; see protected recovery evidence"
+  },
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "cleanup": [
+    {
+      "label": "main",
+      "ok": false,
+      "errors": [
+        "release-owned-document-locks",
+        "identities-deferred",
+        "owned-schema-deferred"
+      ]
+    }
+  ]
+}

@@ -109,7 +109,16 @@
           </label>
           <label class="required">
             <span>任务数量</span>
-            <input v-model.number="form.qty" data-testid="production-task-qty" type="number" min="0" step="1" :disabled="!isEditableTask" @input="markDirty" />
+            <input
+              v-model.number="form.qty"
+              data-testid="production-task-qty"
+              type="number"
+              min="0"
+              step="1"
+              :disabled="!canEditTaskQty"
+              :aria-describedby="taskHead.quantityChangeBlocked ? 'production-task-quantity-guard' : undefined"
+              @input="markDirty"
+            />
           </label>
           <label>
             <span>生产剩余数量</span>
@@ -124,6 +133,26 @@
               @input="markDirty"
             />
           </label>
+        </div>
+        <div
+          v-if="taskHead.quantityChangeBlocked"
+          id="production-task-quantity-guard"
+          class="downstream-impact-note production-task-quantity-note"
+          data-testid="production-task-quantity-guard"
+          role="note"
+        >
+          <strong>任务数量不可单独修改</strong>
+          <ul v-if="taskHead.quantityChangeBlockers?.length" class="production-task-quantity-blockers">
+            <li
+              v-for="(blocker, index) in taskHead.quantityChangeBlockers"
+              :key="`${blocker.documentType}-${blocker.billNo}-${blocker.sourceLineNo ?? index}`"
+              :data-testid="`production-task-quantity-blocker-${index + 1}`"
+            >
+              {{ blocker.documentType === 'PRODUCTION_TASK' ? '生产任务单' : '采购申请单' }}
+              {{ blocker.billNo }}<template v-if="blocker.sourceLineNo != null"> 第 {{ blocker.sourceLineNo }} 行</template>（{{ backendStatusLabel(normalizeStatus(blocker.status)) }}）：{{ blocker.reason }}
+            </li>
+          </ul>
+          <span v-else>已有下级生产任务或采购申请关联，需先复核关联单据。</span>
         </div>
       </section>
 
@@ -229,14 +258,14 @@ import TableCoreHeaderCell from "../../../components/table/TableCoreHeaderCell.v
 import {
   auditProductionTask,
   createProductionTask,
-  fetchMaterialIssuePreviewFromTask,
   fetchProductionTaskDetail,
   lifecycleProductionTask,
   pushDownProductionTaskMaterialIssue,
   reverseProductionTask,
   voidProductionTask,
   type MaterialIssuePreview,
-  type MaterialIssuePreviewLine
+  type MaterialIssuePreviewLine,
+  type ProductionTaskQuantityChangeBlocker
 } from "../../../services/productionApi";
 
 const props = withDefaults(defineProps<{
@@ -282,6 +311,8 @@ interface TaskHeadInfo {
   parentTaskNo?: string;
   rootTaskNo?: string;
   bomPath?: string;
+  quantityChangeBlocked?: boolean;
+  quantityChangeBlockers?: ProductionTaskQuantityChangeBlocker[];
 }
 
 const message = ref("");
@@ -325,6 +356,7 @@ const materialColumns: TableCoreColumn[] = [
 const statusLabel = computed(() => backendStatusLabel(form.status, form.closeStatus, form.frozenStatus));
 const statusClass = computed(() => form.status === "AUDITED" ? "audited" : "form");
 const isEditableTask = computed(() => !saving.value && form.status === "DRAFT" && taskHead.sourceKind !== "BOM_CHILD");
+const canEditTaskQty = computed(() => isEditableTask.value && !taskHead.quantityChangeBlocked);
 const canEditTaskSource = computed(() => isEditableTask.value && taskHead.sourceKind !== "PLAN_ROOT");
 const canEditProductLineRemark = computed(() => (
   isEditableTask.value
@@ -432,7 +464,7 @@ async function loadPreview(billNo: string) {
     clearPreview();
     return;
   }
-  const result = await fetchMaterialIssuePreviewFromTask(billNo);
+  const result = await fetchProductionTaskDetail(billNo);
   if (!result.ok) {
     clearPreview();
     applyError(result.message || "生产任务用料快照加载失败。");
@@ -563,7 +595,9 @@ function clearPreview() {
     sourceLevel: 0,
     parentTaskNo: "",
     rootTaskNo: "",
-    bomPath: ""
+    bomPath: "",
+    quantityChangeBlocked: false,
+    quantityChangeBlockers: []
   });
   materialLines.value = [];
 }
@@ -699,5 +733,14 @@ defineExpose({ startNew, loadByBillNo });
   height: 42px;
   padding: 0 12px;
   text-align: center;
+}
+
+.production-task-quantity-note {
+  overflow-wrap: anywhere;
+}
+
+.production-task-quantity-blockers {
+  margin: 0;
+  padding-left: 18px;
 }
 </style>

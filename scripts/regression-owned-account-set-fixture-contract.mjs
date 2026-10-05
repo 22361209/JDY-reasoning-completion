@@ -29,7 +29,8 @@ async function run(name, test, { label = "a141_main" } = {}) {
   let numberRow = null;
   const openingActivationFixture = label.startsWith("a214_");
   const countBaselineFixture = label === "a215_main";
-  const directory = countBaselineFixture ? "a215-owned" : openingActivationFixture ? "a214-owned" : "a209-r6";
+  const selectiveIssueFixture = label === "a216_main";
+  const directory = selectiveIssueFixture ? "a216-owned" : countBaselineFixture ? "a215-owned" : openingActivationFixture ? "a214-owned" : "a209-r6";
   let lifecycleProofValid = true, lifecycleAuditValid = true;
   const fences = new Map();
   const initialData = Object.fromEntries(tables.map(t => [t, { count: defaults[t]?.length || 0, sha256: "a".repeat(64) }]));
@@ -123,7 +124,7 @@ async function run(name, test, { label = "a141_main" } = {}) {
     row = { id: tenantId, code: plan.code, name: plan.name, environment: plan.environment,
       schema_name: plan.schemaName, database_name: "jdy_erp", attachment_prefix: `account-sets/${plan.code}`,
       redis_key_prefix: plan.code, version: 0, enabled: true, initialized: false,
-      ...(openingActivationFixture || countBaselineFixture ? { initialized_at: null, updated_at: "2026-10-04T11:59:00Z",
+      ...(openingActivationFixture || countBaselineFixture || selectiveIssueFixture ? { initialized_at: null, updated_at: "2026-10-04T11:59:00Z",
         inventory_opening_locked: false, inventory_opening_locked_at: null, inventory_opening_lock_reason: null } : {}) };
     if (responseLost) throw new Error("lost response after server commit");
     return { status: 200, text: async () => JSON.stringify({ accountSet: { id: tenantId } }) };
@@ -327,6 +328,27 @@ await run('A215 nonempty unregistered numbering blocks tenant removal', async mo
   model.number({ document_type: 'stockCount', prefix: 'PD', description: '盘点单' });
   await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
 }, { label: 'a215_main' });
+await run('A216 exact main label allows initialized/manual lifecycle and complete empty-numbering cleanup', async model => {
+  await initializeA214(model);
+  assert.throws(() => model.fixture.beginAccountLifecycle('first-formal', model.actor, { id: unknownId, billNo: 'QTCK000001' }), /explicit manual activation/);
+  assert.throws(() => model.fixture.recordNumberedDocument('otherStockOut', 'QTCK000001'), /restore all owned numbering/);
+  const intent = model.fixture.beginAccountLifecycle('manual', model.actor);
+  model.mutateAccount(activationDelta('MANUAL'));
+  model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('manual'));
+  const result = await model.close();
+  assert.equal(result.lifecycleTransitions, 2); assert.equal(result.numberedDocuments, 0); assert.equal(result.removed, true);
+}, { label: 'a216_main' });
+await run('A216 does not launder pending lifecycle results', async model => {
+  await initializeA214(model);
+  model.fixture.beginAccountLifecycle('manual', model.actor);
+  model.mutateAccount(activationDelta('MANUAL'));
+  await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+}, { label: 'a216_main' });
+await run('A216 nonempty unregistered numbering blocks tenant removal', async model => {
+  await initializeA214(model);
+  model.number({ document_type: 'productionTask', prefix: 'SCRW', description: '生产任务单' });
+  await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
+}, { label: 'a216_main' });
 for (const label of ['a141_main', 'a142_main', 'a163_main']) await run(`${label}: A214 lifecycle allowance remains inaccessible`, async model => {
   await model.fixture.create(); assert.throws(() => model.fixture.beginAccountLifecycle('initialize', model.actor), /exclusive/);
   model.mutateAccount({ initialized: true, version: 1 }); await assert.rejects(model.close()); assert.equal(model.state().dropCalls, 0);
@@ -387,7 +409,7 @@ await run('A214 unregistered actor and wrong intent cannot authorize state', asy
   assert.throws(() => model.fixture.recordAccountLifecycle('f'.repeat(32), model.lifecycleReceipt('initialize')), /exact pending/);
   model.fixture.recordAccountLifecycle(intent, model.lifecycleReceipt('initialize')); assert((await model.close()).removed);
 }, { label: 'a214_main' });
-for (const label of ['a214_fault', 'a214_other', 'a214_main_extra', 'a215_fault', 'a215_isolation', 'a215_main_extra']) {
+for (const label of ['a214_fault', 'a214_other', 'a214_main_extra', 'a215_fault', 'a215_isolation', 'a215_main_extra', 'a216_fault', 'a216_isolation', 'a216_main_extra']) {
   assert.throws(() => createOwnedAccountSetFixture({ rootDir: tmpdir(), apiBase: 'http://127.0.0.1:8080', runId: 'contract12345678', label, sql: () => { throw new Error('must not run'); }, owner: {} }),
     error => error.code === 'ERR_ASSERTION' && error.operator === 'match');
   results.push({ name: `${label}: no accidental A214 policy expansion`, ok: true });

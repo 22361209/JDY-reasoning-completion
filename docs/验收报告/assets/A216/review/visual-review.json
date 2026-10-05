@@ -1,0 +1,17 @@
+{
+  "reviewer": "root",
+  "at": "2026-10-05T01:39:49.623151+00:00",
+  "child": "78d85b00a814827e",
+  "actualImagesViewed": 4,
+  "viewport": [
+    1920,
+    1080
+  ],
+  "observations": [
+    "Reopened issue contains only selected A4, available100 before audit.",
+    "Audited issue shows A4 and available96, one visible material row; B zero is bound by actual database assertions.",
+    "Root SCRW000002 quantity10 protected after save; child SCRW000003 visible and purchase CGSQ000001 has distinct source lines1/2.",
+    "Ordinary SCRW000004 saves quantity5 with A/B material requirement5 and no prior blockers."
+  ],
+  "scopeLimit": "Only tested desktop viewport; no claim of narrow-screen acceptance."
+}

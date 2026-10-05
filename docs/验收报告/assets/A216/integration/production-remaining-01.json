@@ -1,0 +1,221 @@
+{
+  "runId": "ecb62332584c40659f67e3f90ec66fab",
+  "ok": false,
+  "total": 16,
+  "expectedTotal": 19,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 3,
+  "startedAt": "2026-10-05T00:57:35.936Z",
+  "finishedAt": "2026-10-05T01:11:23.576Z",
+  "tier": "area:production",
+  "resultTier": "area:production-selected-19-397bbb6d13a7fb06",
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a40-production-document-pdf-regression.mjs",
+      "scripts/a46-document-print-template-regression.mjs",
+      "scripts/a53-production-red-source-print-regression.mjs",
+      "scripts/a64-production-red-source-ui-regression.mjs",
+      "scripts/a114-production-plan-snapshot-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a118-outsourcing-chain-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a152-material-scrap-ui-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a200-material-return-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a40-production-document-pdf-regression.mjs",
+      "scripts/a46-document-print-template-regression.mjs",
+      "scripts/a53-production-red-source-print-regression.mjs",
+      "scripts/a64-production-red-source-ui-regression.mjs",
+      "scripts/a114-production-plan-snapshot-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a118-outsourcing-chain-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a152-material-scrap-ui-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a200-material-return-regression.mjs"
+    ]
+  },
+  "closure": {
+    "auxiliaryFixturesClosed": true,
+    "processComplete": true,
+    "dockerComplete": true,
+    "executionComplete": true,
+    "identityClosed": true,
+    "identityRuntimeAccessCleaned": true,
+    "identityRetainedDisabled": true,
+    "suiteLockReleased": true,
+    "secretScan": true,
+    "postflight": true
+  },
+  "results": [
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8796,
+      "startedAt": "2026-10-05T00:58:25.965Z",
+      "finishedAt": "2026-10-05T00:58:34.761Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9404,
+      "startedAt": "2026-10-05T00:58:34.985Z",
+      "finishedAt": "2026-10-05T00:58:44.389Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6204,
+      "startedAt": "2026-10-05T00:58:44.613Z",
+      "finishedAt": "2026-10-05T00:58:50.817Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7671,
+      "startedAt": "2026-10-05T00:58:51.037Z",
+      "finishedAt": "2026-10-05T00:58:58.708Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3554,
+      "startedAt": "2026-10-05T00:58:58.929Z",
+      "finishedAt": "2026-10-05T00:59:02.483Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3456,
+      "startedAt": "2026-10-05T00:59:02.708Z",
+      "finishedAt": "2026-10-05T00:59:06.164Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3850,
+      "startedAt": "2026-10-05T00:59:06.385Z",
+      "finishedAt": "2026-10-05T00:59:10.235Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a118-outsourcing-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 149462,
+      "startedAt": "2026-10-05T00:59:10.460Z",
+      "finishedAt": "2026-10-05T01:01:39.922Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2875,
+      "startedAt": "2026-10-05T01:01:40.149Z",
+      "finishedAt": "2026-10-05T01:01:43.024Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2417,
+      "startedAt": "2026-10-05T01:01:43.245Z",
+      "finishedAt": "2026-10-05T01:01:45.662Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2374,
+      "startedAt": "2026-10-05T01:01:45.891Z",
+      "finishedAt": "2026-10-05T01:01:48.265Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 497464,
+      "startedAt": "2026-10-05T01:01:48.490Z",
+      "finishedAt": "2026-10-05T01:10:05.954Z",
+      "stderrTail": "eady exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_source_status\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_status_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_workshop_date\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_source\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_material_scrap_line_stock_in\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_status_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_source_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_target_date\" already exists, skipping\nNOTICE:  relation \"idx_cash_transfer_fact_account\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_production_plan_line_bom\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_plan_line\" already exists, skipping\nNOTICE:  relation \"idx_production_completion_source_issue\" already exists, skipping\nNOTICE:  relation \"idx_production_task_parent\" already exists, skipping\nNOTICE:  relation \"idx_production_task_root\" already exists, skipping\nNOTICE:  relation \"idx_production_task_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_production_task_source_bom_line\" already exists, skipping\nNOTICE:  relation \"uq_production_task_parent_bom_line\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_requisition_line_source_task\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_source\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_supplier\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_status\" already exists, skipping\nNOTICE:  relation \"idx_purchase_plan_line_product\" already exists, skipping\nNOTICE:  relation \"idx_material_return_source_status\" already exists, skipping\nNOTICE:  relation \"idx_material_return_date\" already exists, skipping\nNOTICE:  relation \"idx_material_return_line_source\" already exists, skipping\n"
+    },
+    {
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4562,
+      "startedAt": "2026-10-05T01:10:06.177Z",
+      "finishedAt": "2026-10-05T01:10:10.739Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10625,
+      "startedAt": "2026-10-05T01:10:10.961Z",
+      "finishedAt": "2026-10-05T01:10:21.586Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 36674,
+      "startedAt": "2026-10-05T01:10:21.805Z",
+      "finishedAt": "2026-10-05T01:10:58.479Z",
+      "stderrTail": ""
+    },
+    {
+      "script": "scripts/a186-production-output-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 6322,
+      "startedAt": "2026-10-05T01:10:58.700Z",
+      "finishedAt": "2026-10-05T01:11:05.022Z",
+      "stderrTail": "Error: preview must show resolved product default warehouse\n    at assert (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a186-production-output-regression.mjs:48:11)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a186-production-output-regression.mjs:460:3\n"
+    }
+  ],
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "9b31f35e0ca1248723ed30bc98096540fb58f3a1161d606a3f5180a45245dac3",
+    "strictClean": false
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "mode": "commit",
+  "phase": "close",
+  "incident": "A216-046f0211b83fbd7e",
+  "originalFailureRetained": true,
+  "sqlSha256": "f64f777ec8050b27d233b1278bc3e1b84c1029c189db9515b8f398001b7f8817",
+  "toolSha256": "9f19b5db765d7dfa838f5f9166337bac0a637778148893598b77b860b3debb33",
+  "completedAt": "2026-10-05T00:56:29.012Z",
+  "afterSha256": "d6387f11cc239ed0824a83dd5ed99d5ad4be0d805063997f741ba5324a7b1600"
+}

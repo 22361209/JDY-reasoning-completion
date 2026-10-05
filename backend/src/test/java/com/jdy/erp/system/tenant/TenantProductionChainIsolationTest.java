@@ -906,7 +906,7 @@ class TenantProductionChainIsolationTest {
             ))
         ));
         assertThat(targetLineRemarks("production_material_issue", "production_material_issue_line", "issue_id", issueNo))
-            .containsExactly((String) null, "A188-ONLY-SECOND");
+            .containsExactly("A188-ONLY-SECOND");
         assertThatThrownBy(() -> materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
             issueNo,
             taskBillNo,
@@ -944,7 +944,7 @@ class TenantProductionChainIsolationTest {
             .isInstanceOf(ResponseStatusException.class)
             .hasMessageContaining("不能超过任务用料快照行数");
         assertThat(targetLineRemarks("production_material_issue", "production_material_issue_line", "issue_id", issueNo))
-            .containsExactly((String) null, "A188-ONLY-SECOND");
+            .containsExactly("A188-ONLY-SECOND");
     }
 
     @Test

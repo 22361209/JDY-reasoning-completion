@@ -1,0 +1,56 @@
+{
+  "acceptedAt": "2026-10-05T01:39:49.624544+00:00",
+  "requirements": [
+    {
+      "requirement": "Selected A4 only; explicit/default/source identity and invalid inputs",
+      "evidence": [
+        "backend-01/result.json",
+        "visual-final/result.json"
+      ]
+    },
+    {
+      "requirement": "Inventory exact posting/reverse/red conservation and B unchanged",
+      "evidence": [
+        "backend-01/result.json",
+        "visual-final/result.json"
+      ]
+    },
+    {
+      "requirement": "Root/child/purchase exact quantity blockers, legacy/VOID/sibling",
+      "evidence": [
+        "backend-01/result.json",
+        "visual-final/result.json"
+      ]
+    },
+    {
+      "requirement": "Same numerical quantity preserves snapshots; normal 10 to 5 succeeds",
+      "evidence": [
+        "backend-01/result.json",
+        "visual-final/result.json"
+      ]
+    },
+    {
+      "requirement": "Five actual lock waits, idempotency and tenant isolation",
+      "evidence": [
+        "backend-01/result.json"
+      ]
+    },
+    {
+      "requirement": "Visible associated source line numbers after save",
+      "evidence": [
+        "visual-final/root-quantity-guard-after-save.png",
+        "frontend-build-02/result.json"
+      ]
+    },
+    {
+      "requirement": "Necessary production coverage 38/38 and cleanup closure",
+      "evidence": [
+        "integration/coverage.json",
+        "integration/visual-final-01.json"
+      ]
+    }
+  ],
+  "backendSourcePinsMatch": true,
+  "finalBrowserSourcePinsMatch": true,
+  "fullRuns": 0
+}

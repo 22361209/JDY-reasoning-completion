@@ -85,22 +85,24 @@ export function assertA214RejectedWriteLogAppend({ before, after, receipt, actor
  * created tenant and the actual closure results of its registered identities. */
 export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, sql, owner }) {
   assert.equal(apiBase, "http://127.0.0.1:8080");
-  assert.match(label, /^(?:(?:a141|a142|a163)_(?:main|fault)|a214_(?:main|isolation)|a215_main)$/);
+  assert.match(label, /^(?:(?:a141|a142|a163)_(?:main|fault)|a214_(?:main|isolation)|a215_main|a216_main)$/);
   assert.match(runId, /^[a-zA-Z0-9_-]{8,80}$/);
   assert.equal(typeof sql, "function");
   assertActor(owner);
   const openingActivationFixture = label.startsWith("a214_");
   const countBaselineFixture = label === "a215_main";
-  const accountLifecycleFixture = openingActivationFixture || countBaselineFixture;
+  const selectiveIssueFixture = label === "a216_main";
+  const manualActivationFixture = countBaselineFixture || selectiveIssueFixture;
+  const accountLifecycleFixture = openingActivationFixture || manualActivationFixture;
   const suffix = randomBytes(8).toString("hex");
   const plan = {
-    code: `${countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "A209R6"}-${label.toUpperCase()}-${suffix.toUpperCase()}`,
-    schemaName: `tenant_${countBaselineFixture ? "a215" : openingActivationFixture ? "a214" : "r6"}_${label}_${suffix}`,
-    name: `${countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} ${label} ${suffix}`,
-    environment: `${countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} owned ${runId}`,
+    code: `${selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "A209R6"}-${label.toUpperCase()}-${suffix.toUpperCase()}`,
+    schemaName: `tenant_${selectiveIssueFixture ? "a216" : countBaselineFixture ? "a215" : openingActivationFixture ? "a214" : "r6"}_${label}_${suffix}`,
+    name: `${selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} ${label} ${suffix}`,
+    environment: `${selectiveIssueFixture ? "A216" : countBaselineFixture ? "A215" : openingActivationFixture ? "A214" : "R6"} owned ${runId}`,
     accountingPeriod: "2026-10", businessPeriod: "2026-10"
   };
-  const directory = path.join(rootDir, "verification", countBaselineFixture ? "a215-owned" : openingActivationFixture ? "a214-owned" : "a209-r6");
+  const directory = path.join(rootDir, "verification", selectiveIssueFixture ? "a216-owned" : countBaselineFixture ? "a215-owned" : openingActivationFixture ? "a214-owned" : "a209-r6");
   mkdirSync(directory, { recursive: true });
   const prefix = path.join(directory, `${label}-${suffix}`);
   const actors = new Map([[owner.userId, owner]]);
@@ -242,11 +244,11 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
   // before row, bind the actor/route/result, and prove the fixed field delta plus
   // the transaction's audit record and server timestamps before advancing CAS.
   function beginAccountLifecycle(operation, actor, document = null) {
-    assert(accountLifecycleFixture, "R6 account lifecycle is exclusive to A214 and A215 main");
+    assert(accountLifecycleFixture, "R6 account lifecycle is exclusive to A214, A215 and A216 main");
     assert(account && !cleanupStarted && !lifecycleIntent, "A214 lifecycle is already pending or closing");
     assert(actors.get(actor.userId) === actor, "A214 lifecycle actor is not registered");
     assert(["initialize", "manual", "first-formal"].includes(operation));
-    assert(!countBaselineFixture || operation !== "first-formal", "A215 fixture uses explicit manual activation only");
+    assert(!manualActivationFixture || operation !== "first-formal", "A215/A216 fixture uses explicit manual activation only");
     assert.equal(account.inventory_opening_locked, false);
     if (operation === "initialize") assert(!initializedRecorded && account.initialized === false);
     else assert(initializedRecorded && !activationRecorded);
@@ -340,7 +342,7 @@ export function createOwnedAccountSetFixture({ rootDir, apiBase, runId, label, s
     facts.lifecycleTransitions = Number(initializedRecorded) + Number(activationRecorded);
   }
   function recordNumberedDocument(documentType, billNo) {
-    assert(!countBaselineFixture, "A215 must restore all owned numbering rows to its initial empty state");
+    assert(!manualActivationFixture, "A215/A216 must restore all owned numbering rows to its initial empty state");
     assert(account && !cleanupStarted);
     // A163 owns a transfer-only numbering contract. Existing receipt fixtures
     // cannot authorize a transfer row, nor can A163 authorize receipt numbering.

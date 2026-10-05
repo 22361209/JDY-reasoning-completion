@@ -1,0 +1,209 @@
+{
+  "selection": "A216ProductionSelectionIntegrationTest,MaterialIssueInventoryTraceIntegrationTest,TenantProductionChainIsolationTest,ProductionMaterialCapabilityIntegrationTest#taskFromPlanSaveAndStoredDraftAuditRejectMotherWithoutProduceAndReverseStillWorks+issueChildRequiresInventoryAtSaveAndAuditAndOriginalReverseRemainsAllowed+actualSourceIssueRedAuditAndRedReverseIgnoreRemovedInventoryCapability",
+  "plannedAt": "2026-10-05T00:21:02.076328+00:00",
+  "expectedMethods": 30,
+  "pins": {
+    "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java": "ca6c53ec312cca34848588c4044f599ec99bcda9a61b1dc81325964b3d782459",
+    "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java": "5a7b2bc443f6ff5807d8f02942aeeca99f096c92f2c0cf0cf4a48f42e9f5be25",
+    "backend/src/test/java/com/jdy/erp/production/application/A216ProductionSelectionIntegrationTest.java": "da5ce1d810be17a88330e322b82a9f19479e32fd01f0c83cf15649a8d9b8cfe2",
+    "backend/src/test/java/com/jdy/erp/production/application/MaterialIssueInventoryTraceIntegrationTest.java": "8646938501c1d08da3b026b7a10a5378306d6977395ed198e8636d711085c80c",
+    "backend/src/test/java/com/jdy/erp/production/application/ProductionMaterialCapabilityIntegrationTest.java": "8d1c753eef2ffe06e66494b31f3cf10e50c908f2af548890d09a7d20ce41fd14",
+    "backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java": "fe26f6de2f8a40a232ddd4767fdced8c5e8539e0a19e98fa9f6852186f92f864"
+  },
+  "frozenAt": "2026-10-05T00:21:51.578367+00:00",
+  "startedAt": "2026-10-05T00:21:51.604527+00:00",
+  "exitCode": 0,
+  "endedAt": "2026-10-05T00:22:21.051700+00:00",
+  "logSha256": "7427a5f1aaaf1d6a00c542a07560e8d3714828f2a5a0893082764d368c8dd31c",
+  "sourcePinsUnchanged": true,
+  "cases": [
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "repeatedMaterialKeepsItsSourceIdentityWhenOnlySecondOccurrenceIsSelected",
+      "time": "0.372",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "identicalNumbersInAnotherTenantDoNotBlockOrChangeTheSelectedTenant",
+      "time": "0.704",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "malformedSelectionsAndExhaustedDefaultsAtomicallyPreserveExistingDraft",
+      "time": "0.607",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "purchaseGenerationFirstMakesWaitingQuantityChangeReReadAndReject",
+      "time": "0.409",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "quantityChangeFirstMakesWaitingPlanPushDownUseNewRemainingQuota",
+      "time": "0.425",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "concurrentlyAppearingBillCannotBypassExistingTaskGuardThroughUpsert",
+      "time": "0.4",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "sameDraftIdConcurrentRetriesRemainIdempotentWithPlanLockOrder",
+      "time": "0.391",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "unselectedMaterialCapabilityAndWarehouseDoNotBlockSelectedLineButSelectedFailuresRollBack",
+      "time": "0.405",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "defaultsExplicitSourceLegacyLineAndPositionHaveDifferentSelectionSemantics",
+      "time": "0.388",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "directPurchaseLegacyAndMissingHeaderSourcesBlockPreciselyWithoutBlockingExplicitSibling",
+      "time": "0.483",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "independentManualAndPlanRootCanChangeQuantityAndSameValuePreservesFrozenSnapshot",
+      "time": "0.405",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "selectingAOnlyPreservesBThroughSaveAuditReverseAndRedLifecycle",
+      "time": "0.431",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "staleSelectedDraftRechecksRemainingQuantityAtAudit",
+      "time": "0.386",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "childrenGrandchildrenRootLinksAndVoidBlockChangesButSameValueDoesNotRebuild",
+      "time": "0.43",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "planPushDownFirstMakesWaitingSaveRecheckPlanQuotaWithoutTaskPlanDeadlock",
+      "time": "0.416",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialIssueInventoryTraceIntegrationTest",
+      "name": "taskPushDownKeepsEachMaterialSnapshotWarehouseWhenNoGlobalOverrideIsProvided",
+      "time": "0.06",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialIssueInventoryTraceIntegrationTest",
+      "name": "concurrentAuditKeepsLoserDraftAndWritesExactReversibleFactsOnce",
+      "time": "0.058",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+      "time": "1.227",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+      "time": "0.572",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault",
+      "time": "0.627",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+      "time": "0.635",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "redReverseCreatesExplicitNullProductionLineRemarks",
+      "time": "0.566",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+      "time": "1.135",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+      "time": "0.869",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+      "time": "0.621",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+      "time": "0.524",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+      "time": "0.513",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "taskFromPlanSaveAndStoredDraftAuditRejectMotherWithoutProduceAndReverseStillWorks",
+      "time": "0.978",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "actualSourceIssueRedAuditAndRedReverseIgnoreRemovedInventoryCapability",
+      "time": "0.404",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "issueChildRequiresInventoryAtSaveAndAuditAndOriginalReverseRemainsAllowed",
+      "time": "0.453",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "PASS": 30,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "ok": true
+}

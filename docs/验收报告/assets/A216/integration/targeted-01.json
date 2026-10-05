@@ -1,0 +1,50 @@
+{
+  "runId": "d971c9754f3f4cc094afbe863741a0de",
+  "ok": false,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 0,
+  "startedAt": "2026-10-05T00:28:29.651Z",
+  "finishedAt": "2026-10-05T00:32:20.063Z",
+  "tier": "area:production",
+  "resultTier": "area:production-only-a216-selective-issue-task-quantity-regression",
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a216-selective-issue-task-quantity-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a216-selective-issue-task-quantity-regression.mjs"
+    ]
+  },
+  "closure": {
+    "auxiliaryFixturesClosed": true,
+    "processComplete": true,
+    "dockerComplete": true,
+    "executionComplete": true,
+    "identityClosed": true,
+    "identityRuntimeAccessCleaned": true,
+    "identityRetainedDisabled": true,
+    "suiteLockReleased": true,
+    "secretScan": true,
+    "postflight": true
+  },
+  "results": [
+    {
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 173699,
+      "startedAt": "2026-10-05T00:29:10.015Z",
+      "finishedAt": "2026-10-05T00:32:03.714Z",
+      "stderrTail": ""
+    }
+  ],
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "58459c8ad4329f8a37f273c7d6dd14a39275d309764fb8b93dd38d6c827d36ef",
+    "strictClean": false
+  }
+}

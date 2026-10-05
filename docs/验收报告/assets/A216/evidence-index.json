@@ -1,0 +1,326 @@
+{
+  "task": "A216",
+  "generatedAt": "2026-10-05T01:39:49.624670+00:00",
+  "sourcePolicy": "Original raw SHA and stored projection SHA are distinct. Private credentials, sessions, full identity rows, execution XML env and private recovery SQL are not copied. Original FAIL remains FAIL.",
+  "files": [
+    {
+      "path": "integration/targeted-01.json",
+      "sha256": "08a712c6906d28ddc0f14c4441e2a68edf932d2e31b68059fdb14fec53dfbc06",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/targeted-01/parent-result.json",
+      "sourceSha256": "250775a47a598f56e7fd34f15d071280a1a3aa28b1847de30b1c108c532cdf20",
+      "safeProjection": true
+    },
+    {
+      "path": "integration/production-remaining-01.json",
+      "sha256": "2fe112a8083019ad7b991d1d445cc53e35ca889945400c796f86fc786780b7f5",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/production-remaining-01/parent-result.json",
+      "sourceSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "safeProjection": true
+    },
+    {
+      "path": "integration/production-supplement-01.json",
+      "sha256": "f929b445418373a9c60ac9f8e40cb491a17bbc4b0b382f1996d0e4fe2f4b6099",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/production-supplement-01/parent-result.json",
+      "sourceSha256": "7dfd029e11ac517c11250ce6bddad03d3ff7d4af4d7d612a4bdae46e6b401e45",
+      "safeProjection": true
+    },
+    {
+      "path": "integration/visual-final-01.json",
+      "sha256": "42ed7742bed76dbe5e7956803c3cbbe8b496215ee59cf6c98c0853992ff9a165",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/visual-final-01/parent-result.json",
+      "sourceSha256": "f2f18b909e3f9e48a9d9b3640ca5450cbeb6f706f373cfa71a58074f1f525f6f",
+      "safeProjection": true
+    },
+    {
+      "path": "backend-01/result.json",
+      "sha256": "e38e6d47dd45d61de0d2e1a2981be0a84fad80f79ca287e8fa69786cbd7a25ae",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/backend-01/result.json",
+      "sourceSha256": "e3321fa27fbfe935c2c17094192bef96e098abb0367a6ed067812b550346a4d9",
+      "safeProjection": true
+    },
+    {
+      "path": "backend-01/runtime-closure.json",
+      "sha256": "885b2fe0cd4a72c309612fe0bc32f96b7bd25a67627b06151b53962fb882a351",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/backend-01/runtime-closure.json",
+      "sourceSha256": "885b2fe0cd4a72c309612fe0bc32f96b7bd25a67627b06151b53962fb882a351",
+      "safeProjection": false
+    },
+    {
+      "path": "frontend-build-01/result.json",
+      "sha256": "64a90bfa4dba0556086406a24f92b66a4eeeaad6327be9a65fd5d5da3f5451d6",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/frontend-build-01/result.json",
+      "sourceSha256": "64a90bfa4dba0556086406a24f92b66a4eeeaad6327be9a65fd5d5da3f5451d6",
+      "safeProjection": false
+    },
+    {
+      "path": "frontend-build-02/result.json",
+      "sha256": "fe753d84237e0d5f19280f248cbd908ffdafd0dc468e417cb0855a732493b597",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/frontend-build-02/result.json",
+      "sourceSha256": "fe753d84237e0d5f19280f248cbd908ffdafd0dc468e417cb0855a732493b597",
+      "safeProjection": false
+    },
+    {
+      "path": "owned-fixture-contract.json",
+      "sha256": "c33e18a4249342c8065d7c1375a7bf48d25865c8e1f012473f3ada0d8ddbfe87",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/owned-fixture-contract.json",
+      "sourceSha256": "c33e18a4249342c8065d7c1375a7bf48d25865c8e1f012473f3ada0d8ddbfe87",
+      "safeProjection": false
+    },
+    {
+      "path": "credential-contract.json",
+      "sha256": "926f7f69e673ee21c96febf3f8e80dfe7364aa393028e9c7f2362a1bcf872f8a",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/credential-contract.json",
+      "sourceSha256": "98d656a4c570b3e64d18f1a287be252c7f28612b804b9dedcf97e54b1a9f59f5",
+      "safeProjection": true
+    },
+    {
+      "path": "supplement-01-review.json",
+      "sha256": "eff2d3599ed014041da9bf756645918a55762287bf5ebb9f8f869e555ba7ace4",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/supplement-01-review.json",
+      "sourceSha256": "eff2d3599ed014041da9bf756645918a55762287bf5ebb9f8f869e555ba7ace4",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-02-patch.json",
+      "sha256": "c6c83183788a62ba9941ea62161b2a6efe9a218d54c847eaadaea7e56604c0ce",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/targeted-02-patch.json",
+      "sourceSha256": "c6c83183788a62ba9941ea62161b2a6efe9a218d54c847eaadaea7e56604c0ce",
+      "safeProjection": false
+    },
+    {
+      "path": "runtime/result.json",
+      "sha256": "d32a129f7099b6415c1d5c71c8d876746b46a2669a24ea08c986acbcb1e02151",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/runtime-01/result.json",
+      "sourceSha256": "372d9b5511311ade0d911cffd75d03872d1b7b2d53d794fc0b67591866f543fb",
+      "safeProjection": true
+    },
+    {
+      "path": "integration/original-coverage-plan.json",
+      "sha256": "82e52cbc8263104331fc001a2f627e5f129fe6de01bfff88e1fbfb67f95cb020",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/coverage-plan.json",
+      "sourceSha256": "82e52cbc8263104331fc001a2f627e5f129fe6de01bfff88e1fbfb67f95cb020",
+      "safeProjection": false
+    },
+    {
+      "path": "integration/coverage.json",
+      "sha256": "dd9bb6aae178efee1b64986c04cb2d96202759827b093d379e9d81c97ac9633d",
+      "source": null,
+      "sourceSha256": null,
+      "safeProjection": false
+    },
+    {
+      "path": "business-supplement/result.json",
+      "sha256": "5cdf460ad299a3938fb025e91f0aa7e4ae602b962e6b415ac5c2f713c6a70f2b",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/c664928fd11d13a8/result.json",
+      "sourceSha256": "0f370ea3f6e2e86f4353336378e381f0b1a705d1d79e6a1b7af8942711df0af6",
+      "safeProjection": true
+    },
+    {
+      "path": "visual-final/result.json",
+      "sha256": "8485cd030f3b9702d5ccd565aa71ca38db794abe44f0a8694b6b1a450270c6fa",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/result.json",
+      "sourceSha256": "511dd4b19a41cd8e29125f23f5d59403ca94be07d57a4c11805555f62133214a",
+      "safeProjection": true
+    },
+    {
+      "path": "visual-final/A4-audited-B-still-zero-dom.txt",
+      "sha256": "716f93802ef0588d252be5e54c09f12cd876f6be7d34844a1370fd3157411257",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/A4-audited-B-still-zero-dom.txt",
+      "sourceSha256": "716f93802ef0588d252be5e54c09f12cd876f6be7d34844a1370fd3157411257",
+      "safeProjection": false
+    },
+    {
+      "path": "visual-final/ordinary-task-quantity-five-dom.txt",
+      "sha256": "e0b851234bee7059c886296adc3d7d4c405223b1f59b17f6def0b7bfa984de08",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/ordinary-task-quantity-five-dom.txt",
+      "sourceSha256": "e0b851234bee7059c886296adc3d7d4c405223b1f59b17f6def0b7bfa984de08",
+      "safeProjection": false
+    },
+    {
+      "path": "visual-final/A4-audited-B-still-zero.png",
+      "sha256": "3b46baa5a5675bcca9b1b8073dfba2391c129e930691a2285e92a9ed673f294c",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/A4-audited-B-still-zero.png",
+      "sourceSha256": "3b46baa5a5675bcca9b1b8073dfba2391c129e930691a2285e92a9ed673f294c",
+      "safeProjection": false
+    },
+    {
+      "path": "visual-final/selected-A4-reopened-dom.txt",
+      "sha256": "0524798351b3c0b65c162023056b42c595608eb7e2a7717fcd33de319ef8f79a",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/selected-A4-reopened-dom.txt",
+      "sourceSha256": "0524798351b3c0b65c162023056b42c595608eb7e2a7717fcd33de319ef8f79a",
+      "safeProjection": false
+    },
+    {
+      "path": "visual-final/selected-A4-reopened.png",
+      "sha256": "924d635a4764c296c3e9dc7d5bbfdc41d21cfd9453698a79780f17d45af6ee00",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/selected-A4-reopened.png",
+      "sourceSha256": "924d635a4764c296c3e9dc7d5bbfdc41d21cfd9453698a79780f17d45af6ee00",
+      "safeProjection": false
+    },
+    {
+      "path": "visual-final/root-quantity-guard-after-save.png",
+      "sha256": "f9fea6f4fdc4e640d4d9c1ee5e1eef817027df0cd15348b837bc39a7612e11c9",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/root-quantity-guard-after-save.png",
+      "sourceSha256": "f9fea6f4fdc4e640d4d9c1ee5e1eef817027df0cd15348b837bc39a7612e11c9",
+      "safeProjection": false
+    },
+    {
+      "path": "visual-final/ordinary-task-quantity-five.png",
+      "sha256": "39783d2206e5e31115cc65cd2098addb4e50914ce25be6fd0122c4b907d16a15",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/ordinary-task-quantity-five.png",
+      "sourceSha256": "39783d2206e5e31115cc65cd2098addb4e50914ce25be6fd0122c4b907d16a15",
+      "safeProjection": false
+    },
+    {
+      "path": "visual-final/root-quantity-guard-after-save-dom.txt",
+      "sha256": "5f1abe10e199ba3ba43d4f83b93835b08b24644999af7ca14a9f1295316f584a",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/78d85b00a814827e/root-quantity-guard-after-save-dom.txt",
+      "sourceSha256": "5f1abe10e199ba3ba43d4f83b93835b08b24644999af7ca14a9f1295316f584a",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-01/failure.json",
+      "sha256": "e366295b6b9333c65674256ba4df13e6729c3cc65f810d55243e05e6db508754",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a216/4d7436f782db85c6/result.json",
+      "sourceSha256": "1c3912248872086e50c2ba853725bb25d8c89c12f19e51c8c5680eeb4f6551c9",
+      "safeProjection": true
+    },
+    {
+      "path": "targeted-02/failure.json",
+      "sha256": "08530744e81a3adae6143abf49be26bd8999d7147ecb9460b1e9f8ebe3d3819c",
+      "source": "/tmp/a216-targeted02-preserved/046f0211b83fbd7e/result.json",
+      "sourceSha256": "3cefb0bf8bbb9af0bf768d412851bdb1541bc90764a29c53b6898ff67745a1fd",
+      "safeProjection": true
+    },
+    {
+      "path": "targeted-02/parent-wrapper-result.json",
+      "sha256": "0c02ce33fab06b2d52c7ab9704809a99f8d68ba49e67487a78d2d0bbfb70e523",
+      "source": "/tmp/a216-targeted02-preserved/targeted-02/result.json",
+      "sourceSha256": "0c02ce33fab06b2d52c7ab9704809a99f8d68ba49e67487a78d2d0bbfb70e523",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-02/recovery/business-plan.json",
+      "sha256": "4015880019398461724d9fd18dfeddfda7040f4ab302edc3d3035de6fd1f79d7",
+      "source": "/tmp/a216-targeted02-recovery-evidence-v2/business-plan.json",
+      "sourceSha256": "05cb81fd1c118fb68969166bbff4be22174517c82b225a102dae9c4057ea8a00",
+      "safeProjection": true
+    },
+    {
+      "path": "targeted-02/recovery/business-rollback.json",
+      "sha256": "ae2467ca5d84f8699614f4ebd3c789b03336a6b0a5be2f2cacc5c671a2a25ae1",
+      "source": "/tmp/a216-targeted02-recovery-evidence-v2/business-rollback.json",
+      "sourceSha256": "ae2467ca5d84f8699614f4ebd3c789b03336a6b0a5be2f2cacc5c671a2a25ae1",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-02/recovery/business-commit.json",
+      "sha256": "92579f3e76fa4db1321550489974afe408b01b663d42f46ee829c479851e9a31",
+      "source": "/tmp/a216-targeted02-recovery-evidence-v2/business-commit.json",
+      "sourceSha256": "92579f3e76fa4db1321550489974afe408b01b663d42f46ee829c479851e9a31",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-02/recovery/close-plan.json",
+      "sha256": "a04b89c901d92354760ec6decbe7f18f1de0048b0c2566197c186e0f373aeee2",
+      "source": "/tmp/a216-targeted02-recovery-evidence-v2/close-plan.json",
+      "sourceSha256": "2bc1dfb1466098fcf19a2cdd1fc6dfb93d89596b604c7138b87032520ef3e571",
+      "safeProjection": true
+    },
+    {
+      "path": "targeted-02/recovery/close-rollback.json",
+      "sha256": "f18302f0e30ad8e06f6d1f8b4db4af4f7d3d5171705096dc8989829e13615a17",
+      "source": "/tmp/a216-targeted02-recovery-evidence-v2/close-rollback.json",
+      "sourceSha256": "f18302f0e30ad8e06f6d1f8b4db4af4f7d3d5171705096dc8989829e13615a17",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-02/recovery/close-commit.json",
+      "sha256": "942f90b5d235a3927f209fa1a5e8cbb4bba064f9e2a129f81ed7d5d80f9b3c3a",
+      "source": "/tmp/a216-targeted02-recovery-evidence-v2/close-commit.json",
+      "sourceSha256": "942f90b5d235a3927f209fa1a5e8cbb4bba064f9e2a129f81ed7d5d80f9b3c3a",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-02/admin-restored.json",
+      "sha256": "5196cc5153b48371f4fb1e890534a8f0f5b1d07e3e214037673ba09db7bbf3e6",
+      "source": "/tmp/a216-targeted02-admin-restored.json",
+      "sourceSha256": "69c5e44446944ba6c4e1ef3d82cccf1df55c5efaeb3b91e2b27be0d668c827c0",
+      "safeProjection": true
+    },
+    {
+      "path": "reviews/initial-independent-review.md",
+      "sha256": "96f746844515f65701f8b36ba86d5a345e074e33c87f28f36cea60b23fad2116",
+      "source": "/tmp/a216-independent-review.md",
+      "sourceSha256": "96f746844515f65701f8b36ba86d5a345e074e33c87f28f36cea60b23fad2116",
+      "safeProjection": false
+    },
+    {
+      "path": "reviews/final-evidence-review.md",
+      "sha256": "1b4cf9b08ba49e5951c0291218441fd0c40c1aab3c8ac9f3fb1c2b95ab9267a5",
+      "source": "/tmp/a216-final-evidence-review.md",
+      "sourceSha256": "1b4cf9b08ba49e5951c0291218441fd0c40c1aab3c8ac9f3fb1c2b95ab9267a5",
+      "safeProjection": false
+    },
+    {
+      "path": "targeted-02/failure-and-restoration.json",
+      "sha256": "49a29e1181dd72aa60350f5defb65b7a0304cd95b1b66bd198c10b17065cba5a",
+      "source": null,
+      "sourceSha256": null,
+      "safeProjection": false
+    },
+    {
+      "path": "review/visual-review.json",
+      "sha256": "ab675b503e7bc60d13b48884fc1609adc5567ed2b2caf76165f5e6f0806e896f",
+      "source": null,
+      "sourceSha256": null,
+      "safeProjection": false
+    },
+    {
+      "path": "review/acceptance-mapping.json",
+      "sha256": "dfa1d79aae54c2f78ad738a180f13141bc765e895ae51ffdf833e886996b4271",
+      "source": null,
+      "sourceSha256": null,
+      "safeProjection": false
+    }
+  ],
+  "archiveReview": {
+    "checkedAt": "2026-10-05T01:40:43.569992+00:00",
+    "filesIncludingIndex": 41,
+    "sourceAndArchiveHashesVerified": true,
+    "jsonSyntaxVerified": true,
+    "sensitivePatternChecks": 4,
+    "findings": [],
+    "images": [
+      {
+        "path": "visual-final/A4-audited-B-still-zero.png",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "path": "visual-final/selected-A4-reopened.png",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "path": "visual-final/root-quantity-guard-after-save.png",
+        "size": [
+          1920,
+          1080
+        ]
+      },
+      {
+        "path": "visual-final/ordinary-task-quantity-five.png",
+        "size": [
+          1920,
+          1080
+        ]
+      }
+    ],
+    "scope": "New A216 archive only. Raw environment XML, identity/session rows and private SQL omitted; four actual pages visually reviewed by root."
+  }
+}

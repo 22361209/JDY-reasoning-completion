@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-05T00:33:39.184728+00:00",
+  "predecessorRunId": "d971c9754f3f4cc094afbe863741a0de",
+  "change": "Hover the selected B row before clicking its existing hover-only delete control",
+  "productChanged": false,
+  "retest": [
+    "scripts/a216-selective-issue-task-quantity-regression.mjs"
+  ],
+  "unchangedEvidence": [
+    "backend-01 30/30",
+    "frontend-build-01",
+    "owned-fixture-contract 121",
+    "credential-contract 197+48"
+  ],
+  "scriptSha256": "fb01281a4643c262c5c10f4d10deffc7928b8b1a0982b683c31ad53f00491672"
+}

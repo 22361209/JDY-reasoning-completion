@@ -318,13 +318,12 @@ try {
       }, 201);
       return;
     }
-    if (method === "GET" && url.pathname === `/api/production/tasks/${taskBillNo}/material-issue-preview`) {
+    if (method === "GET" && url.pathname === `/api/production/tasks/${taskBillNo}`) {
       evidence.requests.taskPreviews += 1;
       const previewDraftId = evidence.requests.taskCreates.at(-1)?.draftId;
       const previewDocument = {
         id: previewDraftId,
         billNo: taskBillNo,
-        sourceOrderNo: taskBillNo,
         planNo: "",
         planLineNo: null,
         sourceKind: "MANUAL",
@@ -332,10 +331,13 @@ try {
         bomPath: null,
         status: "DRAFT",
         closeStatus: "OPEN",
-        frozenStatus: "NORMAL"
+        frozenStatus: "NORMAL",
+        quantityChangeBlocked: false,
+        quantityChangeBlockers: []
       };
       evidence.requests.taskPreviewDocuments.push(previewDocument);
       await fulfillJson(route, {
+        action: "DETAIL",
         document: previewDocument,
         productInfo: {
           productCode: "CP-A186-FINISH",
@@ -458,7 +460,7 @@ try {
   assert(!("warehouseCode" in failedPayload) && !("warehouseCode" in retryPayload), "blank warehouse must remain omitted so backend resolves product default", evidence.requests.taskCreates);
   assert(await page.getByTestId("production-task-bill-no").inputValue() === taskBillNo, "preview identity fields must preserve the returned SCRW number");
   assert(await page.getByTestId("production-task-warehouse-code").inputValue() === "A186-FINISH", "preview must show resolved product default warehouse");
-  assert(evidence.requests.taskPreviews === 1, "successful retry must load one material preview", evidence.requests.taskPreviews);
+  assert(evidence.requests.taskPreviews === 1, "successful retry must refresh the task preview from exactly one task detail request", evidence.requests.taskPreviews);
   assert(evidence.requests.taskPreviewDocuments[0]?.id === retryPayload.draftId, "preview must return the persisted task identity", evidence.requests.taskPreviewDocuments);
   assert(evidence.requests.taskPreviewDocuments[0]?.billNo === taskBillNo, "preview must return the persisted task bill number", evidence.requests.taskPreviewDocuments);
   evidence.checks.productionTask = {

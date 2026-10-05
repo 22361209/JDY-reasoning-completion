@@ -1,6 +1,6 @@
 ---
-reportCount: 256
-reportFileListSha256: 32032032d3eeeee9a8e4f7cbe7c6fb6c5f94a74dbe27be0b01c2c91ba99658e4
+reportCount: 257
+reportFileListSha256: 1b70e9aacafc2fc8477da0a482fe0050ac5e86a7e449a4718e9509308cae5ad7
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 32032032d3eeeee9a8e4f7cbe7c6fb6c5f94a74dbe27be0b01c2c91ba9
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A216 选择性领料与多层根任务改量保护](验收报告-A216-选择性领料与多层根任务改量保护-20261005.md)：后端30、必要生产38/38、真实10断言/4图及完整清理通过；原失败及恢复保留，归档提交后计9/18。
 
 - [A210-R10 生产采购验证角色会话闭合](验收报告-A210-R10-生产采购验证角色会话闭合-20261005.md)：33组离线、真实A170的15 checks与85调用、自有角色403及完整清理通过；原合成业务保留合同不变，整体仍8/18。
 

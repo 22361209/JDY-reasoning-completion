@@ -468,10 +468,16 @@ public class MaterialIssueAppService {
                 }
             }
         }
+        var insertedLines = 0;
         for (var index = 0; index < lines.size(); index++) {
             var line = lines.get(index);
             var remainingQty = (BigDecimal) line.get("remainingQty");
             var requestLine = matchingRequestLine(requestedLines, line, index);
+            // A non-null collection is the user's complete selection. An
+            // unmatched snapshot must never be restored as an implicit line.
+            if (requestedLines != null && requestLine == null) {
+                continue;
+            }
             var requestedQty = requestedIssueQty(requestLine, remainingQty);
             if (requestedQty.compareTo(BigDecimal.ZERO) > 0) {
                 productSnapshotService.resolveForReference(String.valueOf(line.get("productId")), null,
@@ -499,7 +505,11 @@ public class MaterialIssueAppService {
                     BigDecimal.ONE,
                     resolvedIssueLineRemark(requestLine, line, existingLineRemarks)
                 );
+                insertedLines++;
             }
+        }
+        if (insertedLines == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务没有可领用料，不能保存空领料单");
         }
     }
 
@@ -545,8 +555,11 @@ public class MaterialIssueAppService {
     }
 
     private void validateRequestedIssueLineKeys(List<IssueLineRequest> requestedLines) {
-        if (requestedLines == null || requestedLines.isEmpty()) {
+        if (requestedLines == null) {
             return;
+        }
+        if (requestedLines.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请选择至少一条领料分录");
         }
         var explicitKeys = new java.util.HashSet<Integer>();
         var hasExplicitKey = false;
@@ -571,10 +584,10 @@ public class MaterialIssueAppService {
     }
 
     private BigDecimal requestedIssueQty(IssueLineRequest requestLine, BigDecimal defaultQty) {
-        if (requestLine == null || requestLine.qty() == null) {
+        if (requestLine == null) {
             return defaultQty;
         }
-        var qty = requestLine.qty();
+        var qty = requestLine.qty() == null ? defaultQty : requestLine.qty();
         if (qty.compareTo(BigDecimal.ZERO) <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "领料数量必须大于 0");
         }

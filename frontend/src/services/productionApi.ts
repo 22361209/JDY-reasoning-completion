@@ -115,6 +115,14 @@ export interface MaterialIssuePreviewLine {
   lineRemark?: string;
 }
 
+export interface ProductionTaskQuantityChangeBlocker {
+  documentType: "PRODUCTION_TASK" | "PURCHASE_REQUISITION";
+  billNo: string;
+  status: string;
+  reason: string;
+  sourceLineNo?: number | string;
+}
+
 export interface MaterialIssuePreview {
   document?: {
     id?: string;
@@ -132,6 +140,8 @@ export interface MaterialIssuePreview {
     status?: string;
     closeStatus?: string;
     frozenStatus?: string;
+    quantityChangeBlocked?: boolean;
+    quantityChangeBlockers?: ProductionTaskQuantityChangeBlocker[];
   };
   productInfo?: {
     productCode?: string;

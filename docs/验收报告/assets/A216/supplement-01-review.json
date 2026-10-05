@@ -1,0 +1,25 @@
+{
+  "reviewedAt": "2026-10-05T09:18:08.919019+08:00",
+  "reviewer": "root incremental review after a216_frontend write",
+  "sourcePins": {
+    "scripts/a216-selective-issue-task-quantity-regression.mjs": "d6f499ede02756e9624d412d785fbbe489587705228b749e3af853b716763c03",
+    "scripts/a186-production-output-regression.mjs": "15af9f95a56bf4c3fc0b48a4c354c558c66d1540ddaee555f42ad4c93e9af1eb",
+    "frontend/src/modules/production/production-task/ProductionTaskForm.vue": "f91bd4da188c7feadaf4d4c350834585e88bdd765f9d3aaafdc85cd7c6a9a16a",
+    "frontend/src/services/productionApi.ts": "db66c38a6abe82d6f106724abab519f956c0401609f811fd07a16aec7defbf61"
+  },
+  "productionSourcesUnchanged": true,
+  "previouslyPassed15ScriptsUnchanged": true,
+  "changes": [
+    "A216 exact version protocol and unique plan bill number response binding",
+    "A186 precise current task-detail mock, unchanged business expectations"
+  ],
+  "requiredSupplement": [
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs"
+  ],
+  "originalFailuresPreserved": true,
+  "repeatBackendOrBuildRequired": false
+}

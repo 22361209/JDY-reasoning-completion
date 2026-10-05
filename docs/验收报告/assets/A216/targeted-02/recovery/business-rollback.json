@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "mode": "rollback",
+  "phase": "business",
+  "incident": "A216-046f0211b83fbd7e",
+  "originalFailureRetained": true,
+  "sqlSha256": "0b017e3b0dc1e59632b2c376f78760bb2f04e6d8c30c7a1ea685dda23cf41dcd",
+  "toolSha256": "9f19b5db765d7dfa838f5f9166337bac0a637778148893598b77b860b3debb33",
+  "completedAt": "2026-10-05T00:55:15.281Z",
+  "afterSha256": "f42f72d8aa351181008ed41da21cca4aed3ff52b56b3136fdf01414134453de5"
+}

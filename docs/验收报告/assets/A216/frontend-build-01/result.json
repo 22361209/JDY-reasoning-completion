@@ -1,0 +1,16 @@
+{
+  "startedAt": "2026-10-05T00:14:26.824144+00:00",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "pins": {
+    "frontend/src/modules/production/production-task/ProductionTaskForm.vue": "f91bd4da188c7feadaf4d4c350834585e88bdd765f9d3aaafdc85cd7c6a9a16a",
+    "frontend/src/services/productionApi.ts": "db66c38a6abe82d6f106724abab519f956c0401609f811fd07a16aec7defbf61"
+  },
+  "exitCode": 0,
+  "endedAt": "2026-10-05T00:14:32.368999+00:00",
+  "sourcePinsUnchanged": true,
+  "buildLogSha256": "30d0445399eca12dc827b4826f3075d795848dc129400ac7bb52c4cec84fa9bc"
+}

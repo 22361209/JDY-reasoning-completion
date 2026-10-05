@@ -1,0 +1,18 @@
+{
+  "originalParentRunId": "e85d097cb5c242948598f290e7e0bb97",
+  "originalChild": "046f0211b83fbd7e",
+  "originalOutcome": "FAIL",
+  "originalParentPublished": false,
+  "reason": "New script incorrectly asserted issue header version unchanged on successful REVERSE; actual valid version 0 to 1.",
+  "facts": [
+    "REVERSE HTTP200; A96 to100 and issuedA4 to0; B unchanged0; exact reversal trace and log observed.",
+    "Stale expected rows blocked automatic cleanup. Parent identity cleanup had already removed 12 owned USER logs.",
+    "Root attributed the 12 log deletions from private exact actor/source receipts; no logs were reconstructed.",
+    "Business recovery required full-row CAS/schema OID/FK metadata and rollback rehearsal; commit deleted one owned edit lock and 24 business rows.",
+    "Close recovery required second rollback rehearsal; commit removed one disabled owned identity, one automatic admin grant, 92-table owned schema and account set.",
+    "Original disabled parent tombstone retained; shared admin database and Redis invariant restored.",
+    "Standard production-remaining-01 subsequently reclaimed the old closed run and released its lock."
+  ],
+  "originalEvidenceManifestSha256": "299b25f6b92326f0c5a3007a617d0ee8f4178bc209f9ff44409ae56f3be7bb24",
+  "originalFailureRetained": true
+}

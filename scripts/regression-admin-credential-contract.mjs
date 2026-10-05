@@ -894,6 +894,14 @@ for (const script of ["scripts/a141-formal-settlement-regression.mjs", "scripts/
   assert(actualSource.includes('from "./helpers/regression-owned-account-set-fixture.mjs"'), "Owned-account entries must use the reviewed owned-account helper");
   assert.deepEqual(classify(script, actualSource).violations, [], "Owned-account full entry source must preserve its credential boundary");
 }
+for (const script of ["scripts/a214-opening-activation-regression.mjs", "scripts/a215-stock-count-baseline-regression.mjs", "scripts/a216-selective-issue-task-quantity-regression.mjs"]) {
+  const actualSource = await readFile(path.join(rootDir, script), "utf8");
+  assert.deepEqual(classify(script, actualSource).violations, [], "Exact lifecycle fixture entries retain complete credential boundaries");
+}
+for (const importer of ["scripts/a216-other-regression.mjs", "scripts/a216-selective-issue-task-quantity-regression-copy.mjs"]) {
+  assertA208Blocked("A216 owned fixture importer stays exact", importer, ownedAccountImport, "audited static regression module set");
+  adversarialCases += 1;
+}
 for (const importer of ["scripts/a119-account-set-switch-ui-regression.mjs", a208EntryScript, "scripts/unknown-owned-account-regression.mjs", "scripts/a163-other-regression.mjs", "scripts/a163-cash-transfer-regression-copy.mjs"]) {
   assertA208Blocked("owned-account helper is restricted to exact reviewed entries", importer, ownedAccountImport, "audited static regression module set");
   adversarialCases += 1;

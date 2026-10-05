@@ -1,0 +1,31 @@
+{
+  "ok": false,
+  "run": "A216-4d7436f782db85c6",
+  "token": "4d7436f782db85c6",
+  "startedAt": "2026-10-05T00:29:11.904Z",
+  "endedAt": "2026-10-05T00:31:59.859Z",
+  "elapsedSeconds": 167.955,
+  "assertions": [
+    "仅自有账套四个物料；真实期初API建立A100/B0，B全程无补库存"
+  ],
+  "failure": {
+    "phase": "selective-issue",
+    "kind": "TimeoutError",
+    "message": "A216 failed; see protected recovery evidence"
+  },
+  "sourcePinsUnchanged": true,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "cleanup": [
+    {
+      "label": "main",
+      "ok": true,
+      "errors": [],
+      "businessRemoved": true,
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "documentLocksReleased": true
+    }
+  ]
+}

@@ -823,13 +823,48 @@ public class ProductionTaskAppService {
         source.put("sourceKind", source.get("planId") == null ? "MANUAL" : "PLAN_ROOT");
         source.put("sourceLevel", 0);
         source.put("bomPath", source.get("planId") == null ? null : "ROOT");
+        if (!existing.isEmpty()) {
+            var previous = existing.get(0);
+            if (((BigDecimal) previous.get("qty")).compareTo((BigDecimal) source.get("taskQty")) != 0) {
+                var blockers = taskQuantityBlockers(previous);
+                if (!blockers.isEmpty()) {
+                    var billNos = blockers.stream().map(blocker -> String.valueOf(blocker.get("billNo")))
+                        .distinct().collect(java.util.stream.Collectors.joining("、"));
+                    var reasons = blockers.stream().map(blocker -> String.valueOf(blocker.get("reason")))
+                        .distinct().collect(java.util.stream.Collectors.joining("；"));
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "生产任务已关联单据，不能单独修改数量：" + billNos + "（" + reasons + "）");
+                }
+            }
+            source.put("existingTaskId", previous.get("id"));
+            source.put("preserveMaterialSnapshot",
+                ((BigDecimal) previous.get("qty")).compareTo((BigDecimal) source.get("taskQty")) == 0
+                    && java.util.Objects.equals(previous.get("bomId"), source.get("bomId")));
+        }
         return createTaskFromSource(effectiveRequest.billNo(), source, taskId);
     }
 
     private List<Map<String, Object>> existingEditableTask(String predicate, Object value) {
-        return jdbcTemplate.queryForList("""
+        // The source probe is deliberately unlocked. All production plan
+        // creation paths take plan -> task locks, including purchase generation.
+        var hints = jdbcTemplate.queryForList("""
+            SELECT t.id::text AS id, t.plan_id::text AS "planId"
+            FROM production_task t WHERE %s
+            """.formatted(predicate), value);
+        if (hints.isEmpty()) {
+            return List.of();
+        }
+        var hint = hints.get(0);
+        if (hint.get("planId") != null) {
+            jdbcTemplate.queryForList("SELECT id FROM production_plan WHERE id = ?::uuid FOR UPDATE", hint.get("planId"));
+        }
+        var rows = jdbcTemplate.queryForList("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo",
+                   t.plan_id::text AS "planId",
+                   t.plan_line_id::text AS "planLineId",
+                   t.bom_id::text AS "bomId",
+                   t.qty,
                    t.status,
                    t.source_kind AS "sourceKind",
                    plan.bill_no AS "planNo",
@@ -840,6 +875,37 @@ public class ProductionTaskAppService {
             WHERE %s
             FOR UPDATE OF t
             """.formatted(predicate), value);
+        if (!rows.isEmpty() && (!java.util.Objects.equals(hint.get("id"), rows.get(0).get("id"))
+            || !java.util.Objects.equals(hint.get("planId"), rows.get(0).get("planId")))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务来源已变化，请刷新后重试");
+        }
+        return rows;
+    }
+
+    private List<Map<String, Object>> taskQuantityBlockers(Map<String, Object> task) {
+        var tree = jdbcTemplate.queryForList("""
+            WITH RECURSIVE task_tree AS (
+                SELECT id, bill_no, status FROM production_task WHERE id = ?::uuid
+                UNION
+                SELECT child.id, child.bill_no, child.status
+                FROM production_task child
+                JOIN task_tree parent ON child.parent_task_id = parent.id OR child.root_task_id = parent.id
+                WHERE child.id <> parent.id
+            )
+            SELECT id::text AS id, bill_no AS "billNo", status
+            FROM task_tree ORDER BY bill_no
+            """, task.get("id"));
+        var blockers = new ArrayList<Map<String, Object>>();
+        for (var descendant : tree) {
+            if (!java.util.Objects.equals(descendant.get("id"), task.get("id"))) {
+                blockers.add(Map.of("documentType", "PRODUCTION_TASK", "billNo", descendant.get("billNo"),
+                    "status", descendant.get("status"), "reason", "已生成下级生产任务"));
+            }
+        }
+        blockers.addAll(purchaseRequisitionAppService.productionTaskQuantityBlockers(
+            nullableText(task.get("planId")), nullableText(task.get("planLineId")),
+            tree.stream().map(row -> String.valueOf(row.get("id"))).toList()));
+        return blockers;
     }
 
     private Map<String, Object> createTaskFromSource(String requestedBillNo, Map<String, Object> source) {
@@ -895,6 +961,7 @@ public class ProductionTaskAppService {
                 updated_at = now()
             WHERE production_task.status = 'DRAFT'
               AND production_task.source_kind <> 'BOM_CHILD'
+              AND production_task.id = ?::uuid
             RETURNING id::text AS id,
                       bill_no AS "billNo",
                       department_code AS "departmentCode",
@@ -932,10 +999,11 @@ public class ProductionTaskAppService {
             source.get("sourceBomLineId"),
             sourceLevel,
             source.get("bomPath"),
-            productLineRemarkProvided
+            productLineRemarkProvided,
+            source.get("existingTaskId")
         );
         if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "只有普通草稿生产任务单可以修改，多层 BOM 子任务不可直接改写来源");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务已变化或不可编辑，请刷新后重试；多层 BOM 子任务不可直接改写来源");
         }
         var taskId = String.valueOf(rows.get(0).get("id"));
         if (requestedTaskId != null && !requestedTaskId.equals(taskId)) {
@@ -962,7 +1030,9 @@ public class ProductionTaskAppService {
         if (source.get("rootTaskId") == null) {
             jdbcTemplate.update("UPDATE production_task SET root_task_id = ?::uuid WHERE id = ?::uuid", taskId, taskId);
         }
-        rebuildTaskMaterialSnapshot(taskId);
+        if (!Boolean.TRUE.equals(source.get("preserveMaterialSnapshot"))) {
+            rebuildTaskMaterialSnapshot(taskId);
+        }
         operationLogService.logCurrent(OperationLogCommand.success(
             "PRODUCTION", "CREATE_TASK", "production_task",
             UUID.fromString(taskId), billNo, Map.of(),
@@ -980,6 +1050,8 @@ public class ProductionTaskAppService {
         var taskRows = jdbcTemplate.queryForList("""
             SELECT t.id::text AS id,
                    t.bill_no AS "billNo",
+                   t.plan_id::text AS "planId",
+                   t.plan_line_id::text AS "planLineId",
                    COALESCE(pl.bill_no, '') AS "planNo",
                    plan_line.line_no AS "planLineNo",
                    t.source_kind AS "sourceKind",
@@ -1004,6 +1076,9 @@ public class ProductionTaskAppService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "生产任务单不存在");
         }
         var task = taskRows.get(0);
+        var quantityChangeBlockers = taskQuantityBlockers(task);
+        task.put("quantityChangeBlocked", !quantityChangeBlockers.isEmpty());
+        task.put("quantityChangeBlockers", quantityChangeBlockers);
         var productRows = jdbcTemplate.queryForList("""
             SELECT COALESCE(NULLIF(t.product_code_snapshot, ''), NULLIF(plan_line.product_code_snapshot, ''), p.code) AS "productCode",
                    COALESCE(NULLIF(t.product_name_snapshot, ''), NULLIF(plan_line.product_name_snapshot, ''), p.name) AS "productName",
