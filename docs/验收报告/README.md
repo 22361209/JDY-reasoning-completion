@@ -1,6 +1,6 @@
 ---
-reportCount: 269
-reportFileListSha256: c3485d8c092cb6320119e04cf7e26dbe0e43ed5296063ba78c0ebd4f3d70a6a0
+reportCount: 270
+reportFileListSha256: f8ae23fee5d574df85fa862394ff0813f1386d4dce1b7e55f8bdf02ebe204a0d
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: c3485d8c092cb6320119e04cf7e26dbe0e43ed5296063ba78c0ebd4f3d
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R1 跨域权限配置阻断检查点](验收报告-A220-R1-跨域权限配置阻断检查点-20261006.md)：销售七岗位和两次CSV/PDF通过，采购动态定位器超时；自动清理/父收尾完成，仍未验收，下一独立R3。
 
 - [A220-R2 岗位库存断言负零规范](验收报告-A220-R2-岗位库存断言负零规范-20261006.md)：一行修正与28项纯数值检查通过，原严格校验保持；四域真实岗位继续归A220-R1/A220。
 

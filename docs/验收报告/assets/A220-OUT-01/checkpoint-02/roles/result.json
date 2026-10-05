@@ -1,0 +1,624 @@
+{
+  "ok": false,
+  "run": "A220-17e27dbc3d6e6518",
+  "token": "17e27dbc3d6e6518",
+  "startedAt": "2026-10-05T21:33:50.316Z",
+  "assertions": [
+    "salesOrder/A220_17E27DBC3D6E6518_R: 4 forbidden valid-state APIs ->403; business/source/stock/numbering unchanged",
+    "salesOrder/A220_17E27DBC3D6E6518_R: list/detail/CSV/HTML and real browser direct API URL require R",
+    "salesOrder: actual mounted forbidden handlers emit zero writes and preserve form/business",
+    "salesOrder/R: actual document CSV downloads once with response bytes and server filename",
+    "salesOrder/A220_17E27DBC3D6E6518_RC: 3 forbidden valid-state APIs ->403; business/source/stock/numbering unchanged",
+    "salesOrder/A220_17E27DBC3D6E6518_RC: list/detail/CSV/HTML and real browser direct API URL require R",
+    "salesOrder: actual mounted forbidden handlers emit zero writes and preserve form/business",
+    "salesOrder: actual mounted forbidden handlers emit zero writes and preserve form/business",
+    "salesOrder: real server role revocation + focus session refresh blocks retained page callbacks and direct App entry",
+    "salesOrder/A220_17E27DBC3D6E6518_RA: 3 forbidden valid-state APIs ->403; business/source/stock/numbering unchanged",
+    "salesOrder/A220_17E27DBC3D6E6518_RA: list/detail/CSV/HTML and real browser direct API URL require R",
+    "salesOrder: actual mounted forbidden handlers emit zero writes and preserve form/business",
+    "salesOrder/A220_17E27DBC3D6E6518_RV: 3 forbidden valid-state APIs ->403; business/source/stock/numbering unchanged",
+    "salesOrder/A220_17E27DBC3D6E6518_RV: list/detail/CSV/HTML and real browser direct API URL require R",
+    "salesOrder: actual mounted forbidden handlers emit zero writes and preserve form/business",
+    "salesOrder/A220_17E27DBC3D6E6518_RD: 3 forbidden valid-state APIs ->403; business/source/stock/numbering unchanged",
+    "salesOrder/A220_17E27DBC3D6E6518_RD: list/detail/CSV/HTML and real browser direct API URL require R",
+    "salesOrder: actual mounted forbidden handlers emit zero writes and preserve form/business",
+    "salesOrder/A220_17E27DBC3D6E6518_EMPTY: 4 forbidden valid-state APIs ->403; business/source/stock/numbering unchanged",
+    "salesOrder/A220_17E27DBC3D6E6518_EMPTY: list/detail/CSV/HTML and real browser direct API URL require R",
+    "salesOrder/ADMIN: 0 forbidden valid-state APIs ->403; business/source/stock/numbering unchanged",
+    "salesOrder/ADMIN: list/detail/CSV/HTML and real browser direct API URL require R",
+    "salesOrder: actual mounted forbidden handlers emit zero writes and preserve form/business",
+    "salesOrder/ADMIN: actual document CSV downloads once with response bytes and server filename"
+  ],
+  "screenshots": [
+    "verification/a220/roles/17e27dbc3d6e6518/matrix-salesOrder-RA.png",
+    "verification/a220/roles/17e27dbc3d6e6518/sales-R.png",
+    "verification/a220/roles/17e27dbc3d6e6518/salesOrder-R-document-download.png",
+    "verification/a220/roles/17e27dbc3d6e6518/sales-RC.png",
+    "verification/a220/roles/17e27dbc3d6e6518/salesOrder-RC-revoked.png",
+    "verification/a220/roles/17e27dbc3d6e6518/sales-RA.png",
+    "verification/a220/roles/17e27dbc3d6e6518/sales-RV.png",
+    "verification/a220/roles/17e27dbc3d6e6518/sales-RD.png",
+    "verification/a220/roles/17e27dbc3d6e6518/sales-EMPTY.png",
+    "verification/a220/roles/17e27dbc3d6e6518/sales-ADMIN.png",
+    "verification/a220/roles/17e27dbc3d6e6518/salesOrder-ADMIN-document-download.png",
+    "verification/a220/roles/17e27dbc3d6e6518/failure-page-0.png"
+  ],
+  "artifacts": [
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/matrix-salesOrder-RA.png",
+      "sha256": "76bf287847cacede0e2b108d5c63098dd92b9af35489e6f2f7eab288243e065c",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/matrix-salesOrder-RA.txt",
+      "domSha256": "5cdaea731193ed9f4bf592d99d081665527ac6681b4f3ba7a1dd08812b9b8981",
+      "width": 1600,
+      "height": 1000,
+      "actorId": "3162af0b-1fb7-4557-9b20-791d728d4b76",
+      "role": "ADMIN",
+      "permissionSet": [
+        "read",
+        "audit"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "56301f4a650cccd4842fa920f19e37dc1c2f29f338615c86126bb0f5248af4fb"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/sales-R.png",
+      "sha256": "9b1195b82376ace5295e1a68871ebcc5ab869821d43c6982bd814df89cfcb908",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/sales-R.txt",
+      "domSha256": "73448b492933398b4692b6f01c1bd304c7718d6dff425239e9df87d0037d0784",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "671c550f-6d8c-467a-beaf-43ebac7038aa",
+      "role": "A220_17E27DBC3D6E6518_R",
+      "permissionSet": [
+        "read"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "abc0d6822ec1edcef9fd8d7c4b43e0dbfa9ebcb785a81d6b16c569a6780185a0"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-R-list.csv",
+      "sha256": "6aa23a6ee20d2fe6e2e0abdaa68001e132e27f8f7d14b631e5d84efbdb0655a8",
+      "kind": "actual-list-download"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-R-document.csv",
+      "sha256": "d7f7c49b892bd5b413ea4b72f2db7049143f8cbb8d3534a95a604cf3c2bf6c43",
+      "responseSha256": "d7f7c49b892bd5b413ea4b72f2db7049143f8cbb8d3534a95a604cf3c2bf6c43",
+      "kind": "actual-document-download",
+      "downloadCount": 1,
+      "suggestedFilename": "sales-order-XSDD000001.csv"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-R-document-download.png",
+      "sha256": "8d8139e0261c2f98618e7aa222a5e8026229587492eb5d0620390dfbc872fb27",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-R-document-download.txt",
+      "domSha256": "693c9cc3eadb48ca72da5e02aa5a2b41fa3ee74b20c56ce2c6b7814510773d5f",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "671c550f-6d8c-467a-beaf-43ebac7038aa",
+      "role": "A220_17E27DBC3D6E6518_R",
+      "permissionSet": [
+        "read"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "abc0d6822ec1edcef9fd8d7c4b43e0dbfa9ebcb785a81d6b16c569a6780185a0"
+    },
+    {
+      "kind": "actual-print-popup",
+      "domain": "salesOrder",
+      "role": "R",
+      "responseSha256": "af0f23c93d29dfb3203c68e60b2b45f8bb9b19ad58d3184ad336fb9711ae9e3c",
+      "bytes": 3775,
+      "blobPopup": true
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/sales-RC.png",
+      "sha256": "0ca8368476df1ab30aea9bcc7354e396778e6499d468e9734e9e9b438f053218",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/sales-RC.txt",
+      "domSha256": "53996f061d8e8cbca86dfab57a4593833dcdcfaa6430cb5f1ffeaa8bcede6d11",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "9eb40570-e485-4eb5-b264-bce21ff06ae9",
+      "role": "A220_17E27DBC3D6E6518_RC",
+      "permissionSet": [
+        "read",
+        "create"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "272fa1352bf3098e5f29eca21d296ed2b75fd7e84c1352a52e6390e3956152e7"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-RC-revoked.png",
+      "sha256": "b411dac9b9cf4fda6de75f92b41cee078f2314558193e1cbf03b9b1236f25229",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-RC-revoked.txt",
+      "domSha256": "e36982c0c68904c35de0d950d113b7abd76a9bd4a91ad6eac3c5e67f0c209caf",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "9eb40570-e485-4eb5-b264-bce21ff06ae9",
+      "role": "A220_17E27DBC3D6E6518_RC",
+      "permissionSet": [],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "990e0163f09392096b286e98206d0ba47b328ea7473fac22f46fddb9b1c31f7e"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/sales-RA.png",
+      "sha256": "f9d5ae812279aed7d9429ec6284cc474b23e072f900e9296835a79177e397ffa",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/sales-RA.txt",
+      "domSha256": "73e5cde64597838a6f08e92ad0edfaf6dff57def58cc03bb670ea750963a398f",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "814c555b-af99-4ad6-88e0-f42a80ec2d3b",
+      "role": "A220_17E27DBC3D6E6518_RA",
+      "permissionSet": [
+        "read",
+        "audit"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "93df595c6637e8e1ef4b332d48859d5dec6db8f083939ff427d6657093496746"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/sales-RV.png",
+      "sha256": "103362e57aabf077b5432500c74d0d112d740a6f4c508842ba9dfba8879d027c",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/sales-RV.txt",
+      "domSha256": "0ea6cd78e68a6d47ad52825ad1555d7b4665e3f1fb40faf57d00df18ac3207fc",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "b7a70b5d-4cb4-4cfd-9b0f-19f8d71ee50e",
+      "role": "A220_17E27DBC3D6E6518_RV",
+      "permissionSet": [
+        "read",
+        "reverse"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "c891494ce69ffa639aa289a093639c40073a1fcc2d9bfc42835428b0347fde54"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/sales-RD.png",
+      "sha256": "467520a05534aba7f71c2b144d17eed5c97adf9843f63bbde36755c2595080fa",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/sales-RD.txt",
+      "domSha256": "ca3ec16a3bbaad08e2fdc08d271052b0341299d3ec63191c4fcd5b5d3fd6cfe4",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "8fff2708-f5f4-4f7b-ab18-d7cb2ac8f1c2",
+      "role": "A220_17E27DBC3D6E6518_RD",
+      "permissionSet": [
+        "read",
+        "delete"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "78ae05a41346c1708b79ff273ff61bd6234006f02b390f4d57ba4adb2489f39c"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/sales-EMPTY.png",
+      "sha256": "3577b7a24d01705fa8386d392bd7cddeac556ca888cc7044f2347dabdbcdcea1",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/sales-EMPTY.txt",
+      "domSha256": "933834b2b3790807e5fe4c818469119945bfa031645e4fd17b18d26ba2d1c6f0",
+      "width": 1602,
+      "height": 1000,
+      "actorId": "357f8edb-911b-4f27-8ec0-a329d104e70c",
+      "role": "A220_17E27DBC3D6E6518_EMPTY",
+      "permissionSet": [],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "dc62192d07c3f7e30ea4e8a577ea0171cedb060a022ac937509292aa9d626bea"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/sales-ADMIN.png",
+      "sha256": "3bbd9237eb39df8dcf201fbd6b31faeac01fd25a1987dd69cacd481a88938367",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/sales-ADMIN.txt",
+      "domSha256": "814b939066c432dbf3e75be309ca5eba945bb7b60689342a9238e612eb84d499",
+      "width": 1600,
+      "height": 1000,
+      "actorId": "3162af0b-1fb7-4557-9b20-791d728d4b76",
+      "role": "ADMIN",
+      "permissionSet": [
+        "read",
+        "create",
+        "audit",
+        "reverse",
+        "delete"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "912eae27a550b7307c7e7abd25e00a5b199ceef96300d660a982f3d4d619bbe1"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-ADMIN-list.csv",
+      "sha256": "e1facf40569881e53aa6432d4279d772e21e5f11ebbba61411df6f4b05bdd9c8",
+      "kind": "actual-list-download"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-ADMIN-document.csv",
+      "sha256": "858d84c8981e220c6bfd12e81ed48c74a145dabb75a6a199c82c42224fda0e3a",
+      "responseSha256": "858d84c8981e220c6bfd12e81ed48c74a145dabb75a6a199c82c42224fda0e3a",
+      "kind": "actual-document-download",
+      "downloadCount": 1,
+      "suggestedFilename": "sales-order-XSDD000004.csv"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-ADMIN-document-download.png",
+      "sha256": "2fb0b0c42b75e32807aa8a92b84db7b6c2ffa39c265cf58eb3c63bba9f33b733",
+      "dom": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-ADMIN-document-download.txt",
+      "domSha256": "c1705a58d50f96469de248d73557413c0d4a9806fdda4de5770807429d72feee",
+      "width": 1600,
+      "height": 1000,
+      "actorId": "3162af0b-1fb7-4557-9b20-791d728d4b76",
+      "role": "ADMIN",
+      "permissionSet": [
+        "read"
+      ],
+      "accountSetId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+      "snapshotSha256": "912eae27a550b7307c7e7abd25e00a5b199ceef96300d660a982f3d4d619bbe1"
+    },
+    {
+      "kind": "actual-print-popup",
+      "domain": "salesOrder",
+      "role": "ADMIN",
+      "responseSha256": "ed8dccd6fbf7614622910c958224eb672642ef2aa264c01180436e33fb0c6762",
+      "bytes": 3747,
+      "blobPopup": true
+    }
+  ],
+  "matrix": [
+    {
+      "domain": "sales",
+      "role": "R",
+      "ok": true,
+      "expectedButtons": {
+        "new-document": false,
+        "save-sales-order": false,
+        "audit-sales-order": false,
+        "reverse-document": false,
+        "delete-sales-order": false,
+        "export-sales-order": true,
+        "print-sales-order": true
+      },
+      "documentId": "17247bd8-a6c0-4612-87cb-33574113c18d"
+    },
+    {
+      "domain": "sales",
+      "role": "RC",
+      "ok": true,
+      "expectedButtons": {
+        "new-document": true,
+        "save-sales-order": true,
+        "audit-sales-order": false,
+        "reverse-document": false,
+        "delete-sales-order": false,
+        "export-sales-order": true,
+        "print-sales-order": true
+      },
+      "documentId": "1057d83b-6bb2-44d8-8e57-4367f987d2c0"
+    },
+    {
+      "domain": "sales",
+      "role": "RA",
+      "ok": true,
+      "expectedButtons": {
+        "new-document": false,
+        "save-sales-order": false,
+        "audit-sales-order": true,
+        "reverse-document": false,
+        "delete-sales-order": false,
+        "export-sales-order": true,
+        "print-sales-order": true
+      },
+      "documentId": "1057d83b-6bb2-44d8-8e57-4367f987d2c0"
+    },
+    {
+      "domain": "sales",
+      "role": "RV",
+      "ok": true,
+      "expectedButtons": {
+        "new-document": false,
+        "save-sales-order": false,
+        "audit-sales-order": false,
+        "reverse-document": true,
+        "delete-sales-order": false,
+        "export-sales-order": true,
+        "print-sales-order": true
+      },
+      "documentId": "1057d83b-6bb2-44d8-8e57-4367f987d2c0"
+    },
+    {
+      "domain": "sales",
+      "role": "RD",
+      "ok": true,
+      "expectedButtons": {
+        "new-document": false,
+        "save-sales-order": false,
+        "audit-sales-order": false,
+        "reverse-document": false,
+        "delete-sales-order": true,
+        "export-sales-order": true,
+        "print-sales-order": true
+      },
+      "documentId": "1057d83b-6bb2-44d8-8e57-4367f987d2c0"
+    },
+    {
+      "domain": "sales",
+      "role": "EMPTY",
+      "ok": true,
+      "forbiddenAppEntry": true
+    },
+    {
+      "domain": "sales",
+      "role": "ADMIN",
+      "ok": true,
+      "expectedButtons": {
+        "new-document": true,
+        "save-sales-order": true,
+        "audit-sales-order": true,
+        "reverse-document": false,
+        "delete-sales-order": true,
+        "export-sales-order": true,
+        "print-sales-order": true
+      },
+      "documentId": "436cd7f8-ba57-4f65-8900-d1e262700ffc"
+    }
+  ],
+  "failures": [],
+  "cleanup": [
+    {
+      "loggedOut": true,
+      "drained": true,
+      "exactRows": {
+        "inv_stock_txn": {
+          "count": 1,
+          "sha256": "68e11fd1f224a1c3add0d6dde9e0b132d411dc92346854c6301e8af644b83494"
+        },
+        "inv_stock_opening": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "inv_stock_balance": {
+          "count": 1,
+          "sha256": "013e1a5851d77e7cd0257941ec233c12232cdbbf339ba72176c49c0269dee2e4"
+        },
+        "production_material_issue_line": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "production_material_issue": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "production_task_material_snapshot": {
+          "count": 1,
+          "sha256": "74ae4a5895592e282914c21c20b6ecd1f9f27dc7a5e28126c934971e6705ee45"
+        },
+        "production_task": {
+          "count": 1,
+          "sha256": "58544ee2be445c42a4eb98205d2c71c2cbe96c95d1bbafd7f9fb19fe7c8d4eaa"
+        },
+        "prod_bom_line": {
+          "count": 1,
+          "sha256": "5baa2c3c534a599f1abb41e375ecc57531829286b747c97f48d30d2c9e0c844c"
+        },
+        "prod_bom": {
+          "count": 1,
+          "sha256": "ebf1a1006b64181c56af01d219646c5be156144cacfd4c18a2e6d6282bff08ed"
+        },
+        "other_stock_in_line": {
+          "count": 1,
+          "sha256": "532c4312651df58188771f53b4ecaba83b1e3393366b24c8a68b82ad2d26cc93"
+        },
+        "other_stock_in": {
+          "count": 1,
+          "sha256": "eff435ad10be0cf7bbfde04a578ae9eba2ccd1e7ddad3d66bb81dbd19dacc89f"
+        },
+        "sales_order_line": {
+          "count": 3,
+          "sha256": "59f45fa769dea5da907a6831a4de05165d1602136dbeb19fd868e8493936f93e"
+        },
+        "sales_order": {
+          "count": 3,
+          "sha256": "8c6c56681f3a410acbe67b2efe2adda5f98bf8fffe6607aeadc05178c849bb85"
+        },
+        "purchase_order_line": {
+          "count": 2,
+          "sha256": "8585b3ab263097cbdb74c5de0a0f9677d4eba21980f580e40c4e66edfd177e9c"
+        },
+        "purchase_order": {
+          "count": 2,
+          "sha256": "19366cdd34b8350b6efd41e4936dc11722f270e46df50d9c75fd96331d53371b"
+        },
+        "ar_receivable": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "ap_payable": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "md_product": {
+          "count": 2,
+          "sha256": "a1ae4f6c7405010f6c9d28c823121e820f7fc16f98df89d9b57671f3a788636d"
+        },
+        "md_customer": {
+          "count": 1,
+          "sha256": "8eb2bb60ed2419a92d7aae8e63b112b9ac03809bfe22356a075a1afc97073987"
+        },
+        "md_supplier": {
+          "count": 1,
+          "sha256": "bf874abfab17b32bb8cd7c3ce9bb03e78832d17895b48ecaa3423fd2cbe96273"
+        },
+        "document_number_sequence": {
+          "count": 4,
+          "sha256": "cdf8fd3741abc565e7ad1bc0ab0d08ee4a6c6f16fbea20d9c1507508141fd358"
+        },
+        "sys_operation_log": {
+          "count": 33,
+          "sha256": "fb85e152b28ef54c9ac064ac19052973c6933930885bb60d24194bc1b2af278f"
+        }
+      },
+      "businessRemoved": true,
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true,
+      "controller": {
+        "label": "a220_main",
+        "plan": {
+          "code": "A220-A220_MAIN-456AA89E3A629FEF",
+          "schemaName": "tenant_a220_a220_main_456aa89e3a629fef",
+          "name": "A220 a220_main 456aa89e3a629fef",
+          "environment": "A220 owned A220-17e27dbc3d6e6518",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lastRecoveryPath": "verification/a220-owned/a220_main-456aa89e3a629fef-016-closed.json",
+        "accountId": "4d7d5db8-deca-4ab5-bfc0-5be2dc713fe5",
+        "schemaOid": "1523587",
+        "lifecycleTransitions": 2,
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 8,
+        "drainedActors": 8,
+        "closedActors": 8,
+        "numberedDocuments": 0
+      }
+    }
+  ],
+  "limits": [
+    "Four real document representatives and 28 exact-role groups; the 13-group/180-route coverage belongs to separate backend/Vue gates.",
+    "Internal Vue tabs have no invented URL route; direct entry means the actual App handler and real existing API URLs in this browser context.",
+    "Known A220-OUT-01 is a failure if the real form CSV button produces no download. No synthetic anchor, copied Blob or mocked HTTP can satisfy it.",
+    "Unknown writes or failed full-row ownership/CAS/fence checks retain recovery evidence and fixture; no original role, permission catalog or original tenant writes.",
+    "Original-state assertions cover table-row digests, roles and catalog, not PostgreSQL sequence counters. Four owned masters use explicit tenant-local system_no values; no sequence is rewound."
+  ],
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a220-roles-17e27dbc3d6e6518",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a220-roles-17e27dbc3d6e6518/0302-final-diagnostics.json",
+      "sha256": "731d15261b2d48c92caa6b2452389b96fcca9f6f6146c26953cead7f4df44954"
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "scripts/a220-document-role-regression.mjs",
+      "sha256": "bb56660443390ee4cbdcca95aaab013d334ad75c857013a0ba6fe9044d71a4d1"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "b18a782e9db5c56af2c86f57fce1394a238e5ffc445a4faa69a054ecac2f4bbf"
+    },
+    {
+      "path": "frontend/src/app/documentPermissions.ts",
+      "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+    },
+    {
+      "path": "frontend/src/app/App.vue",
+      "sha256": "20623050d59c76b7261486f54e3b7d97d292a0ca4a06b0d19771ec61efbcf0b6"
+    },
+    {
+      "path": "frontend/src/components/StandardDocument.vue",
+      "sha256": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23"
+    },
+    {
+      "path": "frontend/src/components/DocumentForm.vue",
+      "sha256": "2d785a9a1c549cb9e9fa2b25939bf8c4d54870788a185d394b016d0fce18acf5"
+    },
+    {
+      "path": "frontend/src/components/DataListPage.vue",
+      "sha256": "76c361841e90b996ce701a45f89e766abbba6508e72a310dc44807168da361da"
+    },
+    {
+      "path": "frontend/src/modules/documents/useDocumentModule.ts",
+      "sha256": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2"
+    },
+    {
+      "path": "frontend/src/modules/shell/useShellSession.ts",
+      "sha256": "b10a18cfa91ac777aa66d5cd643449f247a3e2876fe36bf7a6648df176ed26ed"
+    },
+    {
+      "path": "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+      "sha256": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f"
+    },
+    {
+      "path": "frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+      "sha256": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769"
+    },
+    {
+      "path": "frontend/src/services/documentApi.ts",
+      "sha256": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b"
+    },
+    {
+      "path": "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+      "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "sha256": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3"
+    },
+    {
+      "path": "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+      "sha256": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4"
+    },
+    {
+      "path": "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+      "sha256": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java",
+      "sha256": "55f090b30284501daa1bb26063d52450371de2653d1f827e5a0f983c3f3089c8"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java",
+      "sha256": "5a10d502fdd0473861afc831c8c2434d9c81daf6d614d43f809eaf467132cdff"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/RolePermissionController.java",
+      "sha256": "5dbe826b2b2f7cab009f3f4d88326c9de44dbad6ebf77632d413a0905f7b471c"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/security/PermissionGuardInterceptor.java",
+      "sha256": "d5250653612d0cc08a2a776301b20b6bbcff07544ace7b2cc480b383450c2faa"
+    }
+  ],
+  "protectedChecks": [
+    "owned-roles-only",
+    "sales-R",
+    "sales-RC",
+    "sales-RA",
+    "sales-RV",
+    "sales-RD",
+    "sales-EMPTY",
+    "sales-ADMIN",
+    "roles-restored",
+    "final"
+  ],
+  "failurePages": [
+    {
+      "url": "http://127.0.0.1:5173/",
+      "closed": false,
+      "screenshot": "verification/a220/roles/17e27dbc3d6e6518/failure-page-0.png",
+      "sha256": "02e96d573146999972fd5308b7b1d10ad04c7aa242838f136e978dfe62709b54"
+    }
+  ],
+  "sourcePinsUnchanged": true,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "ownedRolesRemoved": true,
+  "endedAt": "2026-10-05T21:45:08.698Z",
+  "elapsedSeconds": 678.382,
+  "failure": {
+    "phase": "domain-purchase",
+    "message": "locator.uncheck: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid^=\"permission-check-\"]:checked').nth(1)\u001b[22m\n"
+  }
+}

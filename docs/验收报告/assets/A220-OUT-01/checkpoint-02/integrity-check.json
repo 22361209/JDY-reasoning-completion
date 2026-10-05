@@ -1,0 +1,10 @@
+{
+  "checkedAt": "2026-10-05T21:49:51.957240+00:00",
+  "status": "PASS",
+  "files": 37,
+  "errors": [],
+  "limits": [
+    "Text credential patterns/structured sensitive keys checked; PNG byte integrity only.",
+    "Not a business acceptance gate."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-05T21:33:02.459214+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "baseHead": "1eeb37ba06eb1a311bda43fa026d86c4ec0b14bc",
+  "scriptSha256": "bb56660443390ee4cbdcca95aaab013d334ad75c857013a0ba6fe9044d71a4d1",
+  "scope": "A220-R1 resumed after exact signed-zero correction; original four-domain 28-role standard owned suite, real R/ADMIN CSV and unchanged PDF/permission/cleanup. No full."
+}

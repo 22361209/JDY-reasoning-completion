@@ -1,0 +1,73 @@
+{
+  "kind": "A220-R1-second-browser-result",
+  "runId": "2981f62a347249888af82f52fde91291",
+  "childRun": "A220-17e27dbc3d6e6518",
+  "status": "FAIL",
+  "completedRoleGroups": 7,
+  "expectedRoleGroups": 28,
+  "assertions": 24,
+  "screenshots": 12,
+  "runnerElapsedSeconds": 761.248,
+  "downloadCases": [
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-R-document.csv",
+      "sha256": "d7f7c49b892bd5b413ea4b72f2db7049143f8cbb8d3534a95a604cf3c2bf6c43",
+      "responseSha256": "d7f7c49b892bd5b413ea4b72f2db7049143f8cbb8d3534a95a604cf3c2bf6c43",
+      "downloadCount": 1,
+      "suggestedFilename": "sales-order-XSDD000001.csv"
+    },
+    {
+      "path": "verification/a220/roles/17e27dbc3d6e6518/salesOrder-ADMIN-document.csv",
+      "sha256": "858d84c8981e220c6bfd12e81ed48c74a145dabb75a6a199c82c42224fda0e3a",
+      "responseSha256": "858d84c8981e220c6bfd12e81ed48c74a145dabb75a6a199c82c42224fda0e3a",
+      "downloadCount": 1,
+      "suggestedFilename": "sales-order-XSDD000004.csv"
+    }
+  ],
+  "printCases": [
+    {
+      "kind": "actual-print-popup",
+      "domain": "salesOrder",
+      "role": "R",
+      "responseSha256": "af0f23c93d29dfb3203c68e60b2b45f8bb9b19ad58d3184ad336fb9711ae9e3c",
+      "bytes": 3775,
+      "blobPopup": true
+    },
+    {
+      "kind": "actual-print-popup",
+      "domain": "salesOrder",
+      "role": "ADMIN",
+      "responseSha256": "ed8dccd6fbf7614622910c958224eb672642ef2aa264c01180436e33fb0c6762",
+      "bytes": 3747,
+      "blobPopup": true
+    }
+  ],
+  "failure": {
+    "phase": "domain-purchase",
+    "message": "locator.uncheck: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid^=\"permission-check-\"]:checked').nth(1)\u001b[22m\n"
+  },
+  "childCleanupOk": true,
+  "actorsClosed": 8,
+  "sourcePinsUnchanged": true,
+  "parentChecks": {
+    "suiteIdentityClosed": true,
+    "suiteIdentityCleanupOk": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true,
+    "suiteLockReleased": true
+  },
+  "canonicalLockAbsent": true,
+  "originalParentSha256": "cc90230e8362236b1c2f583ebd1ad22f5c53e12a0e07aae8ecc5f89b33670f4a",
+  "originalChildSha256": "172f5cfce7c5c526771599ec4291183c3ccc67ead86dcac526cf88ee3ba31031",
+  "limits": [
+    "Only seven sales role groups completed; no purchase/inventory/production group passed.",
+    "Two actual document downloads and PDF popups cover sales R and ADMIN only.",
+    "Automatic cleanup completed; no manual recovery SQL used in this run.",
+    "Suite parent intentionally retains a disabled reusable tombstone; not all principals are physically deleted."
+  ]
+}
