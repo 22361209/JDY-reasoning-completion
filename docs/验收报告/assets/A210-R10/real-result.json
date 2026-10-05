@@ -1,0 +1,86 @@
+{
+  "ok": true,
+  "runId": "7d041f7659af4199b301a4442f0cbb9f",
+  "batch": "20261004235619",
+  "startedAt": "2026-10-04T23:56:19.572Z",
+  "businessComplete": true,
+  "checks": {
+    "perLineTaskSwitches": true,
+    "perLinePurchaseSwitches": true,
+    "nestedTaskTrace": true,
+    "nestedBomQuantities": true,
+    "defaultSupplier": true,
+    "removeLineAndEditQty": true,
+    "missingSupplierBlocked": true,
+    "supplierGroupedPlans": true,
+    "draftPlanDoesNotOccupy": true,
+    "singleSupplierDraftCanBeDeletedAndRegenerated": true,
+    "auditedPlanOccupiesAndReverseReleases": true,
+    "bomIssueWarehousePreserved": true,
+    "disabledIssueWarehouseRejectedAtomically": true,
+    "staleChildBomRejected": true,
+    "purchasePermissionFailClosed": true
+  },
+  "sourcePins": [
+    {
+      "path": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "sha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+    },
+    {
+      "path": "scripts/helpers/master-data-actions.mjs",
+      "sha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909"
+    }
+  ],
+  "sourcePinsUnchanged": true,
+  "requests": {
+    "started": 85,
+    "completed": 85,
+    "rejected": 0,
+    "pending": 0
+  },
+  "warehouse": {
+    "creationAttempted": true,
+    "created": true,
+    "loginAttempted": true,
+    "loginReturned": true,
+    "permissionStatus": 403,
+    "userId": "7042ae46-fa26-4b15-8235-2efb5721f55a",
+    "roleCode": "WAREHOUSE"
+  },
+  "cleanup": {
+    "clientsDrained": true,
+    "logoutAttempted": true,
+    "loggedOut": true,
+    "fenceState": "CLOSED",
+    "fenceActiveCount": 0,
+    "identityCleanupAttempted": true,
+    "identityClosed": true,
+    "principalDeleted": true,
+    "runtimeAccessCleaned": true,
+    "errors": [],
+    "ok": true
+  },
+  "limits": [
+    "A170 retains its original run-prefixed synthetic public business fixtures. Role identity closure does not claim complete business restoration.",
+    "No browser evidence is produced by this API-only script. Parent suite result is required for acceptance."
+  ],
+  "planNo": "SCJH000021",
+  "productionTaskNos": [
+    "SCRW000045",
+    "SCRW000046",
+    "SCRW000047",
+    "SCRW000048"
+  ],
+  "purchaseRequisitionNo": "CGSQ000019",
+  "purchasePlanNos": [
+    "CGJH000025",
+    "CGJH000026"
+  ],
+  "unknownWrite": false,
+  "endedAt": "2026-10-04T23:56:52.896Z",
+  "failures": []
+}

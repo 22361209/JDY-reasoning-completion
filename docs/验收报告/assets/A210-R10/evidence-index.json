@@ -1,0 +1,76 @@
+{
+  "taskId": "A210-R10",
+  "generatedAt": "2026-10-04T23:59:39.948056+00:00",
+  "entries": [
+    {
+      "path": "contract.json",
+      "sha256": "abc9133729875d2a60d869a9c7b5ef08dc26c1c6d61371940289595f54a06d05",
+      "bytes": 4131,
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r10/contract-9c1a48a3/result.json",
+          "sha256": "abc9133729875d2a60d869a9c7b5ef08dc26c1c6d61371940289595f54a06d05"
+        }
+      ],
+      "projection": "exact-JSON-content"
+    },
+    {
+      "path": "independent-review.json",
+      "sha256": "d2f3837b6f5a9601d27b2a201e6664df92b1cfc4b6114dfa8aef8e6504426f12",
+      "bytes": 9118,
+      "sources": [
+        {
+          "path": "/tmp/a210-r10-independent-review.json",
+          "sha256": "d2f3837b6f5a9601d27b2a201e6664df92b1cfc4b6114dfa8aef8e6504426f12"
+        }
+      ],
+      "projection": "exact-JSON-content"
+    },
+    {
+      "path": "real-result.json",
+      "sha256": "7f7a323fd5ece128d28510c74cb07149ed4081c49705e2d14a3ffd6f3ee268a6",
+      "bytes": 2544,
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r10/7d041f7659af4199b301a4442f0cbb9f/result.json",
+          "sha256": "e2bf31db41345650ce4d94450c76c304a0357ee672989a891af3019d61320a24"
+        }
+      ],
+      "projection": "exact-JSON-content-with-private-directory-omitted"
+    },
+    {
+      "path": "suite.json",
+      "sha256": "caafbca89724079e9140f66f3a819ecca1ef15ef8dfc33751e2b612d8cfd77fb",
+      "bytes": 3321,
+      "sources": [
+        {
+          "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r10/targeted-01/parent-result.json",
+          "sha256": "6dff5b66e46ecbb1d74e496e8fd045c69297683a188628b8f23f1a6b859a8130"
+        },
+        {
+          "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r10/targeted-01/result.json",
+          "sha256": "e04796bf09c0c629f1a26aa9b514f2b2cf68ce67b161017a7cc03afbe7f3d94d"
+        },
+        {
+          "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r10/targeted-01/intent.json",
+          "sha256": "db6daef2db6f6d5e4d33843d78ff4a54b11c50696f68c6955aa62dca6c9b2ddd"
+        },
+        {
+          "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r10/7d041f7659af4199b301a4442f0cbb9f/result.json",
+          "sha256": "e2bf31db41345650ce4d94450c76c304a0357ee672989a891af3019d61320a24"
+        }
+      ],
+      "projection": "safe-parent-allowlist"
+    }
+  ],
+  "scope": "33 modeled actual-source lifecycle checks and one real API A170 run with original 15 checks. Business fixtures intentionally retained under the pre-existing A170 contract; no browser or full acceptance claimed.",
+  "archiveReview": {
+    "checkedAt": "2026-10-04T23:59:39.948963+00:00",
+    "singleMergedCheck": true,
+    "integrity": true,
+    "artifactCount": 4,
+    "credentialPatternReview": true,
+    "issues": [],
+    "scope": "All four new evidence artifacts plus index metadata; existing archives were not rescanned."
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "ok": true,
+  "source": "scripts/a170-multilevel-production-procurement-regression.mjs",
+  "sourceSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+  "contractSha256": "9a772ed2950fcde8ed37de04bebee76714eafeaa78eebf679d51d17f2da1ff3c",
+  "cases": [
+    {
+      "name": "source preservation",
+      "ok": true
+    },
+    {
+      "name": "real orchestration success keeps 403 and closes owned role",
+      "ok": true
+    },
+    {
+      "name": "no new business requests after cleanup starts",
+      "ok": true
+    },
+    {
+      "name": "permission 200 never substitutes for 403",
+      "ok": true
+    },
+    {
+      "name": "permission 401 never substitutes for 403",
+      "ok": true
+    },
+    {
+      "name": "creation failure does not invent a closed actor",
+      "ok": true
+    },
+    {
+      "name": "login failure without returned cookie still cleans role (CLOSED)",
+      "ok": true
+    },
+    {
+      "name": "login failure without returned cookie still cleans role (UNMANAGED)",
+      "ok": true
+    },
+    {
+      "name": "GET fetchError drains and fails without business uncertainty",
+      "ok": true
+    },
+    {
+      "name": "GET bodyError drains and fails without business uncertainty",
+      "ok": true
+    },
+    {
+      "name": "POST transport failure preserves unknown write",
+      "ok": true
+    },
+    {
+      "name": "POST body failure preserves unknown write",
+      "ok": true
+    },
+    {
+      "name": "fully consumed known POST rejection is not unknown",
+      "ok": true
+    },
+    {
+      "name": "product helper rejection preserves whole-write uncertainty",
+      "ok": true
+    },
+    {
+      "name": "warehouse helper rejection preserves whole-write uncertainty",
+      "ok": true
+    },
+    {
+      "name": "master helper stays pending through its full workflow",
+      "ok": true
+    },
+    {
+      "name": "Promise.all rejection waits for sibling response body before role logout",
+      "ok": true
+    },
+    {
+      "name": "logoutError remains failed despite later safe steps",
+      "ok": true
+    },
+    {
+      "name": "fenceError remains failed despite later safe steps",
+      "ok": true
+    },
+    {
+      "name": "identityError remains failed despite later safe steps",
+      "ok": true
+    },
+    {
+      "name": "invalid successful fence receipt blocks identity deletion: null",
+      "ok": true
+    },
+    {
+      "name": "invalid successful fence receipt blocks identity deletion: undefined",
+      "ok": true
+    },
+    {
+      "name": "invalid successful fence receipt blocks identity deletion: {\"state\":\"OPEN\",\"activeCount\":0}",
+      "ok": true
+    },
+    {
+      "name": "invalid successful fence receipt blocks identity deletion: {\"state\":\"CLOSED\",\"activeCount\":1}",
+      "ok": true
+    },
+    {
+      "name": "invalid successful fence receipt blocks identity deletion: {\"state\":\"CLOSED\",\"activeCount\":\"0\"}",
+      "ok": true
+    },
+    {
+      "name": "invalid successful fence receipt blocks identity deletion: {\"state\":\"UNMANAGED\",\"activeCount\":0}",
+      "ok": true
+    },
+    {
+      "name": "identity receipt closed=false is not accepted",
+      "ok": true
+    },
+    {
+      "name": "identity receipt principalDeleted=false is not accepted",
+      "ok": true
+    },
+    {
+      "name": "identity receipt runtimeAccessCleaned=false is not accepted",
+      "ok": true
+    },
+    {
+      "name": "source drift invalidates otherwise passing role flow",
+      "ok": true
+    },
+    {
+      "name": "parent admin session setup failure remains failed with no actor",
+      "ok": true
+    },
+    {
+      "name": "compatibility receipt failure changes durable receipt to failed",
+      "ok": true
+    },
+    {
+      "name": "missing durable receipt never publishes a successful compatibility result",
+      "ok": true
+    }
+  ],
+  "caseCount": 33,
+  "failure": null,
+  "limits": "Runs the actual script orchestration and request/cleanup functions in an isolated VM with modeled external I/O. Business statement identity is checked; this does not replace the real A170 suite/403/identity/parent closure validation."
+}

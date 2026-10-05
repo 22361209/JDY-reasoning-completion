@@ -1,6 +1,6 @@
 ---
-reportCount: 255
-reportFileListSha256: ce4f7a66842dd2d9f140899bb7c0bf7bdd52a3be502fdd3078d0812c4443cb5d
+reportCount: 256
+reportFileListSha256: 32032032d3eeeee9a8e4f7cbe7c6fb6c5f94a74dbe27be0b01c2c91ba99658e4
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: ce4f7a66842dd2d9f140899bb7c0bf7bdd52a3be502fdd3078d0812c44
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A210-R10 生产采购验证角色会话闭合](验收报告-A210-R10-生产采购验证角色会话闭合-20261005.md)：33组离线、真实A170的15 checks与85调用、自有角色403及完整清理通过；原合成业务保留合同不变，整体仍8/18。
 
 - [A215 盘点基准与库存变更复核](验收报告-A215-盘点基准与库存变更复核-20261005.md)：六目标及必要36/36通过；后端47、旧备份PG27、真实23断言/3图，盘点恢复窄修原A88补验通过，失败与恢复限制保留。
 

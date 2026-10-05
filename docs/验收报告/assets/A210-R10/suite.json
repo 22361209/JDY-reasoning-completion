@@ -1,0 +1,108 @@
+{
+  "parent": {
+    "runId": "e039276dec68420cb620552a38f6f504",
+    "generatedAt": "2026-10-04T23:57:11.308Z",
+    "tier": "area:production",
+    "resultTier": "area:production-only-a170-multilevel-production-procurement-regression",
+    "continueOnFailure": false,
+    "ok": true,
+    "total": 1,
+    "expectedTotal": 1,
+    "badCount": 0,
+    "scriptBadCount": 0,
+    "skipped": 0,
+    "startedAt": "2026-10-04T23:55:36.354Z",
+    "finishedAt": "2026-10-04T23:57:11.308Z",
+    "terminationSignal": null,
+    "scriptSelection": {
+      "mode": "selected",
+      "requestedScripts": [
+        "scripts/a170-multilevel-production-procurement-regression.mjs"
+      ],
+      "scripts": [
+        "scripts/a170-multilevel-production-procurement-regression.mjs"
+      ]
+    },
+    "results": [
+      {
+        "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 37467,
+        "startedAt": "2026-10-04T23:56:17.804Z",
+        "finishedAt": "2026-10-04T23:56:55.271Z"
+      }
+    ],
+    "closure": {
+      "auxiliaryFixtures": true,
+      "processOwnership": true,
+      "dockerLeaseClosure": true,
+      "executionIntegrity": true,
+      "suiteIdentity": true,
+      "secretScan": true,
+      "postflight": true,
+      "suiteLock": true
+    },
+    "preflight": {
+      "ok": true
+    },
+    "secretScan": {
+      "ok": true,
+      "residueFree": true,
+      "scannedChangedFiles": 2
+    },
+    "suiteIdentityCleanup": {
+      "ok": true,
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 1,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0
+    }
+  },
+  "wrapper": {
+    "label": "targeted-01",
+    "startedAt": "2026-10-04T23:55:35.167Z",
+    "endedAt": "2026-10-04T23:57:12.053Z",
+    "code": 0,
+    "signal": null,
+    "observedRunId": "e039276dec68420cb620552a38f6f504",
+    "publishedCurrent": true,
+    "staleLatest": false,
+    "ok": true,
+    "total": 1,
+    "badCount": 0
+  },
+  "intent": {
+    "label": "targeted-01",
+    "startedAt": "2026-10-04T23:55:35.167Z",
+    "predecessor": null,
+    "tier": "area:production",
+    "scripts": [
+      "scripts/a170-multilevel-production-procurement-regression.mjs"
+    ],
+    "sourcePins": {
+      "scripts/a170-multilevel-production-procurement-regression.mjs": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99"
+    }
+  },
+  "runtimeFingerprint": {
+    "frontendRequired": false,
+    "expectedBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+    "directBuildFingerprint": "9d109b4a6fe764ec22e39ecd9302f9715cc5b5784037ad253e4d7ed2f95031c8",
+    "frontendBuildFingerprint": null
+  },
+  "childBinding": {
+    "runId": "7d041f7659af4199b301a4442f0cbb9f",
+    "appearsInParentStdout": true,
+    "parentStdoutSha256": "c2a7e600f037d32e6317355a0a1d424bcada770f955beb4f531594c6313ded2b",
+    "resultSource": {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a210-r10/7d041f7659af4199b301a4442f0cbb9f/result.json",
+      "sha256": "e2bf31db41345650ce4d94450c76c304a0357ee672989a891af3019d61320a24"
+    }
+  },
+  "suiteLockAbsentAtClosure": true
+}

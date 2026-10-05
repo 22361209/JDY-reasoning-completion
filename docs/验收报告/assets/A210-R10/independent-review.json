@@ -1,0 +1,107 @@
+{
+  "taskId": "A210-R10",
+  "reviewMode": "single independent incremental review",
+  "status": "independent-static-review-complete-no-open-blockers",
+  "reviewedAt": "2026-10-05",
+  "scope": [
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a170-role-session-contract.mjs",
+    "scripts/helpers/regression-auth.mjs directly relevant unchanged lifecycle",
+    "scripts/helpers/master-data-actions.mjs directly relevant unchanged complete operation"
+  ],
+  "sourcePins": {
+    "originalA170": "07a6e52717b8dff8c811c569435b3dbcd929fec6f172fbc6a2c36e648b8559cf",
+    "firstReviewedA170": "0e55319cc238ae180091e578e1b6fd68d1280d74919bbb5034c0bab820aa614b",
+    "latestReviewedA170": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+    "directContract": "9a772ed2950fcde8ed37de04bebee76714eafeaa78eebf679d51d17f2da1ff3c"
+  },
+  "directContractReview": {
+    "status": "statically-reviewed-not-executed-by-reviewer",
+    "expectedCaseCountFromSource": 33,
+    "subjectExtraction": "The contract removes one-line imports, supplies a fixed rootDir and replaces the final executeRegression invocation with a subject exposure. It compiles the entire remaining script in a separate VM context. request, tracking, warehouse permission, cleanup and executeRegression remain actual production-script functions; only runBusinessScenario is replaced per modeled scenario.",
+    "independentOriginalSourceHashCheck": "The original 446 business lines, with only the direct warehouse upsert wrapper intentionally renamed and line edges trimmed using the contract normalization, hash to ad50b648eb7bcff6337c15705cdcb5906c61cbe6bca71edabf17d0ea51be7a13, exactly the contract's fixed preservation digest.",
+    "coveredBoundaries": [
+      "Original business statement digest and all 15 check keys in exact order; removal of shared warehouse credentials.",
+      "Success executes original orchestration with exact role options, explicit Cookie, 403 and create/login/logout/fence/identity order; both result destinations receive passing receipts without the modeled Cookie.",
+      "No newly tracked business request is permitted after cleanup starts.",
+      "200 and 401 permission responses fail while owned role cleanup still completes.",
+      "Creation failure leaves no invented actor/closure; login failure with CLOSED or UNMANAGED fence still cleans the created role without inventing logout.",
+      "GET transport and body rejection drain and fail without business unknown-write; POST transport/body rejection preserves unknown-write.",
+      "A fully consumed expected POST 409 remains a known outcome.",
+      "Product and direct warehouse helper rejection preserve whole-operation uncertainty; a held helper stays pending until its complete operation resolves.",
+      "A rejected Promise.all sibling with another response body held open cannot reach logout or identity cleanup until that held body resolves.",
+      "Logout, fence throw and identity throw each remain failed despite later allowed cleanup steps.",
+      "Null, undefined, OPEN, positive count, string count and UNMANAGED-after-success fence receipts all block identity cleanup.",
+      "Each of closed, principalDeleted and runtimeAccessCleaned independently rejects false closure.",
+      "Source drift and admin installation failure prevent success.",
+      "Stable result failure updates the durable result to failure; missing durable result never emits a successful compatibility result."
+    ],
+    "assessment": "The finite modeled-I/O contract directly exercises the new script lifecycle without a second hand-written implementation or shared-helper changes. Combined with unchanged-helper source inspection, coverage is adequate for this narrow change; real role/Redis/fence/ledger/parent acceptance remains mandatory."
+  },
+  "findings": [],
+  "resolvedFindings": [
+    {
+      "id": "R10-REVIEW-1",
+      "priority": "P2",
+      "file": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "line": 147,
+      "problem": "With cleanupAllowed initially true, a normally resolved null or undefined fence receipt threw before setting it false and incorrectly permitted identity cleanup despite an invalid receipt.",
+      "resolution": "The writer now sets cleanupAllowed=false immediately after the awaited fence call resolves and before reading any receipt property. Only strict acceptable state and zero active count permit cleanup; a throw from the helper itself still delegates to its existing safe fence retry/quarantine behavior.",
+      "verification": "Read-only inspection of latest SHA a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99 lines 144-156, plus static inspection of direct contract lines 163-168 covering null and undefined among invalid receipts."
+    }
+  ],
+  "businessPreservation": {
+    "exactNormalizedBodyEqual": true,
+    "lineCount": 446,
+    "normalizedSha256": "a76ba30ae27fd793d4b5dfadb15d4c19aa0690e895676fbf6740aee622ccc747",
+    "normalization": "Extract original const session through the statement before shared warehouse login; extract new runBusinessScenario through checkWarehousePermission; remove only two-space wrapper indentation and normalize the sole direct upsertFixture call back to upsertMasterDataFixture.",
+    "fifteenCheckKeysAndOrderUnchanged": true,
+    "checks": [
+      "perLineTaskSwitches",
+      "perLinePurchaseSwitches",
+      "nestedTaskTrace",
+      "nestedBomQuantities",
+      "defaultSupplier",
+      "removeLineAndEditQty",
+      "missingSupplierBlocked",
+      "supplierGroupedPlans",
+      "draftPlanDoesNotOccupy",
+      "singleSupplierDraftCanBeDeletedAndRegenerated",
+      "auditedPlanOccupiesAndReverseReleases",
+      "bomIssueWarehousePreserved",
+      "disabledIssueWarehouseRejectedAtomically",
+      "staleChildBomRejected",
+      "purchasePermissionFailClosed"
+    ]
+  },
+  "reviewedContracts": [
+    "WAREHOUSE fixture retains exact label, role, expected role, BLD-TEST grant, automatic request fence and strict owned identity closure; no shared username/password is used.",
+    "Existing helper login tracks its cookie before session verification; caller stores the actor before awaiting login, so cookie-return failures still reach fence and cleanup without inventing logout success.",
+    "Explicit Cookie on the original purchase requisition GET retains the exact 403 assertion; unchanged installApiSession does not replace explicit low-role Cookie or upgrade its 401 response.",
+    "trackRequest retains each complete fetch plus response.text Promise; master-data product and warehouse helper operations are wrapped as complete write-capable Promises.",
+    "Mutating transport/body or master-data operation rejection marks possible unknown write; GET failures, ordinary completed HTTP assertion failures and logout failures do not automatically do so.",
+    "Both unchanged Promise.all groups contain GET operations and cleanup waits allSettled over the complete pending set after stopping new business requests.",
+    "Logout is sequentially awaited, followed by explicit fence close/drain and exactly one identity cleanup attempt; logout errors remain failures even if later closure succeeds.",
+    "Normal successful execution requires permissionStatus 403, CLOSED fence, activeCount 0, principalDeleted, runtimeAccessCleaned, identityClosed, source pins unchanged, zero pending and no unknown write.",
+    "UNMANAGED is accepted only as a cleanup receipt after login did not return; original login failure remains in failures and overall success is impossible.",
+    "Invalid returned fence receipts prevent identity cleanup; helper-thrown close errors allow its existing cleanup guard to retry or quarantine, while preserving the original failure.",
+    "All execution paths after setup reach finalization; durable per-run result precedes stable compatibility result. A stable write failure flips ok false and attempts to update the same run's durable result.",
+    "Original exception messages/stacks are restricted to the private temporary directory; public failure entries expose phase and cleanup entries only phase/error kind, with no actor object, Cookie, password or hash serialization."
+  ],
+  "limitations": [
+    "This is static source review, not live role/session acceptance.",
+    "The direct VM contract has been statically reviewed but was not executed by this reviewer; root owns all gate execution and evidence.",
+    "Original public synthetic business fixtures are retained by the frozen task contract; identity closure does not prove complete business restoration.",
+    "A170 has no browser evidence and this review cannot close A210-R11 or A216 business acceptance.",
+    "Failure checks remain empty when the entire original business scenario does not complete; no partial business success is inferred from that result."
+  ],
+  "reviewerActions": {
+    "apiCalls": 0,
+    "databaseCalls": 0,
+    "browserActions": 0,
+    "serviceActions": 0,
+    "gateRuns": 0,
+    "repositoryWrites": 0,
+    "output": "/tmp/a210-r10-independent-review.json"
+  }
+}
