@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-10-05T21:32:10.577319+00:00",
+  "status": "PASS",
+  "files": [
+    {
+      "path": "activation.json",
+      "bytes": 137,
+      "sha256": "fa7d4c204fd7f558f85561a84d3b1aa8729376046992ed9cd558d2ae43765241"
+    },
+    {
+      "path": "docs-governance-02.json",
+      "bytes": 123,
+      "sha256": "945e2f4b8614c92cc91b4a00dd3e5db33b8848ad8a9e473a08f76e30eed94824"
+    },
+    {
+      "path": "docs-governance-02.txt",
+      "bytes": 183,
+      "sha256": "6493f3118c2217f706e06961c3f2f7b4da5ed15596177c6850ea9258c9e8205c"
+    },
+    {
+      "path": "docs-governance.json",
+      "bytes": 123,
+      "sha256": "27ad3a122c669b52a878d22b801527cec26e688c581211302865614ca031a8ca"
+    },
+    {
+      "path": "docs-governance.txt",
+      "bytes": 123,
+      "sha256": "5b0b698d3f7bff4843f13af6c3a024553814c344d68a62742e27871beafc3814"
+    },
+    {
+      "path": "goal-checkpoint.json",
+      "bytes": 1493,
+      "sha256": "96662046a560cc2dd36e66afc4b7e40671e2476e93cd0ebec0d2874bdf73f0d5"
+    },
+    {
+      "path": "goal-start.json",
+      "bytes": 1493,
+      "sha256": "c63340065e3cd4d1146e4c474265382c034950b4c12ffdbd07bb00d3a68ad5c4"
+    },
+    {
+      "path": "independent-review.md",
+      "bytes": 1958,
+      "sha256": "0d271effbfeff21dd07fe5bdb59c4566498a088764fb3ae7a476b70be13ddb87"
+    },
+    {
+      "path": "numeric-check-01.json",
+      "bytes": 4035,
+      "sha256": "2f707f28d0b84bf41b06a98eb99006f502b8843db7084e00074734ce57d1ad40"
+    }
+  ],
+  "limits": [
+    "One text integrity/credential-pattern check, not business acceptance."
+  ]
+}
