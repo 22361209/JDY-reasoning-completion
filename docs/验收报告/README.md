@@ -1,6 +1,6 @@
 ---
-reportCount: 265
-reportFileListSha256: e974f70005ba025c2f794de8b4ddac10f54d04f51ad66abc861d6eafe145416c
+reportCount: 266
+reportFileListSha256: 84c13b0eae0a74381454c5555ebfd3be056947a8d2d2ea4ef056f8118b60f45f
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: e974f70005ba025c2f794de8b4ddac10f54d04f51ad66abc861d6eafe1
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A219 采购退货后原单补齐最终验收](验收报告-A219-采购退货后原单补齐最终验收-20261005.md)：六目标和必要28项当前适用、104项全局差集逐项归属，独立review/归档检查通过、准备第5次提交；原full FAIL和后续待办保持。
 
 - [A219-R3 操作日志默认预设输入保护与失败证据](验收报告-A219-R3-操作日志默认预设输入保护与失败证据-20261005.md)：最终18项合同、8项helper适用性、构建和真实四项通过；独立证据复核、20件归档检查通过，主包仍待验收。
 

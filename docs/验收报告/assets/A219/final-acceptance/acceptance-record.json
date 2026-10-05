@@ -1,0 +1,1893 @@
+{
+  "kind": "A219_FINAL_REQUIREMENTS_AND_CURRENT_SOURCE_ACCEPTANCE",
+  "createdAt": "2026-10-05T15:49:49.937942+00:00",
+  "reviewHead": "121bf851401e7c34c5e08fd63cb6d667fca7c08e",
+  "businessAcceptanceReady": true,
+  "mainCommitsUsedBeforeFinal": 4,
+  "newGateRunsInClosure": 0,
+  "sources": {
+    "coverage": {
+      "path": "docs/验收报告/assets/A219/candidate-03/a219-necessary28-coverage.json",
+      "sha256": "db71ea004801743ea598c761840f5c6b4953b99fd2fc5d44e95d5639c6e34d3f"
+    },
+    "functional": {
+      "path": "docs/验收报告/assets/A219/candidate-02/targeted05/functional-closure-summary.json",
+      "sha256": "4717f2107e1c4c0d6447f3c7c6573a318f05f510a41db75d54a76586d8f29551"
+    },
+    "functionalPins": {
+      "path": "docs/验收报告/assets/A219/candidate-02/targeted05/source-pins.json",
+      "sha256": "86c20270436516be0dee40286f97063c7f4bec5541e05668acaf21e69a095b1b"
+    },
+    "messageApplicability": {
+      "path": "docs/验收报告/assets/A219/candidate-02/targeted05/guard-copy-applicability.json",
+      "sha256": "919bf4c250c84839373b0012479d3cf1945f2c9a141aa972b422a7e3cee180a0"
+    },
+    "vue": {
+      "path": "docs/验收报告/assets/A219/checkpoint-01/vue-context-summary.json",
+      "sha256": "f83b0241160cf5821e43cd2f02f9de6625819c69a387197fa2518407047ef2c2"
+    },
+    "backend": {
+      "path": "docs/验收报告/assets/A219/checkpoint-01/backend-summary.json",
+      "sha256": "60f2d791236af7a4a627ecd0640df31299708177405fb908675194b8bbd25fcc"
+    },
+    "backup": {
+      "path": "docs/验收报告/assets/A219/checkpoint-01/legacy-backup-summary.json",
+      "sha256": "42ebe27ef9b839a50257d41974f49d4154660e875de5265552c4b49e8d12660e"
+    },
+    "full": {
+      "path": "docs/验收报告/assets/A219/full-01/safe-summary.json",
+      "sha256": "dae6c9fabf98a8901e5aa48cf274f9ea9d67370d8b3b1d774a7af077979f63a4"
+    },
+    "r3": {
+      "path": "docs/验收报告/assets/A219-R3/targeted-01/safe-summary.json",
+      "sha256": "c3322da40066a1b9a70d3eb747d712f6a122f1511ac16448f44aab74f61df6ac"
+    },
+    "r3Review": {
+      "path": "docs/验收报告/assets/A219-R3/reviews/final-evidence-checks.json",
+      "sha256": "1bf9f049e37735f4c1c3c7dfe6587f8c5899c4516c7cacf6e6d8beb2d12faf3e"
+    }
+  },
+  "necessaryCoverage": {
+    "count": 28,
+    "entries": [
+      {
+        "script": "scripts/a59-formal-login-regression.mjs",
+        "currentSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+        "parentRunId": "fd8012e0cbff47f0b433fc38e682af1c",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/targeted03/recovery-a59-closure.json"
+      },
+      {
+        "script": "scripts/a90-numbering-regression.mjs",
+        "currentSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a85-finance-posting-regression.mjs",
+        "currentSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a86-other-stock-in-regression.mjs",
+        "currentSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a87-other-stock-out-regression.mjs",
+        "currentSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "currentSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a94-tax-amount-regression.mjs",
+        "currentSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a105-bill-lifecycle-regression.mjs",
+        "currentSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "currentSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a110-table-display-brand-regression.mjs",
+        "currentSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a176-uat-defects-regression.mjs",
+        "currentSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a179-warehouse-selector-regression.mjs",
+        "currentSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "currentSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a92-sales-document-fields-regression.mjs",
+        "currentSha256": "bcc46313c4b1f023a116a91aa1d4ba1813a803f971f05788a16b399e8defafcd",
+        "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining26-01-summary.json"
+      },
+      {
+        "script": "scripts/a100-purchase-direct-push-regression.mjs",
+        "currentSha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+        "currentSha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a116b-production-source-chain-regression.mjs",
+        "currentSha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+        "currentSha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a141-formal-settlement-regression.mjs",
+        "currentSha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a147-inventory-source-trace-regression.mjs",
+        "currentSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a162-purchase-publication-regression.mjs",
+        "currentSha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "currentSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "currentSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+        "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-followup13-01-summary.json"
+      },
+      {
+        "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+        "currentSha256": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244",
+        "parentRunId": "a3e7de6580ef42aeafcee9878ab8d71e",
+        "evidence": "docs/验收报告/assets/A219-R2/targeted-03/summary.json"
+      },
+      {
+        "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+        "currentSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+        "parentRunId": "7600af7542eb4b4589c314124cfc6a61",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-remaining3-01-summary.json"
+      },
+      {
+        "script": "scripts/a186-selector-bom-regression.mjs",
+        "currentSha256": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac",
+        "parentRunId": "a3e7de6580ef42aeafcee9878ab8d71e",
+        "evidence": "docs/验收报告/assets/A219-R2/targeted-03/summary.json"
+      },
+      {
+        "script": "scripts/a198-database-pagination-regression.mjs",
+        "currentSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+        "parentRunId": "1ba91f1e965147248e73b998e836b1b0",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/area-last1-01-summary.json"
+      },
+      {
+        "script": "scripts/a219-purchase-return-replenishment-regression.mjs",
+        "currentSha256": "9533c681d68c0ed74f71ac227d644e9352f176952e2f15e1f7f2de010e0542de",
+        "parentRunId": "c88e0c7b5940460a91f8bbdb34555006",
+        "evidence": "docs/验收报告/assets/A219/candidate-02/targeted05/functional-closure-summary.json"
+      }
+    ]
+  },
+  "functionalSourceApplicability": {
+    "count": 43,
+    "unchanged": 41,
+    "priorReviewedMessageOnlyChanges": 2,
+    "proof": [
+      {
+        "path": "scripts/a219-purchase-return-replenishment-regression.mjs",
+        "originalSha256": "9533c681d68c0ed74f71ac227d644e9352f176952e2f15e1f7f2de010e0542de",
+        "currentSha256": "9533c681d68c0ed74f71ac227d644e9352f176952e2f15e1f7f2de010e0542de",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "scripts/helpers/regression-auth.mjs",
+        "originalSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+        "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "originalSha256": "93009e7ae132d4bcb0c2b539ee18d3d7ae1ea07441882cd2469fb0ec1122e0e4",
+        "currentSha256": "93009e7ae132d4bcb0c2b539ee18d3d7ae1ea07441882cd2469fb0ec1122e0e4",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "scripts/helpers/document-actions.mjs",
+        "originalSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+        "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "scripts/helpers/regression-preflight.mjs",
+        "originalSha256": "9e2a579f876288326efcd517437d5df24acf017e5bb404693a5eaef46ed58796",
+        "currentSha256": "9e2a579f876288326efcd517437d5df24acf017e5bb404693a5eaef46ed58796",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/resources/db/migration/V130__purchase_return_replenishment_basis.sql",
+        "originalSha256": "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2",
+        "currentSha256": "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+        "originalSha256": "bd7159e33d8656af1b93746e7aa691efcf2b14848dec0696d83cbf1a41527839",
+        "currentSha256": "bd7159e33d8656af1b93746e7aa691efcf2b14848dec0696d83cbf1a41527839",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+        "originalSha256": "dd8165fe8df5230a886bd359db79bf5ce440fd8257256cf30cddfd8d8e7255a5",
+        "currentSha256": "daee6a7dab8afbe8bcbc12bd5547f8106e27ad1242ce85a1f488045321a945b4",
+        "identical": false,
+        "acceptedPriorMessageOnlyChange": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+        "originalSha256": "d34fd73e9fc8d8915546b0776940bc01976de204f7e21df6928bdead032322f8",
+        "currentSha256": "d34fd73e9fc8d8915546b0776940bc01976de204f7e21df6928bdead032322f8",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java",
+        "originalSha256": "a843c00664bdee2e0eeab4b9993de6d50baf845c2d834c1aa7a09815f746dacb",
+        "currentSha256": "16ce991d1a23b0e6610b76e2dd4ac39adf95c9db4e2bc50dec0ab8a99f2c27de",
+        "identical": false,
+        "acceptedPriorMessageOnlyChange": true
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
+        "originalSha256": "06ec5abd2198066d940e68f510beb44c34c6ba604b44e7d734a6494a0d2a47e2",
+        "currentSha256": "06ec5abd2198066d940e68f510beb44c34c6ba604b44e7d734a6494a0d2a47e2",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseOrderController.java",
+        "originalSha256": "e98e40ac204ca9239c621fe97c46a24e37aaecde2cbc3d432a3c069d029a5119",
+        "currentSha256": "e98e40ac204ca9239c621fe97c46a24e37aaecde2cbc3d432a3c069d029a5119",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java",
+        "originalSha256": "214b92793a61533546e646bf0abfe2e9050f96ff58f57e7581c241c15e688b67",
+        "currentSha256": "214b92793a61533546e646bf0abfe2e9050f96ff58f57e7581c241c15e688b67",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java",
+        "originalSha256": "0df437ad8669877af2200f8f54e96f03e97498289545208cbc2a3d0d267428f2",
+        "currentSha256": "0df437ad8669877af2200f8f54e96f03e97498289545208cbc2a3d0d267428f2",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+        "originalSha256": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0",
+        "currentSha256": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+        "originalSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+        "currentSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+        "originalSha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+        "currentSha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/PostingPipeline.java",
+        "originalSha256": "9897becc22fef867f19a638e00723b0b120b5d0971c20b0368b44716208ec355",
+        "currentSha256": "9897becc22fef867f19a638e00723b0b120b5d0971c20b0368b44716208ec355",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+        "originalSha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+        "currentSha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/LookupService.java",
+        "originalSha256": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8",
+        "currentSha256": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogFailureService.java",
+        "originalSha256": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e",
+        "currentSha256": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+        "originalSha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+        "currentSha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java",
+        "originalSha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+        "currentSha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTraceLifecycleService.java",
+        "originalSha256": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a",
+        "currentSha256": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/finance/application/FinancePostingService.java",
+        "originalSha256": "d5980359c6940af9b37808480f9dfadebb738205ee7c8e0ecf3dc9f797c9a6c6",
+        "currentSha256": "d5980359c6940af9b37808480f9dfadebb738205ee7c8e0ecf3dc9f797c9a6c6",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java",
+        "originalSha256": "e159ab40079ce29b14e70d1114200dd6c583a347cea07cf2fdca3218201376ed",
+        "currentSha256": "e159ab40079ce29b14e70d1114200dd6c583a347cea07cf2fdca3218201376ed",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+        "originalSha256": "acd187fcb575de9c692ba022203543629c9874bf83799db21e30fa0c80cbfd80",
+        "currentSha256": "acd187fcb575de9c692ba022203543629c9874bf83799db21e30fa0c80cbfd80",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue",
+        "originalSha256": "6186b9d5b27705be375d66442c1a7ba1460bb342cbd2ef48310e941d4660795e",
+        "currentSha256": "6186b9d5b27705be375d66442c1a7ba1460bb342cbd2ef48310e941d4660795e",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+        "originalSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+        "currentSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "originalSha256": "f6cab8821cb3c65964055b466c1e6fe39e93f87358a147ed610516fa96874e35",
+        "currentSha256": "f6cab8821cb3c65964055b466c1e6fe39e93f87358a147ed610516fa96874e35",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+        "originalSha256": "853e77eb63dfe5ec469ed83e9c6ad168ee27671f32ed11b25b9fc9cdb6e31cd6",
+        "currentSha256": "853e77eb63dfe5ec469ed83e9c6ad168ee27671f32ed11b25b9fc9cdb6e31cd6",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+        "originalSha256": "f37412f9f64ef4681503c312a38d8df2fa984b4f2253854c5870eedd970fa981",
+        "currentSha256": "f37412f9f64ef4681503c312a38d8df2fa984b4f2253854c5870eedd970fa981",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+        "originalSha256": "ddfcf5c60d3c10c49395d1ecda68c7d9232feb1815f8654bf050a59c7188ed85",
+        "currentSha256": "ddfcf5c60d3c10c49395d1ecda68c7d9232feb1815f8654bf050a59c7188ed85",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+        "originalSha256": "7432be76d7e5df6a639151bb32b6d3a5c708125657d92b72a6781e94dcce8b4c",
+        "currentSha256": "7432be76d7e5df6a639151bb32b6d3a5c708125657d92b72a6781e94dcce8b4c",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/services/purchaseReturnReplenishmentApi.ts",
+        "originalSha256": "f6a85824036d1be7dbc6431aa778dbb7b482e582cd45cd94542bae80a40e5f09",
+        "currentSha256": "f6a85824036d1be7dbc6431aa778dbb7b482e582cd45cd94542bae80a40e5f09",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/services/purchaseOrderApi.ts",
+        "originalSha256": "d675ff5f04a9fa359458f2d887bbcc2e929e1fb3a247b9312a5db28b91f901b6",
+        "currentSha256": "d675ff5f04a9fa359458f2d887bbcc2e929e1fb3a247b9312a5db28b91f901b6",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/services/documentApi.ts",
+        "originalSha256": "a821d6ae90406e778c38014732114742dfcf2d67a2ba6e7778c3e53419c72944",
+        "currentSha256": "a821d6ae90406e778c38014732114742dfcf2d67a2ba6e7778c3e53419c72944",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/modules/documents/useDocumentModule.ts",
+        "originalSha256": "4836004269643fc15d6cd33304b3b6e176257f381f392c6221075605cffcaebd",
+        "currentSha256": "4836004269643fc15d6cd33304b3b6e176257f381f392c6221075605cffcaebd",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/app/documentModel.ts",
+        "originalSha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+        "currentSha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/components/DocumentForm.vue",
+        "originalSha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798",
+        "currentSha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/components/SourceSelectorDialog.vue",
+        "originalSha256": "ff414193853df12d91435f59471e327d97ab9c7469bf4e1c91ab3169a6a7e535",
+        "currentSha256": "ff414193853df12d91435f59471e327d97ab9c7469bf4e1c91ab3169a6a7e535",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/components/list/useDataListDefinition.ts",
+        "originalSha256": "0d263970572207059cd3d3561b6b1ab3e39460b1086f2508e1441cbb6e77e130",
+        "currentSha256": "0d263970572207059cd3d3561b6b1ab3e39460b1086f2508e1441cbb6e77e130",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      },
+      {
+        "path": "frontend/src/app/App.vue",
+        "originalSha256": "e4f38e0c18059497f911c25434ecb2a0427005676e8c2fa3fef2e9e223147eaa",
+        "currentSha256": "e4f38e0c18059497f911c25434ecb2a0427005676e8c2fa3fef2e9e223147eaa",
+        "identical": true,
+        "acceptedPriorMessageOnlyChange": false
+      }
+    ]
+  },
+  "vueSourceApplicability": {
+    "count": 51,
+    "passedAssertions": 116,
+    "proof": [
+      {
+        "path": "frontend/node_modules/@vue/shared/dist/shared.cjs.prod.js",
+        "currentSha256": "6df1aae1db2191a1164159362c5536104e00fc545ab088cd67755e9e629e5176"
+      },
+      {
+        "path": "frontend/node_modules/@vue/shared/dist/shared.cjs.js",
+        "currentSha256": "482c3bc2127ee6ca9703c874dcb2bdd40c2dc259287da043f513be49650fd3ea"
+      },
+      {
+        "path": "frontend/node_modules/@vue/shared/index.js",
+        "currentSha256": "22aeabedc1f2782f67b05c54df4382d4e52a0e0c384ff02349372e2acd9974ed"
+      },
+      {
+        "path": "frontend/node_modules/entities/dist/commonjs/decode-codepoint.js",
+        "currentSha256": "98d97fd43e4db015e5afa7c69b1055cd1ade8114530ea01734add86184125271"
+      },
+      {
+        "path": "frontend/node_modules/entities/dist/commonjs/internal/decode-shared.js",
+        "currentSha256": "e68061084a578fa4f95bd96407f2a4e272bb38615ae1b1076d1181981ce95549"
+      },
+      {
+        "path": "frontend/node_modules/entities/dist/commonjs/generated/decode-data-html.js",
+        "currentSha256": "80b85ad02696af10d597c1353db7eb01fbbe4db5b922ac8693c29cbe18d53ac4"
+      },
+      {
+        "path": "frontend/node_modules/entities/dist/commonjs/generated/decode-data-xml.js",
+        "currentSha256": "07e89fa83ca837b188e4cc52a8d6d2b6983fc5a63b15abad789da9be2ea777b6"
+      },
+      {
+        "path": "frontend/node_modules/entities/dist/commonjs/internal/bin-trie-flags.js",
+        "currentSha256": "ddb6a8fcaab3a1fb6d60c576bf10302a554d71869b6466a14fc11a800264559a"
+      },
+      {
+        "path": "frontend/node_modules/entities/dist/commonjs/decode.js",
+        "currentSha256": "e318cd751279428b7d7e6e9e4c0dc7cc8a4c78e8c2bd00d42da9f8e7b3ef5c07"
+      },
+      {
+        "path": "frontend/node_modules/@babel/parser/lib/index.js",
+        "currentSha256": "201724d1415df7749087d9d6e88af50f2bcafe2eb68dfbe9347f49d3361ff426"
+      },
+      {
+        "path": "frontend/node_modules/estree-walker/dist/umd/estree-walker.js",
+        "currentSha256": "183597c40a43d2a2ebda3dc85ae2dd70e107b3e5cec305b02a5bffa54e0f4b9b"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/base64.js",
+        "currentSha256": "651bf433cf05e9ec8cee0b94639483236a605d48279e83d3d5c5de81c21d6599"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/base64-vlq.js",
+        "currentSha256": "f3407e528f54ec0787bd0a71eeac0c99fffd98445916fcbe116dc69ca3be928b"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/util.js",
+        "currentSha256": "0629f3ae2f3049cda3a2e87ea651dcf0cc71108f4681795ab989a8ac1573fc03"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/array-set.js",
+        "currentSha256": "163bb3055aaea7140167740036a83161fd912c344b14f992754b80f21477d754"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/mapping-list.js",
+        "currentSha256": "35ddb82861f11a70ab84cb47d620fcb28d7f884bb444644e06bde815b836ef9e"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/source-map-generator.js",
+        "currentSha256": "645482e8d23fd49cd025a0ad07c2e2beb173995138370d6a73e596e18e889bd8"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/binary-search.js",
+        "currentSha256": "c7f4a47a125af0bd860443dfd71d2f412d1a97dcb53ab7038189d63b91dc32bd"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/quick-sort.js",
+        "currentSha256": "72ed4911cdc72232cac53cac995e28e865cd4302186173bba74ff6436c089915"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/source-map-consumer.js",
+        "currentSha256": "78f7a8f6d20f51a99a9cbd8d552321b1a72de9b9fb9c39dbeb27dc84eb2eade5"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/lib/source-node.js",
+        "currentSha256": "b45db8183550ca1e6259976f6ceee89f6764360c56cf206701bd2f7471144e31"
+      },
+      {
+        "path": "frontend/node_modules/source-map-js/source-map.js",
+        "currentSha256": "dc098456c2d9ab90a4c0a17cca9be16665b9813df20906553a98b0088a157be7"
+      },
+      {
+        "path": "frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.prod.js",
+        "currentSha256": "9a173adee372f092630565d15c56937c54d8587784a43bbde4443a4e33ffd5d4"
+      },
+      {
+        "path": "frontend/node_modules/@vue/compiler-core/dist/compiler-core.cjs.js",
+        "currentSha256": "d43c4d62f5fe9cb65598df67f868ba4992074d9bd29d1239cc97939f4c68aa98"
+      },
+      {
+        "path": "frontend/node_modules/@vue/compiler-core/index.js",
+        "currentSha256": "ccc969ede88026f2168f8a6ca482913664ac12b2e0cfe1e34cd211767e521a60"
+      },
+      {
+        "path": "frontend/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.prod.js",
+        "currentSha256": "aae00994fea22c1c12997fd3b01d7e199851dff839265e30d06a7cb53106f52d"
+      },
+      {
+        "path": "frontend/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.js",
+        "currentSha256": "66755ef508df08fbdfe39129d0ef4d4a773e491622d6f503b602e48fb2f5c88a"
+      },
+      {
+        "path": "frontend/node_modules/@vue/compiler-dom/index.js",
+        "currentSha256": "21407fc5cebe255208627dd039f2284156be88abbd9123281a79581d349b48c1"
+      },
+      {
+        "path": "frontend/node_modules/@vue/reactivity/dist/reactivity.cjs.prod.js",
+        "currentSha256": "a3fabcc08dc7cf0e662b135d4aada45831dcdb38d33946615eea0bac70da4ee6"
+      },
+      {
+        "path": "frontend/node_modules/@vue/reactivity/dist/reactivity.cjs.js",
+        "currentSha256": "75e10e46cd148606630e1e812e5368d401447a4dc160121e54bb641263680a3d"
+      },
+      {
+        "path": "frontend/node_modules/@vue/reactivity/index.js",
+        "currentSha256": "ea58baa61892122ece77249d50c4b4bcdda46dd5233d6908d86d6bb4f874a109"
+      },
+      {
+        "path": "frontend/node_modules/@vue/runtime-core/dist/runtime-core.cjs.prod.js",
+        "currentSha256": "f7db4ccc23e65903a6b5d7efa3c6052b93b0f5bae0d33d275043e21ad751bca0"
+      },
+      {
+        "path": "frontend/node_modules/@vue/runtime-core/dist/runtime-core.cjs.js",
+        "currentSha256": "987760dd617ef403c612200aee0ecfc69ce3d4d231fbadcad1485cb54b62d9c8"
+      },
+      {
+        "path": "frontend/node_modules/@vue/runtime-core/index.js",
+        "currentSha256": "62c7b9f4f1090dd5217eccacffb381d56a5d27f60c0256e7f04915a77489ef82"
+      },
+      {
+        "path": "frontend/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.prod.js",
+        "currentSha256": "ca5057f9df4e2ab2f3f393a79a8f639744ab640fb5d4f9477e97ac00c9db7145"
+      },
+      {
+        "path": "frontend/node_modules/@vue/runtime-dom/dist/runtime-dom.cjs.js",
+        "currentSha256": "4683e09e1b63b3fe34ce6ed2816022a0a82b5a1e8254eb9d885e409a8bbea37d"
+      },
+      {
+        "path": "frontend/node_modules/@vue/runtime-dom/index.js",
+        "currentSha256": "32a727cae7f8ef6ff93696552dd16b5fd355207439f74421dd9f19d7193f866f"
+      },
+      {
+        "path": "frontend/node_modules/vue/dist/vue.cjs.prod.js",
+        "currentSha256": "b0d3133e1f6121f1803928bc43e4ee07b54bf7f85b213ae8a0c5a7e6ad2126ac"
+      },
+      {
+        "path": "frontend/node_modules/vue/dist/vue.cjs.js",
+        "currentSha256": "1e0a86cb349246d3adfe41c452d791899ba2cdc279ee8a140bbd84894ba84c07"
+      },
+      {
+        "path": "frontend/node_modules/vue/index.js",
+        "currentSha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928"
+      },
+      {
+        "path": "frontend/node_modules/vue/index.mjs",
+        "currentSha256": "be2f35590bee45e69850d0d8d48f0b8c8f5c0ef0ecf8a7265ab12fb7add6584d"
+      },
+      {
+        "path": "frontend/src/app/entryPaste.ts",
+        "currentSha256": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9"
+      },
+      {
+        "path": "frontend/src/app/documentLifecyclePolicy.ts",
+        "currentSha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793"
+      },
+      {
+        "path": "frontend/src/app/taxAmounts.ts",
+        "currentSha256": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5"
+      },
+      {
+        "path": "frontend/src/app/documentModel.ts",
+        "currentSha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a"
+      },
+      {
+        "path": "frontend/src/services/listApi.ts",
+        "currentSha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b"
+      },
+      {
+        "path": "frontend/src/services/masterCandidateApi.ts",
+        "currentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57"
+      },
+      {
+        "path": "frontend/src/stores/session.ts",
+        "currentSha256": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac"
+      },
+      {
+        "path": "frontend/src/services/documentApi.ts",
+        "currentSha256": "a821d6ae90406e778c38014732114742dfcf2d67a2ba6e7778c3e53419c72944"
+      },
+      {
+        "path": "frontend/src/modules/documents/useDocumentModule.ts",
+        "currentSha256": "4836004269643fc15d6cd33304b3b6e176257f381f392c6221075605cffcaebd"
+      },
+      {
+        "path": "/private/tmp/a219-frontend-context-harness.ts",
+        "currentSha256": "556ba9b2d300ce3743463c406cb04610ade382315bff1099aea4ddb95de11342"
+      }
+    ]
+  },
+  "sharedListR3Applicability": {
+    "source": "frontend/src/components/DataListPage.vue",
+    "sha256": "52f66cd7e83dd87591233ad3d81787abbc59bb3e34207c5d0f6434c552783696",
+    "independentReview": "docs/验收报告/assets/A219-R3/reviews/ui-independent-review.md",
+    "basis": "Operation-log-only revision/context protection; non-log date/column submit keeps page=1 and reload. R3 four real scripts and actual Vue contracts passed.",
+    "backendAndPurchaseSemanticsChangedByR3": false
+  },
+  "acceptedEvidenceCounts": {
+    "backendPassedInstances": 86,
+    "a219SubsetPassedInstances": 48,
+    "legacyBackupPGPassedCases": 29,
+    "vuePassedAssertions": 116,
+    "realBusinessAssertions": 34,
+    "realVisualPassed": 4
+  },
+  "historicalFull": {
+    "runId": "571b08b32eb64b00a91afee52070b361",
+    "ok": false,
+    "pass": 35,
+    "failed": [
+      "scripts/a43-operation-log-export-regression.mjs"
+    ],
+    "notExecuted": 135,
+    "fullUsed": 1,
+    "fullMaximum": 1,
+    "resultNeverRewritten": true
+  },
+  "originalUnexecutedPartition": {
+    "existingNecessaryEvidence": 28,
+    "newR3EvidenceForOriginalUnexecuted": 3,
+    "remainingGlobalAssignmentCount": 104,
+    "fullResultUnchanged": true
+  },
+  "newRequiredRuns": [],
+  "globalAssignments": [
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "print",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "print",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a118-outsourcing-chain-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "inventory",
+        "system",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "inventory",
+        "lifecycle",
+        "security",
+        "system",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "system",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "lifecycle",
+        "table",
+        "security",
+        "production",
+        "reports"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "table",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a186-production-output-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "inventory",
+        "print",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "print",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "security",
+        "system",
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a218-task-net-material-demand-regression.mjs",
+      "group": "生产（18项）",
+      "responsibility": "A216—A218已验收证据保持；A222受限能力评估及A224生产可见链/全局覆盖。",
+      "currentManifestAreas": [
+        "production"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a47-print-template-settings-regression.mjs",
+      "group": "打印（4项）",
+      "responsibility": "A220打印读取权限直接覆盖；A224打印/来源全局收口。",
+      "currentManifestAreas": [
+        "print"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a48-print-template-copy-regression.mjs",
+      "group": "打印（4项）",
+      "responsibility": "A220打印读取权限直接覆盖；A224打印/来源全局收口。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a52-print-template-role-default-regression.mjs",
+      "group": "打印（4项）",
+      "responsibility": "A220打印读取权限直接覆盖；A224打印/来源全局收口。",
+      "currentManifestAreas": [
+        "print"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a63-print-page-settings-regression.mjs",
+      "group": "打印（4项）",
+      "responsibility": "A220打印读取权限直接覆盖；A224打印/来源全局收口。",
+      "currentManifestAreas": [
+        "print"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "group": "日志预设（2项）",
+      "responsibility": "A224日志/权限贯穿；A220若实际影响角色可见性再按其合同选取。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "group": "日志预设（2项）",
+      "responsibility": "A224日志/权限贯穿；A220若实际影响角色可见性再按其合同选取。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a54-role-permission-matrix-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a55-permission-driven-ui-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a57-session-user-switch-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a58-user-management-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a60-password-session-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a61-login-lock-audit-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a62-user-unlock-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a65-password-reset-request-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a67-cross-tab-session-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a68-single-active-session-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a69-security-settings-policy-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a70-session-timeout-settings-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a71-password-policy-settings-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a74-notification-retry-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a75-notification-auto-retry-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a76-notification-receipt-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a77-notification-provider-settings-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a135-public-security-boundary-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a196-password-security-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a196-password-migration-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a199-backup-restore-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "group": "认证与安全（25项）",
+      "responsibility": "A220动作授权或A223认证恢复按实际影响选择；其余A224安全全局覆盖；A58历史失败明确归A223。",
+      "currentManifestAreas": [
+        "security",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "security",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "table",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "sales",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "sales",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "finance",
+        "table",
+        "system",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "table",
+        "security",
+        "system",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "system",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "inventory",
+        "table",
+        "production",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "table",
+        "security",
+        "system",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a210-material-capability-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a211-product-master-usability-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "inventory",
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a212-product-attachments-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a213-master-batch-name-import-regression.mjs",
+      "group": "主数据（17项）",
+      "responsibility": "A209—A213既有验收/ A210待验收分别保持；A222入口状态核对及A224在用物料贯穿，权限项供A220直接集选择。",
+      "currentManifestAreas": [
+        "master-data"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a87-stock-transfer-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a88-stock-count-gain-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a88-stock-count-loss-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a88-stock-count-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a101-stock-alert-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory",
+        "finance",
+        "lifecycle",
+        "security"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory",
+        "table",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a214-opening-activation-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a215-stock-count-baseline-regression.mjs",
+      "group": "库存（10项）",
+      "responsibility": "A214/A215既有验收证据保持；A224库存可见链；权限/物料/隔离交叉项按A220/A222实际影响纳入。",
+      "currentManifestAreas": [
+        "inventory"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "group": "销售（4项）",
+      "responsibility": "A224销售可见链；A220角色影响时必要覆盖，既有销售退货迁移不改写成当前已验。",
+      "currentManifestAreas": [
+        "sales"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a98-line-level-source-regression.mjs",
+      "group": "销售（4项）",
+      "responsibility": "A224销售可见链；A220角色影响时必要覆盖，既有销售退货迁移不改写成当前已验。",
+      "currentManifestAreas": [
+        "sales"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "group": "销售（4项）",
+      "responsibility": "A224销售可见链；A220角色影响时必要覆盖，既有销售退货迁移不改写成当前已验。",
+      "currentManifestAreas": [
+        "sales"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "group": "销售（4项）",
+      "responsibility": "A224销售可见链；A220角色影响时必要覆盖，既有销售退货迁移不改写成当前已验。",
+      "currentManifestAreas": [
+        "sales",
+        "inventory",
+        "finance",
+        "lifecycle",
+        "table",
+        "security",
+        "system",
+        "print"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a91-frontend-ux-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a97-entry-table-ux-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a99-density-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a102-core-flow-ui-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a106-detail-view-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a107-table-structure-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a112-table-core-scroll-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a128-list-query-unification-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table",
+        "security",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a169-list-density-alignment-regression.mjs",
+      "group": "表格与列表（10项）",
+      "responsibility": "A221共享查询/合计直接范围及A224全局UI覆盖；非日志提交等价不新增A219补验。",
+      "currentManifestAreas": [
+        "table"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a95-lifecycle-workbench-regression.mjs",
+      "group": "生命周期（2项）",
+      "responsibility": "A224全局生命周期/编辑锁；A220动作权限若影响该路径按其合同覆盖。",
+      "currentManifestAreas": [
+        "lifecycle"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a104-document-lock-regression.mjs",
+      "group": "生命周期（2项）",
+      "responsibility": "A224全局生命周期/编辑锁；A220动作权限若影响该路径按其合同覆盖。",
+      "currentManifestAreas": [
+        "lifecycle"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "group": "系统与迁移（4项）",
+      "responsibility": "A223隔离恢复/认证的直接系统集；其余A224全局tenant/迁移覆盖。",
+      "currentManifestAreas": [
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "group": "系统与迁移（4项）",
+      "responsibility": "A223隔离恢复/认证的直接系统集；其余A224全局tenant/迁移覆盖。",
+      "currentManifestAreas": [
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "group": "系统与迁移（4项）",
+      "responsibility": "A223隔离恢复/认证的直接系统集；其余A224全局tenant/迁移覆盖。",
+      "currentManifestAreas": [
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "group": "系统与迁移（4项）",
+      "responsibility": "A223隔离恢复/认证的直接系统集；其余A224全局tenant/迁移覆盖。",
+      "currentManifestAreas": [
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "group": "财务既有链（3项）",
+      "responsibility": "A224全局既有过账/迁移兼容覆盖；A223恢复四链涉及原财务事实时验证保持，不新增应收应付范围。",
+      "currentManifestAreas": [
+        "finance",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a163-cash-transfer-regression.mjs",
+      "group": "财务既有链（3项）",
+      "responsibility": "A224全局既有过账/迁移兼容覆盖；A223恢复四链涉及原财务事实时验证保持，不新增应收应付范围。",
+      "currentManifestAreas": [
+        "finance"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a142-sales-return-migration-regression.mjs",
+      "group": "财务既有链（3项）",
+      "responsibility": "A224全局既有过账/迁移兼容覆盖；A223恢复四链涉及原财务事实时验证保持，不新增应收应付范围。",
+      "currentManifestAreas": [
+        "finance",
+        "system"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a145-report-query-foundation-regression.mjs",
+      "group": "报表（5项）",
+      "responsibility": "A224全局报表覆盖；A221只在实际涉及共享查询/合计时选必要项，不扩财务产品。",
+      "currentManifestAreas": [
+        "reports"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a148-inventory-movement-report-regression.mjs",
+      "group": "报表（5项）",
+      "responsibility": "A224全局报表覆盖；A221只在实际涉及共享查询/合计时选必要项，不扩财务产品。",
+      "currentManifestAreas": [
+        "inventory",
+        "table",
+        "security",
+        "reports"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a149-sales-report-regression.mjs",
+      "group": "报表（5项）",
+      "responsibility": "A224全局报表覆盖；A221只在实际涉及共享查询/合计时选必要项，不扩财务产品。",
+      "currentManifestAreas": [
+        "sales",
+        "reports"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a150-finance-report-regression.mjs",
+      "group": "报表（5项）",
+      "responsibility": "A224全局报表覆盖；A221只在实际涉及共享查询/合计时选必要项，不扩财务产品。",
+      "currentManifestAreas": [
+        "finance",
+        "reports"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    },
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "group": "报表（5项）",
+      "responsibility": "A224全局报表覆盖；A221只在实际涉及共享查询/合计时选必要项，不扩财务产品。",
+      "currentManifestAreas": [
+        "security",
+        "system",
+        "reports"
+      ],
+      "originalFullStatus": "NOT_EXECUTED",
+      "claimsCurrentPass": false
+    }
+  ],
+  "openFollowups": [
+    {
+      "id": "A219-OUT-01",
+      "owner": "independent closure before A224",
+      "status": "OPEN_NOT_PASSED",
+      "scope": "Five historical RedReverseTransactionIntegrationTest fixture failures remain."
+    },
+    {
+      "id": "A219-OUT-02",
+      "owner": "final closure assessment",
+      "status": "OPEN",
+      "scope": "Shared lookup Tab/blur behavior."
+    },
+    {
+      "id": "A58",
+      "owner": "A223",
+      "status": "OPEN_HISTORICAL_FAILURE",
+      "scope": "Not executed in A219 full."
+    },
+    {
+      "id": "A210/R17",
+      "owner": "pending acceptance queue before A224",
+      "status": "NOT_ACCEPTED",
+      "scope": "A219 does not close this package."
+    },
+    {
+      "id": "global end-to-end and final full",
+      "owner": "A224",
+      "status": "NOT_RUN_FOR_FINAL_DELIVERY"
+    }
+  ],
+  "reviewReferenceCompatibility": "The audit R reference to then-current docs/12 is now archived at docs/archive/A219-R3-操作日志预设输入保护合同-20261005.md; source line numbers refer to review time.",
+  "limits": [
+    "Source/evidence read-only acceptance; no new business execution.",
+    "Historical full FAIL and missing original A43 child cleanup receipt remain.",
+    "Existing backend 86 includes A219 48; not 134 independent passes and not one all-green run.",
+    "Current business acceptance is not final ERP delivery or production release."
+  ]
+}

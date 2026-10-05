@@ -1,0 +1,30 @@
+{
+  "kind": "A219_FINAL_NEW_EVIDENCE_CHECK",
+  "checkedAt": "2026-10-05T15:58:07.769066+00:00",
+  "ok": true,
+  "filesIncludingIndex": 5,
+  "files": [
+    {
+      "path": "acceptance-record.json",
+      "sha256": "9e05d6f93b42eb988663c07ef5e9c10ca0b10702bf977ec656b017c87c46d71b",
+      "bytes": 81876
+    },
+    {
+      "path": "final-report-review.md",
+      "sha256": "82acd07a2fc3e9c34c852f22448b3201438af68e985f4d0efbb1a3df3e1776f5",
+      "bytes": 4862
+    },
+    {
+      "path": "goal-sample.json",
+      "sha256": "6da36159a96f8ab07c64a26ec9978e8af3ac154acba12ef6f1679d53dc952343",
+      "bytes": 1493
+    },
+    {
+      "path": "independent-acceptance-audit.md",
+      "sha256": "1007365f2c5d727e183fbaa831e6571f59cc036d69d3e78b17407fd9f9a6e59f",
+      "bytes": 25298
+    }
+  ],
+  "findings": [],
+  "scope": "Only new final acceptance artifacts; prior evidence reused by pinned source and independent applicability audit, no tests rerun."
+}
