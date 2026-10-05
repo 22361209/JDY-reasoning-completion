@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-05T20:48:23.076511+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "baseHead": "fd985f8270a1ae8fe774234345fb16f74ceaebdd",
+  "scriptSha256": "66e53c9087ddb146de6103332d93a57a22674e532d58fe1b4ab8aa8f1ec28885",
+  "scope": "Existing four-domain 28-role owned suite, now visible Chromium; verify actual document downloads (R and ADMIN) with response bytes and server filenames, retaining all original permission/cleanup/PDF assertions. Full gate not run."
+}

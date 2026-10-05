@@ -1,0 +1,9 @@
+{
+  "command": [
+    "node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "startedAt": "2026-10-05T21:27:49.258853+00:00",
+  "finishedAt": "2026-10-05T21:27:49.323360+00:00",
+  "exitCode": 1
+}

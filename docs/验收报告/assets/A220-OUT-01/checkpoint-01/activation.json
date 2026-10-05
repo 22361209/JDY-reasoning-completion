@@ -1,0 +1,10 @@
+{
+  "activatedAt": "2026-10-05T20:35:04.342869+00:00",
+  "baseHead": "fd985f8270a1ae8fe774234345fb16f74ceaebdd",
+  "parentTask": "A220",
+  "parentCommitsUsed": 1,
+  "parentFullUsed": 0,
+  "commitsUsed": 0,
+  "fullAllowed": 0,
+  "completedOriginalPackages": 12
+}

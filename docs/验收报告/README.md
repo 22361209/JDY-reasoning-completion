@@ -1,6 +1,6 @@
 ---
-reportCount: 267
-reportFileListSha256: a2051f9eb2de9a5237fdd83333a0287bfc3a4d9ac0aa59585946cb97e92b60d0
+reportCount: 268
+reportFileListSha256: 6db8453d19db8f065bf2ccd085cfd0f0e6d7daa9ebff7662509ce9cf236e223b
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: a2051f9eb2de9a5237fdd83333a0287bfc3a4d9ac0aa59585946cb97e9
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-OUT-01 整单下载与浏览器失败检查点](验收报告-A220-OUT-01-整单下载与浏览器失败检查点-20261006.md)：112直接合同与构建通过，销售R真实下载/打印通过，岗位3/28因既有负零断言失败；后续数据恢复与锁释放完成，本依赖未验收。
 
 - [A220 岗位权限与页面验收检查点](验收报告-A220-岗位权限与页面验收检查点-20261006.md)：实现与直接测试已有通过证据，两轮真实岗位均FAIL并已收尾；整单CSV缺下载待独立修复，主包未验收、full0/1、整体12/18。
 

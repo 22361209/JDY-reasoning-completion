@@ -25,6 +25,7 @@ import { useSessionStore } from "../../stores/session";
 import {
   auditDocument,
   deleteDocument,
+  downloadDocumentCsv,
   exportDocument,
   fetchDocumentDetail,
   fetchSalesUnitPriceQuote,
@@ -935,9 +936,19 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
       return;
     }
     const isCurrent = captureStockCountRequest("read", false);
-    const result = await exportDocument(config.outputType, form.billNo);
-    if (!isCurrent() || !canOutput.value) return;
-    message.value = result.ok ? "引出文件已生成" : result.message;
+    const billNo = form.billNo;
+    const result = await exportDocument(config.outputType, billNo);
+    if (!isCurrent() || !canOutput.value || form.billNo !== billNo) return;
+    if (!result.ok || result.data === undefined || !result.filename) {
+      message.value = result.message || "单据引出失败，请重试。";
+      return;
+    }
+    try {
+      downloadDocumentCsv(result.data, result.filename);
+      message.value = "引出文件已生成";
+    } catch {
+      message.value = "单据下载失败，请重试。";
+    }
   }
 
   async function printCurrent() {

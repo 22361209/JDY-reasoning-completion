@@ -1,0 +1,14 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "startedAt": "2026-10-05T20:41:14.471237+00:00",
+  "finishedAt": "2026-10-05T20:41:19.904643+00:00",
+  "elapsedSeconds": 5.433,
+  "exitCode": 0,
+  "inputCount": 179,
+  "inputChanges": [],
+  "status": "PASS"
+}

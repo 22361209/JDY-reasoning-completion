@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-10-05T21:27:37.723216+00:00",
+  "status": "PASS",
+  "indexedFiles": 51,
+  "counts": {
+    "json": 24,
+    "text": 43,
+    "binary": 8
+  },
+  "findings": [],
+  "limits": [
+    "Structured sensitive keys and text credential patterns; PNG integrity only, not automated OCR.",
+    "Run correlation IDs, fixture IDs and SHA hashes are not credentials.",
+    "No raw owner, signed ledger, recovery capabilities or raw DB snapshots selected.",
+    "Archival check is not business acceptance."
+  ]
+}

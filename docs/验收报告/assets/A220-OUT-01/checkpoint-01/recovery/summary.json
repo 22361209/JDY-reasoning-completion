@@ -1,0 +1,39 @@
+{
+  "kind": "A220-OUT-01-subsequent-recovery",
+  "observedAt": "2026-10-05T21:26:34.327071+00:00",
+  "status": "COMPLETE",
+  "originalRunStatus": "FAIL",
+  "parentRunId": "3aefbca6e17245eb80810a39e2595a5f",
+  "parentSummaryPublished": false,
+  "businessRowsRemoved": 36,
+  "ownedDocumentLocksRemoved": 1,
+  "auxiliaryActorsClosed": 6,
+  "rolesRemoved": 6,
+  "temporaryGrantsRemoved": 1,
+  "ownedTablesRemoved": 92,
+  "ownedAccountRemoved": true,
+  "businessOutsideScopesVerified": 174,
+  "publicTablesVerified": 105,
+  "originalProtectedUnchanged": true,
+  "containersUnchanged": 8,
+  "canonicalLockAbsent": true,
+  "limits": [
+    "Original failure-observation.json remains PENDING as an earlier observation; this later recovery does not change role run FAIL or 3/28.",
+    "Private raw rows, credentials, signed owner/ledger and recovery claim capabilities are retained outside this archive.",
+    "Original other business tenant baseline was empty; do not claim another original tenant was exercised."
+  ],
+  "prewriteRecoveryFailures": [
+    {
+      "attempt": 1,
+      "reason": "Python five-digit timestamp fraction parse incompatibility",
+      "writeSqlStarted": false
+    },
+    {
+      "attempt": 2,
+      "reason": "122903-byte SQL refused by unchanged 120KiB limit before write transaction",
+      "writeSqlStarted": false,
+      "finalRollbackBytes": 86407,
+      "finalCommitBytes": 86405
+    }
+  ]
+}

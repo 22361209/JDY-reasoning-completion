@@ -1,0 +1,90 @@
+{
+  "kind": "A220-owned-business-rollback",
+  "runId": "3aefbca6e17245eb80810a39e2595a5f",
+  "snapshotSha256": "d04ce2230e66c15f7f7bdb722f329cc877348fb18d91836f44616188296a3830",
+  "authorizationSha256": "93cb2ba3c158a95fa9c3e3df598d609b92897503d5ce172067db937e9c731244",
+  "claimVerifierSha256": "293acdaf480e075a76f928ba32339c9b3406ca2a4b49e0751c0da7c6c3c8eeb5",
+  "rowIds": {
+    "inv_stock_txn": [
+      "450e83f2-bf3e-4857-a8ec-fa7e8ce5bf18"
+    ],
+    "inv_stock_opening": [],
+    "inv_stock_balance": [
+      "64d24ab6-2436-4038-bacb-b205d159c346"
+    ],
+    "production_material_issue_line": [],
+    "production_material_issue": [],
+    "production_task_material_snapshot": [
+      "ef3202cf-d6a2-4fba-9ac5-2a01d8d071c9"
+    ],
+    "production_task": [
+      "6f3a252a-6b3c-47ae-a3be-9d7d51bc9754"
+    ],
+    "prod_bom_line": [
+      "848a9c93-94f5-43f1-af68-07aef68ba9cb"
+    ],
+    "prod_bom": [
+      "7fcb1d8e-2f5c-40e1-bc6e-5cd36fc44049"
+    ],
+    "other_stock_in_line": [
+      "60b7a7d2-5528-4bdc-b6f1-110ec547d082"
+    ],
+    "other_stock_in": [
+      "287f17d9-952d-4dd9-b320-1d9163be9a80"
+    ],
+    "sales_order_line": [
+      "954e2cb1-1e74-48c9-9f23-1b0b305ec17c",
+      "a8dd9f36-3e0f-475a-aae5-e8d6faae13b6",
+      "f6ddacd9-29f9-4024-b5b0-f0b31b976837"
+    ],
+    "sales_order": [
+      "42d47319-e68d-4e26-8e32-ff9059bb79f2",
+      "7f4133ab-327b-462a-8024-367483fa0ddb",
+      "97e65c80-1c14-40ca-b175-c30066421755"
+    ],
+    "purchase_order_line": [],
+    "purchase_order": [],
+    "ar_receivable": [],
+    "ap_payable": [],
+    "md_product": [
+      "41dafd8c-206b-42fc-85b9-86e3f5ead296",
+      "914bd528-2e60-4875-8be9-24b6c275140c"
+    ],
+    "md_customer": [
+      "1fa3eaae-2462-47d2-b7fa-6b4eb6fe3f85"
+    ],
+    "md_supplier": [
+      "21b002a0-ee13-4ae2-b454-b62417312459"
+    ],
+    "document_number_sequence": [
+      "691a9dd0-5aef-4874-beb6-ec1cde862657",
+      "d75d363f-9e4a-40f0-bf66-f4ea0ea171ff",
+      "e36dfc2c-0c93-41d6-8d50-ac3a41ca2001"
+    ],
+    "sys_operation_log": [
+      "0843fcf0-4493-42c0-8c22-b83de58f0935",
+      "2e01bf4f-851b-44ec-bd0b-e01d315b8770",
+      "314e4c19-a1a7-4f08-814c-0afc61c78b0a",
+      "5fe60042-0e4e-4da9-ad7f-7f807e6452bb",
+      "657ad616-3f2a-410d-94e5-d230eb48ed3a",
+      "67d9869e-d558-468c-82c9-c5e88b24b54d",
+      "7c93d4ac-15f6-4d07-852a-a187fd60e389",
+      "93cb5d3f-0282-4378-a8a7-e03e16a37ceb",
+      "9e745004-1ecf-4b82-9efb-91d08a948e4f",
+      "a884d382-ac59-4d27-b7d8-8a6e16ee9e80",
+      "b1d7dbe8-af18-4d44-903f-b2e46f4a9af8",
+      "c9516205-3f44-4536-8493-fc5075b5e51a",
+      "e890ea79-e5bf-4126-949d-b77fd8665886",
+      "f15cbb29-d818-4b1c-aeff-ba73a14bff16",
+      "f690bd36-c3b1-4048-aca9-1c8828982fab"
+    ]
+  },
+  "lockKey": {
+    "documentType": "salesOrder",
+    "billNo": "XSDD000003",
+    "holderUserId": "d20f6de0-8cc1-400f-8f0b-16a4234a5fc2"
+  },
+  "restoredLockCount": 1,
+  "externalUnchanged": true,
+  "allRowsRestored": true
+}

@@ -1,0 +1,9 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "frontend",
+  "startedAt": "2026-10-05T20:41:14.471237+00:00"
+}

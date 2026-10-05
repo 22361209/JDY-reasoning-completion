@@ -1,0 +1,10 @@
+{
+  "command": [
+    "node",
+    "scripts/a220-out01-document-download-contract.mjs",
+    "--run-id",
+    "download-contract-01"
+  ],
+  "startedAt": "2026-10-05T20:46:07.720402+00:00",
+  "scope": "112 real source download cases; controlled fetch/DOM/URL, no actual browser/API/DB."
+}

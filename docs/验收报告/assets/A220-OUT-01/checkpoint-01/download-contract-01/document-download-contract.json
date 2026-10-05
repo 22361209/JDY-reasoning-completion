@@ -1,0 +1,607 @@
+{
+  "schema": "a220-out01-document-download-contract/v1",
+  "runId": "download-contract-01",
+  "startedAt": "2026-10-05T20:46:07.843Z",
+  "finishedAt": "2026-10-05T20:46:08.083Z",
+  "elapsedMs": 240,
+  "status": "PASS",
+  "total": 112,
+  "passed": 112,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "service filename fallback; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename plain; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename utf8-preferred; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename utf8-language; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename invalid-percent-to-plain; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename unsupported-charset-to-plain; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename path-control-cleaned; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename reserved-characters-cleaned; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename trim-dots-and-spaces; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename non-csv-to-fallback; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename non-csv-extended-to-plain; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename empty-to-fallback; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename quoted-semicolon; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service filename parameter-case; fetching is inert",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "service request encoding and safe fallback preserve requested bill",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "download helper preserves existing BOM and has no fetch side effect",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "helper create-url throws and releases any allocated URL",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "helper create-anchor throws and releases any allocated URL",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "helper append throws and releases any allocated URL",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "helper click throws and releases any allocated URL",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "helper remove throws and releases any allocated URL",
+      "consumer": "documentApi",
+      "passed": true
+    },
+    {
+      "name": "R saved DRAFT downloads with server filename",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "R saved AUDITED downloads with server filename",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "R saved download without disposition uses matching output type fallback",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "no R (empty) direct export sends no request",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "no R (writes only) direct export sends no request",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "R unsaved with locally supplied bill number cannot export",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "REVERSED remains outside existing output state range",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "VOIDED remains outside existing output state range",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "HTTP 403 remains a failure without download",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "HTTP 404 remains a failure without download",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "network failure does not download or claim success",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "consumer reports create-url failure with URL cleanup",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "consumer reports create-anchor failure with URL cleanup",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "consumer reports append failure with URL cleanup",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "consumer reports click failure with URL cleanup",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "consumer reports remove failure with URL cleanup",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "R saved DRAFT downloads with server filename",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "R saved AUDITED downloads with server filename",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "R saved download without disposition uses matching output type fallback",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "no R (empty) direct export sends no request",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "no R (writes only) direct export sends no request",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "R unsaved with locally supplied bill number cannot export",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "REVERSED remains outside existing output state range",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "VOIDED remains outside existing output state range",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "HTTP 403 remains a failure without download",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "HTTP 404 remains a failure without download",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "network failure does not download or claim success",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "consumer reports create-url failure with URL cleanup",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "consumer reports create-anchor failure with URL cleanup",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "consumer reports append failure with URL cleanup",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "consumer reports click failure with URL cleanup",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "consumer reports remove failure with URL cleanup",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after revoke is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after permission-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after session-change is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after session-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after username-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-id-change is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-id-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-code-change is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-code-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after change-document is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after document-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after new-document is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after unsaved-projection is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after unmount is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after revoke is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after permission-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after session-change is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after session-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after username-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after account-id-change is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after account-id-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after account-code-change is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after account-code-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after change-document is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after document-ABA is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after new-document is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after unsaved-projection is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late body after unmount is discarded",
+      "consumer": "salesOrder",
+      "passed": true
+    },
+    {
+      "name": "late fetch after revoke is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after permission-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after session-change is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after session-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after username-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-id-change is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-id-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-code-change is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after account-code-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after change-document is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after document-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after new-document is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after unsaved-projection is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late fetch after unmount is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after revoke is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after permission-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after session-change is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after session-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after username-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after account-id-change is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after account-id-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after account-code-change is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after account-code-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after change-document is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after document-ABA is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after new-document is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after unsaved-projection is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "late body after unmount is discarded",
+      "consumer": "salesOut",
+      "passed": true
+    },
+    {
+      "name": "shared domain R uses matching request and fallback",
+      "consumer": "purchaseOrder",
+      "passed": true
+    },
+    {
+      "name": "shared domain R uses matching request and fallback",
+      "consumer": "otherStockIn",
+      "passed": true
+    },
+    {
+      "name": "shared domain R uses matching request and fallback",
+      "consumer": "materialIssue",
+      "passed": true
+    }
+  ],
+  "failures": [],
+  "sourceHashes": {
+    "frontend/src/app/documentLifecyclePolicy.ts": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+    "frontend/src/app/documentModel.ts": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a",
+    "frontend/src/app/documentPermissions.ts": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414",
+    "frontend/src/app/entryPaste.ts": "5a7314b137233a36f5f3af478024c3ae8376be0bcef6d12fbed2025d6effb4c9",
+    "frontend/src/app/taxAmounts.ts": "f2aff5873e1f7dd1c4feb7e7dd4d7013868fc36c17bc64191dd18fc5320993c5",
+    "frontend/src/modules/documents/useDocumentModule.ts": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2",
+    "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts": "15a664d55b6ab7ab489cd5ab91f00526bd8d7679e87b08744123b147ab1b9627",
+    "frontend/src/services/documentApi.ts": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b",
+    "frontend/src/services/listApi.ts": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+    "frontend/src/services/masterCandidateApi.ts": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+    "frontend/src/services/salesOrderApi.ts": "a5f66c492bfe0ab64d92771dc325b1d2606653cfce3645ed4bb44be4449e8425",
+    "frontend/src/services/sourceSelectorListApi.ts": "3ff120ca445c5111648f0204ff114c0288fa415009cd1f780fc27b0d64a2f23f",
+    "frontend/src/stores/session.ts": "2f448e1415a583e238d5410022b4129d7c63659cfa4207eb3513745dcebb50ac",
+    "scripts/a220-out01-document-download-contract.mjs": "edd9beb4618c9eda1ddb6631b7f18006e8592270c0e15f2ab04534f53a97e647"
+  },
+  "cleanup": {
+    "mounted": 0,
+    "pendingTransport": 0,
+    "liveObjectUrls": 0,
+    "attachedAnchors": 0
+  },
+  "scope": {
+    "actualCode": "Complete TS sources, real Vue renderer/reactivity, session, permission helper, documentApi and both consumers; no service function stubs.",
+    "controls": "Only fetch responses and document/URL browser effects. Native Blob/Response preserve bytes. Fixed expected inputs and results.",
+    "accountCode": "Code-change/ABA cases use an empty account ID, exercising the existing ID-or-code identity fallback.",
+    "removeFault": "The controlled remove operation detaches then throws; this verifies URL cleanup after a remove exception.",
+    "limitations": [
+      "No rendered application templates or actual browser download manager.",
+      "No real HTTP, API server, database, credentials, business writes, CSV formatter or PDF validation.",
+      "This targeted contract does not accept A220 or replace its remaining gates."
+    ]
+  }
+}

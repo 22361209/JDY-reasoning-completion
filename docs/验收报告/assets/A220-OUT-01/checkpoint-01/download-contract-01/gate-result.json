@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "scripts/a220-out01-document-download-contract.mjs",
+    "--run-id",
+    "download-contract-01"
+  ],
+  "startedAt": "2026-10-05T20:46:07.720402+00:00",
+  "finishedAt": "2026-10-05T20:46:08.104548+00:00",
+  "elapsedSeconds": 0.384,
+  "exitCode": 0,
+  "inputCount": 180,
+  "inputChanges": [],
+  "status": "PASS"
+}

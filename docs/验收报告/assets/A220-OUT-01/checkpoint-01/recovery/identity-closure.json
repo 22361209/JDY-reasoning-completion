@@ -1,0 +1,64 @@
+{
+  "kind": "A220-owned-identities-closed",
+  "runId": "3aefbca6e17245eb80810a39e2595a5f",
+  "controllerPid": 34480,
+  "claimEpoch": 4,
+  "businessCommitReceiptSha256": "c66193d2a9310ba3f179aa9e67f274ca11c0f5eea37fecfbc3ffae2ecf7cc992",
+  "actors": [
+    {
+      "userId": "1ab8aa7a-2b14-46cb-a299-9671c00c74df",
+      "closed": true,
+      "principalDeleted": false,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "6dd98abb-693d-4ab7-96ae-9092d855b74e",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "1c96a287-83e3-4102-986f-3de6514ce2ce",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "3f686777-4ee5-4142-a810-dd6e1d7e6f68",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "0b62c76e-97a5-426f-b38e-2744b6fb1f52",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "d20f6de0-8cc1-400f-8f0b-16a4234a5fc2",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    }
+  ],
+  "residue": [
+    {
+      "userId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "state": "CLOSED",
+      "activeCount": 0
+    }
+  ]
+}

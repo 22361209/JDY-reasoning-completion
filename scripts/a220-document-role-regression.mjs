@@ -524,7 +524,18 @@ async function outputUi(fixture, config, actor, draft, label) {
   if (!downloads.length) {
     result.failures.push({ code: 'A220-OUT-01', domain: config.documentType, role: label, actualCsvHTTP: 200, responseSha256: hash(body), browserDownloadCount: 0, message: 'Existing form CSV reports success without a browser download' });
     await capture(fixture, `${config.documentType}-${label}-OUT01`, actor, ['read']);
-  } else { const file = path.join(artifactDir, `${config.documentType}-${label}-document.csv`); await downloads[0].saveAs(file); assert((await readFile(file)).toString('utf8').includes(draft.billNo)); result.artifacts.push({ path: path.relative(root, file), sha256: hash(await readFile(file)), kind: 'actual-document-download' }); }
+  } else {
+    assert.equal(downloads.length, 1, 'one form export must produce exactly one browser download');
+    const suggestedFilename = downloads[0].suggestedFilename();
+    assert.equal(suggestedFilename, `${config.output}-${draft.billNo}.csv`);
+    const file = path.join(artifactDir, `${config.documentType}-${label}-document.csv`);
+    await downloads[0].saveAs(file);
+    const downloaded = await readFile(file);
+    assert.deepEqual(downloaded, body, 'downloaded form CSV must equal the actual response bytes');
+    result.artifacts.push({ path: path.relative(root, file), sha256: hash(downloaded), responseSha256: hash(body), kind: 'actual-document-download', downloadCount: downloads.length, suggestedFilename });
+    check(true, `${config.documentType}/${label}: actual document CSV downloads once with response bytes and server filename`);
+    await capture(fixture, `${config.documentType}-${label}-document-download`, actor, ['read']);
+  }
   const pdfResponse = page.waitForResponse(response => new URL(response.url()).pathname === `/api/documents/${config.output}/${draft.billNo}/print.pdf`); pdfResponse.catch(() => {});
   const popup = context.waitForEvent('page'); popup.catch(() => {}); await page.getByTestId('print-sales-order').click();
   const pdf = await pdfResponse; assert.equal(pdf.status(), 200); assert.equal(await pdf.finished(), null); const bytes = await pdf.body(); assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');

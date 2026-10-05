@@ -1,0 +1,69 @@
+{
+  "kind": "A220-OUT-01-browser-failure-observation",
+  "observedAt": "2026-10-05T20:56:05.599475+00:00",
+  "parentRunId": "3aefbca6e17245eb80810a39e2595a5f",
+  "childRun": "A220-c954baed9be1276f",
+  "actualExitCode": 1,
+  "completeRoleGroups": 3,
+  "expectedRoleGroups": 28,
+  "assertions": 15,
+  "screenshots": 8,
+  "csvDownloads": [
+    {
+      "path": "verification/a220/roles/c954baed9be1276f/salesOrder-R-document.csv",
+      "sha256": "10eb88e37a4f75ebc12e7a3a34d37ccfd7e49826274e4b3751afd88967084df9",
+      "responseSha256": "10eb88e37a4f75ebc12e7a3a34d37ccfd7e49826274e4b3751afd88967084df9",
+      "kind": "actual-document-download",
+      "downloadCount": 1,
+      "suggestedFilename": "sales-order-XSDD000001.csv"
+    }
+  ],
+  "printPopups": [
+    {
+      "kind": "actual-print-popup",
+      "domain": "salesOrder",
+      "role": "R",
+      "responseSha256": "5f9d8601c4f6ecb0ceed004fac0c02cca8b87c1bb29920b3b220d05317bfa31a",
+      "bytes": 3775,
+      "blobPopup": true
+    }
+  ],
+  "originalFailure": {
+    "phase": "domain-sales",
+    "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 0\n- -0\n"
+  },
+  "originalUnknownWrite": false,
+  "originalRecoveryFailed": false,
+  "clientsClosed": true,
+  "childCleanupPassed": false,
+  "canonicalLockState": "cleanup",
+  "canonicalLockPresent": true,
+  "parentDiagnostics": {
+    "suiteCleanupClosed": true,
+    "suiteCleanupOk": true,
+    "childProcessGroupClosed": true,
+    "auxiliaryFixturesClosed": false,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "secretResidueFree": true,
+    "secretScanOk": true,
+    "secretScanError": "",
+    "secretScanChangedFiles": 31,
+    "secretScanResidueCount": 0,
+    "postflightOk": false,
+    "postflightError": "suite postflight changed the shared BLD-TEST regression baseline: {\"rolePermissionMatrix\":{\"A220_C954BAED9BE1276F_EMPTY\":{\"beforeEnabled\":null,\"afterEnabled\":true,\"missing\":[],\"added\":[]},\"A220_C954BAED9BE1276F_R\":{\"beforeEnabled\":null,\"afterEnabled\":true,\"missing\":[],\"added\":[\"sales.order.read\"]},\"A220_C954BAED9BE1276F_RA\":{\"beforeEnabled\":null,\"afterEnabled\":true,\"missing\":[],\"added\":[\"sales.order.audit\",\"sales.order.read\"]},\"A220_C954BAED9BE1276F_RC\":{\"beforeEnabled\":null,\"afterEnabled\":true,\"missing\":[]",
+    "setupError": "regression auxiliary fixture closure failed for scripts/a220-document-role-regression.mjs: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine; regression active-child fixture closure failed: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine",
+    "terminationSignal": null
+  },
+  "childResultSha256": "4218e844fadfd85dc85eeb08894493517c6aeb7ebfdfd1e235bb254178444ca8",
+  "privateEvidenceRetained": "/tmp/a220-out01-browser-01-retained",
+  "recoveryStatus": "PENDING",
+  "limits": [
+    "3 completed role groups do not imply 28/28 or task acceptance.",
+    "CSV and print evidence currently cover only sales/R.",
+    "Child cleanup failed; identities, owned roles and account set remain.",
+    "Shared latest belongs to previous run and is not this parent result.",
+    "Source remains frozen until safe recovery releases the original suite lock."
+  ]
+}

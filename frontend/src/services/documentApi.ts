@@ -472,7 +472,27 @@ export async function redReverseDocument(type: DocumentType, billNo: string, pay
 }
 
 export async function exportDocument(type: OutputDocumentType, billNo: string) {
-  return callTextDocument(`/api/documents/${outputTypeByDocumentType[type]}/${encodeURIComponent(billNo)}/export.csv`);
+  const outputType = outputTypeByDocumentType[type];
+  return callTextDocument(`/api/documents/${outputType}/${encodeURIComponent(billNo)}/export.csv`, `${outputType}-${billNo}.csv`);
+}
+
+export function downloadDocumentCsv(data: string, filename: string): void {
+  const url = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" }));
+  let link: HTMLAnchorElement | undefined;
+  try {
+    link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.dataset.testid = "document-export-download-link";
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    try {
+      link?.remove();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
 }
 
 export async function printDocument(type: OutputDocumentType, billNo: string) {
@@ -598,13 +618,39 @@ function normalizeDocumentDetail(raw: unknown): { ok: boolean; message: string; 
   };
 }
 
-async function callTextDocument(url: string): Promise<{ ok: boolean; message: string; data?: string }> {
+function documentCsvFilename(disposition: string | null, fallback: string): string {
+  const safeName = (value: string) => value.trim()
+    .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, "_")
+    .replace(/^\.+|[. ]+$/g, "");
+  const fallbackName = safeName(fallback);
+  let filename = "";
+  let extendedFilename = "";
+  const parameters = /(?:^|;)\s*(filename\*?)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^;]*))/gi;
+  for (const match of (disposition ?? "").matchAll(parameters)) {
+    const value = match[2] !== undefined ? match[2].replace(/\\(.)/g, "$1") : match[3].trim();
+    if (match[1].toLowerCase() === "filename*") {
+      const encoded = /^utf-8'[^']*'(.*)$/i.exec(value);
+      if (encoded) {
+        try { extendedFilename = decodeURIComponent(encoded[1]); } catch { /* Use the plain name or deterministic fallback. */ }
+      }
+    } else {
+      filename = value;
+    }
+  }
+  for (const candidate of [extendedFilename, filename]) {
+    const name = safeName(candidate);
+    if (name && /\.csv$/i.test(name)) return name;
+  }
+  return fallbackName;
+}
+
+async function callTextDocument(url: string, fallbackFilename: string): Promise<{ ok: boolean; message: string; data?: string; filename?: string }> {
   try {
     const response = await fetch(url);
     if (!response.ok) {
       return { ok: false, message: await readDocumentErrorMessage(response) };
     }
-    return { ok: true, message: "", data: await response.text() };
+    return { ok: true, message: "", data: await response.text(), filename: documentCsvFilename(response.headers.get("Content-Disposition"), fallbackFilename) };
   } catch {
     return { ok: false, message: "网络异常，单据输出失败。" };
   }

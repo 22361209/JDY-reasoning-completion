@@ -1,0 +1,6 @@
+{
+  "frontend/src/services/documentApi.ts": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b",
+  "frontend/src/modules/documents/useDocumentModule.ts": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2",
+  "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts": "15a664d55b6ab7ab489cd5ab91f00526bd8d7679e87b08744123b147ab1b9627",
+  "scripts/a220-document-role-regression.mjs": "66e53c9087ddb146de6103332d93a57a22674e532d58fe1b4ab8aa8f1ec28885"
+}

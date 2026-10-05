@@ -1,0 +1,4 @@
+Documentation governance check failed:
+- an unbounded Goal token budget requires its authorization token in the task body
+- record-and-package is limited to the authorized ERP remediation tasks
+- record-and-package requires the recorded ERP continuation authorization
