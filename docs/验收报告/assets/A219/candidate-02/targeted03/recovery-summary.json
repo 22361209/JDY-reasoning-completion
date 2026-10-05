@@ -1,0 +1,92 @@
+{
+  "kind": "sanitized-exact-recovery-comparison",
+  "runId": "61d19fbdc2df4f28847320153e522561",
+  "checks": {
+    "database": {
+      "beforeSha256": "b0d500c60cf29a4578afd31e827c4a32e6a2ab0fee01633c786ec89c9d39e9d5",
+      "afterSha256": "b0d500c60cf29a4578afd31e827c4a32e6a2ab0fee01633c786ec89c9d39e9d5",
+      "equal": true
+    },
+    "otherAccounts": {
+      "beforeSha256": "70fd7013a68997e544db51f238c43e52da0cdd4b4e72498be22502710b2ea6b6",
+      "afterSha256": "70fd7013a68997e544db51f238c43e52da0cdd4b4e72498be22502710b2ea6b6",
+      "equal": true
+    },
+    "otherTenants": {
+      "beforeSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "afterSha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "equal": true
+    },
+    "protected": {
+      "beforeSha256": "ff56987aaa37247f477fb85d47bb1528b5c2123c5d6d0fbe6b04107597cb0dc4",
+      "afterSha256": "ff56987aaa37247f477fb85d47bb1528b5c2123c5d6d0fbe6b04107597cb0dc4",
+      "equal": true
+    },
+    "publicLog": {
+      "beforeSha256": "30552523c6625bc050ae9fa320a5d1a3d8a83453b92c002a0dbdce1ab01239d8",
+      "afterSha256": "30552523c6625bc050ae9fa320a5d1a3d8a83453b92c002a0dbdce1ab01239d8",
+      "equal": true
+    },
+    "publicTables": {
+      "beforeSha256": "49d28dc183099a0d2087e5fdf0582307476b40a6acfa325a5a152dc481a93590",
+      "afterSha256": "49d28dc183099a0d2087e5fdf0582307476b40a6acfa325a5a152dc481a93590",
+      "equal": true
+    },
+    "publicState": {
+      "beforeSha256": "6a8ca6762170eb744b0aa7318d1229224353d62e16a2485850407c050d881f71",
+      "afterSha256": "6a8ca6762170eb744b0aa7318d1229224353d62e16a2485850407c050d881f71",
+      "equal": true
+    },
+    "registryFK": {
+      "beforeSha256": "dd9a3bf2d704b92c656efa56bc81556004f85239fac7e2d35e9a16e0b13c36dc",
+      "afterSha256": "dd9a3bf2d704b92c656efa56bc81556004f85239fac7e2d35e9a16e0b13c36dc",
+      "equal": true
+    }
+  },
+  "removed": {
+    "businessRows": 34,
+    "editLocks": 3,
+    "actors": 1,
+    "grants": 1,
+    "schemaTables": 92,
+    "registry": 1
+  },
+  "absentAfter": {
+    "namespace": null,
+    "account": [],
+    "grants": [],
+    "actors": [],
+    "roles": [],
+    "scopes": [],
+    "actorGrants": []
+  },
+  "sqlCommandSizing": {
+    "count": 313,
+    "maxBytes": 66790,
+    "totalBytes": 957663
+  },
+  "originalFailUnchanged": true,
+  "receipts": {
+    "t03-recovery-plan.json": "422aa36443a1e118d8f609adcd3a39bb820e81885be7577107219e58c60ac996",
+    "t03-recovery-done-rehearse.json": "be229131f9b7f951f58ed373cdd0180171e8b13aaaf5548d4473cd9a23fc2849",
+    "t03-recovery-done-recover.json": "462ab1a28b4f7a53a9ab52d320bfad448e0f9b91e55c2e002788fa573581b465",
+    "t03-verify-complete-49ec65f2.json": "3d1ab25575b2796f5b23e3a0aaa1f91dd40a0119df0b9d3febd1232aacf51eee"
+  },
+  "sharedAdminDigestEqual": true,
+  "sourceProvenance": {
+    "stagedSource": "recovery-comparison.json",
+    "sha256": "f9748848bec28b7d5f3fdc65878b114a19df620876808667c200ffae9811e8c7",
+    "bytes": 3023
+  },
+  "sourceBoundary": {
+    "receiptHashes": "Copied from the supplied sanitized recovery summary; private plan, ROLLBACK, COMMIT and final-state originals were not opened or copied by this archive preparer.",
+    "preservation": "The preceding ignored summaries were removed by standard stale-artifact recovery. These summaries were reconstructed from preserved originals and do not pretend those ignored files still exist.",
+    "nonDispatch": "Current task package records that the 120 KiB guard was unchanged and non-dispatch was established from call order, exact error, complete INTENT and actual equality of 13 tables. This preparer did not re-investigate the private originals.",
+    "auditDeletion": "Current task package records 19 owned audit rows removed by the established exact actor predicate during parent identity closure. Narrow difference evidence exists, but no per-row deletion receipt was retained; none is fabricated.",
+    "originalFailureUnchanged": true,
+    "taskPackageSource": {
+      "path": "docs/12-当前批次验收清单.md",
+      "sha256": "927f4c5889cccef8dcd77269a0e8cb856c10f5e03a3f104a4086c98440b6aaa4"
+    }
+  }
+}

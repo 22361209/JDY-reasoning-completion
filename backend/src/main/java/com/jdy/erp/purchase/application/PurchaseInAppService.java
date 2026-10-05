@@ -222,7 +222,7 @@ public class PurchaseInAppService {
         var context = receiptQuantities.lockReceipt(billNo);
         if (!BillStatus.DRAFT.name().equals(context.header().get("status"))) throw new ResponseStatusException(HttpStatus.CONFLICT, "采购入库单不存在或已审核");
         var deltas = receiptQuantities.receiptDeltas(context, false);
-        receiptQuantities.guardDeltas(context, deltas);
+        receiptQuantities.guardReceiptDeltas(context, deltas);
         if (isRedBill(context.header())) {
             validateRedSourceStillAudited(context.header().get("redSourceBillId"));
             var sourceNo = jdbcTemplate.queryForObject("SELECT bill_no FROM purchase_in WHERE id=?::uuid", String.class, context.header().get("redSourceBillId"));

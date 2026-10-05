@@ -1,0 +1,125 @@
+{
+  "kind": "POST_TARGETED05_GUARD_COPY_APPLICABILITY",
+  "createdAt": "2026-10-05T12:49:48.575148+00:00",
+  "fifthParentRunId": "c88e0c7b5940460a91f8bbdb34555006",
+  "fifthChildToken": "f784d668111ab737",
+  "historicalSourcePinCount": 43,
+  "changedSources": [
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java",
+      "targeted05Sha256": "a843c00664bdee2e0eeab4b9993de6d50baf845c2d834c1aa7a09815f746dacb",
+      "guardReviewSha256": "16ce991d1a23b0e6610b76e2dd4ac39adf95c9db4e2bc50dec0ab8a99f2c27de",
+      "currentSha256AtFollowupArchive": "16ce991d1a23b0e6610b76e2dd4ac39adf95c9db4e2bc50dec0ab8a99f2c27de",
+      "matchesReviewedCandidateAtArchive": true
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+      "targeted05Sha256": "dd8165fe8df5230a886bd359db79bf5ce440fd8257256cf30cddfd8d8e7255a5",
+      "guardReviewSha256": "daee6a7dab8afbe8bcbc12bd5547f8106e27ad1242ce85a1f488045321a945b4",
+      "currentSha256AtFollowupArchive": "daee6a7dab8afbe8bcbc12bd5547f8106e27ad1242ce85a1f488045321a945b4",
+      "matchesReviewedCandidateAtArchive": true
+    }
+  ],
+  "changeScope": "Two Java files only: same guard calculation and rejection conditions extracted into a private method with message parameter; purchase-in audit chooses original formal over-receipt message. Reverse/replenishment guidance and other quantity/locking/transaction rules unchanged.",
+  "review": {
+    "path": "reviews/a219-guard-copy-review.md",
+    "sourcePath": "/tmp/a219-guard-copy-review.md",
+    "sourceSha256": "00e2314dfcd7848a2cea6864008e5898248b433619f8d7bca704079585b69690",
+    "p1p2Findings": 0
+  },
+  "runtime": "runtime-04-summary.json",
+  "reusableEvidence": {
+    "areaFirstPassScripts": [
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a92-sales-document-fields-regression.mjs"
+    ],
+    "areaFirstPassCount": 13,
+    "backendTargetedInstances": 86,
+    "targeted05": "All unchanged business/visual behavior, including return reverse warning; historical 43 pins remain original and are not rewritten to the new source."
+  },
+  "requiredFollowup": [
+    "Archive and locally commit this unaccepted page-and-necessary-coverage checkpoint after root completes the one archive scan.",
+    "Handle the preserved A172 and A186 necessary failures as independent dependencies.",
+    "Reassess acceptance readiness after dependencies; this checkpoint is not ready to execute full."
+  ],
+  "currentCoverage": {
+    "closedPassed": 26,
+    "expected": 28,
+    "accepted": false,
+    "calculation": {
+      "carriedA59AndA219": 2,
+      "firstAreaPasses": 13,
+      "followupAreaPasses": 9,
+      "remaining3AreaPasses": 1,
+      "last1AreaPasses": 1
+    },
+    "latestParentRunId": "1ba91f1e965147248e73b998e836b1b0",
+    "pendingScripts": [
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs"
+    ],
+    "failedScripts": [
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs"
+    ],
+    "notExecutedScripts": [],
+    "boundary": "All selected necessary scripts have been attempted; A172/A186 remain FAIL and will be handled as independent dependencies. This is a page-and-necessary-coverage checkpoint, not accepted or ready for full."
+  },
+  "fullUsed": 0,
+  "fullMaximum": 1,
+  "boundary": "Applicability uses the existing independent guard review, runtime04 result and actual unchanged A100 PASS. Historical 43 source pins and original failure conclusions stay intact; this is not full, A219 acceptance, or A210/R17 closure.",
+  "incrementalUpdatedAt": "2026-10-05T13:29:10.833326+00:00",
+  "a100ActualFollowup": {
+    "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+    "summary": "../area-followup13-01-summary.json",
+    "script": "scripts/a100-purchase-direct-push-regression.mjs",
+    "scriptSha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+    "scriptUnchangedSinceFirstArea": true,
+    "parentResult": {
+      "script": "scripts/a100-purchase-direct-push-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8478,
+      "startedAt": "2026-10-05T12:46:06.147Z",
+      "finishedAt": "2026-10-05T12:46:14.625Z"
+    },
+    "originalFailurePreserved": true,
+    "interpretation": "Unchanged A100 now passes the existing HTTP 409 and exact formal remaining-quantity message assertion. This supports only the reviewed wording-entry change; no claim that A172 is fixed."
+  },
+  "originalFifthRunEvidenceUnmodified": true,
+  "fifthCandidateSummaryPublicationRedaction": "Only unnecessary historicalReview.snapshotTokenSha256 removed from candidate summary; original source files, 43 source pins, run correlation IDs, outcomes and screenshots unchanged.",
+  "postRunUnexecutedSourceChange": {
+    "path": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "executedInThisRun": false,
+    "runSha256": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+    "currentSha256AtExtraction": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+    "interpretation": "The unexecuted A176 source changed after this run. Root reports a static assertion adaptation from requireNoAuditedPurchaseIn to requireNoActivePurchaseIn; no new A176 execution is included here. Original run pins remain unchanged.",
+    "impact": "All nine passed script source pins still match at extraction. A176 remains unexecuted and requires its later evidence bound to the updated source."
+  },
+  "a176ActualFollowup": {
+    "parentRunId": "7600af7542eb4b4589c314124cfc6a61",
+    "scriptSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+    "summary": "../area-remaining3-01-summary.json",
+    "ok": true,
+    "status": 0,
+    "independentReview": "../reviews/a219-a172-readonly-diagnosis.md"
+  },
+  "a198ActualFollowup": {
+    "parentRunId": "1ba91f1e965147248e73b998e836b1b0",
+    "scriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+    "ok": true,
+    "status": 0,
+    "summary": "../area-last1-01-summary.json"
+  }
+}

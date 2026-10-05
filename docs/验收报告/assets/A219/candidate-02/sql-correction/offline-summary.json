@@ -1,0 +1,121 @@
+{
+  "kind": "offline-sql-construction-and-limited-jsonb-projection-check",
+  "ok": true,
+  "source": {
+    "sha256": "846fc3095727fa587e0eb59b315d5e34913b6b1ac8609a123d34188f5ec4cc66"
+  },
+  "historicalIntent": {
+    "sha256": "d691317d54faba83463ff36182ef96786d10711aa209fcfd0ff3a190ad17c25c",
+    "stage": "controlled-legacy-intent"
+  },
+  "candidate": {
+    "sha256": "dd2e426b4571293f49b5d97d3989daff31e17ea4fe060e9656f9b2d71ce43ac4"
+  },
+  "patch": {
+    "sha256": "35dd31186ed0b0a8e9272b2cdd1871bfa5604e807e75e76bbe0dacf58399766e"
+  },
+  "sqlLimit": {
+    "utf8Bytes": 122880,
+    "comparison": "strictly less than"
+  },
+  "actualSnapshot": {
+    "tableCounts": {
+      "ap_payable": 7,
+      "md_product": 1,
+      "md_supplier": 1,
+      "purchase_in": 3,
+      "inv_stock_txn": 7,
+      "purchase_order": 2,
+      "purchase_return": 2,
+      "purchase_in_line": 3,
+      "inv_stock_balance": 1,
+      "inv_stock_opening": 0,
+      "sys_operation_log": 19,
+      "purchase_order_line": 2,
+      "purchase_return_line": 2,
+      "document_number_sequence": 3
+    },
+    "beforeJsonUtf8Bytes": 36406,
+    "original": {
+      "utf8Bytes": 128401,
+      "sha256": "b5dc82ebfab361fc3cffb422e4103658eaa6ac548a0a8b868790227a55b896d7",
+      "underStrictLimit": false,
+      "remainingBytesBeforeLimit": -5521
+    },
+    "candidate": {
+      "utf8Bytes": 94734,
+      "sha256": "0f9d48a9f3f3578a11478928ec768491673badcead4b12e97cef47229088ffa5",
+      "underStrictLimit": true,
+      "remainingBytesBeforeLimit": 28146
+    },
+    "semantics": {
+      "exactCompleteBefore": true,
+      "exactCompletePredicted": true,
+      "changedFieldsOnly": [
+        "purchase_return.replenishment_basis",
+        "purchase_order_line.received_qty",
+        "purchase_order.in_status"
+      ],
+      "fullTableComparisons": 28,
+      "metadataChecks": 2,
+      "registryChecks": 2
+    }
+  },
+  "modestlyLargerSnapshot": {
+    "addedOperationLogRows": 10,
+    "operationLogRows": 29,
+    "original": {
+      "utf8Bytes": 142827,
+      "sha256": "2febfb4ea8bf59409b8cdb3755bffedde8b9231e59cc808841069eaa6ecdff0c",
+      "underStrictLimit": false,
+      "remainingBytesBeforeLimit": -19947
+    },
+    "candidate": {
+      "utf8Bytes": 101947,
+      "sha256": "ebea09078923ccfdb581fb1d23e22d80da1dc770d0949039b2634e17bdca0102",
+      "underStrictLimit": true,
+      "remainingBytesBeforeLimit": 20933
+    },
+    "semantics": {
+      "exactCompleteBefore": true,
+      "exactCompletePredicted": true,
+      "changedFieldsOnly": [
+        "purchase_return.replenishment_basis",
+        "purchase_order_line.received_qty",
+        "purchase_order.in_status"
+      ],
+      "fullTableComparisons": 28,
+      "metadataChecks": 2,
+      "registryChecks": 2
+    },
+    "scope": "synthetic complete rows cloned from actual valid-shaped logs; not executed or asserted as real operation history"
+  },
+  "deletionAtActualFrozenSnapshot": {
+    "utf8Bytes": 99515,
+    "sha256": "b243eb49a56979e4d43a9e11d37efde3a1673249a3f1a2adffc9b8fb7eaf3cd8",
+    "underStrictLimit": true,
+    "remainingBytesBeforeLimit": 23365,
+    "scope": "Actual full deleteOwnedBusiness SQL construction using this INTENT before snapshot; no DB call, no cleanup approval, and no future final-state size claim"
+  },
+  "preserved": {
+    "metadataAndRegistryPrefixByteIdentical": true,
+    "fullLocksByteIdentical": true,
+    "editorLockGuardByteIdentical": true,
+    "nonVariableFullCasByteIdentical": true,
+    "completeBeforeAndPredictedEqual": true,
+    "threeUpdateRowCountChecks": true,
+    "cleanupSqlByteIdentical": true,
+    "originalSqlGuardUnchanged": true
+  },
+  "limitations": [
+    "No PostgreSQL execution, SQL parser, transaction/lock/mutation validation, browser, service, DB or regression suite was used.",
+    "The JSONB evaluator covers only the three rendered constant path edits and is not a substitute for actual PostgreSQL validation.",
+    "Delete capacity is for the supplied historical snapshot only. Historical review adds rows later; root must quantify that final snapshot separately before cleanup execution."
+  ],
+  "sourceProvenance": {
+    "stagedSource": "legacy-cas-offline-result.json",
+    "sha256": "ac3f87a87cb504699866faf032d5da8492d186e0162b11984ad3e723af4772c4",
+    "bytes": 4426
+  },
+  "review": "reviews/legacy-cas-independent-review.md"
+}

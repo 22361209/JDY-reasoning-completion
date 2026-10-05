@@ -40,7 +40,10 @@ try {
   assert(priceSnapshotMigration.includes("FROM %1$I.md_product product"), "existing plan snapshot migration must backfill from product master data once");
   assert(planController.includes("/{billNo}/push-down-order"), "purchase-plan controller must expose push-down-order endpoint");
   assert(orderService.includes("public Map<String, Object> reverse(String billNo)"), "purchase-order service must support reverse audit");
-  assert(orderService.includes("requireNoAuditedPurchaseIn"), "purchase-order reverse must block after audited purchase-in");
+  const orderReverse = orderService.slice(orderService.indexOf("public Map<String, Object> reverse(String billNo)"), orderService.indexOf("public record PurchaseOrderDraftRequest("));
+  const purchaseInReferenceGuard = orderService.slice(orderService.indexOf("private void requireNoActivePurchaseIn(String billNo)"), orderService.indexOf("private List<LockedPurchaseRequisitionLine> lockPurchaseRequisitionSources("));
+  assert(orderReverse.includes("requireNoActivePurchaseIn(normalizedBillNo)")
+    && purchaseInReferenceGuard.includes("purchase_in.status <> 'VOID'"), "purchase-order reverse must block all non-void purchase-in references, including audited receipts");
   assert(orderService.includes("releasePurchasePlanOrdered(planSources)"), "purchase-order reverse must release plan ordered quantity");
   assert(orderService.includes("refreshPurchaseRequisitionQuantities(requisitionSources"), "purchase-order reverse must refresh direct requisition occupation");
   assert(planService.includes("public Map<String, Object> pushDownOrder(String billNo)"), "purchase-plan service must implement order pushdown");

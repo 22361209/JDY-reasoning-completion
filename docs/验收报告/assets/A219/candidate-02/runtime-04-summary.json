@@ -1,0 +1,77 @@
+{
+  "startedAt": "2026-10-05T12:43:43.128610+00:00",
+  "endedAt": "2026-10-05T12:44:18.784525+00:00",
+  "beforeRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "before": {
+    "backend": {
+      "phase": "ready",
+      "role": "backend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    },
+    "frontend": {
+      "phase": "ready",
+      "role": "frontend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    }
+  },
+  "after": {
+    "backend": {
+      "phase": "ready",
+      "role": "backend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    },
+    "frontend": {
+      "phase": "ready",
+      "role": "frontend",
+      "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+    }
+  },
+  "postgresId": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+  "redisId": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+  "8080": {
+    "status": "UP",
+    "devBuildFingerprint": "6aa5f4cf2a711eae3d57cae7df503d4f4e3c80cebe0bdd08c74b34f484f621b6"
+  },
+  "5173": {
+    "status": "UP",
+    "devBuildFingerprint": "6aa5f4cf2a711eae3d57cae7df503d4f4e3c80cebe0bdd08c74b34f484f621b6"
+  },
+  "frontendHttp": 200,
+  "ok": true,
+  "runtimeStateUnchanged": true,
+  "expectedFingerprint": "6aa5f4cf2a711eae3d57cae7df503d4f4e3c80cebe0bdd08c74b34f484f621b6",
+  "logSha256": "c6ecd7ed7bef6fba7fbccf40a7cc114eab1546e2618e35f9f714c261d6cf49a9",
+  "kind": "EXISTING_RUNTIME04_RESULT_SUMMARY",
+  "elapsedSeconds": 35.655915,
+  "sourceProvenance": [
+    {
+      "path": "verification/a219/runtime-04/intent.json",
+      "sha256": "ff527b05122227301f39f557d43059221f31b89e16f40dda9514682add82a5c0",
+      "bytes": 583
+    },
+    {
+      "path": "verification/a219/runtime-04/result.json",
+      "sha256": "72cb9531051b598011f4382de46ba6697b8ac042463095d34508432f0892c474",
+      "bytes": 1405
+    }
+  ],
+  "intent": {
+    "startedAt": "2026-10-05T12:43:43.128610+00:00",
+    "beforeRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+    "before": {
+      "backend": {
+        "phase": "ready",
+        "role": "backend",
+        "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+      },
+      "frontend": {
+        "phase": "ready",
+        "role": "frontend",
+        "runId": "7463523f02fc4b7dbffcb2f2c59a71a4"
+      }
+    },
+    "postgresId": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+    "redisId": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189"
+  },
+  "boundary": "Existing standard isolated runtime recompile/health evidence only. Archive preparer did not run compilation, runtime checks, DB, Docker or browser; raw runtime log is hash-referenced and not copied."
+}

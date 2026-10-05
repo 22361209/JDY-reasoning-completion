@@ -152,13 +152,21 @@ public class PurchaseReceiptQuantityService {
     }
 
     public void guardDeltas(LockedContext context, Map<String, BigDecimal> deltas) {
+        guardDeltas(context, deltas, "原采购订单可入库额度不足；已补货时请先反审核补货入库单");
+    }
+
+    public void guardReceiptDeltas(LockedContext context, Map<String, BigDecimal> deltas) {
+        guardDeltas(context, deltas, "采购入库数量不能超过采购订单剩余可入数量");
+    }
+
+    private void guardDeltas(LockedContext context, Map<String, BigDecimal> deltas, String quantityConflict) {
         for (var entry : deltas.entrySet()) {
             var source = context.orderLines().get(entry.getKey());
             if (source == null) throw conflict("采购来源行身份已变化，请重新选源");
             if (Boolean.TRUE.equals(source.get("invalidBasis"))) throw conflict("采购来源历史数量或恢复依据异常，需先复核");
             var next = decimal(source.get("effectiveQty")).add(entry.getValue());
             if (next.signum() < 0 || next.compareTo(decimal(source.get("qty"))) > 0) {
-                throw conflict("原采购订单可入库额度不足；已补货时请先反审核补货入库单");
+                throw conflict(quantityConflict);
             }
         }
     }

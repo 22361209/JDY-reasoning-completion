@@ -1,0 +1,877 @@
+{
+  "runId": "2e3fa5742a0a40ea92556127ced8975a",
+  "generatedAt": "2026-10-05T12:38:35.090Z",
+  "tier": "area:purchase",
+  "resultTier": "area:purchase-selected-26-df57d93fa898e57c",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a92-sales-document-fields-regression.mjs",
+      "scripts/a100-purchase-direct-push-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a162-purchase-publication-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a92-sales-document-fields-regression.mjs",
+      "scripts/a100-purchase-direct-push-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a162-purchase-publication-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
+    ]
+  },
+  "ok": false,
+  "total": 14,
+  "expectedTotal": 26,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 12,
+  "startedAt": "2026-10-05T12:33:58.143Z",
+  "finishedAt": "2026-10-05T12:38:35.091Z",
+  "terminationSignal": null,
+  "kind": "ALLOWLISTED_ACTUAL_AREA_RESULT_NOT_FULL_ACCEPTANCE",
+  "sourceProvenance": [
+    {
+      "path": "verification/a219/area-remaining26-01/intent.json",
+      "sha256": "1b6cb0e69415660fa2eefc16b7925d64675f02ee1ad63acab8759badffa8edde",
+      "bytes": 9420
+    },
+    {
+      "path": "verification/a219/area-remaining26-01/result.json",
+      "sha256": "bba1af7b0b12c2ed38bbca0b686837c87d945c4bab27408caecef2dd42100125",
+      "bytes": 845
+    },
+    {
+      "path": "verification/a219/area-remaining26-01/parent-result.json",
+      "sha256": "1326373d1d1810b3595c62e627f078fe02ae52e8e088cce6116e42042599af25",
+      "bytes": 72093
+    }
+  ],
+  "wrapper": {
+    "label": "area-remaining26-01",
+    "mode": "area-remaining",
+    "tier": "area:purchase",
+    "resultTier": "area:purchase-selected-26-df57d93fa898e57c",
+    "startedAt": "2026-10-05T12:33:57.117Z",
+    "endedAt": "2026-10-05T12:38:35.778Z",
+    "code": 1,
+    "signal": null,
+    "spawnError": null,
+    "observedRunId": "2e3fa5742a0a40ea92556127ced8975a",
+    "publishedCurrent": true,
+    "staleLatest": false,
+    "resultReadError": null,
+    "observationErrors": [],
+    "sourcePinsUnchanged": true,
+    "sourceDrift": [],
+    "ok": false,
+    "total": 14,
+    "expectedTotal": 26,
+    "badCount": 1,
+    "skipped": 12
+  },
+  "intent": {
+    "label": "area-remaining26-01",
+    "mode": "area-remaining",
+    "tier": "area:purchase",
+    "resultTier": "area:purchase-selected-26-df57d93fa898e57c",
+    "continueOnFailure": false,
+    "scripts": [
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a92-sales-document-fields-regression.mjs",
+      "scripts/a100-purchase-direct-push-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a162-purchase-publication-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
+    ],
+    "scriptSelection": {
+      "mode": "selected",
+      "requestedScripts": [
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a176-uat-defects-regression.mjs",
+        "scripts/a179-warehouse-selector-regression.mjs",
+        "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "scripts/a92-sales-document-fields-regression.mjs",
+        "scripts/a100-purchase-direct-push-regression.mjs",
+        "scripts/a116-production-plan-pushdown-regression.mjs",
+        "scripts/a116b-production-source-chain-regression.mjs",
+        "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+        "scripts/a141-formal-settlement-regression.mjs",
+        "scripts/a147-inventory-source-trace-regression.mjs",
+        "scripts/a162-purchase-publication-regression.mjs",
+        "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "scripts/a172-purchase-planning-concurrency-regression.mjs",
+        "scripts/a176-purchase-plan-order-closure-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs"
+      ],
+      "scripts": [
+        "scripts/a90-numbering-regression.mjs",
+        "scripts/a85-finance-posting-regression.mjs",
+        "scripts/a86-other-stock-in-regression.mjs",
+        "scripts/a87-other-stock-out-regression.mjs",
+        "scripts/a93-sales-out-source-selection-regression.mjs",
+        "scripts/a94-tax-amount-regression.mjs",
+        "scripts/a105-bill-lifecycle-regression.mjs",
+        "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "scripts/a110-table-display-brand-regression.mjs",
+        "scripts/a176-uat-defects-regression.mjs",
+        "scripts/a179-warehouse-selector-regression.mjs",
+        "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "scripts/a92-sales-document-fields-regression.mjs",
+        "scripts/a100-purchase-direct-push-regression.mjs",
+        "scripts/a116-production-plan-pushdown-regression.mjs",
+        "scripts/a116b-production-source-chain-regression.mjs",
+        "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+        "scripts/a141-formal-settlement-regression.mjs",
+        "scripts/a147-inventory-source-trace-regression.mjs",
+        "scripts/a162-purchase-publication-regression.mjs",
+        "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "scripts/a172-purchase-planning-concurrency-regression.mjs",
+        "scripts/a176-purchase-plan-order-closure-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs"
+      ]
+    },
+    "selectionSource": {
+      "manifest": "config/regression-manifest.json",
+      "manifestSha256": "fa0fe16cf090ac91dbb6b92ea324c16e1c8758be504f30b70717980174a84d50",
+      "rule": "unique([...manifest.smoke, ...manifest.areas.purchase]) excluding the completed A59 and A219 scripts",
+      "excludedScripts": [
+        "scripts/a219-purchase-return-replenishment-regression.mjs",
+        "scripts/a59-formal-login-regression.mjs"
+      ]
+    },
+    "head": "6b50b3fc9618176bf652304715d2dcc5adbf72be",
+    "strictClean": false,
+    "startedAt": "2026-10-05T12:33:57.117Z",
+    "predecessor": null,
+    "sourcePins": {
+      "config/regression-manifest.json": "fa0fe16cf090ac91dbb6b92ea324c16e1c8758be504f30b70717980174a84d50",
+      "scripts/run-regression-tier.mjs": "f9489b56ef7e3b66631e0597264bd7061512748c6c771b9f8aa1a6783144a4fb",
+      "scripts/helpers/regression-script-selection.mjs": "a19d7cd94043dae9236cea20cbf9db07e3ebdffca240f93872970dd2204b877b",
+      "scripts/validate-regression-manifest.mjs": "cfc646464e7303d7fc649dabf915f51c9f4a0df38dfc64c20b1f88a79665be79",
+      "scripts/helpers/regression-execution-integrity.mjs": "7f438b3d8c56a96f322f12e85074a8c43ab8c50458f0485d6506de12f6169da7",
+      "scripts/a90-numbering-regression.mjs": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "scripts/a85-finance-posting-regression.mjs": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "scripts/a86-other-stock-in-regression.mjs": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "scripts/a87-other-stock-out-regression.mjs": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "scripts/a93-sales-out-source-selection-regression.mjs": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "scripts/a94-tax-amount-regression.mjs": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "scripts/a105-bill-lifecycle-regression.mjs": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "scripts/a108-delivery-notice-reservation-regression.mjs": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "scripts/a110-table-display-brand-regression.mjs": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "scripts/a176-uat-defects-regression.mjs": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "scripts/a179-warehouse-selector-regression.mjs": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "scripts/a92-sales-document-fields-regression.mjs": "bcc46313c4b1f023a116a91aa1d4ba1813a803f971f05788a16b399e8defafcd",
+      "scripts/a100-purchase-direct-push-regression.mjs": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+      "scripts/a116-production-plan-pushdown-regression.mjs": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "scripts/a116b-production-source-chain-regression.mjs": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "scripts/a141-formal-settlement-regression.mjs": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "scripts/a147-inventory-source-trace-regression.mjs": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "scripts/a162-purchase-publication-regression.mjs": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "scripts/a170-multilevel-production-procurement-regression.mjs": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+      "scripts/a186-selector-bom-regression.mjs": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "scripts/a198-database-pagination-regression.mjs": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b"
+    }
+  },
+  "closure": {
+    "setupOk": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "suiteIdentityClosed": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true,
+    "lockReleasePrepared": true,
+    "lockReleaseCommitted": true
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "e13d652225a295901754db4632fa5aecd3fa035bf5eadf4a7126f4303bc2a6eb",
+    "strictClean": false
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "mode": "suite-tombstone-admin",
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 21,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10591,
+      "startedAt": "2026-10-05T12:34:39.800Z",
+      "finishedAt": "2026-10-05T12:34:50.391Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a90-numbering-regression.mjs",
+        "available": true,
+        "bytes": 1611,
+        "sha256": "13228775379ba64f7a6eec96300075c93f7ebbc0f32433fb7e9a8e7e4d738184",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 37855,
+      "startedAt": "2026-10-05T12:34:50.621Z",
+      "finishedAt": "2026-10-05T12:35:28.476Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a85-finance-posting-regression.mjs",
+        "available": true,
+        "bytes": 7624,
+        "sha256": "0efd52051bc8debae389f7c382343880db87777dfc2fbd03ab6cb1e6a49bfe33",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 6,
+          "active": 6,
+          "completed": 6,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 6,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 35344,
+      "startedAt": "2026-10-05T12:35:28.703Z",
+      "finishedAt": "2026-10-05T12:36:04.047Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a86-other-stock-in-regression.mjs",
+        "available": true,
+        "bytes": 30671,
+        "sha256": "8c3a12b439f045d9ec6fabb2b65d681f8eb35891a6972649fc95ced6bdbe712e",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 29,
+          "active": 29,
+          "completed": 29,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 29,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 43819,
+      "startedAt": "2026-10-05T12:36:04.273Z",
+      "finishedAt": "2026-10-05T12:36:48.092Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a87-other-stock-out-regression.mjs",
+        "available": true,
+        "bytes": 39690,
+        "sha256": "662e5531a53602b5251609405b03ed52f5a8fd23741c1b0b3053567a68acb9b2",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 38,
+          "active": 38,
+          "completed": 38,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 38,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9001,
+      "startedAt": "2026-10-05T12:36:48.329Z",
+      "finishedAt": "2026-10-05T12:36:57.330Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a93-sales-out-source-selection-regression.mjs",
+        "available": true,
+        "bytes": 1628,
+        "sha256": "468d97ced7b6628a0679584fd3f67deff259a8709620040f30081af5d7c29573",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7174,
+      "startedAt": "2026-10-05T12:36:57.558Z",
+      "finishedAt": "2026-10-05T12:37:04.732Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a94-tax-amount-regression.mjs",
+        "available": true,
+        "bytes": 1612,
+        "sha256": "5fbf7e679a8034cba343430b8b076a44e29a8d0e168efa0242aa42964bcb5f35",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 28439,
+      "startedAt": "2026-10-05T12:37:04.953Z",
+      "finishedAt": "2026-10-05T12:37:33.392Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a105-bill-lifecycle-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "aafa2072d2c74ee34bb9b1d5a2ecef7006701e843878debe974889c025fdb7e8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10528,
+      "startedAt": "2026-10-05T12:37:33.615Z",
+      "finishedAt": "2026-10-05T12:37:44.143Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a108-delivery-notice-reservation-regression.mjs",
+        "available": true,
+        "bytes": 5633,
+        "sha256": "1ffe1d60bc00248561bb9288aaa4b2a82a78d9a0dc95ba58fc583d60d877775a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6849,
+      "startedAt": "2026-10-05T12:37:44.368Z",
+      "finishedAt": "2026-10-05T12:37:51.217Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a110-table-display-brand-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "659e0ffc7b7e0c52a6fe92aa8c5d9f5756c04b36b8aaf493664667e26782f076",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2320,
+      "startedAt": "2026-10-05T12:37:51.439Z",
+      "finishedAt": "2026-10-05T12:37:53.759Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a176-uat-defects-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "03df90962f0d1c8ab2bf5ef6b494646a0621b4273bf4c534c2e34cb60796c78e",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2325,
+      "startedAt": "2026-10-05T12:37:53.982Z",
+      "finishedAt": "2026-10-05T12:37:56.307Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a179-warehouse-selector-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "103b78275eeaca9416c8f2379665c1af93027758559fe8a72a7a3e3425d1ea7f",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2288,
+      "startedAt": "2026-10-05T12:37:56.527Z",
+      "finishedAt": "2026-10-05T12:37:58.815Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+        "available": true,
+        "bytes": 1636,
+        "sha256": "c2f65cd8b2612a9a1db555089220a1f18ce0028eaa21374f4d714df45adf91c1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a92-sales-document-fields-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8145,
+      "startedAt": "2026-10-05T12:37:59.039Z",
+      "finishedAt": "2026-10-05T12:38:07.184Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a92-sales-document-fields-regression.mjs",
+        "available": true,
+        "bytes": 1623,
+        "sha256": "b65772e8ccf1999e31b6f279aa693b92df01b9b52ce44fc756c4f136f578f46d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a100-purchase-direct-push-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 7697,
+      "startedAt": "2026-10-05T12:38:07.406Z",
+      "finishedAt": "2026-10-05T12:38:15.103Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "2e3fa5742a0a40ea92556127ced8975a",
+        "childScript": "scripts/a100-purchase-direct-push-regression.mjs",
+        "available": true,
+        "bytes": 1623,
+        "sha256": "6f515629bfcd4caf73eb6aa497fdbb32002c2a779a3bf4719e7af8d6df22a892",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ],
+  "passedScripts": [
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a92-sales-document-fields-regression.mjs"
+  ],
+  "notExecutedScripts": [
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs"
+  ],
+  "failure": {
+    "script": "scripts/a100-purchase-direct-push-regression.mjs",
+    "scriptSha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+    "sourcePinAtRun": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+    "assertionLine": 245,
+    "assertionSource": "  assert(JSON.stringify(duplicateAudit.data).includes(\"采购入库数量不能超过采购订单剩余可入数量\"), `duplicate purchase over-push should report the formal remaining-quantity guard: ${JSON.stringify(duplicateAudit.data)}`);",
+    "originalError": "Error: duplicate purchase over-push should report the formal remaining-quantity guard: {\"status\":409,\"error\":\"409 CONFLICT\",\"message\":\"原采购订单可入库额度不足；已补货时请先反审核补货入库单\",\"reason\":\"原采购订单可入库额度不足；已补货时请先反审核补货入库单\"}",
+    "httpStatus": 409,
+    "actualMessage": "原采购订单可入库额度不足；已补货时请先反审核补货入库单",
+    "expectedMessage": "采购入库数量不能超过采购订单剩余可入数量",
+    "source": "Exact original error from parent results entry; unchanged assertion copied from A100 line245 with current and intent SHA recorded.",
+    "failurePreserved": true
+  },
+  "businessResidueBoundary": {
+    "sourceReview": "reviews/a219-guard-copy-review.md",
+    "runtime": "A207 persistent isolated PostgreSQL/Redis runtime and BLD-TEST/public regression seed",
+    "knownBusinessRecords": "A100 finally closes browser; its normal known purchase/inventory/payable records remain according to isolated seed policy. Parent closure does not prove all business rows removed.",
+    "parentIdentity": "Runtime access/sessions and own operation logs closed; disabled reusable tombstone principal retained.",
+    "notAnUnknownWriteClaim": "Review found no evidence of unknown request results, unresolved process/identity/parent closure. This archive does not add DB verification or infer per-row recovery.",
+    "noCleanupMutationByArchive": true
+  },
+  "publicationBoundary": "Parent preflight, auth/session/credential structures, permission matrices, complete stdout/stderr and private original logs are not copied. The exact nonsecret A100 assertion error is the only error excerpt."
+}

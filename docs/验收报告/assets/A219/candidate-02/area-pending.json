@@ -1,0 +1,159 @@
+{
+  "status": "CHECKPOINT_26_OF_28_TWO_FAILURES_NO_UNEXECUTED",
+  "asOf": "2026-10-05T13:29:10.833326+00:00",
+  "completedCarriedForward": 2,
+  "expectedAreaCount": 28,
+  "remainingSuiteCount": 2,
+  "selectionSuffix": "-selected-26-df57d93fa898e57c",
+  "selectedScripts": [
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a92-sales-document-fields-regression.mjs",
+    "scripts/a100-purchase-direct-push-regression.mjs",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs"
+  ],
+  "selectedScriptsSource": {
+    "stagedSource": "a219-remaining26-plan.json",
+    "sha256": "52bfe5035553f94e2b69aa68f85b989818ee89bf81239354748ef0d4f89034fb",
+    "bytes": 29232
+  },
+  "result": {
+    "label": "area-remaining26-01",
+    "parentRunId": "2e3fa5742a0a40ea92556127ced8975a",
+    "executed": 14,
+    "passed": 13,
+    "failed": 1,
+    "notExecuted": 12,
+    "failedScript": "scripts/a100-purchase-direct-push-regression.mjs",
+    "summary": "area-remaining26-01-summary.json",
+    "sourceProvenance": [
+      {
+        "path": "verification/a219/area-remaining26-01/intent.json",
+        "sha256": "1b6cb0e69415660fa2eefc16b7925d64675f02ee1ad63acab8759badffa8edde",
+        "bytes": 9420
+      },
+      {
+        "path": "verification/a219/area-remaining26-01/result.json",
+        "sha256": "bba1af7b0b12c2ed38bbca0b686837c87d945c4bab27408caecef2dd42100125",
+        "bytes": 845
+      },
+      {
+        "path": "verification/a219/area-remaining26-01/parent-result.json",
+        "sha256": "1326373d1d1810b3595c62e627f078fe02ae52e8e088cce6116e42042599af25",
+        "bytes": 72093
+      }
+    ],
+    "parentEightClosureChecksPassed": true,
+    "lockReleaseCommitted": true,
+    "failurePreserved": true
+  },
+  "instruction": "Only A219 is active at this snapshot. No automatic closure of A210/R17. All historical FAIL remain. Archive preparer performed no gates or repository writes.",
+  "fullUsed": 0,
+  "fullMaximum": 1,
+  "fullExpectedCount": 171,
+  "mainPackageCommitsUsed": 1,
+  "mainPackageCommitsMaximum": 10,
+  "overallAccepted": 11,
+  "overallTotal": 18,
+  "accepted": false,
+  "crossRunPassed": 26,
+  "newPassCount": 1,
+  "remainingAfterFailure": 0,
+  "failedNeedsRetest": 2,
+  "next": "Root archives and locally commits the page-and-necessary-coverage checkpoint after the single archive scan. A172/A186 failures require separate dependency handling. Do not launch full from this checkpoint.",
+  "fifthRunApplicability": "targeted05/guard-copy-applicability.json",
+  "closedCoverage": 26,
+  "originalRemainingSuiteCount": 26,
+  "firstAreaPassCount": 13,
+  "followupResult": {
+    "summary": "area-followup13-01-summary.json",
+    "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+    "executed": 10,
+    "passed": 9,
+    "failed": 1,
+    "notExecuted": 3,
+    "failedScript": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "notExecutedScripts": [
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
+    ],
+    "parentEightClosureChecksPassed": true,
+    "lockReleaseCommitted": true,
+    "failurePreserved": true
+  },
+  "coverage": {
+    "closedPassed": 26,
+    "expected": 28,
+    "accepted": false,
+    "calculation": {
+      "carriedA59AndA219": 2,
+      "firstAreaPasses": 13,
+      "followupAreaPasses": 9,
+      "remaining3AreaPasses": 1,
+      "last1AreaPasses": 1
+    },
+    "latestParentRunId": "1ba91f1e965147248e73b998e836b1b0",
+    "pendingScripts": [
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs"
+    ],
+    "failedScripts": [
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs"
+    ],
+    "notExecutedScripts": [],
+    "boundary": "All selected necessary scripts have been attempted; A172/A186 remain FAIL and will be handled as independent dependencies. This is a page-and-necessary-coverage checkpoint, not accepted or ready for full."
+  },
+  "pendingScripts": [
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs"
+  ],
+  "remaining3Result": {
+    "summary": "area-remaining3-01-summary.json",
+    "parentRunId": "7600af7542eb4b4589c314124cfc6a61",
+    "executed": 2,
+    "passed": 1,
+    "failed": 1,
+    "notExecuted": 1,
+    "failedScript": "scripts/a186-selector-bom-regression.mjs",
+    "notExecutedScripts": [
+      "scripts/a198-database-pagination-regression.mjs"
+    ],
+    "parentEightClosureChecksPassed": true,
+    "lockReleaseCommitted": true,
+    "failurePreserved": true
+  },
+  "last1Result": {
+    "summary": "area-last1-01-summary.json",
+    "parentRunId": "1ba91f1e965147248e73b998e836b1b0",
+    "executed": 1,
+    "passed": 1,
+    "failed": 0,
+    "notExecuted": 0,
+    "parentEightClosureChecksPassed": true,
+    "lockReleaseCommitted": true
+  },
+  "checkpointKind": "PAGE_AND_NECESSARY_COVERAGE_UNACCEPTED"
+}

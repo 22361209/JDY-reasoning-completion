@@ -1,0 +1,70 @@
+{
+  "kind": "A219_LAST1_A198_PASS_ALLOWLIST_SUMMARY",
+  "parentRunId": "1ba91f1e965147248e73b998e836b1b0",
+  "parentResult": {
+    "script": "scripts/a198-database-pagination-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "durationMs": 74667,
+    "startedAt": "2026-10-05T13:22:41.699Z",
+    "finishedAt": "2026-10-05T13:23:56.366Z"
+  },
+  "source": {
+    "parentResult": {
+      "path": "verification/a219/area-last1-01/parent-result.json",
+      "sha256": "c17c10a40b17b0f117610bac2b4ecc148b5b19629e9229162679224e7bbf8ca8",
+      "bytes": 17402
+    },
+    "field": "results[script=scripts/a198-database-pagination-regression.mjs].stdoutTail",
+    "binding": "Exactly one JSON object with assertions, cleanup, fixtureOwnership and requestsDrained; no independent child runId is present in that output."
+  },
+  "ok": true,
+  "generatedAt": "2026-10-05T13:22:43.257Z",
+  "cleanup": true,
+  "seedAttempted": true,
+  "requestsDrained": true,
+  "assertionCount": 15,
+  "assertions": [
+    "unauthenticated list request stays rejected",
+    "existing supplier permission gate rejects a warehouse-only role",
+    "605 run-owned products created",
+    "page 1 has exact total and bounded size",
+    "page 2 has exact total and bounded size",
+    "page 3 has exact total and bounded size",
+    "page 4 has exact total and bounded size",
+    "all four pages preserve stable order with no duplicate or omitted products",
+    "out-of-range page is empty while total remains 605",
+    "SQL keyword filtering treats percent and underscore literally",
+    "CSV exports all 605 filtered rows even with pageSize 1",
+    "real page renders the first 200 rows and total 605",
+    "real next-page action renders 200 different rows",
+    "paging and CSV reads do not change inventory",
+    "all run-owned products removed"
+  ],
+  "fixtureOwnership": {
+    "count": 605,
+    "privatePathAndContentDigestOmitted": true
+  },
+  "cleanupInterpretation": "Current child cleanup=true and requestsDrained=true; final assertion states all 605 run-owned products removed. Paging and CSV reads preserved inventory.",
+  "parentClosure": {
+    "setupOk": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "suiteIdentityClosed": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true,
+    "lockReleasePrepared": true,
+    "lockReleaseCommitted": true
+  },
+  "excludedStaleGenericOutput": {
+    "path": "verification/a198-database-pagination-regression.json",
+    "observedOk": false,
+    "observedGeneratedAt": "2026-10-03T00:10:22.782Z",
+    "reason": "Older FAIL belongs to another execution and is preserved, not overwritten or used as current child evidence."
+  },
+  "scopeBoundary": "A198 current PASS adds one necessary-coverage item. It does not clear A172/A186, close A210/R17, accept A219 or authorize full."
+}

@@ -1,0 +1,207 @@
+{
+  "createdAt": "2026-10-05T12:41:13.847200+00:00",
+  "scope": "Candidate-only incremental archive. Actual followup13 intent/result/parent-result and A141/A167 result files are read and SHA-bound; only explicit safe fields are copied. No repository or Git writes, runner start/stop, tests, API, DB, Docker, raw credential access or final archive gate.",
+  "sources": [
+    {
+      "stagedSource": "targeted03-failure-summary.json",
+      "sha256": "c2fc7b58705901248061f88d3e819859d8cefc0bbda4b59f4aba313de85698dc",
+      "bytes": 4367
+    },
+    {
+      "stagedSource": "recovery-comparison.json",
+      "sha256": "f9748848bec28b7d5f3fdc65878b114a19df620876808667c200ffae9811e8c7",
+      "bytes": 3023
+    },
+    {
+      "stagedSource": "recovery-a59-closure.json",
+      "sha256": "763a20ba2d8af730d7b03cc0ec2e00d79453883bc17e0bcc310d38e9dee437fd",
+      "bytes": 513
+    },
+    {
+      "stagedSource": "legacy-cas-offline-result.json",
+      "sha256": "ac3f87a87cb504699866faf032d5da8492d186e0162b11984ad3e723af4772c4",
+      "bytes": 4426
+    },
+    {
+      "stagedSource": "a219-final-ui-review.md",
+      "sha256": "b6351a7cf6a5b2577b228a5292fd3e1120a3d48057ac2f46fe0327e3353b4025",
+      "bytes": 1923
+    },
+    {
+      "stagedSource": "legacy-cas-independent-review.md",
+      "sha256": "1c28584c15d7fe86282405b5b5d88601d7cbe95fd09cd6a0dfb1aad0d26f0361",
+      "bytes": 4929
+    },
+    {
+      "stagedSource": "a219-targeted04-visual-review.md",
+      "sha256": "adb45b3553f719dcf48c98ea8ce7f546c88da6bccc2c3cc64a11bb9fbbb55cee",
+      "bytes": 6136
+    },
+    {
+      "stagedSource": "a219-targeted05-visual-review.md",
+      "sha256": "a66ce88eb74132329d018aa5833ab9f8c2de49a3d901c807151056c3d0972606",
+      "bytes": 5040
+    },
+    {
+      "stagedSource": "targeted03-visual-review.md",
+      "sha256": "267f5868fd9dd08d84f1ab5d1fa5b5fd893be0014f3ea02dd9977d8704a4de1c",
+      "bytes": 4906
+    },
+    {
+      "stagedSource": "a219-remaining26-plan.json",
+      "sha256": "52bfe5035553f94e2b69aa68f85b989818ee89bf81239354748ef0d4f89034fb",
+      "bytes": 29232
+    },
+    {
+      "stagedSource": "a219-remaining26-review.md",
+      "sha256": "21134c1c4a0117ea9f5adfb6e0bc83e8a38783cdb7ce9d1017587afa44406cab",
+      "bytes": 8705
+    }
+  ],
+  "projectReferences": [
+    {
+      "path": "docs/12-当前批次验收清单.md",
+      "sha256": "927f4c5889cccef8dcd77269a0e8cb856c10f5e03a3f104a4086c98440b6aaa4"
+    },
+    {
+      "path": "docs/验收报告/验收报告-A219-采购补齐与页面验收检查点-20261005.md",
+      "sha256": "6447bcab769121c47269407c3822a416fdfcc6faeeb4f6c82cd637c13c7bd597"
+    }
+  ],
+  "finalIntegrityAndSensitiveScan": "See evidence-index.json: one checkpoint archive scan after source-copy hash verification.",
+  "incrementalSources": [
+    {
+      "path": "verification/a219/area-remaining26-01/intent.json",
+      "sha256": "1b6cb0e69415660fa2eefc16b7925d64675f02ee1ad63acab8759badffa8edde",
+      "bytes": 9420
+    },
+    {
+      "path": "verification/a219/area-remaining26-01/result.json",
+      "sha256": "bba1af7b0b12c2ed38bbca0b686837c87d945c4bab27408caecef2dd42100125",
+      "bytes": 845
+    },
+    {
+      "path": "verification/a219/area-remaining26-01/parent-result.json",
+      "sha256": "1326373d1d1810b3595c62e627f078fe02ae52e8e088cce6116e42042599af25",
+      "bytes": 72093
+    },
+    {
+      "path": "verification/a219/runtime-04/intent.json",
+      "sha256": "ff527b05122227301f39f557d43059221f31b89e16f40dda9514682add82a5c0",
+      "bytes": 583
+    },
+    {
+      "path": "verification/a219/runtime-04/result.json",
+      "sha256": "72cb9531051b598011f4382de46ba6697b8ac042463095d34508432f0892c474",
+      "bytes": 1405
+    },
+    {
+      "path": "/tmp/a219-guard-copy-review.md",
+      "sha256": "00e2314dfcd7848a2cea6864008e5898248b433619f8d7bca704079585b69690",
+      "bytes": 7030
+    },
+    {
+      "path": "scripts/a100-purchase-direct-push-regression.mjs",
+      "sha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+      "scope": "Only exact unchanged line245 assertion copied for failure evidence; no new code review."
+    },
+    {
+      "path": "verification/a219/area-followup13-01/intent.json",
+      "sha256": "5595736dcacb80da3d84288331c0b2a81182adfd259db5e8d44c0575154fa3c0",
+      "bytes": 2771
+    },
+    {
+      "path": "verification/a219/area-followup13-01/result.json",
+      "sha256": "1c138b4bc5024c3e5d79fa408269b765ddd50347bc4e8e24eca7664aa532c80c",
+      "bytes": 415
+    },
+    {
+      "path": "verification/a219/area-followup13-01/parent-result.json",
+      "sha256": "3d650e8c104958c0a3ff06e381384da204279176e439f74deca1534604c225fa",
+      "bytes": 52579
+    },
+    {
+      "path": "verification/a141-formal-settlement/20261005124639-4032693b/result.json",
+      "sha256": "3e959a8f6723d32db44a153838afb00a303e52299f7a8a04974eadaee198d090",
+      "bytes": 560189
+    },
+    {
+      "path": "verification/a167-migration-isolation/a167-migration-dbcb759e640e-result.json",
+      "sha256": "a5ad8348655b6b1616f06875f59512713c6e81c8e68f999e385a47cdf4d22138",
+      "bytes": 325010
+    },
+    {
+      "path": "verification/a219/area-remaining3-01/intent.json",
+      "sha256": "7f1746b6b7cf886a29224c775a7481ebe70e704bb17ef9ef5c6483e427a4a99f",
+      "bytes": 848
+    },
+    {
+      "path": "verification/a219/area-remaining3-01/result.json",
+      "sha256": "6928c9b519b2f4ef06b94c6a34aebde9449a23596dfb1f970d77c89820916f35",
+      "bytes": 414
+    },
+    {
+      "path": "verification/a219/area-remaining3-01/parent-result.json",
+      "sha256": "2ed302a49d88492c07f9b2e846d656092375c58923f343ca73731ae1fe148262",
+      "bytes": 21669
+    },
+    {
+      "path": "/tmp/a219-a172-readonly-diagnosis.md",
+      "sha256": "6dea803360b329d67121ffe1484cbf4907ae6b6b12f305c9f2dade6ff4321cab",
+      "bytes": 12606
+    },
+    {
+      "path": "verification/a219/area-last1-01/intent.json",
+      "sha256": "649b64b73db0222f9fb5e04a142956030f1a16b1d6cc89d72180c658eb5f787f",
+      "bytes": 498
+    },
+    {
+      "path": "verification/a219/area-last1-01/result.json",
+      "sha256": "d7c82e62d4c50568de5f07802b727f33daf91c8ce3d6c0756d7b546d9c1bf1cb",
+      "bytes": 403
+    },
+    {
+      "path": "verification/a219/area-last1-01/parent-result.json",
+      "sha256": "c17c10a40b17b0f117610bac2b4ecc148b5b19629e9229162679224e7bbf8ca8",
+      "bytes": 17402
+    }
+  ],
+  "incrementalUpdatedAt": "2026-10-05T13:29:10.833326+00:00",
+  "candidatePublicationRedactions": [
+    {
+      "path": "targeted04/functional-closure-summary.json",
+      "priorCandidateSha256": "61415ef0c904d55c77ac1821c0adae5b7d6e3802aa66177531285fc1024f7828",
+      "omittedField": "historicalReview.snapshotTokenSha256"
+    },
+    {
+      "path": "targeted05/functional-closure-summary.json",
+      "priorCandidateSha256": "54e928cf68ced76663b8f8c9c473fa12e7e666f09beafa5425f16f61c2bbbdf2",
+      "omittedField": "historicalReview.snapshotTokenSha256"
+    }
+  ],
+  "runCorrelationIdentifiers": "Preserved: child IDs called token in regression code are random non-authentication run correlation IDs, not credentials. Authentication/session/password/cookie values and correlatable digests are not copied.",
+  "latestCoverage": {
+    "closedPassed": 26,
+    "expected": 28,
+    "accepted": false,
+    "calculation": {
+      "carriedA59AndA219": 2,
+      "firstAreaPasses": 13,
+      "followupAreaPasses": 9,
+      "remaining3AreaPasses": 1,
+      "last1AreaPasses": 1
+    },
+    "latestParentRunId": "1ba91f1e965147248e73b998e836b1b0",
+    "pendingScripts": [
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs"
+    ],
+    "failedScripts": [
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs"
+    ],
+    "notExecutedScripts": [],
+    "boundary": "All selected necessary scripts have been attempted; A172/A186 remain FAIL and will be handled as independent dependencies. This is a page-and-necessary-coverage checkpoint, not accepted or ready for full."
+  },
+  "checkpointKind": "PAGE_AND_NECESSARY_COVERAGE_UNACCEPTED"
+}

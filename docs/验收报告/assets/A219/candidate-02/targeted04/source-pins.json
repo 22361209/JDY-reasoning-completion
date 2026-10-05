@@ -1,0 +1,186 @@
+{
+  "parentRunId": "dfc4488a4df04e988495e8b1281e6447",
+  "token": "2534a60bbd65c155",
+  "count": 43,
+  "unchangedDuringRun": true,
+  "sourcePins": [
+    {
+      "path": "scripts/a219-purchase-return-replenishment-regression.mjs",
+      "sha256": "dd2e426b4571293f49b5d97d3989daff31e17ea4fe060e9656f9b2d71ce43ac4"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "93009e7ae132d4bcb0c2b539ee18d3d7ae1ea07441882cd2469fb0ec1122e0e4"
+    },
+    {
+      "path": "scripts/helpers/document-actions.mjs",
+      "sha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "9e2a579f876288326efcd517437d5df24acf017e5bb404693a5eaef46ed58796"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V130__purchase_return_replenishment_basis.sql",
+      "sha256": "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+      "sha256": "bd7159e33d8656af1b93746e7aa691efcf2b14848dec0696d83cbf1a41527839"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+      "sha256": "dd8165fe8df5230a886bd359db79bf5ce440fd8257256cf30cddfd8d8e7255a5"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+      "sha256": "d34fd73e9fc8d8915546b0776940bc01976de204f7e21df6928bdead032322f8"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityService.java",
+      "sha256": "a843c00664bdee2e0eeab4b9993de6d50baf845c2d834c1aa7a09815f746dacb"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReceiptQuantityQuery.java",
+      "sha256": "06ec5abd2198066d940e68f510beb44c34c6ba604b44e7d734a6494a0d2a47e2"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseOrderController.java",
+      "sha256": "e98e40ac204ca9239c621fe97c46a24e37aaecde2cbc3d432a3c069d029a5119"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java",
+      "sha256": "214b92793a61533546e646bf0abfe2e9050f96ff58f57e7581c241c15e688b67"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java",
+      "sha256": "0df437ad8669877af2200f8f54e96f03e97498289545208cbc2a3d0d267428f2"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+      "sha256": "b65c62b8505ac04197f27557b07254f719a534427d7bc013a3b4a670295a2ea0"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+      "sha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+      "sha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/PostingPipeline.java",
+      "sha256": "9897becc22fef867f19a638e00723b0b120b5d0971c20b0368b44716208ec355"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/ProductSnapshotService.java",
+      "sha256": "b5858d2d7ff5f78937fdd9bb4f4b7ba0cbdaf29b909d3b04f8bcbb36cf0690f2"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/LookupService.java",
+      "sha256": "a45e594986ee890c0d40cbfd8776d6310949d2f8573912443d58e33db9da09b8"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogFailureService.java",
+      "sha256": "fdb1aaa7a6e577c1bc2e56dc10177be865d179695b55dada59a7083351888e1e"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/OperationLogService.java",
+      "sha256": "7557b23b58c4d4ed0e94c808ffd1239efcecbc5bbcb06f1fe05555f5c93bedb4"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java",
+      "sha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTraceLifecycleService.java",
+      "sha256": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/finance/application/FinancePostingService.java",
+      "sha256": "d5980359c6940af9b37808480f9dfadebb738205ee7c8e0ecf3dc9f797c9a6c6"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java",
+      "sha256": "e159ab40079ce29b14e70d1114200dd6c583a347cea07cf2fdca3218201376ed"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+      "sha256": "acd187fcb575de9c692ba022203543629c9874bf83799db21e30fa0c80cbfd80"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-in/PurchaseInForm.vue",
+      "sha256": "6186b9d5b27705be375d66442c1a7ba1460bb342cbd2ef48310e941d4660795e"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+      "sha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+      "sha256": "f6cab8821cb3c65964055b466c1e6fe39e93f87358a147ed610516fa96874e35"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+      "sha256": "853e77eb63dfe5ec469ed83e9c6ad168ee27671f32ed11b25b9fc9cdb6e31cd6"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-return/PurchaseReturnForm.vue",
+      "sha256": "f37412f9f64ef4681503c312a38d8df2fa984b4f2253854c5870eedd970fa981"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-return/usePurchaseReturnDocument.ts",
+      "sha256": "ddfcf5c60d3c10c49395d1ecda68c7d9232feb1815f8654bf050a59c7188ed85"
+    },
+    {
+      "path": "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+      "sha256": "0cf361f3b1102cf055cd58317d5733e1596d21d9aee71494313c34a0a3d41904"
+    },
+    {
+      "path": "frontend/src/services/purchaseReturnReplenishmentApi.ts",
+      "sha256": "f6a85824036d1be7dbc6431aa778dbb7b482e582cd45cd94542bae80a40e5f09"
+    },
+    {
+      "path": "frontend/src/services/purchaseOrderApi.ts",
+      "sha256": "d675ff5f04a9fa359458f2d887bbcc2e929e1fb3a247b9312a5db28b91f901b6"
+    },
+    {
+      "path": "frontend/src/services/documentApi.ts",
+      "sha256": "a821d6ae90406e778c38014732114742dfcf2d67a2ba6e7778c3e53419c72944"
+    },
+    {
+      "path": "frontend/src/modules/documents/useDocumentModule.ts",
+      "sha256": "4836004269643fc15d6cd33304b3b6e176257f381f392c6221075605cffcaebd"
+    },
+    {
+      "path": "frontend/src/app/documentModel.ts",
+      "sha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a"
+    },
+    {
+      "path": "frontend/src/components/DocumentForm.vue",
+      "sha256": "668e7d11b381d1ddc3d41aee6bc3bd631ed62a529f0098940763f25a0c5a3798"
+    },
+    {
+      "path": "frontend/src/components/SourceSelectorDialog.vue",
+      "sha256": "ff414193853df12d91435f59471e327d97ab9c7469bf4e1c91ab3169a6a7e535"
+    },
+    {
+      "path": "frontend/src/components/list/useDataListDefinition.ts",
+      "sha256": "0d263970572207059cd3d3561b6b1ab3e39460b1086f2508e1441cbb6e77e130"
+    },
+    {
+      "path": "frontend/src/app/App.vue",
+      "sha256": "e4f38e0c18059497f911c25434ecb2a0427005676e8c2fa3fef2e9e223147eaa"
+    }
+  ],
+  "source": {
+    "stagedSource": "targeted04/result.json",
+    "sha256": "d20c5f1a7ffc0bdfc606ab7634fa8e0fb8bb7b3564a541b80bdb71c544ce83bf",
+    "bytes": 45156
+  },
+  "boundary": "Pins belong to this historical run; no assertion that targeted04 and targeted05 pins are identical, or that they bind a future area/full candidate."
+}

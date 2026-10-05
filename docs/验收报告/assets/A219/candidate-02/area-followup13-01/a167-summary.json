@@ -1,0 +1,52 @@
+{
+  "kind": "A219_FOLLOWUP_A167_ALLOWLIST_SUMMARY",
+  "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+  "parentResult": {
+    "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "durationMs": 498228,
+    "startedAt": "2026-10-05T12:56:37.853Z",
+    "finishedAt": "2026-10-05T13:04:56.081Z"
+  },
+  "source": {
+    "path": "verification/a167-migration-isolation/a167-migration-dbcb759e640e-result.json",
+    "sha256": "a5ad8348655b6b1616f06875f59512713c6e81c8e68f999e385a47cdf4d22138",
+    "bytes": 325010
+  },
+  "ok": true,
+  "generatedAt": "2026-10-05T12:56:39.555Z",
+  "failure": null,
+  "runCorrelationId": "dbcb759e640e",
+  "runCorrelationBoundary": "Non-authentication random execution identifier; preserved solely to bind the result filename.",
+  "assertionCount": 945,
+  "migrationExecutionCount": 3,
+  "migrationExecutions": [
+    {
+      "target": "130",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "processStopped": true
+    },
+    {
+      "target": "130",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "processStopped": true
+    },
+    {
+      "target": "130",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "processStopped": true
+    }
+  ],
+  "cleanup": {
+    "databaseCount": 2,
+    "allDatabasesRemoved": true,
+    "databaseResidueCount": 0,
+    "errorCount": 0,
+    "processResidueCount": 0,
+    "forcedProcessKillsCount": 0,
+    "redisKeysRemaining": 0,
+    "processesClosed": true
+  },
+  "scopeBoundary": "No raw SQL, process environment, database names, Redis namespaces, logs or raw assertions are copied. This is existing execution evidence, not a rerun."
+}

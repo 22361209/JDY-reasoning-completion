@@ -1,0 +1,29 @@
+{
+  "runId": "fd8012e0cbff47f0b433fc38e682af1c",
+  "ok": true,
+  "selected": [
+    "scripts/a59-formal-login-regression.mjs"
+  ],
+  "total": 1,
+  "badCount": 0,
+  "skipped": 0,
+  "flags": {
+    "setup": true,
+    "identity": true,
+    "auxiliary": true,
+    "process": true,
+    "docker": true,
+    "integrity": true,
+    "secrets": true,
+    "postflight": true,
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "parentSha256": "0e6faa7bb02e1a0b77f8615775026eb40c2c01ca01c0107ba16638861e977a12",
+  "sourceProvenance": {
+    "stagedSource": "recovery-a59-closure.json",
+    "sha256": "763a20ba2d8af730d7b03cc0ec2e00d79453883bc17e0bcc310d38e9dee437fd",
+    "bytes": 513
+  },
+  "boundary": "A59 standard closure contributes one item to purchase area coverage; it is not an A219 business PASS."
+}

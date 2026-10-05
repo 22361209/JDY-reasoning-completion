@@ -1,0 +1,64 @@
+{
+  "kind": "A219_REMAINING3_A186_FAILURE_ALLOWLIST_SUMMARY",
+  "parentRunId": "7600af7542eb4b4589c314124cfc6a61",
+  "source": {
+    "parentResult": {
+      "path": "verification/a219/area-remaining3-01/parent-result.json",
+      "sha256": "2ed302a49d88492c07f9b2e846d656092375c58923f343ca73731ae1fe148262",
+      "bytes": 21669
+    },
+    "field": "results[script=scripts/a186-selector-bom-regression.mjs].stdoutTail",
+    "binding": "Parsed one child JSON object with the exact current child runId."
+  },
+  "taskId": "A186-4",
+  "runId": "066054cc-3719-4d8a-a6ff-c5e2de4cbdc8",
+  "generatedAt": "2026-10-05T13:19:32.886Z",
+  "ok": false,
+  "completedAt": "2026-10-05T13:19:37.350Z",
+  "safeError": "newer paste warehouse must win over older bulk result",
+  "rootCause": "UNKNOWN; no pre-existing-bug conclusion.",
+  "screenshotsCount": 0,
+  "checksRecordedCount": 0,
+  "requests": {
+    "productLists": 14,
+    "warehouseLists": 21,
+    "bomLists": 0,
+    "mockedBusinessWrites": [],
+    "blockedUnexpectedWrites": []
+  },
+  "parentResult": {
+    "script": "scripts/a186-selector-bom-regression.mjs",
+    "ok": false,
+    "status": 1,
+    "durationMs": 7004,
+    "startedAt": "2026-10-05T13:19:31.507Z",
+    "finishedAt": "2026-10-05T13:19:38.511Z"
+  },
+  "parentClosure": {
+    "setupOk": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "suiteIdentityClosed": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true,
+    "lockReleasePrepared": true,
+    "lockReleaseCommitted": true
+  },
+  "safetyReview": {
+    "reviewer": "root",
+    "reviewBasis": "Current parent result and A186 finally/route guard read-only review, as communicated by root.",
+    "actualBusinessRequests": "GET only; no mocked or unexpected business write recorded.",
+    "browserClosed": true,
+    "parentRequestFenceClosed": true,
+    "boundary": "browserClosed and request-fence closure are the root safety-review conclusion; the raw child does not itself provide dedicated cleanup booleans."
+  },
+  "excludedStaleGenericOutput": {
+    "path": "verification/a186-selector-bom-regression.json",
+    "reason": "Observed generic file carries an older 2026-08-16 PASS and a different runId; it is excluded from current evidence."
+  },
+  "scopeBoundary": "0 screenshots and empty checks are preserved. No full A186 contract coverage or task acceptance is inferred from the failed run."
+}

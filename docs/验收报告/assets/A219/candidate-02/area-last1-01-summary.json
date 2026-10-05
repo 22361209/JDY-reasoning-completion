@@ -1,0 +1,120 @@
+{
+  "kind": "A219_AREA_LAST1_TERMINAL_ALLOWLIST_SUMMARY",
+  "extractedAt": "2026-10-05T13:29:10.833326+00:00",
+  "runId": "1ba91f1e965147248e73b998e836b1b0",
+  "generatedAt": "2026-10-05T13:24:12.256Z",
+  "tier": "area:purchase",
+  "resultTier": "area:purchase-only-a198-database-pagination-regression",
+  "continueOnFailure": false,
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-05T13:22:00.727Z",
+  "finishedAt": "2026-10-05T13:24:12.256Z",
+  "terminationSignal": null,
+  "sourceProvenance": [
+    {
+      "path": "verification/a219/area-last1-01/intent.json",
+      "sha256": "649b64b73db0222f9fb5e04a142956030f1a16b1d6cc89d72180c658eb5f787f",
+      "bytes": 498
+    },
+    {
+      "path": "verification/a219/area-last1-01/result.json",
+      "sha256": "d7c82e62d4c50568de5f07802b727f33daf91c8ce3d6c0756d7b546d9c1bf1cb",
+      "bytes": 403
+    },
+    {
+      "path": "verification/a219/area-last1-01/parent-result.json",
+      "sha256": "c17c10a40b17b0f117610bac2b4ecc148b5b19629e9229162679224e7bbf8ca8",
+      "bytes": 17402
+    }
+  ],
+  "wrapper": {
+    "label": "area-last1-01",
+    "startedAt": "2026-10-05T13:21:59.701Z",
+    "endedAt": "2026-10-05T13:24:12.927Z",
+    "code": 0,
+    "signal": null,
+    "observedRunId": "1ba91f1e965147248e73b998e836b1b0",
+    "publishedCurrent": true,
+    "staleLatest": false,
+    "ok": true,
+    "total": 1,
+    "badCount": 0
+  },
+  "intent": {
+    "label": "area-last1-01",
+    "tier": "area:purchase",
+    "scripts": [
+      "scripts/a198-database-pagination-regression.mjs"
+    ],
+    "startedAt": "2026-10-05T13:21:59.701Z",
+    "sourcePins": {
+      "scripts/a198-database-pagination-regression.mjs": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b"
+    }
+  },
+  "sourcePinComparisonAtExtraction": [
+    {
+      "path": "scripts/a198-database-pagination-regression.mjs",
+      "runSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "currentSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "matches": true
+    }
+  ],
+  "closure": {
+    "setupOk": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "suiteIdentityClosed": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true,
+    "lockReleasePrepared": true,
+    "lockReleaseCommitted": true
+  },
+  "parentEightClosureChecksPassed": true,
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "0eb572013790529cb57902014b8e27042ca4495acf2210892be050663088bcdb",
+    "strictClean": false
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "cleanup": {
+      "ok": true,
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 74667,
+      "startedAt": "2026-10-05T13:22:41.699Z",
+      "finishedAt": "2026-10-05T13:23:56.366Z"
+    }
+  ],
+  "passedScripts": [
+    "scripts/a198-database-pagination-regression.mjs"
+  ],
+  "notExecutedScripts": [],
+  "childSummary": "area-last1-01/a198-summary.json",
+  "canonicalLockObservation": {
+    "observer": "root",
+    "afterRunAbsent": true,
+    "boundary": "Root reported the canonical temporary lock disappeared after this run; this archive preparer did not re-probe the lock."
+  },
+  "publicationBoundary": "Only explicit safe fields copied; no raw parent/stdout/preflight/auth/session/password/cookie or credential hashes. Actual A198 JSON is parsed from this parent stdout; generic stale output is excluded."
+}

@@ -559,11 +559,13 @@ function decimal(value, expected, label, exactString = true) {
   assert.equal(Number(value), expected, label); // Fixed small integer fixtures; no business arithmetic from API values.
 }
 function readLocks(fixture) { return jsonSql(`SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY document_type,bill_no),'[]'::jsonb) FROM ${identifier(fixture.account.schemaName)}.doc_edit_lock r`); }
-function fullCas(fixture, expected = fixture.expected, account = registry(fixture)) {
+function fullCas(fixture, expected = fixture.expected, account = registry(fixture), expectedRowsVariable = null) {
+  const expectedSql = table => expectedRowsVariable === null ? `${literal(JSON.stringify(expected[table]))}::jsonb`
+    : `(${identifier(expectedRowsVariable)} -> ${literal(table)})`;
   return `IF (${metadataSql(fixture)}) IS DISTINCT FROM ${literal(JSON.stringify(fixture.metadata))}::jsonb THEN RAISE EXCEPTION 'A219 catalog drift'; END IF;
     IF (SELECT to_jsonb(a) FROM public.sys_account_set a WHERE id=${literal(fixture.account.id)}::uuid) IS DISTINCT FROM ${literal(JSON.stringify(account))}::jsonb
       THEN RAISE EXCEPTION 'A219 registry drift'; END IF;
-    ${businessTables.map(table => `IF (${tableRowsSql(fixture.account.schemaName, table)}) IS DISTINCT FROM ${literal(JSON.stringify(expected[table]))}::jsonb
+    ${businessTables.map(table => `IF (${tableRowsSql(fixture.account.schemaName, table)}) IS DISTINCT FROM ${expectedSql(table)}
       THEN RAISE EXCEPTION 'A219 full CAS changed: ${table}'; END IF;`).join('\n')}`;
 }
 function fullLocks(fixture) {
@@ -858,6 +860,16 @@ async function simulateLegacy(fixture, order, sourceIn, returned) {
   rowById(predicted, 'purchase_return', returned.id).replenishment_basis = null;
   rowById(predicted, 'purchase_order_line', order.lineId).received_qty = 100;
   rowById(predicted, 'purchase_order', order.id).in_status = 'ALL_IN';
+  const legacyRowIndex = (table, id, field) => {
+    const row = rowById(before, table, id);
+    assert(Object.hasOwn(row, field));
+    const index = before[table].indexOf(row); assert(index >= 0); return String(index);
+  };
+  const legacyIndexes = {
+    returned: legacyRowIndex('purchase_return', returned.id, 'replenishment_basis'),
+    orderLine: legacyRowIndex('purchase_order_line', order.lineId, 'received_qty'),
+    order: legacyRowIndex('purchase_order', order.id, 'in_status')
+  };
   const schema = identifier(fixture.account.schemaName);
   receipts.push({ transport: 'sql', state: 'INTENT', kind: 'controlled_legacy_upgrade_fixture', accountSetId: fixture.account.id,
     order, sourceIn, returned, before, predicted, registry: beforeRegistry, locks, metadata: fixture.metadata,
@@ -866,8 +878,10 @@ async function simulateLegacy(fixture, order, sourceIn, returned) {
   try {
     sql(`BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='30s';
       ${fullLocks(fixture)} LOCK TABLE ${schema}.doc_edit_lock IN SHARE ROW EXCLUSIVE MODE;
-      DO $a219_legacy$ DECLARE changed bigint; BEGIN
-        ${fullCas(fixture, before, beforeRegistry)}
+      DO $a219_legacy$ DECLARE changed bigint;
+        a219_expected_rows jsonb := ${literal(JSON.stringify(before))}::jsonb;
+      BEGIN
+        ${fullCas(fixture, before, beforeRegistry, 'a219_expected_rows')}
         IF (SELECT COALESCE(jsonb_agg(to_jsonb(r) ORDER BY document_type,bill_no),'[]'::jsonb) FROM ${schema}.doc_edit_lock r)
           IS DISTINCT FROM ${literal(JSON.stringify(locks))}::jsonb THEN RAISE EXCEPTION 'A219 editor lock drift'; END IF;
         UPDATE ${schema}.purchase_return SET replenishment_basis=NULL WHERE id=${literal(returned.id)}::uuid;
@@ -876,7 +890,10 @@ async function simulateLegacy(fixture, order, sourceIn, returned) {
         GET DIAGNOSTICS changed=ROW_COUNT; IF changed<>1 THEN RAISE EXCEPTION 'A219 legacy order line count'; END IF;
         UPDATE ${schema}.purchase_order SET in_status='ALL_IN' WHERE id=${literal(order.id)}::uuid;
         GET DIAGNOSTICS changed=ROW_COUNT; IF changed<>1 THEN RAISE EXCEPTION 'A219 legacy order count'; END IF;
-        ${fullCas(fixture, predicted, beforeRegistry)}
+        a219_expected_rows := jsonb_set(a219_expected_rows, ARRAY['purchase_return',${literal(legacyIndexes.returned)},'replenishment_basis'], 'null'::jsonb, false);
+        a219_expected_rows := jsonb_set(a219_expected_rows, ARRAY['purchase_order_line',${literal(legacyIndexes.orderLine)},'received_qty'], '100'::jsonb, false);
+        a219_expected_rows := jsonb_set(a219_expected_rows, ARRAY['purchase_order',${literal(legacyIndexes.order)},'in_status'], to_jsonb('ALL_IN'::text), false);
+        ${fullCas(fixture, predicted, beforeRegistry, 'a219_expected_rows')}
       END $a219_legacy$; COMMIT;`);
   } catch (error) { unknown = true; throw error; }
   receipts.push({ transport: 'sql', state: 'RECEIPT', kind: 'controlled_legacy_upgrade_fixture', committed: true,
@@ -904,7 +921,11 @@ function assertPreview(fixture, preview, returned, sourceIn, order, reviewed = f
 async function visiblePreview(reviewed = false) {
   await page.getByTestId('purchase-return-replenishment-dialog').waitFor();
   assert((await page.getByTestId('purchase-return-replenishment-preview-status').innerText()).includes(reviewed ? '已复核并恢复额度' : '历史退货待复核'));
-  for (const [field, amount] of [['credit', 10], ['before', reviewed ? 10 : 0], ['after', 10]])
+  const dialog = page.getByTestId('purchase-return-replenishment-dialog');
+  assert.equal(await dialog.getByRole('columnheader', { name: '当前可入', exact: true }).count(), 1);
+  assert.equal(await dialog.getByRole('columnheader', { name: '复核后可入', exact: true }).count(), reviewed ? 0 : 1);
+  assert.equal(await page.getByTestId('purchase-return-replenishment-after-1').count(), reviewed ? 0 : 1);
+  for (const [field, amount] of [['credit', 10], ['before', reviewed ? 10 : 0], ...(!reviewed ? [['after', 10]] : [])])
     decimal((await page.getByTestId(`purchase-return-replenishment-${field}-1`).innerText()).trim(), amount, `visible preview ${field}`);
 }
 async function openPreview(returned) {

@@ -1,0 +1,110 @@
+{
+  "kind": "A219_FOLLOWUP_A141_ALLOWLIST_SUMMARY",
+  "parentRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+  "parentResult": {
+    "script": "scripts/a141-formal-settlement-regression.mjs",
+    "ok": true,
+    "status": 0,
+    "durationMs": 543822,
+    "startedAt": "2026-10-05T12:46:37.678Z",
+    "finishedAt": "2026-10-05T12:55:41.500Z"
+  },
+  "source": {
+    "path": "verification/a141-formal-settlement/20261005124639-4032693b/result.json",
+    "sha256": "3e959a8f6723d32db44a153838afb00a303e52299f7a8a04974eadaee198d090",
+    "bytes": 560189
+  },
+  "runId": "20261005124639-4032693b",
+  "generatedAt": "2026-10-05T12:46:39.044Z",
+  "completedAt": "2026-10-05T12:55:25.701Z",
+  "ok": true,
+  "failure": null,
+  "assertionCount": 425,
+  "coverage": {
+    "permissions": true,
+    "retiredRoutes": true,
+    "zeroDraftNegativeCas": true,
+    "exactMoneyAndWideVersion": true,
+    "cnyUsdReceiptPayment": true,
+    "multiSourceMultiAccount": true,
+    "validationBoundaries": true,
+    "concurrentAudit": true,
+    "reverseAtomicity": true,
+    "legacy": true,
+    "listsAndSelectors": true,
+    "tenantIsolation": true,
+    "salesCurrencyChains": true,
+    "purchaseCurrencyChain": true,
+    "purchaseReturnGuards": true,
+    "browser": true,
+    "operationLogs": true
+  },
+  "coverageCount": 17,
+  "screenshotsCount": 2,
+  "cleanup": {
+    "attempted": true,
+    "requestStateUnknown": false,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "businessRestored": true,
+    "identitiesClosed": true,
+    "accountRemoved": true,
+    "errorEmpty": true,
+    "remaining": {
+      "public": {
+        "customers": 0,
+        "suppliers": 0,
+        "accounts": 0,
+        "receivables": 0,
+        "payables": 0,
+        "receipts": 0,
+        "payments": 0,
+        "logs": 0,
+        "chainBusiness": 0,
+        "chainFinance": 0,
+        "chainTransactions": 0,
+        "chainStockBalance": 0
+      },
+      "replay": {
+        "customers": 0,
+        "suppliers": 0,
+        "accounts": 0,
+        "receivables": 0,
+        "payables": 0,
+        "receipts": 0,
+        "payments": 0,
+        "logs": 0,
+        "chainBusiness": 0,
+        "chainFinance": 0,
+        "chainTransactions": 0,
+        "chainStockBalance": 0
+      },
+      "users": 0,
+      "roles": 0,
+      "grants": 0
+    },
+    "allRemainingZero": true,
+    "recoveryErrorsCount": 0
+  },
+  "ownedAccount": {
+    "ownershipVerified": true,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "identitiesClosed": true,
+    "removed": true,
+    "ownershipRecheckPassed": true,
+    "otherAccountsUnchanged": true,
+    "sharedAdminUnchanged": true,
+    "ok": true
+  },
+  "accountCreationFault": {
+    "expectedFailureObserved": true,
+    "ok": true,
+    "cleanup": {
+      "drained": true,
+      "identitiesClosed": true,
+      "accountRemoved": true
+    }
+  },
+  "scopeBoundary": "This run proves this A141 business execution and cleanup only. It does not automatically close A210/R17 or any historical evidence gap. Screenshots are counted from the source and are not newly visually reviewed or copied here."
+}

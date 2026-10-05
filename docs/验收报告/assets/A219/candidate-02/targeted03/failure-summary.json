@@ -1,0 +1,83 @@
+{
+  "runId": "61d19fbdc2df4f28847320153e522561",
+  "token": "ec16e24ee1f71572",
+  "ok": false,
+  "assertions": [
+    "自有供应商与采购/库存物料通过完整CAS创建，未录期初；正式启用后仅真实采购过账建立库存",
+    "CGDD000001草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "原订单100已审尚未入：14表/账套/编辑锁完整不变且无写请求",
+    "CGRK000001草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "入100净履约100：14表/账套/编辑锁完整不变且无写请求",
+    "CGTH000001草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "退10草稿无释放：14表/账套/编辑锁完整不变且无写请求",
+    "审退10净90可补10：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000001-可见数量：14表/账套/编辑锁完整不变且无写请求",
+    "returned-ten-original-order-source-截图同态：14表/账套/编辑锁完整不变且无写请求",
+    "CGRK000002草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "补10草稿不占额度：14表/账套/编辑锁完整不变且无写请求",
+    "真实采购入库选源只列原订单10额度，保存/审核补10并重开后仍对应原订单原行",
+    "原单补10后毛110净100：14表/账套/编辑锁完整不变且无写请求",
+    "replenished-return-reverse-blocked-截图同态：14表/账套/编辑锁完整不变且无写请求",
+    "补入10已审后退货反审409：单据/原单额度/库存/金额完整不变，仅追加精确WRITE_FAILED审计且页面保留输入",
+    "反审补入恢复10额度：14表/账套/编辑锁完整不变且无写请求",
+    "反审退货撤回10额度：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000001-可见数量：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000002草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "CGRK000003草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "CGTH000002草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变"
+  ],
+  "screenshots": [
+    "verification/a219/ec16e24ee1f71572/returned-ten-original-order-source.png",
+    "verification/a219/ec16e24ee1f71572/replenished-return-reverse-blocked.png"
+  ],
+  "failure": {
+    "phase": "controlled-historical-fixture",
+    "name": "AssertionError",
+    "message": "A219 controlled SQL exceeds UTF8 limit",
+    "stderr": ""
+  },
+  "unknownWrite": true,
+  "parent": {
+    "label": "targeted-03",
+    "startedAt": "2026-10-05T09:03:40.929Z",
+    "endedAt": "2026-10-05T09:09:48.321Z",
+    "code": 1,
+    "signal": null,
+    "observedRunId": "61d19fbdc2df4f28847320153e522561",
+    "publishedCurrent": false,
+    "staleLatest": true,
+    "ok": false,
+    "total": null,
+    "badCount": null
+  },
+  "closureFlags": {
+    "suiteCleanupClosed": true,
+    "suiteCleanupOk": true,
+    "childProcessGroupClosed": true,
+    "auxiliaryFixturesClosed": false,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "secretResidueFree": true,
+    "secretScanOk": true,
+    "secretScanError": "",
+    "secretScanChangedFiles": 14,
+    "secretScanResidueCount": 0,
+    "postflightOk": false,
+    "postflightError": "suite postflight changed the shared BLD-TEST regression baseline: {\"sharedAdminSession\":\"suite postflight detected shared admin database-session drift or concurrent interference\"}",
+    "setupError": "regression auxiliary fixture closure failed for scripts/a219-purchase-return-replenishment-regression.mjs: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine; regression active-child fixture closure failed: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine",
+    "terminationSignal": null
+  },
+  "source": "Preserved raw incident snapshot; previous ignored summaries were removed by standard stale artifact recovery and are not treated as current files.",
+  "kind": "sanitized-preserved-third-failure-summary",
+  "sourceProvenance": {
+    "stagedSource": "targeted03-failure-summary.json",
+    "sha256": "c2fc7b58705901248061f88d3e819859d8cefc0bbda4b59f4aba313de85698dc",
+    "bytes": 4367
+  },
+  "artifactArchivePaths": [
+    "targeted03/returned-ten-original-order-source.png",
+    "targeted03/replenished-return-reverse-blocked.png"
+  ],
+  "evidenceBoundary": "Original FAIL, unknownWrite=true and failed closure flags are preserved. Subsequent exact recovery is a separate event; the two missing historical screenshots are not a PASS."
+}

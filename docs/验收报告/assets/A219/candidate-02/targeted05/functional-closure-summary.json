@@ -1,0 +1,905 @@
+{
+  "ok": true,
+  "run": "A219-f784d668111ab737",
+  "token": "f784d668111ab737",
+  "startedAt": "2026-10-05T12:24:03.855Z",
+  "endedAt": "2026-10-05T12:32:37.325Z",
+  "elapsedSeconds": 513.47,
+  "businessComplete": true,
+  "sourcePinsUnchanged": true,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "assertions": [
+    "自有供应商与采购/库存物料通过完整CAS创建，未录期初；正式启用后仅真实采购过账建立库存",
+    "CGDD000001草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "原订单100已审尚未入：14表/账套/编辑锁完整不变且无写请求",
+    "CGRK000001草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "入100净履约100：14表/账套/编辑锁完整不变且无写请求",
+    "CGTH000001草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "退10草稿无释放：14表/账套/编辑锁完整不变且无写请求",
+    "审退10净90可补10：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000001-可见数量：14表/账套/编辑锁完整不变且无写请求",
+    "returned-ten-original-order-source-截图同态：14表/账套/编辑锁完整不变且无写请求",
+    "CGRK000002草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "补10草稿不占额度：14表/账套/编辑锁完整不变且无写请求",
+    "真实采购入库选源只列原订单10额度，保存/审核补10并重开后仍对应原订单原行",
+    "原单补10后毛110净100：14表/账套/编辑锁完整不变且无写请求",
+    "replenished-return-reverse-blocked-截图同态：14表/账套/编辑锁完整不变且无写请求",
+    "补入10已审后退货反审409：单据/原单额度/库存/金额完整不变，仅追加精确WRITE_FAILED审计且页面保留输入",
+    "反审补入恢复10额度：14表/账套/编辑锁完整不变且无写请求",
+    "反审退货撤回10额度：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000001-可见数量：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000002草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "CGRK000003草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "CGTH000002草稿保存：来源身份/金额正确，库存、应付和原订单履约完整不变",
+    "受控历史夹具仅完整锁内CAS清空basis并恢复旧订单毛量缓存；库存、应付、来源、版本和时间全部保持",
+    "受控历史毛100净90待复核10尚无额度：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000002-可见数量：14表/账套/编辑锁完整不变且无写请求",
+    "legacy-pending-preview-截图同态：14表/账套/编辑锁完整不变且无写请求",
+    "历史预览和取消：14表/账套/编辑锁完整不变且无写请求",
+    "历史确认前重新预览：14表/账套/编辑锁完整不变且无写请求",
+    "legacy-reviewed-record-截图同态：14表/账套/编辑锁完整不变且无写请求",
+    "已确认只读记录：14表/账套/编辑锁完整不变且无写请求",
+    "真实历史复核预览/取消零写，填理由恢复10；同版本/token/理由幂等且无二次库存/应付/审核，记录和两级真实来源可见",
+    "历史确认净90可补10且库存金额不重过：14表/账套/编辑锁完整不变且无写请求",
+    "CGDD000002-可见数量：14表/账套/编辑锁完整不变且无写请求",
+    "真实历史preview响应延迟后关闭/换单：新单保持撤回状态、无旧复核记录或弹窗，14表完整不变"
+  ],
+  "quantityStates": [
+    {
+      "label": "原订单100已审尚未入",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 0,
+      "returnedQty": 0,
+      "netReceivedQty": 0,
+      "receivedQty": 0,
+      "remainingQty": 100,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "da9e97874792a9a956a2ce332adf23480a781fd791b1c63c8c0f9b1d07c3422e",
+      "detailSha256": "8e6f9cbb813942f530ba6dd58817a9a5df7dd53601ca217fe668bf7eaf39af2b",
+      "stockOnHand": 0
+    },
+    {
+      "label": "入100净履约100",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 100,
+      "returnedQty": 0,
+      "netReceivedQty": 100,
+      "receivedQty": 100,
+      "remainingQty": 0,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "b6f333c33fb431e6740e28c1233b843168f6cdd5915702d6e518c5d597583748",
+      "detailSha256": "d1db81358c5eaebc960af2923f9158b64a5baf7ba9eb1e31eb76cb119de73f0f",
+      "stockOnHand": 100
+    },
+    {
+      "label": "退10草稿无释放",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 100,
+      "returnedQty": 0,
+      "netReceivedQty": 100,
+      "receivedQty": 100,
+      "remainingQty": 0,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "168763ee03eb3a5105f34a272bdd26a4b4fa790459cf0c84eb13022824c09777",
+      "detailSha256": "d1db81358c5eaebc960af2923f9158b64a5baf7ba9eb1e31eb76cb119de73f0f",
+      "stockOnHand": 100
+    },
+    {
+      "label": "审退10净90可补10",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 90,
+      "remainingQty": 10,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "a9fae7696be96973dc17ebef1c84695f74c4284f97835c374442253df1b7ffe0",
+      "detailSha256": "313c8293d8b90fb1dcd2054d725a9f7690ea91bcf89358664bdaa2a121384616",
+      "stockOnHand": 90
+    },
+    {
+      "label": "returned-ten-original-order-source-截图同态",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 90,
+      "remainingQty": 10,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "a9fae7696be96973dc17ebef1c84695f74c4284f97835c374442253df1b7ffe0",
+      "detailSha256": "313c8293d8b90fb1dcd2054d725a9f7690ea91bcf89358664bdaa2a121384616",
+      "stockOnHand": 90
+    },
+    {
+      "label": "补10草稿不占额度",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 90,
+      "remainingQty": 10,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "22892e4cf360cf98ee9bd85f247314a32fec3d494ac89e5572a368a364259bd1",
+      "detailSha256": "313c8293d8b90fb1dcd2054d725a9f7690ea91bcf89358664bdaa2a121384616",
+      "stockOnHand": 90
+    },
+    {
+      "label": "原单补10后毛110净100",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 110,
+      "returnedQty": 10,
+      "netReceivedQty": 100,
+      "receivedQty": 100,
+      "remainingQty": 0,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "76b10036148846dbd19f368f81ff899c24264dec31ee128038dfa8f48f46ec2a",
+      "detailSha256": "9778b11c1bfcaccc0c312cd7da1e2059cd3ccf440159c165894f7dfa030b18e9",
+      "stockOnHand": 100
+    },
+    {
+      "label": "replenished-return-reverse-blocked-截图同态",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 110,
+      "returnedQty": 10,
+      "netReceivedQty": 100,
+      "receivedQty": 100,
+      "remainingQty": 0,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "2c3522cd5bc18cbe47993eac292ecc85c1ca0ce8c628e5d338e5a5f7e0533947",
+      "detailSha256": "9778b11c1bfcaccc0c312cd7da1e2059cd3ccf440159c165894f7dfa030b18e9",
+      "stockOnHand": 100
+    },
+    {
+      "label": "反审补入恢复10额度",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 90,
+      "remainingQty": 10,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "ee1ed61745f1242c2ff987b9ed12a52807f26627838473ae3c34793ab7bd9a80",
+      "detailSha256": "313c8293d8b90fb1dcd2054d725a9f7690ea91bcf89358664bdaa2a121384616",
+      "stockOnHand": 90
+    },
+    {
+      "label": "反审退货撤回10额度",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+      "orderNo": "CGDD000001",
+      "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793",
+      "grossReceivedQty": 100,
+      "returnedQty": 0,
+      "netReceivedQty": 100,
+      "receivedQty": 100,
+      "remainingQty": 0,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "6564673671a1152509902d478a8be1f26ad06d09b2eed0fdf7da117aa154f2e9",
+      "detailSha256": "d1db81358c5eaebc960af2923f9158b64a5baf7ba9eb1e31eb76cb119de73f0f",
+      "stockOnHand": 100
+    },
+    {
+      "label": "受控历史毛100净90待复核10尚无额度",
+      "orderId": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+      "orderNo": "CGDD000002",
+      "lineId": "49b1c72a-e58f-4fbc-afe7-574a9e06b89d",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 100,
+      "remainingQty": 0,
+      "pendingReviewQty": 10,
+      "snapshotSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+      "detailSha256": "f2322a7fd0482db806773438c3470db963bad696efd2735d33d51415733169d3",
+      "stockOnHand": 190
+    },
+    {
+      "label": "legacy-pending-preview-截图同态",
+      "orderId": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+      "orderNo": "CGDD000002",
+      "lineId": "49b1c72a-e58f-4fbc-afe7-574a9e06b89d",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 100,
+      "remainingQty": 0,
+      "pendingReviewQty": 10,
+      "snapshotSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+      "detailSha256": "f2322a7fd0482db806773438c3470db963bad696efd2735d33d51415733169d3",
+      "stockOnHand": 190
+    },
+    {
+      "label": "legacy-reviewed-record-截图同态",
+      "orderId": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+      "orderNo": "CGDD000002",
+      "lineId": "49b1c72a-e58f-4fbc-afe7-574a9e06b89d",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 90,
+      "remainingQty": 10,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "86cabb2a2dc879123be4e2749a4d7d8b187d3cdc1049155ab2254c0da3bd9329",
+      "detailSha256": "d10fa8cb46e705a71e7717aac4eabf49352ad94e13c77e096bf9412356ff2fec",
+      "stockOnHand": 190
+    },
+    {
+      "label": "历史确认净90可补10且库存金额不重过",
+      "orderId": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+      "orderNo": "CGDD000002",
+      "lineId": "49b1c72a-e58f-4fbc-afe7-574a9e06b89d",
+      "grossReceivedQty": 100,
+      "returnedQty": 10,
+      "netReceivedQty": 90,
+      "receivedQty": 90,
+      "remainingQty": 10,
+      "pendingReviewQty": 0,
+      "snapshotSha256": "86cabb2a2dc879123be4e2749a4d7d8b187d3cdc1049155ab2254c0da3bd9329",
+      "detailSha256": "d10fa8cb46e705a71e7717aac4eabf49352ad94e13c77e096bf9412356ff2fec",
+      "stockOnHand": 190
+    }
+  ],
+  "readonlyChecks": [
+    {
+      "stage": "原订单100已审尚未入",
+      "rowsSha256": "da9e97874792a9a956a2ce332adf23480a781fd791b1c63c8c0f9b1d07c3422e",
+      "lockSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "stage": "入100净履约100",
+      "rowsSha256": "b6f333c33fb431e6740e28c1233b843168f6cdd5915702d6e518c5d597583748",
+      "lockSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "stage": "退10草稿无释放",
+      "rowsSha256": "168763ee03eb3a5105f34a272bdd26a4b4fa790459cf0c84eb13022824c09777",
+      "lockSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "stage": "审退10净90可补10",
+      "rowsSha256": "a9fae7696be96973dc17ebef1c84695f74c4284f97835c374442253df1b7ffe0",
+      "lockSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "stage": "CGDD000001-可见数量",
+      "rowsSha256": "a9fae7696be96973dc17ebef1c84695f74c4284f97835c374442253df1b7ffe0",
+      "lockSha256": "7220abf418d14e99c138d6e857c8c159c119f754fbd75ffb21d398aa8b236e03",
+      "equal": true
+    },
+    {
+      "stage": "returned-ten-original-order-source-截图同态",
+      "rowsSha256": "a9fae7696be96973dc17ebef1c84695f74c4284f97835c374442253df1b7ffe0",
+      "lockSha256": "7220abf418d14e99c138d6e857c8c159c119f754fbd75ffb21d398aa8b236e03",
+      "equal": true
+    },
+    {
+      "stage": "补10草稿不占额度",
+      "rowsSha256": "22892e4cf360cf98ee9bd85f247314a32fec3d494ac89e5572a368a364259bd1",
+      "lockSha256": "7220abf418d14e99c138d6e857c8c159c119f754fbd75ffb21d398aa8b236e03",
+      "equal": true
+    },
+    {
+      "stage": "原单补10后毛110净100",
+      "rowsSha256": "76b10036148846dbd19f368f81ff899c24264dec31ee128038dfa8f48f46ec2a",
+      "lockSha256": "143e72bc741d2894f8e24b6275b2c4e5dab252fd7c3d8828ddddc069f1476bc8",
+      "equal": true
+    },
+    {
+      "stage": "replenished-return-reverse-blocked-截图同态",
+      "rowsSha256": "2c3522cd5bc18cbe47993eac292ecc85c1ca0ce8c628e5d338e5a5f7e0533947",
+      "lockSha256": "fba2c9747bd3f6fbb81a1667af9f131832268cd8fca48aed45445bca61e4ccb9",
+      "equal": true
+    },
+    {
+      "stage": "反审补入恢复10额度",
+      "rowsSha256": "ee1ed61745f1242c2ff987b9ed12a52807f26627838473ae3c34793ab7bd9a80",
+      "lockSha256": "fba2c9747bd3f6fbb81a1667af9f131832268cd8fca48aed45445bca61e4ccb9",
+      "equal": true
+    },
+    {
+      "stage": "反审退货撤回10额度",
+      "rowsSha256": "6564673671a1152509902d478a8be1f26ad06d09b2eed0fdf7da117aa154f2e9",
+      "lockSha256": "fba2c9747bd3f6fbb81a1667af9f131832268cd8fca48aed45445bca61e4ccb9",
+      "equal": true
+    },
+    {
+      "stage": "CGDD000001-可见数量",
+      "rowsSha256": "6564673671a1152509902d478a8be1f26ad06d09b2eed0fdf7da117aa154f2e9",
+      "lockSha256": "fb8f9965f55a0eb10a0e23944acde6ad2587f53f9d6570e9feda3803f6a2a9d9",
+      "equal": true
+    },
+    {
+      "stage": "受控历史毛100净90待复核10尚无额度",
+      "rowsSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+      "lockSha256": "fb8f9965f55a0eb10a0e23944acde6ad2587f53f9d6570e9feda3803f6a2a9d9",
+      "equal": true
+    },
+    {
+      "stage": "CGDD000002-可见数量",
+      "rowsSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+      "lockSha256": "77b831e1c5e42d14dccd6521dc420d6a8cc7d9f0a6b5dabd2f56371b75233083",
+      "equal": true
+    },
+    {
+      "stage": "legacy-pending-preview-截图同态",
+      "rowsSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+      "lockSha256": "405a8e1ebd28056ed33602d698327dd46d2c2966e3f4b33824fd78c00c420e58",
+      "equal": true
+    },
+    {
+      "stage": "历史预览和取消",
+      "rowsSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+      "lockSha256": "405a8e1ebd28056ed33602d698327dd46d2c2966e3f4b33824fd78c00c420e58",
+      "equal": true
+    },
+    {
+      "stage": "历史确认前重新预览",
+      "rowsSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+      "lockSha256": "405a8e1ebd28056ed33602d698327dd46d2c2966e3f4b33824fd78c00c420e58",
+      "equal": true
+    },
+    {
+      "stage": "legacy-reviewed-record-截图同态",
+      "rowsSha256": "86cabb2a2dc879123be4e2749a4d7d8b187d3cdc1049155ab2254c0da3bd9329",
+      "lockSha256": "405a8e1ebd28056ed33602d698327dd46d2c2966e3f4b33824fd78c00c420e58",
+      "equal": true
+    },
+    {
+      "stage": "已确认只读记录",
+      "rowsSha256": "86cabb2a2dc879123be4e2749a4d7d8b187d3cdc1049155ab2254c0da3bd9329",
+      "lockSha256": "405a8e1ebd28056ed33602d698327dd46d2c2966e3f4b33824fd78c00c420e58",
+      "equal": true
+    },
+    {
+      "stage": "历史确认净90可补10且库存金额不重过",
+      "rowsSha256": "86cabb2a2dc879123be4e2749a4d7d8b187d3cdc1049155ab2254c0da3bd9329",
+      "lockSha256": "079918fbaa4e092c788db601725824047cd90f4d834c4b957e4da7dbf719c459",
+      "equal": true
+    },
+    {
+      "stage": "CGDD000002-可见数量",
+      "rowsSha256": "86cabb2a2dc879123be4e2749a4d7d8b187d3cdc1049155ab2254c0da3bd9329",
+      "lockSha256": "54b2d3caeadc79649904390a5684aa70397348718b453c26d09fe0c3443ec97e",
+      "equal": true
+    }
+  ],
+  "postedTraces": [
+    {
+      "billId": "5358fe5a-157d-4776-abac-c32eeaef6477",
+      "lineId": "f78427d9-5fd8-4a20-8e19-5e8dc045a41d",
+      "sourceType": "PURCHASE_IN",
+      "action": "AUDIT",
+      "txnId": "ecf6a7b4-9da7-43f0-b0a7-31db3d8c2171",
+      "reversalOf": null,
+      "delta": 100,
+      "onHand": 100
+    },
+    {
+      "billId": "ad2d7611-fffa-44f0-aa6b-b6fd7da78376",
+      "lineId": "0ef497e6-cfeb-47a3-bd5d-89929f65e86b",
+      "sourceType": "PURCHASE_RETURN",
+      "action": "AUDIT",
+      "txnId": "02b49fb0-5e83-41c6-9a5c-6c6cd2651a76",
+      "reversalOf": null,
+      "delta": -10,
+      "onHand": 90
+    },
+    {
+      "billId": "0e696c2c-7266-41b1-a208-502aab104dd9",
+      "lineId": "72f3db68-587a-4134-a3df-d5cf235f6c40",
+      "sourceType": "PURCHASE_IN",
+      "action": "AUDIT",
+      "txnId": "0c103cd5-2eb5-4762-8cd8-bb1778614d96",
+      "reversalOf": null,
+      "delta": 10,
+      "onHand": 100
+    },
+    {
+      "billId": "0e696c2c-7266-41b1-a208-502aab104dd9",
+      "lineId": "72f3db68-587a-4134-a3df-d5cf235f6c40",
+      "sourceType": "PURCHASE_IN",
+      "action": "REVERSE",
+      "txnId": "dec675ab-1d7f-4aaa-844f-52f4afd1b5c1",
+      "reversalOf": "0c103cd5-2eb5-4762-8cd8-bb1778614d96",
+      "delta": -10,
+      "onHand": 90
+    },
+    {
+      "billId": "ad2d7611-fffa-44f0-aa6b-b6fd7da78376",
+      "lineId": "0ef497e6-cfeb-47a3-bd5d-89929f65e86b",
+      "sourceType": "PURCHASE_RETURN",
+      "action": "REVERSE",
+      "txnId": "b7851260-6a42-4884-8c9d-d4c26fab706a",
+      "reversalOf": "02b49fb0-5e83-41c6-9a5c-6c6cd2651a76",
+      "delta": 10,
+      "onHand": 100
+    },
+    {
+      "billId": "c2293b85-5119-4880-87b0-23f7ea32d629",
+      "lineId": "c1add5f7-d8da-4c8a-ace2-cf7188d0a149",
+      "sourceType": "PURCHASE_IN",
+      "action": "AUDIT",
+      "txnId": "e3d6ea8e-8dcd-4410-abd3-5d166c87650f",
+      "reversalOf": null,
+      "delta": 100,
+      "onHand": 200
+    },
+    {
+      "billId": "75530eec-1774-4532-9fbd-c7f427e66018",
+      "lineId": "4bdcbf2d-5e72-44fd-81c4-e5f74b868205",
+      "sourceType": "PURCHASE_RETURN",
+      "action": "AUDIT",
+      "txnId": "2d156f30-9da8-44b1-992b-384625be4695",
+      "reversalOf": null,
+      "delta": -10,
+      "onHand": 190
+    }
+  ],
+  "rejectedWriteAudits": [
+    {
+      "id": "35793903-6fbb-451b-800c-ca5b115e5493",
+      "status": 409,
+      "pathname": "/api/purchase-returns/CGTH000001/reverse",
+      "reason": "原采购订单可入库额度不足；已补货时请先反审核补货入库单",
+      "beforeSha256": "76b10036148846dbd19f368f81ff899c24264dec31ee128038dfa8f48f46ec2a",
+      "afterSha256": "2c3522cd5bc18cbe47993eac292ecc85c1ca0ce8c628e5d338e5a5f7e0533947",
+      "orderId": "c03dfa84-c69f-4a28-8f88-0565ef064a29"
+    }
+  ],
+  "controlledLegacyFixture": {
+    "kind": "controlled_legacy_upgrade_fixture",
+    "realMigration": false,
+    "actualAuditEstablishedFirst": true,
+    "orderId": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+    "sourceInId": "c2293b85-5119-4880-87b0-23f7ea32d629",
+    "returnedId": "75530eec-1774-4532-9fbd-c7f427e66018",
+    "beforeSha256": "d8c0d6ce1d5ee379d1bfd5c435e681881e9559795b04ebb92473d9c11cc12297",
+    "afterSha256": "e7402f1e290cad09683f0b51ed38dfe20fa8d9d0a6a531d8b7937ba6ac3d7d1a",
+    "changedFields": [
+      "purchase_return.replenishment_basis",
+      "purchase_order_line.received_qty",
+      "purchase_order.in_status"
+    ],
+    "migrationEvidence": "Actual V129-to-V130 preservation belongs to PurchaseReturnReplenishmentMigrationIntegrationTest; this script makes no migration PASS claim."
+  },
+  "historicalReview": {
+    "returnId": "75530eec-1774-4532-9fbd-c7f427e66018",
+    "orderId": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+    "logId": "35155633-dc34-4fac-8bc8-d325b0f4b778",
+    "expectedVersion": 1,
+    "reason": "A219-f784d668111ab737 已核对 CGRK000003/1 与原订单 CGDD000002/1，恢复10。",
+    "responseSha256": "3ecdaf337c1c475173a787904ca3d48efc7532e0c1372db43f1fb545d404dfc5",
+    "reviewedAt": "2026-10-05T12:29:35.899052Z",
+    "reviewedBy": "r_a219_main_admin_65559dbc81f23b9d",
+    "stockFinanceUnchanged": true,
+    "idempotentFullRows": true
+  },
+  "sourceTrace": {
+    "sourceBillId": "c2293b85-5119-4880-87b0-23f7ea32d629",
+    "sourceLineId": "c1add5f7-d8da-4c8a-ace2-cf7188d0a149",
+    "title": "采购入库单 CGRK000003",
+    "sourceResponseSha256": "fc741d3c44327be158e212b1226a2ffce02d3ff7ac52af342a383f55324d3a1c",
+    "exactActiveRowVerified": true
+  },
+  "delayedPreview": {
+    "realBackendRead": true,
+    "heldBillId": "75530eec-1774-4532-9fbd-c7f427e66018",
+    "visibleBillId": "ad2d7611-fffa-44f0-aa6b-b6fd7da78376",
+    "releasedAfterSwitch": true,
+    "cancelledAfterClose": false,
+    "businessUnchanged": true,
+    "onlyOwnedLockAcquisitions": true
+  },
+  "businessFacts": {
+    "accountSetId": "4c7672f0-b40a-48e5-a666-fa3912f419e2",
+    "schema": "tenant_a219_a219_main_38c6a70796044263",
+    "scopeId": "386b1228-a970-350f-8adf-d8fa083b6d1e",
+    "documents": [
+      {
+        "type": "order",
+        "id": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+        "billNo": "CGDD000001",
+        "qty": 100,
+        "source": null,
+        "lineId": "4c2e6e3a-bed4-430d-ae75-6e523fa25793"
+      },
+      {
+        "type": "in",
+        "id": "5358fe5a-157d-4776-abac-c32eeaef6477",
+        "billNo": "CGRK000001",
+        "qty": 100,
+        "source": {
+          "type": "order",
+          "id": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+          "billNo": "CGDD000001"
+        },
+        "lineId": "f78427d9-5fd8-4a20-8e19-5e8dc045a41d"
+      },
+      {
+        "type": "return",
+        "id": "ad2d7611-fffa-44f0-aa6b-b6fd7da78376",
+        "billNo": "CGTH000001",
+        "qty": 10,
+        "source": {
+          "type": "in",
+          "id": "5358fe5a-157d-4776-abac-c32eeaef6477",
+          "billNo": "CGRK000001"
+        },
+        "lineId": "0ef497e6-cfeb-47a3-bd5d-89929f65e86b"
+      },
+      {
+        "type": "in",
+        "id": "0e696c2c-7266-41b1-a208-502aab104dd9",
+        "billNo": "CGRK000002",
+        "qty": 10,
+        "source": {
+          "type": "order",
+          "id": "c03dfa84-c69f-4a28-8f88-0565ef064a29",
+          "billNo": "CGDD000001"
+        },
+        "lineId": "72f3db68-587a-4134-a3df-d5cf235f6c40"
+      },
+      {
+        "type": "order",
+        "id": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+        "billNo": "CGDD000002",
+        "qty": 100,
+        "source": null,
+        "lineId": "49b1c72a-e58f-4fbc-afe7-574a9e06b89d"
+      },
+      {
+        "type": "in",
+        "id": "c2293b85-5119-4880-87b0-23f7ea32d629",
+        "billNo": "CGRK000003",
+        "qty": 100,
+        "source": {
+          "type": "order",
+          "id": "d94cc75f-9cfd-48cf-8d33-c03ec524ebfe",
+          "billNo": "CGDD000002"
+        },
+        "lineId": "c1add5f7-d8da-4c8a-ace2-cf7188d0a149"
+      },
+      {
+        "type": "return",
+        "id": "75530eec-1774-4532-9fbd-c7f427e66018",
+        "billNo": "CGTH000002",
+        "qty": 10,
+        "source": {
+          "type": "in",
+          "id": "c2293b85-5119-4880-87b0-23f7ea32d629",
+          "billNo": "CGRK000003"
+        },
+        "lineId": "4bdcbf2d-5e72-44fd-81c4-e5f74b868205"
+      }
+    ],
+    "exactTableCounts": {
+      "inv_stock_txn": 7,
+      "inv_stock_opening": 0,
+      "inv_stock_balance": 1,
+      "purchase_return_line": 2,
+      "purchase_return": 2,
+      "purchase_in_line": 3,
+      "purchase_in": 3,
+      "purchase_order_line": 2,
+      "purchase_order": 2,
+      "ap_payable": 7,
+      "md_product": 1,
+      "md_supplier": 1,
+      "document_number_sequence": 3,
+      "sys_operation_log": 20
+    },
+    "stockOnHand": 190,
+    "payableNetAmount": 1900,
+    "fullSnapshotSha256": "86cabb2a2dc879123be4e2749a4d7d8b187d3cdc1049155ab2254c0da3bd9329",
+    "numberingRows": [
+      {
+        "id": "6d2b7c66-a56a-43e2-9df7-618fa3499c59",
+        "type": "purchaseIn",
+        "lastNumber": 3,
+        "sha256": "59cc44e0aca22c2c64aaf5fb5bddd4acde1bf81a1e538c4efa5271db13861fe8"
+      },
+      {
+        "id": "6e5aa239-d96d-47b3-b76e-2a54e86327b7",
+        "type": "purchaseOrder",
+        "lastNumber": 2,
+        "sha256": "709a6b36554252cd269fa656e48acaada2052a1671edffd665a73179d8ba99b7"
+      },
+      {
+        "id": "e408dc40-ab6e-41f4-933f-40f8b2f7fed0",
+        "type": "purchaseReturn",
+        "lastNumber": 2,
+        "sha256": "f3264212be7a5d897be3603bd3434140efb6d43a4a93b11f47072c6fdfbd5187"
+      }
+    ]
+  },
+  "protectedChecks": [
+    {
+      "stage": "business-complete",
+      "equal": true
+    },
+    {
+      "stage": "final",
+      "equal": true
+    }
+  ],
+  "coverageDependencies": [
+    "Backend targeted integration owns over-receipt, red/reverse, repeated products/multiple orders, source lifecycle, concurrency, tenant/permission and actual V129-to-V130 preservation. This browser script owns real original-order replenishment and explicit historical review UI."
+  ],
+  "limits": [
+    "Only one a219_main run-owned schema; one supplier and one PURCHASE+INVENTORY product. Stock comes only from real purchase APIs. Two separate source chains share the product to prove UUID/source attribution.",
+    "The legacy fixture is a controlled simulation, not a real migration: a complete locked CAS changes only return replenishment_basis and original-order received_qty/in_status. No historical stock, finance or source fact is rewritten.",
+    "Unknown writes, incomplete receipts, unconfirmed lifecycle, full-row drift or failed client/fence closure retain the fixture; no retry, stock correction, lock override or broad deletion."
+  ],
+  "kind": "allowlisted-functional-and-closure-summary",
+  "parentRunId": "c88e0c7b5940460a91f8bbdb34555006",
+  "assertionCount": 34,
+  "sourcePinCount": 43,
+  "cleanup": [
+    {
+      "label": "main",
+      "documentLocksReleased": true,
+      "releasedDocumentLockCount": 5,
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true,
+      "exactRemovedRows": {
+        "inv_stock_txn": {
+          "count": 7,
+          "sha256": "0424a0bd367504645b118f972042375856e9829d27180cf04add4fb4dec0f989"
+        },
+        "inv_stock_opening": {
+          "count": 0,
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "inv_stock_balance": {
+          "count": 1,
+          "sha256": "17195dadfeed4c374976e4605827b2f3b9cfbd443b58b187fb60f64826ed3362"
+        },
+        "purchase_return_line": {
+          "count": 2,
+          "sha256": "e687a7c301f15c63f39fab6bd9c736ca0fcc86d980d63b061b08f1eb3d1429ba"
+        },
+        "purchase_return": {
+          "count": 2,
+          "sha256": "ee7c2a8d26729fc8957bbd5dde7c2a1a06a0f8610c9cc24f28d195e22cb59d92"
+        },
+        "purchase_in_line": {
+          "count": 3,
+          "sha256": "c8ebac4f578c407ff93dbb8b0f5fe15b7a0e2e748ddc29c759b4f490d9fbd432"
+        },
+        "purchase_in": {
+          "count": 3,
+          "sha256": "f3489680fe10a15288c8997ed5f6e3646b39c5006e5567d56449147b7ea43708"
+        },
+        "purchase_order_line": {
+          "count": 2,
+          "sha256": "fb763965dfe43d311a12934bca07d4d7ede79a3faa0230289f903e79a3da6618"
+        },
+        "purchase_order": {
+          "count": 2,
+          "sha256": "7efbf9317410429857646370fd733e33b0fd7c0e48e5847d24609877a30d8ea9"
+        },
+        "ap_payable": {
+          "count": 7,
+          "sha256": "a9016ce35fe15358219738e2c0883f302aee89247148f498ca8b0e57dde60f33"
+        },
+        "md_product": {
+          "count": 1,
+          "sha256": "21c6edefe285d059434063c8a4116b98dda202f3101ceb5a7a27594377b4d4ea"
+        },
+        "md_supplier": {
+          "count": 1,
+          "sha256": "cdad1275cf28f479e167d3fea612c37d79dd846df029068a25476861a657ed8c"
+        },
+        "document_number_sequence": {
+          "count": 3,
+          "sha256": "6f90670f6962983fafa2a1cf5514836e010485f8b28a930f7fcd068f9dc28fc3"
+        },
+        "sys_operation_log": {
+          "count": 20,
+          "sha256": "210151236d8104ae121d6eb1f1cebcca4256498add769d417067ba6a8a6c5692"
+        }
+      },
+      "controller": {
+        "label": "a219_main",
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lifecycleTransitions": 2,
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 2,
+        "drainedActors": 2,
+        "closedActors": 2,
+        "numberedDocuments": 0
+      }
+    }
+  ],
+  "parent": {
+    "runId": "c88e0c7b5940460a91f8bbdb34555006",
+    "ok": true,
+    "tier": "area:purchase",
+    "resultTier": "area:purchase-only-a219-purchase-return-replenishment-regression",
+    "continueOnFailure": false,
+    "scriptSelection": {
+      "mode": "selected",
+      "requestedScripts": [
+        "scripts/a219-purchase-return-replenishment-regression.mjs"
+      ],
+      "scripts": [
+        "scripts/a219-purchase-return-replenishment-regression.mjs"
+      ]
+    },
+    "total": 1,
+    "expectedTotal": 1,
+    "badCount": 0,
+    "scriptBadCount": 0,
+    "skipped": 0,
+    "startedAt": "2026-10-05T12:23:19.612Z",
+    "finishedAt": "2026-10-05T12:33:01.453Z",
+    "terminationSignal": null,
+    "wrapper": {
+      "label": "targeted-05",
+      "startedAt": "2026-10-05T12:23:18.509Z",
+      "endedAt": "2026-10-05T12:33:02.188Z",
+      "code": 0,
+      "signal": null,
+      "observedRunId": "c88e0c7b5940460a91f8bbdb34555006",
+      "publishedCurrent": true,
+      "staleLatest": false,
+      "ok": true,
+      "total": 1,
+      "badCount": 0
+    },
+    "closure": {
+      "setupOk": true,
+      "auxiliaryFixturesClosed": true,
+      "processOwnershipComplete": true,
+      "dockerLeaseClosureComplete": true,
+      "executionIntegrityComplete": true,
+      "suiteIdentityClosed": true,
+      "suiteIdentityCleanupOk": true,
+      "secretScanOk": true,
+      "secretResidueFree": true,
+      "postflightOk": true,
+      "lockReleasePrepared": true,
+      "lockReleaseCommitted": true
+    },
+    "executionIntegrity": {
+      "complete": true,
+      "rootDigest": "baa4ed551058a3fe8a23417054d6516a524db00c2c511d4fbc6e5157fb7003f5",
+      "strictClean": false
+    },
+    "suiteIdentity": {
+      "mode": "suite-tombstone-admin",
+      "created": true,
+      "cleanup": {
+        "ok": true,
+        "mode": "suite-tombstone-admin",
+        "cleaned": false,
+        "runtimeAccessCleaned": true,
+        "closed": true,
+        "principalDeleted": false,
+        "retainedDisabled": true,
+        "reusableTombstone": true,
+        "forcedRedisSessionCount": 0,
+        "operationLogSchemaCount": 1,
+        "errorCount": 0
+      }
+    },
+    "identityBoundary": "Run-owned fixture identities/schema were removed by child cleanup. Parent suite uses a disabled reusable tombstone; closed runtime access does not mean its principal was deleted.",
+    "invocationEvidence": [
+      {
+        "runId": "c88e0c7b5940460a91f8bbdb34555006",
+        "childScript": "scripts/a219-purchase-return-replenishment-regression.mjs",
+        "available": true,
+        "bytes": 528572,
+        "sha256": "7ae398f787ed2756384b151e5ca851de18fc88ff5d87a6b6476b8629e99a1b1d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 526,
+          "active": 526,
+          "completed": 526,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 501,
+            "redis-cli": 25,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ],
+    "childResults": [
+      {
+        "script": "scripts/a219-purchase-return-replenishment-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 522255,
+        "startedAt": "2026-10-05T12:24:01.956Z",
+        "finishedAt": "2026-10-05T12:32:44.211Z",
+        "sharedStateInvariantError": null
+      }
+    ],
+    "sourceProvenance": [
+      {
+        "stagedSource": "targeted05/result.json",
+        "sha256": "2e27787ecb272d1b5af9131743c9c3f050c3bf1602a67fc80b4cea05775e499b",
+        "bytes": 45155
+      },
+      {
+        "stagedSource": "targeted05/parent-result.json",
+        "sha256": "946d082872d807e9a3d84236c9007b7c26ac5072f739667fef5775804cefaed5",
+        "bytes": 399
+      },
+      {
+        "stagedSource": "targeted05/parent-parent-result.json",
+        "sha256": "c03df5c8828b4663698be243734490d79c63c0ecbb5d1596d1b83c0ff10c805a",
+        "bytes": 17010
+      },
+      {
+        "stagedSource": "targeted05/parent-intent.json",
+        "sha256": "aff848a218c57a36a7927351e3efd888816eb43d43c5759a9d781910bbff7cdf",
+        "bytes": 556
+      }
+    ],
+    "publicationBoundary": "Allowlisted result and closure fields only. Parent preflight, authentication/session/credential summaries, permission matrices, stdout/stderr tails and private recovery data are not copied."
+  },
+  "visual": {
+    "review": "reviews/a219-targeted05-visual-review.md",
+    "status": "PASS",
+    "passed": 4,
+    "failed": 0,
+    "boundary": "PNG review only; functional/HTTP/DB/closure conclusions come from the technical result."
+  },
+  "delayedPreviewBoundary": "Actual branch released the response after switching documents. cancelledAfterClose=false is preserved and does not establish the cancellation branch.",
+  "publicationBoundary": "Only owned fixture IDs, quantities, outcome booleans, source/data hashes and assertion text are retained; no raw private recovery snapshots or operation-log rows are copied.",
+  "artifactsMetadataFile": "targeted05/artifacts.json",
+  "sourcePinsFile": "targeted05/source-pins.json",
+  "candidatePublicationRedaction": {
+    "omittedField": "historicalReview.snapshotTokenSha256",
+    "reason": "Unnecessary business concurrency-token digest omitted from publishable candidate. Original run/source SHA and non-authentication execution correlation ID are retained.",
+    "originalEvidenceModified": false
+  }
+}

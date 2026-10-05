@@ -1,0 +1,22 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 5.300091041950509,
+  "source": "frontend/src/modules/purchase/purchase-return/PurchaseReturnReplenishmentDialog.vue",
+  "sourceSha256": "7432be76d7e5df6a639151bb32b6d3a5c708125657d92b72a6781e94dcce8b4c",
+  "sourceUnchanged": true,
+  "finishedAt": "2026-10-05T12:18:30.324436+00:00",
+  "sourceProvenance": [
+    {
+      "stagedSource": "frontend-build-04/result.json",
+      "sha256": "ef6236b78db6d18376f248bdb3f5e4ee3cbba6b77756ac39761629e965bcb47d",
+      "bytes": 323
+    },
+    {
+      "stagedSource": "frontend-build-04/run.log",
+      "sha256": "b648b3db2d73593d5eccde5019117d7346f79df08b94ece16248547771b5ce81",
+      "bytes": 14955
+    }
+  ],
+  "review": "reviews/a219-final-ui-review.md",
+  "boundary": "Build04 result reused; raw build log is only hash-referenced, not copied. No build rerun."
+}

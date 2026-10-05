@@ -1,0 +1,153 @@
+{
+  "kind": "A219_AREA_REMAINING3_TERMINAL_ALLOWLIST_SUMMARY",
+  "extractedAt": "2026-10-05T13:24:56.941795+00:00",
+  "runId": "7600af7542eb4b4589c314124cfc6a61",
+  "generatedAt": "2026-10-05T13:19:55.111Z",
+  "tier": "area:purchase",
+  "resultTier": "area:purchase-selected-3-67e954cfb6cd0fec",
+  "continueOnFailure": false,
+  "ok": false,
+  "total": 2,
+  "expectedTotal": 3,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 1,
+  "startedAt": "2026-10-05T13:18:46.594Z",
+  "finishedAt": "2026-10-05T13:19:55.111Z",
+  "terminationSignal": null,
+  "sourceProvenance": [
+    {
+      "path": "verification/a219/area-remaining3-01/intent.json",
+      "sha256": "7f1746b6b7cf886a29224c775a7481ebe70e704bb17ef9ef5c6483e427a4a99f",
+      "bytes": 848
+    },
+    {
+      "path": "verification/a219/area-remaining3-01/result.json",
+      "sha256": "6928c9b519b2f4ef06b94c6a34aebde9449a23596dfb1f970d77c89820916f35",
+      "bytes": 414
+    },
+    {
+      "path": "verification/a219/area-remaining3-01/parent-result.json",
+      "sha256": "2ed302a49d88492c07f9b2e846d656092375c58923f343ca73731ae1fe148262",
+      "bytes": 21669
+    }
+  ],
+  "wrapper": {
+    "label": "area-remaining3-01",
+    "startedAt": "2026-10-05T13:18:45.563Z",
+    "endedAt": "2026-10-05T13:19:55.856Z",
+    "code": 1,
+    "signal": null,
+    "observedRunId": "7600af7542eb4b4589c314124cfc6a61",
+    "publishedCurrent": true,
+    "staleLatest": false,
+    "ok": false,
+    "total": 2,
+    "badCount": 1
+  },
+  "intent": {
+    "label": "area-remaining3-01",
+    "tier": "area:purchase",
+    "scripts": [
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
+    ],
+    "startedAt": "2026-10-05T13:18:45.563Z",
+    "sourcePins": {
+      "scripts/a176-purchase-plan-order-closure-regression.mjs": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+      "scripts/a186-selector-bom-regression.mjs": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "scripts/a198-database-pagination-regression.mjs": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b"
+    }
+  },
+  "sourcePinComparisonAtExtraction": [
+    {
+      "path": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "runSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+      "currentSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+      "matches": true
+    },
+    {
+      "path": "scripts/a186-selector-bom-regression.mjs",
+      "runSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "currentSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "matches": true
+    },
+    {
+      "path": "scripts/a198-database-pagination-regression.mjs",
+      "runSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "currentSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "matches": true
+    }
+  ],
+  "closure": {
+    "setupOk": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "suiteIdentityClosed": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true,
+    "lockReleasePrepared": true,
+    "lockReleaseCommitted": true
+  },
+  "parentEightClosureChecksPassed": true,
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "ab8a461787a192e1ee4dc89d7173c57237efd14cea160649202f035e46e4c73d",
+    "strictClean": false
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "cleanup": {
+      "ok": true,
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2804,
+      "startedAt": "2026-10-05T13:19:28.476Z",
+      "finishedAt": "2026-10-05T13:19:31.280Z"
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 7004,
+      "startedAt": "2026-10-05T13:19:31.507Z",
+      "finishedAt": "2026-10-05T13:19:38.511Z"
+    }
+  ],
+  "passedScripts": [
+    "scripts/a176-purchase-plan-order-closure-regression.mjs"
+  ],
+  "notExecutedScripts": [
+    "scripts/a198-database-pagination-regression.mjs"
+  ],
+  "failure": {
+    "script": "scripts/a186-selector-bom-regression.mjs",
+    "safeError": "newer paste warehouse must win over older bulk result",
+    "failurePreserved": true,
+    "rootCause": "UNKNOWN; not classified as a pre-existing bug.",
+    "childSummary": "area-remaining3-01/a186-summary.json"
+  },
+  "a176SourceApplicability": {
+    "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "runSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+    "independentReview": "reviews/a219-a172-readonly-diagnosis.md",
+    "scope": "Only the static downstream-reference assertion follows the A219 non-VOID active purchase-in guard. This actual PASS closes A176 necessary coverage; it does not close A172 or A186."
+  },
+  "publicationBoundary": "Explicit allowlist only. No raw parent, stdout/stderr, preflight/postflight body, auth/session/password/cookie or sensitive correlatable digest is copied. Child fields are extracted from the current parent stdout, not stale generic output."
+}

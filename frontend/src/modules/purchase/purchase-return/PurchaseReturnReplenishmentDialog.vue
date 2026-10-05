@@ -10,19 +10,19 @@
         <p data-testid="purchase-return-replenishment-preview-status"><strong>{{ replenishmentStatusLabel(preview.status) }}</strong><span v-if="preview.message"> · {{ preview.message }}</span></p>
         <div class="replenishment-table-wrap">
           <table class="replenishment-table">
-            <thead><tr><th>退货行 / 物料</th><th>来源入库 / 行</th><th>原采购订单 / 行</th><th>退货数量</th><th>恢复额度</th><th>恢复前可入</th><th>恢复后可入</th><th>状态</th></tr></thead>
+            <thead><tr><th>退货行 / 物料</th><th>来源入库 / 行</th><th>原采购订单 / 行</th><th>退货数量</th><th>恢复额度</th><th>当前可入</th><th v-if="preview.canConfirm">复核后可入</th><th>状态</th></tr></thead>
             <tbody>
               <tr v-for="line in preview.lines" :key="line.returnLineNo" :data-testid="`purchase-return-replenishment-line-${line.returnLineNo}`">
                 <td>#{{ line.returnLineNo }} · {{ line.productCode }}<small>{{ line.productName }}</small></td>
                 <td><button v-if="line.sourceInNo" type="button" class="source-line-link" :disabled="submitting" :data-testid="`purchase-return-replenishment-source-in-${line.returnLineNo}`" @click="emit('openDocument', { type: 'purchaseIn', billNo: line.sourceInNo, sourceLineNo: line.sourceInLineNo })">{{ line.sourceInNo }} / #{{ line.sourceInLineNo ?? '—' }}</button><span v-else>无来源入库</span></td>
                 <td><button v-if="line.sourceOrderNo" type="button" class="source-line-link" :disabled="submitting" :data-testid="`purchase-return-replenishment-source-order-${line.returnLineNo}`" @click="emit('openDocument', { type: 'purchaseOrder', billNo: line.sourceOrderNo, sourceLineNo: line.sourceOrderLineNo })">{{ line.sourceOrderNo }} / #{{ line.sourceOrderLineNo ?? '—' }}</button><span v-else>无原订单来源</span></td>
-                <td>{{ replenishmentQuantity(line.qty) }}</td>
-                <td :data-testid="`purchase-return-replenishment-credit-${line.returnLineNo}`">{{ replenishmentQuantity(line.creditQty) }}</td>
-                <td :data-testid="`purchase-return-replenishment-before-${line.returnLineNo}`">{{ replenishmentQuantity(line.remainingBefore) }}</td>
-                <td :data-testid="`purchase-return-replenishment-after-${line.returnLineNo}`">{{ replenishmentQuantity(line.remainingAfter) }}</td>
+                <td class="replenishment-quantity">{{ replenishmentQuantity(line.qty) }}</td>
+                <td class="replenishment-quantity" :data-testid="`purchase-return-replenishment-credit-${line.returnLineNo}`">{{ replenishmentQuantity(line.creditQty) }}</td>
+                <td class="replenishment-quantity" :data-testid="`purchase-return-replenishment-before-${line.returnLineNo}`">{{ replenishmentQuantity(line.remainingBefore) }}</td>
+                <td v-if="preview.canConfirm" class="replenishment-quantity" :data-testid="`purchase-return-replenishment-after-${line.returnLineNo}`">{{ replenishmentQuantity(line.remainingAfter) }}</td>
                 <td>{{ replenishmentStatusLabel(line.status) }}</td>
               </tr>
-              <tr v-if="!preview.lines.length"><td colspan="8">没有可复核的来源行。</td></tr>
+              <tr v-if="!preview.lines.length"><td :colspan="preview.canConfirm ? 8 : 7">没有可复核的来源行。</td></tr>
             </tbody>
           </table>
         </div>
@@ -71,7 +71,8 @@ const emit = defineEmits<{
 .replenishment-table { width: 100%; min-width: 940px; border-collapse: collapse; font-size: 13px; }
 .replenishment-table th, .replenishment-table td { padding: 9px 10px; border-bottom: 1px solid #e4e8ed; text-align: left; vertical-align: top; }
 .replenishment-table th { position: sticky; top: 0; background: #f4f6f8; white-space: nowrap; }
-.replenishment-table td:nth-child(n + 4):nth-child(-n + 7) { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.replenishment-table td:first-child { white-space: normal; overflow-wrap: anywhere; }
+.replenishment-table .replenishment-quantity { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .replenishment-table small { display: block; margin-top: 4px; color: #657180; }
 .replenishment-table .source-line-link { text-align: left; overflow-wrap: anywhere; }
 .replenishment-error { color: #b42318; background: #fff1f0; border: 1px solid #f5c2bd; border-radius: 4px; padding: 9px 12px; white-space: pre-wrap; }

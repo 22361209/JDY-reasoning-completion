@@ -1,0 +1,338 @@
+{
+  "kind": "A219_AREA_FOLLOWUP13_TERMINAL_ALLOWLIST_SUMMARY",
+  "extractedAt": "2026-10-05T13:19:51.620547+00:00",
+  "runId": "a1353ad93ef44f87a61a2cfec5b33752",
+  "generatedAt": "2026-10-05T13:06:55.309Z",
+  "tier": "area:purchase",
+  "resultTier": "area:purchase-selected-13-cfbf7e3272c19752",
+  "continueOnFailure": false,
+  "ok": false,
+  "total": 10,
+  "expectedTotal": 13,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 3,
+  "startedAt": "2026-10-05T12:45:23.919Z",
+  "finishedAt": "2026-10-05T13:06:55.309Z",
+  "terminationSignal": null,
+  "sourceProvenance": [
+    {
+      "path": "verification/a219/area-followup13-01/intent.json",
+      "sha256": "5595736dcacb80da3d84288331c0b2a81182adfd259db5e8d44c0575154fa3c0",
+      "bytes": 2771
+    },
+    {
+      "path": "verification/a219/area-followup13-01/result.json",
+      "sha256": "1c138b4bc5024c3e5d79fa408269b765ddd50347bc4e8e24eca7664aa532c80c",
+      "bytes": 415
+    },
+    {
+      "path": "verification/a219/area-followup13-01/parent-result.json",
+      "sha256": "3d650e8c104958c0a3ff06e381384da204279176e439f74deca1534604c225fa",
+      "bytes": 52579
+    }
+  ],
+  "wrapper": {
+    "label": "area-followup13-01",
+    "startedAt": "2026-10-05T12:45:22.588Z",
+    "endedAt": "2026-10-05T13:06:56.098Z",
+    "code": 1,
+    "signal": null,
+    "observedRunId": "a1353ad93ef44f87a61a2cfec5b33752",
+    "publishedCurrent": true,
+    "staleLatest": false,
+    "ok": false,
+    "total": 10,
+    "badCount": 1
+  },
+  "intent": {
+    "label": "area-followup13-01",
+    "tier": "area:purchase",
+    "scripts": [
+      "scripts/a100-purchase-direct-push-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a162-purchase-publication-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs"
+    ],
+    "startedAt": "2026-10-05T12:45:22.588Z",
+    "sourcePins": {
+      "scripts/a100-purchase-direct-push-regression.mjs": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+      "scripts/a116-production-plan-pushdown-regression.mjs": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "scripts/a116b-production-source-chain-regression.mjs": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "scripts/a141-formal-settlement-regression.mjs": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "scripts/a147-inventory-source-trace-regression.mjs": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "scripts/a162-purchase-publication-regression.mjs": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "scripts/a170-multilevel-production-procurement-regression.mjs": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+      "scripts/a186-selector-bom-regression.mjs": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "scripts/a198-database-pagination-regression.mjs": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b"
+    }
+  },
+  "sourcePinsObservedAt": "2026-10-05T13:19:51.620547+00:00",
+  "sourcePinComparisonAtExtraction": [
+    {
+      "path": "scripts/a100-purchase-direct-push-regression.mjs",
+      "runSha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+      "currentSha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+      "matches": true
+    },
+    {
+      "path": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "runSha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "currentSha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "matches": true
+    },
+    {
+      "path": "scripts/a116b-production-source-chain-regression.mjs",
+      "runSha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "currentSha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "matches": true
+    },
+    {
+      "path": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "runSha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "currentSha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "matches": true
+    },
+    {
+      "path": "scripts/a141-formal-settlement-regression.mjs",
+      "runSha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "currentSha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "matches": true
+    },
+    {
+      "path": "scripts/a147-inventory-source-trace-regression.mjs",
+      "runSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "currentSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "matches": true
+    },
+    {
+      "path": "scripts/a162-purchase-publication-regression.mjs",
+      "runSha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+      "currentSha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0",
+      "matches": true
+    },
+    {
+      "path": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "runSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "currentSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "matches": true
+    },
+    {
+      "path": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "runSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "currentSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "matches": true
+    },
+    {
+      "path": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "runSha256": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+      "currentSha256": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+      "matches": true
+    },
+    {
+      "path": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "runSha256": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+      "currentSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+      "matches": false
+    },
+    {
+      "path": "scripts/a186-selector-bom-regression.mjs",
+      "runSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "currentSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "matches": true
+    },
+    {
+      "path": "scripts/a198-database-pagination-regression.mjs",
+      "runSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "currentSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "matches": true
+    }
+  ],
+  "closure": {
+    "setupOk": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "suiteIdentityClosed": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true,
+    "lockReleasePrepared": true,
+    "lockReleaseCommitted": true
+  },
+  "parentEightClosureChecksPassed": true,
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "b747787f907d46ebd808cfd9ac0e5f0ccca9d174a6eeb013c63915434c44d162",
+    "strictClean": false
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "created": true,
+    "cleanup": {
+      "ok": true,
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true
+    }
+  },
+  "results": [
+    {
+      "script": "scripts/a100-purchase-direct-push-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8478,
+      "startedAt": "2026-10-05T12:46:06.147Z",
+      "finishedAt": "2026-10-05T12:46:14.625Z"
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3482,
+      "startedAt": "2026-10-05T12:46:14.851Z",
+      "finishedAt": "2026-10-05T12:46:18.333Z"
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3855,
+      "startedAt": "2026-10-05T12:46:18.558Z",
+      "finishedAt": "2026-10-05T12:46:22.413Z"
+    },
+    {
+      "script": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14820,
+      "startedAt": "2026-10-05T12:46:22.637Z",
+      "finishedAt": "2026-10-05T12:46:37.457Z"
+    },
+    {
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 543822,
+      "startedAt": "2026-10-05T12:46:37.678Z",
+      "finishedAt": "2026-10-05T12:55:41.500Z"
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2836,
+      "startedAt": "2026-10-05T12:55:41.730Z",
+      "finishedAt": "2026-10-05T12:55:44.566Z"
+    },
+    {
+      "script": "scripts/a162-purchase-publication-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 52833,
+      "startedAt": "2026-10-05T12:55:44.788Z",
+      "finishedAt": "2026-10-05T12:56:37.621Z"
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 498228,
+      "startedAt": "2026-10-05T12:56:37.853Z",
+      "finishedAt": "2026-10-05T13:04:56.081Z"
+    },
+    {
+      "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 38032,
+      "startedAt": "2026-10-05T13:04:56.307Z",
+      "finishedAt": "2026-10-05T13:05:34.339Z"
+    },
+    {
+      "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 61349,
+      "startedAt": "2026-10-05T13:05:34.573Z",
+      "finishedAt": "2026-10-05T13:06:35.922Z"
+    }
+  ],
+  "passedScripts": [
+    "scripts/a100-purchase-direct-push-regression.mjs",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs"
+  ],
+  "notExecutedScripts": [
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs"
+  ],
+  "failure": {
+    "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "sourcePinAtRun": "39818b3e55a1c29d047929548b449057eea05e7aa7b47ba94319618e1d687658",
+    "safeError": "timed out waiting for purchase-order audit waiting behind the source-line lock",
+    "sourceLocations": [
+      49,
+      304
+    ],
+    "observedStep": "Forced winner case: waiting for purchase-order audit to be observed behind the source-line lock.",
+    "rootCause": "UNKNOWN; independent read-only diagnosis is owned by root.",
+    "failurePreserved": true,
+    "source": "Exact fixed error message and source locations extracted from this parent result; stdout/stderr omitted."
+  },
+  "a100PromptRepair": {
+    "script": "scripts/a100-purchase-direct-push-regression.mjs",
+    "pass": true,
+    "sourcePinAtRun": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+    "unchangedAssertionLine": 245,
+    "expectedHttpStatus": 409,
+    "expectedMessage": "采购入库数量不能超过采购订单剩余可入数量",
+    "firstFailurePreserved": "area-remaining26-01-summary.json",
+    "scope": "Actual unchanged A100 pass corroborates the two-file formal over-receipt message adaptation; it does not expand applicability to unknown A172 failure."
+  },
+  "childSummaries": {
+    "A141": "area-followup13-01/a141-summary.json",
+    "A167": "area-followup13-01/a167-summary.json"
+  },
+  "businessResidueBoundary": {
+    "knownSeedRecords": "A100 and other seed-based scripts retain known test business records in the continuing isolated regression seed; parent closure is not per-document deletion.",
+    "parentIdentity": "Runtime access closed; disabled tombstone retained, principalDeleted=false.",
+    "a172": "Parent cleanup is verified; this summary does not establish restoration of every A172 business row or infer its root cause.",
+    "a141": "Separate owned business, identity and account cleanup is verified by its child summary.",
+    "a167": "Separate two-database, process and Redis cleanup is verified by its child summary."
+  },
+  "publicationBoundary": "Only explicitly selected IDs, source SHA, timestamps, scalar outcomes, cleanup booleans and fixed safe error are extracted. No raw parent, preflight/postflight bodies, stdout/stderr, authentication material, session material, credential hashes, private directory or raw child assertions are copied.",
+  "postRunUnexecutedSourceChange": {
+    "path": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "executedInThisRun": false,
+    "runSha256": "aadf0f87f6d884328abc8863d6781608704b8f8c9bb9a002cc2bb303b4380e0b",
+    "currentSha256AtExtraction": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+    "interpretation": "The unexecuted A176 source changed after this run. Root reports a static assertion adaptation from requireNoAuditedPurchaseIn to requireNoActivePurchaseIn; no new A176 execution is included here. Original run pins remain unchanged.",
+    "impact": "All nine passed script source pins still match at extraction. A176 remains unexecuted and requires its later evidence bound to the updated source."
+  }
+}
