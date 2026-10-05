@@ -1,6 +1,6 @@
 ---
-reportCount: 264
-reportFileListSha256: d89a41551a7ef1ffd23f20a16cc5d4393076d12d6d65846c3d85da08aeae64f7
+reportCount: 265
+reportFileListSha256: e974f70005ba025c2f794de8b4ddac10f54d04f51ad66abc861d6eafe145416c
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: d89a41551a7ef1ffd23f20a16cc5d4393076d12d6d65846c3d85da08ae
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A219-R3 操作日志默认预设输入保护与失败证据](验收报告-A219-R3-操作日志默认预设输入保护与失败证据-20261005.md)：最终18项合同、8项helper适用性、构建和真实四项通过；独立证据复核、20件归档检查通过，主包仍待验收。
 
 - [A219 全量失败与日志筛选检查点](验收报告-A219-全量失败与日志筛选检查点-20261005.md)：35PASS/A43FAIL/135未执行，full1/1保持；父收尾通过、当前只读未见标识残留，原子结果缺失限制保留，整体未验收。
 

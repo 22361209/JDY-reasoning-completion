@@ -1,0 +1,917 @@
+{
+  "ok": true,
+  "runId": "f293f2c6-1d27-4d15-8aa0-111f171c478e",
+  "runToken": "F293F2C61D27",
+  "fixtureKey": "A43-F293F2C61D27",
+  "faultPhase": null,
+  "generatedAt": "2026-10-05T15:32:32.034Z",
+  "resultPath": "verification/a43/f293f2c6-1d27-4d15-8aa0-111f171c478e/result.json",
+  "phase": "result-persistence",
+  "timeline": [
+    {
+      "phase": "prepare-route",
+      "at": "2026-10-05T15:32:32.036Z"
+    },
+    {
+      "phase": "create-owned-identity",
+      "at": "2026-10-05T15:32:37.088Z"
+    },
+    {
+      "phase": "establish-owned-session",
+      "at": "2026-10-05T15:32:38.084Z"
+    },
+    {
+      "phase": "create-owned-warehouse-and-seed",
+      "at": "2026-10-05T15:32:50.750Z"
+    },
+    {
+      "phase": "create-real-red-reverse-chain",
+      "at": "2026-10-05T15:32:51.824Z"
+    },
+    {
+      "phase": "verify-posted-snapshots",
+      "at": "2026-10-05T15:32:52.004Z"
+    },
+    {
+      "phase": "api-list-export-parity",
+      "at": "2026-10-05T15:32:57.051Z"
+    },
+    {
+      "phase": "browser-list-export-parity",
+      "at": "2026-10-05T15:32:57.106Z"
+    },
+    {
+      "phase": "open-operation-log-with-preset-gate",
+      "at": "2026-10-05T15:32:58.841Z"
+    },
+    {
+      "phase": "preset-request-held",
+      "at": "2026-10-05T15:32:58.976Z"
+    },
+    {
+      "phase": "preset-real-body-held",
+      "at": "2026-10-05T15:32:59.008Z"
+    },
+    {
+      "phase": "preset-held-before-keyword-input",
+      "at": "2026-10-05T15:32:59.008Z"
+    },
+    {
+      "phase": "keyword-confirmed-before-preset-release",
+      "at": "2026-10-05T15:32:59.013Z"
+    },
+    {
+      "phase": "late-preset-consumed-keyword-preserved",
+      "at": "2026-10-05T15:32:59.081Z"
+    },
+    {
+      "phase": "exact-operation-log-list-response",
+      "at": "2026-10-05T15:32:59.267Z",
+      "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+    },
+    {
+      "phase": "operation-log-detail-parity",
+      "at": "2026-10-05T15:32:59.558Z"
+    },
+    {
+      "phase": "operation-log-download-parity",
+      "at": "2026-10-05T15:32:59.624Z"
+    },
+    {
+      "phase": "operation-log-success-screenshot",
+      "at": "2026-10-05T15:32:59.739Z"
+    },
+    {
+      "phase": "business-complete",
+      "at": "2026-10-05T15:32:59.790Z"
+    },
+    {
+      "phase": "cleanup",
+      "at": "2026-10-05T15:32:59.790Z"
+    },
+    {
+      "phase": "result-persistence",
+      "at": "2026-10-05T15:34:40.262Z"
+    }
+  ],
+  "presetBarrier": {
+    "requestCount": 1,
+    "requestObserved": true,
+    "upstreamBodyComplete": true,
+    "released": true,
+    "fulfilled": true,
+    "browserResponseComplete": true,
+    "consumed": true,
+    "handlerSettled": true,
+    "routeRemoved": true,
+    "error": null,
+    "cleanupErrors": [],
+    "expectedPresetIds": [
+      "f9c6e4d9-d594-42d4-9c0a-0dd08e8eb68e"
+    ],
+    "requestedAt": "2026-10-05T15:32:58.976Z",
+    "defaultKeywordDiffers": true,
+    "upstreamStatus": 200,
+    "upstreamBodySha256": "8e6e444bbd2a082b737e5ab682bd902e32c407cf5eaee606514720d7f27665d9",
+    "upstreamBodyCompletedAt": "2026-10-05T15:32:59.008Z",
+    "keywordBeforeRelease": "XSCKD000301",
+    "keywordReadAt": "2026-10-05T15:32:59.013Z",
+    "releaseReason": "keyword-filled-and-read-back",
+    "releasedAt": "2026-10-05T15:32:59.014Z",
+    "fulfilledAt": "2026-10-05T15:32:59.014Z",
+    "browserStatus": 200,
+    "browserResponseCompletedAt": "2026-10-05T15:32:59.070Z",
+    "consumedAt": "2026-10-05T15:32:59.078Z",
+    "keywordAfterConsumption": "XSCKD000301",
+    "handlersDrained": true
+  },
+  "browserDiagnostics": null,
+  "persistenceErrors": [],
+  "environment": {
+    "health": {
+      "devBuildFingerprint": "6aa5f4cf2a711eae3d57cae7df503d4f4e3c80cebe0bdd08c74b34f484f621b6",
+      "status": "UP",
+      "time": "2026-10-05T23:32:34.074931+08:00",
+      "regressionSharedAdminLoginGuard": true,
+      "service": "jdy-erp",
+      "regressionSharedAdminLoginActiveCount": 0,
+      "testInventoryAdjustmentApi": true
+    },
+    "accountSet": {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "code": "BLD-TEST",
+      "schemaName": "public"
+    },
+    "cleanupCoverage": {
+      "outboxAggregateId": true,
+      "notificationSourceId": true
+    },
+    "actor": {
+      "id": "789a4390-85d0-44c3-b4c5-91adbdf5c930",
+      "username": "a43_f293f2c61d27_admin"
+    },
+    "session": {
+      "cookieName": "SESSION",
+      "persistedScopeSha256": "52fb66612f5dd9d6395955dc3249589bea42cdb67b8d63ad8623dc7bde496d78",
+      "redisBacked": true,
+      "redisOwnedKeyCount": 1,
+      "redisExpirationMemberCount": 0
+    }
+  },
+  "fixture": {
+    "warehouseCode": "A43-W-F293F2C61D27",
+    "productCode": "CP-001",
+    "customerCode": "KH-001",
+    "orderNo": "XSDD000645",
+    "noticeNo": "FHTZD000317",
+    "salesOutNo": "XSCKD000300",
+    "salesRedReverseBillNo": "XSCKD000301"
+  },
+  "checks": {
+    "seed": {
+      "warehouse": {
+        "id": "254176c1-2708-4d74-b938-2469004df0fd",
+        "code": "A43-W-F293F2C61D27",
+        "name": "A43操作日志隔离仓-F293F2C61D27",
+        "phone": null,
+        "remark": "A43-F293F2C61D27",
+        "address": null,
+        "enabled": true,
+        "manager": null,
+        "version": 1,
+        "system_no": 400002644,
+        "created_at": "2026-10-05T15:32:50.785034+00:00",
+        "created_by": null,
+        "updated_at": "2026-10-05T15:32:50.802215+00:00",
+        "updated_by": null,
+        "audit_status": "AUDITED",
+        "warehouse_type": "普通仓",
+        "allow_negative_stock": false
+      },
+      "adjustment": {
+        "id": "3059a008-a67a-4c74-bb67-67831c7b4bd9",
+        "qtyOnHandAfter": 2,
+        "onHand": "2",
+        "available": "2"
+      }
+    },
+    "lifecycle": {
+      "orderAudit": {
+        "id": "3b0b7533-85f3-4b6f-ab06-6de9e00c8162",
+        "billNo": "XSDD000645",
+        "status": "AUDITED"
+      },
+      "noticeAudit": {
+        "id": "9c2ff37e-b416-4d77-a976-7bc4c32ac226",
+        "billNo": "FHTZD000317",
+        "status": "AUDITED"
+      },
+      "outAudit": {
+        "id": "863f54dd-b561-4a64-9f15-f21fe112514c",
+        "billNo": "XSCKD000300",
+        "sourceOrderId": null,
+        "redSourceBillId": null,
+        "customerId": "50239cf8-4dcb-4b75-bb1f-e39d487c5440",
+        "billDate": "2026-10-05",
+        "totalAmount": 194.36,
+        "currency": "CNY",
+        "status": "AUDITED"
+      },
+      "redAudit": {
+        "id": "84a7b2be-eb79-405a-a7e1-60028041619b",
+        "billNo": "XSCKD000301",
+        "sourceOrderId": null,
+        "redSourceBillId": "863f54dd-b561-4a64-9f15-f21fe112514c",
+        "customerId": "50239cf8-4dcb-4b75-bb1f-e39d487c5440",
+        "billDate": "2026-10-05",
+        "totalAmount": -194.36,
+        "currency": "CNY",
+        "status": "AUDITED"
+      }
+    },
+    "api": {
+      "request": {
+        "keyword": "XSCKD000301",
+        "scope": "current",
+        "actorType": "USER",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "operator": "a43_f293f2c61d27_admin",
+        "targetType": "sales_out",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "page": "1",
+        "pageSize": "1000"
+      },
+      "rowIds": [
+        "5a5a417f-9177-4e57-a112-53c6b512ef2a"
+      ],
+      "canonicalFieldCount": 18,
+      "canonicalDbRowSha256": "4aa20fa65b6aeded4e21d427e50b60ff3fbdbcdf374e0c125d354889cd5c6f29",
+      "canonicalExpectedRowSha256": "748f6b415b0819288197a35e231ad7f79dc2507b58cbf2f8919746f41cfd0473",
+      "csvSha256": "41e7101170eb99d4f93faa0cd9f3e76501df82457f8f7d13f209a213cf29f46c",
+      "mismatchRowCount": 0
+    },
+    "browser": {
+      "browserSession": {
+        "username": "a43_f293f2c61d27_admin",
+        "accountSetId": "00000000-0000-0000-0000-000000000001",
+        "accountSetCode": "BLD-TEST",
+        "schemaName": "public"
+      },
+      "listRequest": {
+        "keyword": "XSCKD000301",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "operator": "a43_f293f2c61d27_admin",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "exportRequest": {
+        "keyword": "XSCKD000301",
+        "page": "1",
+        "pageSize": "1000",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "operator": "a43_f293f2c61d27_admin",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "listRowIds": [
+        "5a5a417f-9177-4e57-a112-53c6b512ef2a"
+      ],
+      "canonicalFieldCount": 18,
+      "renderedListFieldCount": 16,
+      "renderedRowSha256": "cc45b637b8ee977625d6086b38d2bb79069e7abc6fc6a9184e016f79c02921da",
+      "detailRowSha256": "734bdb7383de2ad2cfbde2aff54ab0bd74c4190d42bfbc8ed7435d90ff094291",
+      "downloadFileName": "operation-log-list-export.csv",
+      "downloadedCsvSha256": "64c36a5f05590807b10a6ebbc98d94e23c3ec6112aaf93a2b17842848844a293",
+      "responseCsvSha256": "64c36a5f05590807b10a6ebbc98d94e23c3ec6112aaf93a2b17842848844a293",
+      "screenshot": "verification/playwright/a43-operation-log-export-F293F2C61D27.png"
+    }
+  },
+  "snapshots": {
+    "afterRedAudit": {
+      "documentsSha256": "c2e868a751931d440a0d81290f953c79b8a31df07a9cb74798992475b723bf93",
+      "inventorySha256": "32dd5ae2493fc3b7b792e0ae35a58c2f8c41b9eab81b5b6045905278a6c6c57b",
+      "receivablesSha256": "b461cdc4eca61f2ea7e18144c8bf6c37bea303d6c41944497755222b9e05b4e6",
+      "operationLogsSha256": "19594e41353034722913a24739cbd29952bbc9b7fc7822121a21d2a876abd1cf",
+      "redOperationLogDbRowSha256": "4aa20fa65b6aeded4e21d427e50b60ff3fbdbcdf374e0c125d354889cd5c6f29",
+      "canonicalExpectedRowSha256": "748f6b415b0819288197a35e231ad7f79dc2507b58cbf2f8919746f41cfd0473",
+      "canonicalFieldCount": 18,
+      "redReverseLogId": "5a5a417f-9177-4e57-a112-53c6b512ef2a"
+    },
+    "cleanup": {
+      "sha256": "a699bb47e45bb8cd141ab0409e407c73d134d923fa3627999310375e1ff846d7",
+      "counts": {
+        "logs": 11,
+        "locks": 0,
+        "balances": 1,
+        "outLines": 2,
+        "warehouse": 1,
+        "orderLines": 1,
+        "outHeaders": 2,
+        "noticeLines": 1,
+        "receivables": 2,
+        "orderHeaders": 1,
+        "transactions": 4,
+        "noticeHeaders": 1,
+        "auxiliary": {
+          "outboxEvents": 0,
+          "legacyReceipts": 0,
+          "salesReturnLines": 0,
+          "returnAllocations": 0,
+          "notificationOutbox": 0,
+          "receiptAllocations": 0
+        }
+      },
+      "warehouseReferences": [
+        {
+          "table": "delivery_notice_line",
+          "column": "warehouse_id",
+          "constraint": "delivery_notice_line_warehouse_id_fkey",
+          "count": 1
+        },
+        {
+          "table": "inv_safety_stock_setting",
+          "column": "warehouse_id",
+          "constraint": "inv_safety_stock_setting_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "inv_stock_balance",
+          "column": "warehouse_id",
+          "constraint": "inv_stock_balance_warehouse_id_fkey",
+          "count": 1
+        },
+        {
+          "table": "inv_stock_opening",
+          "column": "warehouse_id",
+          "constraint": "inv_stock_opening_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "inv_stock_txn",
+          "column": "warehouse_id",
+          "constraint": "inv_stock_txn_warehouse_id_fkey",
+          "count": 4
+        },
+        {
+          "table": "md_product",
+          "column": "default_warehouse_id",
+          "constraint": "fk_md_product_default_warehouse_ref",
+          "count": 0
+        },
+        {
+          "table": "other_stock_in_line",
+          "column": "warehouse_id",
+          "constraint": "other_stock_in_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "other_stock_out_line",
+          "column": "warehouse_id",
+          "constraint": "other_stock_out_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "outsourcing_material_issue_line",
+          "column": "warehouse_id",
+          "constraint": "outsourcing_material_issue_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "outsourcing_receipt_line",
+          "column": "warehouse_id",
+          "constraint": "outsourcing_receipt_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "outsourcing_return_line",
+          "column": "warehouse_id",
+          "constraint": "outsourcing_return_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "outsourcing_scrap_line",
+          "column": "warehouse_id",
+          "constraint": "outsourcing_scrap_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "outsourcing_work_order_component",
+          "column": "warehouse_id",
+          "constraint": "outsourcing_work_order_component_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "outsourcing_work_order_line",
+          "column": "warehouse_id",
+          "constraint": "outsourcing_work_order_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "prod_bom_line",
+          "column": "issue_warehouse_id",
+          "constraint": "prod_bom_line_issue_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "production_completion_line",
+          "column": "warehouse_id",
+          "constraint": "production_completion_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "production_material_issue_line",
+          "column": "warehouse_id",
+          "constraint": "production_material_issue_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "production_material_return_line",
+          "column": "warehouse_id",
+          "constraint": "production_material_return_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "production_material_scrap_line",
+          "column": "source_warehouse_id",
+          "constraint": "fk_production_material_scrap_line_source_warehouse",
+          "count": 0
+        },
+        {
+          "table": "production_material_scrap_line",
+          "column": "target_warehouse_id",
+          "constraint": "fk_production_material_scrap_line_target_warehouse",
+          "count": 0
+        },
+        {
+          "table": "production_plan",
+          "column": "warehouse_id",
+          "constraint": "production_plan_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "production_plan_line",
+          "column": "warehouse_id",
+          "constraint": "production_plan_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "production_task",
+          "column": "warehouse_id",
+          "constraint": "production_task_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "production_task_material_snapshot",
+          "column": "issue_warehouse_id",
+          "constraint": "production_task_material_snapshot_issue_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "purchase_in_line",
+          "column": "warehouse_id",
+          "constraint": "purchase_in_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "purchase_order_line",
+          "column": "warehouse_id",
+          "constraint": "purchase_order_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "purchase_plan_line",
+          "column": "warehouse_id",
+          "constraint": "purchase_plan_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "purchase_requisition_line",
+          "column": "warehouse_id",
+          "constraint": "purchase_requisition_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "purchase_return_line",
+          "column": "warehouse_id",
+          "constraint": "purchase_return_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "sales_order_line",
+          "column": "warehouse_id",
+          "constraint": "sales_order_line_warehouse_id_fkey",
+          "count": 1
+        },
+        {
+          "table": "sales_out_line",
+          "column": "warehouse_id",
+          "constraint": "sales_out_line_warehouse_id_fkey",
+          "count": 2
+        },
+        {
+          "table": "sales_quote_line",
+          "column": "warehouse_id",
+          "constraint": "sales_quote_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "sales_return_line",
+          "column": "warehouse_id",
+          "constraint": "fk_sales_return_line_warehouse",
+          "count": 0
+        },
+        {
+          "table": "stock_count_gain_line",
+          "column": "warehouse_id",
+          "constraint": "stock_count_gain_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "stock_count_line",
+          "column": "warehouse_id",
+          "constraint": "stock_count_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "stock_count_loss_line",
+          "column": "warehouse_id",
+          "constraint": "stock_count_loss_line_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "stock_transfer_line",
+          "column": "source_warehouse_id",
+          "constraint": "stock_transfer_line_source_warehouse_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "stock_transfer_line",
+          "column": "target_warehouse_id",
+          "constraint": "stock_transfer_line_target_warehouse_id_fkey",
+          "count": 0
+        }
+      ],
+      "userReferences": [
+        {
+          "table": "delivery_notice",
+          "column": "created_by",
+          "constraint": "delivery_notice_created_by_fkey",
+          "count": 1
+        },
+        {
+          "table": "doc_edit_lock",
+          "column": "holder_user_id",
+          "constraint": "doc_edit_lock_holder_user_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "inv_stock_opening",
+          "column": "updated_by",
+          "constraint": "inv_stock_opening_updated_by_fkey",
+          "count": 0
+        },
+        {
+          "table": "sales_order",
+          "column": "created_by",
+          "constraint": "sales_order_created_by_fkey",
+          "count": 1
+        },
+        {
+          "table": "sales_out",
+          "column": "created_by",
+          "constraint": "sales_out_created_by_fkey",
+          "count": 1
+        },
+        {
+          "table": "sales_quote",
+          "column": "created_by",
+          "constraint": "sales_quote_created_by_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_account_set_backup",
+          "column": "created_by",
+          "constraint": "sys_account_set_backup_created_by_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_account_set_backup",
+          "column": "restored_by",
+          "constraint": "sys_account_set_backup_restored_by_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_list_filter_preset",
+          "column": "created_by",
+          "constraint": "sys_list_filter_preset_created_by_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_notification_outbox",
+          "column": "recipient_user_id",
+          "constraint": "sys_notification_outbox_recipient_user_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_password_reset_request",
+          "column": "handled_by",
+          "constraint": "sys_password_reset_request_handled_by_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_password_reset_request",
+          "column": "requested_user_id",
+          "constraint": "sys_password_reset_request_requested_user_id_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_session_account_scope",
+          "column": "user_id",
+          "constraint": "fk_sys_session_account_scope_user",
+          "count": 0
+        },
+        {
+          "table": "sys_setting",
+          "column": "updated_by",
+          "constraint": "sys_setting_updated_by_fkey",
+          "count": 0
+        },
+        {
+          "table": "sys_user_account_set",
+          "column": "user_id",
+          "constraint": "sys_user_account_set_user_id_fkey",
+          "count": 1
+        },
+        {
+          "table": "sys_user_role",
+          "column": "user_id",
+          "constraint": "sys_user_role_user_id_fkey",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "fault": {
+    "requested": null,
+    "reached": false,
+    "injected": false
+  },
+  "cleanup": {
+    "attempted": true,
+    "browserClosed": true,
+    "logout": {
+      "status": 200,
+      "body": {
+        "ok": true
+      },
+      "postLogoutStatus": 200,
+      "postLogoutAuthenticated": false
+    },
+    "redis": {
+      "captured": {
+        "markerCount": 4,
+        "ownedKeyCount": 1,
+        "expirationMemberCount": 0,
+        "entries": [
+          {
+            "type": "hash",
+            "keyHash": "93b810627fafbb7616877cdd4024837c718d29084c02cf7abaa0f19f8f7b4332",
+            "payloadHash": "7c9b74338afe814188bcba7c5f02fe48405daed232f12c41e1e69e0e971a88fc"
+          },
+          {
+            "type": "marker",
+            "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+            "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+          },
+          {
+            "type": "marker",
+            "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+            "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+          },
+          {
+            "type": "marker",
+            "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+            "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+          },
+          {
+            "type": "marker",
+            "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+            "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+          }
+        ]
+      },
+      "before": {
+        "markerCount": 4,
+        "ownedKeyCount": 0,
+        "expirationMemberCount": 0,
+        "entries": [
+          {
+            "type": "marker",
+            "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+            "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+          },
+          {
+            "type": "marker",
+            "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+            "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+          },
+          {
+            "type": "marker",
+            "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+            "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+          },
+          {
+            "type": "marker",
+            "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+            "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+          }
+        ]
+      },
+      "after": {
+        "markerCount": 4,
+        "ownedKeyCount": 0,
+        "expirationMemberCount": 0,
+        "entries": [
+          {
+            "type": "marker",
+            "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+            "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+          },
+          {
+            "type": "marker",
+            "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+            "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+          },
+          {
+            "type": "marker",
+            "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+            "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+          },
+          {
+            "type": "marker",
+            "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+            "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+          }
+        ]
+      }
+    },
+    "deleted": {
+      "locks": 0,
+      "logs": 11,
+      "outboxEvents": 0,
+      "notificationOutbox": 0,
+      "receivables": 2,
+      "transactions": 4,
+      "outLines": 2,
+      "redHeaders": 1,
+      "outHeaders": 1,
+      "noticeLines": 1,
+      "noticeHeaders": 1,
+      "orderLines": 1,
+      "orderHeaders": 1,
+      "balances": 1,
+      "warehouses": 1,
+      "sessionScopes": 0,
+      "grants": 1,
+      "roles": 1,
+      "users": 1
+    },
+    "residue": {
+      "logs": 0,
+      "locks": 0,
+      "roles": 0,
+      "users": 0,
+      "grants": 0,
+      "balances": 0,
+      "outLines": 0,
+      "warehouse": 0,
+      "orderLines": 0,
+      "outHeaders": 0,
+      "noticeLines": 0,
+      "receivables": 0,
+      "orderHeaders": 0,
+      "outboxEvents": 0,
+      "transactions": 0,
+      "noticeHeaders": 0,
+      "sessionScopes": 0,
+      "notificationOutbox": 0
+    },
+    "errors": [],
+    "removedFailureArtifacts": [],
+    "redisResidue": {
+      "markerCount": 4,
+      "ownedKeyCount": 0,
+      "expirationMemberCount": 0,
+      "entries": [
+        {
+          "type": "marker",
+          "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+          "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+        },
+        {
+          "type": "marker",
+          "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+          "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+        },
+        {
+          "type": "marker",
+          "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+          "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+        },
+        {
+          "type": "marker",
+          "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+          "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+        }
+      ]
+    },
+    "retainedArtifacts": [
+      "verification/playwright/a43-operation-log-export-F293F2C61D27.png"
+    ]
+  },
+  "failure": null,
+  "browserNetwork": {
+    "list": {
+      "requests": [
+        {
+          "at": "2026-10-05T15:32:58.977Z",
+          "method": "GET",
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=&page=1&pageSize=200&view=header&scope=current"
+        },
+        {
+          "at": "2026-10-05T15:32:59.173Z",
+          "method": "GET",
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05"
+        },
+        {
+          "at": "2026-10-05T15:32:59.233Z",
+          "method": "GET",
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+        },
+        {
+          "at": "2026-10-05T15:32:59.266Z",
+          "method": "GET",
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+        }
+      ],
+      "responses": [
+        {
+          "at": "2026-10-05T15:32:59.013Z",
+          "status": 200,
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=&page=1&pageSize=200&view=header&scope=current"
+        },
+        {
+          "at": "2026-10-05T15:32:59.208Z",
+          "status": 200,
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05"
+        },
+        {
+          "at": "2026-10-05T15:32:59.252Z",
+          "status": 200,
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+        },
+        {
+          "at": "2026-10-05T15:32:59.284Z",
+          "status": 200,
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+        }
+      ],
+      "failures": []
+    },
+    "export": {
+      "requests": [
+        {
+          "at": "2026-10-05T15:32:59.701Z",
+          "method": "GET",
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list/export.csv?keyword=XSCKD000301&page=1&pageSize=1000&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+        }
+      ],
+      "responses": [
+        {
+          "at": "2026-10-05T15:32:59.718Z",
+          "status": 200,
+          "url": "http://127.0.0.1:5173/api/lists/operation-log-list/export.csv?keyword=XSCKD000301&page=1&pageSize=1000&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+        }
+      ],
+      "failures": []
+    }
+  },
+  "completedAt": "2026-10-05T15:34:40.262Z"
+}

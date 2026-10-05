@@ -1,0 +1,708 @@
+{
+  "runId": "98df2f27f7d341ee99922aa084b7551d",
+  "ok": true,
+  "total": 4,
+  "expectedTotal": 4,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-05T15:31:45.911Z",
+  "finishedAt": "2026-10-05T15:36:42.250Z",
+  "terminationSignal": null,
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "wrapperDurationSeconds": 298.733,
+  "sourceFiles": {
+    "intent.json": "e33435fa33ed97e2f20930e5d87a05c6e29fe987b6851d6e5c54f6e074bf4a56",
+    "result.json": "8c0790816329ffd681a60a5bbd3d7fc130894aae9973179d4cef66afc280719e",
+    "parent-result.json": "d897b41e8102957480bc458ef653111857eecff3be5a4756698d6c7abe55d903"
+  },
+  "sourcePins": {
+    "scripts/a43-operation-log-export-regression.mjs": {
+      "tested": "b1612215bb942f7dfa1f4d24d1d81be3b74bde4b6773482f57b0c3acb19beaf8",
+      "current": "b1612215bb942f7dfa1f4d24d1d81be3b74bde4b6773482f57b0c3acb19beaf8"
+    },
+    "scripts/a44-operation-log-filter-preset-regression.mjs": {
+      "tested": "8106c1951977f1f86595e457f0be09a7a7965d0d1e9e2f69a64f0dec1a31539f",
+      "current": "8106c1951977f1f86595e457f0be09a7a7965d0d1e9e2f69a64f0dec1a31539f"
+    },
+    "scripts/a45-operation-log-shared-preset-regression.mjs": {
+      "tested": "09cb7d13c22e21c3529cc1c27cdcd7d89c4efadf7e9413bdc723fd652b9f5cde",
+      "current": "09cb7d13c22e21c3529cc1c27cdcd7d89c4efadf7e9413bdc723fd652b9f5cde"
+    },
+    "scripts/a49-operation-log-default-readonly-preset-regression.mjs": {
+      "tested": "f8a1bd0143248c919dbaa98ae2e4c5a38bf23d1a0dd513a03a1f73ce5f836015",
+      "current": "f8a1bd0143248c919dbaa98ae2e4c5a38bf23d1a0dd513a03a1f73ce5f836015"
+    },
+    "frontend/src/components/DataListPage.vue": {
+      "tested": "52f66cd7e83dd87591233ad3d81787abbc59bb3e34207c5d0f6434c552783696",
+      "current": "52f66cd7e83dd87591233ad3d81787abbc59bb3e34207c5d0f6434c552783696"
+    },
+    "scripts/a219-r3-log-preset-contract.mjs": {
+      "tested": "a78c1348f7c54ae7bf4a705307f2d85c5cbaa04227d7eb78ec8f04318be06522",
+      "current": "a78c1348f7c54ae7bf4a705307f2d85c5cbaa04227d7eb78ec8f04318be06522"
+    },
+    "config/regression-manifest.json": {
+      "tested": "9d1dcb4d4ddd4d3f80a6d006a4be706d5ba5eaaba07b10e2537c0969d6ce9ba7",
+      "current": "9d1dcb4d4ddd4d3f80a6d006a4be706d5ba5eaaba07b10e2537c0969d6ce9ba7"
+    }
+  },
+  "closure": {
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true
+  },
+  "canonicalSuiteLockAbsentAtInspection": true,
+  "inspectedAt": "2026-10-05T15:36:47.186777+00:00",
+  "results": [
+    {
+      "script": "scripts/a43-operation-log-export-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 132193,
+      "startedAt": "2026-10-05T15:32:30.028Z",
+      "finishedAt": "2026-10-05T15:34:42.221Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "98df2f27f7d341ee99922aa084b7551d",
+        "childScript": "scripts/a43-operation-log-export-regression.mjs",
+        "available": true,
+        "bytes": 124219,
+        "sha256": "403999e3e0031fda23a83a7756407f61f26731cc2d3299965ef7c4bea5c32061",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 124,
+          "active": 124,
+          "completed": 124,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 84,
+            "redis-cli": 40,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 44785,
+      "startedAt": "2026-10-05T15:34:42.465Z",
+      "finishedAt": "2026-10-05T15:35:27.250Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "98df2f27f7d341ee99922aa084b7551d",
+        "childScript": "scripts/a44-operation-log-filter-preset-regression.mjs",
+        "available": true,
+        "bytes": 35976,
+        "sha256": "4e9b50ab0f81ae1e18e2b98adb2c3f0000535662b1a97bae8c5d24c5fdefb8ab",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 35,
+          "active": 35,
+          "completed": 35,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 19,
+            "redis-cli": 16,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 32190,
+      "startedAt": "2026-10-05T15:35:27.487Z",
+      "finishedAt": "2026-10-05T15:35:59.677Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "98df2f27f7d341ee99922aa084b7551d",
+        "childScript": "scripts/a45-operation-log-shared-preset-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "5776f18e23f6f58a27336512bce145006fbeda1ee0d704e455a4e38d12b928c3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    },
+    {
+      "script": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 24401,
+      "startedAt": "2026-10-05T15:35:59.917Z",
+      "finishedAt": "2026-10-05T15:36:24.318Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "98df2f27f7d341ee99922aa084b7551d",
+        "childScript": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+        "available": true,
+        "bytes": 16666,
+        "sha256": "ecf50ff679d526943be81f001849437089bf7cfe063edd67cb6cf088bc68f5a6",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 15,
+          "active": 15,
+          "completed": 15,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 15,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    }
+  ],
+  "notExecutedScripts": [],
+  "identityCleanup": {
+    "ok": true,
+    "closed": true,
+    "runtimeAccessCleaned": true,
+    "principalDeleted": false,
+    "retainedDisabled": true,
+    "errorCount": 0
+  },
+  "a43": {
+    "stdoutMarker": {
+      "kind": "A43_RUN_RESULT",
+      "runId": "f293f2c6-1d27-4d15-8aa0-111f171c478e",
+      "ok": true,
+      "resultPath": "verification/a43/f293f2c6-1d27-4d15-8aa0-111f171c478e/result.json",
+      "resultSaved": true,
+      "compatibilityResultPath": "verification/a43-operation-log-export-regression.json",
+      "failurePhase": null,
+      "cleanup": {
+        "attempted": true,
+        "browserClosed": true,
+        "errorCount": 0,
+        "residue": {
+          "logs": 0,
+          "locks": 0,
+          "roles": 0,
+          "users": 0,
+          "grants": 0,
+          "balances": 0,
+          "outLines": 0,
+          "warehouse": 0,
+          "orderLines": 0,
+          "outHeaders": 0,
+          "noticeLines": 0,
+          "receivables": 0,
+          "orderHeaders": 0,
+          "outboxEvents": 0,
+          "transactions": 0,
+          "noticeHeaders": 0,
+          "sessionScopes": 0,
+          "notificationOutbox": 0
+        },
+        "routeHandlersDrained": true,
+        "routeErrorCount": 0
+      },
+      "persistenceErrorCount": 0
+    },
+    "sourcePath": "verification/a43/f293f2c6-1d27-4d15-8aa0-111f171c478e/result.json",
+    "sourceSha256": "e26ec63e369cb20e5b5a97a0f07bc1cc162e70b83967294bd477a52e9821386a",
+    "ok": true,
+    "runId": "f293f2c6-1d27-4d15-8aa0-111f171c478e",
+    "generatedAt": "2026-10-05T15:32:32.034Z",
+    "completedAt": "2026-10-05T15:34:40.262Z",
+    "phase": "result-persistence",
+    "failurePhase": null,
+    "failure": null,
+    "presetBarrier": {
+      "requestCount": 1,
+      "requestObserved": true,
+      "upstreamBodyComplete": true,
+      "released": true,
+      "fulfilled": true,
+      "browserResponseComplete": true,
+      "consumed": true,
+      "handlerSettled": true,
+      "routeRemoved": true,
+      "error": null,
+      "cleanupErrors": [],
+      "expectedPresetIds": [
+        "f9c6e4d9-d594-42d4-9c0a-0dd08e8eb68e"
+      ],
+      "requestedAt": "2026-10-05T15:32:58.976Z",
+      "defaultKeywordDiffers": true,
+      "upstreamStatus": 200,
+      "upstreamBodySha256": "8e6e444bbd2a082b737e5ab682bd902e32c407cf5eaee606514720d7f27665d9",
+      "upstreamBodyCompletedAt": "2026-10-05T15:32:59.008Z",
+      "keywordBeforeRelease": "XSCKD000301",
+      "keywordReadAt": "2026-10-05T15:32:59.013Z",
+      "releaseReason": "keyword-filled-and-read-back",
+      "releasedAt": "2026-10-05T15:32:59.014Z",
+      "fulfilledAt": "2026-10-05T15:32:59.014Z",
+      "browserStatus": 200,
+      "browserResponseCompletedAt": "2026-10-05T15:32:59.070Z",
+      "consumedAt": "2026-10-05T15:32:59.078Z",
+      "keywordAfterConsumption": "XSCKD000301",
+      "handlersDrained": true
+    },
+    "timeline": [
+      {
+        "phase": "prepare-route",
+        "at": "2026-10-05T15:32:32.036Z"
+      },
+      {
+        "phase": "create-owned-identity",
+        "at": "2026-10-05T15:32:37.088Z"
+      },
+      {
+        "phase": "establish-owned-session",
+        "at": "2026-10-05T15:32:38.084Z"
+      },
+      {
+        "phase": "create-owned-warehouse-and-seed",
+        "at": "2026-10-05T15:32:50.750Z"
+      },
+      {
+        "phase": "create-real-red-reverse-chain",
+        "at": "2026-10-05T15:32:51.824Z"
+      },
+      {
+        "phase": "verify-posted-snapshots",
+        "at": "2026-10-05T15:32:52.004Z"
+      },
+      {
+        "phase": "api-list-export-parity",
+        "at": "2026-10-05T15:32:57.051Z"
+      },
+      {
+        "phase": "browser-list-export-parity",
+        "at": "2026-10-05T15:32:57.106Z"
+      },
+      {
+        "phase": "open-operation-log-with-preset-gate",
+        "at": "2026-10-05T15:32:58.841Z"
+      },
+      {
+        "phase": "preset-request-held",
+        "at": "2026-10-05T15:32:58.976Z"
+      },
+      {
+        "phase": "preset-real-body-held",
+        "at": "2026-10-05T15:32:59.008Z"
+      },
+      {
+        "phase": "preset-held-before-keyword-input",
+        "at": "2026-10-05T15:32:59.008Z"
+      },
+      {
+        "phase": "keyword-confirmed-before-preset-release",
+        "at": "2026-10-05T15:32:59.013Z"
+      },
+      {
+        "phase": "late-preset-consumed-keyword-preserved",
+        "at": "2026-10-05T15:32:59.081Z"
+      },
+      {
+        "phase": "exact-operation-log-list-response",
+        "at": "2026-10-05T15:32:59.267Z",
+        "url": "http://127.0.0.1:5173/api/lists/operation-log-list?keyword=XSCKD000301&page=1&pageSize=200&view=header&module=SALES&action=RED_REVERSE&operator=a43_f293f2c61d27_admin&targetType=sales_out&actorType=USER&scope=current&dateFrom=2026-10-05&dateTo=2026-10-05&columnFilters=%7B%22status%22%3A%7B%22operator%22%3A%22%E7%AD%89%E4%BA%8E%22%2C%22value%22%3A%22%E6%88%90%E5%8A%9F%22%7D%7D"
+      },
+      {
+        "phase": "operation-log-detail-parity",
+        "at": "2026-10-05T15:32:59.558Z"
+      },
+      {
+        "phase": "operation-log-download-parity",
+        "at": "2026-10-05T15:32:59.624Z"
+      },
+      {
+        "phase": "operation-log-success-screenshot",
+        "at": "2026-10-05T15:32:59.739Z"
+      },
+      {
+        "phase": "business-complete",
+        "at": "2026-10-05T15:32:59.790Z"
+      },
+      {
+        "phase": "cleanup",
+        "at": "2026-10-05T15:32:59.790Z"
+      },
+      {
+        "phase": "result-persistence",
+        "at": "2026-10-05T15:34:40.262Z"
+      }
+    ],
+    "checks": {
+      "seed": {
+        "warehouse": {
+          "id": "254176c1-2708-4d74-b938-2469004df0fd",
+          "code": "A43-W-F293F2C61D27",
+          "name": "A43操作日志隔离仓-F293F2C61D27",
+          "phone": null,
+          "remark": "A43-F293F2C61D27",
+          "address": null,
+          "enabled": true,
+          "manager": null,
+          "version": 1,
+          "system_no": 400002644,
+          "created_at": "2026-10-05T15:32:50.785034+00:00",
+          "created_by": null,
+          "updated_at": "2026-10-05T15:32:50.802215+00:00",
+          "updated_by": null,
+          "audit_status": "AUDITED",
+          "warehouse_type": "普通仓",
+          "allow_negative_stock": false
+        },
+        "adjustment": {
+          "id": "3059a008-a67a-4c74-bb67-67831c7b4bd9",
+          "qtyOnHandAfter": 2,
+          "onHand": "2",
+          "available": "2"
+        }
+      },
+      "lifecycle": {
+        "orderAudit": {
+          "id": "3b0b7533-85f3-4b6f-ab06-6de9e00c8162",
+          "billNo": "XSDD000645",
+          "status": "AUDITED"
+        },
+        "noticeAudit": {
+          "id": "9c2ff37e-b416-4d77-a976-7bc4c32ac226",
+          "billNo": "FHTZD000317",
+          "status": "AUDITED"
+        },
+        "outAudit": {
+          "id": "863f54dd-b561-4a64-9f15-f21fe112514c",
+          "billNo": "XSCKD000300",
+          "sourceOrderId": null,
+          "redSourceBillId": null,
+          "customerId": "50239cf8-4dcb-4b75-bb1f-e39d487c5440",
+          "billDate": "2026-10-05",
+          "totalAmount": 194.36,
+          "currency": "CNY",
+          "status": "AUDITED"
+        },
+        "redAudit": {
+          "id": "84a7b2be-eb79-405a-a7e1-60028041619b",
+          "billNo": "XSCKD000301",
+          "sourceOrderId": null,
+          "redSourceBillId": "863f54dd-b561-4a64-9f15-f21fe112514c",
+          "customerId": "50239cf8-4dcb-4b75-bb1f-e39d487c5440",
+          "billDate": "2026-10-05",
+          "totalAmount": -194.36,
+          "currency": "CNY",
+          "status": "AUDITED"
+        }
+      },
+      "api": {
+        "request": {
+          "keyword": "XSCKD000301",
+          "scope": "current",
+          "actorType": "USER",
+          "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}",
+          "module": "SALES",
+          "action": "RED_REVERSE",
+          "operator": "a43_f293f2c61d27_admin",
+          "targetType": "sales_out",
+          "dateFrom": "2026-10-05",
+          "dateTo": "2026-10-05",
+          "page": "1",
+          "pageSize": "1000"
+        },
+        "rowIds": [
+          "5a5a417f-9177-4e57-a112-53c6b512ef2a"
+        ],
+        "canonicalFieldCount": 18,
+        "canonicalDbRowSha256": "4aa20fa65b6aeded4e21d427e50b60ff3fbdbcdf374e0c125d354889cd5c6f29",
+        "canonicalExpectedRowSha256": "748f6b415b0819288197a35e231ad7f79dc2507b58cbf2f8919746f41cfd0473",
+        "csvSha256": "41e7101170eb99d4f93faa0cd9f3e76501df82457f8f7d13f209a213cf29f46c",
+        "mismatchRowCount": 0
+      },
+      "browser": {
+        "browserSession": {
+          "username": "a43_f293f2c61d27_admin",
+          "accountSetId": "00000000-0000-0000-0000-000000000001",
+          "accountSetCode": "BLD-TEST",
+          "schemaName": "public"
+        },
+        "listRequest": {
+          "keyword": "XSCKD000301",
+          "page": "1",
+          "pageSize": "200",
+          "view": "header",
+          "module": "SALES",
+          "action": "RED_REVERSE",
+          "operator": "a43_f293f2c61d27_admin",
+          "targetType": "sales_out",
+          "actorType": "USER",
+          "scope": "current",
+          "dateFrom": "2026-10-05",
+          "dateTo": "2026-10-05",
+          "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+        },
+        "exportRequest": {
+          "keyword": "XSCKD000301",
+          "page": "1",
+          "pageSize": "1000",
+          "view": "header",
+          "module": "SALES",
+          "action": "RED_REVERSE",
+          "operator": "a43_f293f2c61d27_admin",
+          "targetType": "sales_out",
+          "actorType": "USER",
+          "scope": "current",
+          "dateFrom": "2026-10-05",
+          "dateTo": "2026-10-05",
+          "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+        },
+        "listRowIds": [
+          "5a5a417f-9177-4e57-a112-53c6b512ef2a"
+        ],
+        "canonicalFieldCount": 18,
+        "renderedListFieldCount": 16,
+        "renderedRowSha256": "cc45b637b8ee977625d6086b38d2bb79069e7abc6fc6a9184e016f79c02921da",
+        "detailRowSha256": "734bdb7383de2ad2cfbde2aff54ab0bd74c4190d42bfbc8ed7435d90ff094291",
+        "downloadFileName": "operation-log-list-export.csv",
+        "downloadedCsvSha256": "64c36a5f05590807b10a6ebbc98d94e23c3ec6112aaf93a2b17842848844a293",
+        "responseCsvSha256": "64c36a5f05590807b10a6ebbc98d94e23c3ec6112aaf93a2b17842848844a293",
+        "screenshot": "verification/playwright/a43-operation-log-export-F293F2C61D27.png"
+      }
+    },
+    "cleanup": {
+      "attempted": true,
+      "browserClosed": true,
+      "logout": {
+        "status": 200,
+        "body": {
+          "ok": true
+        },
+        "postLogoutStatus": 200,
+        "postLogoutAuthenticated": false
+      },
+      "redis": {
+        "captured": {
+          "markerCount": 4,
+          "ownedKeyCount": 1,
+          "expirationMemberCount": 0,
+          "entries": [
+            {
+              "type": "hash",
+              "keyHash": "93b810627fafbb7616877cdd4024837c718d29084c02cf7abaa0f19f8f7b4332",
+              "payloadHash": "7c9b74338afe814188bcba7c5f02fe48405daed232f12c41e1e69e0e971a88fc"
+            },
+            {
+              "type": "marker",
+              "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+              "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+            },
+            {
+              "type": "marker",
+              "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+              "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+            },
+            {
+              "type": "marker",
+              "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+              "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+            },
+            {
+              "type": "marker",
+              "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+              "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+            }
+          ]
+        },
+        "before": {
+          "markerCount": 4,
+          "ownedKeyCount": 0,
+          "expirationMemberCount": 0,
+          "entries": [
+            {
+              "type": "marker",
+              "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+              "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+            },
+            {
+              "type": "marker",
+              "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+              "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+            },
+            {
+              "type": "marker",
+              "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+              "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+            },
+            {
+              "type": "marker",
+              "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+              "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+            }
+          ]
+        },
+        "after": {
+          "markerCount": 4,
+          "ownedKeyCount": 0,
+          "expirationMemberCount": 0,
+          "entries": [
+            {
+              "type": "marker",
+              "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+              "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+            },
+            {
+              "type": "marker",
+              "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+              "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+            },
+            {
+              "type": "marker",
+              "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+              "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+            },
+            {
+              "type": "marker",
+              "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+              "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+            }
+          ]
+        }
+      },
+      "deleted": {
+        "locks": 0,
+        "logs": 11,
+        "outboxEvents": 0,
+        "notificationOutbox": 0,
+        "receivables": 2,
+        "transactions": 4,
+        "outLines": 2,
+        "redHeaders": 1,
+        "outHeaders": 1,
+        "noticeLines": 1,
+        "noticeHeaders": 1,
+        "orderLines": 1,
+        "orderHeaders": 1,
+        "balances": 1,
+        "warehouses": 1,
+        "sessionScopes": 0,
+        "grants": 1,
+        "roles": 1,
+        "users": 1
+      },
+      "residue": {
+        "logs": 0,
+        "locks": 0,
+        "roles": 0,
+        "users": 0,
+        "grants": 0,
+        "balances": 0,
+        "outLines": 0,
+        "warehouse": 0,
+        "orderLines": 0,
+        "outHeaders": 0,
+        "noticeLines": 0,
+        "receivables": 0,
+        "orderHeaders": 0,
+        "outboxEvents": 0,
+        "transactions": 0,
+        "noticeHeaders": 0,
+        "sessionScopes": 0,
+        "notificationOutbox": 0
+      },
+      "errors": [],
+      "removedFailureArtifacts": [],
+      "redisResidue": {
+        "markerCount": 4,
+        "ownedKeyCount": 0,
+        "expirationMemberCount": 0,
+        "entries": [
+          {
+            "type": "marker",
+            "keyHash": "1d99f51efb6ff8d3d4d80ccb8b59ad3ff504516beac1c3474c6c51456dbc14c0",
+            "payloadHash": "f2d252d0314894c149e93a38103b2dfe2e06762982c90e0329da472dc095b9bc"
+          },
+          {
+            "type": "marker",
+            "keyHash": "42262952c8e39ea76729aaf0063583a7c5ba3868cc30419d6adb5e173f421d44",
+            "payloadHash": "bf1fd19867c35135e54c537bdd0d34d1ab4dcf5993db679c8f4582b76bfa03d6"
+          },
+          {
+            "type": "marker",
+            "keyHash": "43727686e088a27a39e1077c82dcd0d355569fe342df2fd9f074883fc7e4b959",
+            "payloadHash": "ff495aa2f0a253c6e0629bc889717e52b80490706c78968fb3a46f89b958d59b"
+          },
+          {
+            "type": "marker",
+            "keyHash": "b5041bffeb5ce240325dbda847cb183a20737c6b292c1a39d47b8e12c28dafd1",
+            "payloadHash": "6a8f2235c8d7f37ef5b34da876638d53444a06f61650ec0859349acf48924685"
+          }
+        ]
+      },
+      "retainedArtifacts": [
+        "verification/playwright/a43-operation-log-export-F293F2C61D27.png"
+      ]
+    },
+    "persistenceErrors": [],
+    "browserDiagnostics": null
+  },
+  "limitations": [
+    "Selected four-script area evidence; does not convert the previous full failure or 135 unexecuted scripts to PASS.",
+    "Existing browser/context close and overall cleanup have no global deadline."
+  ]
+}

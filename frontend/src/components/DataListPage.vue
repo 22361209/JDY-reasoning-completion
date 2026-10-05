@@ -463,7 +463,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, reactive, ref, watch } from "vue";
 import ColumnFilterPopover from "./table/ColumnFilterPopover.vue";
 import ColumnSettingsDialog from "./table/ColumnSettingsDialog.vue";
 import ActionBar from "./ActionBar.vue";
@@ -559,6 +559,8 @@ const presetMessage = ref("");
 const presetName = ref("");
 const selectedPresetId = ref("");
 const operationLogPresets = ref<ListFilterPreset[]>([]);
+let operationLogPresetLoadSerial = 0;
+let operationLogQueryRevision = 0;
 const operationLogDetailOpen = ref(false);
 const operationLogDetailLoading = ref(false);
 const operationLogDetailMessage = ref("");
@@ -608,10 +610,7 @@ const {
   snapshotColumnFilters,
   replaceColumnFilters,
   isFilterActive
-} = useListColumnFilters<ListColumn>(() => {
-  query.page = 1;
-  reload();
-});
+} = useListColumnFilters<ListColumn>(submitQuery);
 const operationLogModules = ["SALES", "PURCHASE", "INVENTORY", "PRODUCTION", "FINANCE", "MASTER", "SYSTEM"];
 const operationLogActions = [
   "AUDIT",
@@ -1168,6 +1167,19 @@ watch(() => query.scope, (scope, previousScope) => {
   });
 }, { flush: "sync" });
 
+// Default presets are suggestions for an untouched query, never a late form reset.
+watch(() => [snapshotOperationLogQuery(), snapshotColumnFilters()], () => {
+  if (isOperationLogList.value) operationLogQueryRevision += 1;
+}, { deep: true, flush: "sync" });
+
+watch(masterListContext, () => {
+  operationLogPresetLoadSerial += 1;
+}, { flush: "sync" });
+
+onUnmounted(() => {
+  operationLogPresetLoadSerial += 1;
+});
+
 onMounted(() => {
   loadDetailViewPreference();
   resetColumns();
@@ -1258,6 +1270,15 @@ function masterListContext() {
 }
 
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value], () => {
+  if (isOperationLogList.value) {
+    operationLogPresets.value = [];
+    selectedPresetId.value = "";
+    presetName.value = "";
+    resetQuery(false);
+    void loadOperationLogPresets(true);
+    void reload();
+    return;
+  }
   if (isKitAnalysisList.value) {
     closeKitDemandSources();
     exportSerial += 1;
@@ -1533,6 +1554,7 @@ function closeKitDemandSources() {
 }
 
 function submitQuery() {
+  if (isOperationLogList.value) operationLogQueryRevision += 1;
   query.page = 1;
   reload();
 }
@@ -1563,17 +1585,21 @@ function restoreCurrentColumnFilters() {
 }
 
 async function loadOperationLogPresets(applyDefault = false) {
+  const serial = ++operationLogPresetLoadSerial;
   if (!isOperationLogList.value) {
     operationLogPresets.value = [];
     selectedPresetId.value = "";
     presetName.value = "";
     return;
   }
+  const context = masterListContext();
+  const revision = operationLogQueryRevision;
   const response = await fetchListPresets(props.listKey);
+  if (serial !== operationLogPresetLoadSerial || context !== masterListContext() || !isOperationLogList.value) return;
   if (response.ok) {
     operationLogPresets.value = response.data;
     persistOperationLogPresets();
-    if (applyDefault) {
+    if (applyDefault && revision === operationLogQueryRevision) {
       const defaultPreset = response.data.find((preset) => preset.isDefault);
       if (defaultPreset) {
         applyOperationLogPreset(defaultPreset, "默认预设已应用");
@@ -1588,12 +1614,13 @@ async function loadOperationLogPresets(applyDefault = false) {
   } catch {
     operationLogPresets.value = [];
   }
-  if (applyDefault) {
+  if (applyDefault && revision === operationLogQueryRevision) {
     reload();
   }
 }
 
 function applyOperationLogPreset(preset: ListFilterPreset, message = "") {
+  operationLogQueryRevision += 1;
   const previousScope = query.scope;
   const migrated = migratePresetStatusFilter(preset);
   Object.assign(query, {
@@ -1620,6 +1647,7 @@ function operationLogPresetKey() {
 }
 
 function resetQuery(shouldReload = true) {
+  if (isOperationLogList.value) operationLogQueryRevision += 1;
   const previousScope = query.scope;
   query.keyword = "";
   query.status = defaultListStatus();
@@ -1720,8 +1748,7 @@ function closeOperationLogDetail() {
 function applyQueryBarDateRange(range: { from: string; to: string }) {
   query.dateFrom = range.from;
   query.dateTo = range.to;
-  query.page = 1;
-  reload();
+  submitQuery();
 }
 
 function toggleDetailView() {

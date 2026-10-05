@@ -1,0 +1,113 @@
+{
+  "kind": "A219_R3_NEW_EVIDENCE_ARCHIVE_CHECK",
+  "checkedAt": "2026-10-05T15:44:29.281015+00:00",
+  "ok": true,
+  "fileCountIncludingIndex": 20,
+  "copiedSourceCount": 17,
+  "sourcePinCount": 7,
+  "findings": [],
+  "files": [
+    {
+      "path": "build/frontend-build-02.json",
+      "bytes": 377,
+      "sha256": "d222f394a18d3c7b0a45f7c5192012380ca7fbdb1cb278f14e28ac574cb1f832"
+    },
+    {
+      "path": "build/frontend-build-02.log",
+      "bytes": 14955,
+      "sha256": "0bf46372b6a6ffb56279a8f9419a36785ef9aebcc13a25eda9c5124e4fb188ab"
+    },
+    {
+      "path": "copy-provenance.json",
+      "bytes": 3720,
+      "sha256": "cb5b251fdf5cb74335134e8895c0bc8ae602d6e98921faaf26ec04cc236f7d1f"
+    },
+    {
+      "path": "goal/acceptance-sample.json",
+      "bytes": 1493,
+      "sha256": "8e28a4b52d141e15ea3e9abc1b4128e7b071068b8f127f29d9cadf5724bfd0d5"
+    },
+    {
+      "path": "goal/final-sample.json",
+      "bytes": 1493,
+      "sha256": "da4e71a8f455cc25a92b922cd6528805e03be0cc6ce18b137eb8efb32cb38a8b"
+    },
+    {
+      "path": "goal/start.json",
+      "bytes": 1493,
+      "sha256": "2179f1a648b2e9c891163b944ed8639435389940b982508244eb1592a08d70f3"
+    },
+    {
+      "path": "offline/a43-barrier-result.json",
+      "bytes": 1195,
+      "sha256": "6fc861a3dc8624e7acc81e97fa326a15bcd1f38f69f690450149675e6d145095"
+    },
+    {
+      "path": "offline/a43-barrier-test.mjs",
+      "bytes": 6694,
+      "sha256": "62c41811e842c1a4ecee3f164393cbfdf98568c68d9a47ca8c1776f10c0618bc"
+    },
+    {
+      "path": "offline/a43-source-applicability.json",
+      "bytes": 1506,
+      "sha256": "c4a2f7250fa28c6fe39f2f19e0333eb49454d8a96e228c02262772daf8b9fdfa"
+    },
+    {
+      "path": "offline/baseline-reproduction.json",
+      "bytes": 627,
+      "sha256": "3e4af7efc101572cc68abfb537cb4ec47a44e01624e4b89f20532340c152996f"
+    },
+    {
+      "path": "offline/preset-contract-final-18.json",
+      "bytes": 1678,
+      "sha256": "031b6102b07d5745eb64b04b3e95a0f21685eaeb17411c51f3887bcd69311ca7"
+    },
+    {
+      "path": "offline/preset-contract-initial-16.json",
+      "bytes": 1518,
+      "sha256": "e43fa7badc41bce09c423457bfa357017568e62cbb13aa0785941e677a8ddd9e"
+    },
+    {
+      "path": "reviews/a43-independent-review.md",
+      "bytes": 9209,
+      "sha256": "afb1db30a95c41d1a554c833fd7c895338faa3d0c5c3f6b5fc7fd6dbf26cb561"
+    },
+    {
+      "path": "reviews/final-evidence-checks.json",
+      "bytes": 7774,
+      "sha256": "1bf9f049e37735f4c1c3c7dfe6587f8c5899c4516c7cacf6e6d8beb2d12faf3e"
+    },
+    {
+      "path": "reviews/final-evidence-review.md",
+      "bytes": 6674,
+      "sha256": "4b61ff4513003bf27c6099cf375e89a7d03bfc61a7b1c9f3e0652821c86c08e2"
+    },
+    {
+      "path": "reviews/ui-independent-review.md",
+      "bytes": 6453,
+      "sha256": "3727477425855eeca45c106a4fdb226b86314b877664e8febf011060c5a29f81"
+    },
+    {
+      "path": "targeted-01/a43-current-result.json",
+      "bytes": 31898,
+      "sha256": "e26ec63e369cb20e5b5a97a0f07bc1cc162e70b83967294bd477a52e9821386a"
+    },
+    {
+      "path": "targeted-01/a43-operation-log-export.png",
+      "bytes": 112626,
+      "sha256": "d75d0039aa113c01a02bb56610af2dd65b6702e856af7585c3c79b7a74fb14b3",
+      "width": 1366,
+      "height": 768
+    },
+    {
+      "path": "targeted-01/safe-summary.json",
+      "bytes": 24133,
+      "sha256": "c3322da40066a1b9a70d3eb747d712f6a122f1511ac16448f44aab74f61df6ac"
+    }
+  ],
+  "boundaries": [
+    "Only this package new evidence checked; no whole repository/security claim.",
+    "Original private parent/log receipts remain local; safe summary binds their SHA.",
+    "PNG also visually inspected by root and independent reviewer."
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "kind": "PURE_EXTRACTED_A43_BARRIER_HELPER_OFFLINE",
+  "sourceSha256": "0ae4e50a88d3adb1b2a8eb1841c4342c7cdaba6741c68a6048fb0cb52d78339b",
+  "count": 8,
+  "ok": true,
+  "tests": [
+    {
+      "name": "holds exact real body until release and keeps fetch limits",
+      "ok": true
+    },
+    {
+      "name": "body readiness does not resolve before real body completion",
+      "ok": true
+    },
+    {
+      "name": "upstream transport failure aborts and remains the observation error",
+      "ok": true
+    },
+    {
+      "name": "nonchallenging default body refuses a vacuous race pass",
+      "ok": true
+    },
+    {
+      "name": "unreleased gate deadline settles through abort",
+      "ok": true
+    },
+    {
+      "name": "fulfill failure and dispose failure are preserved",
+      "ok": true
+    },
+    {
+      "name": "duplicate matching GET cannot bypass held first response",
+      "ok": true
+    },
+    {
+      "name": "exact origin and path; non-GET falls back without gated write",
+      "ok": true
+    }
+  ],
+  "boundary": "Actual source helpers extracted with Babel; fake routes/timers only. No browser/API/DB/Docker, no entire entry execution, no product behavior acceptance."
+}

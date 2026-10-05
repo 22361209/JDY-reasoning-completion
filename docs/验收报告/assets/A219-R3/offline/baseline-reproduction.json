@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "mode": "baseline-reproduction",
+  "component": "frontend/src/components/DataListPage.vue",
+  "sourceSha256": "846b21d0f88a78b5024a88a4b3310f563de045263faf84fd4a7182f92f49e547",
+  "count": 2,
+  "checks": [
+    "Original default response overwrites a user keyword typed while it is pending",
+    "Original stale response applies after leaving and returning to the list"
+  ],
+  "limits": [
+    "Executes extracted actual component functions and actual Vue reactivity watchers with a controlled async preset response; browser, HTTP, tenant authorization and cleanup remain separate real-gate obligations."
+  ]
+}

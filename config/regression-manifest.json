@@ -171,6 +171,10 @@
     ],
     "system": [
       "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "scripts/a43-operation-log-export-regression.mjs",
+      "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
       "scripts/a119-account-set-switch-ui-regression.mjs",
       "scripts/a119-full-isolation-regression.mjs",
       "scripts/a135-public-security-boundary-regression.mjs",

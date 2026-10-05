@@ -1,0 +1,34 @@
+{
+  "kind": "A43_THREE_P2_SOURCE_APPLICABILITY",
+  "previousOfflineResult": "/tmp/a219-r3-a43-barrier-offline-result.json",
+  "previousSourceSha256": "0ae4e50a88d3adb1b2a8eb1841c4342c7cdaba6741c68a6048fb0cb52d78339b",
+  "currentSourceSha256": "b1612215bb942f7dfa1f4d24d1d81be3b74bde4b6773482f57b0c3acb19beaf8",
+  "inverseThreeEditsRecoversExactPreviousSource": true,
+  "helperBodiesUnchanged": true,
+  "helpers": [
+    {
+      "name": "recordPhase",
+      "sha256": "6f40f19d58e1154e5eadd544daed85475f8bb96bd1eba04f5c2eaafc438d5012"
+    },
+    {
+      "name": "observeWithin",
+      "sha256": "27066cd492984f936d708c0d6324df6998958a5f618a5433e8555ef94c88e5f2"
+    },
+    {
+      "name": "deferredObservation",
+      "sha256": "b259a85a575eb4a2afe0a022eed09fd8a511a235d23da1862971fb05b8c0c4dc"
+    },
+    {
+      "name": "createPresetResponseBarrier",
+      "sha256": "d2f2de6b4c44ee594ae12765e15bff00ab615e305d316fa3d72bba1477080e41"
+    }
+  ],
+  "offlineCountCarried": 8,
+  "offlineRerun": false,
+  "changes": [
+    "Register browser response observation only after initial keyword readback and before release.",
+    "Bound new unroute observation at 5000ms, preserving error and continuing closure.",
+    "Print one final short marker on either branch; long success summary links exclusive and compatibility results."
+  ],
+  "boundary": "Source-only comparison, no entry execution or browser/API/DB/Docker. Existing context/browser close and outer cleanup global deadlines remain outside this change."
+}

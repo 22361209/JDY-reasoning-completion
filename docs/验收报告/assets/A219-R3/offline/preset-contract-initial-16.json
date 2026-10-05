@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "mode": "candidate-contract",
+  "component": "frontend/src/components/DataListPage.vue",
+  "sourceSha256": "afaaf080fe40c4b07a3d31f107714a01a18803d2ececa8e58fe7ba992f528fe3",
+  "count": 16,
+  "checks": [
+    "Untouched query gets default and its exact column filters",
+    "Late default preserves user keyword while still loading the available presets",
+    "Editing then restoring the same original value still counts as user intent",
+    "Explicit reset protects even an otherwise untouched empty query",
+    "Explicit query submit protects an unchanged empty filter",
+    "Manual application wins over a late default",
+    "Dates and scope typed while loading remain intact",
+    "A column filter edit is protected",
+    "Adding then removing a column filter is still protected",
+    "The latest request wins over an earlier delayed response",
+    "Leaving then returning to the same list invalidates the older response",
+    "Account switch and return invalidates the older response",
+    "Session change invalidates the older response",
+    "Unmount prevents a late response from mutating state or cache",
+    "Failed load fallback preserves edited filters and does not submit them implicitly",
+    "Non-log context clears the preset UI without fetching"
+  ],
+  "limits": [
+    "Executes extracted actual component functions and actual Vue reactivity watchers with a controlled async preset response; browser, HTTP, tenant authorization and cleanup remain separate real-gate obligations."
+  ]
+}

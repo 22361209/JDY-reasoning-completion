@@ -1,7 +1,7 @@
 import { encodePassword } from "./helpers/password-hash.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
 import { loginApi } from "./helpers/regression-auth.mjs";
@@ -35,6 +35,8 @@ const resultPath = path.join(
   verificationDir,
   faultPhase ? "a43-operation-log-export-regression-fault.json" : "a43-operation-log-export-regression.json"
 );
+const runEvidenceDir = path.join(verificationDir, "a43", runId);
+const runResultPath = path.join(runEvidenceDir, "result.json");
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const jSessionIdPattern = /^[0-9a-f]{32}$/i;
 const redisGlobControlPattern = /[*?\[\]\\]/;
@@ -101,6 +103,12 @@ const evidence = {
   fixtureKey,
   faultPhase: faultPhase || null,
   generatedAt: new Date().toISOString(),
+  resultPath: path.relative(rootDir, runResultPath),
+  phase: "created",
+  timeline: [],
+  presetBarrier: null,
+  browserDiagnostics: null,
+  persistenceErrors: [],
   environment: {},
   fixture: {
     warehouseCode,
@@ -134,6 +142,140 @@ let notificationOutboxSourceSupported = false;
 
 await mkdir(verificationDir, { recursive: true });
 await mkdir(screenshotDir, { recursive: true });
+await mkdir(runEvidenceDir, { recursive: true });
+
+function recordPhase(phase, details = {}) {
+  evidence.phase = phase;
+  evidence.timeline.push({ phase, at: new Date().toISOString(), ...details });
+}
+
+async function observeWithin(promise, timeoutMs, label) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`A43 ${label} exceeded ${timeoutMs}ms`)), timeoutMs);
+      })
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function deferredObservation() {
+  let resolve;
+  let reject;
+  const promise = new Promise((onResolve, onReject) => { resolve = onResolve; reject = onReject; });
+  // The browser may fail before the main path reaches this observation.
+  promise.catch(() => {});
+  return { promise, resolve, reject };
+}
+
+function createPresetResponseBarrier(page) {
+  const received = deferredObservation();
+  const releaseSignal = deferredObservation();
+  const completed = deferredObservation();
+  const tasks = [];
+  const state = {
+    requestCount: 0, requestObserved: false, upstreamBodyComplete: false,
+    released: false, fulfilled: false, browserResponseComplete: false,
+    consumed: false, handlerSettled: false, routeRemoved: false, error: null,
+    cleanupErrors: [], expectedPresetIds: []
+  };
+  evidence.presetBarrier = state;
+  const matchesUrl = (url) => url.origin === new URL(frontendUrl).origin
+    && url.pathname === "/api/list-presets/operation-log-list";
+  const release = (reason) => {
+    if (state.released) return;
+    state.released = true;
+    state.releaseReason = reason;
+    state.releasedAt = new Date().toISOString();
+    releaseSignal.resolve();
+  };
+  const handler = (route) => {
+    const task = (async () => {
+      if (route.request().method() !== "GET") {
+        await route.fallback();
+        return;
+      }
+      state.requestCount += 1;
+      let response;
+      try {
+        assert(state.requestCount === 1, "A43 controlled preset observation requires one exact initialization GET", state.requestCount);
+        state.requestObserved = true;
+        state.requestedAt = new Date().toISOString();
+        recordPhase("preset-request-held");
+        response = await route.fetch({ timeout: 30000, maxRetries: 0, maxRedirects: 0 });
+        const body = await response.body();
+        assert(response.status() === 200, "A43 real preset response must succeed", response.status());
+        const presets = JSON.parse(body.toString("utf8"));
+        assert(Array.isArray(presets) && presets.length > 0 && presets.some((preset) => preset.isDefault),
+          "A43 delayed real response must contain an actual default preset");
+        state.expectedPresetIds = presets.map((preset) => String(preset.id));
+        assert(state.expectedPresetIds.every((id) => id && id !== "undefined"), "A43 real presets must have observable option IDs");
+        state.defaultKeywordDiffers = presets.filter((preset) => preset.isDefault)
+          .some((preset) => String(preset.query?.keyword ?? "") !== artifacts.documents.red.billNo);
+        assert(state.defaultKeywordDiffers, "A43 real default preset must challenge the newly entered bill keyword");
+        state.upstreamStatus = response.status();
+        state.upstreamBodySha256 = createHash("sha256").update(body).digest("hex");
+        state.upstreamBodyComplete = true;
+        state.upstreamBodyCompletedAt = new Date().toISOString();
+        recordPhase("preset-real-body-held");
+        received.resolve();
+        await observeWithin(releaseSignal.promise, 30000, "preset release observation");
+        // Preserve the exact real response; only delivery time is controlled.
+        await route.fulfill({ response });
+        state.fulfilled = true;
+        state.fulfilledAt = new Date().toISOString();
+      } catch (error) {
+        state.error = errorText(error);
+        received.reject(error);
+        completed.reject(error);
+        await route.abort().catch((abortError) => state.cleanupErrors.push({ phase: "route abort", message: errorText(abortError) }));
+      } finally {
+        if (response) {
+          await response.dispose().catch((error) => {
+            state.error ||= errorText(error);
+            state.cleanupErrors.push({ phase: "upstream response dispose", message: errorText(error) });
+          });
+        }
+        state.handlerSettled = true;
+        if (state.error) completed.reject(new Error(state.error));
+        else completed.resolve();
+      }
+    })();
+    tasks.push(task);
+    return task;
+  };
+  return { state, matchesUrl, handler, received, completed, tasks, release };
+}
+
+async function captureBrowserFailure(page, listNetwork, exportNetwork) {
+  const diagnostics = { phase: evidence.phase, capturedAt: new Date().toISOString(), listNetwork, exportNetwork, fields: {}, errors: [] };
+  evidence.browserDiagnostics = diagnostics;
+  const fields = ["list-keyword", "operation-log-module", "operation-log-action", "operation-log-scope", "operation-log-actor-type", "operation-log-operator", "operation-log-target-type"];
+  const values = await Promise.allSettled(fields.map((name) => page.getByTestId(name).inputValue({ timeout: 1500 })));
+  values.forEach((value, index) => {
+    if (value.status === "fulfilled") diagnostics.fields[fields[index]] = value.value;
+    else diagnostics.errors.push({ phase: `read ${fields[index]}`, message: errorText(value.reason) });
+  });
+  try {
+    const dom = await observeWithin(page.locator(".list-filter").evaluate((element) => element.outerHTML, undefined, { timeout: 3000 }), 5000, "failure filter DOM");
+    const domPath = path.join(runEvidenceDir, "failure-filter-dom.html");
+    await writeFile(domPath, dom, { encoding: "utf8", flag: "wx" });
+    diagnostics.domPath = path.relative(rootDir, domPath);
+  } catch (error) {
+    diagnostics.errors.push({ phase: "filter DOM", message: errorText(error) });
+  }
+  try {
+    const screenshotPath = path.join(runEvidenceDir, "failure.png");
+    await page.screenshot({ path: screenshotPath, fullPage: true, timeout: 5000 });
+    diagnostics.screenshot = path.relative(rootDir, screenshotPath);
+  } catch (error) {
+    diagnostics.errors.push({ phase: "failure screenshot", message: errorText(error) });
+  }
+}
 
 function assert(condition, message, details = undefined) {
   if (!condition) {
@@ -1643,28 +1785,37 @@ async function browserParityChecks() {
   let renderedUi = null;
   const listNetwork = { requests: [], responses: [], failures: [] };
   const exportNetwork = { requests: [], responses: [], failures: [] };
+  evidence.browserNetwork = { list: listNetwork, export: exportNetwork };
+  const presetBarrier = createPresetResponseBarrier(page);
+  let browserPrimaryError = null;
+  let browserResult;
+  const recordBrowserCleanupError = (phase, error) => {
+    const failure = { phase, message: errorText(error) };
+    presetBarrier.state.cleanupErrors.push(failure);
+    browserPrimaryError ||= error;
+  };
   page.on("request", (request) => {
     if (new URL(request.url()).pathname === "/api/lists/operation-log-list") {
-      listNetwork.requests.push({ method: request.method(), url: request.url() });
+      listNetwork.requests.push({ at: new Date().toISOString(), method: request.method(), url: request.url() });
     }
     if (new URL(request.url()).pathname === "/api/lists/operation-log-list/export.csv") {
-      exportNetwork.requests.push({ method: request.method(), url: request.url() });
+      exportNetwork.requests.push({ at: new Date().toISOString(), method: request.method(), url: request.url() });
     }
   });
   page.on("response", (response) => {
     if (new URL(response.url()).pathname === "/api/lists/operation-log-list") {
-      listNetwork.responses.push({ status: response.status(), url: response.url() });
+      listNetwork.responses.push({ at: new Date().toISOString(), status: response.status(), url: response.url() });
     }
     if (new URL(response.url()).pathname === "/api/lists/operation-log-list/export.csv") {
-      exportNetwork.responses.push({ status: response.status(), url: response.url() });
+      exportNetwork.responses.push({ at: new Date().toISOString(), status: response.status(), url: response.url() });
     }
   });
   page.on("requestfailed", (request) => {
     if (new URL(request.url()).pathname === "/api/lists/operation-log-list") {
-      listNetwork.failures.push({ url: request.url(), failure: request.failure()?.errorText || "unknown" });
+      listNetwork.failures.push({ at: new Date().toISOString(), url: request.url(), failure: request.failure()?.errorText || "unknown" });
     }
     if (new URL(request.url()).pathname === "/api/lists/operation-log-list/export.csv") {
-      exportNetwork.failures.push({ url: request.url(), failure: request.failure()?.errorText || "unknown" });
+      exportNetwork.failures.push({ at: new Date().toISOString(), url: request.url(), failure: request.failure()?.errorText || "unknown" });
     }
   });
   try {
@@ -1682,11 +1833,48 @@ async function browserParityChecks() {
         && browserSession.body?.tenant?.schemaName === "public",
     "A43 browser must reuse the exact dedicated API session and route", browserSession);
 
+    await page.route(presetBarrier.matchesUrl, presetBarrier.handler);
+    recordPhase("open-operation-log-with-preset-gate");
     await page.getByTestId("module-系统设置").hover();
     await page.getByTestId("query-operation-log-list").click();
     await page.getByTestId("tab-operation-log-list").waitFor({ state: "visible" });
     await ensureOperationLogFilters(page);
+    await observeWithin(presetBarrier.received.promise, 30000, "real preset body observation");
+    recordPhase("preset-held-before-keyword-input");
     await page.getByTestId("list-keyword").fill(artifacts.documents.red.billNo);
+    presetBarrier.state.keywordBeforeRelease = await page.getByTestId("list-keyword").inputValue({ timeout: 10000 });
+    presetBarrier.state.keywordReadAt = new Date().toISOString();
+    assert(presetBarrier.state.keywordBeforeRelease === artifacts.documents.red.billNo,
+      "A43 keyword must be applied while the real default preset response is held", presetBarrier.state.keywordBeforeRelease);
+    recordPhase("keyword-confirmed-before-preset-release");
+    const presetResponsePromise = page.waitForResponse((response) => response.request().method() === "GET"
+      && presetBarrier.matchesUrl(new URL(response.url())), { timeout: 30000 });
+    presetResponsePromise.catch(() => {});
+    presetBarrier.release("keyword-filled-and-read-back");
+    await observeWithin(presetBarrier.completed.promise, 30000, "preset handler completion");
+    const presetResponse = await presetResponsePromise;
+    presetBarrier.state.browserStatus = presetResponse.status();
+    assert(presetResponse.status() === 200, "A43 browser must receive the original successful preset response", presetResponse.status());
+    const presetFinishedError = await observeWithin(presetResponse.finished(), 30000, "preset browser response body");
+    assert(!presetFinishedError, "A43 browser preset response body must finish", presetFinishedError?.message);
+    const browserPresetBody = await observeWithin(presetResponse.body(), 10000, "preset browser body read");
+    assert(createHash("sha256").update(browserPresetBody).digest("hex") === presetBarrier.state.upstreamBodySha256,
+      "A43 delayed preset response must preserve the exact real response bytes");
+    presetBarrier.state.browserResponseComplete = true;
+    presetBarrier.state.browserResponseCompletedAt = new Date().toISOString();
+    await page.waitForFunction((expectedIds) => {
+      const select = document.querySelector('[data-testid="operation-log-preset-select"]');
+      const ids = select ? [...select.querySelectorAll("option")].map((option) => option.value).filter(Boolean).sort() : [];
+      return JSON.stringify(ids) === JSON.stringify([...expectedIds].sort());
+    }, presetBarrier.state.expectedPresetIds, { timeout: 30000 });
+    presetBarrier.state.consumed = true;
+    presetBarrier.state.consumedAt = new Date().toISOString();
+    presetBarrier.state.keywordAfterConsumption = await page.getByTestId("list-keyword").inputValue({ timeout: 10000 });
+    assert(presetBarrier.state.keywordAfterConsumption === artifacts.documents.red.billNo,
+      "A43 consumed late default preset must preserve the already entered bill keyword", presetBarrier.state.keywordAfterConsumption);
+    assert(!presetBarrier.state.error && presetBarrier.state.requestCount === 1,
+      "A43 real preset barrier must complete exactly once without a hidden route error", presetBarrier.state);
+    recordPhase("late-preset-consumed-keyword-preserved");
     await page.getByTestId("operation-log-module").selectOption("SALES");
     await page.getByTestId("operation-log-action").selectOption("RED_REVERSE");
     await page.getByTestId("operation-log-scope").selectOption("current");
@@ -1714,6 +1902,7 @@ async function browserParityChecks() {
       throw new Error(`A43 UI list did not produce the exact response: ${errorText(error)}; network=${JSON.stringify(listNetwork)}`);
     }
     assert(listResponse.status() === 200, "A43 exact UI list response must return 200", listResponse.status());
+    recordPhase("exact-operation-log-list-response", { url: listResponse.url() });
     uiRequest = assertExactOperationLogQuery(listResponse.url(), artifacts.documents.red.billNo, "A43 UI list response");
     uiListBody = await listResponse.json();
     assertExactRedList(uiListBody.rows, "A43 UI response");
@@ -1726,6 +1915,7 @@ async function browserParityChecks() {
     await page.getByTestId("vxe-list-table").getByText(artifacts.documents.red.billNo).waitFor({ state: "visible" });
     renderedUi = await assertRenderedOperationLogFields(page);
 
+    recordPhase("operation-log-detail-parity");
     const detailPath = `/api/lists/operation-log-list/rows/${encodeURIComponent(artifacts.redReverseLogId)}`;
     const detailResponsePromise = page.waitForResponse((response) => {
       if (response.request().method() !== "GET") return false;
@@ -1761,6 +1951,7 @@ async function browserParityChecks() {
     await page.getByTestId("operation-log-detail-close").click();
     await drawer.waitFor({ state: "hidden" });
 
+    recordPhase("operation-log-download-parity");
     await page.getByTestId("list-more-actions").hover();
     const exportResponsePromise = page.waitForResponse(
       (response) => matchesExactOperationLogResponse(response, "/api/lists/operation-log-list/export.csv", artifacts.documents.red.billNo),
@@ -1798,8 +1989,9 @@ async function browserParityChecks() {
     const screenshotName = `a43-operation-log-export-${runToken}.png`;
     const screenshotPath = path.join(screenshotDir, screenshotName);
     artifacts.browser.screenshots.push(screenshotPath);
+    recordPhase("operation-log-success-screenshot");
     await page.screenshot({ path: screenshotPath, fullPage: true });
-    return {
+    browserResult = {
       browserSession: {
         username: browserSession.body.user.username,
         accountSetId: browserSession.body.tenant.id,
@@ -1818,14 +2010,37 @@ async function browserParityChecks() {
       responseCsvSha256: digest(responseCsv),
       screenshot: `verification/playwright/${screenshotName}`
     };
+  } catch (error) {
+    browserPrimaryError = error;
+    evidence.browserFailurePhase = evidence.phase;
+    await captureBrowserFailure(page, listNetwork, exportNetwork).catch((diagnosticError) => {
+      evidence.browserDiagnostics ||= { errors: [] };
+      evidence.browserDiagnostics.errors.push({ phase: "failure capture", message: errorText(diagnosticError) });
+    });
   } finally {
-    await context.close().catch(() => {});
-    await browser.close();
-    evidence.cleanup.browserClosed = true;
-    artifacts.browser.browser = null;
-    artifacts.browser.context = null;
-    artifacts.browser.page = null;
+    presetBarrier.release("browser-finally");
+    await observeWithin(page.unroute(presetBarrier.matchesUrl, presetBarrier.handler), 5000, "remove preset route")
+      .then(() => { presetBarrier.state.routeRemoved = true; })
+      .catch((error) => recordBrowserCleanupError("remove preset route", error));
+    await observeWithin(Promise.allSettled(presetBarrier.tasks), 5000, "preset handler drain before close")
+      .catch((error) => recordBrowserCleanupError("preset handler drain before close", error));
+    await context.close().catch((error) => recordBrowserCleanupError("browser context close", error));
+    await browser.close().then(() => {
+      evidence.cleanup.browserClosed = true;
+      artifacts.browser.browser = null;
+      artifacts.browser.context = null;
+      artifacts.browser.page = null;
+    }).catch((error) => recordBrowserCleanupError("browser close", error));
+    const settled = await observeWithin(Promise.allSettled(presetBarrier.tasks), 5000, "preset handler drain after close")
+      .catch((error) => { recordBrowserCleanupError("preset handler drain after close", error); return null; });
+    presetBarrier.state.handlersDrained = settled !== null;
+    for (const task of settled ?? []) {
+      if (task.status === "rejected") recordBrowserCleanupError("preset route task", task.reason);
+    }
+    if (presetBarrier.state.error) browserPrimaryError ||= new Error(presetBarrier.state.error);
   }
+  if (browserPrimaryError) throw browserPrimaryError;
+  return browserResult;
 }
 
 async function closeRunSession() {
@@ -2396,12 +2611,18 @@ async function cleanup() {
 async function main() {
   assert(["", "after-red-audit"].includes(faultPhase),
     `A43_FAULT_PHASE only accepts after-red-audit, got ${JSON.stringify(faultPhase)}`);
+  recordPhase("prepare-route");
   await prepareRoute();
+  recordPhase("create-owned-identity");
   createRunIdentity();
+  recordPhase("establish-owned-session");
   await establishRunSession();
   controlledWriteAuthorized = true;
+  recordPhase("create-owned-warehouse-and-seed");
   evidence.checks.seed = await createUniqueWarehouseAndSeed();
+  recordPhase("create-real-red-reverse-chain");
   evidence.checks.lifecycle = await createRedReverseChain();
+  recordPhase("verify-posted-snapshots");
   const documents = validateDocumentSnapshot(documentSnapshot());
   const inventory = validateInventorySnapshot(inventorySnapshot());
   const receivables = validateReceivableSnapshot(receivableSnapshot());
@@ -2423,49 +2644,94 @@ async function main() {
     throw new Error(`A43_FAULT_INJECTED_AFTER_RED_AUDIT:${runId}`);
   }
 
+  recordPhase("api-list-export-parity");
   evidence.checks.api = await apiParityChecks();
+  recordPhase("browser-list-export-parity");
   evidence.checks.browser = await browserParityChecks();
+  recordPhase("business-complete");
 }
 
 let failed = false;
+let finalResultSummary = null;
 try {
   await main();
 } catch (error) {
   failed = true;
   primaryError = error;
+  evidence.failurePhase = evidence.browserFailurePhase ?? evidence.phase;
   evidence.failure = { message: errorText(error), stack: safeStack(error) };
 } finally {
+  recordPhase("cleanup");
   try {
     await cleanup();
   } catch (cleanupError) {
     if (!failed) {
       failed = true;
       primaryError = cleanupError;
+      evidence.failurePhase = "cleanup";
       evidence.failure = { message: errorText(cleanupError), stack: safeStack(cleanupError) };
     } else {
       evidence.failure.cleanup = errorText(cleanupError);
     }
   }
-  if (failed) {
-    for (const filePath of artifacts.browser?.screenshots ?? []) {
-      try {
-        await unlink(filePath);
-        evidence.cleanup.removedFailureArtifacts.push(path.relative(rootDir, filePath));
-      } catch (error) {
-        if (error?.code !== "ENOENT") evidence.cleanup.errors.push({ phase: "failure artifact cleanup", message: errorText(error) });
-      }
-    }
-  }
+  // Keep current-run failure diagnostics and any completed business screenshot.
+  evidence.cleanup.retainedArtifacts = (artifacts.browser?.screenshots ?? []).map((filePath) => path.relative(rootDir, filePath));
   evidence.ok = !failed;
   evidence.completedAt = new Date().toISOString();
-  await writeFile(resultPath, serializeEvidenceForPersistence(), "utf8");
+  recordPhase("result-persistence");
+  const recordPersistenceError = (phase, error) => {
+    evidence.persistenceErrors.push({ phase, message: errorText(error) });
+    if (!failed) {
+      failed = true;
+      primaryError = error;
+      evidence.failurePhase = phase;
+      evidence.failure = { message: errorText(error), stack: safeStack(error) };
+    }
+    evidence.ok = false;
+  };
+  // Write compatibility first so the exclusive run result also records its failure.
+  try {
+    await writeFile(resultPath, serializeEvidenceForPersistence(), "utf8");
+  } catch (error) {
+    recordPersistenceError("compatibility result persistence", error);
+  }
+  let runResultSaved = false;
+  try {
+    await writeFile(runResultPath, serializeEvidenceForPersistence(), { encoding: "utf8", flag: "wx" });
+    runResultSaved = true;
+  } catch (error) {
+    recordPersistenceError("exclusive run result persistence", error);
+    // Never replace an existing run result, even when this fallback also fails.
+    try {
+      await writeFile(resultPath, serializeEvidenceForPersistence(), "utf8");
+    } catch (fallbackError) {
+      recordPersistenceError("compatibility failure result persistence", fallbackError);
+    }
+  }
+  finalResultSummary = {
+    kind: "A43_RUN_RESULT",
+    runId,
+    ok: evidence.ok,
+    resultPath: path.relative(rootDir, runResultPath),
+    resultSaved: runResultSaved,
+    compatibilityResultPath: path.relative(rootDir, resultPath),
+    failurePhase: evidence.failurePhase ?? null,
+    cleanup: {
+      attempted: evidence.cleanup.attempted,
+      browserClosed: evidence.cleanup.browserClosed,
+      errorCount: evidence.cleanup.errors.length,
+      residue: evidence.cleanup.residue,
+      routeHandlersDrained: evidence.presetBarrier?.handlersDrained ?? null,
+      routeErrorCount: evidence.presetBarrier?.cleanupErrors.length ?? 0
+    },
+    persistenceErrorCount: evidence.persistenceErrors.length
+  };
 }
 
-if (failed) throw new Error(errorText(primaryError));
-
-console.log(JSON.stringify({
+if (!failed) console.log(JSON.stringify({
   ok: true,
-  resultPath: path.relative(rootDir, resultPath),
+  resultPath: path.relative(rootDir, runResultPath),
+  compatibilityResultPath: path.relative(rootDir, resultPath),
   runId,
   warehouseCode,
   orderNo: artifacts.documents.order.billNo,
@@ -2477,3 +2743,6 @@ console.log(JSON.stringify({
   browser: evidence.checks.browser,
   cleanup: evidence.cleanup.residue
 }, null, 2));
+
+console.log(JSON.stringify(finalResultSummary));
+if (failed) throw new Error(errorText(primaryError));

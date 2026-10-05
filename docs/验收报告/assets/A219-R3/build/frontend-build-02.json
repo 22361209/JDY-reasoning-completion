@@ -1,0 +1,13 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "startedAt": "2026-10-05T15:13:02.735835+00:00",
+  "finishedAt": "2026-10-05T15:13:08.499216+00:00",
+  "durationSeconds": 5.763,
+  "exitCode": 0,
+  "componentSha256": "52f66cd7e83dd87591233ad3d81787abbc59bb3e34207c5d0f6434c552783696",
+  "logSha256": "0bf46372b6a6ffb56279a8f9419a36785ef9aebcc13a25eda9c5124e4fb188ab"
+}

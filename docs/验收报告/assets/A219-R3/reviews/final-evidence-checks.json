@@ -1,0 +1,237 @@
+{
+  "kind": "A219_R3_FINAL_EVIDENCE_READONLY_REVIEW",
+  "parentRunId": "98df2f27f7d341ee99922aa084b7551d",
+  "childRunId": "f293f2c6-1d27-4d15-8aa0-111f171c478e",
+  "ok": true,
+  "count": 17,
+  "checks": [
+    {
+      "name": "parent identity and terminal wrapper",
+      "ok": true,
+      "evidence": {
+        "runId": "98df2f27f7d341ee99922aa084b7551d",
+        "code": 0,
+        "publishedCurrent": true
+      }
+    },
+    {
+      "name": "exact ordered four scripts pass",
+      "ok": true,
+      "evidence": {
+        "scripts": [
+          "scripts/a43-operation-log-export-regression.mjs",
+          "scripts/a44-operation-log-filter-preset-regression.mjs",
+          "scripts/a45-operation-log-shared-preset-regression.mjs",
+          "scripts/a49-operation-log-default-readonly-preset-regression.mjs"
+        ],
+        "total": 4,
+        "badCount": 0
+      }
+    },
+    {
+      "name": "seven current source pins",
+      "ok": true,
+      "evidence": {
+        "count": 7,
+        "a43": "b1612215bb942f7dfa1f4d24d1d81be3b74bde4b6773482f57b0c3acb19beaf8"
+      }
+    },
+    {
+      "name": "summary parent source hashes",
+      "ok": true,
+      "evidence": {
+        "intent.json": "e33435fa33ed97e2f20930e5d87a05c6e29fe987b6851d6e5c54f6e074bf4a56",
+        "result.json": "8c0790816329ffd681a60a5bbd3d7fc130894aae9973179d4cef66afc280719e",
+        "parent-result.json": "d897b41e8102957480bc458ef653111857eecff3be5a4756698d6c7abe55d903"
+      }
+    },
+    {
+      "name": "eight parent closure facts",
+      "ok": true,
+      "evidence": {
+        "auxiliaryFixturesClosed": true,
+        "processOwnershipComplete": true,
+        "dockerLeaseComplete": true,
+        "executionIntegrityComplete": true,
+        "suiteIdentityCleanupOk": true,
+        "secretScanOk": true,
+        "secretResidueFree": true,
+        "postflightOk": true
+      }
+    },
+    {
+      "name": "parent lock release committed",
+      "ok": true,
+      "evidence": {
+        "directParent": {
+          "releasePrepared": true,
+          "releaseCommitted": true
+        },
+        "absenceAtSummaryInspection": true,
+        "inspectedAt": "2026-10-05T15:36:47.186777+00:00"
+      }
+    },
+    {
+      "name": "last retained stdout marker binds exclusive child",
+      "ok": true,
+      "evidence": {
+        "stdoutTailChars": 4000,
+        "markerChars": 697,
+        "runId": "f293f2c6-1d27-4d15-8aa0-111f171c478e",
+        "resultPath": "verification/a43/f293f2c6-1d27-4d15-8aa0-111f171c478e/result.json"
+      }
+    },
+    {
+      "name": "exclusive original equals captured child result",
+      "ok": true,
+      "evidence": {
+        "sha256": "e26ec63e369cb20e5b5a97a0f07bc1cc162e70b83967294bd477a52e9821386a"
+      }
+    },
+    {
+      "name": "wrapper parent child chronology",
+      "ok": true,
+      "evidence": {
+        "orderedTimes": [
+          "2026-10-05T15:31:44.362Z",
+          "2026-10-05T15:31:45.911Z",
+          "2026-10-05T15:32:30.028Z",
+          "2026-10-05T15:32:32.034Z",
+          "2026-10-05T15:34:40.262Z",
+          "2026-10-05T15:34:42.221Z",
+          "2026-10-05T15:36:42.250Z",
+          "2026-10-05T15:36:43.095Z"
+        ],
+        "wrapperSeconds": 298.733,
+        "childDurationMs": 132193
+      }
+    },
+    {
+      "name": "real response held until first keyword readback then consumed",
+      "ok": true,
+      "evidence": {
+        "orderedTimes": [
+          "2026-10-05T15:32:58.976Z",
+          "2026-10-05T15:32:59.008Z",
+          "2026-10-05T15:32:59.013Z",
+          "2026-10-05T15:32:59.014Z",
+          "2026-10-05T15:32:59.014Z",
+          "2026-10-05T15:32:59.070Z",
+          "2026-10-05T15:32:59.078Z"
+        ],
+        "keyword": "XSCKD000301",
+        "upstreamBodySha256": "8e6e444bbd2a082b737e5ab682bd902e32c407cf5eaee606514720d7f27665d9",
+        "expectedOptionCount": 1
+      }
+    },
+    {
+      "name": "API UI list export exact business query",
+      "ok": true,
+      "evidence": {
+        "keyword": "XSCKD000301",
+        "scope": "current",
+        "actorType": "USER",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "operator": "a43_f293f2c61d27_admin",
+        "targetType": "sales_out",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      }
+    },
+    {
+      "name": "same single row and canonical coverage",
+      "ok": true,
+      "evidence": {
+        "rowIds": [
+          "5a5a417f-9177-4e57-a112-53c6b512ef2a"
+        ],
+        "canonicalFields": 18,
+        "renderedListFields": 16,
+        "detailRowSha256": "734bdb7383de2ad2cfbde2aff54ab0bd74c4190d42bfbc8ed7435d90ff094291",
+        "basis": "Successful reviewed source checks detail values and each CSV field against the same canonical DB row; payload types do not share a common raw hash."
+      }
+    },
+    {
+      "name": "exact browser download bytes equal export response",
+      "ok": true,
+      "evidence": {
+        "downloadedCsvSha256": "64c36a5f05590807b10a6ebbc98d94e23c3ec6112aaf93a2b17842848844a293",
+        "responseCsvSha256": "64c36a5f05590807b10a6ebbc98d94e23c3ec6112aaf93a2b17842848844a293",
+        "apiTextCsvSha256": "41e7101170eb99d4f93faa0cd9f3e76501df82457f8f7d13f209a213cf29f46c",
+        "boundary": "API text CSV digest is different; semantic canonical-field checks passed. Do not claim three raw byte hashes equal."
+      }
+    },
+    {
+      "name": "network completed without recorded failures",
+      "ok": true,
+      "evidence": {
+        "list": {
+          "requests": 4,
+          "responses": 4,
+          "failures": 0
+        },
+        "export": {
+          "requests": 1,
+          "responses": 1,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "name": "A43 clean termination persistence and residue",
+      "ok": true,
+      "evidence": {
+        "businessResidueKinds": 18,
+        "cleanupErrorCount": 0,
+        "routeErrorCount": 0,
+        "persistenceErrorCount": 0,
+        "matchingMarkerCount": 4,
+        "retainedArtifacts": [
+          "verification/playwright/a43-operation-log-export-F293F2C61D27.png"
+        ]
+      }
+    },
+    {
+      "name": "parent invocation ledgers sealed and balanced",
+      "ok": true,
+      "evidence": {
+        "allFourSealed": true,
+        "a43DockerCompleted": 124
+      }
+    },
+    {
+      "name": "screenshot file bound to child",
+      "ok": true,
+      "evidence": {
+        "path": "verification/playwright/a43-operation-log-export-F293F2C61D27.png",
+        "bytes": 112626,
+        "sha256": "d75d0039aa113c01a02bb56610af2dd65b6702e856af7585c3c79b7a74fb14b3",
+        "width": 1366,
+        "height": 768
+      }
+    }
+  ],
+  "visualInspection": {
+    "tool": "view_image",
+    "performed": true,
+    "visibleKeyword": "XSCKD000301",
+    "visibleRowBusinessNumber": "XSCKD000301",
+    "visibleCount": "共1条",
+    "visibleExportSuccess": "引出文件已生成",
+    "limitations": [
+      "More menu partially covers the left date/header area.",
+      "Operator field and top-right user label are visually clipped.",
+      "Preset dropdown is collapsed and shows placeholder; loaded option IDs come from runtime DOM assertion.",
+      "Detail drawer and raw CSV are not visible in this final screenshot."
+    ]
+  },
+  "boundary": [
+    "Existing evidence reads and hashes only; no application/test/service/API/DB/browser execution.",
+    "Failure diagnostics and persistence IO-failure branches not triggered by this successful run.",
+    "Previous full FAIL and 135 unexecuted items unchanged.",
+    "Existing browser/context close and overall cleanup retain no global deadline.",
+    "Suite identity is retained disabled tombstone; runtime access cleaned, not principal deletion."
+  ]
+}
