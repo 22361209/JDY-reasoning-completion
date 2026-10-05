@@ -90,10 +90,39 @@ function errorText(error) {
 
 function deferred() {
   let resolve;
+  let resolved = false;
   const promise = new Promise((done) => {
-    resolve = done;
+    resolve = () => { resolved = true; done(); };
   });
-  return { promise, resolve };
+  return { promise, resolve, get resolved() { return resolved; } };
+}
+
+async function waitForObserved(signal, label) {
+  let timer;
+  try {
+    await Promise.race([signal.promise, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`timed out waiting for ${label}`)), 10000);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function completeObservedResponse(gate, route) {
+  if (!gate) return;
+  try {
+    if (gate.waitForBrowserBody) {
+      const response = await route.request().response();
+      assert(response, "observed mock request must receive a browser response");
+      const failure = await response.finished();
+      assert(!failure, "observed mock response body must finish", failure);
+    }
+  } catch (error) {
+    gate.completionError = errorText(error);
+  } finally {
+    gate.requestFailure = route.request().failure()?.errorText ?? null;
+    gate.completed.resolve();
+  }
 }
 
 function listPayload(rows, url) {
@@ -340,8 +369,10 @@ const evidence = {
 };
 
 let browser;
+let page;
 let primaryError;
 let closeError;
+let phase = "login";
 let bomMode = "success";
 let productListGate = null;
 let salesPriceGate = null;
@@ -349,13 +380,15 @@ let bulkPriceGate = null;
 let mockSalesOrderPayload = null;
 let outsourcingDetailGate = null;
 let bomRaceGate = null;
+let newerPasteWarehouse = null;
 
 try {
   browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1803, height: 960 } });
-  const page = await context.newPage();
+  page = await context.newPage();
   await page.goto(frontendUrl, { waitUntil: "networkidle" });
   await loginAsAdmin(page);
+  phase = "selector-baseline";
 
   await page.route("**/api/**", async (route) => {
     const request = route.request();
@@ -458,7 +491,7 @@ try {
           defaultPrice: { available: true, value: 55, source: "A186" }
         }]))
       });
-      gate?.completed.resolve();
+      await completeObservedResponse(gate, route);
       return;
     }
     if (request.method() === "GET" && url.pathname === `/api/outsourcing/work-orders/${outsourcingSource.billNo}`) {
@@ -512,7 +545,7 @@ try {
       }
       const rows = bomMode === "emptyFull" ? [raceProductB] : [product, raceProductA, raceProductB];
       await fulfillJson(route, candidateListPayload(rows, url));
-      gated?.completed.resolve();
+      await completeObservedResponse(gated, route);
       return;
     }
     if (url.pathname === "/api/lists/customer-master-list") {
@@ -521,7 +554,12 @@ try {
     }
     if (url.pathname === "/api/lists/warehouse-master-selector") {
       evidence.requests.warehouseLists += 1;
+      const filters = JSON.parse(url.searchParams.get("columnFilters") || "{}");
+      const observed = newerPasteWarehouse && filters.code?.operator === "等于"
+        && filters.code?.value === newerPasteWarehouse.code ? newerPasteWarehouse : null;
+      observed?.started.resolve();
       await fulfillJson(route, candidateListPayload(warehouses, url));
+      await completeObservedResponse(observed, route);
       return;
     }
     if (url.pathname === "/api/lists/bom-list") {
@@ -686,10 +724,12 @@ try {
   await selectInlineParty(page, "sales");
   assert(await structuredPaste(page, "sales-line-product", `${product.code}\tCK-001\t1\t10`), "bulk-then-paste setup must create one priced row");
   await page.getByText("已粘贴 1 行分录").waitFor({ state: "visible", timeout: 10000 });
+  phase = "older-bulk-newer-paste";
+  evidence.pasteRace = { expected: { productCode: product.code, warehouseCode: "CK-002", qty: 2, price: 66 } };
   const olderBulkStarted = deferred();
   const olderBulkRelease = deferred();
   const olderBulkCompleted = deferred();
-  bulkPriceGate = { started: olderBulkStarted, release: olderBulkRelease, completed: olderBulkCompleted };
+  bulkPriceGate = { started: olderBulkStarted, release: olderBulkRelease, completed: olderBulkCompleted, waitForBrowserBody: true };
   await page.getByTestId("entry-column-bulk-unitPrice").click();
   await page.getByTestId("entry-bulk-price-ok").click();
   await olderBulkStarted.promise;
@@ -700,21 +740,40 @@ try {
     keyword: "",
     started: newerPasteStarted,
     release: newerPasteRelease,
-    completed: newerPasteCompleted
+    completed: newerPasteCompleted,
+    waitForBrowserBody: true
   };
+  newerPasteWarehouse = { code: "CK-002", started: deferred(), completed: deferred(), waitForBrowserBody: true };
   assert(await structuredPaste(page, "sales-line-product", `${product.code}\tCK-002\t2\t66`), "newer structured paste must start while bulk price is pending");
   await newerPasteStarted.promise;
   olderBulkRelease.resolve();
-  await olderBulkCompleted.promise;
+  await waitForObserved(olderBulkCompleted, "older bulk response body");
+  assert(!bulkPriceGate.completionError, "older bulk response must complete", bulkPriceGate.completionError);
+  evidence.pasteRace.olderBulkCompleted = true;
   newerPasteRelease.resolve();
-  await newerPasteCompleted.promise;
+  await waitForObserved(newerPasteCompleted, "newer paste product response body");
+  assert(!productListGate.completionError, "newer paste product response must complete", productListGate.completionError);
+  evidence.pasteRace.productResponseCompleted = true;
+  await waitForObserved(newerPasteWarehouse.completed, "newer paste exact warehouse response body");
+  assert(newerPasteWarehouse.started.resolved && !newerPasteWarehouse.completionError,
+    "newer paste exact warehouse response must complete", newerPasteWarehouse.completionError);
+  evidence.pasteRace.warehouseResponseCompleted = true;
+  await page.waitForFunction((expected) => {
+    const value = (field) => document.querySelector(`[data-testid="sales-line-${field}"]`)?.value;
+    return value("product") === expected.productCode && value("warehouse") === expected.warehouseCode
+      && Number(value("qty")) === expected.qty && Number(value("price")) === expected.price;
+  }, evidence.pasteRace.expected, { timeout: 10000 });
   await settleUi(page);
   assert(await page.getByTestId("sales-line-product").inputValue() === product.code, "newer paste must preserve its material after older bulk result");
   assert(await page.getByTestId("sales-line-warehouse").inputValue() === "CK-002", "newer paste warehouse must win over older bulk result");
   assert(Number(await page.getByTestId("sales-line-qty").inputValue()) === 2, "newer paste quantity must win over older bulk result");
   assert(Number(await page.getByTestId("sales-line-price").inputValue()) === 66, "newer paste price must win over older bulk result");
+  evidence.pasteRace.actual = await lineSnapshot(page, "sales");
+  evidence.pasteRace.formApplied = true;
   bulkPriceGate = null;
   productListGate = null;
+  newerPasteWarehouse = null;
+  phase = "remaining-selector-and-bom";
 
   await page.getByTestId("save-sales-order").click();
   await page.waitForFunction((billNo) => document.querySelector('[data-testid="sales-bill-no"]')?.value === billNo,
@@ -1077,13 +1136,59 @@ try {
 } catch (error) {
   primaryError = error;
   evidence.error = errorText(error);
+  evidence.failurePhase = phase;
+  if (page && !page.isClosed() && phase !== "login") {
+    evidence.diagnosticErrors = [];
+    const fields = ["product", "warehouse", "qty", "price"];
+    const values = await Promise.allSettled(fields.map((field) =>
+      page.getByTestId(`sales-line-${field}`).inputValue({ timeout: 1500 })));
+    evidence.failureLine = Object.fromEntries(values.map((value, index) => {
+      if (value.status === "rejected") evidence.diagnosticErrors.push({ step: fields[index], error: errorText(value.reason) });
+      return [fields[index], value.status === "fulfilled" ? value.value : null];
+    }));
+    const basename = `a186-failure-${runShort}`;
+    evidence.failureArtifacts = {};
+    const captures = [
+      ["dom", `${basename}.txt`, async () => writeFile(path.join(screenshotDir, `${basename}.txt`),
+        await page.locator("body").ariaSnapshot({ timeout: 5000 }))],
+      ["screenshot", `${basename}.png`, () => page.screenshot({
+        path: path.join(screenshotDir, `${basename}.png`), fullPage: true, timeout: 5000 })]
+    ];
+    for (const [step, file, capture] of captures) {
+      try {
+        await capture();
+        evidence.failureArtifacts[step] = `verification/playwright/${file}`;
+      } catch (diagnosticError) {
+        evidence.diagnosticErrors.push({ step, error: errorText(diagnosticError) });
+      }
+    }
+  }
 } finally {
+  const gates = { productListGate, salesPriceGate, bulkPriceGate, outsourcingDetailGate, bomRaceGate, newerPasteWarehouse };
+  const gateFacts = () => Object.fromEntries(Object.entries(gates).filter(([, gate]) => gate).map(([name, gate]) => [name, {
+    started: gate.started.resolved, responseObservationSettled: gate.completed.resolved,
+    completionError: gate.completionError ?? null, requestFailure: gate.requestFailure ?? null,
+    releaseRequested: gate.release?.resolved ?? null
+  }]));
+  evidence.mockGateCleanup = { beforeClose: gateFacts() };
+  for (const gate of Object.values(gates)) gate?.release?.resolve();
   try {
     await browser?.close();
+    evidence.browserClosed = true;
   } catch (error) {
     closeError = error;
+    evidence.ok = false;
+    evidence.browserClosed = false;
+    evidence.browserCloseError = errorText(error);
   }
+  evidence.mockGateCleanup.afterClose = gateFacts();
   evidence.completedAt = new Date().toISOString();
+  // Suite cleanup restores pre-existing generic reports. Retain this run's
+  // complete evidence independently of the parent's bounded stdout tail.
+  const runDirectory = path.join(verificationDir, "a186", runId);
+  evidence.resultPath = path.relative(rootDir, path.join(runDirectory, "result.json"));
+  await mkdir(runDirectory, { recursive: true });
+  await writeFile(path.join(rootDir, evidence.resultPath), JSON.stringify(evidence, null, 2), { flag: "wx" });
   await writeFile(resultPath, JSON.stringify(evidence, null, 2));
 }
 

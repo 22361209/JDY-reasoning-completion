@@ -1,0 +1,65 @@
+{
+  "runId": "15423a8a60af4c15872f55e5429ba272",
+  "ok": false,
+  "total": 1,
+  "expectedTotal": 2,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 1,
+  "startedAt": "2026-10-05T14:02:40.345Z",
+  "finishedAt": "2026-10-05T14:05:22.140Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "terminationSignal": null,
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "label": "targeted-02",
+  "sourceFiles": {
+    "intent.json": "ec249683740982d1d568a06f4da4c0667fca6cdd33619b20d4e221becc3841fe",
+    "result.json": "9664ca8181bb60698dea6ceb3cd8f193fb87c13801e6b9929e7af463e359b011",
+    "parent-result.json": "605c0d3da7ba31d52de221fb58679e823b1f40939ca75fc8666b5e5e7bf094a6"
+  },
+  "sourcePins": {
+    "scripts/a172-purchase-planning-concurrency-regression.mjs": "ee224b201ab64997e81470c681eddc974edd872463e6a76e3ab16c395a10a444",
+    "scripts/a186-selector-bom-regression.mjs": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac"
+  },
+  "closures": {
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true
+  },
+  "canonicalSuiteLockAbsentAtInspection": true,
+  "inspectedAt": "2026-10-05T14:06:52.992350+00:00",
+  "results": [
+    {
+      "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 101522,
+      "startedAt": "2026-10-05T14:03:23.678Z",
+      "finishedAt": "2026-10-05T14:05:05.200Z",
+      "sharedStateInvariantError": null,
+      "childResult": {
+        "path": "verification/a172/3ec34c9517da2fe5/result.json",
+        "sha256": "bf0a8cb6a5eaeb3a7beadc6f2e2273a0c6dc7c7ff5721444b62b8bb22445bc48",
+        "runId": "3ec34c9517da2fe5",
+        "association": "Unique result in exact parent child time interval, matching selected script/source and isolated serial execution.",
+        "sourcePinsMatch": true,
+        "ok": false,
+        "failure": {
+          "name": "AssertionError",
+          "message": "The expression evaluated to a falsy value:\n\n  barrierAssert(reverse.pid !== audit.pid && reverse.pid !== holder.pid && reverse.backendStart && reverse.transactionId)\n"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "at": "2026-10-05T13:44:52.342Z",
+  "sourceSha256": "6ee0e1be515731f2cc4843af5a5c27ed480e1a00f3a097bd7f41b26c45f7f639",
+  "checks": [
+    "response fulfillment alone does not complete a pending browser body",
+    "body completion publishes success exactly through observed gate",
+    "missing-response settles observation while retaining a failure",
+    "failed-body settles observation while retaining a failure",
+    "an already-complete observation resolves",
+    "missing observation times out at the declared boundary without a live timer",
+    "all 88 original assert calls retained verbatim"
+  ],
+  "originalAssertCalls": 88,
+  "scope": "Pure offline execution of the actual control functions; no browser, API, database or Docker execution."
+}

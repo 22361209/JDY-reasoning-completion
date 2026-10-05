@@ -1,0 +1,311 @@
+{
+  "mode": "winner",
+  "requisitionNo": "CGSQ-A172-W-1209438135",
+  "orderNo": "CGDD000116",
+  "businessPass": true,
+  "phase": "chain-and-responses-confirmed",
+  "probes": [
+    {
+      "label": "holder-ready",
+      "elapsedMs": 895,
+      "observedAt": "2026-10-05 14:11:41.618265+00",
+      "holderCount": 1,
+      "auditCount": 0,
+      "reverseCount": 0
+    },
+    {
+      "label": "audit-wait",
+      "elapsedMs": 897,
+      "observedAt": "2026-10-05 14:11:45.029138+00",
+      "holderCount": 1,
+      "auditCount": 1,
+      "reverseCount": 0
+    }
+  ],
+  "cleanup": {
+    "allDispatchedSettled": true,
+    "requestFence": {
+      "state": "CLOSED",
+      "activeCount": 0
+    },
+    "holderAbsent": true,
+    "actorClosed": true,
+    "errors": [],
+    "ok": true
+  },
+  "startedAt": "2026-10-05T14:11:33.669Z",
+  "fixture": {
+    "qty": "1.0000",
+    "user": "jdy",
+    "lineId": "b56b4c68-9dd3-4630-9295-7d5d082d28e1",
+    "lineNo": 1,
+    "schema": "public",
+    "orderId": "dd3c095c-0f60-4b9b-9006-e7f7b5119578",
+    "orderNo": "CGDD000116",
+    "database": "jdy_erp",
+    "orderQty": "1.0000",
+    "sourceNo": "CGSQ-A172-W-1209438135",
+    "orderedQty": "0.0000",
+    "planSource": null,
+    "plannedQty": "0.0000",
+    "orderStatus": "DRAFT",
+    "sourceLineNo": 1,
+    "requisitionId": "0682df0e-6c2e-4d0c-966c-290476694d03",
+    "requisitionNo": "CGSQ-A172-W-1209438135",
+    "orderLineCount": 1,
+    "sourceLineCount": 1,
+    "requisitionStatus": "AUDITED"
+  },
+  "fixtureHash": "65e0049554a25c85cde4f2f451a43fc5df12a69ef14065fbb01098a2afdf4fb6",
+  "marker": "a172_5e477d97f4e34535_winner",
+  "lastSnapshot": {
+    "audits": [
+      {
+        "pid": 34312,
+        "user": "jdy",
+        "state": "active",
+        "database": "jdy_erp",
+        "waitType": "Lock",
+        "queryHash": "5705b67e7b300887a266ba7256a65613",
+        "waitEvent": "transactionid",
+        "queryStart": "2026-10-05 14:11:42.10966+00",
+        "blockingPid": 41825,
+        "backendStart": "2026-10-05 14:03:27.457778+00",
+        "transactionId": "77729",
+        "applicationName": "PostgreSQL JDBC Driver",
+        "transactionStart": "2026-10-05 14:11:42.107183+00",
+        "blockingTransactionId": "77728"
+      }
+    ],
+    "holders": [
+      {
+        "pid": 41825,
+        "user": "jdy",
+        "state": "active",
+        "database": "jdy_erp",
+        "waitType": "Timeout",
+        "queryHash": "5d30f17ac5a366a457198c4359dc26cf",
+        "waitEvent": "PgSleep",
+        "queryStart": "2026-10-05 14:11:40.734517+00",
+        "backendStart": "2026-10-05 14:11:40.733747+00",
+        "transactionId": "77728",
+        "applicationName": "a172_lock_1209438135",
+        "transactionStart": "2026-10-05 14:11:40.734517+00"
+      }
+    ],
+    "reverses": [],
+    "observedAt": "2026-10-05 14:11:45.029138+00",
+    "otherHolderWaiters": []
+  },
+  "holderIdentity": {
+    "pid": 41825,
+    "user": "jdy",
+    "state": "active",
+    "database": "jdy_erp",
+    "waitType": "Timeout",
+    "queryHash": "5d30f17ac5a366a457198c4359dc26cf",
+    "waitEvent": "PgSleep",
+    "queryStart": "2026-10-05 14:11:40.734517+00",
+    "backendStart": "2026-10-05 14:11:40.733747+00",
+    "transactionId": "77728",
+    "applicationName": "a172_lock_1209438135",
+    "transactionStart": "2026-10-05 14:11:40.734517+00"
+  },
+  "observationDelayMs": 2501,
+  "auditIdentity": {
+    "pid": 34312,
+    "user": "jdy",
+    "state": "active",
+    "database": "jdy_erp",
+    "waitType": "Lock",
+    "queryHash": "5705b67e7b300887a266ba7256a65613",
+    "waitEvent": "transactionid",
+    "queryStart": "2026-10-05 14:11:42.10966+00",
+    "blockingPid": 41825,
+    "backendStart": "2026-10-05 14:03:27.457778+00",
+    "transactionId": "77729",
+    "applicationName": "PostgreSQL JDBC Driver",
+    "transactionStart": "2026-10-05 14:11:42.107183+00",
+    "blockingTransactionId": "77728"
+  },
+  "dispatchedWork": [
+    {
+      "label": "actor-login",
+      "state": "fulfilled",
+      "startedAt": 1791209497597,
+      "finishedAt": 1791209498406
+    },
+    {
+      "label": "freeze-fixture",
+      "state": "fulfilled",
+      "startedAt": 1791209499313,
+      "finishedAt": 1791209499318,
+      "exitCode": 0
+    },
+    {
+      "label": "holder-name-preflight",
+      "state": "fulfilled",
+      "startedAt": 1791209500197,
+      "finishedAt": 1791209500203,
+      "exitCode": 0
+    },
+    {
+      "label": "holder",
+      "state": "fulfilled",
+      "startedAt": 1791209501098,
+      "finishedAt": 1791209505475,
+      "exitCode": 0
+    },
+    {
+      "label": "holder-ready",
+      "state": "fulfilled",
+      "startedAt": 1791209501986,
+      "finishedAt": 1791209501993,
+      "exitCode": 0
+    },
+    {
+      "label": "audit",
+      "state": "fulfilled",
+      "startedAt": 1791209501995,
+      "finishedAt": 1791209505479,
+      "httpStatus": 200
+    },
+    {
+      "label": "audit-wait",
+      "state": "fulfilled",
+      "startedAt": 1791209505388,
+      "finishedAt": 1791209505393,
+      "exitCode": 0
+    },
+    {
+      "label": "reverse",
+      "state": "fulfilled",
+      "startedAt": 1791209505393,
+      "finishedAt": 1791209505481,
+      "httpStatus": 409
+    },
+    {
+      "label": "actor-drain",
+      "state": "fulfilled",
+      "startedAt": 1791209505483,
+      "finishedAt": 1791209505485
+    },
+    {
+      "label": "holder-absence",
+      "state": "fulfilled",
+      "startedAt": 1791209506374,
+      "finishedAt": 1791209506380,
+      "exitCode": 0
+    },
+    {
+      "label": "actor-cleanup",
+      "state": "fulfilled",
+      "startedAt": 1791209532486,
+      "finishedAt": 1791209532486
+    }
+  ],
+  "audit": {
+    "status": 200,
+    "elapsedMs": 3486
+  },
+  "reverse": {
+    "status": 409,
+    "elapsedMs": 88
+  },
+  "holderExit": {
+    "code": 0,
+    "signal": null,
+    "overflow": false,
+    "spawnError": false,
+    "elapsedMs": 5272
+  },
+  "receipt": {
+    "marker": "a172_5e477d97f4e34535_winner",
+    "reason": "CHAIN_CONFIRMED",
+    "outcome": "PASS",
+    "version": 1,
+    "snapshot": {
+      "audits": [
+        {
+          "pid": 34312,
+          "user": "jdy",
+          "state": "active",
+          "database": "jdy_erp",
+          "waitType": "Lock",
+          "queryHash": "5705b67e7b300887a266ba7256a65613",
+          "waitEvent": "transactionid",
+          "queryStart": "2026-10-05 14:11:42.10966+00",
+          "blockingPid": 41825,
+          "backendStart": "2026-10-05 14:03:27.457778+00",
+          "transactionId": "77729",
+          "applicationName": "PostgreSQL JDBC Driver",
+          "transactionStart": "2026-10-05 14:11:42.107183+00",
+          "blockingTransactionId": "77728"
+        }
+      ],
+      "holders": [
+        {
+          "pid": 41825,
+          "user": "jdy",
+          "state": "active",
+          "database": "jdy_erp",
+          "waitType": null,
+          "queryHash": "5d30f17ac5a366a457198c4359dc26cf",
+          "waitEvent": null,
+          "queryStart": "2026-10-05 14:11:40.734517+00",
+          "backendStart": "2026-10-05 14:11:40.733747+00",
+          "transactionId": "77728",
+          "applicationName": "a172_lock_1209438135",
+          "transactionStart": "2026-10-05 14:11:40.734517+00"
+        }
+      ],
+      "reverses": [
+        {
+          "pid": 34310,
+          "user": "jdy",
+          "state": "active",
+          "database": "jdy_erp",
+          "waitType": "Lock",
+          "queryHash": "c87449785293b53dff650fdfed32559b",
+          "waitEvent": "transactionid",
+          "queryStart": "2026-10-05 14:11:45.409895+00",
+          "blockingPid": 34312,
+          "backendStart": "2026-10-05 14:03:27.383523+00",
+          "transactionId": null,
+          "applicationName": "PostgreSQL JDBC Driver",
+          "transactionStart": "2026-10-05 14:11:45.40985+00",
+          "blockingTransactionId": "77729"
+        }
+      ],
+      "observedAt": "2026-10-05 14:11:45.457923+00",
+      "otherHolderWaiters": []
+    },
+    "sqlState": null,
+    "finishedAt": "2026-10-05 14:11:45.459434+00",
+    "fixtureHash": "65e0049554a25c85cde4f2f451a43fc5df12a69ef14065fbb01098a2afdf4fb6",
+    "pinnedAudit": {
+      "pid": 34312,
+      "user": "jdy",
+      "state": "active",
+      "database": "jdy_erp",
+      "waitType": "Lock",
+      "queryHash": "5705b67e7b300887a266ba7256a65613",
+      "waitEvent": "transactionid",
+      "queryStart": "2026-10-05 14:11:42.10966+00",
+      "blockingPid": 41825,
+      "backendStart": "2026-10-05 14:03:27.457778+00",
+      "transactionId": "77729",
+      "applicationName": "PostgreSQL JDBC Driver",
+      "transactionStart": "2026-10-05 14:11:42.107183+00",
+      "blockingTransactionId": "77728"
+    }
+  },
+  "finishedAt": "2026-10-05T14:12:12.486Z",
+  "chainAndResponsesVerified": true,
+  "finalSnapshot": {
+    "status": "AUDITED",
+    "orderedQty": 1,
+    "plannedQty": 0,
+    "qty": 1
+  }
+}

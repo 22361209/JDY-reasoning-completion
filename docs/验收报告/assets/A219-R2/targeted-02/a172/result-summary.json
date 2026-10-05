@@ -1,0 +1,207 @@
+{
+  "batch": "1209005492",
+  "runToken": "3ec34c9517da2fe5",
+  "startedAt": "2026-10-05T14:03:25.492Z",
+  "finishedAt": "2026-10-05T14:05:02.350Z",
+  "ok": false,
+  "failure": {
+    "name": "AssertionError",
+    "message": "The expression evaluated to a falsy value:\n\n  barrierAssert(reverse.pid !== audit.pid && reverse.pid !== holder.pid && reverse.backendStart && reverse.transactionId)\n"
+  },
+  "sourcePins": {
+    "scripts/a172-purchase-planning-concurrency-regression.mjs": "ee224b201ab64997e81470c681eddc974edd872463e6a76e3ab16c395a10a444",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java": "bd7159e33d8656af1b93746e7aa691efcf2b14848dec0696d83cbf1a41527839",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java": "5a7b2bc443f6ff5807d8f02942aeeca99f096c92f2c0cf0cf4a48f42e9f5be25"
+  },
+  "overQuantityAudit": {
+    "requisitionNo": "CGSQ-A172-O-1209005492",
+    "purchaseOrderNos": [
+      "CGDD000087",
+      "CGDD000088"
+    ],
+    "results": [
+      {
+        "status": 409,
+        "elapsedMs": 35
+      },
+      {
+        "status": 200,
+        "elapsedMs": 28
+      }
+    ],
+    "snapshot": {
+      "status": "AUDITED",
+      "orderedQty": 6,
+      "plannedQty": 0,
+      "qty": 10
+    }
+  },
+  "auditReverseRaces": [
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-01",
+      "purchaseOrderNo": "CGDD000089",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-02",
+      "purchaseOrderNo": "CGDD000090",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-03",
+      "purchaseOrderNo": "CGDD000091",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-04",
+      "purchaseOrderNo": "CGDD000092",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-05",
+      "purchaseOrderNo": "CGDD000093",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-06",
+      "purchaseOrderNo": "CGDD000094",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-07",
+      "purchaseOrderNo": "CGDD000095",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-08",
+      "purchaseOrderNo": "CGDD000096",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-09",
+      "purchaseOrderNo": "CGDD000097",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-10",
+      "purchaseOrderNo": "CGDD000098",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-11",
+      "purchaseOrderNo": "CGDD000099",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1209005492-12",
+      "purchaseOrderNo": "CGDD000100",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    }
+  ],
+  "forcedAuditWinner": {},
+  "auditedOrderDraftSaveGuard": {},
+  "draftPlanCancellation": {},
+  "multiLineSerialization": {},
+  "sourceResultSha256": "bf0a8cb6a5eaeb3a7beadc6f2e2273a0c6dc7c7ff5721444b62b8bb22445bc48",
+  "dispatchedWorkCount": 53,
+  "pendingWorkCount": 0,
+  "barrierCaseFiles": [
+    "winner-barrier.json"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "kind": "PREFLIGHT_REJECTION",
+  "runId": "b28a842d36d34e4788a9c79e5d1fb48c",
+  "startedAt": "2026-10-05T13:55:16.202Z",
+  "finishedAt": "2026-10-05T13:55:52.916Z",
+  "elapsedSeconds": 36.714,
+  "exitCode": 1,
+  "scriptsSelected": [
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs"
+  ],
+  "scriptsExecuted": 0,
+  "scriptsNotExecuted": 2,
+  "currentParentResultPublished": false,
+  "sourcePins": {
+    "scripts/a172-purchase-planning-concurrency-regression.mjs": "be476dee883123f21730178b1da62267f830c604222dbde6ff829bde15166090",
+    "scripts/a186-selector-bom-regression.mjs": "6ee0e1be515731f2cc4843af5a5c27ed480e1a00f3a097bd7f41b26c45f7f639"
+  },
+  "reasons": [
+    "manifest regression scripts cannot use unsafe child_process execution",
+    "local module dependencies must use the audited static regression module set"
+  ],
+  "rootCause": "A172 new conditional spread Docker argv and unlisted helper import rejected by unchanged static preflight; business scripts not dispatched.",
+  "rawLogSha256": "1e316ab41049dce629e6f91e2e75b49c96601d1a7b40400ef0bd6c6b9f6ff530",
+  "canonicalSuiteLockAbsent": true,
+  "reviewedAt": "2026-10-05T13:58:49.801088+00:00",
+  "limits": "No current parent result was published. This record does not manufacture eight closure booleans or claim business coverage."
+}

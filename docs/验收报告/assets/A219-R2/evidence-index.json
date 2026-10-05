@@ -1,0 +1,111 @@
+{
+  "kind": "A219_R2_EVIDENCE_INDEX",
+  "checkedAt": "2026-10-05T14:21:14.787346+00:00",
+  "copiedSourceHashesVerified": 15,
+  "currentSourcePinsVerified": true,
+  "fileCountExcludingThisIndex": 18,
+  "files": [
+    {
+      "path": "offline/a186-result.json",
+      "bytes": 769,
+      "sha256": "6d501453f11c945b279107ff12d8caa2c322f2d07792e47040f822ce9fdf9740"
+    },
+    {
+      "path": "reviews/a172-implementation.md",
+      "bytes": 5224,
+      "sha256": "9feabe44e38bb46edfdeb8d445d6302edda1eab7d3f6e67bf463f7760e71909e"
+    },
+    {
+      "path": "reviews/a172-null-xid-fix.md",
+      "bytes": 3984,
+      "sha256": "f7ce214ce36c5717089703be0933734cc8429518a430241b219f5a63b2dc7b42"
+    },
+    {
+      "path": "reviews/a172-preflight-compatibility.md",
+      "bytes": 3414,
+      "sha256": "abc087f09e1218f6243c39fc97b8089c9c11ea0c98256ff743a6b56d9aca9b85"
+    },
+    {
+      "path": "reviews/a186-evidence-addendum.md",
+      "bytes": 3102,
+      "sha256": "fc86a3b74d6776cb6fb3680bea6178b109fbd47f9ec5150d5e7185562a7b8336"
+    },
+    {
+      "path": "reviews/a186-review.md",
+      "bytes": 9048,
+      "sha256": "edc45b268a1e4b1da8ccd5ecd35c4adbe232d3d7e175066a29cd9e9fa6bbf75e"
+    },
+    {
+      "path": "reviews/final-review.md",
+      "bytes": 10406,
+      "sha256": "093fa20167eb4c745293b8e6cd74679264d3190bbbae8d798aff0f5667edba43"
+    },
+    {
+      "path": "source-provenance.json",
+      "bytes": 4492,
+      "sha256": "bfaff5610be83544a313eab6108faac4ea5e180e0635c09b660e8a63dcf0ae3b"
+    },
+    {
+      "path": "targeted-01/summary.json",
+      "bytes": 1368,
+      "sha256": "37163e5f51518d3609c1f1d146aaa05be4898fbf057a9e7a12e403815de092de"
+    },
+    {
+      "path": "targeted-02/a172/result-summary.json",
+      "bytes": 5369,
+      "sha256": "cea40132d9cc75fde35cfe52bc80dde931b21c1340e22cc3cd248ea22d2dfdbc"
+    },
+    {
+      "path": "targeted-02/a172/winner-barrier.json",
+      "bytes": 8883,
+      "sha256": "79257524a0d666ee6a39d0949606b03389a47ce501675effbf9a147bc77690cf"
+    },
+    {
+      "path": "targeted-02/summary.json",
+      "bytes": 2366,
+      "sha256": "2820958fb2f20a545b755d60af2a56623428d22f0f05f727ea39ad95fca17859"
+    },
+    {
+      "path": "targeted-03/a172/fault-barrier.json",
+      "bytes": 8392,
+      "sha256": "40100951070d752a4c38acebf28d4017ed1e82086cae17958a71a4df336cea0e"
+    },
+    {
+      "path": "targeted-03/a172/result-summary.json",
+      "bytes": 6422,
+      "sha256": "95d076acbe84777fbd565fe1490a22a8b37a23dcf75a8858b222a52266360126"
+    },
+    {
+      "path": "targeted-03/a172/winner-barrier.json",
+      "bytes": 8797,
+      "sha256": "e22b5e53d4a97f89dd08adcd8afab2c0e2b0dfcbb85c0823293907753a7818af"
+    },
+    {
+      "path": "targeted-03/a186/a186-selector-bom-005840ae5465.png",
+      "bytes": 118144,
+      "sha256": "5679258c41f9250899c1e570723602c38df8a5b77d55031ff8a81d49fb93b8bf"
+    },
+    {
+      "path": "targeted-03/a186/result.json",
+      "bytes": 15641,
+      "sha256": "45117ffa0e68ec8aa0310499ff9c780e62d6265c0ddd400eab7d4191c43fe72f"
+    },
+    {
+      "path": "targeted-03/summary.json",
+      "bytes": 2844,
+      "sha256": "2e6ab312dc009a18eacf29d0f4f434ed168fa5bc779c5c96ab8d4bea8299b6ba"
+    }
+  ],
+  "png": [
+    {
+      "path": "targeted-03/a186/a186-selector-bom-005840ae5465.png",
+      "width": 1803,
+      "height": 960
+    }
+  ],
+  "integrityAndSensitiveScan": {
+    "ok": true,
+    "findings": [],
+    "scope": "R2 new assets and report only; JSON, source/copy hashes, PNG metadata, credential patterns and report links; no claim of whole-product acceptance."
+  }
+}

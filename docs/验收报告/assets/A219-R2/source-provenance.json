@@ -1,0 +1,102 @@
+{
+  "baseline": "9faa7f08",
+  "createdAt": "2026-10-05T14:14:36.521864+00:00",
+  "currentSourcePins": {
+    "scripts/a172-purchase-planning-concurrency-regression.mjs": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244",
+    "scripts/a186-selector-bom-regression.mjs": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac",
+    "scripts/tests/a172-lock-barrier.test.mjs": "cd8183debeac0c13f2c458b72c068c731b64ffa918863114b1ac82a81a0462f5"
+  },
+  "copiedFiles": [
+    {
+      "path": "targeted-01/summary.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a219-r2/targeted-01/preflight-failure-summary.json",
+      "bytes": 1368,
+      "sha256": "37163e5f51518d3609c1f1d146aaa05be4898fbf057a9e7a12e403815de092de"
+    },
+    {
+      "path": "targeted-02/summary.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a219-r2/targeted-02/safe-summary.json",
+      "bytes": 2366,
+      "sha256": "2820958fb2f20a545b755d60af2a56623428d22f0f05f727ea39ad95fca17859"
+    },
+    {
+      "path": "targeted-02/a172/winner-barrier.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a172/3ec34c9517da2fe5/winner-barrier.json",
+      "bytes": 8883,
+      "sha256": "79257524a0d666ee6a39d0949606b03389a47ce501675effbf9a147bc77690cf"
+    },
+    {
+      "path": "targeted-03/summary.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a219-r2/targeted-03/safe-summary.json",
+      "bytes": 2844,
+      "sha256": "2e6ab312dc009a18eacf29d0f4f434ed168fa5bc779c5c96ab8d4bea8299b6ba"
+    },
+    {
+      "path": "targeted-03/a172/winner-barrier.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a172/5e477d97f4e34535/winner-barrier.json",
+      "bytes": 8797,
+      "sha256": "e22b5e53d4a97f89dd08adcd8afab2c0e2b0dfcbb85c0823293907753a7818af"
+    },
+    {
+      "path": "targeted-03/a172/fault-barrier.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a172/5e477d97f4e34535/fault-barrier.json",
+      "bytes": 8392,
+      "sha256": "40100951070d752a4c38acebf28d4017ed1e82086cae17958a71a4df336cea0e"
+    },
+    {
+      "path": "targeted-03/a186/result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a186/005840ae-5465-4d44-aafa-3336743e718b/result.json",
+      "bytes": 15641,
+      "sha256": "45117ffa0e68ec8aa0310499ff9c780e62d6265c0ddd400eab7d4191c43fe72f"
+    },
+    {
+      "path": "targeted-03/a186/a186-selector-bom-005840ae5465.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a186-selector-bom-005840ae5465.png",
+      "bytes": 118144,
+      "sha256": "5679258c41f9250899c1e570723602c38df8a5b77d55031ff8a81d49fb93b8bf"
+    },
+    {
+      "path": "reviews/a172-implementation.md",
+      "source": "/tmp/a219-r2-a172-implementation.md",
+      "bytes": 5224,
+      "sha256": "9feabe44e38bb46edfdeb8d445d6302edda1eab7d3f6e67bf463f7760e71909e"
+    },
+    {
+      "path": "reviews/a172-preflight-compatibility.md",
+      "source": "/tmp/a219-r2-a172-preflight-compatibility.md",
+      "bytes": 3414,
+      "sha256": "abc087f09e1218f6243c39fc97b8089c9c11ea0c98256ff743a6b56d9aca9b85"
+    },
+    {
+      "path": "reviews/a172-null-xid-fix.md",
+      "source": "/tmp/a219-r2-a172-null-xid-fix.md",
+      "bytes": 3984,
+      "sha256": "f7ce214ce36c5717089703be0933734cc8429518a430241b219f5a63b2dc7b42"
+    },
+    {
+      "path": "reviews/a186-review.md",
+      "source": "/tmp/a219-r2-a186-review.md",
+      "bytes": 9048,
+      "sha256": "edc45b268a1e4b1da8ccd5ecd35c4adbe232d3d7e175066a29cd9e9fa6bbf75e"
+    },
+    {
+      "path": "reviews/a186-evidence-addendum.md",
+      "source": "/tmp/a219-r2-a186-evidence-addendum.md",
+      "bytes": 3102,
+      "sha256": "fc86a3b74d6776cb6fb3680bea6178b109fbd47f9ec5150d5e7185562a7b8336"
+    },
+    {
+      "path": "offline/a186-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a219-r2/a186-offline-02/result.json",
+      "bytes": 769,
+      "sha256": "6d501453f11c945b279107ff12d8caa2c322f2d07792e47040f822ce9fdf9740"
+    },
+    {
+      "path": "reviews/final-review.md",
+      "source": "/tmp/a219-r2-final-review.md",
+      "bytes": 10406,
+      "sha256": "093fa20167eb4c745293b8e6cd74679264d3190bbbae8d798aff0f5667edba43"
+    }
+  ],
+  "scope": "R2-only evidence. Historical FAIL retained. No business-product scope expansion, no full, no push."
+}

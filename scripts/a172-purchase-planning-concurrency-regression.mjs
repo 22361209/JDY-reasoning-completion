@@ -1,7 +1,230 @@
 import { execFileSync, spawn } from "node:child_process";
-import { mkdir, writeFile } from "node:fs/promises";
+import barrierAssert from "node:assert/strict";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createHash, randomBytes } from "node:crypto";
 import path from "node:path";
-import { installApiSession } from "./helpers/regression-auth.mjs";
+import { createIsolatedAdminSessionFixture, installApiSession } from "./helpers/regression-auth.mjs";
+
+// A172_LOCK_BARRIER_PURE_BEGIN
+const auditLockQuery = 'SELECT id::text AS id, line_no AS "lineNo", qty, COALESCE(planned_qty, 0) AS "plannedQty", line_close_status AS "lineCloseStatus", line_frozen_status AS "lineFrozenStatus" FROM purchase_requisition_line WHERE requisition_id = $1::uuid ORDER BY id FOR UPDATE';
+const reverseLockQuery = 'SELECT id::text AS id, bill_no AS "billNo", bill_date AS "billDate", department, owner_name AS "ownerName", status, version FROM purchase_requisition WHERE bill_no = $1 FOR UPDATE';
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const barrierLiteral = (value) => `'${String(value).replaceAll("'", "''")}'`;
+const normalizeQuery = (value) => value.replace(/\s+/g, " ").trim();
+
+function verifySourceQueries(orderSource, requisitionSource) {
+  for (const [source, expected] of [[orderSource, auditLockQuery], [requisitionSource, reverseLockQuery]]) {
+    const queries = [...source.matchAll(/"""([\s\S]*?)"""/g)].map((match) => normalizeQuery(match[1]).replace("?", "$1"));
+    barrierAssert.equal(queries.filter((query) => query === expected).length, 1, "A172 locked-query source contract changed");
+  }
+}
+
+function checkPlan(plan) {
+  barrierAssert.match(plan.applicationName, /^a172_lock_[0-9]{10}$/);
+  barrierAssert.match(plan.marker, /^a172_[0-9a-f]{16}_(?:winner|fault)$/);
+  barrierAssert.match(plan.fixtureHash, /^[0-9a-f]{64}$/);
+  for (const key of ["requisitionId", "lineId", "orderId"]) barrierAssert.match(plan[key], uuid);
+  barrierAssert.match(plan.requisitionNo, /^CGSQ-A172-[WF]-[0-9]{10}$/);
+  barrierAssert.equal(plan.database, "jdy_erp");
+  barrierAssert.equal(plan.user, "jdy");
+}
+
+const identity = (alias) => `jsonb_build_object(
+  'pid', ${alias}.pid, 'backendStart', ${alias}.backend_start::text,
+  'transactionId', ${alias}.backend_xid::text, 'transactionStart', ${alias}.xact_start::text,
+  'queryStart', ${alias}.query_start::text, 'applicationName', ${alias}.application_name,
+  'database', ${alias}.datname, 'user', ${alias}.usename,
+  'state', ${alias}.state, 'waitEvent', ${alias}.wait_event, 'waitType', ${alias}.wait_event_type,
+  'queryHash', md5(${alias}.query))`;
+const queryMatches = (alias, query) => `btrim(regexp_replace(${alias}.query, '[[:space:]]+', ' ', 'g')) = ${barrierLiteral(query)}`;
+const hardWait = (waiter, blocker) => `${blocker}.backend_xid IS NOT NULL
+  AND ${waiter}.state = 'active' AND ${waiter}.wait_event_type = 'Lock'
+  AND ${blocker}.pid = ANY(pg_blocking_pids(${waiter}.pid))
+  AND EXISTS (SELECT 1 FROM pg_locks pending WHERE pending.pid = ${waiter}.pid
+    AND pending.locktype = 'transactionid' AND NOT pending.granted
+    AND pending.mode = 'ShareLock' AND pending.transactionid = ${blocker}.backend_xid)`;
+
+// Only two exact JDBC query shapes can form the chain. The holder locks one
+// frozen line; the order's single source and Java lock order bind its header.
+function activitySnapshotSql(plan) {
+  checkPlan(plan);
+  const marker = `/*${plan.marker}*/`;
+  return `WITH holders AS MATERIALIZED (
+    SELECT * FROM pg_stat_activity h WHERE h.application_name = ${barrierLiteral(plan.applicationName)}
+      AND h.datname = ${barrierLiteral(plan.database)} AND h.usename = ${barrierLiteral(plan.user)}
+      AND left(h.query, ${marker.length}) = ${barrierLiteral(marker)}
+  ), audit_waiters AS MATERIALIZED (
+    SELECT a.*, h.pid AS blocker_pid, h.backend_xid AS blocker_xid
+    FROM pg_stat_activity a CROSS JOIN holders h
+    WHERE a.datname = h.datname AND a.usename = h.usename AND a.pid <> h.pid
+      AND ${hardWait("a", "h")} AND ${queryMatches("a", auditLockQuery)}
+  ), reverse_waiters AS MATERIALIZED (
+    SELECT r.*, a.pid AS blocker_pid, a.backend_xid AS blocker_xid
+    FROM pg_stat_activity r CROSS JOIN audit_waiters a
+    WHERE r.datname = a.datname AND r.usename = a.usename AND r.pid <> a.pid
+      AND ${hardWait("r", "a")} AND ${queryMatches("r", reverseLockQuery)}
+  ) SELECT jsonb_build_object(
+    'observedAt', clock_timestamp()::text,
+    'holders', (SELECT COALESCE(jsonb_agg(${identity("h")}), '[]'::jsonb) FROM holders h),
+    'audits', (SELECT COALESCE(jsonb_agg(${identity("a")} || jsonb_build_object(
+      'blockingPid', a.blocker_pid, 'blockingTransactionId', a.blocker_xid::text)), '[]'::jsonb) FROM audit_waiters a),
+    'reverses', (SELECT COALESCE(jsonb_agg(${identity("r")} || jsonb_build_object(
+      'blockingPid', r.blocker_pid, 'blockingTransactionId', r.blocker_xid::text)), '[]'::jsonb) FROM reverse_waiters r),
+    'otherHolderWaiters', (SELECT COALESCE(jsonb_agg(jsonb_build_object(
+      'pid', a.pid, 'queryHash', md5(a.query), 'waitType', a.wait_event_type)), '[]'::jsonb)
+      FROM pg_stat_activity a CROSS JOIN holders h
+      WHERE ${hardWait("a", "h")} AND NOT (${queryMatches("a", auditLockQuery)})))`;
+}
+
+function holderSql(plan, timeoutMs) {
+  checkPlan(plan);
+  barrierAssert(Number.isInteger(timeoutMs) && timeoutMs >= 5_000 && timeoutMs <= 30_000);
+  return `/*${plan.marker}*/ BEGIN;
+    SET LOCAL lock_timeout = '5s'; SET LOCAL statement_timeout = '40s';
+    SET LOCAL client_min_messages = 'notice';
+    DO $a172_barrier$
+    DECLARE locked_line uuid; snapshot jsonb := '{}'::jsonb; pinned_audit jsonb;
+      receipt jsonb; reason text := 'BARRIER_DEADLINE'; error_state text;
+      deadline timestamptz; success boolean := false;
+    BEGIN
+        SELECT line.id INTO STRICT locked_line
+        FROM public.purchase_requisition requisition
+        JOIN public.purchase_requisition_line line ON line.requisition_id = requisition.id
+        WHERE requisition.id = ${barrierLiteral(plan.requisitionId)}::uuid
+          AND requisition.bill_no = ${barrierLiteral(plan.requisitionNo)}
+          AND line.id = ${barrierLiteral(plan.lineId)}::uuid AND line.line_no = 1
+        FOR UPDATE OF line;
+        deadline := clock_timestamp() + ${timeoutMs} * interval '1 millisecond';
+      BEGIN
+        LOOP
+          PERFORM pg_stat_clear_snapshot();
+          SELECT (${activitySnapshotSql(plan)}) INTO snapshot;
+          IF jsonb_array_length(snapshot->'holders') <> 1 THEN reason := 'HOLDER_IDENTITY_CHANGED'; EXIT; END IF;
+          IF jsonb_array_length(snapshot->'audits') > 1 OR jsonb_array_length(snapshot->'reverses') > 1 THEN
+            reason := 'AMBIGUOUS_WAITERS'; EXIT;
+          END IF;
+          IF pinned_audit IS NOT NULL AND (
+            jsonb_array_length(snapshot->'audits') <> 1 OR
+            (snapshot->'audits'->0) IS DISTINCT FROM pinned_audit
+          ) THEN reason := 'AUDIT_IDENTITY_CHANGED'; EXIT; END IF;
+          IF jsonb_array_length(snapshot->'audits') = 1 THEN pinned_audit := snapshot->'audits'->0; END IF;
+          IF pinned_audit IS NOT NULL AND jsonb_array_length(snapshot->'reverses') = 1 THEN
+            success := true; reason := 'CHAIN_CONFIRMED'; EXIT;
+          END IF;
+          IF clock_timestamp() >= deadline THEN EXIT; END IF;
+          PERFORM pg_sleep(0.10);
+        END LOOP;
+      EXCEPTION WHEN OTHERS THEN
+        reason := 'HOLDER_SQL_ERROR'; error_state := SQLSTATE;
+      END;
+      receipt := jsonb_build_object('version', 1, 'marker', ${barrierLiteral(plan.marker)},
+        'fixtureHash', ${barrierLiteral(plan.fixtureHash)}, 'outcome', CASE WHEN success THEN 'PASS' ELSE 'FAIL' END,
+        'reason', reason, 'sqlState', error_state, 'snapshot', snapshot,
+        'pinnedAudit', pinned_audit, 'finishedAt', clock_timestamp()::text);
+      RAISE NOTICE 'A172_BARRIER_RECEIPT:%', receipt::text;
+    END $a172_barrier$;
+    ROLLBACK;`;
+}
+
+function assertIdentity(actual, expected, message = "A172 backend identity changed") {
+  for (const key of ["pid", "backendStart", "transactionId", "transactionStart", "applicationName", "database", "user"]) {
+    barrierAssert.equal(actual?.[key], expected?.[key], `${message}: ${key}`);
+  }
+}
+
+function requireHolder(snapshot, plan) {
+  barrierAssert.equal(snapshot.holders?.length, 1, "A172 requires exactly one owned holder");
+  const holder = snapshot.holders[0];
+  barrierAssert.equal(holder.applicationName, plan.applicationName);
+  barrierAssert.equal(holder.database, plan.database);
+  barrierAssert.equal(holder.user, plan.user);
+  barrierAssert(Number.isInteger(holder.pid) && holder.pid > 1);
+  barrierAssert(holder.backendStart && holder.transactionStart && /^[0-9]+$/.test(holder.transactionId));
+  return holder;
+}
+
+function requireAudit(snapshot, holder) {
+  barrierAssert.equal(snapshot.audits?.length, 1, "A172 requires exactly one audit waiter");
+  const audit = snapshot.audits[0];
+  barrierAssert.equal(audit.blockingPid, holder.pid);
+  barrierAssert.equal(audit.blockingTransactionId, holder.transactionId);
+  barrierAssert(audit.pid !== holder.pid && audit.backendStart && /^[0-9]+$/.test(audit.transactionId));
+  barrierAssert.equal(audit.database, holder.database);
+  barrierAssert.equal(audit.user, holder.user);
+  barrierAssert.equal(audit.state, "active");
+  barrierAssert.equal(audit.waitType, "Lock");
+  return audit;
+}
+
+function parseReceipt(stderr, plan) {
+  const frames = stderr.split(/\r?\n/).filter((line) => /^NOTICE:\s+A172_BARRIER_RECEIPT:/.test(line));
+  barrierAssert.equal(frames.length, 1, "A172 requires exactly one holder receipt");
+  const receipt = JSON.parse(frames[0].replace(/^NOTICE:\s+A172_BARRIER_RECEIPT:/, ""));
+  barrierAssert.deepEqual(Object.keys(receipt).sort(), ["version", "marker", "fixtureHash", "outcome", "reason",
+    "sqlState", "snapshot", "pinnedAudit", "finishedAt"].sort(), "A172 receipt contains unexpected fields");
+  barrierAssert.equal(receipt.version, 1);
+  barrierAssert.equal(receipt.marker, plan.marker);
+  barrierAssert.equal(receipt.fixtureHash, plan.fixtureHash);
+  barrierAssert(["PASS", "FAIL"].includes(receipt.outcome));
+  barrierAssert(["CHAIN_CONFIRMED", "BARRIER_DEADLINE", "HOLDER_IDENTITY_CHANGED", "AMBIGUOUS_WAITERS", "AUDIT_IDENTITY_CHANGED", "HOLDER_SQL_ERROR"].includes(receipt.reason));
+  barrierAssert.equal(receipt.outcome === "PASS", receipt.reason === "CHAIN_CONFIRMED");
+  return receipt;
+}
+
+function requireChainReceipt(receipt, plan, observedHolder, observedAudit) {
+  barrierAssert.equal(receipt.outcome, "PASS", `A172 barrier failed: ${receipt.reason}`);
+  const holder = requireHolder(receipt.snapshot, plan);
+  assertIdentity(holder, observedHolder);
+  const audit = requireAudit(receipt.snapshot, holder);
+  assertIdentity(audit, observedAudit);
+  assertIdentity(receipt.pinnedAudit, audit);
+  barrierAssert.equal(receipt.snapshot.reverses?.length, 1, "A172 requires exactly one reverse waiter");
+  const reverse = receipt.snapshot.reverses[0];
+  barrierAssert.equal(reverse.blockingPid, audit.pid);
+  barrierAssert.equal(reverse.blockingTransactionId, audit.transactionId);
+  barrierAssert(Number.isInteger(reverse.pid) && reverse.pid > 1
+    && reverse.pid !== audit.pid && reverse.pid !== holder.pid);
+  for (const key of ["backendStart", "transactionStart", "queryStart"]) {
+    barrierAssert(typeof reverse[key] === "string" && reverse[key].trim().length > 0,
+      `A172 reverse waiter identity is missing: ${key}`);
+  }
+  // PostgreSQL assigns a permanent XID on first write. A reverse blocked at
+  // its first row lock may have none; the hard edge still targets audit's XID.
+  barrierAssert(reverse.transactionId === null
+    || (typeof reverse.transactionId === "string" && /^[0-9]+$/.test(reverse.transactionId)));
+  barrierAssert.equal(reverse.database, holder.database);
+  barrierAssert.equal(reverse.user, holder.user);
+  barrierAssert.equal(reverse.state, "active");
+  barrierAssert.equal(reverse.waitType, "Lock");
+  return receipt;
+}
+
+// Keep the original rejecting promise, attach its observer immediately, and
+// settle every registered operation even when an earlier operation rejects.
+function createWorkLedger() {
+  const entries = [];
+  return {
+    entries,
+    track(label, promise) {
+      const entry = { label, state: "pending", startedAt: Date.now(), promise };
+      entries.push(entry);
+      promise.then((value) => {
+        entry.state = "fulfilled"; entry.finishedAt = Date.now();
+        if (Number.isInteger(value?.status)) entry.httpStatus = value.status;
+        if (Number.isInteger(value?.code)) entry.exitCode = value.code;
+      }, (error) => {
+        entry.state = "rejected"; entry.finishedAt = Date.now();
+        entry.errorName = /^[A-Za-z]+$/.test(error?.name || "") ? error.name : "Error";
+      });
+      return promise;
+    },
+    async settle() {
+      await Promise.allSettled(entries.map((entry) => entry.promise));
+      return entries.map(({ promise, ...entry }) => entry);
+    }
+  };
+}
+// A172_LOCK_BARRIER_PURE_END
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const verificationDir = path.join(rootDir, "verification");
@@ -13,8 +236,16 @@ const postgresDatabase = process.env.JDY_POSTGRES_DATABASE || "jdy_erp";
 const batch = String(Date.now()).slice(-10);
 const billDate = "2026-08-02";
 
-await installApiSession(apiBase);
-await mkdir(verificationDir, { recursive: true });
+const runToken = randomBytes(8).toString("hex");
+const runDirectory = path.join(verificationDir, "a172", runToken);
+const allWork = createWorkLedger();
+const sensitiveValues = new Set();
+const hash = (value) => createHash("sha256").update(value).digest("hex");
+function safeError(error) {
+  let message = String(error?.message || error);
+  for (const value of sensitiveValues) if (value) message = message.split(value).join("[redacted]");
+  return { name: String(error?.name || "Error"), message: message.slice(0, 1000) };
+}
 
 function assert(condition, message, context = {}) {
   if (!condition) {
@@ -36,65 +267,6 @@ function sqlText(sql) {
 
 function wait(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
-}
-
-async function waitForSql(predicate, label, timeoutMs = 3_000) {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    if (predicate()) {
-      return;
-    }
-    await wait(25);
-  }
-  throw new Error(`timed out waiting for ${label}`);
-}
-
-async function holdRequisitionLineLock(requisitionNo) {
-  const applicationName = `a172_lock_${batch}`;
-  const statement = `
-    BEGIN;
-    SELECT line.id
-    FROM purchase_requisition requisition
-    JOIN purchase_requisition_line line ON line.requisition_id = requisition.id
-    WHERE requisition.bill_no = ${literal(requisitionNo)}
-    ORDER BY line.id
-    FOR UPDATE OF line;
-    SELECT pg_sleep(2);
-    COMMIT;
-  `;
-  const child = spawn("docker", [
-    "exec", "-e", `PGAPPNAME=${applicationName}`, postgresContainer,
-    "psql", "-v", "ON_ERROR_STOP=1", "-U", postgresUser,
-    "-d", postgresDatabase, "-tA", "-c", statement
-  ], { stdio: ["ignore", "pipe", "pipe"] });
-  let stdout = "";
-  let stderr = "";
-  let childError;
-  child.stdout.on("data", (chunk) => { stdout += String(chunk); });
-  child.stderr.on("data", (chunk) => { stderr += String(chunk); });
-  const done = new Promise((resolve, reject) => {
-    child.once("error", reject);
-    child.once("close", (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`line-lock holder exited ${code}: ${stderr || stdout}`));
-      }
-    });
-  });
-  done.catch((error) => { childError = error; });
-  await waitForSql(() => {
-    if (childError) {
-      throw childError;
-    }
-    return sqlText(`
-      SELECT count(*)
-      FROM pg_stat_activity
-      WHERE application_name = ${literal(applicationName)}
-        AND wait_event = 'PgSleep'
-    `) === "1";
-  }, "source-line lock holder");
-  return { done };
 }
 
 function seedRequisition(requisitionNo, quantities) {
@@ -137,11 +309,12 @@ function seedRequisition(requisitionNo, quantities) {
   `);
 }
 
-async function request(pathname, options = {}) {
+function request(pathname, options = {}) {
+  const operation = (async () => {
   const startedAt = Date.now();
   const response = await fetch(`${apiBase}${pathname}`, {
     method: options.method ?? "GET",
-    headers: options.body ? { "Content-Type": "application/json" } : undefined,
+    headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.cookie ? { Cookie: options.cookie } : {}) },
     body: options.body ? JSON.stringify(options.body) : undefined,
     signal: AbortSignal.timeout(options.timeoutMs ?? 10_000)
   });
@@ -153,6 +326,8 @@ async function request(pathname, options = {}) {
     data = { text };
   }
   return { status: response.status, text, data, elapsedMs: Date.now() - startedAt };
+  })();
+  return allWork.track(`${options.method ?? "GET"} ${pathname}`, operation);
 }
 
 async function requireJson(pathname, options = {}) {
@@ -221,12 +396,240 @@ function authoritativeOrderedQty(requisitionNo) {
   `) || "0");
 }
 
-const session = await requireJson("/api/system/session");
-assert(session.tenant?.code === "BLD-TEST" && session.tenant?.schemaName === "public",
-  "A172 concurrency regression may only write BLD-TEST/public", session.tenant);
+async function pinBarrierSources() {
+  const paths = [
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java"
+  ];
+  const sources = await Promise.all(paths.map((file) => readFile(path.join(rootDir, file), "utf8")));
+  verifySourceQueries(sources[1], sources[2]);
+  evidence.sourcePins = Object.fromEntries(paths.map((file, index) => [file, hash(sources[index])]));
+}
+
+function asyncSql(statement, label, work, applicationName = "") {
+  const startedAt = Date.now();
+  const operation = new Promise((resolve) => {
+    // Both argv shapes stay explicit so preflight can prove the approved
+    // Docker/psql command before the runtime guard applies its full policy.
+    const child = applicationName
+      ? spawn("docker", ["exec", "-e", `PGAPPNAME=${applicationName}`, postgresContainer,
+        "psql", "-X", "-v", "ON_ERROR_STOP=1", "-U", postgresUser,
+        "-d", postgresDatabase, "-qAt", "-c", statement
+      ], { stdio: ["ignore", "pipe", "pipe"], timeout: 50_000 })
+      : spawn("docker", ["exec", postgresContainer, "psql", "-X", "-v", "ON_ERROR_STOP=1",
+        "-U", postgresUser, "-d", postgresDatabase, "-qAt", "-c", statement
+      ], { stdio: ["ignore", "pipe", "pipe"], timeout: 50_000 });
+    let stdout = "", stderr = "", overflow = false, spawnError = false;
+    const append = (current, chunk) => {
+      const combined = current + String(chunk);
+      if (combined.length > 262_144) overflow = true;
+      return combined.slice(0, 262_144);
+    };
+    child.stdout.on("data", (chunk) => { stdout = append(stdout, chunk); });
+    child.stderr.on("data", (chunk) => { stderr = append(stderr, chunk); });
+    // Node emits close after an error too; keep the operation pending until its
+    // streams/child have actually closed instead of only observing error.
+    child.once("error", () => { spawnError = true; });
+    child.once("close", (code, signal) => resolve({ code, signal, stdout, stderr, overflow, spawnError,
+      elapsedMs: Date.now() - startedAt }));
+  });
+  return work.track(label, allWork.track(`barrier SQL ${label}`, operation));
+}
+
+async function jsonSql(statement, label, work) {
+  const result = await asyncSql(`SET statement_timeout = '5s'; ${statement}`, label, work);
+  assert(result.code === 0 && !result.signal && !result.overflow && !result.spawnError, "A172 observer SQL failed", {
+    label, code: result.code, signal: result.signal, overflow: result.overflow, spawnError: result.spawnError
+  });
+  try { return JSON.parse(result.stdout.trim()); }
+  catch { throw new Error(`A172 observer returned invalid JSON: ${label}`); }
+}
+
+async function freezeForcedFixture(requisitionNo, order, work) {
+  const fixture = await jsonSql(`SELECT jsonb_build_object(
+    'database', current_database(), 'user', current_user, 'schema', current_schema(),
+    'requisitionId', r.id::text, 'requisitionNo', r.bill_no, 'lineId', l.id::text,
+    'orderId', o.id::text, 'orderNo', o.bill_no, 'requisitionStatus', r.status,
+    'orderStatus', o.status, 'lineNo', l.line_no, 'qty', l.qty::text,
+    'orderedQty', l.ordered_qty::text, 'plannedQty', l.planned_qty::text,
+    'orderQty', ol.qty::text, 'sourceNo', ol.source_requisition_no,
+    'sourceLineNo', ol.source_requisition_line_no, 'planSource', ol.source_purchase_plan_id,
+    'sourceLineCount', (SELECT count(*) FROM purchase_requisition_line WHERE requisition_id = r.id),
+    'orderLineCount', (SELECT count(*) FROM purchase_order_line WHERE order_id = o.id))
+    FROM purchase_requisition r JOIN purchase_requisition_line l ON l.requisition_id = r.id
+    JOIN purchase_order o ON o.bill_no = ${literal(order.billNo)}
+    JOIN purchase_order_line ol ON ol.order_id = o.id
+    WHERE r.bill_no = ${literal(requisitionNo)}`, "freeze-fixture", work);
+  assert(fixture && fixture.database === postgresDatabase && fixture.user === postgresUser
+    && fixture.schema === "public" && fixture.requisitionStatus === "AUDITED" && fixture.orderStatus === "DRAFT"
+    && fixture.sourceLineCount === 1 && fixture.orderLineCount === 1 && fixture.lineNo === 1
+    && fixture.sourceLineNo === 1 && fixture.sourceNo === requisitionNo && fixture.planSource === null
+    && Number(fixture.qty) === 1 && Number(fixture.orderQty) === 1
+    && Number(fixture.orderedQty) === 0 && Number(fixture.plannedQty) === 0,
+  "A172 forced fixture must have one exact unoccupied source", fixture);
+  return fixture;
+}
+
+async function runForcedBarrier(requisitionNo, order, mode) {
+  const work = createWorkLedger();
+  const record = { mode, requisitionNo, orderNo: order.billNo, businessPass: false,
+    phase: "prepare", probes: [], cleanup: {}, startedAt: new Date().toISOString() };
+  evidence.barrierCases.push(record);
+  let actor, plan, holder, observedHolder, observedAudit, auditPromise, reversePromise;
+  let audit, reverse, receipt, primaryError;
+  const cleanupErrors = [];
+  const rememberSecrets = () => actor?.sensitiveArtifactValues().forEach((value) => sensitiveValues.add(value));
+  try {
+    actor = createIsolatedAdminSessionFixture(apiBase, { label: `a172_${mode}`, allowForcedRedisRelease: true });
+    rememberSecrets();
+    const cookie = await work.track("actor-login", allWork.track(`barrier ${mode} login`, actor.login()));
+    sensitiveValues.add(cookie); rememberSecrets();
+    const fixture = await freezeForcedFixture(requisitionNo, order, work);
+    plan = { ...fixture, applicationName: `a172_lock_${batch}`, marker: `a172_${runToken}_${mode}`,
+      fixtureHash: hash(JSON.stringify(fixture)) };
+    record.fixture = fixture;
+    record.fixtureHash = plan.fixtureHash;
+    record.marker = plan.marker;
+    const collisions = await jsonSql(`SELECT count(*)::int FROM pg_stat_activity
+      WHERE application_name = ${literal(plan.applicationName)}`, "holder-name-preflight", work);
+    assert(collisions === 0, "A172 will not adopt an existing holder", { collisions });
+    record.phase = "holder-started";
+    holder = asyncSql(holderSql(plan, mode === "fault" ? 20_000 : 30_000), "holder", work, plan.applicationName);
+    let holderSettled = false;
+    holder.then(() => { holderSettled = true; }, () => { holderSettled = true; });
+    async function observe(label, accept, timeoutMs) {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        assert(!holderSettled, "A172 holder ended before the requested barrier", { label });
+        const started = Date.now();
+        const snapshot = await jsonSql(activitySnapshotSql(plan), label, work);
+        record.lastSnapshot = snapshot;
+        record.probes.push({ label, elapsedMs: Date.now() - started, observedAt: snapshot.observedAt,
+          holderCount: snapshot.holders.length, auditCount: snapshot.audits.length,
+          reverseCount: snapshot.reverses.length });
+        assert(snapshot.holders.length <= 1 && snapshot.audits.length <= 1 && snapshot.reverses.length <= 1,
+          "A172 ambiguous owned waiting chain", { label });
+        if (accept(snapshot)) return snapshot;
+        await wait(100);
+      }
+      throw new Error(`A172_BARRIER_OBSERVATION_TIMEOUT:${label}`);
+    }
+    const ready = await observe("holder-ready", (snapshot) => snapshot.holders.length === 1
+      && snapshot.holders[0].waitEvent === "PgSleep" && snapshot.holders[0].transactionId, 12_000);
+    observedHolder = requireHolder(ready, plan);
+    record.holderIdentity = observedHolder;
+    record.phase = "audit-dispatched";
+    auditPromise = work.track("audit", request(`/api/purchase-orders/${encodeURIComponent(order.billNo)}/audit`,
+      { method: "POST", cookie, timeoutMs: 60_000 }));
+    if (mode === "winner") {
+      const delayedAt = Date.now();
+      await wait(2_500);
+      record.observationDelayMs = Date.now() - delayedAt;
+      assert(record.observationDelayMs > 2_000, "A172 must exercise observation beyond the old two-second lock");
+    }
+    const auditWait = await observe("audit-wait", (snapshot) => {
+      assertIdentity(requireHolder(snapshot, plan), observedHolder);
+      return snapshot.audits.length === 1;
+    }, 12_000);
+    observedAudit = requireAudit(auditWait, observedHolder);
+    record.auditIdentity = observedAudit;
+    record.phase = "audit-wait-confirmed";
+    if (mode === "fault") throw new Error("A172_INJECTED_AFTER_AUDIT_WAIT_BEFORE_REVERSE");
+    record.phase = "reverse-dispatched";
+    reversePromise = work.track("reverse", request(`/api/purchase-requisitions/${encodeURIComponent(requisitionNo)}/reverse`,
+      { method: "POST", cookie, timeoutMs: 60_000 }));
+    const [holderResult, auditResult, reverseResult] = await Promise.all([holder, auditPromise, reversePromise]);
+    audit = auditResult; reverse = reverseResult;
+    assert(holderResult.code === 0 && !holderResult.signal && !holderResult.overflow && !holderResult.spawnError, "A172 holder did not close normally");
+    receipt = parseReceipt(holderResult.stderr, plan);
+    requireChainReceipt(receipt, plan, observedHolder, observedAudit);
+    assert(audit.status === 200 && reverse.status === 409, "A172 forced winner responses changed", {
+      auditStatus: audit.status, reverseStatus: reverse.status
+    });
+    record.phase = "chain-and-responses-confirmed";
+  } catch (error) {
+    primaryError = error;
+    rememberSecrets();
+    record.primaryError = safeError(error);
+  } finally {
+    record.dispatchedWork = await work.settle();
+    record.cleanup.allDispatchedSettled = record.dispatchedWork.every((item) => item.state !== "pending");
+    for (const [name, promise] of [["audit", auditPromise], ["reverse", reversePromise]]) {
+      if (!promise) continue;
+      try {
+        const result = await promise;
+        record[name] = { status: result.status, elapsedMs: result.elapsedMs };
+        if (name === "audit") audit = result; else reverse = result;
+      } catch (error) { record[name] = { rejected: safeError(error) }; }
+    }
+    if (holder) {
+      try {
+        const result = await holder;
+        record.holderExit = { code: result.code, signal: result.signal, overflow: result.overflow,
+          spawnError: result.spawnError, elapsedMs: result.elapsedMs };
+        assert(result.code === 0 && !result.signal && !result.overflow && !result.spawnError, "A172 holder closure was abnormal");
+        receipt = parseReceipt(result.stderr, plan);
+        record.receipt = receipt;
+      } catch (error) { cleanupErrors.push(safeError(error)); }
+    }
+    if (actor) {
+      try {
+        const drain = await work.track("actor-drain", allWork.track(`barrier ${mode} drain`, actor.closeAndDrainRequestFence()));
+        assert(drain.state === "CLOSED" && drain.activeCount === 0, "A172 actor requests were not drained");
+        record.cleanup.requestFence = drain;
+      } catch (error) { rememberSecrets(); cleanupErrors.push(safeError(error)); }
+    }
+    if (plan) {
+      try {
+        const remaining = await jsonSql(`SELECT count(*)::int FROM pg_stat_activity
+          WHERE application_name = ${literal(plan.applicationName)}`, "holder-absence", work);
+        assert(remaining === 0, "A172 holder session remains after child closure", { remaining });
+        record.cleanup.holderAbsent = true;
+      } catch (error) { cleanupErrors.push(safeError(error)); }
+    }
+    if (actor) {
+      try {
+        const cleanup = await work.track("actor-cleanup", allWork.track(`barrier ${mode} cleanup`, actor.cleanup({ allowForcedRedisRelease: true })));
+        assert(cleanup.closed === true, "A172 actor cleanup did not close");
+        record.cleanup.actorClosed = true;
+      } catch (error) { rememberSecrets(); cleanupErrors.push(safeError(error)); }
+    }
+    record.dispatchedWork = await work.settle();
+    record.cleanup.errors = cleanupErrors;
+    record.cleanup.ok = cleanupErrors.length === 0 && record.cleanup.allDispatchedSettled
+      && record.cleanup.requestFence?.state === "CLOSED" && record.cleanup.holderAbsent && record.cleanup.actorClosed;
+    record.finishedAt = new Date().toISOString();
+    try { await writeFile(path.join(runDirectory, `${mode}-barrier.json`), JSON.stringify(record, null, 2)); }
+    catch (error) {
+      cleanupErrors.push(safeError(error));
+      record.cleanup.ok = false;
+    }
+  }
+  if (mode === "fault" && primaryError?.message === "A172_INJECTED_AFTER_AUDIT_WAIT_BEFORE_REVERSE"
+    && record.cleanup.ok && !reversePromise && audit?.status === 200
+    && receipt?.outcome === "FAIL" && receipt.reason === "BARRIER_DEADLINE") {
+    assertIdentity(requireHolder(receipt.snapshot, plan), observedHolder);
+    assertIdentity(requireAudit(receipt.snapshot, observedHolder), observedAudit);
+    assert(receipt.snapshot.reverses.length === 0, "A172 injected fault must not dispatch reverse");
+    assertIdentity(receipt.pinnedAudit, observedAudit, "A172 fault holder must retain the observed audit identity");
+    record.finalSnapshot = requisitionSnapshot(requisitionNo);
+    assert(record.finalSnapshot.status === "AUDITED" && Number(record.finalSnapshot.orderedQty) === 1
+      && authoritativeOrderedQty(requisitionNo) === 1 && purchaseOrderStatus(order.billNo) === "AUDITED",
+    "A172 fault closure must preserve the completed audit's exact source occupancy", record.finalSnapshot);
+    record.expectedFailureVerified = true;
+    record.businessPass = false;
+    await writeFile(path.join(runDirectory, `${mode}-barrier.json`), JSON.stringify(record, null, 2));
+    return { audit, reverse: null };
+  }
+  if (primaryError || !record.cleanup.ok) throw primaryError || new Error("A172_BARRIER_CLEANUP_FAILED");
+  record.chainAndResponsesVerified = true;
+  await writeFile(path.join(runDirectory, `${mode}-barrier.json`), JSON.stringify(record, null, 2));
+  return { audit, reverse, record };
+}
 
 const evidence = {
-  batch,
+  batch, runToken, startedAt: new Date().toISOString(), ok: false, barrierCases: [],
   overQuantityAudit: {},
   auditReverseRaces: [],
   forcedAuditWinner: {},
@@ -234,6 +637,16 @@ const evidence = {
   draftPlanCancellation: {},
   multiLineSerialization: {}
 };
+
+async function run() {
+await mkdir(runDirectory, { recursive: true });
+await installApiSession(apiBase);
+await pinBarrierSources();
+const session = await requireJson("/api/system/session");
+assert(session.tenant?.code === "BLD-TEST" && session.tenant?.schemaName === "public",
+  "A172 concurrency regression may only write BLD-TEST/public", session.tenant);
+
+
 
 const overQuantityRequisitionNo = `CGSQ-A172-O-${batch}`;
 seedRequisition(overQuantityRequisitionNo, [10]);
@@ -299,23 +712,8 @@ for (let index = 1; index <= 12; index += 1) {
 const forcedWinnerRequisitionNo = `CGSQ-A172-W-${batch}`;
 seedRequisition(forcedWinnerRequisitionNo, [1]);
 const forcedWinnerOrder = await createPurchaseOrder(forcedWinnerRequisitionNo, [1]);
-const forcedWinnerLineLock = await holdRequisitionLineLock(forcedWinnerRequisitionNo);
-const forcedWinnerAuditPromise = request(`/api/purchase-orders/${encodeURIComponent(forcedWinnerOrder.billNo)}/audit`, { method: "POST" });
-await waitForSql(() => Number(sqlText(`
-  SELECT count(*)
-  FROM pg_stat_activity
-  WHERE datname = ${literal(postgresDatabase)}
-    AND state = 'active'
-    AND wait_event_type = 'Lock'
-    AND query LIKE '%FROM purchase_requisition_line%'
-    AND query LIKE '%FOR UPDATE%'
-`)) >= 1, "purchase-order audit waiting behind the source-line lock");
-const forcedWinnerReversePromise = request(`/api/purchase-requisitions/${encodeURIComponent(forcedWinnerRequisitionNo)}/reverse`, { method: "POST" });
-const [forcedWinnerAudit, forcedWinnerReverse] = await Promise.all([
-  forcedWinnerAuditPromise,
-  forcedWinnerReversePromise,
-  forcedWinnerLineLock.done
-]).then(([auditResult, reverseResult]) => [auditResult, reverseResult]);
+const { audit: forcedWinnerAudit, reverse: forcedWinnerReverse, record: forcedWinnerRecord } = await runForcedBarrier(
+  forcedWinnerRequisitionNo, forcedWinnerOrder, "winner");
 const forcedWinnerSnapshot = requisitionSnapshot(forcedWinnerRequisitionNo);
 assert(forcedWinnerAudit.status === 200 && forcedWinnerReverse.status === 409,
   "a requisition reverse waiting behind an in-flight order audit must observe the committed audited order", {
@@ -333,6 +731,16 @@ evidence.forcedAuditWinner = {
   reverseStatus: forcedWinnerReverse.status,
   snapshot: forcedWinnerSnapshot
 };
+forcedWinnerRecord.businessPass = true;
+forcedWinnerRecord.finalSnapshot = forcedWinnerSnapshot;
+await writeFile(path.join(runDirectory, "winner-barrier.json"), JSON.stringify(forcedWinnerRecord, null, 2));
+
+// Expected failure is a separate owned fixture, never a replacement for the
+// forced-winner business assertions above. It leaves the original fault visible.
+const faultRequisitionNo = `CGSQ-A172-F-${batch}`;
+seedRequisition(faultRequisitionNo, [1]);
+const faultOrder = await createPurchaseOrder(faultRequisitionNo, [1]);
+await runForcedBarrier(faultRequisitionNo, faultOrder, "fault");
 
 const auditedOrderDraftSave = await request("/api/purchase-orders/draft", {
   method: "POST",
@@ -437,5 +845,20 @@ evidence.multiLineSerialization = {
   snapshot: multiLineSnapshot
 };
 
-await writeFile(resultPath, JSON.stringify(evidence, null, 2));
-console.log(JSON.stringify(evidence, null, 2));
+evidence.ok = true;
+}
+
+try {
+  await run();
+} catch (error) {
+  evidence.failure = safeError(error);
+  process.exitCode = 1;
+} finally {
+  evidence.dispatchedWork = await allWork.settle();
+  evidence.finishedAt = new Date().toISOString();
+  await mkdir(runDirectory, { recursive: true });
+  const output = JSON.stringify(evidence, null, 2);
+  await writeFile(path.join(runDirectory, "result.json"), output);
+  await writeFile(resultPath, output);
+  console.log(output);
+}

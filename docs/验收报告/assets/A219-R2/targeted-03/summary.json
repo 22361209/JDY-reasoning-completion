@@ -1,0 +1,79 @@
+{
+  "runId": "a3e7de6580ef42aeafcee9878ab8d71e",
+  "ok": true,
+  "total": 2,
+  "expectedTotal": 2,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-05T14:09:53.510Z",
+  "finishedAt": "2026-10-05T14:13:56.839Z",
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "terminationSignal": null,
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "label": "targeted-03",
+  "sourceFiles": {
+    "intent.json": "bb0c556a07bf64287f4e916de10c87a706c5e4551cad4e9198fdb5685810d746",
+    "result.json": "7ae7f5e2b6e271a0e516abbc3288602bc85d13ba3dee1783d3e8f2993897b985",
+    "parent-result.json": "73a16c200cf39176cb7df4dbba0fc49869e1fc59e6f98f747d39c9b2b0eedb48"
+  },
+  "sourcePins": {
+    "scripts/a172-purchase-planning-concurrency-regression.mjs": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244",
+    "scripts/a186-selector-bom-regression.mjs": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac"
+  },
+  "closures": {
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": true,
+    "dockerLeaseComplete": true,
+    "executionIntegrityComplete": true,
+    "suiteIdentityCleanupOk": true,
+    "secretScanOk": true,
+    "secretResidueFree": true,
+    "postflightOk": true
+  },
+  "canonicalSuiteLockAbsentAtInspection": true,
+  "inspectedAt": "2026-10-05T14:14:08.490623+00:00",
+  "results": [
+    {
+      "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 172578,
+      "startedAt": "2026-10-05T14:10:36.331Z",
+      "finishedAt": "2026-10-05T14:13:28.909Z",
+      "sharedStateInvariantError": null,
+      "childResult": {
+        "path": "verification/a172/5e477d97f4e34535/result.json",
+        "sha256": "a92fe06e8f943ef79dceb680c59551fdc974277e5ee467838b62157bbb0db450",
+        "runId": "5e477d97f4e34535",
+        "association": "Unique result in exact parent child time interval, matching selected script/source and isolated serial execution.",
+        "sourcePinsMatch": true,
+        "ok": true,
+        "failure": null
+      }
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11341,
+      "startedAt": "2026-10-05T14:13:29.147Z",
+      "finishedAt": "2026-10-05T14:13:40.488Z",
+      "sharedStateInvariantError": null,
+      "childResult": {
+        "path": "verification/a186/005840ae-5465-4d44-aafa-3336743e718b/result.json",
+        "sha256": "45117ffa0e68ec8aa0310499ff9c780e62d6265c0ddd400eab7d4191c43fe72f",
+        "runId": "005840ae-5465-4d44-aafa-3336743e718b",
+        "association": "Unique result in exact parent child time interval, matching selected script/source and isolated serial execution.",
+        "ok": true,
+        "failure": null
+      }
+    }
+  ]
+}

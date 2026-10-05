@@ -1,6 +1,6 @@
 ---
-reportCount: 262
-reportFileListSha256: ae77a77e0bb4f3f9a4445d1885fd417e1acb5dbced3cf2d0207a0729b0cd3c22
+reportCount: 263
+reportFileListSha256: 9d0fbcca3eff7d1586b44408a643be41c4cf8857396a7477c8ee5e32bb5b6df4
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: ae77a77e0bb4f3f9a4445d1885fd417e1acb5dbced3cf2d0207a0729b0
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A219-R2 采购回归异步屏障与失败证据](验收报告-A219-R2-采购回归异步屏障与失败证据-20261005.md)：正常/故障锁链、A186粘贴及BOM真实2/2通过，独立身份与父收尾完成；原FAIL保留，主包full待执行。
 
 - [A219 页面与必要覆盖检查点](验收报告-A219-页面与必要覆盖检查点-20261005.md)：34断言/4图及视觉清理通过，必要26/28；A172锁等待/A186粘贴等待两FAIL保留，主包未验收，下一独立R2，full0/1。
 
