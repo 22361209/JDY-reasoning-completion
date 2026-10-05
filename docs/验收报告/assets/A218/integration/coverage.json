@@ -1,0 +1,2350 @@
+{
+  "generatedAt": "2026-10-05T03:53:56.539203+00:00",
+  "counts": {
+    "expected": 40,
+    "passed": 40,
+    "currentRun": 4,
+    "carried": 36
+  },
+  "rows": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "b2ee530abca94183a3aa89ffca2361b3",
+      "parentOk": true,
+      "parentRawSha256": "dc1494c690e9181e51870a843f80db3dfe7d827ae4b73b1838e63f0871737596",
+      "scriptSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/a59.json",
+      "reason": "正式登录会话与账户隔离；auth及登录实现未变，不访问齐套列表。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "统一编号；编号服务与规则未变，新增只读齐套不分配编号。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "销售采购及财务过账不变；DataListPage仅检查不含旧错误应收/应付文案，该文本断言与kit分支无交集。",
+      "inputPins": [
+        {
+          "path": "frontend/src/components/DataListPage.vue",
+          "priorSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "currentSha256": "846b21d0f88a78b5024a88a4b3310f563de045263faf84fd4a7182f92f49e547",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "新增行为限于isKitAnalysisList；旧财务文案、生命周期/报废映射直接断言段未变；A110/A198新跑覆盖共享非kit路径。",
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/catalog.ts",
+          "priorSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "currentSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "priorSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "其他入库草稿/审核/反审及列表；业务和过账未变，列表走非kit原分支。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "priorSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "priorSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "其他出库草稿/审核/反审及列表；业务和过账未变，列表走非kit原分支。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "priorSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "priorSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "销售出库来源选择；销售候选和写入服务未变，不调用kit。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "priorSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/sales-pages.mjs",
+          "priorSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "currentSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "税额/含税价格与销售采购明细；金额算法与表单未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/entry-table-actions.mjs",
+          "priorSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "currentSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "共享生命周期和销售订单列表；DataListPage直接断言的批量审核/删除/生命周期段未变，新逻辑由isKitAnalysisList隔离。",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "priorSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "currentSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+          "priorSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "currentSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+          "priorSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+          "currentSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java",
+          "priorSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+          "currentSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+          "priorSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "currentSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+          "priorSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "currentSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+          "priorSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+          "currentSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+          "priorSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "currentSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java",
+          "priorSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+          "currentSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+          "priorSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "currentSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+          "priorSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "currentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+          "priorSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+          "currentSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+          "priorSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "currentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/app/App.vue",
+          "priorSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "currentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/components/DataListPage.vue",
+          "priorSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "currentSha256": "846b21d0f88a78b5024a88a4b3310f563de045263faf84fd4a7182f92f49e547",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "新增行为限于isKitAnalysisList；旧财务文案、生命周期/报废映射直接断言段未变；A110/A198新跑覆盖共享非kit路径。",
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+          "priorSha256": "a01362c81180d4e45f04bcfbf3ebba3d82a13c2fc73e5efc3bba76370be338b9",
+          "currentSha256": "a01362c81180d4e45f04bcfbf3ebba3d82a13c2fc73e5efc3bba76370be338b9",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+          "priorSha256": "5bcd8d36f759e390e347974f7664040faff210d4dcca36bd304af8237e61d905",
+          "currentSha256": "5bcd8d36f759e390e347974f7664040faff210d4dcca36bd304af8237e61d905",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "priorSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "发货通知预留和下推销售出库；预留/过账服务未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "status": "PASS",
+      "mode": "A218-current-run",
+      "runId": "ba3baa9f71654b8eb6b9b7ead6fdb5fa",
+      "parentOk": true,
+      "parentRawSha256": "2e80afb25cb7d92d9f965b00d97adfa5ab6bc6d440db9c1a9d7632b9ffe1d406",
+      "scriptSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "retainedEvidence": "integration/production-01.json"
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "主数据及UAT修复静态契约；原4个直接输入均未变。",
+      "inputPins": [
+        {
+          "path": "frontend/src/app/App.vue",
+          "priorSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "currentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "priorSha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+          "currentSha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/services/masterCandidateApi.ts",
+          "priorSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "currentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/services/systemApi.ts",
+          "priorSha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40",
+          "currentSha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "真实仓库候选合同；Registry只新增精确kit key，MASTER_SELECTOR_KEYS和warehouse契约原段未变。",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java",
+          "priorSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+          "currentSha256": "5555aee5c007f73ff4461781f84984adb8e40c42f0019aa0ce0c63f8b06edcfd",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "仅增加精确kit-analysis-list分支；仓库候选及材料报废合同未变。",
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+          "priorSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "currentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/app/documentModel.ts",
+          "priorSha256": "d5b40f103f13114dada80dc06f627aa2bab88b878e1dc8c85c5f3d8dd86778e5",
+          "currentSha256": "d5b40f103f13114dada80dc06f627aa2bab88b878e1dc8c85c5f3d8dd86778e5",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "priorSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "currentSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/master-data/product/fields.ts",
+          "priorSha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+          "currentSha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/master-data/registry.ts",
+          "priorSha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+          "currentSha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+          "priorSha256": "d9d244f982b0941361380e437ea35b45ac0fa807f9523a6d8ee1409ddb7d354c",
+          "currentSha256": "d9d244f982b0941361380e437ea35b45ac0fa807f9523a6d8ee1409ddb7d354c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+          "priorSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+          "currentSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+          "priorSha256": "156b9e9a71a88ca2b1b535002544a1bb6d0ed112e5e0d95a71f288efc17218ef",
+          "currentSha256": "156b9e9a71a88ca2b1b535002544a1bb6d0ed112e5e0d95a71f288efc17218ef",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+          "priorSha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+          "currentSha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+          "priorSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "currentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+          "priorSha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+          "currentSha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/services/masterCandidateApi.ts",
+          "priorSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "currentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "仓库首开筛选及通用分录选择器；EntryTable/DocumentModule/SalesOut均未变。",
+      "inputPins": [
+        {
+          "path": "frontend/src/components/EntryTable.vue",
+          "priorSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "currentSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "priorSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "currentSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+          "priorSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "currentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "2cf92dad15c5dab004cbc35018d7d4f6dfbc095c401708f60524645079202cce",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "生产单据PDF及正式生产链；生产写入与打印实现未变，不访问kit。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "80ee506c7e65a90fa9e3a900e14714f0f9f0de8e41967aa875000b2bfc702c97",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "生产销售打印模板；模板/生产写入/打印服务未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "priorSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "d40e463c5aa0d8714ab7ea5ad51f05285c5e11edfe1ea03a5a17ab4f4fb5445c",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "生产红字来源打印；红冲生命周期、库存与打印路径未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "122ee8e21676221c3a23618df3258d11eeff6783b92a7a5d8949b50c17d26b9b",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "生产红字来源UI；领料/产品入库表单与来源链未变，非kit列表路径不变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "8c306cc5e9a4b1b6a224a9fc5f0b823d29aff3501d1c3c28d587eb1aed4704b3",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "生产计划冻结与任务列表；冻结/计划服务不变，任务列表契约不变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "生产计划下推与采购申请；下推/任务/采购来源业务及列表未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "生产来源链；冻结来源、领料/完工写入与生命周期未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a118-outsourcing-chain-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "69fcb9c0dbf9596bf079c21851ccf38ed511878a539eb64f704b67897fbed703",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "委外来源链；委外服务及库存流水未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "priorSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "库存EXACT来源契约；所有直接生产/库存/共享过账/tenant输入未变。",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/api/InventoryAdjustmentController.java",
+          "priorSha256": "143ba8e7c9eb5d32ec773cf413fe7e44f0e8863a5dec40339507e8c625db6eaa",
+          "currentSha256": "143ba8e7c9eb5d32ec773cf413fe7e44f0e8863a5dec40339507e8c625db6eaa",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingCommand.java",
+          "priorSha256": "1239d19f53c5d7662f2149ddc6cc403ec5d8aec85dcce8e2085f1f0075147079",
+          "currentSha256": "1239d19f53c5d7662f2149ddc6cc403ec5d8aec85dcce8e2085f1f0075147079",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryPostingService.java",
+          "priorSha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+          "currentSha256": "27d5e07ff508b0e0416e8fe82019fa2faf911e5d6fde1ffd667ab7b1ac8178e7",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/InventoryTraceLifecycleService.java",
+          "priorSha256": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a",
+          "currentSha256": "28baa8993166bda04f98287c1c4acef11d903705ac83e12cb2e3655b826bad8a",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/OpeningStockService.java",
+          "priorSha256": "bebd480b8042f69eaae68f4daf0b85fe6bdb5232b9eda86e7d3d5b46acdb010c",
+          "currentSha256": "bebd480b8042f69eaae68f4daf0b85fe6bdb5232b9eda86e7d3d5b46acdb010c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockInAppService.java",
+          "priorSha256": "c2a7aecb5cf1d209f5e676425155e1ecfa4a25c0516058edd160bd8101c88145",
+          "currentSha256": "c2a7aecb5cf1d209f5e676425155e1ecfa4a25c0516058edd160bd8101c88145",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/OtherStockOutAppService.java",
+          "priorSha256": "1b78bb162aa7245676a7207dcf81f5488bab7b645f62d7ddfd1b115bdfb69923",
+          "currentSha256": "1b78bb162aa7245676a7207dcf81f5488bab7b645f62d7ddfd1b115bdfb69923",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+          "priorSha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+          "currentSha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+          "priorSha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+          "currentSha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+          "priorSha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+          "currentSha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockTransferAppService.java",
+          "priorSha256": "8d5b40b56a7e0107b24969b75fe4d980d98c34fab443812da58e2708a3490d1c",
+          "currentSha256": "8d5b40b56a7e0107b24969b75fe4d980d98c34fab443812da58e2708a3490d1c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "priorSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "currentSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+          "priorSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "currentSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/ProductInAppService.java",
+          "priorSha256": "75698e7db80c0988273c59c9f8216c6798318bb66698d2741e80a22c3bef3165",
+          "currentSha256": "75698e7db80c0988273c59c9f8216c6798318bb66698d2741e80a22c3bef3165",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+          "priorSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "currentSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+          "priorSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "currentSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+          "priorSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "currentSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+          "priorSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "currentSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesReturnAppService.java",
+          "priorSha256": "aae2ff1deced95bef3e0a75806753fd09486ef815088251516a840897ed65a4b",
+          "currentSha256": "aae2ff1deced95bef3e0a75806753fd09486ef815088251516a840897ed65a4b",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+          "priorSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "currentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/InventoryPostingHook.java",
+          "priorSha256": "f71809a7fe9c0a2fdeff218c22ab45e0850dfdc0cf7a7e498177e6321be6d004",
+          "currentSha256": "f71809a7fe9c0a2fdeff218c22ab45e0850dfdc0cf7a7e498177e6321be6d004",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/PostingContext.java",
+          "priorSha256": "6f4dab44c5f4eec121b6a9113ae662d4973f34eee937ad3274095ad30e4cf1b3",
+          "currentSha256": "6f4dab44c5f4eec121b6a9113ae662d4973f34eee937ad3274095ad30e4cf1b3",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/resources/db/migration/V106__inventory_source_trace.sql",
+          "priorSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+          "currentSha256": "63a6e0a208c9dd91af07ff46d82e26142dc6ee7f140d86b7f830c38da1535e53",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/resources/db/migration/V107__inventory_source_trace_reaudit_fix.sql",
+          "priorSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+          "currentSha256": "cf0707b6d46f0fe29f01041e55654a3dde59fc648fa1c68e83d3d87ca6e6598c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/inventory/application/InventoryFormalPostingTraceIntegrationTest.java",
+          "priorSha256": "c34d276b335edbce93b8ea88d878d023306192d4c741b016ffe5bfbd457b83e0",
+          "currentSha256": "c34d276b335edbce93b8ea88d878d023306192d4c741b016ffe5bfbd457b83e0",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/production/application/MaterialIssueInventoryTraceIntegrationTest.java",
+          "priorSha256": "8646938501c1d08da3b026b7a10a5378306d6977395ed198e8636d711085c80c",
+          "currentSha256": "8646938501c1d08da3b026b7a10a5378306d6977395ed198e8636d711085c80c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/shared/application/RedReverseTransactionIntegrationTest.java",
+          "priorSha256": "5bfef6118765f92f7a8fe1fc915b1070d2e9520e9ff05fd2089cfe9797947472",
+          "currentSha256": "5bfef6118765f92f7a8fe1fc915b1070d2e9520e9ff05fd2089cfe9797947472",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantOutsourcingChainIsolationTest.java",
+          "priorSha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+          "currentSha256": "7acc2e9ad214db69db38aaf35caaa4b7af2e9c289d4f616edc3a5d559007a948",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java",
+          "priorSha256": "fe26f6de2f8a40a232ddd4767fdced8c5e8539e0a19e98fa9f6852186f92f864",
+          "currentSha256": "fe26f6de2f8a40a232ddd4767fdced8c5e8539e0a19e98fa9f6852186f92f864",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantPurchaseChainIsolationTest.java",
+          "priorSha256": "1e921c3219feb44945c51a1bb6132cfce0a5a51c94eea0652d46d27c4699e2c9",
+          "currentSha256": "1e921c3219feb44945c51a1bb6132cfce0a5a51c94eea0652d46d27c4699e2c9",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantSalesChainIsolationTest.java",
+          "priorSha256": "43d3ae736ab9f90ebe6972817a564da04689c1a60a88c39d622e9c1bf44dad5e",
+          "currentSha256": "43d3ae736ab9f90ebe6972817a564da04689c1a60a88c39d622e9c1bf44dad5e",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/testsupport/InventoryTraceAssertions.java",
+          "priorSha256": "12aca14e9266a2203e5446d44e5c2970dc2c4b3af493229d1e8345742e7b1db6",
+          "currentSha256": "12aca14e9266a2203e5446d44e5c2970dc2c4b3af493229d1e8345742e7b1db6",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+          "priorSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+          "currentSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "库存EXACT来源契约；所有直接生产/库存/共享过账/tenant输入未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "priorSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "priorSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "材料报废；Registry/ReadGuard仅精确添加kit入口，报废权限/适配器/生命周期原段未变。",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/api/MaterialScrapController.java",
+          "priorSha256": "f7ca115ace019c4718063c2f5bb35eacecc318fa742b45044b9e196f98b9d9f5",
+          "currentSha256": "f7ca115ace019c4718063c2f5bb35eacecc318fa742b45044b9e196f98b9d9f5",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+          "priorSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "currentSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapAppService.java",
+          "priorSha256": "617c19e5e1e64366256a3b33efcb7b524bc6f91452cf2c5cb1d1299b416f91a0",
+          "currentSha256": "617c19e5e1e64366256a3b33efcb7b524bc6f91452cf2c5cb1d1299b416f91a0",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java",
+          "priorSha256": "1bb1f0bbf8d4238efe1a3975f1a3990b6ed4bbaa0101c70c061739c49df97647",
+          "currentSha256": "1bb1f0bbf8d4238efe1a3975f1a3990b6ed4bbaa0101c70c061739c49df97647",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockGuardInterceptor.java",
+          "priorSha256": "51cf9c6f099a24854741a58e5ed9ba4b3d80e57ed738dc55fd166ffc4e725c6b",
+          "currentSha256": "51cf9c6f099a24854741a58e5ed9ba4b3d80e57ed738dc55fd166ffc4e725c6b",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+          "priorSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "currentSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+          "priorSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "currentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java",
+          "priorSha256": "6319533819f8386c5565e5ec3dde4a85341cfa0e081255c72367943fcfbd15ba",
+          "currentSha256": "6319533819f8386c5565e5ec3dde4a85341cfa0e081255c72367943fcfbd15ba",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/NumberingService.java",
+          "priorSha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+          "currentSha256": "7b1ed5c178c329414041c68244b3e3705f952fd44ad55954502d112994519bfd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java",
+          "priorSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+          "currentSha256": "5555aee5c007f73ff4461781f84984adb8e40c42f0019aa0ce0c63f8b06edcfd",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "仅增加精确kit-analysis-list分支；仓库候选及材料报废合同未变。",
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java",
+          "priorSha256": "8cd0fd2108e31e3089fffcf3af5df90e3466773d40e9212a82c4dd70b086aebb",
+          "currentSha256": "418477325c47ee42c8335cdb73bb80334b17a2c403919e7887c2e7772bbd7169",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "READ_PERMISSIONS仅增加kit-analysis-list→production.task.audit，既有权限条目未变。",
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/MaterialScrapListQueryAdapter.java",
+          "priorSha256": "2daf22523b56c173b840da97601f5be06fd55eb19c3239847e8e14d8e1a2345a",
+          "currentSha256": "2daf22523b56c173b840da97601f5be06fd55eb19c3239847e8e14d8e1a2345a",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/resources/db/migration/V108__production_material_scrap.sql",
+          "priorSha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+          "currentSha256": "21a8eddf1eba71758e66bfb7997c34e8a18006818d4a09597cde8522108fbefe",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/production/api/MaterialScrapControllerIntegrationTest.java",
+          "priorSha256": "b9d0696a4e7dff25415934800c9addf4e23d2e67bddb8940e7d635af2d7d0c3f",
+          "currentSha256": "b9d0696a4e7dff25415934800c9addf4e23d2e67bddb8940e7d635af2d7d0c3f",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/production/application/MaterialScrapAppServiceIntegrationTest.java",
+          "priorSha256": "959587ad0444a6754ec1b4abedf6863685349be3a1e2aeb3e09bec1f949e8b97",
+          "currentSha256": "959587ad0444a6754ec1b4abedf6863685349be3a1e2aeb3e09bec1f949e8b97",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/shared/application/BillLifecyclePermissionIntegrationTest.java",
+          "priorSha256": "a857e939f81f713a4e1b06af808615c8f45a5c575b25f58bd0ebaf9f9950aa2e",
+          "currentSha256": "a857e939f81f713a4e1b06af808615c8f45a5c575b25f58bd0ebaf9f9950aa2e",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/shared/application/NumberingServiceReliabilityIntegrationTest.java",
+          "priorSha256": "4100c1eb5150304a1a571736d84a623f4665a385ff29ad10eb5c672c66c3d57f",
+          "currentSha256": "4100c1eb5150304a1a571736d84a623f4665a385ff29ad10eb5c672c66c3d57f",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/system/application/list/MaterialScrapListQueryAdapterIntegrationTest.java",
+          "priorSha256": "7f13e381111e6ed1ba2901a1afc4d717b0cbb1fd7bbe0db162a20c68c5b67261",
+          "currentSha256": "7f13e381111e6ed1ba2901a1afc4d717b0cbb1fd7bbe0db162a20c68c5b67261",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/system/tenant/TenantMaterialScrapIsolationTest.java",
+          "priorSha256": "95ea608241980ce5e86c42cce6ff3faafde35d97a7aa57ccbc69b04b1ef549f1",
+          "currentSha256": "95ea608241980ce5e86c42cce6ff3faafde35d97a7aa57ccbc69b04b1ef549f1",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "c20aa5f00129450bb4da8df727aaf85d",
+      "parentOk": true,
+      "parentRawSha256": "22481481d9f4c33544340c9e98418646d5374c91b20107a6ed7d044831dd08b6",
+      "scriptSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/direct-system-01.json",
+      "reason": "材料报废；Registry/ReadGuard仅精确添加kit入口，报废权限/适配器/生命周期原段未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "priorSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+          "priorSha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "currentSha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "priorSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "1c8ccf64b313876d418f9faaad715623f71c9b0ddaf3e15fa702f3b163b5af61",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "材料报废UI静态契约；DataListPage报废路由/权限映射及定义文件报废header/detail段未变。",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/api/MaterialScrapController.java",
+          "priorSha256": "f7ca115ace019c4718063c2f5bb35eacecc318fa742b45044b9e196f98b9d9f5",
+          "currentSha256": "f7ca115ace019c4718063c2f5bb35eacecc318fa742b45044b9e196f98b9d9f5",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+          "priorSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "currentSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialScrapReportQuerySpec.java",
+          "priorSha256": "3e5c3c99b7fc80cd702f84030ce94e2e305cf36a71809ca02b76a9bf648f6417",
+          "currentSha256": "3e5c3c99b7fc80cd702f84030ce94e2e305cf36a71809ca02b76a9bf648f6417",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/test/java/com/jdy/erp/production/application/MaterialScrapReportQueryIntegrationTest.java",
+          "priorSha256": "aa3ffd3752153417a2211ed7e63c6ede2a9b61ed44d640ddfec2e7f6fcfbecc9",
+          "currentSha256": "aa3ffd3752153417a2211ed7e63c6ede2a9b61ed44d640ddfec2e7f6fcfbecc9",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/app/App.vue",
+          "priorSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "currentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/app/documentLifecyclePolicy.ts",
+          "priorSha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+          "currentSha256": "d2f08f72a13b928a4340f29957bcfab748de467d26412f87282a42c834a22793",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/components/DataListPage.vue",
+          "priorSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "currentSha256": "846b21d0f88a78b5024a88a4b3310f563de045263faf84fd4a7182f92f49e547",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "新增行为限于isKitAnalysisList；旧财务文案、生命周期/报废映射直接断言段未变；A110/A198新跑覆盖共享非kit路径。",
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/components/MaterialScrapEntryTable.vue",
+          "priorSha256": "be1a5bc5448d2ae176204908576a4cf622ed4cc0e3e5eb94bdfd8cd4aaa7241e",
+          "currentSha256": "be1a5bc5448d2ae176204908576a4cf622ed4cc0e3e5eb94bdfd8cd4aaa7241e",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/components/list/useDataListDefinition.ts",
+          "priorSha256": "16fa654c92bd221513c6b068a6e2b87ad4486e3cc09222e9e534f7332854c9d6",
+          "currentSha256": "2fcb37123e5d228f3aad857905d426c3de17f671f80ca6866cad6095c40e0138",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "新增taskKitDefinition仅listKey=kit-analysis-list且TASK取用，报废header/detail与其它定义未变。",
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/catalog.ts",
+          "priorSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "currentSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+          "priorSha256": "413e34f92a2430accbb6929460958094a0935baff5c451589c08ad18af64e747",
+          "currentSha256": "413e34f92a2430accbb6929460958094a0935baff5c451589c08ad18af64e747",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/production/material-scrap/MaterialScrapForm.vue",
+          "priorSha256": "8c5b508c542de95d583baa5afc1a1a05a3942b07976c6d8d90adfa28717e90e0",
+          "currentSha256": "8c5b508c542de95d583baa5afc1a1a05a3942b07976c6d8d90adfa28717e90e0",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/production/material-scrap/useMaterialScrapDocument.ts",
+          "priorSha256": "f6dc5ce926ff302a666b8dad2889651d06a904761432c0f8fb1c70bb98f85d61",
+          "currentSha256": "f6dc5ce926ff302a666b8dad2889651d06a904761432c0f8fb1c70bb98f85d61",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/reports/materialScrapReport.ts",
+          "priorSha256": "4e6fb5bfc6df6e4153e00399e676daa6a98a2e760efc90bd391c7ac72f435e9b",
+          "currentSha256": "4e6fb5bfc6df6e4153e00399e676daa6a98a2e760efc90bd391c7ac72f435e9b",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/reports/reportRegistry.ts",
+          "priorSha256": "802e459ab5ca583e1e2318c4fae1dc8243c602f2c991c0a0606648d67a428da5",
+          "currentSha256": "802e459ab5ca583e1e2318c4fae1dc8243c602f2c991c0a0606648d67a428da5",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/services/documentApi.ts",
+          "priorSha256": "261c5dad869e0f3d00dee616cd28d14d39c3fff9a214ba8d1abc220ff6201136",
+          "currentSha256": "261c5dad869e0f3d00dee616cd28d14d39c3fff9a214ba8d1abc220ff6201136",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/services/productionApi.ts",
+          "priorSha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+          "currentSha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/report-import-graph.mjs",
+          "priorSha256": "35b9a849c240ec2e7370c0a2137c55dcde692cf84521379c3a0244b50ef27b49",
+          "currentSha256": "35b9a849c240ec2e7370c0a2137c55dcde692cf84521379c3a0244b50ef27b49",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "多型号生产与动态迁移；生产写入/冻结和127个迁移输入未变，不执行kit分支。",
+      "inputPins": [
+        {
+          "path": "backend/mvnw",
+          "priorSha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02",
+          "currentSha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/pom.xml",
+          "priorSha256": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627",
+          "currentSha256": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/resources/application-local.yml",
+          "priorSha256": "4ec43168485d2b82908746bd2446161b02075739d3e6547184ac5a9e68ce6b95",
+          "currentSha256": "4ec43168485d2b82908746bd2446161b02075739d3e6547184ac5a9e68ce6b95",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/resources/application.yml",
+          "priorSha256": "ca534040dd12327884d1afb9f69e6b9af8ac0e65d7219ee34a02b078c76deab8",
+          "currentSha256": "ca534040dd12327884d1afb9f69e6b9af8ac0e65d7219ee34a02b078c76deab8",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/backend-test.sh",
+          "priorSha256": "663e29f8912b1feb6983d619df22013be33c3e8e7ac266c8007b62827534985c",
+          "currentSha256": "663e29f8912b1feb6983d619df22013be33c3e8e7ac266c8007b62827534985c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "priorSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "priorSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "多型号生产与动态迁移；生产写入/冻结和127个迁移输入未变，不执行kit分支。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "生产计划录入体验；计划表单/快照/候选服务未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "多层任务与采购关联；任务下推、采购来源及阻断规则未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "priorSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "销售与主数据可用性；列表中非kit分支不变，真实通用列表风险由新跑A110/A198覆盖。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "候选/BOM或产品入库；候选/BOM/完工业务不变，未触达kit。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a186-production-output-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "15af9f95a56bf4c3fc0b48a4c354c558c66d1540ddaee555f42ad4c93e9af1eb",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "候选/BOM或产品入库；候选/BOM/完工业务不变，未触达kit。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "生产行备注；备注快照、表单、打印与过账未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "status": "PASS",
+      "mode": "A218-current-run",
+      "runId": "ba3baa9f71654b8eb6b9b7ead6fdb5fa",
+      "parentOk": true,
+      "parentRawSha256": "2e80afb25cb7d92d9f965b00d97adfa5ab6bc6d440db9c1a9d7632b9ffe1d406",
+      "scriptSha256": "041eece7006706ccffc637779a2a30c7771e1b7b51e3f045d204776d1617b6c3",
+      "retainedEvidence": "integration/production-01.json"
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "status": "PASS",
+      "mode": "A218-current-run",
+      "runId": "ba3baa9f71654b8eb6b9b7ead6fdb5fa",
+      "parentOk": true,
+      "parentRawSha256": "2e80afb25cb7d92d9f965b00d97adfa5ab6bc6d440db9c1a9d7632b9ffe1d406",
+      "scriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "retainedEvidence": "integration/production-01.json"
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "生产退料正式流程；A217退料服务/表单未变，material-return列表契约未变。",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "d6f499ede02756e9624d412d785fbbe489587705228b749e3af853b716763c03",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/production-remaining-01.json",
+      "reason": "选择性领料和任务改量保护；业务与页面源码未变，owned fixture仅扩精确a218_main标签，a216分支不变。",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/api/ProductionController.java",
+          "priorSha256": "018535363fcf45c5d8baf7cdbe44ea8f481da662531191732689047488306ded",
+          "currentSha256": "018535363fcf45c5d8baf7cdbe44ea8f481da662531191732689047488306ded",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+          "priorSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "currentSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java",
+          "priorSha256": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e",
+          "currentSha256": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java",
+          "priorSha256": "5a7b2bc443f6ff5807d8f02942aeeca99f096c92f2c0cf0cf4a48f42e9f5be25",
+          "currentSha256": "5a7b2bc443f6ff5807d8f02942aeeca99f096c92f2c0cf0cf4a48f42e9f5be25",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+          "priorSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+          "currentSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/components/EntryTable.vue",
+          "priorSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "currentSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "priorSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "currentSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/modules/production/production-task/ProductionTaskForm.vue",
+          "priorSha256": "a42591559524daff8d20ce7480a505a2befc8819afc72693b15dc5310ed19ab6",
+          "currentSha256": "a42591559524daff8d20ce7480a505a2befc8819afc72693b15dc5310ed19ab6",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "frontend/src/services/productionApi.ts",
+          "priorSha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+          "currentSha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "priorSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        },
+        {
+          "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+          "priorSha256": "f167021cb7f00203091bfcb2a8b8ae4dfb9278cd55fb44c5fd81ff2f4821ff12",
+          "currentSha256": "df92f03ecce1e4db6282a4bb22c595d47ae021e1aaa18c78ac577cedc35476c7",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "仅增加精确a218_main标签及新标签的名称/路径分支；A216/A217布尔条件及回收机制不变。",
+          "binding": "A217 accepted commit 421d09e90b41e47c4a682b0a415f1b70f87f0c50"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "2469f29a973f48309ecac671238d5939",
+      "parentOk": true,
+      "parentRawSha256": "a25718f87542bc49614c4e73fc6b710274e531f06553ee25caf7862799f92ce0",
+      "scriptSha256": "774318384eefd5038f0297fcf0ee5d121eb784c4821a18d5e0071c22f96f7ffb",
+      "retainedEvidence": "docs/验收报告/assets/A217/integration/targeted-03.json",
+      "reason": "部分完工退余料；23个原绑定源码中仅owned fixture扩精确a218_main，原a217分支和20表回收不变。",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/api/MaterialReturnController.java",
+          "priorSha256": "44dc3491321911c46c43897faa51548618a4ae18de1892c83392662989c7e469",
+          "currentSha256": "44dc3491321911c46c43897faa51548618a4ae18de1892c83392662989c7e469",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/api/ProductionController.java",
+          "priorSha256": "018535363fcf45c5d8baf7cdbe44ea8f481da662531191732689047488306ded",
+          "currentSha256": "018535363fcf45c5d8baf7cdbe44ea8f481da662531191732689047488306ded",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+          "priorSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "currentSha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java",
+          "priorSha256": "dd45c9bf90ac107b22ae2291b87038aee7b8a2662ad4becf0b2764822dc5f132",
+          "currentSha256": "dd45c9bf90ac107b22ae2291b87038aee7b8a2662ad4becf0b2764822dc5f132",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/ProductInAppService.java",
+          "priorSha256": "75698e7db80c0988273c59c9f8216c6798318bb66698d2741e80a22c3bef3165",
+          "currentSha256": "75698e7db80c0988273c59c9f8216c6798318bb66698d2741e80a22c3bef3165",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionMaterialQuantityService.java",
+          "priorSha256": "6945b48a001c8235127e2dacf5be50a8fa230c0d63faf05809f3d152e5e40f02",
+          "currentSha256": "6945b48a001c8235127e2dacf5be50a8fa230c0d63faf05809f3d152e5e40f02",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java",
+          "priorSha256": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e",
+          "currentSha256": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java",
+          "priorSha256": "1bb1f0bbf8d4238efe1a3975f1a3990b6ed4bbaa0101c70c061739c49df97647",
+          "currentSha256": "1bb1f0bbf8d4238efe1a3975f1a3990b6ed4bbaa0101c70c061739c49df97647",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+          "priorSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "currentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+          "priorSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+          "currentSha256": "ce96a68c1a45424509368fbefaf7c8ce8273a10f1391f91907fee358d828dc69",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/MaterialReturnListQueryAdapter.java",
+          "priorSha256": "a3a18e6ee2931b84639ef0ca890a57a6158125c06c3f1eb9e674bdefb3db16b6",
+          "currentSha256": "a3a18e6ee2931b84639ef0ca890a57a6158125c06c3f1eb9e674bdefb3db16b6",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java",
+          "priorSha256": "c1af19a09bad11366c568e0d658d475beca509895717e0d9c20c5ceda11fb6da",
+          "currentSha256": "c1af19a09bad11366c568e0d658d475beca509895717e0d9c20c5ceda11fb6da",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/app/documentModel.ts",
+          "priorSha256": "d5b40f103f13114dada80dc06f627aa2bab88b878e1dc8c85c5f3d8dd86778e5",
+          "currentSha256": "d5b40f103f13114dada80dc06f627aa2bab88b878e1dc8c85c5f3d8dd86778e5",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "priorSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "currentSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/production/material-return/MaterialReturnForm.vue",
+          "priorSha256": "32916b3c12cd2d2ffccc97342e1601c0278deda4f424f9de6688430db88496f7",
+          "currentSha256": "32916b3c12cd2d2ffccc97342e1601c0278deda4f424f9de6688430db88496f7",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts",
+          "priorSha256": "bbb5243b54b44e14146e7f2d5bfae3071ede29a32d7d360db764839080922b4b",
+          "currentSha256": "bbb5243b54b44e14146e7f2d5bfae3071ede29a32d7d360db764839080922b4b",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/modules/production/product-in/ProductInForm.vue",
+          "priorSha256": "1cc968fa52de0224c997cde5a47f98575999d6804974e79ff17fad0dc7f5e79b",
+          "currentSha256": "1cc968fa52de0224c997cde5a47f98575999d6804974e79ff17fad0dc7f5e79b",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/services/documentApi.ts",
+          "priorSha256": "261c5dad869e0f3d00dee616cd28d14d39c3fff9a214ba8d1abc220ff6201136",
+          "currentSha256": "261c5dad869e0f3d00dee616cd28d14d39c3fff9a214ba8d1abc220ff6201136",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "frontend/src/services/productionApi.ts",
+          "priorSha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+          "currentSha256": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "priorSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "priorSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "disposition": "unchanged",
+          "reason": null,
+          "binding": "A217 retained input/source pin"
+        },
+        {
+          "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+          "priorSha256": "f167021cb7f00203091bfcb2a8b8ae4dfb9278cd55fb44c5fd81ff2f4821ff12",
+          "currentSha256": "df92f03ecce1e4db6282a4bb22c595d47ae021e1aaa18c78ac577cedc35476c7",
+          "unchanged": false,
+          "disposition": "isolated-change-reviewed",
+          "reason": "仅增加精确a218_main标签及新标签的名称/路径分支；A216/A217布尔条件及回收机制不变。",
+          "binding": "A217 retained input/source pin"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a218-task-net-material-demand-regression.mjs",
+      "status": "PASS",
+      "mode": "A218-current-run",
+      "runId": "ba3baa9f71654b8eb6b9b7ead6fdb5fa",
+      "parentOk": true,
+      "parentRawSha256": "2e80afb25cb7d92d9f965b00d97adfa5ab6bc6d440db9c1a9d7632b9ffe1d406",
+      "scriptSha256": "200897d176127191b24bd618ec33ccb1a62a43a715ceefc983dc7d4475223e6b",
+      "retainedEvidence": "integration/production-01.json"
+    }
+  ],
+  "limits": [
+    "Necessary production coverage combines4 current executions and36 reviewed prior PASS results. Original failing parent outcomes remain FAIL.",
+    "No full run in A218; A210 and historical full gaps remain."
+  ]
+}

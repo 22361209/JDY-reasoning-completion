@@ -17,6 +17,7 @@ export interface ListQuery {
   dateFrom?: string;
   dateTo?: string;
   snapshotToken?: string;
+  analysisMode?: "PLAN" | "TASK";
   columnFilters?: Record<string, { operator: string; value: string }>;
 }
 
@@ -138,6 +139,8 @@ export async function fetchListRows(listKey: string, query: ListQuery, options: 
   try {
     const response = await fetch(`/api/lists/${encodeURIComponent(listKey)}?${search.toString()}`);
     if (!response.ok) {
+      const kitReason = listKey === "kit-analysis-list" && response.status === 409
+        ? extractServerMessage(await response.text()) : "";
       return {
         ok: false,
         status: response.status,
@@ -147,7 +150,7 @@ export async function fetchListRows(listKey: string, query: ListQuery, options: 
           : response.status === 404
             ? "该列表未定义或尚未开放。"
             : response.status === 409
-              ? "列表数据已变化，请重新加载。"
+              ? kitReason || "列表数据已变化，请重新加载。"
             : "列表数据加载失败，请稍后重试。",
         data: null
       };
@@ -432,6 +435,9 @@ function buildListSearch(query: ListQuery) {
   }
   if (query.dateTo) {
     search.set("dateTo", query.dateTo);
+  }
+  if (query.analysisMode) {
+    search.set("analysisMode", query.analysisMode);
   }
   if (query.snapshotToken) {
     search.set("snapshotToken", query.snapshotToken);

@@ -1,6 +1,6 @@
 ---
-reportCount: 258
-reportFileListSha256: 5404064b03db1af84251aec00c82cfe3b15455862422ab9fea45529390700f33
+reportCount: 259
+reportFileListSha256: 7c2a3232e1a6b78264d78af15fe8b1b3763ac650ecc710781ed934c72f6faa0b
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5404064b03db1af84251aec00c82cfe3b15455862422ab9fea45529390
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A218 任务净未领需求与缺料视图](验收报告-A218-任务净未领需求与缺料视图-20261005.md)：后端44、真实32断言/4图、必要生产40/40及完整清理通过；原FAIL保留，准备本地提交，提交干净后计11/18。
 
 - [A217 部分完工后退余料](验收报告-A217-部分完工后退余料-20261005.md)：后端46、真实12断言/4图、必要生产39/39及清理通过，六目标独立审查和归档完成；原失败保留，已验收提交8b9de2bd，整体10/18。
 

@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2026-10-05T03:42:37.322765+00:00",
+  "migrationCount": 127,
+  "migrationHashesUnchanged": true,
+  "backendUniqueMethodsPassed": 44,
+  "backendPassSources": [
+    "backend-02/result.json:43",
+    "backend-03/result.json:1"
+  ],
+  "changedTestOnlyAfterCoverageDesign": "MaterialReturnAppServiceIntegrationTest: assert red draft does not post; audit before quantity changes",
+  "independentReview": "/tmp/a218-independent-product-review.md",
+  "frontendBuildPassed": true,
+  "runtimeFingerprint": "16000dab05b2005c8d5a5efbfc371fe6d453d67aefb7539c3babdb50f17202c9"
+}

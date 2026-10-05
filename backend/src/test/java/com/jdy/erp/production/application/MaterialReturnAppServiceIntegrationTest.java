@@ -33,6 +33,7 @@ class MaterialReturnAppServiceIntegrationTest {
     @Autowired TenantDataSourceRegistry pools;
     @Autowired com.jdy.erp.system.tenant.TenantDataScopeService scopes;
     @Autowired MaterialReturnAppService returns;
+    @Autowired com.jdy.erp.system.application.list.ListQueryService kitLists;
     @Autowired MaterialIssueAppService issues;
     @Autowired MaterialScrapAppService scraps;
     @Autowired BillLifecycleController lifecycle;
@@ -119,6 +120,30 @@ class MaterialReturnAppServiceIntegrationTest {
         rejected(()->returns.deleteDraft(bill));
         lifecycle.voidBill("materialReturn",bill,new VoidRequest("验收作废",identity.username(),"mock-password"));
         assertThat(((Map<?,?>)returns.detail(bill).get("document")).get("status")).isEqualTo("VOID");
+    }
+    @Test void taskNetDemandFollowsActualReturnAndIssueRedReverseTransactions() {
+        assertKitDemand("10", "0", "40");
+        var bill=draft("3"); assertKitDemand("10", "0", "40");
+        returns.audit(bill); assertKitDemand("7", "3", "43");
+        returns.reverse(bill); assertKitDemand("10", "0", "40");
+        lifecycle.voidBill("materialReturn",bill,new VoidRequest("净需求验收",identity.username(),"mock-password"));
+        var red=issues.redReverse(issue,new MaterialIssueAppService.RedReverseRequest(null));
+        assertKitDemand("10", "0", "40");
+        issues.audit(String.valueOf(red.get("billNo")));
+        assertKitDemand("0", "10", "50");
+        issues.reverse(String.valueOf(red.get("billNo")));
+        assertKitDemand("10", "0", "40");
+    }
+    private void assertKitDemand(String net, String unissued, String available) {
+        var request = new com.jdy.erp.system.application.list.ListQueryRequest("kit-analysis-list", "", "", 1, 20,
+            "header", "", "asc", "", "", "", "", "", "", "current", "", "", "", false, "TASK");
+        var rows = kitLists.query(request, null).rows();
+        assertThat(rows).hasSize(1); var row=rows.getFirst();
+        assertThat(new BigDecimal(row.get("requiredQty").toString())).isEqualByComparingTo("10");
+        assertThat(new BigDecimal(row.get("netIssuedQty").toString())).isEqualByComparingTo(net);
+        assertThat(new BigDecimal(row.get("unissuedQty").toString())).isEqualByComparingTo(unissued);
+        assertThat(new BigDecimal(row.get("availableQty").toString())).isEqualByComparingTo(available);
+        assertThat(new BigDecimal(row.get("shortageQty").toString())).isZero();
     }
     @Test void competingDraftsDoNotReserveAndConcurrentAuditNeverExceedsTen() throws Exception {
         var one=draft("6");var two=draft("6");assertState("40","10","5",0);

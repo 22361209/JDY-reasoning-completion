@@ -8,6 +8,21 @@
       <div class="status-stamp">列表</div>
     </div>
 
+    <section v-if="isKitAnalysisList" class="kit-analysis-controls" aria-label="齐套分析口径">
+      <div class="kit-analysis-mode-buttons" role="group" aria-label="分析口径">
+        <button type="button" :aria-pressed="kitAnalysisMode === 'TASK'" data-testid="kit-mode-task" @click="switchKitAnalysisMode('TASK')">任务净未领</button>
+        <button type="button" :aria-pressed="kitAnalysisMode === 'PLAN'" data-testid="kit-mode-plan" @click="switchKitAnalysisMode('PLAN')">计划总需求估算</button>
+      </div>
+      <label class="kit-shortage-filter">
+        <input type="checkbox" :checked="kitOnlyShortage" data-testid="kit-only-shortage" @change="setKitOnlyShortage(($event.target as HTMLInputElement).checked)" />
+        只看缺料
+      </label>
+      <p data-testid="kit-analysis-scope">
+        <template v-if="kitAnalysisMode === 'TASK'">按任务审核时的用料统计，仅包含已审核且未关闭、未冻结的任务及用料行；未下推为任务的计划不计入。不预留或分配库存，不代表各任务已获供料保证。</template>
+        <template v-else>用于投产前查看每张计划的总需求。不同计划分别估算，不代表同时可领；执行中的未领数量请查看“任务净未领”。</template>
+      </p>
+    </section>
+
     <p v-if="activeStockAlertProduct" class="form-message" data-testid="stock-alert-product-context">
       当前物料：{{ activeStockAlertProduct.productCode }} · {{ activeStockAlertProduct.productName }}。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
     </p>
@@ -224,6 +239,15 @@
             </template>
             <div v-else class="vxe-cell">
               <span v-if="isStatusColumn(column.key)" class="status-pill" :class="statusClass(row[column.key])">{{ row[column.key] }}</span>
+              <button
+                v-else-if="isKitAnalysisList && kitAnalysisMode === 'TASK' && column.key === 'sourceCount'"
+                class="list-cell-link"
+                type="button"
+                data-testid="kit-demand-sources-open"
+                :aria-label="`查看需求来源，共 ${row.taskCount} 个任务、${row.sourceCount} 条用料分录`"
+                @click.stop="openKitDemandSources(row)"
+              >{{ row.taskCount }} 个任务 / {{ row.sourceCount }} 条</button>
+              <span v-else-if="isKitAnalysisList && isKitQuantityColumn(column.key)" :data-testid="`kit-quantity-${column.key}`">{{ cellValue(row, listColumnByKey(column.key)) }}</span>
               <span v-else-if="isOperationLogList && column.key === 'actorType'">{{ operationLogActorTypeLabel(row.actorType) }}</span>
               <button
                 v-else-if="isOperationLogList && column.key === 'operatedAt'"
@@ -257,8 +281,8 @@
           </template>
           <template #overlay>
           <div v-if="!loading && listState === 'empty'" class="list-state-panel" data-testid="list-empty-state">
-            <strong>暂无数据</strong>
-            <span>当前查询条件下没有匹配记录。</span>
+            <strong>{{ isKitAnalysisList ? kitEmptyState.title : "暂无数据" }}</strong>
+            <span>{{ isKitAnalysisList ? kitEmptyState.message : "当前查询条件下没有匹配记录。" }}</span>
           </div>
           <div v-if="!loading && listState === 'forbidden'" class="list-state-panel" data-testid="list-forbidden-state">
             <strong>无权查看</strong>
@@ -270,7 +294,7 @@
             <button type="button" @click="reload">重试</button>
           </div>
           </template>
-          <template v-if="hasListSummary" #footer>
+          <template v-if="!isKitAnalysisList && hasListSummary" #footer>
             <tr class="vxe-footer--row list-total-row" :data-testid="listSummaryRowTestId">
               <td
                 v-for="column in listCoreColumns"
@@ -428,6 +452,13 @@
       :detail="operationLogDetail"
       @close="closeOperationLogDetail"
     />
+    <KitDemandSourcesDialog
+      v-if="isKitAnalysisList && kitAnalysisMode === 'TASK' && kitSourceRow"
+      :key="String(kitSourceRow.groupId)"
+      :source="kitSourceRow"
+      :context-key="masterListContext()"
+      @close="closeKitDemandSources"
+    />
   </div>
 </template>
 
@@ -467,7 +498,7 @@ import { useMasterDataMaintenance } from "../modules/master-data/useMasterDataMa
 import { isMasterDataAudited } from "../modules/master-data/auditedMaintenance";
 import { masterDataImportListKeys } from "../modules/master-data/import/importRegistry";
 import { useSessionStore } from "../stores/session";
-import { useDataListDefinition, type ListColumn, type OpenableDocumentType } from "./list/useDataListDefinition";
+import { useDataListDefinition, type KitAnalysisMode, type ListColumn, type OpenableDocumentType } from "./list/useDataListDefinition";
 import {
   isValidColumnPreference as isValidStoredColumnPreference,
   loadColumnPreferences as loadStoredColumnPreferences,
@@ -483,6 +514,7 @@ import MasterDataBatchResult from "../modules/master-data/MasterDataBatchResult.
 import type { StockAlertProductContext } from "../modules/inventory/stock-alert/definition";
 import { useProductCategoryFacet } from "./useProductCategoryFacet";
 import OperationLogDetailDrawer from "../modules/system/operation-log/OperationLogDetailDrawer.vue";
+import KitDemandSourcesDialog from "../modules/production/kit-analysis/KitDemandSourcesDialog.vue";
 
 const props = defineProps<{
   listKey: string;
@@ -610,7 +642,18 @@ const operationLogTargetTypes = [
   "ap_payable",
   "prod_bom"
 ];
-const { billDefinition, definition, detailColumnsForList } = useDataListDefinition(() => props.listKey);
+const isKitAnalysisList = computed(() => props.listKey === "kit-analysis-list");
+const kitAnalysisMode = ref<KitAnalysisMode>("TASK");
+const kitSourceRow = ref<Record<string, unknown> | null>(null);
+const kitOnlyShortage = computed(() => columnFilters.status?.operator === "等于" && columnFilters.status.value === "缺料");
+const kitEmptyState = computed(() => {
+  if (kitOnlyShortage.value) return { title: "当前条件下无缺料项", message: "可取消“只看缺料”查看全部需求。" };
+  if (query.keyword.trim() || Object.keys(columnFilters).length) return { title: "当前条件下无匹配需求", message: "请调整查询条件，或重置后查看。" };
+  return kitAnalysisMode.value === "TASK"
+    ? { title: "暂无执行中任务用料", message: "仅统计已审核且未关闭、未冻结的任务及用料行。可切换到计划总需求估算。" }
+    : { title: "暂无已审核计划需求", message: "已审核计划的用料需求会显示在这里。" };
+});
+const { billDefinition, definition, detailColumnsForList } = useDataListDefinition(() => props.listKey, () => kitAnalysisMode.value);
 const displayedRows = computed(() => rows.value);
 const {
   selectedRows,
@@ -1074,6 +1117,8 @@ const deleteSupportedDocumentTypes = new Set<DocumentType>([
 ]);
 
 watch(() => [props.listKey, props.stockAlertProduct?.productCode, props.stockAlertProduct?.productName], () => {
+  closeKitDemandSources();
+  if (isKitAnalysisList.value) kitAnalysisMode.value = "TASK";
   batchMessage.value = "";
   stockAlertSettingsSerial += 1;
   stockAlertSettingsOpen.value = false;
@@ -1173,6 +1218,11 @@ async function reload() {
   const serial = ++reloadSerial;
   const listKey = props.listKey;
   const view = isDetailView.value ? "detail" : "header";
+  const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
+  if (isKitAnalysisList.value) {
+    closeKitDemandSources();
+    exportSerial += 1;
+  }
   const filters = productCategoryColumnFilters(snapshotColumnFilters());
   exportMessage.value = "";
   loading.value = true;
@@ -1181,8 +1231,10 @@ async function reload() {
   if (!isMasterList.value) selectedRows.value = [];
   rows.value = [];
   total.value = 0;
-  const response = await fetchListRows(listKey, { ...query, view, columnFilters: filters });
-  if (context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")) {
+  if (analysisMode !== undefined && props.masterContextSwitching) return;
+  const response = await fetchListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: filters });
+  if (context !== masterListContext() || serial !== reloadSerial || listKey !== props.listKey || view !== (isDetailView.value ? "detail" : "header")
+    || (analysisMode !== undefined && (analysisMode !== kitAnalysisMode.value || props.masterContextSwitching))) {
     return;
   }
   if (response.ok && response.data) {
@@ -1206,10 +1258,21 @@ function masterListContext() {
 }
 
 watch(() => [session.masterDataSessionKey.value, session.accountSetId.value || session.accountSetCode.value], () => {
+  if (isKitAnalysisList.value) {
+    closeKitDemandSources();
+    exportSerial += 1;
+    query.page = 1;
+    void reload();
+    return;
+  }
   if (!isMasterList.value) return;
   selectedRows.value = [];
   batchMessage.value = "";
   void reload();
+});
+
+watch(() => props.masterContextSwitching, () => {
+  if (isKitAnalysisList.value) void reload();
 });
 
 function toggleRowSelection(row: Record<string, unknown>, checked: boolean) {
@@ -1238,17 +1301,22 @@ function productCategoryColumnFilters(filters: Record<string, TableColumnFilter>
 }
 
 async function exportCurrentList() {
+  if (isKitAnalysisList.value && props.masterContextSwitching) return;
   const serial = ++exportSerial;
   const listKey = props.listKey;
   const view = isDetailView.value ? "detail" : "header";
   const scope = isOperationLogList.value ? query.scope : null;
+  const analysisMode = isKitAnalysisList.value ? kitAnalysisMode.value : undefined;
+  const kitContext = isKitAnalysisList.value ? masterListContext() : null;
   exportMessage.value = "";
-  const result = await exportListRows(listKey, { ...query, view, columnFilters: productCategoryColumnFilters(snapshotColumnFilters()) });
+  const result = await exportListRows(listKey, { ...query, view, ...(analysisMode ? { analysisMode } : {}), columnFilters: productCategoryColumnFilters(snapshotColumnFilters()) });
   if (
     serial !== exportSerial
     || listKey !== props.listKey
     || view !== (isDetailView.value ? "detail" : "header")
     || (scope !== null && scope !== query.scope)
+    || (analysisMode !== undefined && analysisMode !== kitAnalysisMode.value)
+    || (kitContext !== null && kitContext !== masterListContext())
   ) {
     return;
   }
@@ -1425,6 +1493,45 @@ function snapshotOperationLogQuery(): Record<string, string> {
   };
 }
 
+function switchKitAnalysisMode(mode: KitAnalysisMode) {
+  if (!isKitAnalysisList.value || kitAnalysisMode.value === mode) return;
+  persistCurrentColumnFilters();
+  saveColumnPreferences();
+  closeKitDemandSources();
+  exportSerial += 1;
+  columnDialogOpen.value = false;
+  filterDialogOpen.value = false;
+  activeFilterColumn.value = null;
+  kitAnalysisMode.value = mode;
+  query.keyword = "";
+  query.status = "";
+  query.page = 1;
+  restoreCurrentColumnFilters();
+  resetColumns();
+  void reload();
+}
+
+function setKitOnlyShortage(checked: boolean) {
+  if (!isKitAnalysisList.value) return;
+  if (checked) columnFilters.status = { operator: "等于", value: "缺料" };
+  else delete columnFilters.status;
+  query.page = 1;
+  void reload();
+}
+
+function isKitQuantityColumn(field: string) {
+  return ["requiredQty", "netIssuedQty", "unissuedQty", "availableQty", "shortageQty"].includes(field);
+}
+
+function openKitDemandSources(row: Record<string, unknown>) {
+  if (!isKitAnalysisList.value || kitAnalysisMode.value !== "TASK" || loading.value || props.masterContextSwitching || !row.groupId) return;
+  kitSourceRow.value = row;
+}
+
+function closeKitDemandSources() {
+  kitSourceRow.value = null;
+}
+
 function submitQuery() {
   query.page = 1;
   reload();
@@ -1441,7 +1548,7 @@ function presetScopeLabel(preset: ListFilterPreset) {
 }
 
 function columnFilterSnapshotKey() {
-  return `${props.listKey}:${isDetailView.value ? "detail" : "header"}`;
+  return `${props.listKey}:${isDetailView.value ? "detail" : "header"}${isKitAnalysisList.value ? `:${kitAnalysisMode.value}` : ""}`;
 }
 
 function persistCurrentColumnFilters() {
@@ -1527,6 +1634,12 @@ function resetQuery(shouldReload = true) {
   query.dateTo = "";
   query.page = 1;
   replaceColumnFilters({});
+  if (isKitAnalysisList.value) {
+    closeKitDemandSources();
+    filterDialogOpen.value = false;
+    activeFilterColumn.value = null;
+    persistCurrentColumnFilters();
+  }
   presetMessage.value = "";
   if (shouldReload && (!isOperationLogList.value || query.scope === previousScope)) {
     reload();
@@ -1743,6 +1856,7 @@ function handleListAction(actionKey: string) {
 
 function statusClass(value: unknown) {
   const status = String(value ?? "");
+  if (isKitAnalysisList.value) return { audited: status === "齐套", danger: status === "缺料" };
   return {
     draft: ["草稿", "未审核", "未领料", "未关闭", "未冻结", "未作废"].includes(status),
     audited: ["已审核", "成功", "启用", "正常", "已核销", "完全领料", "已完工"].includes(status),
@@ -2139,7 +2253,7 @@ function resetColumnsToDefault() {
 }
 
 function columnPreferenceKey() {
-  return `jdy:list-columns:${columnPreferenceVersion}:${props.listKey}:${isDetailView.value ? "detail" : "header"}`;
+  return `jdy:list-columns:${columnPreferenceVersion}:${props.listKey}:${isDetailView.value ? "detail" : "header"}${isKitAnalysisList.value ? `:${kitAnalysisMode.value}` : ""}`;
 }
 
 function loadColumnPreferences(): ListColumn[] {
@@ -2182,3 +2296,14 @@ async function syncRenderedColumnWidths() {
   });
 }
 </script>
+
+<style scoped>
+.kit-analysis-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; padding: 0 0 14px; }
+.kit-analysis-mode-buttons { display: inline-flex; gap: 4px; padding: 3px; border: 1px solid #d8e1eb; border-radius: 6px; background: #f5f7fa; }
+.kit-analysis-mode-buttons button { padding: 7px 14px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #526277; font: inherit; cursor: pointer; }
+.kit-analysis-mode-buttons button[aria-pressed="true"] { border-color: #bed6f1; background: #fff; color: #1767b6; font-weight: 600; }
+.kit-analysis-mode-buttons button:focus-visible { outline: 2px solid #1767b6; outline-offset: 2px; }
+.kit-shortage-filter { display: inline-flex; align-items: center; gap: 7px; color: #34465d; font-size: 13px; }
+.kit-shortage-filter input { width: 15px; height: 15px; margin: 0; }
+.kit-analysis-controls p { flex-basis: 100%; margin: 0; color: #64748b; font-size: 12px; line-height: 1.65; }
+</style>

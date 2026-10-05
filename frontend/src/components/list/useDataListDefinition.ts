@@ -455,7 +455,7 @@ const rawDefinitions: Record<string, RawListDefinition> = {
   },
   "kit-analysis-list": {
     title: "齐套分析",
-    subtitle: "按已审核计划、材料和发料仓合并总需求，与当前可用库存比较；不扣已领料，不占用库存。",
+    subtitle: "按每张已审核计划合并相同子件、发料仓的总需求，与当前可用库存比较；不扣已领料，不占用库存。",
     keywordPlaceholder: "计划单号、BOM、成品、子件",
     statuses: ["齐套", "缺料"],
     columns: [
@@ -878,6 +878,29 @@ const definitions: Record<string, ListDefinition> = Object.fromEntries(
   Object.entries(rawDefinitions).map(([listKey, definition]) => [listKey, normalizeListDefinition(listKey, definition)])
 );
 
+export type KitAnalysisMode = "PLAN" | "TASK";
+
+const taskKitDefinition = normalizeListDefinition("kit-analysis-list", {
+  title: "齐套分析",
+  subtitle: "净未领 = 任务总需 − 净已领；已审核退料会减少净已领。相同子件、发料仓合并后与当前可用库存比较。",
+  keywordPlaceholder: "任务单号、计划单号、成品、子件、发料仓库",
+  statuses: ["齐套", "缺料"],
+  columns: [
+    { field: "materialCode", title: "子件编码", width: 140, fixed: "left", visible: true },
+    { field: "materialName", title: "子件名称", width: 180, visible: true },
+    { field: "spec", title: "规格型号", width: 140, visible: false },
+    { field: "unit", title: "单位", width: 70, visible: true },
+    { field: "issueWarehouse", title: "发料仓库", width: 140, visible: true },
+    { field: "requiredQty", title: "任务总需", width: 110, align: "right", visible: true },
+    { field: "netIssuedQty", title: "净已领", width: 110, align: "right", visible: true },
+    { field: "unissuedQty", title: "净未领", width: 110, align: "right", visible: true },
+    { field: "availableQty", title: "可用库存", width: 110, align: "right", visible: true },
+    { field: "shortageQty", title: "缺料数量", width: 110, align: "right", visible: true },
+    { field: "status", title: "齐套状态", width: 100, visible: true },
+    { field: "sourceCount", title: "需求来源", width: 150, visible: true }
+  ]
+});
+
 function normalizeListDefinition(listKey: string, definition: RawListDefinition): ListDefinition {
   const columns = withLifecycleDisplayColumns(listKey, definition);
   const fields = columns.map((column) => column.field);
@@ -978,9 +1001,12 @@ function defaultLifecycleColumns(fields: string[]) {
   return ["status", "auditStatus", "closeStatusLabel", "frozenStatusLabel", "voidStatus"].filter((field) => fields.includes(field));
 }
 
-export function useDataListDefinition(listKey: () => string) {
+export function useDataListDefinition(listKey: () => string, kitAnalysisMode: () => KitAnalysisMode = () => "PLAN") {
   const billDefinition = computed(() => getBillDefinitionByListKey(listKey()));
   const definition = computed(() => {
+    if (listKey() === "kit-analysis-list" && kitAnalysisMode() === "TASK") {
+      return taskKitDefinition;
+    }
     const metadataDefinition = billDefinition.value;
     if (metadataDefinition) {
       return normalizeListDefinition(listKey(), {

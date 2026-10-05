@@ -395,6 +395,7 @@ async function runBusiness() {
   await page.getByTestId('query-kit-analysis-list').click();
   const panel = page.getByTestId('list-page-kit-analysis-list');
   await panel.waitFor();
+  await panel.getByTestId('kit-mode-plan').click();
   const search = panel.getByPlaceholder('计划单号、BOM、成品、子件');
   await search.fill(code);
   await search.press('Enter');

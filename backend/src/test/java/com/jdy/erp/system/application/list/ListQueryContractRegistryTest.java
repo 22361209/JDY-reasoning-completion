@@ -95,6 +95,8 @@ class ListQueryContractRegistryTest {
             .doesNotThrowAnyException());
 
         assertThat(registry.contractFor("sales-order-form-list", "detail").adapterKey()).isEqualTo("salesOrder");
+        assertThat(registry.contractFor("kit-analysis-list", "header").adapterKey()).isEqualTo("kitAnalysis");
+        assertThat(registry.contractFor("kit-analysis-list", "detail").adapterKey()).isEqualTo("kitAnalysis");
         assertThat(registry.contractFor("material-scrap-form-list", "detail").adapterKey()).isEqualTo("materialScrap");
         assertThat(registry.contractFor("material-scrap-source-selector", "header").adapterKey()).isEqualTo("materialScrap");
         assertThat(registry.contractFor("purchase-order-source-selector", "header").adapterKey()).isEqualTo("sourceSelector");

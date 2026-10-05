@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-10-05T03:23:48.100008+00:00",
+  "endedAt": "2026-10-05T03:23:48.280225+00:00",
+  "exitCode": 0,
+  "pins": {
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "df92f03ecce1e4db6282a4bb22c595d47ae021e1aaa18c78ac577cedc35476c7",
+    "scripts/regression-owned-account-set-fixture-contract.mjs": "374663ebb70c70910f861170833177ca9fb82ea09eb90e851ac74e08a56bd88f"
+  },
+  "sourcePinsUnchanged": true
+}

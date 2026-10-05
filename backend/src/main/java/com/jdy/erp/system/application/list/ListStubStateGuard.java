@@ -13,6 +13,7 @@ public class ListStubStateGuard {
     private static final Map<String, String> READ_PERMISSIONS = Map.ofEntries(
         Map.entry("purchase-summary-report", "purchase.order.audit"),
         Map.entry("task-track-report", "production.task.audit"),
+        Map.entry("kit-analysis-list", "production.task.audit"),
         Map.entry("production-task-list", "production.task.audit"),
         Map.entry("production-task-form-list", "production.task.audit"),
         Map.entry("stock-count-list", "inventory.stock_count.audit"),

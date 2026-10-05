@@ -236,7 +236,8 @@
       "scripts/a198-database-pagination-regression.mjs",
       "scripts/a200-material-return-regression.mjs",
       "scripts/a216-selective-issue-task-quantity-regression.mjs",
-      "scripts/a217-partial-completion-material-return-regression.mjs"
+      "scripts/a217-partial-completion-material-return-regression.mjs",
+      "scripts/a218-task-net-material-demand-regression.mjs"
     ],
     "master-data": [
       "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
@@ -443,7 +444,8 @@
     "scripts/a214-opening-activation-regression.mjs",
     "scripts/a215-stock-count-baseline-regression.mjs",
     "scripts/a216-selective-issue-task-quantity-regression.mjs",
-    "scripts/a217-partial-completion-material-return-regression.mjs"
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs"
   ],
   "exemptions": [
     {

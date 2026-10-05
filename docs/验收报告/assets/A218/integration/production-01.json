@@ -1,0 +1,78 @@
+{
+  "runId": "ba3baa9f71654b8eb6b9b7ead6fdb5fa",
+  "ok": true,
+  "total": 4,
+  "expectedTotal": 4,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-05T03:42:53.914Z",
+  "finishedAt": "2026-10-05T03:50:45.176Z",
+  "tier": "area:production",
+  "resultTier": "area:production-selected-4-334eeb1512d4f567",
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a218-task-net-material-demand-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a218-task-net-material-demand-regression.mjs"
+    ]
+  },
+  "closure": {
+    "auxiliaryFixturesClosed": true,
+    "processComplete": true,
+    "dockerComplete": true,
+    "executionComplete": true,
+    "identityClosed": true,
+    "runtimeAccessCleaned": true,
+    "lockReleased": true,
+    "secretScan": true,
+    "postflight": true
+  },
+  "results": [
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8004,
+      "startedAt": "2026-10-05T03:43:37.919Z",
+      "finishedAt": "2026-10-05T03:43:45.923Z"
+    },
+    {
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 55058,
+      "startedAt": "2026-10-05T03:43:46.165Z",
+      "finishedAt": "2026-10-05T03:44:41.223Z"
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 81653,
+      "startedAt": "2026-10-05T03:44:41.459Z",
+      "finishedAt": "2026-10-05T03:46:03.112Z"
+    },
+    {
+      "script": "scripts/a218-task-net-material-demand-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 263481,
+      "startedAt": "2026-10-05T03:46:03.347Z",
+      "finishedAt": "2026-10-05T03:50:26.828Z"
+    }
+  ],
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "57fbc3e1feab9c2ff92ff2b18177cd7af036bee586c9ebf944bb8d9724100d8e",
+    "strictClean": false
+  }
+}

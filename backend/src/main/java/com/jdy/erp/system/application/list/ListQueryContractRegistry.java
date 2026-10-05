@@ -171,6 +171,11 @@ public class ListQueryContractRegistry {
             );
         }
         return switch (listKey == null ? "" : listKey) {
+            case "kit-analysis-list" -> new ListQueryContract(
+                listKey, normalizedView,
+                List.of("planNo", "taskNo", "bomCode", "productCode", "productName", "materialCode", "materialName", "spec", "issueWarehouseCode", "issueWarehouse"),
+                "", "row", normalizedView, "kitAnalysis", true
+            );
             case "operation-log-list" -> new ListQueryContract(
                 listKey,
                 normalizedView,

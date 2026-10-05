@@ -68,11 +68,12 @@ public class ListStubController {
         @RequestParam(defaultValue = "current") String scope,
         @RequestParam(defaultValue = "") String dateFrom,
         @RequestParam(defaultValue = "") String dateTo,
-        @RequestParam(defaultValue = "") String snapshotToken
+        @RequestParam(defaultValue = "") String snapshotToken,
+        @RequestParam(defaultValue = "PLAN") String analysisMode
     ) {
         stateGuard.assertReadable(listKey, scope);
 
-        var request = listQueryRequest(listKey, keyword, status, page, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, snapshotToken, false);
+        var request = listQueryRequest(listKey, keyword, status, page, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, snapshotToken, false, analysisMode);
         var result = listQueryService.query(request, seedRowsProvider);
         var response = new java.util.LinkedHashMap<String, Object>();
         response.put("page", result.page());
@@ -87,6 +88,29 @@ public class ListStubController {
             response.put("snapshotToken", result.snapshotToken());
         }
         return response;
+    }
+
+    public Map<String, Object> rows(
+        String listKey,
+        String keyword,
+        String status,
+        int page,
+        int pageSize,
+        String view,
+        String sortField,
+        String sortOrder,
+        String columnFilters,
+        String module,
+        String action,
+        String operator,
+        String targetType,
+        String actorType,
+        String scope,
+        String dateFrom,
+        String dateTo,
+        String snapshotToken
+    ) {
+        return rows(listKey, keyword, status, page, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, snapshotToken, "PLAN");
     }
 
     public Map<String, Object> rows(
@@ -154,13 +178,14 @@ public class ListStubController {
         @RequestParam(defaultValue = "") String actorType,
         @RequestParam(defaultValue = "current") String scope,
         @RequestParam(defaultValue = "") String dateFrom,
-        @RequestParam(defaultValue = "") String dateTo
+        @RequestParam(defaultValue = "") String dateTo,
+        @RequestParam(defaultValue = "PLAN") String analysisMode
     ) {
         stateGuard.assertReadable(listKey, scope);
 
-        var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true);
+        var request = listQueryRequest(listKey, keyword, status, 1, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "", true, analysisMode);
         var rows = listQueryService.query(request, seedRowsProvider).rows();
-        var columns = exportColumnProvider.columnsFor(listKey, rows);
+        var columns = exportColumnProvider.columnsFor(listKey, rows, request);
         var csv = new StringBuilder();
         csv.append('\ufeff');
         csv.append(columns.stream().map(column -> escapeCsv(column.title())).collect(java.util.stream.Collectors.joining(","))).append('\n');
@@ -177,6 +202,27 @@ public class ListStubController {
             .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
             .contentType(new MediaType("text", "csv", java.nio.charset.StandardCharsets.UTF_8))
             .body(csv.toString());
+    }
+
+    public ResponseEntity<String> exportCsv(
+        String listKey,
+        String keyword,
+        String status,
+        int pageSize,
+        String view,
+        String sortField,
+        String sortOrder,
+        String columnFilters,
+        String module,
+        String action,
+        String operator,
+        String targetType,
+        String actorType,
+        String scope,
+        String dateFrom,
+        String dateTo
+    ) {
+        return exportCsv(listKey, keyword, status, pageSize, view, sortField, sortOrder, columnFilters, module, action, operator, targetType, actorType, scope, dateFrom, dateTo, "PLAN");
     }
 
     public ResponseEntity<String> exportCsv(
@@ -229,7 +275,8 @@ public class ListStubController {
         String dateFrom,
         String dateTo,
         String snapshotToken,
-        boolean exportMode
+        boolean exportMode,
+        String analysisMode
     ) {
         return new ListQueryRequest(
             listKey,
@@ -250,7 +297,8 @@ public class ListStubController {
             dateFrom == null ? "" : dateFrom,
             dateTo == null ? "" : dateTo,
             snapshotToken == null ? "" : snapshotToken,
-            exportMode
+            exportMode,
+            analysisMode == null || analysisMode.isBlank() ? "PLAN" : analysisMode.trim().toUpperCase(java.util.Locale.ROOT)
         );
     }
 

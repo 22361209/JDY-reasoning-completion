@@ -155,6 +155,45 @@ class ListStubControllerTest {
     }
 
     @Test
+    void kitHeaderSourcesAndExportCannotBypassProductionReadPermission() {
+        doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "Missing permission"))
+            .when(currentPermissionService).requirePermission("production.task.audit");
+        for (var mode : List.of("PLAN", "TASK")) for (var view : List.of("header", "detail")) {
+            assertForbidden(() -> controller.rows("kit-analysis-list", "", "", 1, 20, view, "", "asc", "",
+                "", "", "", "", "", "current", "", "", "", mode));
+            assertForbidden(() -> controller.exportCsv("kit-analysis-list", "", "", 1000, view, "", "asc", "",
+                "", "", "", "", "", "current", "", "", mode));
+        }
+        verifyNoInteractions(listQueryService, seedRowsProvider);
+    }
+
+    @Test
+    void kitModesAreForwardedAndOldCallersKeepPlanDefault() {
+        when(listQueryService.query(any(), eq(seedRowsProvider))).thenReturn(new ListQueryResult(1, 20, "header", "", "asc", 0, List.of()));
+        controller.rows("kit-analysis-list", "", "", 1, 20, "header", "", "asc", "", "", "", "", "", "", "current", "", "", "", " task ");
+        controller.rows("kit-analysis-list", "", "", 1, 20, "header", "", "asc", "", "", "", "", "", "", "current", "", "", "");
+        var request = ArgumentCaptor.forClass(ListQueryRequest.class);
+        verify(listQueryService, times(2)).query(request.capture(), eq(seedRowsProvider));
+        assertThat(request.getAllValues()).extracting(ListQueryRequest::analysisMode).containsExactly("TASK", "PLAN");
+    }
+
+    @Test
+    void kitCsvUsesModeSpecificChineseHeadersWithoutInternalOrDuplicatedStockColumns() {
+        when(listQueryService.query(any(), eq(seedRowsProvider))).thenReturn(new ListQueryResult(1, 1000, "header", "", "asc", 1,
+            List.<Map<String, ?>>of(Map.of("materialCode", "M1", "requiredQty", "9999999999999.9999", "netIssuedQty", "9999999999999.0000", "unissuedQty", "0.9999", "id", "internal-source-id", "groupId", "internal-group-id"))));
+        var header = controller.exportCsv("kit-analysis-list", "", "", 1000, "header", "", "asc", "", "", "", "", "", "", "current", "", "", "TASK").getBody();
+        assertThat(header).contains("冻结总需求,净已领数量,净未领数量,可用库存,缺料数量", "9999999999999.9999,9999999999999.0000,0.9999")
+            .doesNotContain("internal-source-id", "internal-group-id");
+        var detail = controller.exportCsv("kit-analysis-list", "", "", 1000, "detail", "", "asc", "", "", "", "", "", "", "current", "", "", "TASK").getBody();
+        assertThat(detail).startsWith("\ufeff任务单号,来源计划,用料行号").contains("冻结总需求,净已领数量,净未领数量").doesNotContain("可用库存", "缺料数量");
+        when(listQueryService.query(any(), eq(seedRowsProvider))).thenReturn(new ListQueryResult(1, 1000, "header", "", "asc", 0, List.of()));
+        var empty = controller.exportCsv("kit-analysis-list", "", "", 1000, "header", "", "asc", "", "", "", "", "", "", "current", "", "", "TASK").getBody();
+        assertThat(empty).contains("冻结总需求,净已领数量,净未领数量").endsWith("\n");
+        var plan = controller.exportCsv("kit-analysis-list", "", "", 1000, "header", "", "asc", "", "", "", "", "", "", "current", "", "").getBody();
+        assertThat(plan).startsWith("\ufeff计划单号,BOM,成品编码,成品名称").contains("需求数量").doesNotContain("净未领", "冻结总需求");
+    }
+
+    @Test
     void operationLogScopesEnforceRoleAndPermissionMatrix() {
         var guard = new ListStubStateGuard(new ListQueryContractRegistry(), currentPermissionService);
         when(currentPermissionService.currentRoleCode()).thenReturn("FINANCE");

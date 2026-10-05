@@ -64,7 +64,7 @@ class DefaultSqlListQueryIntegrationTest {
     void all65DefaultKeysAndBothViewsKeepTheirFullProjectionAndUseBoundedSqlPages() throws Exception {
         var coverage = new LinkedHashMap<String, Object>();
         for (var key : KEYS) for (var view : List.of("header", "detail")) {
-            assertThat(registry.contractFor(key, view).adapterKey()).isEqualTo("default");
+            assertThat(registry.contractFor(key, view).adapterKey()).isEqualTo("kit-analysis-list".equals(key) ? "kitAnalysis" : "default");
             var oldRows = provider.seedRows(key, view, 200);
             assertThat(oldRows).as(key + "/" + view + " must have actual business rows").isNotEmpty();
             var all = query(request(key, view, "", "", "asc", "", "", "", 1, 200, true));

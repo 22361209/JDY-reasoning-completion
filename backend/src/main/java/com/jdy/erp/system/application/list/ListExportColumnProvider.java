@@ -8,6 +8,33 @@ import org.springframework.stereotype.Component;
 @Component
 public class ListExportColumnProvider {
     public List<ListExportColumn> columnsFor(String listKey, List<Map<String, ?>> rows) {
+        return columnsFor(listKey, rows, null);
+    }
+
+    public List<ListExportColumn> columnsFor(String listKey, List<Map<String, ?>> rows, ListQueryRequest request) {
+        if ("kit-analysis-list".equals(listKey)) {
+            boolean task = request != null && "TASK".equalsIgnoreCase(request.analysisMode());
+            var columns = new java.util.ArrayList<ListExportColumn>();
+            if (task && "detail".equals(request.normalizedView())) {
+                columns.addAll(List.of(new ListExportColumn("taskNo", "任务单号"), new ListExportColumn("planNo", "来源计划"),
+                    new ListExportColumn("sourceLineNo", "用料行号"), new ListExportColumn("bomCode", "BOM"),
+                    new ListExportColumn("bomVersionNo", "BOM版本"), new ListExportColumn("parentTaskNo", "上级任务")));
+            } else if (!task) {
+                columns.addAll(List.of(new ListExportColumn("planNo", "计划单号"), new ListExportColumn("bomCode", "BOM"),
+                    new ListExportColumn("productCode", "成品编码"), new ListExportColumn("productName", "成品名称")));
+            }
+            columns.addAll(List.of(new ListExportColumn("materialCode", "子件编码"), new ListExportColumn("materialName", "子件名称"),
+                new ListExportColumn("spec", "规格型号"), new ListExportColumn("unit", "单位"),
+                new ListExportColumn("issueWarehouseCode", "发料仓库编码"), new ListExportColumn("issueWarehouse", "发料仓库"),
+                new ListExportColumn("requiredQty", task ? "冻结总需求" : "需求数量")));
+            if (task) columns.addAll(List.of(new ListExportColumn("netIssuedQty", "净已领数量"), new ListExportColumn("unissuedQty", "净未领数量")));
+            if (!task || !"detail".equals(request.normalizedView())) {
+                columns.addAll(List.of(new ListExportColumn("availableQty", "可用库存"), new ListExportColumn("shortageQty", "缺料数量"),
+                    new ListExportColumn("status", "齐套状态")));
+                if (task) columns.addAll(List.of(new ListExportColumn("taskCount", "来源任务数"), new ListExportColumn("sourceCount", "用料分录数")));
+            }
+            return List.copyOf(columns);
+        }
         if ("product-master-list".equals(listKey)) {
             // A stable business schema also applies to empty exports. Internal IDs,
             // versions, retired stock thresholds and hidden legacy prices stay out.

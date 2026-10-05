@@ -1,0 +1,166 @@
+{
+  "task": "A218",
+  "completedAt": "2026-10-05T03:41:20.673154+00:00",
+  "phase": "removed",
+  "baseline": [
+    {
+      "id": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+      "name": "/jdy-erp-redis",
+      "status": "running",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis",
+          "Source": "/var/lib/docker/volumes/jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-redis/_data",
+          "Destination": "/data",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "id": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+      "name": "/jdy-erp-postgres",
+      "status": "running",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres",
+          "Source": "/var/lib/docker/volumes/jdy-a207-7463523f02fc4b7dbffcb2f2c59a71a4-postgres/_data",
+          "Destination": "/var/lib/postgresql/data",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "id": "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+      "name": "/jdy-a196-canonical-redis-20260914",
+      "status": "exited",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f",
+          "Source": "/var/lib/docker/volumes/a3ef716bca7935f4615f60584e9a8315668496b35e680af092d80c1aa32fb66f/_data",
+          "Destination": "/data",
+          "Driver": "local",
+          "Mode": "",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "id": "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+      "name": "/jdy-a196-canonical-postgres-20260914",
+      "status": "exited",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "jdy_a196_canonical_postgres",
+          "Source": "/var/lib/docker/volumes/jdy_a196_canonical_postgres/_data",
+          "Destination": "/var/lib/postgresql/data",
+          "Driver": "local",
+          "Mode": "z",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "id": "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+      "name": "/jdy-a196-postgres-20260914",
+      "status": "exited",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "jdy_a196_postgres_20260914",
+          "Source": "/var/lib/docker/volumes/jdy_a196_postgres_20260914/_data",
+          "Destination": "/var/lib/postgresql/data",
+          "Driver": "local",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "id": "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+      "name": "/jdy-a196-redis-20260914",
+      "status": "exited",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2",
+          "Source": "/var/lib/docker/volumes/b9d81182153aacededf22380961a907d2cca8060eef597e0fbd5a7096f477da2/_data",
+          "Destination": "/data",
+          "Driver": "local",
+          "Mode": "",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "id": "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+      "name": "/jdy-erp-postgres-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4",
+      "status": "exited",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "infra_jdy_postgres_data",
+          "Source": "/var/lib/docker/volumes/infra_jdy_postgres_data/_data",
+          "Destination": "/var/lib/postgresql/data",
+          "Driver": "local",
+          "Mode": "rw",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    },
+    {
+      "id": "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56",
+      "name": "/jdy-erp-redis-a207-preserved-7463523f02fc4b7dbffcb2f2c59a71a4",
+      "status": "exited",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "mounts": [
+        {
+          "Type": "volume",
+          "Name": "7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16",
+          "Source": "/var/lib/docker/volumes/7c33b0f66d245ff52d3b28116a6a0ca6fbe5c08ea761be03e2b2afc1c664bd16/_data",
+          "Destination": "/data",
+          "Driver": "local",
+          "Mode": "",
+          "RW": true,
+          "Propagation": ""
+        }
+      ]
+    }
+  ],
+  "resources": {
+    "postgres": {
+      "name": "jdy-a218-test-postgres-88ea705ad527815e",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "id": "a646d774498c78e3861b4f87c3426f8b7315bafbe2682d353c9a3f8acaa5b358"
+    },
+    "redis": {
+      "name": "jdy-a218-test-redis-88ea705ad527815e",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "id": "bd6c7e1a6850d9bd2c74f4ec06274810d51b92b5a6adfacfb0b23e2a4f2a16de"
+    }
+  },
+  "originalResourcesUnchanged": true,
+  "temporaryPersistentMounts": false,
+  "privateStateSha256": "5b250d49f0e56d4db3cc60adde6eccad5e005a6f0d5ea543fd997be66de48df1"
+}

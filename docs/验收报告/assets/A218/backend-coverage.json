@@ -1,0 +1,292 @@
+{
+  "uniqueMethods": 44,
+  "passed": 44,
+  "failedRemaining": 0,
+  "sources": [
+    {
+      "path": "backend-02/result.json",
+      "passed": 43,
+      "originalFailures": 1
+    },
+    {
+      "path": "backend-03/result.json",
+      "passed": 1,
+      "originalFailures": 0
+    }
+  ],
+  "cases": [
+    {
+      "class": "com.jdy.erp.system.api.A218KitReadPermissionIntegrationTest",
+      "name": "actualFinanceRoleCannotReadEitherModeSourcesOrCsv",
+      "time": "0.043",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "distinctMaterialsKeepUnitsAndLargePreciseNumbersRemainDecimalText",
+      "time": "0.128",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "zeroUnissuedRemainsVisibleAndTaskSetsAndCompletedQtyAreNotDeductedAgain",
+      "time": "0.194",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "validationAndPagingReadOneRepeatableSnapshotAndLaterRefreshReadsNewStock",
+      "time": "0.143",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "defaultModeStillUsesPlanEstimateAndInvalidModesCannotFallBack",
+      "time": "0.133",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "onlyAuditedOpenNormalTaskHeadersEnterDemand",
+      "time": "0.203",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "invalidTaskQuantitiesAndInsufficientCompletedRetentionFailClosed",
+      "time": "0.148",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "invalidFrozenQuantitiesIncludingNanFailBeforeClampingAndFiltering",
+      "time": "0.205",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "queryAndTraceDoNotWriteTaskSnapshotsOrStock",
+      "time": "0.163",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "oneMaterialWithIncompatibleFrozenUnitsCannotBeAddedSilently",
+      "time": "0.119",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "tenantSchemaAndMissingTablesNeverBorrowPublicOrOtherTenantData",
+      "time": "0.202",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "invalidAvailableStockCannotProduceAnApparentKit",
+      "time": "0.119",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "mergesTwoTasksOnceAndRetainsEveryFrozenSourceContribution",
+      "time": "0.142",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "manualRootAndChildTasksTraceTheirActualSourcesWithoutRecursiveDuplication",
+      "time": "0.143",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "filtersSelectWholeGroupsAndDetailPaginationExportKeepEveryContribution",
+      "time": "0.207",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "warehousesNullAndInactiveStockStaySeparatedAndOtherScopeStockIsIgnored",
+      "time": "0.153",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "closedAndFrozenLinesAreExcludedWithoutMistakingThemForMissingSnapshots",
+      "time": "0.15",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "currentBomAndDefaultWarehouseChangesCannotRewriteFrozenTaskDemand",
+      "time": "0.154",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "missingFrozenSnapshotFailsWithTaskNumberInsteadOfEmptyOrKit",
+      "time": "0.119",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionTaskKitQueryIntegrationTest",
+      "name": "repeatedMaterialLinesAreSeparateSourcesAndDoNotRepeatStock",
+      "time": "0.134",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionKitQueryIntegrationTest",
+      "name": "plansAreIndependentAndOnlyListExcludesDrafts",
+      "time": "0.15",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionKitQueryIntegrationTest",
+      "name": "mergesTwoProductsAndPreservesListDetailQuantitiesWithoutChangingStock",
+      "time": "0.141",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionKitQueryIntegrationTest",
+      "name": "mergesRepeatedBomLinesAfterApplyingEachFixedAndProportionalLoss",
+      "time": "0.12",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionKitQueryIntegrationTest",
+      "name": "separatesWarehousesAndUsesDefaultWithoutBorrowingInvalidOrOtherScopeStock",
+      "time": "0.141",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionKitQueryIntegrationTest",
+      "name": "missingWarehouseCannotUseStockAndDifferentMaterialsKeepTheirUnits",
+      "time": "0.175",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "salesReturnListAndSelectorCannotBypassSalesOutPermission",
+      "time": "0.002",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "operationLogScopesEnforceRoleAndPermissionMatrix",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "productCsvKeepsAllFilteredRowsExactPricesAndSafeTextWithoutInternalColumns",
+      "time": "0.028",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "operationLogCsvIncludesStableIdentityColumn",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "kitHeaderSourcesAndExportCannotBypassProductionReadPermission",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "rowsAndExportRejectUnknownKeysBeforePermissionsOrQueries",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "productCsvNeutralizesFormulaPrefixesIncludingLeadingWhitespaceAndControls",
+      "time": "0.002",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "kitCsvUsesModeSpecificChineseHeadersWithoutInternalOrDuplicatedStockColumns",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "kitModesAreForwardedAndOldCallersKeepPlanDefault",
+      "time": "0.0",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "stockCountAliasesCannotBypassTheFormListPermission",
+      "time": "0.0",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "realListPermissionsCoverPublicKeysAndEquivalentAliases",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "productionTaskAliasesCannotBypassTheReportPermission",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "productCsvHasFixedChineseHeadersEvenWhenEmpty",
+      "time": "0.0",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.api.ListStubControllerTest",
+      "name": "settlementAccountSnapshotTokenIsPassedThroughWithoutWeakeningTheGuard",
+      "time": "0.0",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.application.list.ListQueryContractRegistryTest",
+      "name": "rejectsSuffixLookalikesRetiredBackdoorsAndUndefinedEntries",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.application.list.ListQueryContractRegistryTest",
+      "name": "resolvesOnlyExplicitlyRegisteredPublicAndInternalKeys",
+      "time": "0.0",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.application.list.ListQueryContractRegistryTest",
+      "name": "defaultListContractsDeclareSqlPagingWithoutChangingSnapshotRouting",
+      "time": "0.001",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.application.list.DefaultSqlListQueryIntegrationTest",
+      "name": "all65DefaultKeysAndBothViewsKeepTheirFullProjectionAndUseBoundedSqlPages",
+      "time": "7.323",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "taskNetDemandFollowsActualReturnAndIssueRedReverseTransactions",
+      "time": "0.755",
+      "status": "PASS"
+    }
+  ],
+  "compileFailure": "backend-01/result.json",
+  "repairs": [
+    "New TASK test uses String.class.cast before exact UUID sequence assertion to resolve wildcard generic compilation.",
+    "New red issue chain now asserts draft creation does not post, then calls actual audit before expecting net issued and stock changes."
+  ],
+  "limits": [
+    "Original failures are preserved. No product source changed after the first gate. 43 successful methods were not rerun.",
+    "FINANCE permission test uses real persistent role permissions with MockMvc route binding and a mocked session role; it is not a full browser login test."
+  ]
+}

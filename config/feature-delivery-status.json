@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-05",
+  "updatedAt": "2026-10-05T03:57:37.340435+00:00",
   "source": {
     "effectiveScope": "config/effective-feature-scope.json"
   },
@@ -1415,8 +1415,8 @@
     },
     {
       "id": "F066",
-      "state": "unverified",
-      "level": "A1",
+      "state": "verified",
+      "level": "A3",
       "exposure": "hold",
       "surface": "catalog",
       "catalogEntryIds": [
@@ -1424,18 +1424,21 @@
       ],
       "evidence": [
         "docs/验收报告/验收报告-A114-生产计划与用料快照-20260628.md",
-        "docs/验收报告/验收报告-A119-完整多账套架构迁移-20260630.md"
+        "docs/验收报告/验收报告-A119-完整多账套架构迁移-20260630.md",
+        "docs/验收报告/验收报告-A218-任务净未领需求与缺料视图-20261005.md"
       ],
       "knownGaps": [
-        "齐套分析有代码和隔离证据，但缺少当前浏览器、筛选和错误态专项验收。"
+        "A218任务净未领与旧计划估算已验收：44个后端方法、真实32断言/4图及必要production40项覆盖；整体A210和历史full缺口仍待最终收口，保持hold。",
+        "只读按冻结需求与材料净已领计算并比较当前同仓库存；不含MRP、在途、预留、来源库存分配或跨计划供料承诺。",
+        "权限测试为真实持久FINANCE角色权限与HTTP参数绑定、session角色mock；不冒称低权限浏览器完整登录验收。"
       ],
       "capabilityChecks": {
-        "entry": "unverified",
-        "backend": "unverified",
-        "permission": "unverified",
-        "auditLog": "unverified",
-        "automation": "unverified",
-        "browser": "unverified"
+        "entry": "verified",
+        "backend": "verified",
+        "permission": "verified",
+        "auditLog": "not_applicable",
+        "automation": "verified",
+        "browser": "verified"
       }
     },
     {

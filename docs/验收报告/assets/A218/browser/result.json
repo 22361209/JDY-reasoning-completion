@@ -1,0 +1,1236 @@
+{
+  "ok": true,
+  "run": "A218-69872ed36f664113",
+  "token": "69872ed36f664113",
+  "startedAt": "2026-10-05T03:46:05.279Z",
+  "endedAt": "2026-10-05T03:50:21.317Z",
+  "elapsedSeconds": 256.038,
+  "assertions": [
+    "仅自有账套两个物料；真实期初API建立原料10，成品未录期初",
+    "两任务冻结总需求10真实TASK汇总、按任务关键词筛选、逐页来源数量一致，库存只在汇总比较一次",
+    "两任务冻结总需求10-API读取前后20表完整业务行及账套注册记录不变",
+    "真实任务first领料5审核，净已领/原仓余额与完整EXACT来源流水一致",
+    "真实任务second领料5审核，净已领/原仓余额与完整EXACT来源流水一致",
+    "领完10保留净未领零行真实TASK汇总、按任务关键词筛选、逐页来源数量一致，库存只在汇总比较一次",
+    "领完10保留净未领零行-API读取前后20表完整业务行及账套注册记录不变",
+    "真实齐套页面默认任务净未领，全领后库存0/净未领0/缺料0且保留该物料仓库行",
+    "只看缺料排除真实零缺料行，取消筛选恢复完整零需求行",
+    "默认TASK与全领零需求页面读取前后20表完整业务行及账套注册记录不变",
+    "真实退料first审核：原仓增加2，冻结来源净已领及EXACT正反流水一致",
+    "退料2净未领增加且原仓可用2真实TASK汇总、按任务关键词筛选、逐页来源数量一致，库存只在汇总比较一次",
+    "退料2净未领增加且原仓可用2-API读取前后20表完整业务行及账套注册记录不变",
+    "退料2后页面刷新显示最新冻结需求/净已领/净未领/可用库存/缺料，与API一致",
+    "退料2后-页面刷新读取前后20表完整业务行及账套注册记录不变",
+    "真实来源弹窗每页1行并翻页，不同冻结UUID/任务/分录与三项需求一致，不分配库存与缺料",
+    "来源弹窗分页读取前后20表完整业务行及账套注册记录不变",
+    "真实退料first反审核：原仓扣回2，冻结来源净已领及EXACT正反流水一致",
+    "退料反审恢复全领零需求真实TASK汇总、按任务关键词筛选、逐页来源数量一致，库存只在汇总比较一次",
+    "退料反审恢复全领零需求-API读取前后20表完整业务行及账套注册记录不变",
+    "退料反审后页面刷新显示最新冻结需求/净已领/净未领/可用库存/缺料，与API一致",
+    "退料反审后-页面刷新读取前后20表完整业务行及账套注册记录不变",
+    "真实退料second审核：原仓增加2，冻结来源净已领及EXACT正反流水一致",
+    "真实任务third领料2审核，净已领/原仓余额与完整EXACT来源流水一致",
+    "另一真实任务领走退料库存后缺2真实TASK汇总、按任务关键词筛选、逐页来源数量一致，库存只在汇总比较一次",
+    "另一真实任务领走退料库存后缺2-API读取前后20表完整业务行及账套注册记录不变",
+    "第三任务实际领2后页面刷新显示最新冻结需求/净已领/净未领/可用库存/缺料，与API一致",
+    "第三任务实际领2后-页面刷新读取前后20表完整业务行及账套注册记录不变",
+    "受控GET错误、关键词空态、PLAN空态和TASK慢响应快切均不残留旧行，恢复TASK读取最新真实数量",
+    "错误空态与模式快切读取前后20表完整业务行及账套注册记录不变",
+    "当前账套无计划时显式PLAN及缺省PLAN均为空，独立TASK需求不会混入PLAN",
+    "缺省PLAN兼容读取前后20表完整业务行及账套注册记录不变"
+  ],
+  "coverageDependencies": [
+    "Backend targeted integration owns rounding, source lifecycle, frozen/BOM/warehouse validity, tenant/permission and PLAN aggregation matrices. This script proves real TASK net demand, current stock, return/reversal, sources and read-only page state."
+  ],
+  "limits": [
+    "Only one run-owned schema is writable. Two A218-owned products use the owned default warehouse/workshop. Raw stock 10 comes only from opening API. Three manual tasks (5,5,2), issues, return 2 and reversal use actual document APIs; no inventory allocation or synthetic stock correction.",
+    "Any uncontrolled unknown write, unconfirmed lifecycle, changed complete row or failed client/fence closure retains the schema; no stock correction, unlock, business retry or broad deletion is used."
+  ],
+  "sourcePins": [
+    {
+      "path": "scripts/a218-task-net-material-demand-regression.mjs",
+      "sha256": "200897d176127191b24bd618ec33ccb1a62a43a715ceefc983dc7d4475223e6b"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "df92f03ecce1e4db6282a4bb22c595d47ae021e1aaa18c78ac577cedc35476c7"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionKitQuery.java",
+      "sha256": "27ecd75aee59fefd4c433abbd642db2e24d9d85ba78157cdb3524bb0cc895367"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java",
+      "sha256": "dd45c9bf90ac107b22ae2291b87038aee7b8a2662ad4becf0b2764822dc5f132"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java",
+      "sha256": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/production/application/ProductionTaskAppService.java",
+      "sha256": "102688f19cd6fafd203073058b5401fd2edd6dc0528345c29471c01ccd19999e"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/KitAnalysisListQueryAdapter.java",
+      "sha256": "10e1aa553e6967bca7b631432e48b6316609c5e80bda3dda095696af41a0deb6"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryRequest.java",
+      "sha256": "89b5a7810a8b43506063b8c0003dbfef2ce8f0a61dda0a1eb42cc55ba263f248"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java",
+      "sha256": "5555aee5c007f73ff4461781f84984adb8e40c42f0019aa0ce0c63f8b06edcfd"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/api/ListStubController.java",
+      "sha256": "7c1e95ceea99a121df40ced894c024acfa9676cb59378e78dfd4f8e3db076656"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java",
+      "sha256": "418477325c47ee42c8335cdb73bb80334b17a2c403919e7887c2e7772bbd7169"
+    },
+    {
+      "path": "frontend/src/components/DataListPage.vue",
+      "sha256": "846b21d0f88a78b5024a88a4b3310f563de045263faf84fd4a7182f92f49e547"
+    },
+    {
+      "path": "frontend/src/components/list/useDataListDefinition.ts",
+      "sha256": "2fcb37123e5d228f3aad857905d426c3de17f671f80ca6866cad6095c40e0138"
+    },
+    {
+      "path": "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue",
+      "sha256": "a60335249d0180f9943e0e84f5639c0078f9f8b20dd0fefe3a68fb9a1b9bbfe3"
+    },
+    {
+      "path": "frontend/src/services/listApi.ts",
+      "sha256": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b"
+    }
+  ],
+  "postedTraces": [
+    {
+      "sourceType": "PRODUCTION_MATERIAL_ISSUE",
+      "action": "AUDIT",
+      "billId": "08b691f2-831e-4449-a260-3a4251ae2768",
+      "lineId": "37aa0cab-d083-41f3-8f4e-7e491db2d081",
+      "txnId": "6bfdf593-cddc-4a87-b535-1f3d877db51a",
+      "reversalOf": null,
+      "delta": -5,
+      "onHand": 5,
+      "traceQuality": "EXACT"
+    },
+    {
+      "sourceType": "PRODUCTION_MATERIAL_ISSUE",
+      "action": "AUDIT",
+      "billId": "2e643eb1-6c4b-4763-ac94-49de89277a99",
+      "lineId": "eda8b80c-b916-4243-8148-57358c3a28b1",
+      "txnId": "eab23828-70bd-4ddf-964d-c97c9975cf1c",
+      "reversalOf": null,
+      "delta": -5,
+      "onHand": 0,
+      "traceQuality": "EXACT"
+    },
+    {
+      "sourceType": "PRODUCTION_MATERIAL_RETURN",
+      "action": "AUDIT",
+      "billId": "1b3168a1-cf35-42b0-a990-b003e6e953ee",
+      "lineId": "69c780ba-b0ae-4c97-9eff-0e4c20a0afc6",
+      "txnId": "55ba7c82-75a1-462d-b67e-b69b58b61d85",
+      "reversalOf": null,
+      "delta": 2,
+      "onHand": 2,
+      "traceQuality": "EXACT"
+    },
+    {
+      "sourceType": "PRODUCTION_MATERIAL_RETURN",
+      "action": "REVERSE",
+      "billId": "1b3168a1-cf35-42b0-a990-b003e6e953ee",
+      "lineId": "69c780ba-b0ae-4c97-9eff-0e4c20a0afc6",
+      "txnId": "70505232-c007-4a47-8464-99f9a39f04f1",
+      "reversalOf": "55ba7c82-75a1-462d-b67e-b69b58b61d85",
+      "delta": -2,
+      "onHand": 0,
+      "traceQuality": "EXACT"
+    },
+    {
+      "sourceType": "PRODUCTION_MATERIAL_RETURN",
+      "action": "AUDIT",
+      "billId": "9123ec8c-4a45-4d9a-abc5-8d93527256d3",
+      "lineId": "3ec2c1ad-1363-4e94-ac25-8def8b7f9b04",
+      "txnId": "48b58997-0588-4de7-b3ec-b671e562074d",
+      "reversalOf": null,
+      "delta": 2,
+      "onHand": 2,
+      "traceQuality": "EXACT"
+    },
+    {
+      "sourceType": "PRODUCTION_MATERIAL_ISSUE",
+      "action": "AUDIT",
+      "billId": "59f0b38b-ec8d-42bc-be49-1528ff09967d",
+      "lineId": "494231e7-7c44-4227-a207-1b89196172ad",
+      "txnId": "a21151e7-fa5d-4988-b68f-bca303d6e206",
+      "reversalOf": null,
+      "delta": -2,
+      "onHand": 0,
+      "traceQuality": "EXACT"
+    }
+  ],
+  "businessFacts": {
+    "accountSetId": "b115963b-09b5-45f7-9a20-674c9b31db9f",
+    "scopeId": "15571afe-2ad0-3ff7-88d1-cb2c0ccca9f0",
+    "schema": "tenant_a218_a218_main_e35686c488139c7c",
+    "tasks": [
+      {
+        "key": "first",
+        "id": "e70a4ab4-16e2-4ba2-a61a-369362282b5f",
+        "billNo": "SCRW000001",
+        "qty": 5,
+        "materialId": "afd3282f-a4a7-4447-8e42-7af2326f7fda"
+      },
+      {
+        "key": "second",
+        "id": "6a89394c-3c08-433b-b230-0ad1e369899b",
+        "billNo": "SCRW000002",
+        "qty": 5,
+        "materialId": "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62"
+      },
+      {
+        "key": "third",
+        "id": "e59aa935-4f23-407d-b05f-1027168e74e8",
+        "billNo": "SCRW000003",
+        "qty": 2,
+        "materialId": "e110ac1b-9ad7-4e8d-9441-c3fab1673285"
+      }
+    ],
+    "issues": [
+      {
+        "id": "08b691f2-831e-4449-a260-3a4251ae2768",
+        "billNo": "SOUT000001",
+        "lineId": "37aa0cab-d083-41f3-8f4e-7e491db2d081",
+        "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f"
+      },
+      {
+        "id": "2e643eb1-6c4b-4763-ac94-49de89277a99",
+        "billNo": "SOUT000002",
+        "lineId": "eda8b80c-b916-4243-8148-57358c3a28b1",
+        "taskId": "6a89394c-3c08-433b-b230-0ad1e369899b"
+      },
+      {
+        "id": "59f0b38b-ec8d-42bc-be49-1528ff09967d",
+        "billNo": "SOUT000003",
+        "lineId": "494231e7-7c44-4227-a207-1b89196172ad",
+        "taskId": "e59aa935-4f23-407d-b05f-1027168e74e8"
+      }
+    ],
+    "returns": [
+      {
+        "id": "1b3168a1-cf35-42b0-a990-b003e6e953ee",
+        "billNo": "SCTL000001",
+        "lineId": "69c780ba-b0ae-4c97-9eff-0e4c20a0afc6",
+        "key": "first",
+        "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f"
+      },
+      {
+        "id": "9123ec8c-4a45-4d9a-abc5-8d93527256d3",
+        "billNo": "SCTL000002",
+        "lineId": "3ec2c1ad-1363-4e94-ac25-8def8b7f9b04",
+        "key": "second",
+        "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f"
+      }
+    ],
+    "exactTableCounts": {
+      "inv_stock_txn": 7,
+      "inv_stock_opening": 1,
+      "inv_stock_balance": 1,
+      "production_material_return_line": 2,
+      "production_material_return": 2,
+      "production_completion_line": 0,
+      "production_completion": 0,
+      "production_material_issue_line": 3,
+      "production_material_issue": 3,
+      "purchase_requisition_line": 0,
+      "purchase_requisition": 0,
+      "production_task_material_snapshot": 3,
+      "production_task": 3,
+      "production_plan_line": 0,
+      "production_plan": 0,
+      "prod_bom_line": 1,
+      "prod_bom": 1,
+      "md_product": 2,
+      "document_number_sequence": 3,
+      "sys_operation_log": 21
+    },
+    "finalInventory": [
+      {
+        "productId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "onHand": 0,
+        "available": 0
+      }
+    ],
+    "snapshotSha256": "654fa9bdb276accedaadad451caa4de3e5de8816552f917d96fe5cbe44794ff0",
+    "numberingRows": [
+      {
+        "id": "21a74734-e169-4e4c-9271-8de6bb9f7789",
+        "type": "materialReturn",
+        "lastNumber": 2,
+        "sha256": "c156f15464e35bdd4db1de01f23b085cde51cafb4025a653f729449f35ce8d5c"
+      },
+      {
+        "id": "339beaae-687d-4237-b8b5-5e1c7f4b1b52",
+        "type": "materialIssue",
+        "lastNumber": 3,
+        "sha256": "5418d21626a5bbd65826131319abd2dcebb0de5afd42039cf3207de7a40b0a47"
+      },
+      {
+        "id": "bced9fac-f0db-4217-b58c-4917b8d50a96",
+        "type": "productionTask",
+        "lastNumber": 3,
+        "sha256": "a9326e6d34ffe78b6c56d60be18661b2f463cdaa142c6b239e062bd94f85ee30"
+      }
+    ]
+  },
+  "protectedChecks": [
+    {
+      "stage": "business-complete",
+      "equal": true
+    },
+    {
+      "stage": "final",
+      "equal": true
+    }
+  ],
+  "businessComplete": true,
+  "sourcePinsUnchanged": true,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "screenshots": [
+    "verification/a218/69872ed36f664113/fully-issued-zero-demand.png",
+    "verification/a218/69872ed36f664113/returned-two-current-stock.png",
+    "verification/a218/69872ed36f664113/task-demand-source-page.png",
+    "verification/a218/69872ed36f664113/current-stock-shortage-two.png"
+  ],
+  "quantityStates": [
+    {
+      "label": "两任务冻结总需求10",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "expected": {
+        "requiredQty": 10,
+        "netIssuedQty": 0,
+        "unissuedQty": 10,
+        "availableQty": 10,
+        "shortageQty": 0
+      },
+      "actual": {
+        "id": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "analysisMode": "TASK",
+        "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "materialCode": "A218-69872ed36f664113-A",
+        "materialName": "A218-69872ed36f664113 A",
+        "spec": "A218",
+        "unit": "PCS",
+        "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "issueWarehouseCode": "CK-001",
+        "issueWarehouse": "冲压区材料仓",
+        "taskNo": "SCRW000001、SCRW000002",
+        "planNo": "",
+        "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+        "productCode": "A218-69872ed36f664113-main",
+        "productName": "A218-69872ed36f664113 main",
+        "taskCount": 2,
+        "sourceCount": 2,
+        "requiredQty": "10",
+        "netIssuedQty": "0",
+        "unissuedQty": "10",
+        "availableQty": "10",
+        "shortageQty": "0",
+        "status": "齐套"
+      },
+      "sourceIds": [
+        "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+        "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62"
+      ],
+      "sourceRows": [
+        {
+          "id": "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f",
+          "taskNo": "SCRW000001",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000001",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "0",
+          "unissuedQty": "5"
+        },
+        {
+          "id": "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "6a89394c-3c08-433b-b230-0ad1e369899b",
+          "taskNo": "SCRW000002",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000002",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "0",
+          "unissuedQty": "5"
+        }
+      ],
+      "stock": {
+        "id": "bd228451-0a9f-44fc-b2d5-97e2dea6c771",
+        "amount": 10,
+        "version": 1,
+        "unit_cost": 1,
+        "created_at": "2026-10-05T03:46:49.665974+00:00",
+        "product_id": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "updated_at": "2026-10-05T03:46:49.665974+00:00",
+        "qty_on_hand": 10,
+        "qty_reserved": 0,
+        "warehouse_id": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "qty_available": 10,
+        "account_set_id": "15571afe-2ad0-3ff7-88d1-cb2c0ccca9f0"
+      },
+      "capturedAt": "2026-10-05T03:47:12.817Z"
+    },
+    {
+      "label": "领完10保留净未领零行",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "expected": {
+        "requiredQty": 10,
+        "netIssuedQty": 10,
+        "unissuedQty": 0,
+        "availableQty": 0,
+        "shortageQty": 0
+      },
+      "actual": {
+        "id": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "analysisMode": "TASK",
+        "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "materialCode": "A218-69872ed36f664113-A",
+        "materialName": "A218-69872ed36f664113 A",
+        "spec": "A218",
+        "unit": "PCS",
+        "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "issueWarehouseCode": "CK-001",
+        "issueWarehouse": "冲压区材料仓",
+        "taskNo": "SCRW000001、SCRW000002",
+        "planNo": "",
+        "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+        "productCode": "A218-69872ed36f664113-main",
+        "productName": "A218-69872ed36f664113 main",
+        "taskCount": 2,
+        "sourceCount": 2,
+        "requiredQty": "10",
+        "netIssuedQty": "10",
+        "unissuedQty": "0",
+        "availableQty": "0",
+        "shortageQty": "0",
+        "status": "齐套"
+      },
+      "sourceIds": [
+        "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+        "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62"
+      ],
+      "sourceRows": [
+        {
+          "id": "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f",
+          "taskNo": "SCRW000001",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000001",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "5",
+          "unissuedQty": "0"
+        },
+        {
+          "id": "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "6a89394c-3c08-433b-b230-0ad1e369899b",
+          "taskNo": "SCRW000002",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000002",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "5",
+          "unissuedQty": "0"
+        }
+      ],
+      "stock": {
+        "id": "bd228451-0a9f-44fc-b2d5-97e2dea6c771",
+        "amount": 10,
+        "version": 3,
+        "unit_cost": 1,
+        "created_at": "2026-10-05T03:46:49.665974+00:00",
+        "product_id": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "updated_at": "2026-10-05T03:47:21.912388+00:00",
+        "qty_on_hand": 0,
+        "qty_reserved": 0,
+        "warehouse_id": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "qty_available": 0,
+        "account_set_id": "15571afe-2ad0-3ff7-88d1-cb2c0ccca9f0"
+      },
+      "capturedAt": "2026-10-05T03:47:27.038Z"
+    },
+    {
+      "label": "退料2净未领增加且原仓可用2",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "expected": {
+        "requiredQty": 10,
+        "netIssuedQty": 8,
+        "unissuedQty": 2,
+        "availableQty": 2,
+        "shortageQty": 0
+      },
+      "actual": {
+        "id": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "analysisMode": "TASK",
+        "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "materialCode": "A218-69872ed36f664113-A",
+        "materialName": "A218-69872ed36f664113 A",
+        "spec": "A218",
+        "unit": "PCS",
+        "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "issueWarehouseCode": "CK-001",
+        "issueWarehouse": "冲压区材料仓",
+        "taskNo": "SCRW000001、SCRW000002",
+        "planNo": "",
+        "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+        "productCode": "A218-69872ed36f664113-main",
+        "productName": "A218-69872ed36f664113 main",
+        "taskCount": 2,
+        "sourceCount": 2,
+        "requiredQty": "10",
+        "netIssuedQty": "8",
+        "unissuedQty": "2",
+        "availableQty": "2",
+        "shortageQty": "0",
+        "status": "齐套"
+      },
+      "sourceIds": [
+        "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+        "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62"
+      ],
+      "sourceRows": [
+        {
+          "id": "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f",
+          "taskNo": "SCRW000001",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000001",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "3",
+          "unissuedQty": "2"
+        },
+        {
+          "id": "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "6a89394c-3c08-433b-b230-0ad1e369899b",
+          "taskNo": "SCRW000002",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000002",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "5",
+          "unissuedQty": "0"
+        }
+      ],
+      "stock": {
+        "id": "bd228451-0a9f-44fc-b2d5-97e2dea6c771",
+        "amount": 10,
+        "version": 4,
+        "unit_cost": 1,
+        "created_at": "2026-10-05T03:46:49.665974+00:00",
+        "product_id": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "updated_at": "2026-10-05T03:47:39.722082+00:00",
+        "qty_on_hand": 2,
+        "qty_reserved": 0,
+        "warehouse_id": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "qty_available": 2,
+        "account_set_id": "15571afe-2ad0-3ff7-88d1-cb2c0ccca9f0"
+      },
+      "capturedAt": "2026-10-05T03:47:44.776Z"
+    },
+    {
+      "label": "退料反审恢复全领零需求",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "expected": {
+        "requiredQty": 10,
+        "netIssuedQty": 10,
+        "unissuedQty": 0,
+        "availableQty": 0,
+        "shortageQty": 0
+      },
+      "actual": {
+        "id": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "analysisMode": "TASK",
+        "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "materialCode": "A218-69872ed36f664113-A",
+        "materialName": "A218-69872ed36f664113 A",
+        "spec": "A218",
+        "unit": "PCS",
+        "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "issueWarehouseCode": "CK-001",
+        "issueWarehouse": "冲压区材料仓",
+        "taskNo": "SCRW000001、SCRW000002",
+        "planNo": "",
+        "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+        "productCode": "A218-69872ed36f664113-main",
+        "productName": "A218-69872ed36f664113 main",
+        "taskCount": 2,
+        "sourceCount": 2,
+        "requiredQty": "10",
+        "netIssuedQty": "10",
+        "unissuedQty": "0",
+        "availableQty": "0",
+        "shortageQty": "0",
+        "status": "齐套"
+      },
+      "sourceIds": [
+        "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+        "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62"
+      ],
+      "sourceRows": [
+        {
+          "id": "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f",
+          "taskNo": "SCRW000001",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000001",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "5",
+          "unissuedQty": "0"
+        },
+        {
+          "id": "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "6a89394c-3c08-433b-b230-0ad1e369899b",
+          "taskNo": "SCRW000002",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000002",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "5",
+          "unissuedQty": "0"
+        }
+      ],
+      "stock": {
+        "id": "bd228451-0a9f-44fc-b2d5-97e2dea6c771",
+        "amount": 10,
+        "version": 5,
+        "unit_cost": 1,
+        "created_at": "2026-10-05T03:46:49.665974+00:00",
+        "product_id": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "updated_at": "2026-10-05T03:48:00.195462+00:00",
+        "qty_on_hand": 0,
+        "qty_reserved": 0,
+        "warehouse_id": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "qty_available": 0,
+        "account_set_id": "15571afe-2ad0-3ff7-88d1-cb2c0ccca9f0"
+      },
+      "capturedAt": "2026-10-05T03:48:05.209Z"
+    },
+    {
+      "label": "另一真实任务领走退料库存后缺2",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "expected": {
+        "requiredQty": 12,
+        "netIssuedQty": 10,
+        "unissuedQty": 2,
+        "availableQty": 0,
+        "shortageQty": 2
+      },
+      "actual": {
+        "id": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "analysisMode": "TASK",
+        "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "materialCode": "A218-69872ed36f664113-A",
+        "materialName": "A218-69872ed36f664113 A",
+        "spec": "A218",
+        "unit": "PCS",
+        "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "issueWarehouseCode": "CK-001",
+        "issueWarehouse": "冲压区材料仓",
+        "taskNo": "SCRW000001、SCRW000002、SCRW000003",
+        "planNo": "",
+        "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+        "productCode": "A218-69872ed36f664113-main",
+        "productName": "A218-69872ed36f664113 main",
+        "taskCount": 3,
+        "sourceCount": 3,
+        "requiredQty": "12",
+        "netIssuedQty": "10",
+        "unissuedQty": "2",
+        "availableQty": "0",
+        "shortageQty": "2",
+        "status": "缺料"
+      },
+      "sourceIds": [
+        "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+        "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62",
+        "e110ac1b-9ad7-4e8d-9441-c3fab1673285"
+      ],
+      "sourceRows": [
+        {
+          "id": "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "e70a4ab4-16e2-4ba2-a61a-369362282b5f",
+          "taskNo": "SCRW000001",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000001",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "3",
+          "unissuedQty": "2"
+        },
+        {
+          "id": "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "6a89394c-3c08-433b-b230-0ad1e369899b",
+          "taskNo": "SCRW000002",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000002",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "5",
+          "netIssuedQty": "5",
+          "unissuedQty": "0"
+        },
+        {
+          "id": "e110ac1b-9ad7-4e8d-9441-c3fab1673285",
+          "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "analysisMode": "TASK",
+          "taskId": "e59aa935-4f23-407d-b05f-1027168e74e8",
+          "taskNo": "SCRW000003",
+          "planId": null,
+          "planNo": "",
+          "planLineNo": null,
+          "sourceKind": "MANUAL",
+          "sourceLevel": 0,
+          "rootTaskNo": "SCRW000003",
+          "parentTaskNo": "",
+          "bomCode": "A218-69872ed36f664113-BOM-MAIN",
+          "bomVersionNo": 1,
+          "sourceLineNo": 1,
+          "productCode": "A218-69872ed36f664113-main",
+          "productName": "A218-69872ed36f664113 main",
+          "materialId": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+          "materialCode": "A218-69872ed36f664113-A",
+          "materialName": "A218-69872ed36f664113 A",
+          "spec": "A218",
+          "unit": "PCS",
+          "issueWarehouseId": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+          "issueWarehouseCode": "CK-001",
+          "issueWarehouse": "冲压区材料仓",
+          "requiredQty": "2",
+          "netIssuedQty": "2",
+          "unissuedQty": "0"
+        }
+      ],
+      "stock": {
+        "id": "bd228451-0a9f-44fc-b2d5-97e2dea6c771",
+        "amount": 10,
+        "version": 7,
+        "unit_cost": 1,
+        "created_at": "2026-10-05T03:46:49.665974+00:00",
+        "product_id": "d3766d83-cef5-4738-b4d9-0d6e382e330c",
+        "updated_at": "2026-10-05T03:48:24.498755+00:00",
+        "qty_on_hand": 0,
+        "qty_reserved": 0,
+        "warehouse_id": "d0837cb7-59c3-4a5f-b46c-df11962fb644",
+        "qty_available": 0,
+        "account_set_id": "15571afe-2ad0-3ff7-88d1-cb2c0ccca9f0"
+      },
+      "capturedAt": "2026-10-05T03:48:29.674Z"
+    }
+  ],
+  "readonlyChecks": [
+    {
+      "stage": "两任务冻结总需求10-API",
+      "beforeSha256": "1491212e7326a03f6e64ba13d39557efd55682972505ef81c28f54194558212b",
+      "afterSha256": "1491212e7326a03f6e64ba13d39557efd55682972505ef81c28f54194558212b",
+      "equal": true
+    },
+    {
+      "stage": "领完10保留净未领零行-API",
+      "beforeSha256": "1bb0aa8448f99789a9d89f4339410a87f1e544f136a1452030a55f9cdd4c47e7",
+      "afterSha256": "1bb0aa8448f99789a9d89f4339410a87f1e544f136a1452030a55f9cdd4c47e7",
+      "equal": true
+    },
+    {
+      "stage": "默认TASK与全领零需求页面",
+      "beforeSha256": "1bb0aa8448f99789a9d89f4339410a87f1e544f136a1452030a55f9cdd4c47e7",
+      "afterSha256": "1bb0aa8448f99789a9d89f4339410a87f1e544f136a1452030a55f9cdd4c47e7",
+      "equal": true
+    },
+    {
+      "stage": "退料2净未领增加且原仓可用2-API",
+      "beforeSha256": "ebf95e9a4207297786cd77752cbf63e56101fb9ec8f0792f1a2124771d2c18f4",
+      "afterSha256": "ebf95e9a4207297786cd77752cbf63e56101fb9ec8f0792f1a2124771d2c18f4",
+      "equal": true
+    },
+    {
+      "stage": "退料2后-页面刷新",
+      "beforeSha256": "ebf95e9a4207297786cd77752cbf63e56101fb9ec8f0792f1a2124771d2c18f4",
+      "afterSha256": "ebf95e9a4207297786cd77752cbf63e56101fb9ec8f0792f1a2124771d2c18f4",
+      "equal": true
+    },
+    {
+      "stage": "来源弹窗分页",
+      "beforeSha256": "ebf95e9a4207297786cd77752cbf63e56101fb9ec8f0792f1a2124771d2c18f4",
+      "afterSha256": "ebf95e9a4207297786cd77752cbf63e56101fb9ec8f0792f1a2124771d2c18f4",
+      "equal": true
+    },
+    {
+      "stage": "退料反审恢复全领零需求-API",
+      "beforeSha256": "8af3d03ace91c2ba65eced6ebb8929030555d6250c8fa2c406fa6f35a19663a7",
+      "afterSha256": "8af3d03ace91c2ba65eced6ebb8929030555d6250c8fa2c406fa6f35a19663a7",
+      "equal": true
+    },
+    {
+      "stage": "退料反审后-页面刷新",
+      "beforeSha256": "8af3d03ace91c2ba65eced6ebb8929030555d6250c8fa2c406fa6f35a19663a7",
+      "afterSha256": "8af3d03ace91c2ba65eced6ebb8929030555d6250c8fa2c406fa6f35a19663a7",
+      "equal": true
+    },
+    {
+      "stage": "另一真实任务领走退料库存后缺2-API",
+      "beforeSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "afterSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "equal": true
+    },
+    {
+      "stage": "第三任务实际领2后-页面刷新",
+      "beforeSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "afterSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "equal": true
+    },
+    {
+      "stage": "错误空态与模式快切",
+      "beforeSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "afterSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "equal": true
+    },
+    {
+      "stage": "缺省PLAN兼容",
+      "beforeSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "afterSha256": "8ce2ad3b60d3b2287a9a014cb15bb3457888ee283fc02c60e1331dd892f57ddd",
+      "equal": true
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "fully-issued-zero-demand",
+      "path": "verification/a218/69872ed36f664113/fully-issued-zero-demand.png",
+      "sha256": "97fc362af18905edd9ebc36d9683a218f49de55c290f37fec9b2a43421c98649",
+      "dom": "verification/a218/69872ed36f664113/fully-issued-zero-demand-dom.txt",
+      "domSha256": "0b1b1e8778af8d6a1ddd5b8d6fc1b7a59e129e7cc8953a44e7f7f1e68be8ee1f",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-05T03:47:34.547Z",
+      "token": "69872ed36f664113",
+      "quantityState": "领完10保留净未领零行",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "sourceRowId": null
+    },
+    {
+      "name": "returned-two-current-stock",
+      "path": "verification/a218/69872ed36f664113/returned-two-current-stock.png",
+      "sha256": "68db6d4b726d7b0dc40410d14896d78c9a281f6c73bb0538bc5230d86d6c9fc6",
+      "dom": "verification/a218/69872ed36f664113/returned-two-current-stock-dom.txt",
+      "domSha256": "b2f90fb8483491beb983b5aa2f05562a2d1b199e6275481815e73968a37f12b4",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-05T03:47:53.989Z",
+      "token": "69872ed36f664113",
+      "quantityState": "退料2净未领增加且原仓可用2",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "sourceRowId": null
+    },
+    {
+      "name": "task-demand-source-page",
+      "path": "verification/a218/69872ed36f664113/task-demand-source-page.png",
+      "sha256": "807b79b74dc6f10dd5fe8e6a03f40b7ec4f4f701f465b3319778ff5ee4fe8a83",
+      "dom": "verification/a218/69872ed36f664113/task-demand-source-page-dom.txt",
+      "domSha256": "8ae1a14cd8e5f720c36a96000739265f0d0961f5b2adae2bad24330ff9741b3b",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-05T03:47:57.144Z",
+      "token": "69872ed36f664113",
+      "quantityState": "退料2净未领增加且原仓可用2",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "sourceRowId": "afd3282f-a4a7-4447-8e42-7af2326f7fda"
+    },
+    {
+      "name": "current-stock-shortage-two",
+      "path": "verification/a218/69872ed36f664113/current-stock-shortage-two.png",
+      "sha256": "aacd4a0a3e27fcd67135c3a3c3f32b0ed244002b96f3f5cd17d4283a1a3a8467",
+      "dom": "verification/a218/69872ed36f664113/current-stock-shortage-two-dom.txt",
+      "domSha256": "7a9b16ae82edcd60a10137c30e3099818b486a519c6696e5da9d79e72c835796",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-05T03:48:38.827Z",
+      "token": "69872ed36f664113",
+      "quantityState": "另一真实任务领走退料库存后缺2",
+      "groupId": "TASK:d3766d83-cef5-4738-b4d9-0d6e382e330c:d0837cb7-59c3-4a5f-b46c-df11962fb644",
+      "sourceRowId": null
+    }
+  ],
+  "cleanup": [
+    {
+      "label": "main",
+      "documentLocksReleased": true,
+      "releasedDocumentLockCount": 0,
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "exactRows": {
+        "inv_stock_txn": {
+          "ids": [
+            "48b58997-0588-4de7-b3ec-b671e562074d",
+            "55ba7c82-75a1-462d-b67e-b69b58b61d85",
+            "5ba919db-56f2-4006-a170-4fd3802b08d7",
+            "6bfdf593-cddc-4a87-b535-1f3d877db51a",
+            "70505232-c007-4a47-8464-99f9a39f04f1",
+            "a21151e7-fa5d-4988-b68f-bca303d6e206",
+            "eab23828-70bd-4ddf-964d-c97c9975cf1c"
+          ],
+          "sha256": "e57cf0570b5560c397d0ff0ae1e329c6e73b03c8d8f652e3fec4a0f01c979911"
+        },
+        "inv_stock_opening": {
+          "ids": [
+            "f57abee4-e6a6-4c0d-899d-6f2de1dd7ade"
+          ],
+          "sha256": "22a41d42a89c23a49ea205d6f96811590cc41cc0c906e4ad2084b8affd8806d6"
+        },
+        "inv_stock_balance": {
+          "ids": [
+            "bd228451-0a9f-44fc-b2d5-97e2dea6c771"
+          ],
+          "sha256": "ab8d479eaf267f29c49e67368ae4a2268af808bab468191f16b857edd80da4c1"
+        },
+        "production_material_return_line": {
+          "ids": [
+            "3ec2c1ad-1363-4e94-ac25-8def8b7f9b04",
+            "69c780ba-b0ae-4c97-9eff-0e4c20a0afc6"
+          ],
+          "sha256": "f2b4a7c671d65553582298c88e33ac77fac524e8bd60cace88d4395292245975"
+        },
+        "production_material_return": {
+          "ids": [
+            "1b3168a1-cf35-42b0-a990-b003e6e953ee",
+            "9123ec8c-4a45-4d9a-abc5-8d93527256d3"
+          ],
+          "sha256": "1bd535a2735c0cd6de3b7d35707ca5eca40891e43d74cf9a8547c465d10e7594"
+        },
+        "production_completion_line": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "production_completion": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "production_material_issue_line": {
+          "ids": [
+            "37aa0cab-d083-41f3-8f4e-7e491db2d081",
+            "494231e7-7c44-4227-a207-1b89196172ad",
+            "eda8b80c-b916-4243-8148-57358c3a28b1"
+          ],
+          "sha256": "7e54719de2d830162e107bc4467632d4de605a97fbebbefcab5f576610fb3100"
+        },
+        "production_material_issue": {
+          "ids": [
+            "08b691f2-831e-4449-a260-3a4251ae2768",
+            "2e643eb1-6c4b-4763-ac94-49de89277a99",
+            "59f0b38b-ec8d-42bc-be49-1528ff09967d"
+          ],
+          "sha256": "9084b9adcbfc5bfbc7a26aaf583cc522a768dcfa7f62ca311b0a617030d08280"
+        },
+        "purchase_requisition_line": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "purchase_requisition": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "production_task_material_snapshot": {
+          "ids": [
+            "6e31f3ff-37c6-4bc3-a200-ac9fd90cee62",
+            "afd3282f-a4a7-4447-8e42-7af2326f7fda",
+            "e110ac1b-9ad7-4e8d-9441-c3fab1673285"
+          ],
+          "sha256": "654fa9bdb276accedaadad451caa4de3e5de8816552f917d96fe5cbe44794ff0"
+        },
+        "production_task": {
+          "ids": [
+            "6a89394c-3c08-433b-b230-0ad1e369899b",
+            "e59aa935-4f23-407d-b05f-1027168e74e8",
+            "e70a4ab4-16e2-4ba2-a61a-369362282b5f"
+          ],
+          "sha256": "ece12af8b4b4d7d302f44465154c8a61679607ccf98199b539eef803d866e830"
+        },
+        "production_plan_line": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "production_plan": {
+          "ids": [],
+          "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "prod_bom_line": {
+          "ids": [
+            "a58d0026-d7b7-485f-9932-40f221605b40"
+          ],
+          "sha256": "6abdc29381d9ca6a30d51b57faee9776b8718f83feac0509ef75cc7ff1f9a51f"
+        },
+        "prod_bom": {
+          "ids": [
+            "8c4bb88b-50b1-4b6f-94fd-23fe965b4955"
+          ],
+          "sha256": "06d1af84e69657be0d978a01e701ecb3265bf820d286f79bf20f0444a58c8a56"
+        },
+        "md_product": {
+          "ids": [
+            "c5cfa475-e879-4077-aa86-ffb9077da609",
+            "d3766d83-cef5-4738-b4d9-0d6e382e330c"
+          ],
+          "sha256": "6d16306e23392a3927a35063a94a29feea6408a33b9a91428eaa60c2bb5da266"
+        },
+        "document_number_sequence": {
+          "ids": [
+            "21a74734-e169-4e4c-9271-8de6bb9f7789",
+            "339beaae-687d-4237-b8b5-5e1c7f4b1b52",
+            "bced9fac-f0db-4217-b58c-4917b8d50a96"
+          ],
+          "sha256": "0fcdac4c64f47170b04c7eaf8506f2c0cfeffeb71812ef770e95e065beaa7f45"
+        },
+        "sys_operation_log": {
+          "ids": [
+            "4537b1bc-79b2-4fe9-be1f-9829e61c0574",
+            "470f66a7-63f8-4fe2-b2da-881ac47e6cac",
+            "528d21e7-8045-4fb6-b044-4fbf8366d104",
+            "57d51444-6c03-4193-9e5f-9e2bee5b15a1",
+            "82948db9-32bd-40fb-8f9c-fbd58700bcc2",
+            "8a738f95-c19b-4072-9438-7ac4675d2cbe",
+            "99e2fdf6-05cc-450e-b4d1-5c5ffd34ccbb",
+            "9f4fb0b1-6861-4d9e-b3ff-f3fc8396f5ae",
+            "9fe1287f-bb42-4184-933a-fa3b8ead7f7e",
+            "a15b95a0-adf7-4dd8-92b9-682c14d392d5",
+            "abffd821-2171-4ac0-aecc-c9dbc182dcb9",
+            "be11647c-49ca-4219-ae62-cc80d483c282",
+            "bf080983-a4a0-4a6a-81fb-17a7fa4fb2fa",
+            "c56a4e43-5826-4b8b-87e6-7073970bf186",
+            "ca788410-1a77-4d03-b65b-7c69bdb980a0",
+            "d3c93272-ee6a-4138-88f2-bf18f610f400",
+            "d4ccb595-7563-45f1-b764-2d964d44a7ed",
+            "dc553d43-f70c-47c6-abb2-d9234c95c734",
+            "e625841a-c9e1-48ba-91ac-ce21f19cb781",
+            "eb44c7b4-bfed-4076-9a01-e35954f535f4",
+            "f2e019bb-7c1b-4ff9-9352-e9c5f237d2dd"
+          ],
+          "sha256": "d8bdf852829cbca488b707d31bfe42dd5f9a464fa1c377016d8dd9cb6d1ac59c"
+        }
+      },
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true
+    }
+  ]
+}

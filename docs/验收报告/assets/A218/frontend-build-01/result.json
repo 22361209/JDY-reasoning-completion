@@ -1,0 +1,23 @@
+{
+  "task": "A218",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+  "createdAt": "2026-10-05T03:35:39.294253+00:00",
+  "pins": {
+    "frontend/src/components/DataListPage.vue": "846b21d0f88a78b5024a88a4b3310f563de045263faf84fd4a7182f92f49e547",
+    "frontend/src/components/list/useDataListDefinition.ts": "2fcb37123e5d228f3aad857905d426c3de17f671f80ca6866cad6095c40e0138",
+    "frontend/src/modules/production/kit-analysis/KitDemandSourcesDialog.vue": "a60335249d0180f9943e0e84f5639c0078f9f8b20dd0fefe3a68fb9a1b9bbfe3",
+    "frontend/src/services/listApi.ts": "429a5dd1f62047244047d2351f10adcfa66df54be672ca0949cd86590f5e165b",
+    "frontend/package.json": "ba3b707f25f2d1c59f31e833149148df3ef245d172edb1659dd3c4cf18f7cec5",
+    "frontend/package-lock.json": "11a509eb69e2a55fd3c48576500718e542a9aca453acefec85488560265a15cf"
+  },
+  "startedAt": "2026-10-05T03:35:58.299123+00:00",
+  "exitCode": 0,
+  "endedAt": "2026-10-05T03:36:04.250600+00:00",
+  "sourcePinsUnchanged": true,
+  "ok": true
+}

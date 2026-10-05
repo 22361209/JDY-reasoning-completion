@@ -1,0 +1,57 @@
+{
+  "task": "A218",
+  "createdAt": "2026-10-05T03:40:40.494772+00:00",
+  "selection": "MaterialReturnAppServiceIntegrationTest#taskNetDemandFollowsActualReturnAndIssueRedReverseTransactions",
+  "classes": [
+    "MaterialReturnAppServiceIntegrationTest"
+  ],
+  "expectedMethods": 1,
+  "pins": {
+    "backend/src/test/java/com/jdy/erp/system/api/A218KitReadPermissionIntegrationTest.java": "16cadbfff449c4dac02999752831f7738547bed29da8a7ea636cba4eafc1fefe",
+    "backend/src/test/java/com/jdy/erp/system/api/ListStubControllerTest.java": "f8aee9d17eb9c0da447c284c563e6a5b352bd77f6b430e99d437cdaa70e38030",
+    "backend/src/test/java/com/jdy/erp/system/application/list/ListQueryContractRegistryTest.java": "f5b8c81663f3e3f5e7c4fc6cd64910aa986dce679c64dcbd3d944d5668d47691",
+    "backend/src/test/java/com/jdy/erp/system/application/list/DefaultSqlListQueryIntegrationTest.java": "8ba25bc0526e443be75497a67d2bf45a176fa59759f16010cacef5b9bcd9ca12",
+    "backend/src/test/java/com/jdy/erp/production/application/ProductionKitQueryIntegrationTest.java": "67bc14d0fdccd9ecc785c4306d973ddb3f69630dea3e62dbb1383b475bd3edcd",
+    "backend/src/test/java/com/jdy/erp/production/application/MaterialReturnAppServiceIntegrationTest.java": "0e5caed1f3c0a935b478341a8315a7eb12f4000f98f5d530920ab6839030a312",
+    "backend/src/test/java/com/jdy/erp/production/application/ProductionTaskKitQueryIntegrationTest.java": "69b9b40b4ae2efe6be11bc97f7fa34ddf50dd65c6c5845405b2fa41fc1f217f2",
+    "backend/src/main/java/com/jdy/erp/system/api/ListStubController.java": "7c1e95ceea99a121df40ced894c024acfa9676cb59378e78dfd4f8e3db076656",
+    "backend/src/main/java/com/jdy/erp/system/application/list/ListExportColumnProvider.java": "2ef0f473dcff59284e6f2bc59847972669fae4fbda877ce5ade9992b6b9743f1",
+    "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java": "5555aee5c007f73ff4461781f84984adb8e40c42f0019aa0ce0c63f8b06edcfd",
+    "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryRequest.java": "89b5a7810a8b43506063b8c0003dbfef2ce8f0a61dda0a1eb42cc55ba263f248",
+    "backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java": "418477325c47ee42c8335cdb73bb80334b17a2c403919e7887c2e7772bbd7169",
+    "backend/src/main/java/com/jdy/erp/system/application/list/KitAnalysisListQueryAdapter.java": "10e1aa553e6967bca7b631432e48b6316609c5e80bda3dda095696af41a0deb6",
+    "backend/src/main/java/com/jdy/erp/production/application/ProductionKitQuery.java": "27ecd75aee59fefd4c433abbd642db2e24d9d85ba78157cdb3524bb0cc895367",
+    "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+    "backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java": "dd45c9bf90ac107b22ae2291b87038aee7b8a2662ad4becf0b2764822dc5f132",
+    "scripts/backend-test.sh": "663e29f8912b1feb6983d619df22013be33c3e8e7ac266c8007b62827534985c"
+  },
+  "scope": "19 TASK query methods; old PLAN5; controller/registry; actual stored FINANCE role and HTTP binding; real return and red issue chain; prior130-projection default-list matrix. Existing unchanged A217 methods not rerun.",
+  "predecessor": {
+    "path": "verification/a218/backend-02/result.json",
+    "sha256": "9a2e52ebf75092fd4a7384b7cea361f6cd692bb8957d6618aac1245799282000",
+    "outcome": "43 PASS / 1 FAIL",
+    "cause": "test expected redReverse creation to post; existing implementation creates DRAFT only",
+    "repair": "assert draft unchanged, then actual audit; original net demand expectations retained",
+    "retainedPassedMethods": 43
+  },
+  "startedAt": "2026-10-05T03:40:40.522714+00:00",
+  "exitCode": 0,
+  "endedAt": "2026-10-05T03:40:52.001013+00:00",
+  "logSha256": "ddcc6eb4291bf01c34de37601f9d4738fdef96b4ed5274b08472dd2767dcd570",
+  "sourcePinsUnchanged": true,
+  "cases": [
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "taskNetDemandFollowsActualReturnAndIssueRedReverseTransactions",
+      "time": "0.755",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "PASS": 1,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "ok": true
+}

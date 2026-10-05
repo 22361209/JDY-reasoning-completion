@@ -1,0 +1,59 @@
+{
+  "requirements": [
+    {
+      "id": 1,
+      "status": "PASS",
+      "evidence": [
+        "backend-coverage.json",
+        "integration/production-01.json"
+      ]
+    },
+    {
+      "id": 2,
+      "status": "PASS",
+      "evidence": [
+        "backend-coverage.json",
+        "browser/result.json"
+      ]
+    },
+    {
+      "id": 3,
+      "status": "PASS",
+      "evidence": [
+        "backend-coverage.json",
+        "browser/result.json"
+      ]
+    },
+    {
+      "id": 4,
+      "status": "PASS",
+      "evidence": [
+        "backend-coverage.json",
+        "browser/result.json",
+        "review/visual-review.json"
+      ]
+    },
+    {
+      "id": 5,
+      "status": "PASS",
+      "evidence": [
+        "backend-coverage.json",
+        "integration/coverage.json"
+      ]
+    },
+    {
+      "id": 6,
+      "status": "PASS",
+      "evidence": [
+        "browser/result.json",
+        "review/visual-review.json"
+      ]
+    }
+  ],
+  "independentProductReview": "reviews/independent-product-review.md",
+  "independentBrowserReview": "reviews/browser-independent-review.md",
+  "limits": [
+    "A210 and old full failures remain open.",
+    "No per-source stock allocation, reservation, MRP, actual consumption or cross-plan promise."
+  ]
+}
