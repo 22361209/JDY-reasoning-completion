@@ -1,0 +1,15 @@
+{
+  "reviewer": "root",
+  "image": "render/purchase-in-source-window.png",
+  "method": "view_image actual pixels",
+  "visibleTitle": "采购入库单 DEMO-A219-R1-IN-0001",
+  "activeRow": 7,
+  "completeRows": [
+    1,
+    7,
+    9
+  ],
+  "occluded": false,
+  "syntheticData": true,
+  "fullErpRouteVerified": false
+}

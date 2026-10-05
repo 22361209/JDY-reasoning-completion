@@ -1,0 +1,59 @@
+{
+  "task": "A219-R1",
+  "status": "PASS",
+  "frozenAt": "2026-10-05T08:56:50.215562+00:00",
+  "sourceSha256": "e4f38e0c18059497f911c25434ecb2a0427005676e8c2fa3fef2e9e223147eaa",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 2429,
+      "sha256": "56ad2b51125fe989a54e5bc67a9eb1990ff181200f1e81f12ef8b5077ee6772c"
+    },
+    {
+      "path": "extracted-functions.js",
+      "bytes": 2662,
+      "sha256": "78279c987083dfaccfd15d6a9aedb9be6690e6eb16ac94aa6012203dcbd7ecab"
+    },
+    {
+      "path": "extracted-functions.ts",
+      "bytes": 2663,
+      "sha256": "06f38f83c2ddbf2433f4eae01a4f771825f853d081ef1476ddf716fb3b25f806"
+    },
+    {
+      "path": "purchase-in-source-window.png",
+      "bytes": 52375,
+      "sha256": "dfd65060a82be47e5252d4471d7dd2a0543955d224a9161dcb55ef6753e06b35"
+    },
+    {
+      "path": "result.json",
+      "bytes": 16080,
+      "sha256": "e52e6638bd9e05dd375a7cfef8dd56a49ba24ee8a1dcce76ea66a3d7fc270ffc"
+    },
+    {
+      "path": "run.log",
+      "bytes": 593,
+      "sha256": "1980bd5c115e43c5bd5d47afeacf0b8b797b377acdb95630a063cd7e974375f3"
+    },
+    {
+      "path": "run.mjs",
+      "bytes": 14822,
+      "sha256": "75c73357f1360cb556d3bd7059b093b410825838f104f3945a7416a36baeb448"
+    },
+    {
+      "path": "source-extraction.json",
+      "bytes": 1187,
+      "sha256": "7f4e80c9c23c298637ae66e18673901902a27847986a9ae33e468d8ae3dcc9c3"
+    },
+    {
+      "path": "source-window.html",
+      "bytes": 1431,
+      "sha256": "533bdb93d139cf4dc6ad3f689af1f6a83da8e609fc7fcbd0b7630e45e22c3fca"
+    },
+    {
+      "path": "synthetic-fixture.json",
+      "bytes": 1092,
+      "sha256": "a598d80d5a5a7ba1e7ba89aa3a537184913d76ce6d5410ff96ca1486407fa46f"
+    }
+  ],
+  "manifestSelfHashExcluded": true
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 260
-reportFileListSha256: ef9a35bfb798a62ccf0ca62998e125cd44e22a802d9db10b5c83d39071677836
+reportCount: 261
+reportFileListSha256: e8b18af83b65bdcb5bf45c4c43b4e52384086dc5d66571a93b88a31a2ad6141f
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: ef9a35bfb798a62ccf0ca62998e125cd44e22a802d9db10b5c83d39071
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A219-R1 采购入库来源窗口标题](验收报告-A219-R1-采购入库来源窗口标题-20261005.md)：三行标题修正、独立review、构建和41项真实函数渲染核查通过；仅标题依赖，A219真实业务验收继续，整体11/18。
 
 - [A219 采购补齐与页面验收检查点](验收报告-A219-采购补齐与页面验收检查点-20261005.md)：实现及后端86项/PG29/Vue116通过，两次页面FAIL已完整收尾；必要区域/full未完成，先独立A219-R1标题依赖，整体11/18。
 

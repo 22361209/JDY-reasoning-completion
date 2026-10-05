@@ -1,0 +1,8 @@
+{
+  "checkedAt": "2026-10-05T08:54:02.801414+00:00",
+  "httpStatus": 200,
+  "path": "http://127.0.0.1:5173/src/app/App.vue",
+  "servedModuleSha256": "f05d475367e14edf62d6b1418df8a144f0e618fbbc033bec27cf16bd4765afcb",
+  "servedTitleFunction": "function sourceTraceTitle(type) {\n      if (type === \"salesQuote\") {\n        return \"销售报价单\";\n      }\n      if (type === \"purchaseOrder\") {\n        return \"采购订单\";\n      }\n      if (type === \"purchaseIn\") {\n        return \"采购入库单\";\n      }\n      if (type === \"deliveryNotice\") {\n        return \"发货通知单\";\n      }\n      return \"销售订单\";\n    }",
+  "meaning": "Verified live Vite serves the changed title mapping; not a full ERP route or database flow acceptance."
+}

@@ -1,0 +1,96 @@
+{
+  "files": [
+    {
+      "path": "docs-governance-01.failure.txt",
+      "bytes": 173,
+      "sha256": "4540412925aa3145bcd80d0b3b35f689b7680b8f9f0d4cc60cfcb13cf8d809c2"
+    },
+    {
+      "path": "frontend-build-result.json",
+      "bytes": 245,
+      "sha256": "5ca4ccd375c9c48d1fc0a5e0e0b4206222e1a278558d963eb2152cfcb0ef4642"
+    },
+    {
+      "path": "frontend-build.log",
+      "bytes": 14955,
+      "sha256": "88d5a390789e0c5b07abbc5b2608e1935a72080ccc16cfe9362dc4225f4d6d05"
+    },
+    {
+      "path": "independent-review.md",
+      "bytes": 3283,
+      "sha256": "904b6e236e9986babe350ef72c9182d2ffb68f95cd902c970b21d531c124c510"
+    },
+    {
+      "path": "live-frontend-module.json",
+      "bytes": 778,
+      "sha256": "01d7ca80d43aa0caa22ee838fbdf04c1fe29a5aefdb1e0bb6b058d2542fd7b2a"
+    },
+    {
+      "path": "render/README.md",
+      "bytes": 2429,
+      "sha256": "56ad2b51125fe989a54e5bc67a9eb1990ff181200f1e81f12ef8b5077ee6772c"
+    },
+    {
+      "path": "render/extracted-functions.js",
+      "bytes": 2662,
+      "sha256": "78279c987083dfaccfd15d6a9aedb9be6690e6eb16ac94aa6012203dcbd7ecab"
+    },
+    {
+      "path": "render/extracted-functions.ts",
+      "bytes": 2663,
+      "sha256": "06f38f83c2ddbf2433f4eae01a4f771825f853d081ef1476ddf716fb3b25f806"
+    },
+    {
+      "path": "render/manifest.json",
+      "bytes": 1754,
+      "sha256": "dff86237bf28483b57c8dd30cfb9795c1524ac871a7ae9fb401c374a4842a004"
+    },
+    {
+      "path": "render/purchase-in-source-window.png",
+      "bytes": 52375,
+      "sha256": "dfd65060a82be47e5252d4471d7dd2a0543955d224a9161dcb55ef6753e06b35",
+      "dimensions": [
+        1440,
+        900
+      ]
+    },
+    {
+      "path": "render/result.json",
+      "bytes": 16080,
+      "sha256": "e52e6638bd9e05dd375a7cfef8dd56a49ba24ee8a1dcce76ea66a3d7fc270ffc"
+    },
+    {
+      "path": "render/run.log",
+      "bytes": 593,
+      "sha256": "1980bd5c115e43c5bd5d47afeacf0b8b797b377acdb95630a063cd7e974375f3"
+    },
+    {
+      "path": "render/run.mjs",
+      "bytes": 14822,
+      "sha256": "75c73357f1360cb556d3bd7059b093b410825838f104f3945a7416a36baeb448"
+    },
+    {
+      "path": "render/source-extraction.json",
+      "bytes": 1187,
+      "sha256": "7f4e80c9c23c298637ae66e18673901902a27847986a9ae33e468d8ae3dcc9c3"
+    },
+    {
+      "path": "render/source-window.html",
+      "bytes": 1431,
+      "sha256": "533bdb93d139cf4dc6ad3f689af1f6a83da8e609fc7fcbd0b7630e45e22c3fca"
+    },
+    {
+      "path": "render/synthetic-fixture.json",
+      "bytes": 1092,
+      "sha256": "a598d80d5a5a7ba1e7ba89aa3a537184913d76ce6d5410ff96ca1486407fa46f"
+    },
+    {
+      "path": "visual-review.json",
+      "bytes": 316,
+      "sha256": "0612bba1a03f35f473c371d96e2a63045208063a2c59d8c26bf1f3a3a1dbec7c"
+    }
+  ],
+  "checkedFiles": 17,
+  "findings": [],
+  "scope": "One actual function render with synthetic data, frontend build and independent static review; no full ERP acceptance."
+}

@@ -1,0 +1,36 @@
+{
+  "path": "frontend/src/app/App.vue",
+  "sourceSha256": "e4f38e0c18059497f911c25434ecb2a0427005676e8c2fa3fef2e9e223147eaa",
+  "scriptSetupSha256": "4ae803b04c4acfe6b0f6432c5446cb3cdefff7cac64ffe714c85a951071bff17",
+  "extractionSha256": "06f38f83c2ddbf2433f4eae01a4f771825f853d081ef1476ddf716fb3b25f806",
+  "transpiledSha256": "78279c987083dfaccfd15d6a9aedb9be6690e6eb16ac94aa6012203dcbd7ecab",
+  "functions": [
+    {
+      "name": "sourceTraceTitle",
+      "sha256": "00d31ff2966a5276eb83dbcd3b87b0838aef2b06cb11089708e4c7406c2d2910",
+      "scriptStart": 71938,
+      "scriptEnd": 72238,
+      "sourceLine": 2624
+    },
+    {
+      "name": "escapeTraceHtml",
+      "sha256": "ad34fd922cc057afcab37f89dac3a910fa3db0f756c6daf1bf43d6745a8ee902",
+      "scriptStart": 72240,
+      "scriptEnd": 72464,
+      "sourceLine": 2640
+    },
+    {
+      "name": "openSourceTraceWindow",
+      "sha256": "782146229c7aa6fc2138283cceba924ff729ac7fd77194aed95938e916507dae",
+      "scriptStart": 69904,
+      "scriptEnd": 71936,
+      "sourceLine": 2607
+    }
+  ],
+  "toolVersions": {
+    "node": "v26.5.1",
+    "typescript": "5.9.3",
+    "vueCompilerSfc": "3.5.38",
+    "playwright": "1.62.1"
+  }
+}

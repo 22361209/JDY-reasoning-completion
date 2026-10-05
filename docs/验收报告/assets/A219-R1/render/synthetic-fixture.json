@@ -1,0 +1,40 @@
+{
+  "provenance": "EXPLICIT_SYNTHETIC_RENDER_SAMPLE_NO_ERP_DATA",
+  "type": "purchaseIn",
+  "sourceLineNo": 7,
+  "detail": {
+    "document": {
+      "billNo": "DEMO-A219-R1-IN-0001",
+      "billDate": "2026-10-05",
+      "status": "AUDITED",
+      "department": "自造样例采购部",
+      "supplier": "自造供应商（仅渲染核查）"
+    },
+    "lines": [
+      {
+        "lineNo": 1,
+        "productCode": "DEMO-PART-01",
+        "productName": "自造物料一",
+        "qty": "2.0000",
+        "remainingQty": "1.0000",
+        "lineRemark": "自造样例：非追踪行"
+      },
+      {
+        "lineNo": 7,
+        "productCode": "DEMO-PART-07",
+        "productName": "自造物料 <A&B>",
+        "qty": "10.5000",
+        "remainingQty": "0.5000",
+        "lineRemark": "自造样例：当前来源行，仅检查展示"
+      },
+      {
+        "lineNo": 9,
+        "productCode": "DEMO-PART-09",
+        "productName": "自造物料九",
+        "qty": "3.2500",
+        "remainingQty": "3.2500",
+        "lineRemark": "自造样例：非追踪行"
+      }
+    ]
+  }
+}

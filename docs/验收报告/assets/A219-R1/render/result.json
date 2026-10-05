@@ -1,0 +1,417 @@
+{
+  "task": "A219-R1",
+  "startedAt": "2026-10-05T08:55:43.892Z",
+  "status": "PASS",
+  "scope": "One real-function source-window render with explicitly synthetic data; not complete Vue routing or ERP business acceptance",
+  "assertions": [
+    {
+      "name": "Vue SFC parse errors absent",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "TypeScript source parse errors absent",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "Exactly one original declaration: sourceTraceTitle",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Exact App.vue byte text slice: sourceTraceTitle",
+      "passed": true,
+      "actual": "function sourceTraceTitle(type: OpenableDocumentType) {\n  if (type === \"salesQuote\") {\n    return \"销售报价单\";\n  }\n  if (type === \"purchaseOrder\") {\n    return \"采购订单\";\n  }\n  if (type === \"purchaseIn\") {\n    return \"采购入库单\";\n  }\n  if (type === \"deliveryNotice\") {\n    return \"发货通知单\";\n  }\n  return \"销售订单\";\n}",
+      "expected": "function sourceTraceTitle(type: OpenableDocumentType) {\n  if (type === \"salesQuote\") {\n    return \"销售报价单\";\n  }\n  if (type === \"purchaseOrder\") {\n    return \"采购订单\";\n  }\n  if (type === \"purchaseIn\") {\n    return \"采购入库单\";\n  }\n  if (type === \"deliveryNotice\") {\n    return \"发货通知单\";\n  }\n  return \"销售订单\";\n}"
+    },
+    {
+      "name": "Exactly one original declaration: escapeTraceHtml",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Exact App.vue byte text slice: escapeTraceHtml",
+      "passed": true,
+      "actual": "function escapeTraceHtml(value: string | undefined) {\n  return String(value ?? \"\")\n    .replace(/&/g, \"&amp;\")\n    .replace(/</g, \"&lt;\")\n    .replace(/>/g, \"&gt;\")\n    .replace(/\"/g, \"&quot;\")\n    .replace(/'/g, \"&#39;\");\n}",
+      "expected": "function escapeTraceHtml(value: string | undefined) {\n  return String(value ?? \"\")\n    .replace(/&/g, \"&amp;\")\n    .replace(/</g, \"&lt;\")\n    .replace(/>/g, \"&gt;\")\n    .replace(/\"/g, \"&quot;\")\n    .replace(/'/g, \"&#39;\");\n}"
+    },
+    {
+      "name": "Exactly one original declaration: openSourceTraceWindow",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Exact App.vue byte text slice: openSourceTraceWindow",
+      "passed": true,
+      "actual": "function openSourceTraceWindow(type: OpenableDocumentType, detail: DocumentDetail, sourceLineNo: number | null) {\n  const title = sourceTraceTitle(type);\n  const document = detail.document;\n  const source = detail.lines.map((line) => {\n    const lineNo = Number(line.lineNo ?? 0);\n    const active = sourceLineNo && lineNo === sourceLineNo;\n    return `<tr${active ? \" class=\\\"active\\\"\" : \"\"}><td>${escapeTraceHtml(String(line.lineNo ?? \"\"))}</td><td>${escapeTraceHtml(String(line.productCode ?? \"\"))}</td><td>${escapeTraceHtml(String(line.productName ?? \"\"))}</td><td>${escapeTraceHtml(String(line.qty ?? \"\"))}</td><td>${escapeTraceHtml(String(line.remainingQty ?? \"\"))}</td><td>${escapeTraceHtml(String(line.lineRemark ?? \"\"))}</td></tr>`;\n  }).join(\"\");\n  const html = `<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;margin:24px;color:#1f2937}h1{font-size:20px;margin:0 0 12px}.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin-bottom:16px;color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d8e0eb;padding:8px;text-align:left}th{background:#f3f7fb}.active{background:#fff7ed;outline:2px solid #f97316}</style></head><body><h1>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</h1><section class=\"meta\"><div>日期：${escapeTraceHtml(document.billDate)}</div><div>状态：${escapeTraceHtml(document.status)}</div><div>部门：${escapeTraceHtml(document.department ?? \"\")}</div><div>往来：${escapeTraceHtml(document.customer ?? document.supplier ?? \"\")}</div></section><table><thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>数量</th><th>剩余</th><th>备注</th></tr></thead><tbody>${source}</tbody></table></body></html>`;\n  const opened = window.open(\"\", \"_blank\");\n  if (opened) {\n    opened.document.open();\n    opened.document.write(html);\n    opened.document.close();\n  }\n}",
+      "expected": "function openSourceTraceWindow(type: OpenableDocumentType, detail: DocumentDetail, sourceLineNo: number | null) {\n  const title = sourceTraceTitle(type);\n  const document = detail.document;\n  const source = detail.lines.map((line) => {\n    const lineNo = Number(line.lineNo ?? 0);\n    const active = sourceLineNo && lineNo === sourceLineNo;\n    return `<tr${active ? \" class=\\\"active\\\"\" : \"\"}><td>${escapeTraceHtml(String(line.lineNo ?? \"\"))}</td><td>${escapeTraceHtml(String(line.productCode ?? \"\"))}</td><td>${escapeTraceHtml(String(line.productName ?? \"\"))}</td><td>${escapeTraceHtml(String(line.qty ?? \"\"))}</td><td>${escapeTraceHtml(String(line.remainingQty ?? \"\"))}</td><td>${escapeTraceHtml(String(line.lineRemark ?? \"\"))}</td></tr>`;\n  }).join(\"\");\n  const html = `<!doctype html><html lang=\"zh-CN\"><head><meta charset=\"utf-8\"><title>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</title><style>body{font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif;margin:24px;color:#1f2937}h1{font-size:20px;margin:0 0 12px}.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 16px;margin-bottom:16px;color:#475569;font-size:13px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #d8e0eb;padding:8px;text-align:left}th{background:#f3f7fb}.active{background:#fff7ed;outline:2px solid #f97316}</style></head><body><h1>${escapeTraceHtml(title)} ${escapeTraceHtml(document.billNo)}</h1><section class=\"meta\"><div>日期：${escapeTraceHtml(document.billDate)}</div><div>状态：${escapeTraceHtml(document.status)}</div><div>部门：${escapeTraceHtml(document.department ?? \"\")}</div><div>往来：${escapeTraceHtml(document.customer ?? document.supplier ?? \"\")}</div></section><table><thead><tr><th>行号</th><th>物料编码</th><th>物料名称</th><th>数量</th><th>剩余</th><th>备注</th></tr></thead><tbody>${source}</tbody></table></body></html>`;\n  const opened = window.open(\"\", \"_blank\");\n  if (opened) {\n    opened.document.open();\n    opened.document.write(html);\n    opened.document.close();\n  }\n}"
+    },
+    {
+      "name": "TypeScript extraction transpile errors absent",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "Own browser PID available",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Fresh isolated browser context has no cookies",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "Source page stays on in-memory about:blank",
+      "passed": true,
+      "actual": "about:blank",
+      "expected": "about:blank"
+    },
+    {
+      "name": "Real sourceTraceTitle purchaseIn mapping",
+      "passed": true,
+      "actual": "采购入库单",
+      "expected": "采购入库单"
+    },
+    {
+      "name": "Existing title mappings unchanged",
+      "passed": true,
+      "actual": {
+        "salesQuote": "销售报价单",
+        "purchaseOrder": "采购订单",
+        "deliveryNotice": "发货通知单",
+        "salesOrder": "销售订单"
+      },
+      "expected": {
+        "salesQuote": "销售报价单",
+        "purchaseOrder": "采购订单",
+        "deliveryNotice": "发货通知单",
+        "salesOrder": "销售订单"
+      }
+    },
+    {
+      "name": "Original function opens one actual new page",
+      "passed": true,
+      "actual": 2,
+      "expected": 2
+    },
+    {
+      "name": "Source window remains local about:blank",
+      "passed": true,
+      "actual": "about:blank",
+      "expected": "about:blank"
+    },
+    {
+      "name": "Window document title is purchase receipt plus sample number",
+      "passed": true,
+      "actual": "采购入库单 DEMO-A219-R1-IN-0001",
+      "expected": "采购入库单 DEMO-A219-R1-IN-0001"
+    },
+    {
+      "name": "One h1",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "h1 is purchase receipt plus sample number",
+      "passed": true,
+      "actual": "采购入库单 DEMO-A219-R1-IN-0001",
+      "expected": "采购入库单 DEMO-A219-R1-IN-0001"
+    },
+    {
+      "name": "All three synthetic lines rendered",
+      "passed": true,
+      "actual": 3,
+      "expected": 3
+    },
+    {
+      "name": "Exactly one active source line",
+      "passed": true,
+      "actual": 1,
+      "expected": 1
+    },
+    {
+      "name": "Active row preserves source line/product/name/quantity",
+      "passed": true,
+      "actual": [
+        "7",
+        "DEMO-PART-07",
+        "自造物料 <A&B>",
+        "10.5000",
+        "0.5000",
+        "自造样例：当前来源行，仅检查展示"
+      ],
+      "expected": [
+        "7",
+        "DEMO-PART-07",
+        "自造物料 <A&B>",
+        "10.5000",
+        "0.5000",
+        "自造样例：当前来源行，仅检查展示"
+      ]
+    },
+    {
+      "name": "Only the requested original line is active",
+      "passed": true,
+      "actual": [
+        {
+          "lineNo": "1",
+          "active": false
+        },
+        {
+          "lineNo": "7",
+          "active": true
+        },
+        {
+          "lineNo": "9",
+          "active": false
+        }
+      ],
+      "expected": [
+        {
+          "lineNo": "1",
+          "active": false
+        },
+        {
+          "lineNo": "7",
+          "active": true
+        },
+        {
+          "lineNo": "9",
+          "active": false
+        }
+      ]
+    },
+    {
+      "name": "Original escape function preserved literal product text",
+      "passed": true,
+      "actual": "自造物料 &lt;A&amp;B&gt;",
+      "expected": "自造物料 &lt;A&amp;B&gt;"
+    },
+    {
+      "name": "Active row visible background",
+      "passed": true,
+      "actual": "rgb(255, 247, 237)",
+      "expected": "rgb(255, 247, 237)"
+    },
+    {
+      "name": "Active row visible outline",
+      "passed": true,
+      "actual": "2px solid rgb(249, 115, 22)",
+      "expected": "2px solid rgb(249, 115, 22)"
+    },
+    {
+      "name": "No rendered external resource elements",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "Screenshot has PNG signature",
+      "passed": true,
+      "actual": "89504e470d0a1a0a",
+      "expected": "89504e470d0a1a0a"
+    },
+    {
+      "name": "Full PNG viewport width",
+      "passed": true,
+      "actual": 1440,
+      "expected": 1440
+    },
+    {
+      "name": "Fresh context retains zero cookies",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "Actual browser HTTP request attempts",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "No network routes needed aborting",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "Actual browser websocket requests",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "No page execution errors",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "Owned browser process network socket snapshot",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "All own pages closed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "All own contexts closed",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Own browser disconnected",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "All owned browser PIDs read back ended",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    },
+    {
+      "name": "Cleanup completed without errors",
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    {
+      "name": "App.vue unchanged through test and cleanup",
+      "passed": true,
+      "actual": true,
+      "expected": true
+    }
+  ],
+  "network": {
+    "browserContextOffline": true,
+    "allRequestsAbortedIfAttempted": true,
+    "attemptedRequests": [],
+    "interceptedRequestCount": 0,
+    "webSockets": [],
+    "openNetworkSocketRowsBeforeClose": 0
+  },
+  "cleanup": {
+    "pagesClosed": true,
+    "contextsClosed": true,
+    "browserDisconnected": true,
+    "ownedPidsGone": true,
+    "remainingOwnedPids": [],
+    "pageCountClosed": 2,
+    "errors": []
+  },
+  "source": {
+    "path": "frontend/src/app/App.vue",
+    "sourceSha256": "e4f38e0c18059497f911c25434ecb2a0427005676e8c2fa3fef2e9e223147eaa",
+    "scriptSetupSha256": "4ae803b04c4acfe6b0f6432c5446cb3cdefff7cac64ffe714c85a951071bff17",
+    "extractionSha256": "06f38f83c2ddbf2433f4eae01a4f771825f853d081ef1476ddf716fb3b25f806",
+    "transpiledSha256": "78279c987083dfaccfd15d6a9aedb9be6690e6eb16ac94aa6012203dcbd7ecab",
+    "functions": [
+      {
+        "name": "sourceTraceTitle",
+        "sha256": "00d31ff2966a5276eb83dbcd3b87b0838aef2b06cb11089708e4c7406c2d2910",
+        "scriptStart": 71938,
+        "scriptEnd": 72238,
+        "sourceLine": 2624
+      },
+      {
+        "name": "escapeTraceHtml",
+        "sha256": "ad34fd922cc057afcab37f89dac3a910fa3db0f756c6daf1bf43d6745a8ee902",
+        "scriptStart": 72240,
+        "scriptEnd": 72464,
+        "sourceLine": 2640
+      },
+      {
+        "name": "openSourceTraceWindow",
+        "sha256": "782146229c7aa6fc2138283cceba924ff729ac7fd77194aed95938e916507dae",
+        "scriptStart": 69904,
+        "scriptEnd": 71936,
+        "sourceLine": 2607
+      }
+    ],
+    "toolVersions": {
+      "node": "v26.5.1",
+      "typescript": "5.9.3",
+      "vueCompilerSfc": "3.5.38",
+      "playwright": "1.62.1"
+    },
+    "afterSha256": "e4f38e0c18059497f911c25434ecb2a0427005676e8c2fa3fef2e9e223147eaa",
+    "unchangedDuringRun": true
+  },
+  "files": [
+    {
+      "path": "extracted-functions.js",
+      "sha256": "78279c987083dfaccfd15d6a9aedb9be6690e6eb16ac94aa6012203dcbd7ecab",
+      "bytes": 2662
+    },
+    {
+      "path": "extracted-functions.ts",
+      "sha256": "06f38f83c2ddbf2433f4eae01a4f771825f853d081ef1476ddf716fb3b25f806",
+      "bytes": 2663
+    },
+    {
+      "path": "purchase-in-source-window.png",
+      "sha256": "dfd65060a82be47e5252d4471d7dd2a0543955d224a9161dcb55ef6753e06b35",
+      "bytes": 52375
+    },
+    {
+      "path": "run.mjs",
+      "sha256": "75c73357f1360cb556d3bd7059b093b410825838f104f3945a7416a36baeb448",
+      "bytes": 14822
+    },
+    {
+      "path": "source-extraction.json",
+      "sha256": "7f4e80c9c23c298637ae66e18673901902a27847986a9ae33e468d8ae3dcc9c3",
+      "bytes": 1187
+    },
+    {
+      "path": "source-window.html",
+      "sha256": "533bdb93d139cf4dc6ad3f689af1f6a83da8e609fc7fcbd0b7630e45e22c3fca",
+      "bytes": 1431
+    },
+    {
+      "path": "synthetic-fixture.json",
+      "sha256": "a598d80d5a5a7ba1e7ba89aa3a537184913d76ce6d5410ff96ca1486407fa46f",
+      "bytes": 1092
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "browserVersion": "151.0.7922.34",
+  "browserPid": 80079,
+  "screenshot": {
+    "path": "purchase-in-source-window.png",
+    "sha256": "dfd65060a82be47e5252d4471d7dd2a0543955d224a9161dcb55ef6753e06b35",
+    "width": 1440,
+    "height": 900,
+    "fullPage": true
+  },
+  "ownedPidsBeforeClose": [
+    80079,
+    80082,
+    80084,
+    80086
+  ],
+  "finishedAt": "2026-10-05T08:55:44.376Z",
+  "elapsedMs": 484,
+  "assertionsPassed": 41,
+  "assertionCount": 41
+}

@@ -2628,6 +2628,9 @@ function sourceTraceTitle(type: OpenableDocumentType) {
   if (type === "purchaseOrder") {
     return "采购订单";
   }
+  if (type === "purchaseIn") {
+    return "采购入库单";
+  }
   if (type === "deliveryNotice") {
     return "发货通知单";
   }
