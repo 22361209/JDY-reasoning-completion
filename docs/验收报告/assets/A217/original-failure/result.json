@@ -1,0 +1,34 @@
+{
+  "ok": false,
+  "run": "A217-0c1059249e85eda7",
+  "token": "0c1059249e85eda7",
+  "startedAt": "2026-10-05T02:21:22.185Z",
+  "endedAt": "2026-10-05T02:22:52.309Z",
+  "elapsedSeconds": 90.124,
+  "assertions": [
+    "仅自有账套两个物料；真实期初API建立原料100，成品未录期初",
+    "正式领料10审核：原料90、任务净已领10，完整来源UUID与EXACT库存流水一致",
+    "真实产品入库4审核：成品4、已审核完工4，原料90与净已领10不变",
+    "部分完工来源可选，真实候选显示任务10/审核完工4/净已领10/最低保留4/可退6，摘要仅行数",
+    "真实UI输入超额6.0001保存返回409并显示原因；输入和来源保留可纠正，9只读事实未进payload，仅追加精确失败审计且业务完整行不变"
+  ],
+  "failure": {
+    "phase": "partial-return-ui",
+    "kind": "AssertionError",
+    "message": "A217 failed; see protected recovery evidence"
+  },
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "cleanup": [
+    {
+      "label": "main",
+      "ok": false,
+      "errors": [
+        "release-owned-document-locks",
+        "identities-deferred",
+        "owned-schema-deferred"
+      ]
+    }
+  ]
+}

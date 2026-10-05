@@ -1,0 +1,48 @@
+{
+  "runId": "2469f29a973f48309ecac671238d5939",
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-05T02:45:31.316Z",
+  "finishedAt": "2026-10-05T02:49:36.119Z",
+  "tier": "area:production",
+  "resultTier": "area:production-only-a217-partial-completion-material-return-regression",
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a217-partial-completion-material-return-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a217-partial-completion-material-return-regression.mjs"
+    ]
+  },
+  "closure": {
+    "auxiliaryFixturesClosed": true,
+    "processComplete": true,
+    "dockerComplete": true,
+    "executionComplete": true,
+    "identityClosed": true,
+    "runtimeAccessCleaned": true,
+    "lockReleased": true,
+    "secretScan": true,
+    "postflight": true
+  },
+  "results": [
+    {
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 185091,
+      "startedAt": "2026-10-05T02:46:12.503Z",
+      "finishedAt": "2026-10-05T02:49:17.594Z"
+    }
+  ],
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "222f869b14d1ea0ffd1f716f69ad36a8a92872222cf30e06245e51df10d0d45d",
+    "strictClean": false
+  }
+}

@@ -1,0 +1,386 @@
+{
+  "task": "A217",
+  "createdAt": "2026-10-05T02:10:20.247373+00:00",
+  "selection": "A217PartialCompletionReturnIntegrationTest,MaterialReturnAppServiceIntegrationTest,MaterialReturnControllerIntegrationTest,MaterialIssueInventoryTraceIntegrationTest,ProductionMaterialCapabilityIntegrationTest#issueChildRequiresInventoryAtSaveAndAuditAndOriginalReverseRemainsAllowed+completionRequiresProduceAndInventoryAtSaveAndAuditWithAtomicFailure+actualSourceReturnStillSavesAuditsAndReversesAfterCapabilitiesAreRemoved+actualSourceIssueRedAuditAndRedReverseIgnoreRemovedInventoryCapability+actualSourceCompletionRedAuditAndRedReverseIgnoreRemovedProduceAndInventory,TenantProductionChainIsolationTest#productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped+productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle+productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace+redReverseCreatesExplicitNullProductionLineRemarks,A216ProductionSelectionIntegrationTest#selectingAOnlyPreservesBThroughSaveAuditReverseAndRedLifecycle",
+  "classes": [
+    "A217PartialCompletionReturnIntegrationTest",
+    "MaterialReturnAppServiceIntegrationTest",
+    "MaterialReturnControllerIntegrationTest",
+    "MaterialIssueInventoryTraceIntegrationTest",
+    "ProductionMaterialCapabilityIntegrationTest",
+    "TenantProductionChainIsolationTest",
+    "A216ProductionSelectionIntegrationTest"
+  ],
+  "methods": {
+    "A217PartialCompletionReturnIntegrationTest": [
+      "tenIssuedFourCompletedTwoReturnedLeavesFourCompletableAndExactTrace",
+      "sixIsExactReturnBoundaryAndDraftCompletionDoesNotReserveIt",
+      "draftsAreRevalidatedAfterASeparateCompletionAudit",
+      "multipleIssueSourcesShareOneTaskQuotaWithoutAllocatingCompletionToEitherIssue",
+      "differentMaterialRatiosAndRepeatedProductSparseLinesRemainSeparate",
+      "fractionalRetentionRoundsUpAndDefaultCompletionRoundsDown",
+      "exactRatiosRejectRoundedTaskSetsAndTruncateRecurringDefaultQuantity",
+      "largeLegalQuantitiesKeepSqlRetentionEqualToExactCeiling",
+      "tinyMaterialAndFrozenLossRequirementsNeverUseTheLiveBom",
+      "returnReverseRestoresNetIssueButReissueAndStockShortageAreAtomicRejections",
+      "completionReverseReleasesRetentionAndRedReverseRechecksItsRestoration",
+      "issueRedReverseCannotRestoreMoreThanFrozenRequirementAfterReissue",
+      "closedAndFrozenTasksRequireLifecycleRecoveryForEveryQuantityMutation",
+      "fullyCompletedTaskHasNoTheoreticalSurplus",
+      "historicalNullBomReferenceWorksButMissingOrMismatchedSnapshotIsNeverInvented",
+      "voidHistoricalReturnKeepsSnapshotAfterSourceLineReplacement",
+      "identicalTenantNumbersDoNotExposeOrConsumeForeignSourceUuids",
+      "completionFirstMakesWaitingReturnReReadTheCommittedCompletion",
+      "returnFirstMakesWaitingCompletionReReadTheCommittedNetIssue",
+      "redCompletionReverseFirstMakesWaitingReturnRetainRestoredCompletion",
+      "returnFirstMakesWaitingRedCompletionReverseRejectRestoration",
+      "distinctSourceIssuesActuallyWaitOnTheSharedTaskQuota"
+    ],
+    "MaterialReturnAppServiceIntegrationTest": [
+      "partialReturnIdempotencyAndReverseUseMaterialRatioAndExactTrace",
+      "competingDraftsDoNotReserveAndConcurrentAuditNeverExceedsTen",
+      "concurrentIdenticalAuditPostsOnce",
+      "reissueBlocksReverseWithoutPartialTaskOrStockWrite",
+      "insufficientStockRollsBackTaskRestorationAndHeader",
+      "forgedAndDuplicateSourceLinesAndInvalidQuantitiesAreRejected",
+      "nonVoidReturnProtectsSourceAndMutuallyExcludesScrap",
+      "sourceLifecycleAndScrapBlockWhileDraftCompletionDoesNotConsumeMaterial",
+      "redLinkedOriginalAndRedIssueCannotBeReturnSources",
+      "tenantSwitchCannotReadOrConsumeForeignIssueUuid"
+    ],
+    "MaterialReturnControllerIntegrationTest": [
+      "lockedDraftCannotReachBusinessWriteOrReleaseAnotherOwnersLock",
+      "onlySuccessfulSaveReleasesTheReturnedFormalNumber"
+    ],
+    "MaterialIssueInventoryTraceIntegrationTest": [
+      "concurrentAuditKeepsLoserDraftAndWritesExactReversibleFactsOnce",
+      "taskPushDownKeepsEachMaterialSnapshotWarehouseWhenNoGlobalOverrideIsProvided"
+    ],
+    "ProductionMaterialCapabilityIntegrationTest": [
+      "issueChildRequiresInventoryAtSaveAndAuditAndOriginalReverseRemainsAllowed",
+      "completionRequiresProduceAndInventoryAtSaveAndAuditWithAtomicFailure",
+      "actualSourceReturnStillSavesAuditsAndReversesAfterCapabilitiesAreRemoved",
+      "actualSourceIssueRedAuditAndRedReverseIgnoreRemovedInventoryCapability",
+      "actualSourceCompletionRedAuditAndRedReverseIgnoreRemovedProduceAndInventory"
+    ],
+    "TenantProductionChainIsolationTest": [
+      "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+      "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+      "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+      "redReverseCreatesExplicitNullProductionLineRemarks"
+    ],
+    "A216ProductionSelectionIntegrationTest": [
+      "selectingAOnlyPreservesBThroughSaveAuditReverseAndRedLifecycle"
+    ]
+  },
+  "expectedMethods": 46,
+  "pins": {
+    "backend/src/test/java/com/jdy/erp/production/application/A217PartialCompletionReturnIntegrationTest.java": "48a842c910db0ac9e10ea95e6c67af608c1477d8e3591cb39f0be3f78127f237",
+    "backend/src/test/java/com/jdy/erp/production/application/MaterialReturnAppServiceIntegrationTest.java": "462a798449e0500e2fe927f1eb6b1369d189a148bd2956d7a14fa715feef5112",
+    "backend/src/test/java/com/jdy/erp/production/api/MaterialReturnControllerIntegrationTest.java": "d328bf17d59c826e2def9b5c5be37a347a0eacbde826194a7ce6d36139ef5693",
+    "backend/src/test/java/com/jdy/erp/production/application/MaterialIssueInventoryTraceIntegrationTest.java": "8646938501c1d08da3b026b7a10a5378306d6977395ed198e8636d711085c80c",
+    "backend/src/test/java/com/jdy/erp/production/application/ProductionMaterialCapabilityIntegrationTest.java": "8d1c753eef2ffe06e66494b31f3cf10e50c908f2af548890d09a7d20ce41fd14",
+    "backend/src/test/java/com/jdy/erp/system/tenant/TenantProductionChainIsolationTest.java": "fe26f6de2f8a40a232ddd4767fdced8c5e8539e0a19e98fa9f6852186f92f864",
+    "backend/src/test/java/com/jdy/erp/production/application/A216ProductionSelectionIntegrationTest.java": "da5ce1d810be17a88330e322b82a9f19479e32fd01f0c83cf15649a8d9b8cfe2",
+    "backend/src/main/java/com/jdy/erp/production/application/MaterialIssueAppService.java": "f440d7ec50256290d12f84f1636e10b4c69f597c622e0d64e3b1480152c1cc1d",
+    "backend/src/main/java/com/jdy/erp/production/application/MaterialReturnAppService.java": "dd45c9bf90ac107b22ae2291b87038aee7b8a2662ad4becf0b2764822dc5f132",
+    "backend/src/main/java/com/jdy/erp/production/application/ProductInAppService.java": "75698e7db80c0988273c59c9f8216c6798318bb66698d2741e80a22c3bef3165",
+    "backend/src/main/java/com/jdy/erp/production/application/ProductionMaterialQuantityService.java": "6945b48a001c8235127e2dacf5be50a8fa230c0d63faf05809f3d152e5e40f02",
+    "backend/src/main/java/com/jdy/erp/system/application/list/MaterialReturnListQueryAdapter.java": "a3a18e6ee2931b84639ef0ca890a57a6158125c06c3f1eb9e674bdefb3db16b6",
+    "backend/src/main/java/com/jdy/erp/system/application/list/SourceSelectorListQueryAdapter.java": "c1af19a09bad11366c568e0d658d475beca509895717e0d9c20c5ceda11fb6da",
+    "scripts/backend-test.sh": "663e29f8912b1feb6983d619df22013be33c3e8e7ac266c8007b62827534985c",
+    "backend/pom.xml": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627"
+  },
+  "runtime": "verification/a217/backend-runtime.json",
+  "scope": "22 new matrices plus 24 directly affected source/permissions/tenant/trace regressions; isolated PG and Redis; no full",
+  "startedAt": "2026-10-05T02:10:41.503940+00:00",
+  "exitCode": 0,
+  "endedAt": "2026-10-05T02:11:19.838239+00:00",
+  "logSha256": "2c5c73ac49bd76c7d668f3de5d00161e413cae3f5d1a3164982c0fe930cdcb1a",
+  "sourcePinsUnchanged": true,
+  "cases": [
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "largeLegalQuantitiesKeepSqlRetentionEqualToExactCeiling",
+      "time": "0.444",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "tenIssuedFourCompletedTwoReturnedLeavesFourCompletableAndExactTrace",
+      "time": "0.439",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "completionFirstMakesWaitingReturnReReadTheCommittedCompletion",
+      "time": "0.415",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "historicalNullBomReferenceWorksButMissingOrMismatchedSnapshotIsNeverInvented",
+      "time": "0.442",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "distinctSourceIssuesActuallyWaitOnTheSharedTaskQuota",
+      "time": "0.435",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "returnFirstMakesWaitingCompletionReReadTheCommittedNetIssue",
+      "time": "0.411",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "returnReverseRestoresNetIssueButReissueAndStockShortageAreAtomicRejections",
+      "time": "0.464",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "differentMaterialRatiosAndRepeatedProductSparseLinesRemainSeparate",
+      "time": "0.459",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "returnFirstMakesWaitingRedCompletionReverseRejectRestoration",
+      "time": "0.451",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "fullyCompletedTaskHasNoTheoreticalSurplus",
+      "time": "0.398",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "multipleIssueSourcesShareOneTaskQuotaWithoutAllocatingCompletionToEitherIssue",
+      "time": "0.433",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "closedAndFrozenTasksRequireLifecycleRecoveryForEveryQuantityMutation",
+      "time": "0.575",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "redCompletionReverseFirstMakesWaitingReturnRetainRestoredCompletion",
+      "time": "0.432",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "identicalTenantNumbersDoNotExposeOrConsumeForeignSourceUuids",
+      "time": "0.688",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "voidHistoricalReturnKeepsSnapshotAfterSourceLineReplacement",
+      "time": "0.409",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "draftsAreRevalidatedAfterASeparateCompletionAudit",
+      "time": "0.369",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "issueRedReverseCannotRestoreMoreThanFrozenRequirementAfterReissue",
+      "time": "0.388",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "exactRatiosRejectRoundedTaskSetsAndTruncateRecurringDefaultQuantity",
+      "time": "0.391",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "sixIsExactReturnBoundaryAndDraftCompletionDoesNotReserveIt",
+      "time": "0.413",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "tinyMaterialAndFrozenLossRequirementsNeverUseTheLiveBom",
+      "time": "0.409",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "fractionalRetentionRoundsUpAndDefaultCompletionRoundsDown",
+      "time": "0.413",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest",
+      "name": "completionReverseReleasesRetentionAndRedReverseRechecksItsRestoration",
+      "time": "0.463",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "forgedAndDuplicateSourceLinesAndInvalidQuantitiesAreRejected",
+      "time": "0.378",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "partialReturnIdempotencyAndReverseUseMaterialRatioAndExactTrace",
+      "time": "0.405",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "reissueBlocksReverseWithoutPartialTaskOrStockWrite",
+      "time": "0.407",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "nonVoidReturnProtectsSourceAndMutuallyExcludesScrap",
+      "time": "0.422",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "redLinkedOriginalAndRedIssueCannotBeReturnSources",
+      "time": "0.363",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "concurrentIdenticalAuditPostsOnce",
+      "time": "0.405",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "insufficientStockRollsBackTaskRestorationAndHeader",
+      "time": "0.388",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "competingDraftsDoNotReserveAndConcurrentAuditNeverExceedsTen",
+      "time": "0.414",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "sourceLifecycleAndScrapBlockWhileDraftCompletionDoesNotConsumeMaterial",
+      "time": "0.396",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest",
+      "name": "tenantSwitchCannotReadOrConsumeForeignIssueUuid",
+      "time": "0.673",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.api.MaterialReturnControllerIntegrationTest",
+      "name": "lockedDraftCannotReachBusinessWriteOrReleaseAnotherOwnersLock",
+      "time": "0.127",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.api.MaterialReturnControllerIntegrationTest",
+      "name": "onlySuccessfulSaveReleasesTheReturnedFormalNumber",
+      "time": "0.008",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialIssueInventoryTraceIntegrationTest",
+      "name": "taskPushDownKeepsEachMaterialSnapshotWarehouseWhenNoGlobalOverrideIsProvided",
+      "time": "0.052",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.MaterialIssueInventoryTraceIntegrationTest",
+      "name": "concurrentAuditKeepsLoserDraftAndWritesExactReversibleFactsOnce",
+      "time": "0.054",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "actualSourceReturnStillSavesAuditsAndReversesAfterCapabilitiesAreRemoved",
+      "time": "0.839",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "actualSourceIssueRedAuditAndRedReverseIgnoreRemovedInventoryCapability",
+      "time": "0.458",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "completionRequiresProduceAndInventoryAtSaveAndAuditWithAtomicFailure",
+      "time": "0.638",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "actualSourceCompletionRedAuditAndRedReverseIgnoreRemovedProduceAndInventory",
+      "time": "0.415",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest",
+      "name": "issueChildRequiresInventoryAtSaveAndAuditAndOriginalReverseRemainsAllowed",
+      "time": "0.472",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+      "time": "1.324",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "redReverseCreatesExplicitNullProductionLineRemarks",
+      "time": "0.593",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+      "time": "1.202",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "name": "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+      "time": "0.65",
+      "status": "PASS"
+    },
+    {
+      "class": "com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest",
+      "name": "selectingAOnlyPreservesBThroughSaveAuditReverseAndRedLifecycle",
+      "time": "0.453",
+      "status": "PASS"
+    }
+  ],
+  "counts": {
+    "PASS": 46,
+    "FAIL": 0,
+    "ERROR": 0,
+    "SKIP": 0
+  },
+  "ok": true
+}

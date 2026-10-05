@@ -1,0 +1,30 @@
+{
+  "createdAt": "2026-10-05T02:00:57.122639+00:00",
+  "phase": "removed",
+  "database": "jdy_a196_a217_cf1587738d43df0f",
+  "resources": {
+    "postgres": {
+      "name": "jdy-a217-test-postgres-cf1587738d43df0f",
+      "image": "sha256:081f1bc7bd5e143dbb6e487b710bbc27712cdcfaced4c071b8e47349aa1b4171",
+      "id": "2a1c2baec5ff2cb4f50dbecd57fd3c51afb516cbae3577f8269b05fa5c94789d"
+    },
+    "redis": {
+      "name": "jdy-a217-test-redis-cf1587738d43df0f",
+      "image": "sha256:33d7c9a245edd95e6703a0addbeaa48fe40c3b3b4783627a72085155462ebfdb",
+      "id": "70d95fc333a270d626a112693ba1c60fddf5b963233a58ed046c2c837c3402f7"
+    }
+  },
+  "originalResourceIds": [
+    "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189",
+    "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+    "5683630f36390dc6ac214a8f85e7a5235380d259924043ead69d9c5181bc54ba",
+    "6941850c313a52f90909843da710bb1b65fedc4207345edd4838afbb9c58b97f",
+    "c912248f93c02944415a503186bbac8f8a09125850729b5bbce30702e42fbf1d",
+    "a065b517a452d048554ab8ff2d9fcfcae6a847072ff65b127862b93c1d838344",
+    "a050ea9d4f189d6d22340e7b390aa543937ab85c36508106230519dbb6d189e7",
+    "388f279749458dcf5b8ca822c9c73a7e40aacf5cd630b356e02ef3f1a5acdc56"
+  ],
+  "originalResourcesUnchanged": true,
+  "credentialsOmitted": true,
+  "removedAt": "2026-10-05T02:12:05.219826+00:00"
+}

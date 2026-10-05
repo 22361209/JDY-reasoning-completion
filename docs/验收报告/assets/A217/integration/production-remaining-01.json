@@ -1,0 +1,168 @@
+{
+  "runId": "8781ee8c9db54e10aed88aa801544b7a",
+  "ok": true,
+  "total": 13,
+  "expectedTotal": 13,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-05T02:37:45.663Z",
+  "finishedAt": "2026-10-05T02:44:44.994Z",
+  "tier": "area:production",
+  "resultTier": "area:production-selected-13-6cf5494b61d52331",
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a40-production-document-pdf-regression.mjs",
+      "scripts/a46-document-print-template-regression.mjs",
+      "scripts/a53-production-red-source-print-regression.mjs",
+      "scripts/a64-production-red-source-ui-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a152-material-scrap-ui-regression.mjs",
+      "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a216-selective-issue-task-quantity-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a40-production-document-pdf-regression.mjs",
+      "scripts/a46-document-print-template-regression.mjs",
+      "scripts/a53-production-red-source-print-regression.mjs",
+      "scripts/a64-production-red-source-ui-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a152-material-scrap-ui-regression.mjs",
+      "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a216-selective-issue-task-quantity-regression.mjs"
+    ]
+  },
+  "closure": {
+    "auxiliaryFixturesClosed": true,
+    "processComplete": true,
+    "dockerComplete": true,
+    "executionComplete": true,
+    "identityClosed": true,
+    "runtimeAccessCleaned": true,
+    "lockReleased": true,
+    "secretScan": true,
+    "postflight": true
+  },
+  "results": [
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8853,
+      "startedAt": "2026-10-05T02:38:33.676Z",
+      "finishedAt": "2026-10-05T02:38:42.529Z"
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9440,
+      "startedAt": "2026-10-05T02:38:42.755Z",
+      "finishedAt": "2026-10-05T02:38:52.195Z"
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6092,
+      "startedAt": "2026-10-05T02:38:52.416Z",
+      "finishedAt": "2026-10-05T02:38:58.508Z"
+    },
+    {
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7583,
+      "startedAt": "2026-10-05T02:38:58.732Z",
+      "finishedAt": "2026-10-05T02:39:06.315Z"
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 3777,
+      "startedAt": "2026-10-05T02:39:06.539Z",
+      "finishedAt": "2026-10-05T02:39:10.316Z"
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2400,
+      "startedAt": "2026-10-05T02:39:10.539Z",
+      "finishedAt": "2026-10-05T02:39:12.939Z"
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2385,
+      "startedAt": "2026-10-05T02:39:13.161Z",
+      "finishedAt": "2026-10-05T02:39:15.546Z"
+    },
+    {
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2351,
+      "startedAt": "2026-10-05T02:39:15.770Z",
+      "finishedAt": "2026-10-05T02:39:18.121Z"
+    },
+    {
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4035,
+      "startedAt": "2026-10-05T02:39:18.344Z",
+      "finishedAt": "2026-10-05T02:39:22.379Z"
+    },
+    {
+      "script": "scripts/a186-production-output-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8334,
+      "startedAt": "2026-10-05T02:39:22.605Z",
+      "finishedAt": "2026-10-05T02:39:30.939Z"
+    },
+    {
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10104,
+      "startedAt": "2026-10-05T02:39:31.162Z",
+      "finishedAt": "2026-10-05T02:39:41.266Z"
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 94804,
+      "startedAt": "2026-10-05T02:39:41.490Z",
+      "finishedAt": "2026-10-05T02:41:16.294Z"
+    },
+    {
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 189723,
+      "startedAt": "2026-10-05T02:41:16.523Z",
+      "finishedAt": "2026-10-05T02:44:26.246Z"
+    }
+  ],
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "3f6fcc239b4fc84f9a323ba5efde5a35505149d4fd125b42d839270479835c74",
+    "strictClean": false
+  }
+}

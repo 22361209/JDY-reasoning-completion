@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "exitCode": 1,
+  "recordedAt": "2026-10-05T01:57:46.379083+00:00",
+  "sourcePins": {
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "f167021cb7f00203091bfcb2a8b8ae4dfb9278cd55fb44c5fd81ff2f4821ff12",
+    "scripts/regression-owned-account-set-fixture-contract.mjs": "3eaeb5a348e46f147299963b27228144e6c0a6211077a136d532210e0b41805e"
+  },
+  "evidenceKind": "Observed tool stderr summary; no complete stdout file was captured",
+  "failedCase": "A217 exact main label allows initialized/manual lifecycle and complete empty-numbering cleanup",
+  "message": "AssertionError: actual undefined, expected false at proveCreation inventory_opening_locked",
+  "cause": "New offline mock row did not include partialReturnFixture in lifecycle field construction; actual controller remained fail closed.",
+  "databaseOrRuntimeTouched": false
+}

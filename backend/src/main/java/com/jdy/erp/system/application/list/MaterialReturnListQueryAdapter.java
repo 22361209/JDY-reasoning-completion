@@ -14,7 +14,7 @@ public class MaterialReturnListQueryAdapter implements ListQueryAdapter {
         String sql;
         if("material-return-source-selector".equals(request.listKey())) {
             sql=MaterialReturnAppService.sourceLinesSql()+" WHERE "+MaterialReturnAppService.eligibleSourceSql()+
-                " AND l.qty>0 AND l.qty-COALESCE(returned.qty,0)>0 ORDER BY i.created_at DESC,l.line_no";
+                " AND l.qty>0 AND quota.remaining_qty>0 ORDER BY i.created_at DESC,l.line_no";
         } else if("material-return-form-list".equals(request.listKey())) {
             if("detail".equals(contract.view())) {
                 sql="""

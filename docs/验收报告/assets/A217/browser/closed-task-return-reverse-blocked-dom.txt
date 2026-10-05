@@ -1,0 +1,102 @@
+- heading "生产退料单" [level=2]
+- text: 已审核
+- button "新增"
+- button "保存" [disabled]
+- button "审核" [disabled]
+- button "反审核"
+- button "作废" [disabled]
+- button "选择领料来源" [disabled]
+- button "删除" [disabled]
+- button "引出"
+- button "打印"
+- text: 来源生产任务未审核、已关闭或冻结，请先反关闭或解冻后操作
+- button "查看可退依据"
+- text: 部分完工可退余料，已关闭任务须先反关闭。 单据编号
+- textbox "单据编号": SCTL000001
+- text: 单据日期
+- textbox "单据日期": 2026-10-05
+- text: 来源领料单
+- textbox "来源领料单": SOUT000001
+- text: 生产车间
+- textbox "生产车间": HJ
+- text: 单据备注
+- textbox "单据备注"
+- button "列设置"
+- table:
+  - rowgroup:
+    - row "序号 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库过滤 源单号 源单号过滤 源单行号 源单行号过滤 退料数量 退料数量过滤 可退数量 可退数量过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库过滤":
+        - text: 仓库
+        - button "仓库过滤"
+      - columnheader "源单号 源单号过滤":
+        - text: 源单号
+        - button "源单号过滤"
+      - columnheader "源单行号 源单行号过滤":
+        - text: 源单行号
+        - button "源单行号过滤"
+      - columnheader "退料数量 退料数量过滤":
+        - text: 退料数量
+        - button "退料数量过滤"
+      - columnheader "可退数量 可退数量过滤":
+        - text: 可退数量
+        - button "可退数量过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - 'row "1 A217-2eb5cb22fa6ee26c-A A217-2eb5cb22fa6ee26c A A217 PCS CK-001 SOUT000001 #1 2 4"':
+      - cell "1"
+      - cell "A217-2eb5cb22fa6ee26c-A":
+        - textbox [disabled]: A217-2eb5cb22fa6ee26c-A
+      - cell "A217-2eb5cb22fa6ee26c A"
+      - cell "A217"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell "CK-001":
+        - textbox [disabled]: CK-001
+      - cell "SOUT000001":
+        - button "SOUT000001"
+      - cell "#1":
+        - button "#1"
+      - cell "2":
+        - textbox [disabled]: "2"
+      - cell "4"
+      - cell:
+        - textbox [disabled]
+- table:
+  - rowgroup:
+    - row "合计 2":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "2"
+      - cell
+      - cell

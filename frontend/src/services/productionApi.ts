@@ -492,13 +492,23 @@ export async function checkMaterialScrapPushEligibility(issueBillNo: string) {
   };
 }
 
-export interface SelectableMaterialReturnLine extends MaterialIssuePreviewLine {
+export interface MaterialReturnQuantityFacts {
+  taskQty?: number | string | null;
+  completedQty?: number | string | null;
+  taskNetIssuedQty?: number | string | null;
+  minimumRetainedQty?: number | string | null;
+  sourceRemainingQty?: number | string | null;
+  taskReturnableQty?: number | string | null;
+  remainingQty?: number | string | null;
+  returnedQty?: number | string | null;
+  issueQty?: number | string | null;
+}
+
+export interface SelectableMaterialReturnLine extends Omit<MaterialIssuePreviewLine, "remainingQty">, MaterialReturnQuantityFacts {
   id: string;
   billNo: string;
   taskNo: string;
   sourceIssueLineId: string;
-  issueQty: number | string;
-  returnedQty: number | string;
   department?: string;
 }
 

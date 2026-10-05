@@ -1,0 +1,14 @@
+{
+  "label": "targeted-01",
+  "startedAt": "2026-10-05T02:20:37.423Z",
+  "endedAt": "2026-10-05T02:23:16.549Z",
+  "code": 1,
+  "signal": null,
+  "observedRunId": "d3183f5b41324780afd1a69ced0c95ad",
+  "publishedCurrent": false,
+  "staleLatest": false,
+  "ok": false,
+  "total": null,
+  "badCount": null,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a217-targeted-01-gate-NaHfca"
+}

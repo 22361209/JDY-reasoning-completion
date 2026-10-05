@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-10-04",
+  "updatedAt": "2026-10-05",
   "source": {
     "effectiveScope": "config/effective-feature-scope.json"
   },
@@ -1245,11 +1245,12 @@
         "material-return-form"
       ],
       "evidence": [
-        "docs/验收报告/验收报告-A200-生产退料-20260915.md"
+        "docs/验收报告/验收报告-A200-生产退料-20260915.md",
+        "docs/验收报告/验收报告-A217-部分完工后退余料-20261005.md"
       ],
       "knownGaps": [
-        "A200定向验收通过；smoke及production/security/system规定门禁仍受既有worktree bootstrap阻塞，无area runId，不能计作可发布。",
-        "首版仅支持尚无完工入库或材料报废的原仓退料；不含跨仓、已消耗分摊或成本核算。"
+        "A217部分完工退余料、后端46项、真实页面12项及必要production跨运行39项已验收；整体A210及历史full缺口仍待最终收口，保持hold，不宣称可发布。",
+        "首版按冻结BOM和已审核净完工量保留理论用料，支持部分完工原仓退余料；不含实际耗用/全部完工节料、跨仓或成本核算，报废及红字来源互斥保持。"
       ],
       "capabilityChecks": {
         "entry": "verified",

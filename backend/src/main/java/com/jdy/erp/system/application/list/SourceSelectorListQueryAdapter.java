@@ -734,7 +734,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                    t.completed_qty AS "completedQty",
                    COALESCE(progress.issued_sets, 0) AS "issuedSets",
                    GREATEST(t.qty - t.completed_qty, 0) AS "remainingProductQty",
-                   GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0) AS "completableQty",
+                   TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0), 4) AS "completableQty",
                    COALESCE(progress.required_qty, 0) AS "requiredQty",
                    COALESCE(progress.issued_qty, 0) AS "issuedQty"
             FROM production_task t
@@ -747,7 +747,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
                            COALESCE(MIN(
                                CASE
                                    WHEN snapshot.required_qty > 0
-                                   THEN snapshot.issued_qty * t.qty / snapshot.required_qty
+                                   THEN DIV(snapshot.issued_qty * t.qty * 10000, snapshot.required_qty) * 0.0001
                                    ELSE t.qty
                                END
                            ), 0)
@@ -760,7 +760,7 @@ public class SourceSelectorListQueryAdapter implements ListQueryAdapter {
             WHERE t.status = 'AUDITED'
               AND t.close_status = 'OPEN'
               AND t.frozen_status = 'NORMAL'
-              AND GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0) > 0
+              AND TRUNC(GREATEST(LEAST(t.qty, COALESCE(progress.issued_sets, 0)) - t.completed_qty, 0), 4) > 0
             """, List.of(), sourceFields(
                 "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName",
                 "spec", "unit", "productLineRemark", "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty",

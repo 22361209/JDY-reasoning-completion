@@ -421,7 +421,18 @@ export function useDocumentModule(config: DocumentModuleOptions, runtime: Runtim
         customerOrderNo: String(line.customerOrderNo ?? ""),
         qty: Number(line.qty ?? 0),
         executedQty: documentLineExecutedQty(line),
-        remainingQty: documentLineRemainingQty(line),
+        remainingQty: config.documentType === "materialReturn" && line.remainingQty == null
+          ? undefined : documentLineRemainingQty(line),
+        ...(config.documentType === "materialReturn" ? {
+          taskQty: line.taskQty,
+          completedQty: line.completedQty,
+          taskNetIssuedQty: line.taskNetIssuedQty,
+          minimumRetainedQty: line.minimumRetainedQty,
+          sourceRemainingQty: line.sourceRemainingQty,
+          taskReturnableQty: line.taskReturnableQty,
+          returnedQty: line.returnedQty,
+          issueQty: line.issueQty
+        } : {}),
         availableNoticeQty: documentLineAvailableNoticeQty(line),
         lineCloseStatus: line.lineCloseStatus ?? "OPEN",
         lineFrozenStatus: line.lineFrozenStatus ?? "NORMAL",

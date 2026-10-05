@@ -42,8 +42,9 @@ public class ProductInAppService {
     private final ProductSnapshotService productSnapshotService;
     private final RedReverseGuardService redReverseGuardService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
+    private final ProductionMaterialQuantityService quantities;
 
-    public ProductInAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, PostingPipeline postingPipeline, OperationLogService operationLogService, NumberingService numberingService, BillLifecycleService lifecycleService, ProductSnapshotService productSnapshotService, RedReverseGuardService redReverseGuardService, InventoryTraceLifecycleService inventoryTraceLifecycleService) {
+    public ProductInAppService(JdbcTemplate jdbcTemplate, LookupService lookupService, ValidationService validationService, PostingPipeline postingPipeline, OperationLogService operationLogService, NumberingService numberingService, BillLifecycleService lifecycleService, ProductSnapshotService productSnapshotService, RedReverseGuardService redReverseGuardService, InventoryTraceLifecycleService inventoryTraceLifecycleService, ProductionMaterialQuantityService quantities) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
         this.validationService = validationService;
@@ -54,6 +55,7 @@ public class ProductInAppService {
         this.productSnapshotService = productSnapshotService;
         this.redReverseGuardService = redReverseGuardService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
+        this.quantities = quantities;
     }
 
     public Map<String, Object> detail(String billNo) {
@@ -256,24 +258,20 @@ public class ProductInAppService {
 	            SELECT c.id::text AS id,
 	                   c.task_id::text AS "taskId",
 	                   c.red_source_bill_id::text AS "redSourceBillId",
-	                   c.qty,
-	                   t.status AS "taskStatus",
-	                   t.close_status AS "taskCloseStatus",
-	                   t.frozen_status AS "taskFrozenStatus"
+	                   c.qty
 	            FROM production_completion c
-	            JOIN production_task t ON t.id = c.task_id
 	            WHERE c.bill_no = ?
 	              AND c.status = ?
-	            FOR UPDATE OF c, t
+	            FOR UPDATE OF c
 	            """, billNo, BillStatus.DRAFT.name());
 	        if (completionRows.isEmpty()) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "产品入库单不存在、非草稿或来源任务不能完工入库");
 	        }
 	        var completion = completionRows.get(0);
+            quantities.lockExecutableTask(completion.get("taskId"));
 	        if (isRedBill(completion)) {
 	            return auditRedBill(completion, billNo);
 	        }
-	        requireExecutableTask(completion, "完工入库");
             productSnapshotService.requireForBill(new BillLifecycleTarget(BILL_TABLE,
                 "production_completion_line", "completion_id", "PRODUCTION", BILL_TABLE), billNo,
                 Capability.PRODUCE, Capability.INVENTORY);
@@ -343,15 +341,20 @@ public class ProductInAppService {
 
     @Transactional
     public Map<String, Object> reverse(String billNo) {
-        redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "产品入库单", "反审核");
         var currentRows = jdbcTemplate.queryForList("""
-            SELECT id::text AS id,
+            SELECT id::text AS id, task_id::text AS "taskId", qty,
                    red_source_bill_id::text AS "redSourceBillId"
             FROM production_completion
             WHERE bill_no = ?
               AND status = ?
+            FOR UPDATE
             """, billNo, BillStatus.AUDITED.name());
-        if (!currentRows.isEmpty() && !isRedBill(currentRows.get(0))) {
+        if (currentRows.isEmpty()) throw new ResponseStatusException(HttpStatus.CONFLICT, "产品入库单不存在或不能反审核");
+        var current = currentRows.getFirst();
+        quantities.lockExecutableTask(current.get("taskId"));
+        redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "产品入库单", "反审核");
+        quantities.assertCompletionDelta(current.get("taskId"), ((BigDecimal)current.get("qty")).negate());
+        if (!isRedBill(current)) {
             blockIfOutsourcingDownstream(String.valueOf(currentRows.get(0).get("id")), billNo, "反审核");
         }
         var row = lifecycleService.transition(
@@ -377,17 +380,20 @@ public class ProductInAppService {
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, MaterialIssueAppService.RedReverseRequest request) {
+        // Draft saves also acquire their numbering row before document/task locks.
+        var redBillNo = numberingService.nextBillNo("productIn");
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, task_id::text AS "taskId", qty
             FROM production_completion
             WHERE bill_no = ? AND status = ?
+            FOR UPDATE
             """, billNo, BillStatus.AUDITED.name());
 	        if (sourceRows.isEmpty()) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核产品入库单可以红冲");
 	        }
+            quantities.lockExecutableTask(sourceRows.getFirst().get("taskId"));
 	        redReverseGuardService.assertNoNonVoidRedBill(BILL_TABLE, sourceRows.get(0).get("id"), "产品入库单");
 	        blockIfOutsourcingDownstream(String.valueOf(sourceRows.get(0).get("id")), billNo);
-	        var redBillNo = numberingService.nextBillNo("productIn");
 	        var redQty = ((BigDecimal) sourceRows.get(0).get("qty")).negate();
 	        var redRows = jdbcTemplate.queryForList("""
 	            INSERT INTO production_completion (bill_no, task_id, red_source_bill_id, qty, status)
@@ -749,56 +755,22 @@ public class ProductInAppService {
     }
 
     private BigDecimal remainingCompletableQty(Map<String, Object> task) {
-        var taskQty = (BigDecimal) task.get("qty");
-        var completedQty = (BigDecimal) task.get("completed_qty");
-        var issuedSets = (BigDecimal) task.get("issued_sets");
-        var remainingQty = taskQty.min(issuedSets).subtract(completedQty);
-        if (remainingQty.compareTo(BigDecimal.ZERO) <= 0) {
+        var remainingQty = quantities.remainingCompletableQty(task.get("id"));
+        if (remainingQty.signum() <= 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "来源生产任务没有可完工入库的已领套数");
         }
         return remainingQty;
     }
 
-	    private void validateCompletionQtyWithinTask(String taskId, BigDecimal qty) {
-	        var taskRows = jdbcTemplate.queryForList("""
-	            SELECT t.qty,
-                   t.completed_qty,
-                   COALESCE(issue_progress.issued_sets, 0) AS issued_sets
-            FROM production_task t
-            LEFT JOIN LATERAL (
-                SELECT LEAST(
-                           t.qty,
-                           COALESCE(MIN(
-                               CASE
-                                   WHEN s.required_qty > 0 THEN s.issued_qty * t.qty / s.required_qty
-                                   ELSE t.qty
-                               END
-                           ), 0)
-                       ) AS issued_sets
-                FROM production_task_material_snapshot s
-                WHERE s.task_id = t.id
-            ) issue_progress ON TRUE
-            WHERE t.id = ?::uuid
-            """, taskId);
-        if (taskRows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "来源生产任务不存在");
-        }
-        var task = taskRows.get(0);
-        var taskQty = (BigDecimal) task.get("qty");
-        var completedQty = (BigDecimal) task.get("completed_qty");
-        var issuedSets = (BigDecimal) task.get("issued_sets");
-        if (completedQty.add(qty).compareTo(taskQty) > 0) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "完工数量不能超过任务数量");
-        }
-        if (completedQty.add(qty).compareTo(issuedSets) > 0) {
-	            throw new ResponseStatusException(HttpStatus.CONFLICT, "完工套数不能超过已领套数，请先审核生产领料单");
-	        }
-	    }
+    private void validateCompletionQtyWithinTask(String taskId, BigDecimal qty) {
+        quantities.assertCompletionDelta(taskId, qty);
+    }
 
 	    private void validateRedCompletion(Map<String, Object> completion, String billNo, BigDecimal qty) {
 	        if (qty == null || qty.compareTo(BigDecimal.ZERO) >= 0) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "产品入库红字单数量必须为负数");
 	        }
+            quantities.assertCompletionDelta(completion.get("taskId"), qty);
 	        validateRedSourceStillAudited(completion.get("redSourceBillId"));
 	        validateRedCompletionMatchesSource(completion, billNo, qty);
 	        blockIfOutsourcingDownstream(String.valueOf(completion.get("redSourceBillId")), sourceBillNo(String.valueOf(completion.get("redSourceBillId"))));
@@ -813,13 +785,6 @@ public class ProductInAppService {
 	        }
 	    }
 
-	    private void requireExecutableTask(Map<String, Object> completion, String actionLabel) {
-	        if (!"AUDITED".equals(String.valueOf(completion.get("taskStatus")))
-	            || !"OPEN".equals(String.valueOf(completion.get("taskCloseStatus")))
-	            || !"NORMAL".equals(String.valueOf(completion.get("taskFrozenStatus")))) {
-	            throw new ResponseStatusException(HttpStatus.CONFLICT, "产品入库单不存在、非草稿或来源任务不能" + actionLabel);
-	        }
-	    }
 
 	    private boolean isRedBill(Map<String, Object> row) {
 	        var redSourceBillId = row.get("redSourceBillId");
@@ -914,12 +879,13 @@ public class ProductInAppService {
 	    }
 
 	    private void decrementTaskCompletedQty(String taskId, BigDecimal qty) {
-        jdbcTemplate.update("""
+        var updated = jdbcTemplate.update("""
             UPDATE production_task
-            SET completed_qty = GREATEST(completed_qty - ?, 0),
+            SET completed_qty = completed_qty - ?,
                 updated_at = now()
-            WHERE id = ?::uuid
-            """, qty, taskId);
+            WHERE id = ?::uuid AND completed_qty - ? >= 0 AND completed_qty - ? <= qty
+            """, qty, taskId, qty, qty);
+        if (updated != 1) throw new ResponseStatusException(HttpStatus.CONFLICT, "生产任务完工数量状态已变化");
     }
 
     private BigDecimal positive(BigDecimal value, String label) {

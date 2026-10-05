@@ -258,7 +258,14 @@ export interface DocumentDetail {
     sourceIssueLineId?: string;
     sourceWarehouseId?: string;
     sourceWarehouseCode?: string;
-    issueQty?: number | string;
+    issueQty?: number | string | null;
+    taskQty?: number | string | null;
+    completedQty?: number | string | null;
+    taskNetIssuedQty?: number | string | null;
+    minimumRetainedQty?: number | string | null;
+    sourceRemainingQty?: number | string | null;
+    taskReturnableQty?: number | string | null;
+    returnedQty?: number | string | null;
     availableScrapQty?: number | string;
     scrapQty?: number | string;
     scrapReason?: string;

@@ -1,0 +1,14 @@
+{
+  "label": "targeted-02",
+  "startedAt": "2026-10-05T02:33:28.088Z",
+  "endedAt": "2026-10-05T02:33:39.334Z",
+  "code": 1,
+  "signal": null,
+  "observedRunId": null,
+  "publishedCurrent": false,
+  "staleLatest": false,
+  "ok": false,
+  "total": null,
+  "badCount": null,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a217-targeted-02-gate-HglCEb"
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 257
-reportFileListSha256: 1b70e9aacafc2fc8477da0a482fe0050ac5e86a7e449a4718e9509308cae5ad7
+reportCount: 258
+reportFileListSha256: 5404064b03db1af84251aec00c82cfe3b15455862422ab9fea45529390700f33
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 1b70e9aacafc2fc8477da0a482fe0050ac5e86a7e449a4718e9509308c
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A217 部分完工后退余料](验收报告-A217-部分完工后退余料-20261005.md)：后端46、真实12断言/4图、必要生产39/39及清理通过，六目标独立审查和归档完成；原失败保留，正在本地提交。
 
 - [A216 选择性领料与多层根任务改量保护](验收报告-A216-选择性领料与多层根任务改量保护-20261005.md)：后端30、必要生产38/38、真实10断言/4图及完整清理通过；原失败及恢复保留，已验收提交，整体9/18。
 

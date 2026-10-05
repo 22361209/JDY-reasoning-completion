@@ -11,6 +11,6 @@ export function useMaterialReturnDocument(options: Parameters<typeof useDocument
     showProductInfoSection: false, sourceTraceType: "materialIssue", reversible: true,
     reloadAfterLifecycle: true, skipZeroEntryWarnings: true, allowDraftDelete: true, initialForm: { ...initialMaterialIssueForm, lines: [] },
     riskySummaryTitle: "生产退料单",
-    reverseImpact: "反审核将扣回原仓库存，并恢复生产任务净已领量；库存不足或已有后续消耗时会拒绝。"
+    reverseImpact: "反审核将扣回原仓库存，并恢复任务净已领量；已审核完工量保持不变。库存不足或恢复后超出任务需领量时会拒绝。"
   }, options);
 }

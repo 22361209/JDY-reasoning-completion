@@ -44,12 +44,13 @@ public class MaterialReturnAppService {
     private final OperationLogService log;
     private final InventoryTraceLifecycleService trace;
     private final MaterialIssueAppService issues;
+    private final ProductionMaterialQuantityService quantities;
 
     public MaterialReturnAppService(JdbcTemplate jdbc, ValidationService validation, NumberingService numbering,
             BillLifecycleService lifecycle, PostingPipeline posting, OperationLogService log,
-            InventoryTraceLifecycleService trace, MaterialIssueAppService issues) {
+            InventoryTraceLifecycleService trace, MaterialIssueAppService issues, ProductionMaterialQuantityService quantities) {
         this.jdbc=jdbc; this.validation=validation; this.numbering=numbering; this.lifecycle=lifecycle;
-        this.posting=posting; this.log=log; this.trace=trace; this.issues=issues;
+        this.posting=posting; this.log=log; this.trace=trace; this.issues=issues; this.quantities=quantities;
     }
 
     /** Shared by preview and SQL source selector. Aliases i (issue) and t (task) are fixed. */
@@ -57,10 +58,9 @@ public class MaterialReturnAppService {
         return """
             i.status='AUDITED' AND i.close_status='OPEN' AND i.frozen_status='NORMAL'
             AND i.red_source_bill_id IS NULL AND t.status='AUDITED' AND t.close_status='OPEN'
-            AND t.frozen_status='NORMAL' AND t.completed_qty=0
+            AND t.frozen_status='NORMAL'
             AND NOT EXISTS (SELECT 1 FROM production_material_issue red WHERE red.red_source_bill_id=i.id AND red.status<>'VOID')
             AND NOT EXISTS (SELECT 1 FROM production_material_scrap scrap WHERE scrap.source_issue_id=i.id AND scrap.status<>'VOID')
-            AND NOT EXISTS (SELECT 1 FROM production_completion completion WHERE completion.task_id=t.id AND completion.status<>'VOID')
             """;
     }
 
@@ -74,20 +74,34 @@ public class MaterialReturnAppService {
                 COALESCE(l.product_code_snapshot,p.code) AS "productCode", COALESCE(l.product_name_snapshot,p.name) AS "productName",
                 COALESCE(l.product_spec_snapshot,p.spec,'') AS spec, COALESCE(l.product_unit_snapshot,p.unit) AS unit,
                 w.code AS "warehouseCode", l.qty AS "issueQty", l.unit_price AS "unitPrice",
-                l.qty-COALESCE(returned.qty,0) AS "remainingQty", COALESCE(returned.qty,0) AS "returnedQty",
+                t.qty AS "taskQty", t.completed_qty AS "completedQty", s.issued_qty AS "taskNetIssuedQty",
+                retained.qty AS "minimumRetainedQty", l.qty-COALESCE(returned.qty,0) AS "sourceRemainingQty",
+                CASE WHEN retained.qty IS NOT NULL THEN GREATEST(s.issued_qty-retained.qty,0) END AS "taskReturnableQty",
+                quota.remaining_qty AS "remainingQty", COALESCE(returned.qty,0) AS "returnedQty",
                 COALESCE(l.line_remark,'') AS "lineRemark", COALESCE(t.department_code,'生产部') AS department
             FROM production_material_issue_line l JOIN production_material_issue i ON i.id=l.issue_id
             JOIN production_task t ON t.id=i.task_id JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
+            LEFT JOIN production_task_material_snapshot s ON s.task_id=t.id AND s.line_no=l.line_no AND s.product_id=l.product_id
+            LEFT JOIN LATERAL (SELECT CASE WHEN t.qty>0 AND t.completed_qty>=0 AND t.completed_qty<=t.qty
+                AND s.required_qty>=0 AND s.issued_qty>=0 AND s.issued_qty<=s.required_qty
+                AND s.issued_qty*t.qty>=s.required_qty*t.completed_qty
+                AND NOT EXISTS (SELECT 1 FROM production_task_material_snapshot other
+                    WHERE other.task_id=t.id AND (other.required_qty<0 OR other.issued_qty<0
+                        OR other.issued_qty>other.required_qty OR other.issued_qty*t.qty<other.required_qty*t.completed_qty))
+                THEN %s END AS qty) retained ON TRUE
             LEFT JOIN LATERAL (SELECT SUM(rl.qty) AS qty FROM production_material_return_line rl
                 JOIN production_material_return r ON r.id=rl.return_id
                 WHERE rl.source_issue_line_id=l.id AND r.status='AUDITED') returned ON TRUE
-            """;
+            LEFT JOIN LATERAL (SELECT CASE WHEN retained.qty IS NOT NULL
+                THEN GREATEST(LEAST(l.qty-COALESCE(returned.qty,0),s.issued_qty-retained.qty),0)
+                END AS remaining_qty) quota ON TRUE
+            """.formatted(ProductionMaterialQuantityService.minimumRetainedSql("s.required_qty", "t.completed_qty", "t.qty"));
     }
 
     public Map<String,Object> preview(String sourceBillNo) {
         var source = sourceByBillNo(sourceBillNo);
         requireEligible(source);
-        var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND l.qty-COALESCE(returned.qty,0)>0 ORDER BY l.line_no",source.get("id"));
+        var rows=jdbc.queryForList(sourceLinesSql()+" WHERE i.id=?::uuid AND l.qty>0 AND quota.remaining_qty>0 ORDER BY l.line_no",source.get("id"));
         if(rows.isEmpty()) throw conflict("来源领料单没有剩余可退行");
         for(var row:rows) { row.put("qty",row.get("remainingQty")); row.put("lineRemark",""); }
         return Map.of("action","PREVIEW","document",Map.of("billNo","","sourceOrderNo",source.get("billNo"),
@@ -122,6 +136,7 @@ public class MaterialReturnAppService {
             var copy=new LinkedHashMap<String,Object>(original); copy.put("qty",line.qty());
             copy.put("lineRemark",validation.optionalText(line.lineRemark())); validated.add(copy);
         }
+        validateTaskAdjustment(source.get("taskId"),validated,false);
         final String billNo,id;
         if(currentId==null) {
             billNo=numbering.assignBillNo("materialReturn",requestedBillNo);
@@ -201,7 +216,10 @@ public class MaterialReturnAppService {
 
     private void lockSource(Map<String,Object> source,List<SourceLineIdQuantityDemand> demands,String currentId) {
         lifecycle.guardSourceLineIdQuantities(QUANTITY_GUARD,String.valueOf(source.get("id")),demands,currentId);
-        jdbc.queryForMap("SELECT id FROM production_task WHERE id=?::uuid FOR UPDATE",source.get("taskId"));
+        var lockedSource=sourceByBillNo(String.valueOf(source.get("billNo")));
+        if(!source.get("id").equals(lockedSource.get("id")) || !source.get("taskId").equals(lockedSource.get("taskId")))
+            throw conflict("来源领料关联的任务已变化，请刷新后重新选择");
+        quantities.lockExecutableTask(source.get("taskId"));
         requireEligible(sourceByBillNo(String.valueOf(source.get("billNo"))));
     }
 
@@ -234,7 +252,14 @@ public class MaterialReturnAppService {
         }
     }
 
+    private void validateTaskAdjustment(Object taskId,List<Map<String,Object>> rows,boolean reverse) {
+        quantities.assertMaterialDeltas(taskId,rows.stream().map(row -> new ProductionMaterialQuantityService.MaterialDelta(
+            ((Number)row.get("sourceLineNo")).intValue(),String.valueOf(row.get("productId")),
+            reverse ? (BigDecimal)row.get("qty") : ((BigDecimal)row.get("qty")).negate())).toList());
+    }
+
     private void adjustTask(Object taskId,List<Map<String,Object>> rows,boolean reverse) {
+        validateTaskAdjustment(taskId,rows,reverse);
         for(var row:rows) {
             var qty=(BigDecimal)row.get("qty"); var delta=reverse?qty:qty.negate();
             int updated=jdbc.update("""
@@ -269,7 +294,7 @@ public class MaterialReturnAppService {
     }
 
     private void requireEligible(Map<String,Object> source) {
-        if(!Boolean.TRUE.equals(source.get("eligible"))) throw conflict("来源领料或任务未审核/已关闭/冻结，或已有完工入库、报废、红冲关联；首版只支持尚未消耗的原仓退料");
+        if(!Boolean.TRUE.equals(source.get("eligible"))) throw conflict("来源领料或任务未审核、已关闭或冻结，请先反关闭或解冻；报废或红冲关联的领料不能退料");
     }
 
     private Map<String,Object> header(String billNo,boolean lock) {
@@ -292,15 +317,17 @@ public class MaterialReturnAppService {
                 l.source_line_no AS "sourceLineNo",l.product_id::text AS "productId",l.warehouse_id::text AS "warehouseId",
                 l.product_code_snapshot AS "productCode",l.product_name_snapshot AS "productName",COALESCE(l.product_spec_snapshot,'') AS spec,
                 l.product_unit_snapshot AS unit,l.warehouse_code_snapshot AS "warehouseCode",l.issue_qty_snapshot AS "issueQty",
-                l.issue_qty_snapshot-COALESCE(used.qty,0) AS "remainingQty",l.qty,l.unit_price AS "unitPrice",l.amount,
+                facts."taskQty",facts."completedQty",facts."taskNetIssuedQty",facts."minimumRetainedQty",
+                facts."sourceRemainingQty",facts."taskReturnableQty",facts."remainingQty",facts."returnedQty",
+                l.qty,l.unit_price AS "unitPrice",l.amount,
                 COALESCE(l.line_remark,'') AS "lineRemark",p.code AS "currentProductCode",w.code AS "currentWarehouseCode"
             FROM production_material_return_line l JOIN md_product p ON p.id=l.product_id JOIN md_warehouse w ON w.id=l.warehouse_id
             JOIN production_material_return h ON h.id=l.return_id JOIN production_material_issue i ON i.id=h.source_issue_id
-            LEFT JOIN LATERAL (SELECT SUM(other.qty) AS qty FROM production_material_return_line other
-                JOIN production_material_return r ON r.id=other.return_id
-                WHERE other.source_issue_line_id=l.source_issue_line_id AND r.status='AUDITED') used ON TRUE
+            LEFT JOIN (%s) facts ON facts."sourceIssueLineId"=l.source_issue_line_id::text
+                AND facts."sourceIssueId"=h.source_issue_id::text AND facts."productId"=l.product_id::text
+                AND facts."warehouseId"=l.warehouse_id::text AND facts."sourceLineNo"=l.source_line_no
             WHERE l.return_id=?::uuid ORDER BY l.line_no
-            """,id);
+            """.formatted(sourceLinesSql()),id);
     }
 
     private void log(String id,String billNo,String action,String status) {

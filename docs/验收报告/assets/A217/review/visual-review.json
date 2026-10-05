@@ -1,0 +1,17 @@
+{
+  "reviewer": "root",
+  "viewport": "1920x1080",
+  "inspectedImages": [
+    "partial-completion-return-source.png",
+    "return-two-audited-basis.png",
+    "remaining-completable-four.png",
+    "closed-task-return-reverse-blocked.png"
+  ],
+  "result": "PASS with recorded existing display limits",
+  "findings": [
+    "可退依据弹窗的成品量和子件量分别标明，10/4/10/4/6及退2后净8和可退4可读。",
+    "产品入库候选图可见可完工合计4，右侧部分列需横向滚动；10/8/4/4及未完工6另有同run DOM与真实响应。",
+    "关闭任务提示文本清楚，既有共享form-message仍显示绿色；登记A217-OUT-01供A224体验检查，不在当前改共享样式。",
+    "只验1920桌面，不声称窄屏通过。"
+  ]
+}

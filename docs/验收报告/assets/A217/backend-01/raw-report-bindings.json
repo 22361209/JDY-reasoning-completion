@@ -1,0 +1,48 @@
+{
+  "task": "A217",
+  "reports": [
+    {
+      "class": "A217PartialCompletionReturnIntegrationTest",
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.production.application.A217PartialCompletionReturnIntegrationTest.xml",
+      "sha256": "d2ba68780887d4487087d502f17b58cdafd407326f074642722d0e9e7534cb44",
+      "rawXmlNotArchived": "Properties may contain connection credentials; method-level result retained in result.json."
+    },
+    {
+      "class": "MaterialReturnAppServiceIntegrationTest",
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.production.application.MaterialReturnAppServiceIntegrationTest.xml",
+      "sha256": "1a45f32520da8c60c8c79bc1bae3fd3940e740501d723e9755b00e3042057112",
+      "rawXmlNotArchived": "Properties may contain connection credentials; method-level result retained in result.json."
+    },
+    {
+      "class": "MaterialReturnControllerIntegrationTest",
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.production.api.MaterialReturnControllerIntegrationTest.xml",
+      "sha256": "8d231da96bdcefe59afdd3089c66cbcdb16f89058871923c4ff5a1efb15b8ef6",
+      "rawXmlNotArchived": "Properties may contain connection credentials; method-level result retained in result.json."
+    },
+    {
+      "class": "MaterialIssueInventoryTraceIntegrationTest",
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.production.application.MaterialIssueInventoryTraceIntegrationTest.xml",
+      "sha256": "91ce695b41417d75bde81bc405e19a2542ab77e142c7ce4ac28a59cf261b9eb2",
+      "rawXmlNotArchived": "Properties may contain connection credentials; method-level result retained in result.json."
+    },
+    {
+      "class": "ProductionMaterialCapabilityIntegrationTest",
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.production.application.ProductionMaterialCapabilityIntegrationTest.xml",
+      "sha256": "f32496b5650e5df2c551fca86fe282ae6d398382132c7e26703c002af4382071",
+      "rawXmlNotArchived": "Properties may contain connection credentials; method-level result retained in result.json."
+    },
+    {
+      "class": "TenantProductionChainIsolationTest",
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "sha256": "64dcd0421d1c3ec6d1bcf9fc2c1167965183dab4eede11b156d67cb925dfa591",
+      "rawXmlNotArchived": "Properties may contain connection credentials; method-level result retained in result.json."
+    },
+    {
+      "class": "A216ProductionSelectionIntegrationTest",
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.production.application.A216ProductionSelectionIntegrationTest.xml",
+      "sha256": "4d0fa0ffbb5fd7965a0f282846dc7aca16d14b2511878b5c5056ece05f7903e2",
+      "rawXmlNotArchived": "Properties may contain connection credentials; method-level result retained in result.json."
+    }
+  ],
+  "sourceResultSha256": "a4678e186ed2c094392a11b469bcf0217e5a5f5dbac0e5ab418eb9fa2ea98554"
+}

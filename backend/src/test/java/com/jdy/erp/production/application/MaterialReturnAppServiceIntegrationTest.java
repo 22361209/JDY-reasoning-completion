@@ -169,14 +169,14 @@ class MaterialReturnAppServiceIntegrationTest {
         rejected(()->scraps.previewFromIssue(issue));
         returns.deleteDraft(bill);assertThat(returns.preview(issue)).containsKey("lines");
     }
-    @Test void sourceLifecycleCompletionAndScrapBlockAtAuditTime() {
+    @Test void sourceLifecycleAndScrapBlockWhileDraftCompletionDoesNotConsumeMaterial() {
         var bill=draft("3");
-        for(var update:List.of("UPDATE production_material_issue SET frozen_status='FROZEN'","UPDATE production_material_issue SET status='DRAFT'","UPDATE production_task SET completed_qty=1")) {
+        for(var update:List.of("UPDATE production_material_issue SET frozen_status='FROZEN'","UPDATE production_material_issue SET status='DRAFT'","UPDATE production_task SET close_status='CLOSED'")) {
             jdbc.update(update);rejected(()->returns.audit(bill));
-            jdbc.update("UPDATE production_material_issue SET frozen_status='NORMAL',status='AUDITED'");jdbc.update("UPDATE production_task SET completed_qty=0");
+            jdbc.update("UPDATE production_material_issue SET frozen_status='NORMAL',status='AUDITED'");jdbc.update("UPDATE production_task SET close_status='OPEN'");
         }
         var completion=jdbc.queryForObject("INSERT INTO production_completion(bill_no,task_id,status,qty) VALUES ('A200-COMP',?::uuid,'DRAFT',1) RETURNING id::text",String.class,task);
-        rejected(()->returns.audit(bill));jdbc.update("DELETE FROM production_completion WHERE id=?::uuid",completion);
+        assertThat(returns.preview(issue)).containsKey("lines");jdbc.update("DELETE FROM production_completion WHERE id=?::uuid",completion);
         jdbc.update("INSERT INTO production_material_scrap(bill_no,bill_date,source_issue_id,workshop_id,workshop_code_snapshot,workshop_name_snapshot,status) SELECT 'A200-SCRAP',CURRENT_DATE,i.id,d.id,d.code,d.name,'DRAFT' FROM production_material_issue i CROSS JOIN md_production_department d WHERE i.bill_no=? AND d.code='CY'",issue);
         rejected(()->returns.audit(bill));assertState("40","10","5",0);
     }

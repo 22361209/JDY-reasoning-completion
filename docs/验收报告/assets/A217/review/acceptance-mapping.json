@@ -1,0 +1,58 @@
+{
+  "requirements": [
+    {
+      "id": 1,
+      "status": "PASS",
+      "evidence": [
+        "backend-01/result.json",
+        "browser/result.json"
+      ]
+    },
+    {
+      "id": 2,
+      "status": "PASS",
+      "evidence": [
+        "backend-01/result.json",
+        "browser/return-two-audited-basis.png"
+      ]
+    },
+    {
+      "id": 3,
+      "status": "PASS",
+      "evidence": [
+        "backend-01/result.json",
+        "browser/result.json"
+      ]
+    },
+    {
+      "id": 4,
+      "status": "PASS",
+      "evidence": [
+        "backend-01/result.json",
+        "browser/closed-task-return-reverse-blocked.png"
+      ]
+    },
+    {
+      "id": 5,
+      "status": "PASS",
+      "evidence": [
+        "backend-01/result.json",
+        "integration/coverage.json",
+        "browser/result.json"
+      ]
+    },
+    {
+      "id": 6,
+      "status": "PASS",
+      "evidence": [
+        "browser/result.json",
+        "review/visual-review.json"
+      ]
+    }
+  ],
+  "independentReview": "reviews/final-evidence-review.md",
+  "limits": [
+    "A210整体与历史full失败未由本包关闭。",
+    "无实际耗用、全部完工节料、跨仓和成本。"
+  ]
+}

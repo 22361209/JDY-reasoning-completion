@@ -1,0 +1,1267 @@
+{
+  "generatedAt": "2026-10-05T03:00:08.388192+00:00",
+  "counts": {
+    "expected": 39,
+    "passed": 39,
+    "currentRun": 14,
+    "carried": 25
+  },
+  "rows": [
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "b2ee530abca94183a3aa89ffca2361b3",
+      "parentOk": true,
+      "parentRawSha256": "dc1494c690e9181e51870a843f80db3dfe7d827ae4b73b1838e63f0871737596",
+      "scriptSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/a59.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "frontend/src/components/DataListPage.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "currentSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f"
+        },
+        {
+          "path": "frontend/src/modules/catalog.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "currentSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "2ba95cdfc4b57406548c43b98c207f2559661cd55f05f6c674d98d0818890c74"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c"
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c"
+        },
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        },
+        {
+          "path": "scripts/helpers/sales-pages.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "currentSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "2176635d83a21db92c0b0bba50841754f5e48abb20c730a6a4044543a242fd3d"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/entry-table-actions.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "currentSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "53fbb0f5bcbb4048f1faa0656e03a402b11126fd0c1d72d26785f89c26193c1b"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/outsourcing/application/OutsourcingDocumentAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "currentSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "9e9af1725cc910a92d8132d17be85f9a966f3c4b66857179fec78239aa48e3aa"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseInAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "currentSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "97ad1f9cc1bd86c44b496585853443b5fbfcde711e8cc29f77087fa8b17b08c8"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+          "currentSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "65463052dd02c102cfb6fae76685e637e71450b68a6b615210327293668b2871"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchasePlanAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+          "currentSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "055acc40d49c82b0771d07a2cf5454313763247316c424624c698e0635c05569"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseReturnAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "currentSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "82ae730eeea935e4c540fb55cda0ce9ed9bc24d7f103306cb5e0503ba6770362"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/DeliveryNoticeAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "currentSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "e95009e869d93118803c4733c90dd55b8caa00834b31b2a730d2b698482cead2"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOrderAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+          "currentSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "1f06efed4a14a1b303f7d17edfc30c22f7b893c97d1f25f6d4663f7658fabc48"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesOutAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "currentSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "0ec96783b4299c11e93ff4877afdfc3d11ab267f90af0a56e2fd009d8a047d5e"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/sales/application/SalesQuoteAppService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+          "currentSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "e0c2e1020f1c33ea6e13c15a26395818b07110ae5282e98cf01105767925cf0d"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecyclePolicy.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "currentSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "973f9850cf1dac162e92b137a48f8a6c87d3f353c7484645516bcbcf502b69eb"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/BillLifecycleService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "currentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "49483c80dd095d784a20cadec11131bfda121b0b30f26e0c0443211f8969cf09"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/shared/application/ValidationService.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+          "currentSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "878e7003f8ce6a855fff032f40c6751d5eac86ccc521738a45622edc652b8c4c"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "currentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a"
+        },
+        {
+          "path": "frontend/src/app/App.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "currentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d"
+        },
+        {
+          "path": "frontend/src/components/DataListPage.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "currentSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "fd0af9d54f9bc4225534e5dbf27fc2cee579270eea8bc18338d09ed9f3f2ce6f"
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-plan/PurchasePlanForm.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a01362c81180d4e45f04bcfbf3ebba3d82a13c2fc73e5efc3bba76370be338b9",
+          "currentSha256": "a01362c81180d4e45f04bcfbf3ebba3d82a13c2fc73e5efc3bba76370be338b9",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "a01362c81180d4e45f04bcfbf3ebba3d82a13c2fc73e5efc3bba76370be338b9"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "5bcd8d36f759e390e347974f7664040faff210d4dcca36bd304af8237e61d905",
+          "currentSha256": "5bcd8d36f759e390e347974f7664040faff210d4dcca36bd304af8237e61d905",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "5bcd8d36f759e390e347974f7664040faff210d4dcca36bd304af8237e61d905"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        },
+        {
+          "path": "scripts/helpers/sales-delivery-notice-flow.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "currentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "b3247d7c77d903d6105842db9c6737e3f07759bc101e37831de8c8a8aa3648cf"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/document-actions.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "currentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "0587383935079627cdff5658dfa297155e5bfdad4bdf1f1921edccb06119669c"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Smoke covers login, numbering, finance/sales/other stock, brand or master data contracts; its executed routes/source assertions do not reach changed production quantity decisions or materialReturn-only detail fields. Shared posting/lifecycle/auth/list primitives remain unchanged.",
+      "inputPins": [
+        {
+          "path": "frontend/src/app/App.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "currentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "2c2c4f5ef81fc928df3f871ed63b3bac3c0c1cf816d4b4063020cd4090c2bb3d"
+        },
+        {
+          "path": "frontend/src/modules/master-data/MasterDataRecordPage.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+          "currentSha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "e542bda9759132af8f3e0410a66aedde3f9ef3275c3101372a3791c09fac2ade"
+        },
+        {
+          "path": "frontend/src/services/masterCandidateApi.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "currentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57"
+        },
+        {
+          "path": "frontend/src/services/systemApi.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40",
+          "currentSha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "f7d86f955c8ca1c7c28a7489636f51a81b509e13002e504c11a036b538f2ec40"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Static warehouse contract consumes documentModel/useDocumentModule, but changed hunks only add optional return facts and a materialReturn-only detail spread. Warehouse dialog/paste/selection functions and asserted constants are unchanged; all other exact inputs unchanged.",
+      "inputPins": [
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+          "currentSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "9842de1c2d71dfefe90f7f982d1afe44f6dff63854309ddd45bd2d762f5295d7"
+        },
+        {
+          "path": "backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "currentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "7fde7e315e73ae553664e032773dc7e9dbd16b0313609cb455af97b4ee28fe9a"
+        },
+        {
+          "path": "frontend/src/app/documentModel.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+          "currentSha256": "d5b40f103f13114dada80dc06f627aa2bab88b878e1dc8c85c5f3d8dd86778e5",
+          "unchanged": false,
+          "A216BoundCurrentSha256": "93a7128c31487b7a9449c5110ad1de4bd4d3d11d8b80869b94e5379d27b2753f",
+          "applicability": "Changed only optional material-return facts and materialReturn-only detail mapping/null handling; static warehouse assertions consume unchanged dialog/paste constants/functions. No payload change."
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "currentSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "unchanged": false,
+          "A216BoundCurrentSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "applicability": "Changed only optional material-return facts and materialReturn-only detail mapping/null handling; static warehouse assertions consume unchanged dialog/paste constants/functions. No payload change."
+        },
+        {
+          "path": "frontend/src/modules/master-data/product/fields.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+          "currentSha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "0a599178bc1e5dcb740ded08ad639c3f3e22b4213fe92c433108297e8abe5686"
+        },
+        {
+          "path": "frontend/src/modules/master-data/registry.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+          "currentSha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "274f5f55fa59f259069af0b6ae3be9e3a10c56d1aa9d6b0b4dfb774f919733bb"
+        },
+        {
+          "path": "frontend/src/modules/outsourcing/OutsourcingDocumentForm.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "d9d244f982b0941361380e437ea35b45ac0fa807f9523a6d8ee1409ddb7d354c",
+          "currentSha256": "d9d244f982b0941361380e437ea35b45ac0fa807f9523a6d8ee1409ddb7d354c",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "d9d244f982b0941361380e437ea35b45ac0fa807f9523a6d8ee1409ddb7d354c"
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-in/usePurchaseInDocument.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+          "currentSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "73272a9b3333bbdc715c483b7b2508a16f587de775830c10bde023271352d540"
+        },
+        {
+          "path": "frontend/src/modules/purchase/purchase-order/usePurchaseOrderDocument.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "156b9e9a71a88ca2b1b535002544a1bb6d0ed112e5e0d95a71f288efc17218ef",
+          "currentSha256": "156b9e9a71a88ca2b1b535002544a1bb6d0ed112e5e0d95a71f288efc17218ef",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "156b9e9a71a88ca2b1b535002544a1bb6d0ed112e5e0d95a71f288efc17218ef"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-order/useSalesOrderDocument.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+          "currentSha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "373f617cee98b4d63b7319cecdd5497c9010b94edc75e8486a2c382e2e034745"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "currentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf"
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-quote/useSalesQuoteDocument.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+          "currentSha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "397aec899f13c5a5cc51f5fb24c830ce80d2f507001c62a1b1fceddc83a4a544"
+        },
+        {
+          "path": "frontend/src/services/masterCandidateApi.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "currentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "821db9d18d091decea67f5095fe0f27566657a1c5d7f4fc2cffa818e8d661f57"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Static assertions consume only openMasterSelectorDialog initial warehouse filter, sales-out same function and EntryTable value preservation. Those exact code regions are unchanged; return-only detail spread does not alter their inputs.",
+      "inputPins": [
+        {
+          "path": "frontend/src/components/EntryTable.vue",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "currentSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+        },
+        {
+          "path": "frontend/src/modules/documents/useDocumentModule.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "currentSha256": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee",
+          "unchanged": false,
+          "A216BoundCurrentSha256": "e77572c5d3888bf88f1e9047326bd87300618b4e3114ae61143b9fb376d93197",
+          "applicability": "Changed only optional material-return facts and materialReturn-only detail mapping/null handling; static warehouse assertions consume unchanged dialog/paste constants/functions. No payload change."
+        },
+        {
+          "path": "frontend/src/modules/sales/sales-out/useSalesOutDocument.ts",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "currentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "a0d1a0eadc86d4bd97e841378665a42ace62bc0cf3b6869a699e585bb7d1fcbf"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Migration/backup/startup inputs unchanged; no production command calls. Preserve original A215 parent FAIL status while inheriting this child PASS.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Master product-name/BOM candidate/opening-stock UI. No altered return form or production service route; added shared detail fields are gated materialReturn-only.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "6857c33986dd18778810976667c748cf02c267310af550e92fc165df28f4e60b",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "Mock sales/outsourcing/production-plan selection and save. No real completion/return service path; no product-in selector. Shared detail mapping added only when documentType=materialReturn.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "93603076d7584a5b866ea4d28415ddcd",
+      "parentOk": false,
+      "parentRawSha256": "b848fd6d3f54ef404432ff45b100e9b76a98052a05c680bdc67c716c8f43c7d9",
+      "scriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/inventory-01.json",
+      "reason": "605-product master/candidate pagination fixture and permissions. No production issue/completion/return or modified frontend detail path.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "c20aa5f00129450bb4da8df727aaf85d",
+      "parentOk": true,
+      "parentRawSha256": "22481481d9f4c33544340c9e98418646d5374c91b20107a6ed7d044831dd08b6",
+      "scriptSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "retainedEvidence": "docs/验收报告/assets/A215/integration/direct-system-01.json",
+      "reason": "V108 and current-head backup compatibility. No migration/head/legacy helper change after its V129-era A215 PASS.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582"
+        },
+        {
+          "path": "scripts/helpers/legacy-backup-material-return-compatibility.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "currentSha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "f7e78f2cc791fb62fa68bb8bff29e8776aa70480b62abba0614548e540ff9206"
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "kind": "direct-read",
+          "baselineCommit": "f9abb2f0",
+          "baselineSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true,
+          "A216BoundCurrentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2"
+        }
+      ]
+    },
+    {
+      "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "8c306cc5e9a4b1b6a224a9fc5f0b823d29aff3501d1c3c28d587eb1aed4704b3",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "Only task/BOM snapshot and issue draft creation/detail. A217 quantity helper changes issue audit/reverse; no issue draft/detail or task snapshot regeneration change is authorized. Final diff must verify this boundary.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "Plan audit/pushdown and procurement read/reverse; no issue audit, completion or return. Plan/Task/Purchase services remain unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a118-outsourcing-chain-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "69fcb9c0dbf9596bf079c21851ccf38ed511878a539eb64f704b67897fbed703",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "Independent outsourcing document services, BOM and master data routes; no changed production posting services. Shared frontend mapping is explicitly materialReturn-only.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/password-hash.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "currentSha256": "1ce29cb3557e00b05d7bb6e7c6d8aef10f3bd0ef99400c51806caf56bf296adf",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "A216 current V129-era migration/startup PASS, no A217 migration/tenant/catalog/backup source change. The prior A216 reason to rerun it no longer applies.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/current-migration-head.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "currentSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-process-tree.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "currentSha256": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/backend-test.sh",
+          "kind": "launcher-or-startup-config",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "663e29f8912b1feb6983d619df22013be33c3e8e7ac266c8007b62827534985c",
+          "currentSha256": "663e29f8912b1feb6983d619df22013be33c3e8e7ac266c8007b62827534985c",
+          "unchanged": true
+        },
+        {
+          "path": "backend/pom.xml",
+          "kind": "launcher-or-startup-config",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627",
+          "currentSha256": "2f29deac3050233c7c057cbcb5dfbfa755e82cc61954fbe14216a506ee4ea627",
+          "unchanged": true
+        },
+        {
+          "path": "backend/mvnw",
+          "kind": "launcher-or-startup-config",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02",
+          "currentSha256": "cae96cef89ebea3531221f4ae17c23cf8edf67d00eae8306d4186ae1bbed4d02",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/resources/application.yml",
+          "kind": "launcher-or-startup-config",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "ca534040dd12327884d1afb9f69e6b9af8ac0e65d7219ee34a02b078c76deab8",
+          "currentSha256": "ca534040dd12327884d1afb9f69e6b9af8ac0e65d7219ee34a02b078c76deab8",
+          "unchanged": true
+        },
+        {
+          "path": "backend/src/main/resources/application-local.yml",
+          "kind": "launcher-or-startup-config",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "4ec43168485d2b82908746bd2446161b02075739d3e6547184ac5a9e68ce6b95",
+          "currentSha256": "4ec43168485d2b82908746bd2446161b02075739d3e6547184ac5a9e68ce6b95",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "Production plan entry UI and BOM selection; no product-in/issue/return actions and no modified form.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "ecb62332584c40659f67e3f90ec66fab",
+      "parentOk": false,
+      "parentRawSha256": "1ed62a6f85abcd66305fbd13be949aca05a3b4b9ba017123d582f61d0a3eaac3",
+      "scriptSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-remaining-01.json",
+      "reason": "Multilevel task/procurement creation and procurement lifecycle; no issue/completion/return posting. Task/Purchase service and plan source queries unchanged.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/master-data-actions.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "currentSha256": "f43baaaa3e0c352f70d9d6cd7cacdf3e346d8456eb8536c5e6454a01146e5909",
+          "unchanged": true
+        },
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "status": "PASS",
+      "mode": "explicit-prior-pass-applicability",
+      "runId": "a97491564513477ea59c082bbbb03ace",
+      "parentOk": true,
+      "parentRawSha256": "7dfd029e11ac517c11250ce6bddad03d3ff7d4af4d7d612a4bdae46e6b401e45",
+      "scriptSha256": "36e3636452419b07a42f1056b3faf3f2aa4aba1b29263a90f7d20c5dd15a5d65",
+      "retainedEvidence": "docs/验收报告/assets/A216/integration/production-supplement-01.json",
+      "reason": "Kit-analysis only reads owned plan/BOM/stock facts through kit analysis/report routes. No task/issue/completion/return fixture or route.",
+      "inputPins": [
+        {
+          "path": "scripts/helpers/regression-auth.mjs",
+          "kind": "direct-import-or-source-pin",
+          "baselineCommit": "06f98a29f3f246ab2557711e2e1b8d49f827dcb1",
+          "baselineSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "currentSha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd",
+          "unchanged": true
+        }
+      ]
+    },
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "2cf92dad15c5dab004cbc35018d7d4f6dfbc095c401708f60524645079202cce",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "80ee506c7e65a90fa9e3a900e14714f0f9f0de8e41967aa875000b2bfc702c97",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "d40e463c5aa0d8714ab7ea5ad51f05285c5e11edfe1ea03a5a17ab4f4fb5445c",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "122ee8e21676221c3a23618df3258d11eeff6783b92a7a5d8949b50c17d26b9b",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "941fd95de64bc6ef022dc5c4b44577dc017e32ae1e3f1565a17c1adfabc6a6bf",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "1c8ccf64b313876d418f9faaad715623f71c9b0ddaf3e15fa702f3b163b5af61",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a186-production-output-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "15af9f95a56bf4c3fc0b48a4c354c558c66d1540ddaee555f42ad4c93e9af1eb",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "8781ee8c9db54e10aed88aa801544b7a",
+      "parentOk": true,
+      "parentRawSha256": "ce87fd15e1707e1aea74ea970628821508cb57e915f36972e92f4458161a6a33",
+      "scriptSha256": "d6f499ede02756e9624d412d785fbbe489587705228b749e3af853b716763c03",
+      "retainedEvidence": "integration/production-remaining-01.json",
+      "sourceAmendment": null
+    },
+    {
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "status": "PASS",
+      "mode": "A217-current-run",
+      "runId": "2469f29a973f48309ecac671238d5939",
+      "parentOk": true,
+      "parentRawSha256": "a25718f87542bc49614c4e73fc6b710274e531f06553ee25caf7862799f92ce0",
+      "scriptSha256": "774318384eefd5038f0297fcf0ee5d121eb784c4821a18d5e0071c22f96f7ffb",
+      "retainedEvidence": "integration/targeted-03.json",
+      "sourceAmendment": {
+        "originalPlanSha256": "7c8f0ac3ce5ca5e10ab380518cc35072dd80b1d09de37ac081175f2814b97993",
+        "finalRunSha256": "774318384eefd5038f0297fcf0ee5d121eb784c4821a18d5e0071c22f96f7ffb",
+        "reason": "五项来源快照按既有COALESCE回退，并在完整断言前持久化观察到的响应身份；原专项01及02失败保留。最终targeted03子结果绑定修后源码。",
+        "originalFailure": "original-failure/result.json"
+      }
+    }
+  ],
+  "limits": [
+    "Necessary production integration coverage combines14 current runs and25 explicitly reviewed prior PASS inputs; original failing parent outcomes remain FAIL.",
+    "No full run in A217; original A210 and earlier full gaps are not closed by this package."
+  ]
+}

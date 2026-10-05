@@ -72,9 +72,10 @@
     :dragging-line-index="document.draggingLineIndex.value"
     :highlighted-source-bill-no="document.highlightedSourceBillNo.value"
     :highlighted-source-line-no="document.highlightedSourceLineNo.value"
-    @create="document.startNew"
-    @save="document.save()"
-    @audit="document.audit"
+    :source-actions-wide="true"
+    @create="startNew"
+    @save="saveReturn"
+    @audit="auditReturn"
     @reverse="document.openRiskyAction('reverse')"
     @red-reverse="document.openRiskyAction('redReverse')"
     @void-document="document.openLifecycleAction('void')"
@@ -114,12 +115,24 @@
     @copy-line="document.copyLine"
     @line-lifecycle="(lineNo, action) => document.openLifecycleAction(action, lineNo)"
     @add-line="document.addLine"
-  />
+  >
+    <template v-if="document.form.lines.length" #sourceActions>
+      <div class="material-return-source-actions">
+        <button
+          type="button"
+          data-testid="material-return-open-availability-basis"
+          @click="openAvailabilityBasis"
+        >查看可退依据</button>
+        <span>部分完工可退余料，已关闭任务须先反关闭。</span>
+        <p v-if="actionError" class="form-error" role="alert" data-testid="material-return-action-error">{{ actionError }}</p>
+      </div>
+    </template>
+  </DocumentForm>
   <SourceSelectorDialog
     :open="sourceSelectorOpen"
     test-prefix="material-return"
     title="选择可退领料行"
-    description="选择同一领料单的材料行。首版仅支持原仓退料，任务有完工入库或领料有报废时不可选择。"
+    description="选择同一领料单的材料行。部分完工后按冻结用料保留已审核完工所需材料，余量退回原仓；已关闭任务须先反关闭，报废或领料红字关联仍不可退。成品数量与材料数量分别展示，同一任务用料的可退额度共享，不按行相加。"
     v-model:keyword="sourceSelectorKeyword"
     search-placeholder="领料单号/任务单号/物料/仓库"
     :loading="sourceSelectorLoading"
@@ -139,17 +152,65 @@
     @confirm="confirmSourceSelector"
     @reset-columns="resetSourceColumns"
   />
+  <div
+    v-if="availabilityBasisOpen"
+    class="modal-mask"
+    data-testid="material-return-availability-basis-dialog"
+    @click.self="closeAvailabilityBasis"
+    @keydown.esc="closeAvailabilityBasis"
+    @keydown.tab.prevent="basisCloseButton?.focus()"
+  >
+    <section class="dialog material-return-basis-dialog" role="dialog" aria-modal="true" aria-labelledby="material-return-basis-title">
+      <h3 id="material-return-basis-title">可退依据</h3>
+      <p>最低保留按任务冻结用料和已审核完工量确定。以下是最近一次查询的数量，保存和审核时会重新核对。</p>
+      <p class="material-return-basis-note" data-testid="material-return-quantity-warning">
+        本次退料不得超过当前可退数量；同一任务用料的额度由各来源行共享，不能逐行相加。历史依据缺失时显示“无法计算”，不能据此退料。
+      </p>
+      <div class="material-return-basis-lines">
+        <section
+          v-for="(line, index) in document.form.lines"
+          :key="line.sourceIssueLineId || index"
+          class="material-return-basis-line"
+          :data-testid="`material-return-availability-basis-row-${index + 1}`"
+        >
+          <h4>{{ line.productCode }} · {{ line.productName || '材料' }}</h4>
+          <p class="material-return-basis-source">来源：{{ line.sourceOrderNo || document.form.sourceOrderNo }} 第 {{ line.sourceLineNo ?? '—' }} 行 · 原仓 {{ line.warehouseCode }}</p>
+          <div class="material-return-basis-group">
+            <h5>成品数量（按任务成品单位）</h5>
+            <dl class="material-return-basis-facts material-return-basis-product">
+              <div v-for="field in productQuantityFields" :key="field.key">
+                <dt>{{ field.label }}</dt>
+                <dd :data-testid="`material-return-availability-basis-${field.key}-${index + 1}`">{{ formatQty(quantityFact(line, field.key)) }}</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="material-return-basis-group">
+            <h5>材料数量{{ line.unit ? `（${line.unit}）` : '' }}</h5>
+            <dl class="material-return-basis-facts">
+              <div v-for="field in materialQuantityFields" :key="field.key" :class="{ 'material-return-basis-limit': field.key === 'remainingQty' }">
+                <dt>{{ field.label }}</dt>
+                <dd :data-testid="`material-return-availability-basis-${field.key}-${index + 1}`">{{ formatQty(quantityFact(line, field.key)) }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </div>
+      <div class="dialog-actions">
+        <button ref="basisCloseButton" class="primary-action" type="button" data-testid="material-return-close-availability-basis" @click="closeAvailabilityBasis">关闭</button>
+      </div>
+    </section>
+  </div>
   <DocumentDialogs v-bind="dialogBindings" v-on="dialogHandlers" />
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { useSourceSelectorLifecycle } from "../../../app/sourceSelectorLifecycle";
 import DocumentDialogs from "../../../components/DocumentDialogs.vue";
 import DocumentForm from "../../../components/DocumentForm.vue";
 import SourceSelectorDialog, { type SourceSelectorColumn } from "../../../components/SourceSelectorDialog.vue";
 import type { DocumentDetail, OpenableDocumentType } from "../../../services/documentApi";
-import { fetchSelectableMaterialReturnSources, type SelectableMaterialReturnLine } from "../../../services/productionApi";
+import { fetchSelectableMaterialReturnSources, type MaterialReturnQuantityFacts, type SelectableMaterialReturnLine } from "../../../services/productionApi";
 import { useMaterialReturnDocument } from "./useMaterialReturnDocument";
 
 const props = defineProps<{
@@ -180,19 +241,43 @@ const document = useMaterialReturnDocument({
   requestOpenDocument: (payload) => emit("requestOpenDocument", payload)
 });
 
+const availabilityBasisOpen = ref(false);
+const basisCloseButton = ref<HTMLButtonElement | null>(null);
+const actionError = ref("");
+let basisTrigger: HTMLButtonElement | null = null;
+type QuantityField = { key: keyof MaterialReturnQuantityFacts; label: string };
+const productQuantityFields: QuantityField[] = [
+  { key: "taskQty", label: "任务数量" },
+  { key: "completedQty", label: "已审核完工" }
+];
+const materialQuantityFields: QuantityField[] = [
+  { key: "issueQty", label: "来源领料数量" },
+  { key: "returnedQty", label: "来源已退数量" },
+  { key: "sourceRemainingQty", label: "来源未退数量" },
+  { key: "taskNetIssuedQty", label: "任务净已领" },
+  { key: "minimumRetainedQty", label: "完工最低保留" },
+  { key: "taskReturnableQty", label: "任务用料可退额度" },
+  { key: "remainingQty", label: "当前可退数量" }
+];
+const quantityFields = [...productQuantityFields, ...materialQuantityFields];
+
 const sourceSelectorColumns = ref<SourceSelectorColumn[]>([
   { key: "selection", title: "选", width: 42, visible: true, configurable: false },
   ...[
     ["billNo", "领料单号", 170], ["taskNo", "任务单号", 170], ["lineNo", "来源行", 80],
-    ["productCode", "物料编码", 140], ["productName", "物料名称", 180], ["spec", "规格", 130],
-    ["unit", "单位", 70], ["warehouseCode", "原仓库", 110], ["issueQty", "领料数量", 110],
-    ["returnedQty", "已退数量", 110], ["remainingQty", "可退数量", 110]
+    ["productCode", "物料编码", 140], ["productName", "物料名称", 180],
+    ["taskQty", "成品任务数量", 125], ["completedQty", "成品已审核完工", 145],
+    ["taskNetIssuedQty", "任务材料净已领", 145], ["minimumRetainedQty", "材料最低保留", 135],
+    ["remainingQty", "当前材料可退", 135], ["unit", "材料单位", 90], ["warehouseCode", "原仓库", 110],
+    ["issueQty", "来源领料数量", 125], ["returnedQty", "来源已退数量", 125],
+    ["sourceRemainingQty", "来源材料未退", 130], ["taskReturnableQty", "任务材料可退额度", 155],
+    ["spec", "规格", 130]
   ].map(([key, title, width]) => ({ key: String(key), title: String(title), width: Number(width), visible: true }))
 ]);
 const sourceSelector = useSourceSelectorLifecycle<SelectableMaterialReturnLine>({
-  rowKey: sourceSelectorRowKey, fetchRows: fetchSelectableMaterialReturnSources, quantityField: "remainingQty",
-  countLabel: (count) => `${count} 行已选`, quantityLabel: "可退合计", selectedQuantityLabel: "本次可退",
-  emptyMessage: "没有符合原仓退料条件的领料行。", loadErrorMessage: "领料来源加载失败。", formatQty
+  rowKey: sourceSelectorRowKey, fetchRows: fetchSelectableMaterialReturnSources,
+  countLabel: (count) => `${count} 行已选`,
+  emptyMessage: "没有可退的原仓领料行；已关闭任务须先反关闭。", loadErrorMessage: "领料来源加载失败。", formatQty
 });
 const sourceSelectorOpen = sourceSelector.open;
 const sourceSelectorLoading = sourceSelector.loading;
@@ -268,7 +353,10 @@ async function confirmSourceSelector() {
   if (!source?.billNo || rows.some(row => row.billNo !== source.billNo)) {
     sourceSelector.setMessage("请选择同一领料单的一个或多个来源行。"); return;
   }
-  if (rows.some(row => numberValue(row.remainingQty) <= 0)) {
+  if (rows.some(row => optionalNumber(row.remainingQty) === undefined)) {
+    sourceSelector.setMessage("来源行可退依据无法计算，请重新查询并核对来源记录。"); return;
+  }
+  if (rows.some(row => Number(row.remainingQty) <= 0)) {
     sourceSelector.setMessage("来源行已无可退数量，请重新查询。"); return;
   }
   document.form.sourceOrderNo = source.billNo;
@@ -277,9 +365,13 @@ async function confirmSourceSelector() {
     sourceIssueLineId: row.sourceIssueLineId, sourceOrderNo: row.billNo,
     sourceLineNo: Number(row.lineNo), productId: row.productId || "", productCode: row.productCode || "",
     productName: row.productName || "", spec: row.spec || "", unit: row.unit || "",
-    warehouseCode: row.warehouseCode || "", qty: numberValue(row.remainingQty),
-    remainingQty: numberValue(row.remainingQty), unitPrice: 0, lineRemark: ""
+    warehouseCode: row.warehouseCode || "", qty: Number(row.remainingQty),
+    taskQty: row.taskQty, completedQty: row.completedQty, taskNetIssuedQty: row.taskNetIssuedQty,
+    minimumRetainedQty: row.minimumRetainedQty, sourceRemainingQty: row.sourceRemainingQty,
+    taskReturnableQty: row.taskReturnableQty, remainingQty: Number(row.remainingQty),
+    returnedQty: row.returnedQty, issueQty: row.issueQty, unitPrice: 0, lineRemark: ""
   }));
+  actionError.value = "";
   document.message.value = `已选择领料单 ${source.billNo}，请填写本次退料数量`;
   sourceSelector.close(); document.markDirty();
 }
@@ -294,34 +386,183 @@ function sourceSelectorRowKey(row: SelectableMaterialReturnLine | unknown) {
 
 function formatSourceSelectorCell(row: unknown, columnKey: string) {
   const value = (row as Record<string, unknown>)[columnKey];
-  if (["issueQty", "returnedQty", "remainingQty"].includes(columnKey)) {
-    return formatQty(value as number | string | undefined);
+  if (quantityFields.some(field => field.key === columnKey)) {
+    return formatQty(value as number | string | null | undefined);
   }
   return String(value ?? "");
 }
 
-function formatQty(value: number | string | undefined) {
-  const parsed = numberValue(value);
+function formatQty(value: number | string | null | undefined) {
+  const parsed = optionalNumber(value);
+  if (parsed === undefined) return "无法计算";
   return Number.isInteger(parsed) ? String(parsed) : parsed.toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
 }
 
-function numberValue(value: unknown) {
-  const parsed = Number(value ?? 0);
-  return Number.isFinite(parsed) ? parsed : 0;
+function optionalNumber(value: unknown) {
+  if (value === undefined || value === null || String(value).trim() === "") return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+function quantityFact(line: MaterialReturnQuantityFacts, key: keyof MaterialReturnQuantityFacts) {
+  return line[key];
+}
+
+async function openAvailabilityBasis(event: MouseEvent) {
+  basisTrigger = event.currentTarget as HTMLButtonElement;
+  availabilityBasisOpen.value = true;
+  await nextTick();
+  basisCloseButton.value?.focus();
+}
+
+function closeAvailabilityBasis() {
+  availabilityBasisOpen.value = false;
+  basisTrigger?.focus();
+}
+
+async function saveReturn() {
+  actionError.value = "";
+  const saved = await document.save();
+  if (saved === false) actionError.value = document.message.value;
+}
+
+async function auditReturn() {
+  actionError.value = "";
+  await document.audit();
+  if (document.isDraft.value) actionError.value = document.message.value;
+}
 
 async function loadByBillNo(billNo: string) {
+  availabilityBasisOpen.value = false;
+  actionError.value = "";
   await document.loadByBillNo(billNo);
 }
 
 function startNew() {
+  availabilityBasisOpen.value = false;
+  actionError.value = "";
   document.startNew();
 }
 
 function applyDetail(detail: DocumentDetail, message = "", sourceLineNo: number | null = null) {
+  availabilityBasisOpen.value = false;
+  actionError.value = "";
   document.applyDetail(detail, message, sourceLineNo);
 }
 
 defineExpose({ loadByBillNo, startNew, applyDetail });
 </script>
+
+<style scoped>
+.material-return-source-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.material-return-source-actions > span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.material-return-source-actions > p {
+  flex-basis: 100%;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dialog.material-return-basis-dialog {
+  width: min(1040px, calc(100vw - 48px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.material-return-basis-note {
+  padding: 10px 12px;
+  background: #f4f7fb;
+  border-left: 3px solid #a6b7cf;
+}
+
+.material-return-basis-lines {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.material-return-basis-line {
+  padding: 16px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.material-return-basis-line:first-child {
+  padding-top: 4px;
+}
+
+.material-return-basis-line h4,
+.material-return-basis-line h5 {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.material-return-basis-line h4 {
+  font-size: 14px;
+}
+
+.material-return-basis-line h5 {
+  color: #475569;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.material-return-basis-line .material-return-basis-source {
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+
+.material-return-basis-group + .material-return-basis-group {
+  margin-top: 14px;
+}
+
+.material-return-basis-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.material-return-basis-product {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.material-return-basis-facts > div {
+  padding: 10px 12px;
+  background: #f8fafc;
+}
+
+.material-return-basis-facts dt {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.material-return-basis-facts dd {
+  margin: 6px 0 0;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.material-return-basis-facts > .material-return-basis-limit {
+  background: #edf4fb;
+}
+
+@media (max-width: 640px) {
+  .material-return-basis-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+</style>

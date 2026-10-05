@@ -52,6 +52,15 @@ export interface OrderLineForm {
   qty: number;
   executedQty?: number;
   remainingQty?: number;
+  /** Read-only production-return facts; never included in document save payloads. */
+  taskQty?: number | string | null;
+  completedQty?: number | string | null;
+  taskNetIssuedQty?: number | string | null;
+  minimumRetainedQty?: number | string | null;
+  sourceRemainingQty?: number | string | null;
+  taskReturnableQty?: number | string | null;
+  returnedQty?: number | string | null;
+  issueQty?: number | string | null;
   /** Frontend-only stock-count lookup state; excluded from document save payloads. */
   stockCountBookQuantityPending?: boolean;
   stockCountBookQuantityError?: string;

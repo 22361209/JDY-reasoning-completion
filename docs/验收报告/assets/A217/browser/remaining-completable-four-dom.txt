@@ -1,0 +1,192 @@
+- heading "产品入库单" [level=2]
+- text: 草稿
+- button "新增"
+- button "保存"
+- button "审核"
+- button "反审核" [disabled]
+- button "作废"
+- button "选择生产任务"
+- button "删除" [disabled]
+- button "引出"
+- button "打印"
+- text: 有未保存改动 新单据将在首次保存时生成编号
+- heading "表头" [level=3]
+- text: 单据编号
+- textbox "单据编号"
+- text: 单据日期
+- textbox "单据日期": 2026-10-05
+- text: 生产任务单
+- textbox "生产任务单"
+- text: 生产车间
+- textbox "生产车间": 生产部
+- text: 单据备注
+- textbox "单据备注"
+- heading "产品信息" [level=3]
+- text: 产品编码
+- textbox "产品编码" [disabled]
+- text: 产品名称
+- textbox "产品名称" [disabled]
+- text: 规格型号
+- textbox "规格型号" [disabled]
+- text: 单位
+- textbox "单位" [disabled]
+- text: 生产任务数量
+- textbox "生产任务数量" [disabled]
+- text: 生产剩余数量
+- textbox "生产剩余数量" [disabled]
+- text: BOM
+- textbox "BOM" [disabled]
+- text: BOM 版本
+- textbox "BOM 版本" [disabled]
+- heading "成品信息" [level=3]
+- button "列设置"
+- table:
+  - rowgroup:
+    - row "序号 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库批量填充 仓库过滤 数量 数量批量填充 数量过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库批量填充 仓库过滤":
+        - text: 仓库
+        - button "仓库批量填充"
+        - button "仓库过滤"
+      - columnheader "数量 数量批量填充 数量过滤":
+        - text: 数量
+        - button "数量批量填充"
+        - button "数量过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 整列表选择 整列表选择 0":
+      - cell "1"
+      - cell "整列表选择":
+        - textbox
+        - button "整列表选择": ...
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "整列表选择":
+        - textbox
+        - button "整列表选择": ...
+      - cell "0":
+        - textbox: "0"
+      - cell:
+        - textbox
+- table:
+  - rowgroup:
+    - row "合计 0":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "0"
+      - cell
+- heading "选择可完工生产任务" [level=3]
+- paragraph: 仅显示已审核、已领料且仍有可完工数量的生产任务。
+- textbox "任务单号/计划单号/产品/车间": SCRW000001
+- button "查询"
+- button "列设置"
+- strong: 0 张已选
+- table:
+  - rowgroup:
+    - row "选 生产任务单 生产任务单过滤 生产计划单 生产计划单过滤 单据日期 单据日期过滤 生产车间 生产车间过滤 产品编码 产品编码过滤 产品名称 产品名称过滤 规格型号 规格型号过滤 单位 单位过滤 完工仓库 完工仓库过滤 BOM BOM过滤 任务数量 任务数量过滤 已领套数 已领套数过滤 已完工 已完工过滤 可完工 可完工过滤 行备注 行备注过滤":
+      - columnheader "选"
+      - columnheader "生产任务单 生产任务单过滤":
+        - text: 生产任务单
+        - button "生产任务单过滤"
+      - columnheader "生产计划单 生产计划单过滤":
+        - text: 生产计划单
+        - button "生产计划单过滤"
+      - columnheader "单据日期 单据日期过滤":
+        - text: 单据日期
+        - button "单据日期过滤"
+      - columnheader "生产车间 生产车间过滤":
+        - text: 生产车间
+        - button "生产车间过滤"
+      - columnheader "产品编码 产品编码过滤":
+        - text: 产品编码
+        - button "产品编码过滤"
+      - columnheader "产品名称 产品名称过滤":
+        - text: 产品名称
+        - button "产品名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "完工仓库 完工仓库过滤":
+        - text: 完工仓库
+        - button "完工仓库过滤"
+      - columnheader "BOM BOM过滤":
+        - text: BOM
+        - button "BOM过滤"
+      - columnheader "任务数量 任务数量过滤":
+        - text: 任务数量
+        - button "任务数量过滤"
+      - columnheader "已领套数 已领套数过滤":
+        - text: 已领套数
+        - button "已领套数过滤"
+      - columnheader "已完工 已完工过滤":
+        - text: 已完工
+        - button "已完工过滤"
+      - columnheader "可完工 可完工过滤":
+        - text: 可完工
+        - button "可完工过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "SCRW000001 2026-10-05 HJ A217-2eb5cb22fa6ee26c-main A217-2eb5cb22fa6ee26c main A217 PCS CK-001 A217-2eb5cb22fa6ee26c-BOM-MAIN 10 8 4 4 A217-2eb5cb22fa6ee26c":
+      - cell:
+        - checkbox
+      - cell "SCRW000001"
+      - cell
+      - cell "2026-10-05"
+      - cell "HJ"
+      - cell "A217-2eb5cb22fa6ee26c-main"
+      - cell "A217-2eb5cb22fa6ee26c main"
+      - cell "A217"
+      - cell "PCS"
+      - cell "CK-001"
+      - cell "A217-2eb5cb22fa6ee26c-BOM-MAIN"
+      - cell "10"
+      - cell "8"
+      - cell "4"
+      - cell "4"
+      - cell "A217-2eb5cb22fa6ee26c"
+- text: 当前明细：1 行 已选：0 行 可完工合计：4 本次可完工：0 共 1 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 / 1 页
+- button "下一页" [disabled]
+- button "取消"
+- button "确定"

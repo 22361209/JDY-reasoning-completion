@@ -1,0 +1,20 @@
+{
+  "startedAt": "2026-10-05T01:56:56.793359+00:00",
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "pins": {
+    "frontend/src/modules/production/material-return/MaterialReturnForm.vue": "32916b3c12cd2d2ffccc97342e1601c0278deda4f424f9de6688430db88496f7",
+    "frontend/src/modules/production/material-return/useMaterialReturnDocument.ts": "bbb5243b54b44e14146e7f2d5bfae3071ede29a32d7d360db764839080922b4b",
+    "frontend/src/services/productionApi.ts": "bdab3be7b318d71608b8368c212fda426d13b0c94e85d5a5a3996e98357f35de",
+    "frontend/src/app/documentModel.ts": "d5b40f103f13114dada80dc06f627aa2bab88b878e1dc8c85c5f3d8dd86778e5",
+    "frontend/src/services/documentApi.ts": "261c5dad869e0f3d00dee616cd28d14d39c3fff9a214ba8d1abc220ff6201136",
+    "frontend/src/modules/documents/useDocumentModule.ts": "f2ddf238e98ec174e38476418bbde0f1765be9645d76ddb16dd3d88925953fee"
+  },
+  "exitCode": 0,
+  "endedAt": "2026-10-05T01:57:02.416763+00:00",
+  "sourcePinsUnchanged": true,
+  "logSha256": "b1958f589b9163263b5667fc2685e2ee2eb5f2fe68ecc1dc6bd2c13d8d3d8d5e"
+}

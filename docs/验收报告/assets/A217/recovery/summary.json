@@ -1,0 +1,22 @@
+{
+  "incident": "A217-0c1059249e85eda7",
+  "originalOutcome": "FAIL",
+  "recoveryOutcome": "PASS",
+  "businessRowsRemoved": 22,
+  "documentLocksFound": 0,
+  "identitiesRemoved": 1,
+  "grantsRemoved": 1,
+  "ownedSchemaTablesRemoved": 92,
+  "phases": [
+    "business-rollback",
+    "business-commit",
+    "close-rollback",
+    "close-commit"
+  ],
+  "method": "完整行CAS、来源回执、运行身份、schema OID和外键核对，两阶段真实回滚后分别提交；原父禁用墓碑保留。",
+  "independentAudit": "../reviews/recovery-audit.md",
+  "limits": [
+    "原父已删除12条自身USER日志，不重建。",
+    "恢复不把原业务失败改为通过。"
+  ]
+}

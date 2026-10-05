@@ -44,6 +44,7 @@ public class MaterialIssueAppService {
     private final TenantDataScopeService tenantDataScopeService;
     private final RedReverseGuardService redReverseGuardService;
     private final InventoryTraceLifecycleService inventoryTraceLifecycleService;
+    private final ProductionMaterialQuantityService quantities;
 
     public MaterialIssueAppService(
         JdbcTemplate jdbcTemplate,
@@ -56,7 +57,8 @@ public class MaterialIssueAppService {
         BillLifecycleService lifecycleService,
         TenantDataScopeService tenantDataScopeService,
         RedReverseGuardService redReverseGuardService,
-        InventoryTraceLifecycleService inventoryTraceLifecycleService
+        InventoryTraceLifecycleService inventoryTraceLifecycleService,
+        ProductionMaterialQuantityService quantities
     ) {
         this.jdbcTemplate = jdbcTemplate;
         this.lookupService = lookupService;
@@ -69,6 +71,7 @@ public class MaterialIssueAppService {
         this.tenantDataScopeService = tenantDataScopeService;
         this.redReverseGuardService = redReverseGuardService;
         this.inventoryTraceLifecycleService = inventoryTraceLifecycleService;
+        this.quantities = quantities;
     }
 
     public Map<String, Object> detail(String billNo) {
@@ -346,24 +349,21 @@ public class MaterialIssueAppService {
 	                   i.bill_no AS "billNo",
 	                   (i.created_at AT TIME ZONE 'Asia/Shanghai')::date AS "billDate",
 	                   i.task_id::text AS "taskId",
-	                   i.red_source_bill_id::text AS "redSourceBillId",
-	                   t.status AS "taskStatus",
-	                   t.close_status AS "taskCloseStatus",
-	                   t.frozen_status AS "taskFrozenStatus"
+	                   i.red_source_bill_id::text AS "redSourceBillId"
 	            FROM production_material_issue i
-	            JOIN production_task t ON t.id = i.task_id
 	            WHERE i.bill_no = ?
 	              AND i.status = ?
-	            FOR UPDATE OF i, t
+	            FOR UPDATE OF i
 	            """, billNo, BillStatus.DRAFT.name());
 	        if (issueRows.isEmpty()) {
 	            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产领料单不存在、非草稿或来源任务不能领料");
 	        }
 	        var issue = issueRows.get(0);
+            quantities.lockExecutableTask(issue.get("taskId"));
+            quantities.assertIssueDelta(issue.get("id"), issue.get("taskId"), BigDecimal.ONE);
 	        if (isRedBill(issue)) {
 	            return auditRedBill(issue, billNo);
 	        }
-	        requireExecutableTask(issue, "领料");
             productSnapshotService.requireForBill(new BillLifecycleTarget(BILL_TABLE,
                 "production_material_issue_line", "issue_id", "PRODUCTION", BILL_TABLE), billNo, Capability.INVENTORY);
 	        validateIssueQtyWithinTask(billNo, String.valueOf(issue.get("taskId")));
@@ -661,13 +661,6 @@ public class MaterialIssueAppService {
 	        }
 	    }
 
-	    private void requireExecutableTask(Map<String, Object> issue, String actionLabel) {
-	        if (!"AUDITED".equals(String.valueOf(issue.get("taskStatus")))
-	            || !"OPEN".equals(String.valueOf(issue.get("taskCloseStatus")))
-	            || !"NORMAL".equals(String.valueOf(issue.get("taskFrozenStatus")))) {
-	            throw new ResponseStatusException(HttpStatus.CONFLICT, "生产领料单不存在、非草稿或来源任务不能" + actionLabel);
-	        }
-	    }
 
 	    private boolean isRedBill(Map<String, Object> row) {
 	        var redSourceBillId = row.get("redSourceBillId");
@@ -755,14 +748,15 @@ public class MaterialIssueAppService {
             SELECT issue.id::text AS id,
                    issue.task_id::text AS "taskId"
             FROM production_material_issue issue
-            JOIN production_task task ON task.id = issue.task_id
             WHERE issue.bill_no = ? AND issue.status = ?
-	        FOR UPDATE OF issue, task
+	        FOR UPDATE OF issue
             """, billNo, BillStatus.AUDITED.name());
         if (issueRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "生产领料单不存在或不能反审核");
         }
         var issue = issueRows.get(0);
+        quantities.lockExecutableTask(issue.get("taskId"));
+        quantities.assertIssueDelta(issue.get("id"), issue.get("taskId"), BigDecimal.ONE.negate());
         redReverseGuardService.assertNoNonVoidRedBillForBillNo(BILL_TABLE, billNo, "生产领料单", "反审核");
         assertNoNonVoidMaterialScrap(issue.get("id"), "反审核");
         assertNoNonVoidMaterialReturn(issue.get("id"), "反审核");
@@ -791,6 +785,8 @@ public class MaterialIssueAppService {
 
     @Transactional
     public Map<String, Object> redReverse(String billNo, RedReverseRequest request) {
+        // Draft saves also acquire their numbering row before document/task locks.
+        var redBillNo = numberingService.nextBillNo("materialIssue");
         var sourceRows = jdbcTemplate.queryForList("""
             SELECT id::text AS id, task_id::text AS "taskId"
             FROM production_material_issue
@@ -800,10 +796,10 @@ public class MaterialIssueAppService {
         if (sourceRows.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "只有已审核生产领料单可以红冲");
         }
+        quantities.lockExecutableTask(sourceRows.getFirst().get("taskId"));
 	        redReverseGuardService.assertNoNonVoidRedBill(BILL_TABLE, sourceRows.get(0).get("id"), "生产领料单");
 	        assertNoNonVoidMaterialScrap(sourceRows.get(0).get("id"), "红冲");
         assertNoNonVoidMaterialReturn(sourceRows.get(0).get("id"), "红冲");
-	        var redBillNo = numberingService.nextBillNo("materialIssue");
 	        var redRows = jdbcTemplate.queryForList("""
 	            INSERT INTO production_material_issue (bill_no, task_id, red_source_bill_id, status)
 	            VALUES (?, ?::uuid, ?::uuid, ?)
