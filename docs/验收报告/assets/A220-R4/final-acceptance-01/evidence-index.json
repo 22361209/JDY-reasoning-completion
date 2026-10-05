@@ -1,0 +1,39 @@
+{
+  "files": [
+    {
+      "source": "/tmp/a220-r4-final-adoption-review.md",
+      "path": "adoption-review.md",
+      "bytes": 4547,
+      "sha256": "ad2960a1adfdca2a00d9c974990bfa6c2bb62976b1b837413b10775fde4b0a9f"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r4/resume-final-01.json",
+      "path": "resume.json",
+      "bytes": 261,
+      "sha256": "07602759a4c6fed84fa329c633f5472ea69bf5ed67e5991a1b9a9190bce7ff91"
+    },
+    {
+      "source": "/tmp/a220-r4-final-resume-goal.json",
+      "path": "goal-resume.json",
+      "bytes": 1493,
+      "sha256": "1da9bd4e969a2977c15fb67b53bb2a47ce3451777509ddea175796f6f04d00af"
+    },
+    {
+      "source": "/tmp/a220-r4-final-goal-end.json",
+      "path": "goal-end.json",
+      "bytes": 1493,
+      "sha256": "878e308402657db9bc8f3ad95598a59756f11e21bff75fcfe579607223cf5663"
+    },
+    {
+      "source": "derived current requirements and immutable run evidence",
+      "path": "summary.json",
+      "bytes": 1844,
+      "sha256": "0c82dc98ee46db5b52520c6ed633ecc01b9218162418bb1a563983655f6ca031"
+    }
+  ],
+  "derivedChecksExcluded": [
+    "archive-check.json",
+    "docs-governance-final.json",
+    "docs-governance-final.log"
+  ]
+}

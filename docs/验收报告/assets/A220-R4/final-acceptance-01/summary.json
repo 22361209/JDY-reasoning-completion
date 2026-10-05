@@ -1,0 +1,49 @@
+{
+  "taskId": "A220-R4",
+  "packageAcceptanceStatus": "PASS",
+  "originalMainPackagesCompleted": 12,
+  "originalMainPackagesTotal": 18,
+  "mainA220Status": "NOT_ACCEPTED",
+  "resumedAt": "2026-10-05T23:50:34.967887+00:00",
+  "archivedAt": "2026-10-05T23:52:46.935453+00:00",
+  "resumeElapsedSeconds": 131.968,
+  "baseHead": "50690817a3151df5e931ab56b6b020fb0bb91004",
+  "sourceEvidence": [
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/summary.json",
+      "sha256": "eec7abcab126095d011a1b6cb822017cf1f4a973d537f57d61be8633747815ed"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/roles/result.json",
+      "sha256": "8ee957266d02f79def04b0b7f2e5394b1efc5bf1177b06ccca4bd9618cd4eed8"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/implementation/parent-result.json",
+      "sha256": "69092ce55928d56fccae3b639aed0420a844bc405c5b992e98e2ee5aebe3161b"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/reviews/business-evidence-review.md",
+      "sha256": "16066153c41aabb45012643c651b7a10b94e9fdb65a2d6cad99e05a1f22c4370"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/reviews/cleanup-evidence-review.md",
+      "sha256": "566686ad685e062d234e2cc0966b20e4df1fd5514c9f4de46aeb9cc835611c6a"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/archive-check.json",
+      "sha256": "6f46c8a282200b2ee71d3ac2847076cb204f2966a5da7b19cbb3566e32f4ee5f"
+    }
+  ],
+  "newBusinessRuns": 0,
+  "unchangedEvidenceNotRepeated": true,
+  "priorFailuresUnchanged": true,
+  "commitsUsedBeforeSave": 1,
+  "plannedCommitOrdinal": 2,
+  "maxCommits": 10,
+  "fullUsed": 0,
+  "fullAllowed": 0,
+  "goalTokensAtResume": 83270257,
+  "goalTokensAtArchive": 83335298,
+  "goalTokensDelta": 65041,
+  "tokenBudget": null
+}

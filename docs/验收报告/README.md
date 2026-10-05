@@ -1,6 +1,6 @@
 ---
-reportCount: 273
-reportFileListSha256: 5d9d9cbf3c3e903d80501c16a547d4bbf237ad587e4f089e9aa8a02ff5208cd5
+reportCount: 274
+reportFileListSha256: be6100dfb88b0af14bf6274812b07d53ddba697a5e286372c7e868f1b0f85649
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5d9d9cbf3c3e903d80501c16a547d4bbf237ad587e4f089e9aa8a02ff5
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R4 作废岗位独立草稿最终验收](验收报告-A220-R4-作废岗位独立草稿最终验收-20261006.md)：原要求与当前源码/R5完整证据相符，验收通过；历史FAIL保持，不重复无变化门禁。
 
 - [A220-R5 岗位回归查询合并与完整收尾](验收报告-A220-R5-岗位回归查询合并与完整收尾-20261006.md)：28组/97断言及全部自动收尾PASS，976调用余48；R4/R1/主A220待依次恢复验收。
 

@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "exitCode": 0,
+  "logSha256": "a66d3113b938f4a437c88055e3059238bf869d1b251555bcbd68d1e2d373e45e",
+  "priorAttempt": {
+    "ok": false,
+    "error": "Documentation governance check failed:\n- active task must contain ## 目标\n",
+    "resolution": "Rename current task heading to required ## 目标; original evidence unchanged."
+  }
+}
