@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-05T21:55:10.879616+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "baseHead": "428d81034e630782dda7bd30275d519dd87dab29",
+  "scriptSha256": "3875d594e2ab89fca59c0ced6e630e771cd9909d33f93cef5d39b4b462642ab7",
+  "scope": "A220-R3 bounded first() checkbox clear; full original 28-role entry, real cross-domain RA transitions, unchanged permission/CSV/PDF/cleanup. No full gate."
+}

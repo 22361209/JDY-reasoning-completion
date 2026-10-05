@@ -1,0 +1,80 @@
+{
+  "kind": "A220-owned-identities-closed",
+  "runId": "131ac27b3bb34e929bbbfe1d67d74ddc",
+  "controllerPid": 54818,
+  "claimEpoch": 2,
+  "businessCommitReceiptSha256": "e07ff2179c988283e94eaf7ca069beeb969933b06474d0aa410cfbcfb0e5169d",
+  "actors": [
+    {
+      "userId": "cce8ef6c-ceb3-4f16-9230-72343bcb1c13",
+      "closed": true,
+      "principalDeleted": false,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "e361d6f9-6968-4c01-92d4-aa1464113eda",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "47c8c2ad-09b2-4c58-8586-cd1efcd8eae7",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "798b3ab0-0b4e-43e1-bbef-4ce25bc6a10c",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "f662bfe0-1f1b-4381-8906-bc9c045cdf2b",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "f1e1dc13-9081-4b4c-8f04-fc52007373fb",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "c9a5f20d-ec43-499b-9122-a221a6bf1657",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    },
+    {
+      "userId": "1694a9e3-264a-44a5-945b-0d2cd4690bf0",
+      "closed": true,
+      "principalDeleted": true,
+      "absent": false,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 2
+    }
+  ],
+  "residue": [
+    {
+      "userId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "state": "CLOSED",
+      "activeCount": 0
+    }
+  ]
+}

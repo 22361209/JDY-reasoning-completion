@@ -1,0 +1,160 @@
+{
+  "kind": "A220-owned-business-commit",
+  "runId": "131ac27b3bb34e929bbbfe1d67d74ddc",
+  "snapshotSha256": "e51b53a3441174f44f3d573afd8a8118c25cb9fafad393b9f185405f781cbcc1",
+  "authorizationSha256": "8108d4be9c424facf35d7ffddf1959d3a264710ff0bc0e5560d62afe8a33f214",
+  "claimVerifierSha256": "16e7d8e55a321bfa8e4d104539868f36d599bff59f9c6d5be1e5892c99d77480",
+  "rowIds": {
+    "inv_stock_txn": [
+      "41d64b97-c3d3-4fd7-9fdc-a7ead4f63c00",
+      "42095859-8ba0-45d7-b264-324b7d4574d8",
+      "6b6e3c61-60e6-4d96-8d17-06cd82ad88a7",
+      "a9dae05e-9e06-447e-8888-d1ab1b5320d0"
+    ],
+    "inv_stock_opening": [],
+    "inv_stock_balance": [
+      "e32e6730-c3f1-419c-9743-06ebfdc711c9"
+    ],
+    "production_material_issue_line": [],
+    "production_material_issue": [],
+    "production_task_material_snapshot": [
+      "d9c71dda-2cd5-4d3a-9fc1-816baa8ad991"
+    ],
+    "production_task": [
+      "65dd6e01-1689-4b32-9773-c63c37269c61"
+    ],
+    "prod_bom_line": [
+      "eafb560d-0dd6-4fc4-890e-144c0bcba9e7"
+    ],
+    "prod_bom": [
+      "d43ed10b-4ac9-4c59-8d1e-c5f71945a2ca"
+    ],
+    "other_stock_in_line": [
+      "30a8ba85-c513-40b9-ae5c-9757e49aa4f0",
+      "35c15047-ee70-48a4-9c19-13105a52347c",
+      "5df34dcb-4466-4867-989e-6059b7bdc421",
+      "a426e07c-ec21-4bb0-b88a-86cc95a3e8db"
+    ],
+    "other_stock_in": [
+      "4f52c48b-ec3e-4330-a99f-67202a8416b5",
+      "988248d7-0882-486e-a60d-82e4e9d5db03",
+      "db96698d-391a-46f5-a86e-20a56cbaf001",
+      "f8a222d7-4867-4b2e-bd3b-7b46a7a4e680"
+    ],
+    "sales_order_line": [
+      "099631f4-2391-4fa4-91a4-662abdf6c925",
+      "73992599-bf47-477e-8c90-11a83884d92b",
+      "b9dc54a9-cb3a-42e8-806a-0277cce944fe"
+    ],
+    "sales_order": [
+      "15ef78a7-2f94-47ac-9f53-0723d80f9322",
+      "7207baf4-669c-47b6-ac10-5b06adf4ad31",
+      "d7c2cae3-90c8-423f-bd53-d404e7ac3c53"
+    ],
+    "purchase_order_line": [
+      "117f0fdf-9c1d-44bd-9d7c-19294bfb9360",
+      "d35cfe81-d1c9-4fc1-a66a-c47275ca40cd",
+      "e0cf5f20-8642-44c7-9a55-c303de5118c9",
+      "fd8df0d8-c11c-4064-bc9f-ccbcd7a49c0f"
+    ],
+    "purchase_order": [
+      "5769b74a-81d1-47f3-acb5-b125882c6560",
+      "6873d453-3dce-4057-9f8c-47e6ce9ab02b",
+      "af63497b-5255-476c-b721-1e247ba00d64",
+      "f6444997-9dc3-474a-a8dd-a735c9655676"
+    ],
+    "ar_receivable": [],
+    "ap_payable": [],
+    "md_product": [
+      "81fb8e56-1bdf-440a-9392-06bf2440d488",
+      "fddca4b3-7469-40ad-acb6-1f347200b6bc"
+    ],
+    "md_customer": [
+      "a569afe9-c820-4b5f-8a3d-d0f56d9f8bf1"
+    ],
+    "md_supplier": [
+      "c35434b4-f95d-4655-8657-9c367c9ba5e8"
+    ],
+    "document_number_sequence": [
+      "007b7bc5-a745-4fc0-9002-7d6c8458c48c",
+      "24ed48ca-72cd-43c3-a8fb-05951ba3dfc9",
+      "54dac83f-447c-4809-9eee-3aaf31983880",
+      "e1a48968-cd45-48b2-84c2-0c897ff63e50"
+    ],
+    "sys_operation_log": [
+      "05f22516-687b-459e-a802-225bdc5e9898",
+      "0ba30ed4-036f-4844-a7ee-35ee930bf73b",
+      "0bfaafcc-562c-4396-b738-2daf8b579904",
+      "1017099f-b482-44ca-836c-8454488b4531",
+      "14a96968-6ac1-4cc4-8df6-3d81434d68e4",
+      "161e8f52-6457-4849-afc8-fdfa62561f9d",
+      "181104f9-b509-496b-975b-086f8bbb4064",
+      "18e9817a-a88e-4a9b-835f-264d1fb7d02a",
+      "1c3b163e-db80-448d-b548-05bc894fb25d",
+      "1d9dcbec-7ce7-4b9d-93ed-50302274a58d",
+      "28aa8da8-87ed-4978-8d1f-c60f5cc9db62",
+      "2947d74f-176d-420c-b386-d55a3b24b1ab",
+      "2c9245bb-e70b-40b0-8876-4c79f0693cf7",
+      "2f35be51-63ea-4966-9bf1-ac94b43c35eb",
+      "33b45579-7210-4e91-8bf7-8bbb74776cc8",
+      "34a4fef7-c27b-4d7f-87aa-daa94ba968df",
+      "3f69e710-5bb8-4654-b3fb-1078c96f7aa4",
+      "40c7595f-9913-4c16-99d8-32f17df80f82",
+      "45e97f15-86e9-4c79-bf04-16e041c785c7",
+      "477f6cb5-446a-426c-a232-d0b025951e8f",
+      "480711df-f354-4ac0-97d5-c99ab284e524",
+      "49c61d14-6036-454a-b80a-37dfb46055b5",
+      "4b4c2a9a-52a4-480c-adfe-c42e86e8291e",
+      "4eb7f491-a310-4dd9-b0f1-4170fba1be33",
+      "4f7507d1-aefe-45a4-a743-eb60c2d4ffa0",
+      "56803c0b-d889-4524-9612-5c3cde50ac4e",
+      "593c2353-f803-43d8-860b-5d3abdc1888f",
+      "5a92ef05-9d01-49b3-bf01-df94bcb8d739",
+      "5cddddb1-1157-4913-8584-ffdec2c010d0",
+      "623b5e95-64c6-4afe-9cf7-555103c0b6e6",
+      "6cfff1a1-6628-43bd-861d-a91b95df0957",
+      "6f247a15-c9bf-449b-9bcb-5ff7e12db117",
+      "70bbb507-160f-453b-8732-ce1441348ce0",
+      "74b30667-fe7c-4a9b-bee3-21f4fc57dd59",
+      "75d8255b-aafd-4a8d-9474-20a9617f9928",
+      "7aef57e8-dc98-43c9-b5b9-2bc9d669b83d",
+      "7b69b389-cabd-46c4-b5f1-55638437124f",
+      "7bdac672-f017-4401-a99e-382b19d25fe6",
+      "7c8c76be-4f28-4378-a5a1-9d9deae0d5cb",
+      "820cd85e-c3a1-4239-928c-ca22fd027b69",
+      "93caa421-7f33-4205-a832-d4d449a7adb0",
+      "9ebdf82b-5b41-4615-b71a-5b65fb747505",
+      "a30b07f0-5dfa-4861-a4fd-1fe33647ac43",
+      "a7db08fb-4545-49f7-b2d2-7e63c2ec6e03",
+      "ae0e88ea-6cde-4125-b6e9-57719802fe8f",
+      "b84e799a-3916-4dfc-9d69-f5ddacca280d",
+      "bc292266-a062-491d-afee-eaa5d6bd6a89",
+      "bcc1cdcf-1e00-4778-9e74-add8661587d9",
+      "c0b26c02-d5e4-493b-a576-d313dfc34f28",
+      "c36993e6-d73e-467d-8d86-ba1adf220353",
+      "c7311216-1050-4ec6-aebf-8957bc4880a4",
+      "c8c96c50-bed6-4f06-8c2d-e2f47ba898dc",
+      "d2b12a27-8e4e-435e-8504-b9463282ebd0",
+      "d7493730-0b35-4169-99b6-6cc154b31aed",
+      "d907d52b-7590-4552-adf2-d637315b7c34",
+      "da7c30e6-3e89-4fbd-8fd8-a965acc4f7f4",
+      "df0d5c5a-cf81-4696-8618-a1c416c252b4",
+      "ea33c5e6-8bda-4d43-bfd0-ad7c9c600774",
+      "ebcb055d-50b5-4cce-bab0-45c3f7344cac",
+      "ec29fcfa-f3a5-47a0-8dbb-7c42ad8c5e35",
+      "ec5a7f6e-6cae-4c34-8b36-6e3edf116c0d",
+      "f629998a-c123-4f8a-9286-0026477eaf58",
+      "f79e07f7-ac64-4fe1-9e54-fb32bad1eb93",
+      "f9152e58-1492-4bae-8a67-dee19b290938",
+      "f9e78fca-b187-4385-acb4-7ff15a36caef"
+    ]
+  },
+  "lockKey": {
+    "documentType": "otherStockIn",
+    "billNo": "QTRK000004",
+    "holderUserId": "c9a5f20d-ec43-499b-9122-a221a6bf1657"
+  },
+  "deletedLockCount": 1,
+  "externalUnchanged": true,
+  "allRowsDeleted": true
+}

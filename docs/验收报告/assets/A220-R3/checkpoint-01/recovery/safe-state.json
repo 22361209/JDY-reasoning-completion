@@ -1,0 +1,28 @@
+{
+  "runId": "131ac27b3bb34e929bbbfe1d67d74ddc",
+  "originalRunStatus": "FAIL",
+  "parentSummaryPublished": false,
+  "fence": [
+    {
+      "userId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+      "state": "CLOSED",
+      "activeCount": 0
+    }
+  ],
+  "restored": {
+    "ownedRoles": 0,
+    "ownedPermissions": 0,
+    "ownedGrants": 0,
+    "ownedAccount": 0,
+    "ownedSchema": 0,
+    "publicTables": 105,
+    "originalProtected": true,
+    "originalPublicLogs": true,
+    "originalAdmin": true,
+    "originalAccountInventory": true,
+    "containersUnchanged": true
+  },
+  "finalCommitSha256": "b44311d9e8fe48cd2e4178b7bbd803e80360fd6dac3e989a0d9f00ba25d624bb",
+  "finalAuthorizationSha256": "9d8c6a03177fc2b38316c29396df8857d7d2d63e429d894a04f4173d968ef49d",
+  "releaseSourceSha256": "086c6faee842a4fb8071a810d6cb83a4b96c817b29fa0c34c57cba1202c925fd"
+}

@@ -1,0 +1,12 @@
+{
+  "startedAt": "2026-10-05T21:50:46.515627+00:00",
+  "finishedAt": "2026-10-05T21:50:46.547830+00:00",
+  "command": [
+    "node",
+    "--check",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "exitCode": 0,
+  "sourceSha256": "3875d594e2ab89fca59c0ced6e630e771cd9909d33f93cef5d39b4b462642ab7",
+  "scope": "Syntax only; actual cross-domain acceptance remains pending."
+}

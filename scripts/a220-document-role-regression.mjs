@@ -376,7 +376,9 @@ async function createRoles(fixture) {
 async function matrixRA(fixture, config) {
   const role = ownedRoles.find(item => item.key === 'RA');
   await openAdminPermissionPage(); await page.getByTestId(`role-permission-role-${role.code}`).click();
-  for (const checkbox of await page.locator('[data-testid^="permission-check-"]:checked').all()) await checkbox.uncheck();
+  const checked = page.locator('[data-testid^="permission-check-"]:checked');
+  const checkedCount = await checked.count();
+  for (let index = 0; index < checkedCount; index++) await checked.first().uncheck();
   await page.getByTestId(`permission-check-${config.group}.read`).check();
   await page.getByTestId(`permission-check-${config.group}.audit`).check();
   assert.equal(await page.locator('[data-testid^="permission-check-"]:checked').count(), 2);

@@ -1,0 +1,13 @@
+{
+  "kind": "A220-failed-suite-recovered",
+  "runId": "131ac27b3bb34e929bbbfe1d67d74ddc",
+  "originalRunStatus": "FAIL",
+  "parentSummaryPublished": false,
+  "auxiliaryActorsAbsent": true,
+  "ownedResourcesAbsent": true,
+  "artifactsRestored": true,
+  "residueFree": true,
+  "signedLedgerRemoved": true,
+  "canonicalLockRelocated": true,
+  "recoveredDirectoryPrivatelyRetained": true
+}
