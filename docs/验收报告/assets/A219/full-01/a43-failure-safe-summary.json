@@ -1,0 +1,248 @@
+{
+  "runId": "571b08b32eb64b00a91afee52070b361",
+  "script": "scripts/a43-operation-log-export-regression.mjs",
+  "entrySha256": "1c45c37bfa3ee522b87f096cb3b9f95923cbf6fca121e09aeea8a1c924268a50",
+  "parentResultSha256": "23d498b4fc6c34a16ec5715deafeb7cb1fef11876ef8e7ec5e6cf9921f954ac1",
+  "childStartedAt": "2026-10-05T14:40:22.560Z",
+  "childFinishedAt": "2026-10-05T14:52:07.749Z",
+  "durationMs": 705189,
+  "status": 1,
+  "error": "Error: A43 UI list did not produce the exact response: page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"",
+  "stderrSha256": "7c641926f3a15e94d789394a31f3d8b0c29dd44577e93547fca704c211ad2c2d",
+  "requestCount": 5,
+  "responseCount": 5,
+  "networkFailureCount": 0,
+  "network": [
+    {
+      "kind": "requests",
+      "method": "GET",
+      "status": null,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "scope": "current"
+      },
+      "operatorMatchesRunActor": null
+    },
+    {
+      "kind": "requests",
+      "method": "GET",
+      "status": null,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "scope": "current",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": null
+    },
+    {
+      "kind": "requests",
+      "method": "GET",
+      "status": null,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": true
+    },
+    {
+      "kind": "requests",
+      "method": "GET",
+      "status": null,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": true
+    },
+    {
+      "kind": "requests",
+      "method": "GET",
+      "status": null,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": true
+    },
+    {
+      "kind": "responses",
+      "method": null,
+      "status": 200,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "scope": "current"
+      },
+      "operatorMatchesRunActor": null
+    },
+    {
+      "kind": "responses",
+      "method": null,
+      "status": 200,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "scope": "current",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": null
+    },
+    {
+      "kind": "responses",
+      "method": null,
+      "status": 200,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": true
+    },
+    {
+      "kind": "responses",
+      "method": null,
+      "status": 200,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": true
+    },
+    {
+      "kind": "responses",
+      "method": null,
+      "status": 200,
+      "path": "/api/lists/operation-log-list",
+      "query": {
+        "keyword": "",
+        "page": "1",
+        "pageSize": "200",
+        "view": "header",
+        "module": "SALES",
+        "action": "RED_REVERSE",
+        "targetType": "sales_out",
+        "actorType": "USER",
+        "scope": "current",
+        "dateFrom": "2026-10-05",
+        "dateTo": "2026-10-05",
+        "columnFilters": "{\"status\":{\"operator\":\"等于\",\"value\":\"成功\"}}"
+      },
+      "operatorMatchesRunActor": true
+    }
+  ],
+  "invocation": {
+    "runId": "571b08b32eb64b00a91afee52070b361",
+    "childScript": "scripts/a43-operation-log-export-regression.mjs",
+    "available": true,
+    "bytes": 633811,
+    "sha256": "da235ce08ef4866af982867005a3b4442f230dbfff3b78d9c3c40fa76cbdaf5d",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 655,
+      "active": 655,
+      "completed": 655,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 85,
+        "redis-cli": 570,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "originalChildResultAvailable": false,
+  "excludedGenericResult": {
+    "ok": true,
+    "runId": "27aa5f06-0866-43e6-9ad7-45d755d6bf3e",
+    "generatedAt": "2026-07-16T11:36:25.557Z",
+    "completedAt": "2026-07-16T11:36:35.579Z"
+  },
+  "evidenceLimits": [
+    "The current generic A43 result is an older baseline restored by the standard parent; it cannot prove this child cleanup.",
+    "The exact response filter required a nonempty current red bill number; all recorded UI list requests had empty keyword.",
+    "Late default-preset application is a source-supported hypothesis, not a runtime-proven cause in this original run."
+  ]
+}

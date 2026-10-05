@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-05T15:05:09.785883+00:00",
+  "fileCountExcludingIndex": 6,
+  "files": [
+    {
+      "file": "a43-current-readonly-inspection.json",
+      "sha256": "6f8f66598096ce0c1d9dc6444d5cec49da08e844afceefa303fc50e66aa520b4",
+      "bytes": 926
+    },
+    {
+      "file": "a43-failure-diagnosis.md",
+      "sha256": "9ae5e2cc2aff6a7d730e3032bc15687f53713e131eefd0f3196de1fd9c23026c",
+      "bytes": 8174
+    },
+    {
+      "file": "a43-failure-safe-summary.json",
+      "sha256": "8c50ed38d7bb6a57937317d1e56a4c64ce67de762f7cf04e6cbc4930e875110b",
+      "bytes": 7287
+    },
+    {
+      "file": "independent-evidence-checks.json",
+      "sha256": "1ffc078f0aa652ea331afa97e560ec52df4cdbdba8ef24a51e2f9893e06e135c",
+      "bytes": 1897
+    },
+    {
+      "file": "independent-review.md",
+      "sha256": "0bdf5db2404386fa9a6133e51ecfc1f29b8d74f162033a326d353696ad8709ca",
+      "bytes": 6952
+    },
+    {
+      "file": "safe-summary.json",
+      "sha256": "dae6c9fabf98a8901e5aa48cf274f9ea9d67370d8b3b1d774a7af077979f63a4",
+      "bytes": 19256
+    }
+  ],
+  "jsonParsed": true,
+  "sensitivePatternFindings": [],
+  "sourcePolicy": "Exact copies of new safe evidence; independent read-only inspection removes privateDirectory and binds its script SHA. No raw parent/preflight/session or missing child result reconstructed.",
+  "review": "independent-review.md"
+}

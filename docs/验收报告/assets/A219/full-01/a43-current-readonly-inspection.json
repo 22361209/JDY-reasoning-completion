@@ -1,0 +1,20 @@
+{
+  "runId": "571b08b32eb64b00a91afee52070b361",
+  "inspectedAt": "2026-10-05T14:56:06.921681+00:00",
+  "readOnly": true,
+  "parentResultSha256": "23d498b4fc6c34a16ec5715deafeb7cb1fef11876ef8e7ec5e6cf9921f954ac1",
+  "containersPinned": true,
+  "suiteLockAbsent": true,
+  "tableCount": 105,
+  "nonzeroMarkerCounts": {},
+  "knownMarkerRowCount": 0,
+  "redisPrimaryKeysInspected": 0,
+  "ownedPrimarySessionCount": 0,
+  "knownMarkerRedisKeyCount": 0,
+  "originalChildResultAvailable": false,
+  "limits": [
+    "Run identity is bound from the exact parent stderr username. The original child result was restored to an older baseline and is unavailable.",
+    "Current marker and session-owner absence does not reconstruct historical child cleanup receipts or unknown orphan expiry keys without the original session identifiers."
+  ],
+  "inspectionScriptSha256": "b40bad0e4cf130768593cdb7a409bd13cf27edf84fbce72c0fad13d4b2417f3d"
+}

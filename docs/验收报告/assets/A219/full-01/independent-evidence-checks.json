@@ -1,0 +1,95 @@
+{
+  "source_sha": {
+    "intent.json": true,
+    "result.json": true,
+    "parent-result.json": true
+  },
+  "current_manifest_sha": true,
+  "run_bound": true,
+  "head_bound": true,
+  "preflight_clean": true,
+  "postflight_clean": true,
+  "selection": {
+    "intent_equals_parent": true,
+    "selected": 171,
+    "unique": 171,
+    "prefix": true,
+    "remaining_equals": true,
+    "pass": 35,
+    "fail": 1,
+    "fail_names": [
+      "scripts/a43-operation-log-export-regression.mjs"
+    ]
+  },
+  "safe_result_exact": true,
+  "fail_fast": [
+    false,
+    false
+  ],
+  "full_allowance": [
+    1,
+    1,
+    1
+  ],
+  "closure_exact": true,
+  "identity_cleanup_exact": true,
+  "failure_hash_bound": true,
+  "failure_fields_exact": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "network": {
+    "requests": 5,
+    "responses": 5,
+    "failures": 0,
+    "all_empty_keyword": true,
+    "statuses": [
+      200,
+      200,
+      200,
+      200,
+      200
+    ]
+  },
+  "safe-summary.json": {
+    "copy_keys_same": true,
+    "changed_keys": "set()",
+    "omitted_verify_keys": []
+  },
+  "a43-failure-safe-summary.json": {
+    "copy_keys_same": true,
+    "changed_keys": "set()",
+    "omitted_verify_keys": []
+  },
+  "a43-current-readonly-inspection.json": {
+    "copy_keys_same": false,
+    "changed_keys": "set()",
+    "omitted_verify_keys": [
+      "privateDirectory"
+    ]
+  },
+  "readonly_receipts": {
+    "metadata_exit": 0,
+    "counts_exit": 0,
+    "metadata_tables": 105,
+    "counts_tables": 105,
+    "same_table_names": true,
+    "sum": 0,
+    "nonzero_count": 0,
+    "private_summary_same": true
+  },
+  "readonly_sql_sha_match": {
+    "metadata": true,
+    "counts": true
+  },
+  "durations": {
+    "wrapper_ms": 1115186,
+    "child_ms": 705189,
+    "activation_to_end_seconds": 38735.744425,
+    "reported_goal_delta_tokens": 7356472,
+    "reported_goal_delta_seconds": 29996
+  }
+}
