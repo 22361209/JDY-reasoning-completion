@@ -1,0 +1,185 @@
+{
+  "kind": "A220-R2-actual-calculation-check",
+  "startedAt": "2026-10-05T21:30:21.829Z",
+  "finishedAt": "2026-10-05T21:30:21.842Z",
+  "status": "PASS",
+  "sourceSha256": "bb56660443390ee4cbdcca95aaab013d334ad75c857013a0ba6fe9044d71a4d1",
+  "baseSourceSha256": "66e53c9087ddb146de6103332d93a57a22674e532d58fe1b4ab8aa8f1ec28885",
+  "onlyAddedLine": 1,
+  "total": 28,
+  "checks": [
+    {
+      "type": "salesOrder",
+      "action": "audit",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "salesOrder",
+      "action": "audit",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "salesOrder",
+      "action": "audit",
+      "quantity": "nan",
+      "passed": true
+    },
+    {
+      "type": "salesOrder",
+      "action": "audit",
+      "quantity": "nonzero-txn-rejected",
+      "passed": true
+    },
+    {
+      "type": "salesOrder",
+      "action": "reverse",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "salesOrder",
+      "action": "reverse",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "salesOrder",
+      "action": "reverse",
+      "quantity": "nan",
+      "passed": true
+    },
+    {
+      "type": "salesOrder",
+      "action": "reverse",
+      "quantity": "nonzero-txn-rejected",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "audit",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "audit",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "audit",
+      "quantity": "nan",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "audit",
+      "quantity": "nonzero-txn-rejected",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "reverse",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "reverse",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "reverse",
+      "quantity": "nan",
+      "passed": true
+    },
+    {
+      "type": "purchaseOrder",
+      "action": "reverse",
+      "quantity": "nonzero-txn-rejected",
+      "passed": true
+    },
+    {
+      "type": "otherStockIn",
+      "action": "audit",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "otherStockIn",
+      "action": "audit",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "otherStockIn",
+      "action": "audit",
+      "quantity": "nan",
+      "passed": true
+    },
+    {
+      "type": "otherStockIn",
+      "action": "reverse",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "otherStockIn",
+      "action": "reverse",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "otherStockIn",
+      "action": "reverse",
+      "quantity": "nan",
+      "passed": true
+    },
+    {
+      "type": "materialIssue",
+      "action": "audit",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "materialIssue",
+      "action": "audit",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "materialIssue",
+      "action": "audit",
+      "quantity": "nan",
+      "passed": true
+    },
+    {
+      "type": "materialIssue",
+      "action": "reverse",
+      "quantity": "positive",
+      "passed": true
+    },
+    {
+      "type": "materialIssue",
+      "action": "reverse",
+      "quantity": "zero",
+      "passed": true
+    },
+    {
+      "type": "materialIssue",
+      "action": "reverse",
+      "quantity": "nan",
+      "passed": true
+    }
+  ],
+  "limits": [
+    "Extracted actual numeric calculation, not full module or real business execution.",
+    "Exact file-minus-one-line equals HEAD preserves every original strict stock, permission and cleanup assertion.",
+    "Existing browser FAIL remains; real 28-role run remains assigned to A220-R1/A220."
+  ]
+}

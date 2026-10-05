@@ -302,6 +302,7 @@ async function confirmDocumentWrite(fixture, config, action, receipt, billNo) {
     if (['audit', 'reverse'].includes(action)) {
       const qty = before[config.lineTable].filter(item => item[config.foreignKey] === id).reduce((sum, line) => sum + Number(line.qty), 0);
       delta = (config.documentType === 'otherStockIn' ? 1 : config.documentType === 'materialIssue' ? -1 : 0) * qty * (action === 'audit' ? 1 : -1);
+      if (Object.is(delta, -0)) delta = 0;
       if (config.documentType === 'materialIssue') {
         const prior = before.production_task_material_snapshot.find(item => item.task_id === fixture.task.id && item.line_no === 1);
         const current = rows.production_task_material_snapshot.find(item => item.id === prior.id); assert.equal(Number(current.issued_qty), Number(prior.issued_qty) - delta);

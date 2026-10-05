@@ -1,6 +1,6 @@
 ---
-reportCount: 268
-reportFileListSha256: 6db8453d19db8f065bf2ccd085cfd0f0e6d7daa9ebff7662509ce9cf236e223b
+reportCount: 269
+reportFileListSha256: c3485d8c092cb6320119e04cf7e26dbe0e43ed5296063ba78c0ebd4f3d70a6a0
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 6db8453d19db8f065bf2ccd085cfd0f0e6d7daa9ebff7662509ce9cf23
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R2 岗位库存断言负零规范](验收报告-A220-R2-岗位库存断言负零规范-20261006.md)：一行修正与28项纯数值检查通过，原严格校验保持；四域真实岗位继续归A220-R1/A220。
 
 - [A220-OUT-01 整单下载与浏览器失败检查点](验收报告-A220-OUT-01-整单下载与浏览器失败检查点-20261006.md)：112直接合同与构建通过，销售R真实下载/打印通过，岗位3/28因既有负零断言失败；后续数据恢复与锁释放完成，本依赖未验收。
 
