@@ -660,6 +660,13 @@ async function exerciseDomain(fixture, name, config) {
     }
     await deniedWrites(fixture, config, actor, actions, draft, audited);
     if (roleKey === 'RC' || roleKey === 'ADMIN') working = await makeDraft(fixture, config, actor, `${name}-${roleKey}`);
+    let disposalDraft = null;
+    if (roleKey === 'RD' && ['otherStockIn', 'materialIssue'].includes(config.documentType)) {
+      disposalDraft = await makeDraft(fixture, config, fixture.admin, `${name}-RD-fresh`);
+      assert.notEqual(disposalDraft.id, working.id);
+      assert.equal(rowByBill(fixture.expected, config, disposalDraft.billNo).status, 'DRAFT');
+      assert(!fixture.expected.inv_stock_txn.some(item => item.source_bill_id === disposalDraft.id), 'RD disposal draft must have no stock history');
+    }
     await browserSetup(actor); await readMatrix(fixture, config, actor, actions, draft);
     if (roleKey === 'EMPTY') {
       const priorRequests = new Set(browserRequests.keys()); await directAppEntry(config, draft.billNo); await drainClients();
@@ -667,7 +674,7 @@ async function exerciseDomain(fixture, name, config) {
       assert.equal(await page.getByTestId(`${config.test}-bill-no`).count(), 0); await capture(fixture, `${name}-EMPTY`, actor, []);
       result.matrix.push({ domain: name, role: roleKey, ok: true, forbiddenAppEntry: true });
     } else {
-      const target = ['RC', 'RA', 'RV', 'RD', 'ADMIN'].includes(roleKey) ? working : draft;
+      const target = disposalDraft || (['RC', 'RA', 'RV', 'RD', 'ADMIN'].includes(roleKey) ? working : draft);
       await openDocument(config, target); const expectedButtons = await buttons(config, actions, roleKey === 'RV' ? 'AUDITED' : 'DRAFT');
       await blockedHandlers(fixture, config, actions); await capture(fixture, `${name}-${roleKey}`, actor, actions);
       if (roleKey === 'R' || roleKey === 'ADMIN') { await outputUi(fixture, config, actor, target, roleKey); await openDocument(config, target); }

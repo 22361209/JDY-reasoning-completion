@@ -1,0 +1,9 @@
+{
+  "exitCode": 0,
+  "checkedAt": "2026-10-05T23:13:06.057411+00:00",
+  "previousAttempt": {
+    "exitCode": 1,
+    "error": "current snapshot must name the active task",
+    "fix": "restore exact active task title in docs09 current item"
+  }
+}

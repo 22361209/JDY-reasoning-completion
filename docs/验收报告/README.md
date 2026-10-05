@@ -1,6 +1,6 @@
 ---
-reportCount: 271
-reportFileListSha256: d00ac708f8b631d19c9a2916b908dbee0986333377557c5f39acf896cbdcb9b3
+reportCount: 272
+reportFileListSha256: 6556bb11531b3f2571b3fc206dd2afa9a075362f0de8339f049aa28e381ce53c
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: d00ac708f8b631d19c9a2916b908dbee0986333377557c5f39acf896cb
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R4 独立作废草稿与调用额度检查点](验收报告-A220-R4-独立作废草稿与调用额度检查点-20261006.md)：28组业务通过，完整入口因1024调用耗尽仍FAIL；自有残留精确恢复，R4/R1/主A220均待验收。
 
 - [A220-R3 跨域权限矩阵清空与安全恢复](验收报告-A220-R3-跨域权限矩阵清空与安全恢复-20261006.md)：三域RA修复直接验收通过；完整入口FAIL18/28保留，残留精确恢复/锁释放，R1及A220未完成。
 

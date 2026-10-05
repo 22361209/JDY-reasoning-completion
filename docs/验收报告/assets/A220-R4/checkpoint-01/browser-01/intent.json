@@ -1,0 +1,13 @@
+{
+  "startedAt": "2026-10-05T22:32:04.717090+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "baseHead": "f6b1cf2f0c300aad2ae7784df0ffa5f71d29a7ca",
+  "scriptSha256": "c0ea249e9a36a6b1e1e8fcca5989deb366ab9ec62edd72b8c160ce79cfff6e7c",
+  "scope": "A220-R4 fresh never-posted RD drafts for inventory and material issue; complete original 28-role entry; unchanged product rules, permissions, CSV/PDF and cleanup. No full gate."
+}

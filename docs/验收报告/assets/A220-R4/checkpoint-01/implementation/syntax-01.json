@@ -1,0 +1,13 @@
+{
+  "taskId": "A220-R4",
+  "startedAt": "2026-10-05T22:29:25.664273+00:00",
+  "endedAt": "2026-10-05T22:29:25.702718+00:00",
+  "command": [
+    "node",
+    "--check",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "exitCode": 0,
+  "scriptSha256": "c0ea249e9a36a6b1e1e8fcca5989deb366ab9ec62edd72b8c160ce79cfff6e7c",
+  "output": ""
+}

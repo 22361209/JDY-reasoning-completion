@@ -1,0 +1,9 @@
+- heading "首页工作台" [level=2]
+- paragraph: 当前账套：A220 a220_main ca63a2cf846003dc（A220-A220_MAIN-CA63A2CF846003DC / A220 owned A220-b9cbedfb63fe2e78 / 已初始化）
+- strong: 生产管理
+- text: "1"
+- button "BOM维护"
+- strong: 快捷应用
+- text: "2"
+- button "销售快速发起"
+- button "采购快速发起"

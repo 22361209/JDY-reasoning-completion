@@ -1,0 +1,2 @@
+﻿billNo,supplierCode,supplier,billDate,currency,status,inStatus,closeStatus,frozenStatus,qty,receivedQty,remainingQty,grossReceivedQty,returnedQty,netReceivedQty,pendingReviewQty,amount,priceTaxTotal,owner,auditStatus,closeStatusLabel,frozenStatusLabel,voidStatus
+CGDD000001,A220-b9cbedfb63fe2e78-SUP,A220-b9cbedfb63fe2e78供应商,2026-10-06,CNY,草稿,未入库,OPEN,NORMAL,1,0,0,0,0,0,0,1.00,1.00,A220-b9cbedfb63fe2e78,未审核,未关闭,未冻结,未作废

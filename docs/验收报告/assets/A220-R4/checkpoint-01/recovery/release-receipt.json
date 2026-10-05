@@ -1,0 +1,24 @@
+{
+  "kind": "A220-recovery-after-release-complete",
+  "runId": "cb63f00e68904f95910c9b1347065188",
+  "recoveryRunId": "30d4d30abd4141a89824c04aedede37b",
+  "originalRunStatus": "FAIL",
+  "originalParentPreserved": true,
+  "commitSha256": "135951b1b8491693468dd005560e57a8207c563f7d24fabf0dc91df9dfcb89ed",
+  "ownedResourcesAbsent": true,
+  "originalStateRestored": true,
+  "canonicalCoordinationLockReleased": true,
+  "restored": {
+    "ownedRoles": 0,
+    "ownedPermissions": 0,
+    "ownedGrants": 0,
+    "ownedAccount": 0,
+    "ownedSchema": 0,
+    "publicTables": 105,
+    "originalProtected": true,
+    "originalPublicLogs": true,
+    "originalAdmin": true,
+    "originalAccountInventory": true,
+    "containersUnchanged": true
+  }
+}

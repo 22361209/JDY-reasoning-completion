@@ -1,0 +1,13 @@
+{
+  "goal": {
+    "threadId": "01a0fd50-ce88-7c73-addd-3c855e9ab32b",
+    "objective": "在 /Users/linzhenyue/Projects/JDY 推理补完 按 docs/plans/erp-delivery-remediation.md 连续完成 A207—A224 全部18个整改/验收任务包，关闭 A204 的13组与 A205 的8组发现（按用户确认的首版范围），每次只激活一个正式任务包，独立review、必要后端/area/full门禁、真实可见页面验收、报告归档和本地commit；持续更新可见任务总表。已确认：新采购退货恢复原订单可入库，历史退货复核后处理，不做免费换货；在用物料冻结身份计量，参考价/默认仓供应商/预警/附件分级维护，历史单据不变；部分完工余料按冻结BOM及已审核完工量计算，关闭任务先恢复可操作状态，不扩实际耗用；备份每24小时保留30天并留存匹配应用版本，当前交付可迁移恢复包不声称独立介质灾备；最终本机独立验收账套四业务链与岗位验证、可运行版本和可见页面，不push不上线，不覆盖现有业务数据。保留历史报告与A194失败事实，通过当前可重建合同解决验证阻断。只有全部包真实验收完成才标记Goal完成；遵守每包预算和项目明确停止条件。",
+    "status": "active",
+    "tokensUsed": 81470067,
+    "timeUsedSeconds": 225505,
+    "createdAt": 1790962974,
+    "updatedAt": 1791239290
+  },
+  "remainingTokens": null,
+  "completionBudgetReport": null
+}

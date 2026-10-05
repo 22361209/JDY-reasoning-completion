@@ -1,0 +1,2 @@
+﻿billNo,sourceOrderNo,billDate,statusCode,status,amount,warehouse,auditStatus,closeStatusLabel,frozenStatusLabel,voidStatus
+SOUT000005,SCRW000001,2026-10-06,DRAFT,草稿,1.00,冲压区材料仓,未审核,未关闭,未冻结,未作废
