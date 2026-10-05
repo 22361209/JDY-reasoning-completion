@@ -1,0 +1,9 @@
+{
+  "taskId": "A220-R1",
+  "resumedAt": "2026-10-05T23:53:59.051171+00:00",
+  "baseHead": "cb476d0dfd30dff1e1e681240a8fa2817103dbd6",
+  "commitsUsed": 2,
+  "fullUsed": 0,
+  "adoptParent": "94eab217f400470789e798854f061741",
+  "adoptChild": "4c91ece72979ab5e"
+}
