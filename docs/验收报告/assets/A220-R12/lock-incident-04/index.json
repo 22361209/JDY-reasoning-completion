@@ -1,0 +1,599 @@
+{
+  "kind": "A220-R12 second selected FAIL and exact recovery checkpoint",
+  "createdAt": "2026-10-06T18:50:08.602190+00:00",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/actual-child-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/actual-child-result.json",
+      "sha256": "91a4abc5abe93644bf6aba2db847317935498effe1cad7d3cdeb09a342a6e9ea",
+      "bytes": 96515
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/actual-nine-png-visual-review-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/actual-nine-png-visual-review-safe.json",
+      "sha256": "1c7d979006c935f7fe86a0f0e3fd58e1134f15332ba97ba741448d239729f250",
+      "bytes": 3687
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/actual-parent-compact-summary.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/actual-parent-compact-summary.json",
+      "sha256": "d2cafea932b9a626a54345b2628ca2607efb2201849c7dc2f2aeb3a06becd2d1",
+      "bytes": 518
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/executed-close-wrapper.py",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/executed-close-wrapper.py",
+      "sha256": "4e6ed06a6139aa6901989b5a5c8f526a40a5fbebfca764aad9dc9984e3bf12ca",
+      "bytes": 10555
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/executed-main.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/executed-main.mjs",
+      "sha256": "2da87b0730b82f3963ae27daa97d1ae121fc7b4eb74f7e6935d1888cbc52e02d",
+      "bytes": 37945
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/executed-wrapper.py",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/executed-wrapper.py",
+      "sha256": "75dcd628f1892213e34463006f4905bfa6a50ec8926d1ec0f5bca16bc30c7006",
+      "bytes": 10986
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/failure-observation-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/failure-observation-safe.json",
+      "sha256": "5d80ae6d153efd133898c16aca943d93b8b93f455e0b916cd90255c2786d2888",
+      "bytes": 1585
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/frozen-plan.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/frozen-plan.json",
+      "sha256": "23b65c60517c8f529ebfcfefbe3f5426e6691f45adb2595ded990dc8af96adb4",
+      "bytes": 150674
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/frozen-readiness.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/frozen-readiness.json",
+      "sha256": "bd9eb9483f034ba6410e19568b9468bd71441eeefeb152a8c578ed7515828255",
+      "bytes": 936
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/frozen-task.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/frozen-task.md",
+      "sha256": "e48e475e04feb1d95ceafb66f45bf551dfd1a627091c03f59a6b82d28a9e56b4",
+      "bytes": 13471
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/incident-inspection-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/incident-inspection-safe.json",
+      "sha256": "79c03b01d36c71c6db0a326222b8e388a9967652b784f6b1065415ae1823c886",
+      "bytes": 1987
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/intent.json",
+      "sha256": "4e876147fd359debc6f490998617399cff1ee2b6f15eecfb8bf17625b78d51e0",
+      "bytes": 1202
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/original-lock-candidate-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/original-lock-candidate-safe.json",
+      "sha256": "f15f28158daa7de68a2c0842b92e88c93083b82e0d9fb5707dfb5d1224ee7fb2",
+      "bytes": 1000
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/process-identity.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/process-identity.json",
+      "sha256": "0ab98d7d54895168e2daac526e80634979348e5a466d42cf3bd6a6a8de7f7558",
+      "bytes": 104
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/process.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/process.json",
+      "sha256": "c39b54a8bee083deddfabf616e44a44ffcddf453bffb025511aaf350cfbf960d",
+      "bytes": 99
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/executed-wrapper.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/executed-wrapper.mjs",
+      "sha256": "dcbfd768b9a88f26f867629c82f4d4fddba547eb10617b3442ea550f3b8a800c",
+      "bytes": 18124
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/executor-review.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/executor-review.md",
+      "sha256": "268595f30cd98df6bd5c16af03bd1a6a2f8032fafe8ef134d0f7d14e6b5bbd98",
+      "bytes": 7774
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/plan-review.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/plan-review.md",
+      "sha256": "b519ea57b1f31aa28f8630228ccea45b127f79f46be64cdf552e77f5f67495ad",
+      "bytes": 10270
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-actor-closure-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-actor-closure-safe.json",
+      "sha256": "b90464261def4de6eff291187c9abce4f8835e01c04e9243ec0afcd0b7218242",
+      "bytes": 293
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-actor-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-actor-terminal.json",
+      "sha256": "03794725cb0f0dedcbbc9953095ea5aac507dc39d728076daa9dca71d948ab2a",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-app-restore-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-app-restore-terminal.json",
+      "sha256": "542f1e852c5244bc7425a884890b4151512c8d2bc1406b972f411987528c7e82",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-commit-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-commit-terminal.json",
+      "sha256": "5bcc587dbaabd38be83b4c7cd9ea0bf180871e8c4e4e0484408784def097b2f0",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-container-list-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-container-list-terminal.json",
+      "sha256": "92e22662357ad94d266dab147e0a01c0ba12b814476516fe19995b80e2ea3147",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-containers-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-containers-terminal.json",
+      "sha256": "a2689122563485f7e003e687f2c871464753878f645bca949b797acb722bb7f3",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-daemon-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-daemon-terminal.json",
+      "sha256": "0a655bd42ea9ffe3b5a13bf6356944a16bd38e6bb940be55f47dffd63f454c7e",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-resources-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-resources-safe.json",
+      "sha256": "2cdd1b01b8692cfe362eb0542cc164144f4e0156ac39612401d894d808957564",
+      "bytes": 134
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-rollback-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-rollback-terminal.json",
+      "sha256": "f692a05c8584ce5ab89ec26436948bceba27c6264976ca0a708709051b31e207",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-volumes-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-volumes-terminal.json",
+      "sha256": "8732f42eb2408e26e7432337bc659b28496aa4f18c08f0b95c78c0e99efcc432",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-after-wrong-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-after-wrong-terminal.json",
+      "sha256": "71fdff1bed8e4eaaf285eac8722ab810d8051f79371daab219f2884b09d38e9d",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-app-up-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-app-up-terminal.json",
+      "sha256": "6086744b58b13083010112fead39026e3d948b5b763ec944fca5b6243256f8d0",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-before-after-stop-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-before-after-stop-terminal.json",
+      "sha256": "936c7eed1fe4a0f68c6e39b5dcad04310fd48083c23dc677967b7e8d40e24db3",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-before-container-list-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-before-container-list-terminal.json",
+      "sha256": "bafd61ccb33516b0e2997de68f43c23d50ed914d3d5aa0f122fcf445a959eec9",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-before-containers-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-before-containers-terminal.json",
+      "sha256": "ca17e26c884ee05ad9c10e705bd152cca3db3fc8ca2b3d510395228ca1697a69",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-before-daemon-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-before-daemon-terminal.json",
+      "sha256": "0525581f2899fe894ad9e58f578b90adb580a34ac7711afbb131655aef738468",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-before-resources-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-before-resources-safe.json",
+      "sha256": "82b9b3d273b8b7de0c9d24bd723c61e16a00a2fb41c8a4f5221da154a6d2ae0b",
+      "bytes": 134
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-before-volumes-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-before-volumes-terminal.json",
+      "sha256": "9c7787eb3918a9f5cf68b844442bd016d83ec046f9b1044ded68c76d27fa54ad",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-business-after-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-business-after-safe.json",
+      "sha256": "6b6545f7e35fe25c89279cd3bd39c4e19c4b82d0ae28abe6f261e3bf603f5f6f",
+      "bytes": 296
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-canonical-release-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-canonical-release-safe.json",
+      "sha256": "63da193dd600fbe07e77e8dfa118370823e2afb4e04e8937091099570ab7bb92",
+      "bytes": 230
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-commit-intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-commit-intent.json",
+      "sha256": "a26edf7fc97f62500592be74bfd8de156727f3b41b444ff7bdcb7151cce1383a",
+      "bytes": 158
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-commit-receipt-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-commit-receipt-safe.json",
+      "sha256": "6b25f0f63e18e554c21757dbc864f9f50fc03cfc21c160fbc67580a28121f5f7",
+      "bytes": 203
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-cwd-5173-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-cwd-5173-terminal.json",
+      "sha256": "071824990a7c7efb74df9f6a75271445e9d137e7e12c65508be7f611496985cc",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-cwd-8080-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-cwd-8080-terminal.json",
+      "sha256": "368f9b46231e9bf230e05a8c3c45e0adc282f9e25fd4ea1619f92430c36e1979",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-db-client-check-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-db-client-check-terminal.json",
+      "sha256": "a3ec5dbc2635126b5389d95783bb189abc88288301993dd6d219579f2587dac9",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-intent.json",
+      "sha256": "2b84b0a2b199bff889babd18c74e3e606a273c119bfa8aeb33fa14ba0426713b",
+      "bytes": 578
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-listener-5173-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-listener-5173-terminal.json",
+      "sha256": "e00cff71f92a709fca0c2138267cd461b3e480d5c5bffa6ec63c367ce8ceff0b",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-listener-8080-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-listener-8080-terminal.json",
+      "sha256": "19135eaa95bd173fe482d8552239be28460486ec3e67c6a7d7b323d5d88ac2d1",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-port-5173-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-port-5173-terminal.json",
+      "sha256": "d1282b8980a6c73cd80de00992692e75c0a3d55971eeeaeca935167292b70d7a",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-port-8080-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-port-8080-terminal.json",
+      "sha256": "1ff93ce356fc5e0f25d7fb1ef029f9e5378b29dc28eb7f3bac514ca2ea80e6f1",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-pre-app-restore-clients-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-pre-app-restore-clients-terminal.json",
+      "sha256": "6b922fcf52bf719937d2e0f3832091a5904de266a58af81885c07d8fb6c4c47c",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-pre-app-restore-container-list-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-pre-app-restore-container-list-terminal.json",
+      "sha256": "ff64e3972ab90635d5d3452893f170f1bc9b5fe5cb1d50136251fc39c9e6be31",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-pre-app-restore-containers-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-pre-app-restore-containers-terminal.json",
+      "sha256": "c7e5de4549119830899393afcb9ea512f7059d2bd1b3892ea2be7c78b96f5175",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-pre-app-restore-daemon-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-pre-app-restore-daemon-terminal.json",
+      "sha256": "f01a3003376cae2d922badac5ee67f392750d761ac2835872bd5b61d281cd0b2",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-pre-app-restore-resources-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-pre-app-restore-resources-safe.json",
+      "sha256": "8326e463a35f6dde4919274a54a03680e3d381007545e734baf629ac0c679c4f",
+      "bytes": 134
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-pre-app-restore-volumes-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-pre-app-restore-volumes-terminal.json",
+      "sha256": "a892b107a1db892f9f677d7a8213e02f0ae58348750067339fe1584842bac9eb",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-quiescence-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-quiescence-safe.json",
+      "sha256": "e98a70f21a6b5d12669702feb95a86c9d0aa79174ac7c44e3cc7abaf9681f311",
+      "bytes": 181
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-result-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-result-safe.json",
+      "sha256": "6b8cc601c799bc4895e07cc71a06bb21ffe213e9e70d158d32792d221a99b7fa",
+      "bytes": 527
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-rollback-intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-rollback-intent.json",
+      "sha256": "0778e6d1221ddac25fda02bbb0066a5a696f9cab77470d674acb678450b89b7b",
+      "bytes": 159
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-rollback-receipt-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-rollback-receipt-safe.json",
+      "sha256": "4cceac432dced9dc97b482380c7a635cc8e98ddd7677dcf13b2e017a89d3a4b6",
+      "bytes": 205
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-runtime-after-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-runtime-after-safe.json",
+      "sha256": "35ab713e1fc1f44d92487599f79d4ac944837c9abd90951f406361c5e241afca",
+      "bytes": 367
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-sql-commit-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-sql-commit-terminal.json",
+      "sha256": "f608a8f25cd77f33a2b10d007cc4d439cd6bacddb2ccc9b17e1e28167a4a5cfc",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-sql-rollback-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-sql-rollback-terminal.json",
+      "sha256": "00c6ef3f71e7f431c4cbb376f231990146faf379ca2d68ed4e0eb7b5c39fbe70",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-sql-wrong-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-sql-wrong-terminal.json",
+      "sha256": "5d8d09dc70e641d2911f283ea438447d851b3819610a4572694fdaf6fd29644f",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-02/recovery-wrong-intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-02/recovery-wrong-intent.json",
+      "sha256": "f4128d27290556efddb37af5ec5f2b0b653cf45b6054c7b837a4c91d6c9d4003",
+      "bytes": 159
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-app-down-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-app-down-terminal.json",
+      "sha256": "60e15cb1a2ff7334f5b6d8f688b04ab350d75aab607d5d6f1a78b34786aec931",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-before-after-stop-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-before-after-stop-terminal.json",
+      "sha256": "fbd495775e8c9cac9c6f49d4f43ad4ed94b2ca998a9d8225c032e69b78a27697",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-before-container-list-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-before-container-list-terminal.json",
+      "sha256": "9e7138cc5ff69c119c6e05d3195649fe99c6e4b11f0a870966b1c16b7a2ba062",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-before-containers-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-before-containers-terminal.json",
+      "sha256": "69f6b5f0b60e49545a2d1c5cf08efa0405b12214adb94352d8f9a00d76732755",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-before-daemon-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-before-daemon-terminal.json",
+      "sha256": "0c18b7a2b93484cb7030d68b74d7568cddfec897cb0c6bd38094b787503e23b8",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-before-resources-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-before-resources-safe.json",
+      "sha256": "20070624a2efe1b84e165ea645f58085c7e67866c8ca97d21b9080819f532c9b",
+      "bytes": 134
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-before-volumes-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-before-volumes-terminal.json",
+      "sha256": "8da95cf8496c5813bb9da4d74c34c9561b2d4ebc16889a7e2f165b08b4816a23",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-db-client-check-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-db-client-check-terminal.json",
+      "sha256": "3359d0e5a20ec0945d4b581b481200cdb34bc5d3959d0f5bf1af1f05b6a80a8c",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-failure-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-failure-safe.json",
+      "sha256": "a635ed07ff4abe0c27f0a119481bce05f0f84baf9c19d659feccf903d6880085",
+      "bytes": 327
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-first-executed-wrapper.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-first-executed-wrapper.mjs",
+      "sha256": "82577a799586cddccda5d906f482fc67eac9a9376bc00b52ed64736b422c82d5",
+      "bytes": 17380
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-first-executor-review.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-first-executor-review.md",
+      "sha256": "119f5745a394e0e892354f036640698f3ee5ca064e0e1b1d67102b21bd37381c",
+      "bytes": 8610
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-first-pre-mutation-refusal-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-first-pre-mutation-refusal-safe.json",
+      "sha256": "3e3d946a889ae5eb4f3b1caccfef44af9184c533d3fb35a3472acbfeb853e403",
+      "bytes": 742
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-intent.json",
+      "sha256": "c7996b96d5cf81ebca525f13692f4e7eae81f11dbc3e52b7fe7dd8cdd65d7948",
+      "bytes": 408
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-plan-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-plan-safe.json",
+      "sha256": "3164705f1f8df88c94b08f764e0443af9fe7c33120a79962394d8f35345555b6",
+      "bytes": 3447
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-port-5173-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-port-5173-terminal.json",
+      "sha256": "7b355b8be236a6e7087c6cc451e791a7c036b8ea0aa05b6fc90e3447a5b628ee",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-port-8080-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-port-8080-terminal.json",
+      "sha256": "0894f43bdb80991669c456cc9559ca9447aac481ae8b680efc6fe17cc2995514",
+      "bytes": 295
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/recovery-result-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/recovery-result-safe.json",
+      "sha256": "c95bfbc0eb0a776818a48969d9b45e7dbee55536f93e25fa55cd12daacf19eb9",
+      "bytes": 527
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/retained-owner-diagnostic-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/retained-owner-diagnostic-safe.json",
+      "sha256": "397a1931a8509bdb5b3f4c768c6552be40211319dd1e162097ebc51326526686",
+      "bytes": 1118
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/runtime-before-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/runtime-before-safe.json",
+      "sha256": "82a767a3d3a92dc174dad9c66f925e2b535f3aef15d964b50337631e71fc4022",
+      "bytes": 675
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/terminal.json",
+      "sha256": "6ca4d16e9fff937056e7224a08d0ea22772b94dc1a4752c4a315e9f63eee7153",
+      "bytes": 152
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/selected-02/wrapper-failure-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-02/wrapper-failure-safe.json",
+      "sha256": "6bff6d4fe1452a6b6200722559c8e178b29ec1a9bee3cf75301b55c1aa1abd21",
+      "bytes": 147
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/review/a220-r12-selected-02-failure-diagnosis.md",
+      "source": "/tmp/a220-r12-selected-02-failure-diagnosis.md",
+      "sha256": "210f56d60586fe3f555c2da7e9c352b1bb945d226e6dc86980ff39bf1472bb17",
+      "bytes": 10944
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/review/a220-r12-owned-ui-lock-design.md",
+      "source": "/tmp/a220-r12-owned-ui-lock-design.md",
+      "sha256": "dcfffae98249bf0af8008ebcd22af100d89f15f2048aface03b26230e61f4552",
+      "bytes": 11055
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/review/a220-r12-selected-02-recovery-plan-review.md",
+      "source": "/tmp/a220-r12-selected-02-recovery-plan-review.md",
+      "sha256": "b519ea57b1f31aa28f8630228ccea45b127f79f46be64cdf552e77f5f67495ad",
+      "bytes": 10270
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/review/a220-r12-selected-02-recovery-executor-02-review.md",
+      "source": "/tmp/a220-r12-selected-02-recovery-executor-02-review.md",
+      "sha256": "268595f30cd98df6bd5c16af03bd1a6a2f8032fafe8ef134d0f7d14e6b5bbd98",
+      "bytes": 7774
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/review/a220-r12-selected-02-recovery-closure-review.md",
+      "source": "/tmp/a220-r12-selected-02-recovery-closure-review.md",
+      "sha256": "83ee1111116250240fb59ecb522211eefb5ba73c7d707deabfdd5057c13024fa",
+      "bytes": 9411
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-quote-tab-own-fixture-isolation-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-quote-tab-own-fixture-isolation-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "9f93e8527824331df6b7b145a16b71f433b87d7e0f886da3522b0501200a0e8d",
+      "bytes": 95803
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-a112b-header-sparse-fill-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-header-sparse-fill-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "36f20ee6121b623d43610cc8a70cbfea8e7978164389c457c40c9b6e16a8dd39",
+      "bytes": 97546
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-a112b-header-deterministic-row-scroll-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-header-deterministic-row-scroll-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "0f7a613d9072056181bbbb106db34a20502b05df65a933ed76d77a91ab32ef07",
+      "bytes": 214484
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-a112b-header-independent-column-resize-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-header-independent-column-resize-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "f0e7296b5e77a13892fb52c0b20e2e72b7ef20c6c84ed549bfe0cc6ad94dd0ae",
+      "bytes": 210793
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-a112b-tab-state-preserved-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-tab-state-preserved-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "d8dfc49f7c887207bc89c9f1af169f6d679af805f4810fcf5cdb1a19fddacbdb",
+      "bytes": 108466
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-a112b-new-line-blank-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-new-line-blank-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "1108a890f0970e01b98e7e2bf564197f6c85942384f621cfec226b76a355f6c1",
+      "bytes": 93333
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-list-filter-alignment-no-seq-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-list-filter-alignment-no-seq-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "2935834feb06ba23057bd873e98704a6f2aa53885fa66625d13a376cdc02c731",
+      "bytes": 191022
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-entry-stock-columns-horizontal-scroll-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-entry-stock-columns-horizontal-scroll-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "6f0846867002cf3b65f1923f686870a62f26f2a67ca7488d05bd2992629fe750",
+      "bytes": 115551
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/lock-incident-04/screenshots/a112-entry-filter-alignment-seq-kept-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-entry-filter-alignment-seq-kept-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "437956d840d5eed959b8a3732b6fdc92d334c42d5f5db1eb674e87a468439e82",
+      "bytes": 111457
+    }
+  ],
+  "standardFullRunsUsed": 2,
+  "rawPrivateMaterialCopied": false,
+  "selectedPassed": false,
+  "actualRecoveryPassed": true,
+  "originalFailuresPreserved": true
+}

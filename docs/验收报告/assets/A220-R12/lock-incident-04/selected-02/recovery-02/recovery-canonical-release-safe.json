@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "canonicalAbsent": true,
+  "originalOwnerBytesUnchanged": true,
+  "relocatedAfterCompleteBusinessActorAndRuntimeProof": true,
+  "originalLatestUnchanged": true,
+  "originalFailedLedgerPreservedPrivately": true
+}

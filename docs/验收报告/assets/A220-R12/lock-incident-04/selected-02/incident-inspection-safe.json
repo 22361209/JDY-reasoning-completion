@@ -1,0 +1,59 @@
+{
+  "taskId": "A220-R12",
+  "kind": "Read-only actual selected-02 incident graph; no recovery writes",
+  "parentRunId": "36e0a47620884609a4520ac055dce932",
+  "childRunId": "108b6ed6-8a53-4926-a5ad-37840464459e",
+  "checkedAt": "2026-10-06T18:29:34.240434+00:00",
+  "sourceSha256": "edc4f988762b7166f4193c0792f1d915d3add2d45badbb3c6ada54444b9fda4a",
+  "snapshotSha256": "01f1e9ed299fbc0dfea69bd396d62c2cc08a18dadf8da769c98cd1512d68a494",
+  "frozenStateSha256": "bdc33ad477ccb7ad5776c60242016aef86ba6773a769a35231a0e11434db918b",
+  "contextMatchesOriginal": true,
+  "protectedMismatchTables": [
+    "doc_edit_lock",
+    "sys_user",
+    "sys_user_account_set",
+    "sys_user_role"
+  ],
+  "protectedOriginalTablesMatched": 101,
+  "ownedGraphCounts": {
+    "sales_order": 25,
+    "sales_quote": 1,
+    "doc_edit_lock": 2,
+    "inv_stock_txn": 1,
+    "delivery_notice": 1,
+    "sales_order_line": 26,
+    "sales_quote_line": 1,
+    "delivery_notice_line": 1
+  },
+  "actorId": "ca2891a3-4413-4ece-9746-652b4f71504f",
+  "actorUsername": "r_a112_76202570a7c7696d",
+  "actorDisabled": true,
+  "actorSessionAbsent": true,
+  "actorRoles": 0,
+  "actorGrants": 0,
+  "actorScopes": 0,
+  "actorLogs": 0,
+  "lockRows": [
+    {
+      "documentType": "deliveryNotice",
+      "billNo": "FHTZD000426",
+      "holderUserId": "ca2891a3-4413-4ece-9746-652b4f71504f",
+      "holderUsername": "r_a112_76202570a7c7696d",
+      "acquiredAt": "2026-10-06T18:25:07.575239+00:00",
+      "expiresAt": "2026-10-06T18:55:07.575239+00:00"
+    },
+    {
+      "documentType": "salesOrder",
+      "billNo": "XSDD000842",
+      "holderUserId": "ca2891a3-4413-4ece-9746-652b4f71504f",
+      "holderUsername": "r_a112_76202570a7c7696d",
+      "acquiredAt": "2026-10-06T18:25:06.675604+00:00",
+      "expiresAt": "2026-10-06T18:55:06.675604+00:00"
+    }
+  ],
+  "originalLockCount": 37,
+  "currentOriginalLockCount": 0,
+  "allCreateAuditReceiptsComplete": true,
+  "cleanupCommitAttempted": false,
+  "unknownLatchNotReset": true
+}

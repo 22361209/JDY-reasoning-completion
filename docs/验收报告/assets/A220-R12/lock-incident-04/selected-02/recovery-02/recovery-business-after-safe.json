@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "exactOwnedBusinessRowsRemoved": 56,
+  "exactOwnedLocksRemoved": 2,
+  "originalExpiredLocksRestored": 37,
+  "originalLockDigestMatched": true,
+  "protected105CurrentCASMatched": true,
+  "reservationReleased": 8,
+  "numberingPreserved": true,
+  "balanceMetadataAdvanced": true
+}

@@ -1,0 +1,9 @@
+{
+  "pid": 2539,
+  "code": 0,
+  "signal": null,
+  "physicalChildTerminal": true,
+  "stdoutSha256": "3918afccdb51f531107ccd3eff3f5d88c487fac51d81a4957972eb52bcffc6ff",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "endedAt": "2026-10-06T18:40:22.815Z"
+}

@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-10-06T18:46:21.335Z",
+  "pid": 2987,
+  "planSha256": "3164705f1f8df88c94b08f764e0443af9fe7c33120a79962394d8f35345555b6",
+  "executorSha256": "dcbfd768b9a88f26f867629c82f4d4fddba547eb10617b3442ea550f3b8a800c",
+  "canonicalDev": 16777230,
+  "canonicalInode": 147205779,
+  "originalOwnerUnchanged": true,
+  "recoveryClaimAcquired": true,
+  "oneTargetCommit": true,
+  "noNewSuite": true,
+  "priorPreMutationRefusalPreserved": true,
+  "priorRefusalSha256": "3e3d946a889ae5eb4f3b1caccfef44af9184c533d3fb35a3472acbfeb853e403",
+  "pythonBytecodeDisabled": true
+}

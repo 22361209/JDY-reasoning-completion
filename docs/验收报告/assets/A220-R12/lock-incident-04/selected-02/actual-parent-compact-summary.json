@@ -1,0 +1,20 @@
+{
+  "ok": false,
+  "tier": "full",
+  "resultTier": "full-only-a112-table-core-scroll-regression",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a112-table-core-scroll-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a112-table-core-scroll-regression.mjs"
+    ]
+  },
+  "total": 0,
+  "expectedTotal": 1,
+  "badCount": 2,
+  "skipped": 1,
+  "resultPath": "verification/regression-tier-full-only-a112-table-core-scroll-regression-latest.json"
+}

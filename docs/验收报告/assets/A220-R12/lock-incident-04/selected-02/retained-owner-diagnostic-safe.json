@@ -1,0 +1,26 @@
+{
+  "runId": "36e0a47620884609a4520ac055dce932",
+  "parentPid": 59764,
+  "state": "cleanup",
+  "ownerSha256": "1cec9a666d308ac5d48ac0f66e398d6f0bce3d26bbcf5776efcbb01e0095d142",
+  "lockDevice": 16777230,
+  "lockInode": 147205779,
+  "diagnostic": {
+    "suiteCleanupClosed": true,
+    "suiteCleanupOk": true,
+    "childProcessGroupClosed": true,
+    "auxiliaryFixturesClosed": false,
+    "processOwnershipComplete": true,
+    "dockerLeaseClosureComplete": true,
+    "executionIntegrityComplete": true,
+    "secretResidueFree": true,
+    "secretScanOk": true,
+    "secretScanError": "",
+    "secretScanChangedFiles": 10,
+    "secretScanResidueCount": 0,
+    "postflightOk": true,
+    "postflightError": "",
+    "setupError": "regression auxiliary fixture closure failed for scripts/a112-table-core-scroll-regression.mjs: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine; regression active-child fixture closure failed: isolated regression identity cleanup failed; isolated regression identity retained in disabled quarantine",
+    "terminationSignal": null
+  }
+}

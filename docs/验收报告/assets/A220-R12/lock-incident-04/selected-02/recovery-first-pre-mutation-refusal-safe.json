@@ -1,0 +1,16 @@
+{
+  "ok": false,
+  "recoveryElapsedSeconds": 2.104,
+  "phase": "fresh-complete-quiescence",
+  "reason": "dev-down Python import generated a new untracked pyc; strict-clean refused before target SQL",
+  "generatedPath": "scripts/__pycache__/erp-isolated-runtime.cpython-311.pyc",
+  "generatedArtifactSha256": "b8895478ac137cded8209ba900f9bebd273ecac3be33e90f2b91ada3852d52a7",
+  "exactGeneratedArtifactPreservedPrivatelyBeforeRemoval": true,
+  "original1048SourceHashesUnchanged": true,
+  "completeCurrent105SnapshotAfterStopUnchanged": true,
+  "targetWrongRollbackCommitAllNotAttempted": true,
+  "cleanupCommitAttempted": false,
+  "appsCurrentlyStopped": true,
+  "canonicalRecoveryClaimRetained": true,
+  "noOriginalFailureRewritten": true
+}

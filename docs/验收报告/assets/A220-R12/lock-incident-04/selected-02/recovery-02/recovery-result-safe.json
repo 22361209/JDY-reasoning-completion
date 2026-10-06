@@ -1,0 +1,19 @@
+{
+  "taskId": "A220-R12",
+  "ok": true,
+  "parentRunId": "36e0a47620884609a4520ac055dce932",
+  "childRunId": "108b6ed6-8a53-4926-a5ad-37840464459e",
+  "elapsedSeconds": 27.295,
+  "phase": "atomic-original-lock-relocation",
+  "commitAttempted": true,
+  "commitVerified": true,
+  "graphVerified": true,
+  "actorClosed": true,
+  "appsRestored": true,
+  "canonicalReleased": true,
+  "sqlPhysicalTerminal": true,
+  "originalFailedRunPreserved": true,
+  "standardFullRunsUsed": 2,
+  "noNewSuite": true,
+  "noNewStandardFull": true
+}

@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "kind": "Read-only exact original expired lock reconstruction candidate, no restore writes",
+  "rows": 37,
+  "typedPGDigestMatchesOriginalA112Baseline": true,
+  "digest": {
+    "count": 37,
+    "sha256": "4c760d438e4a51075b4216477014b30116e97ec9843b9c6b66a268cf29e80b08"
+  },
+  "allExpiredBeforeA112Baseline": true,
+  "olderPrivateSnapshotSha256": "c83d7f0aa51bca4fa2b26f4346c53f5ccac9039f9b04ae4535dd47cd026e7a9b",
+  "originalLocksCandidateSha256": "05e64c0b5b1dcfd0659654248c9b311ac59bdce8365a176e61c889b6576e73b3",
+  "otherUsersRolesAndGrantsMatchEarlierExactSnapshot": true,
+  "sharedPrincipalIdExcludedExplicitly": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+  "newActorIdExcludedExplicitly": "ca2891a3-4413-4ece-9746-652b4f71504f",
+  "boundary": "37 original expired rows exactly match child original lock digest. Other identities compare to earlier complete recovery snapshot; current parent controlled tombstone transition is explicit, not original child 105-table equality."
+}

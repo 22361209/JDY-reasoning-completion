@@ -1,0 +1,47 @@
+{
+  "ok": false,
+  "allPassed": false,
+  "safeToStartAnotherSuite": false,
+  "parentRunId": "36e0a47620884609a4520ac055dce932",
+  "childRunId": "108b6ed6-8a53-4926-a5ad-37840464459e",
+  "elapsedSeconds": 170.095173,
+  "parentPidAbsent": true,
+  "canonicalRetained": true,
+  "newFormalNotPublished": true,
+  "originalLatestPreserved": true,
+  "baseHead": "c017e68dc7fdf712177b6e60a10042254c8b61d8",
+  "sourcePinsUnchanged": true,
+  "actualWorkingTreeCleanVerified": true,
+  "originalCompactResult": {
+    "ok": false,
+    "tier": "full",
+    "resultTier": "full-only-a112-table-core-scroll-regression",
+    "continueOnFailure": false,
+    "scriptSelection": {
+      "mode": "selected",
+      "requestedScripts": [
+        "scripts/a112-table-core-scroll-regression.mjs"
+      ],
+      "scripts": [
+        "scripts/a112-table-core-scroll-regression.mjs"
+      ]
+    },
+    "total": 0,
+    "expectedTotal": 1,
+    "badCount": 2,
+    "skipped": 1,
+    "resultPath": "verification/regression-tier-full-only-a112-table-core-scroll-regression-latest.json"
+  },
+  "ownedCreated": 27,
+  "ownedAudited": 26,
+  "screenshots": 9,
+  "requestFenceClosed": true,
+  "originalOperationsPending": 0,
+  "cleanupCommitAttempted": false,
+  "unknownLatchRetained": true,
+  "businessCleanupComplete": false,
+  "auxiliaryFixturesClosed": false,
+  "standardFullRunsUsed": 2,
+  "noNewStandardFull": true,
+  "boundary": "Actual child UI assertions/screenshots complete, but overall FAIL. Parent compact total0/skip1 reflects rejected auxiliary closure; diagnostic child observation is not formal acceptance."
+}

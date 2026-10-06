@@ -1,0 +1,9 @@
+{
+  "terminal": "COMMIT",
+  "protectedTables": 105,
+  "ownedLocksDeleted": 2,
+  "businessRowsDeleted": 56,
+  "reservationReleased": 8,
+  "runOwnedRowsDeleted": 58,
+  "originalExpiredLocksRestored": 37
+}

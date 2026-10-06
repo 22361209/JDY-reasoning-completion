@@ -1,0 +1,88 @@
+{
+  "kind": "Root actual viewing of all nine original selected-02 PNGs; not overall business acceptance",
+  "childRunId": "108b6ed6-8a53-4926-a5ad-37840464459e",
+  "childResultSha256": "91a4abc5abe93644bf6aba2db847317935498effe1cad7d3cdeb09a342a6e9ea",
+  "all9ActuallyViewed": true,
+  "quoteIdentityActuallyVisible": "XSBJ000005",
+  "orderIdentityActuallyVisible": "XSDD000842",
+  "noticeIdentityActuallyVisible": "FHTZD000426",
+  "visibleStates": [
+    "quote isolated one row",
+    "sparse grid fills viewport to pagination",
+    "25 own order rows cause real overflow",
+    "bill number column widened",
+    "opened audited order retains its own two lines",
+    "new second line visibly blank",
+    "list filters align without sequence column",
+    "notice horizontal scroll exposes reservation/available stock and untaxed/taxed prices",
+    "entry filters align with sequence kept"
+  ],
+  "originalAllUIAssertionsCompleted": true,
+  "overallChildStillFalse": true,
+  "cleanupAndOriginalDataRecoveryStillRequired": true,
+  "assets": [
+    {
+      "path": "verification/playwright/a112-quote-tab-own-fixture-isolation-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "9f93e8527824331df6b7b145a16b71f433b87d7e0f886da3522b0501200a0e8d",
+      "bytes": 95803,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-a112b-header-sparse-fill-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "36f20ee6121b623d43610cc8a70cbfea8e7978164389c457c40c9b6e16a8dd39",
+      "bytes": 97546,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-a112b-header-deterministic-row-scroll-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "0f7a613d9072056181bbbb106db34a20502b05df65a933ed76d77a91ab32ef07",
+      "bytes": 214484,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-a112b-header-independent-column-resize-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "f0e7296b5e77a13892fb52c0b20e2e72b7ef20c6c84ed549bfe0cc6ad94dd0ae",
+      "bytes": 210793,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-a112b-tab-state-preserved-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "d8dfc49f7c887207bc89c9f1af169f6d679af805f4810fcf5cdb1a19fddacbdb",
+      "bytes": 108466,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-a112b-new-line-blank-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "1108a890f0970e01b98e7e2bf564197f6c85942384f621cfec226b76a355f6c1",
+      "bytes": 93333,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-list-filter-alignment-no-seq-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "2935834feb06ba23057bd873e98704a6f2aa53885fa66625d13a376cdc02c731",
+      "bytes": 191022,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-entry-stock-columns-horizontal-scroll-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "6f0846867002cf3b65f1923f686870a62f26f2a67ca7488d05bd2992629fe750",
+      "bytes": 115551,
+      "width": 1366,
+      "height": 710
+    },
+    {
+      "path": "verification/playwright/a112-entry-filter-alignment-seq-kept-20261006182340-108b6ed6-8a53-4926-a5ad-37840464459e.png",
+      "sha256": "437956d840d5eed959b8a3732b6fdc92d334c42d5f5db1eb674e87a468439e82",
+      "bytes": 111457,
+      "width": 1366,
+      "height": 710
+    }
+  ]
+}

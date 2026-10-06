@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "applicationStateSha256": "9772b7e4610194a998d92dc1749de661541f72169d9daa8347e6d1967575a3c7",
+  "isolatedRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "original8Containers11VolumesUnchanged": true,
+  "registeredAppCwdHealthFingerprintVerified": true,
+  "freshCompleteSnapshotAfterRestoreMatched": true
+}

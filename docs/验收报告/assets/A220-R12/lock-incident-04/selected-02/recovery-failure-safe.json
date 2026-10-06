@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "phase": "fresh-complete-quiescence",
+  "errorType": "AssertionError",
+  "down": true,
+  "commitAttempted": false,
+  "commitVerified": false,
+  "graphVerified": false,
+  "actorClosed": false,
+  "appsRestored": false,
+  "canonicalReleased": false,
+  "sqlPhysicalTerminal": true,
+  "noAutomaticReplay": true
+}

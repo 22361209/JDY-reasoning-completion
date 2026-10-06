@@ -1,0 +1,13 @@
+{
+  "mode": "run-unique-admin",
+  "cleaned": true,
+  "runtimeAccessCleaned": true,
+  "closed": true,
+  "principalDeleted": true,
+  "retainedDisabled": false,
+  "reusableTombstone": false,
+  "forcedRedisSessionCount": 0,
+  "operationLogSchemaCount": 1,
+  "errorCount": 0,
+  "diagnostics": []
+}

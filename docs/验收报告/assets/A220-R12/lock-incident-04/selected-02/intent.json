@@ -1,0 +1,32 @@
+{
+  "taskId": "A220-R12",
+  "kind": "A112 selected only, no additional standard full",
+  "baseHead": "c017e68dc7fdf712177b6e60a10042254c8b61d8",
+  "startedAt": "2026-10-06T18:22:43.882775+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "full",
+    "--only",
+    "scripts/a112-table-core-scroll-regression.mjs"
+  ],
+  "scripts": [
+    "scripts/a112-table-core-scroll-regression.mjs"
+  ],
+  "count": 1,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 2,
+  "wrapperSha256": "75dcd628f1892213e34463006f4905bfa6a50ec8926d1ec0f5bca16bc30c7006",
+  "planSha256": "23b65c60517c8f529ebfcfefbe3f5426e6691f45adb2595ded990dc8af96adb4",
+  "readinessSha256": "bd9eb9483f034ba6410e19568b9468bd71441eeefeb152a8c578ed7515828255",
+  "latestBefore": {
+    "exists": true,
+    "sha256": "3709515928b2c6a9c9aa53c49f90d3e35cc4995ff801fccc33f603b1a285a1e4",
+    "runId": "9aa37365600b45cd9c9435f1aa1bd18e"
+  },
+  "latestPath": "verification/regression-tier-full-only-a112-table-core-scroll-regression-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-r12-selected-private-02",
+  "noAutomaticRetry": true,
+  "newStandardFull": false,
+  "authorization": "existing_A220_R12_targeted_scope"
+}

@@ -1,0 +1,58 @@
+{
+  "taskId": "A220-R12",
+  "kind": "Specific selected-02 failed-run exact recovery candidate, not original run PASS",
+  "parentRunId": "36e0a47620884609a4520ac055dce932",
+  "childRunId": "108b6ed6-8a53-4926-a5ad-37840464459e",
+  "baseHead": "c017e68dc7fdf712177b6e60a10042254c8b61d8",
+  "safeToExecute": false,
+  "mutationExecuted": false,
+  "privateDir": "/tmp/a220-r12-selected-02-recovery-private",
+  "builderSha256": "fcc74870958b3da775a9010dbdb3568ebbe228ef32db3212f81cc657dbc00cfd",
+  "helperSha256": "9a25187b8645dbfc777415ce158bb69c80a174477638ccf0b64b199022efdc52",
+  "sourceInspectionSha256": "edc4f988762b7166f4193c0792f1d915d3add2d45badbb3c6ada54444b9fda4a",
+  "snapshotSha256": "01f1e9ed299fbc0dfea69bd396d62c2cc08a18dadf8da769c98cd1512d68a494",
+  "frozenStateSha256": "bdc33ad477ccb7ad5776c60242016aef86ba6773a769a35231a0e11434db918b",
+  "originalLockProofSha256": "f15f28158daa7de68a2c0842b92e88c93083b82e0d9fb5707dfb5d1224ee7fb2",
+  "originalLockCandidateSha256": "05e64c0b5b1dcfd0659654248c9b311ac59bdce8365a176e61c889b6576e73b3",
+  "ownedActor": {
+    "userId": "ca2891a3-4413-4ece-9746-652b4f71504f",
+    "username": "r_a112_76202570a7c7696d",
+    "displayName": "隔离回归系统管理员 a112"
+  },
+  "sql": {
+    "wrong": {
+      "sha256": "55ea51c91d8b931eff2881a7308eed90d8460e1315fbd6d0cba51a45eee61a7f",
+      "bytes": 79814
+    },
+    "rollback": {
+      "sha256": "f2abf462ae059487f37279882bf0604fd7b9596cf2ef273d76bb3901f6398440",
+      "bytes": 79818
+    },
+    "commit": {
+      "sha256": "819c2695c194c9e478c378f90c1309af605a1e45482c81b95b548aba1c52f0d9",
+      "bytes": 79814
+    }
+  },
+  "oneTargetCleanupCommit": true,
+  "ownedBusinessRows": 56,
+  "ownedLockRows": 2,
+  "originalExpiredLockRowsToRestore": 37,
+  "reservationReleased": 8,
+  "unknownOriginalRunNotRewritten": true,
+  "originalMissingLockBodyNotFabricated": true,
+  "original105EqualityBoundary": "101 direct original table digests match; original 37 lock rows exact typed digest reconstruct; other users/roles/grants prove earlier exact full snapshot except known parent tombstone/aux actor cleanup. Current 105 full protected CAS applied before and after, after doc lock digest restores original37.",
+  "executionPreconditions": [
+    "Independent review exact builder/SQL hashes/executor",
+    "Existing stale suite owner/dev/inode identity exact, process/docker ledgers physically closed; recovery claim acquired without changing original owner",
+    "Stop only registered apps, fresh complete snapshot/context/schema/105 protected and owned graph unchanged, DB external clients absent",
+    "Wrong balance CAS refuses and whole current snapshot unchanged; full ROLLBACK then snapshot unchanged",
+    "One COMMIT receipt and graph0/business56+ownedlocks2/original37 exact restored/8 reservation compensated; monotonic numbers and parent current tombstone preserved",
+    "Existing recoverIsolatedAdminSessionFixture on exact signed-ledger actor; exact other105 rows preserved and DB/Redis owned actor0",
+    "Restore registered apps/resource identities/health; then atomic relocation canonical with original owner unchanged; original failure/latest preserved"
+  ],
+  "standardFullRunsUsed": 2,
+  "noNewSuite": true,
+  "noNewStandardFull": true,
+  "inspectionSqlSha256": "3f94f65ae29ed38f3dc1b8a2054f0c5bbf3e8fcbaa58f9997df2bed9217b7cdd",
+  "originalCanonicalOwnerSha256": "1cec9a666d308ac5d48ac0f66e398d6f0bce3d26bbcf5776efcbb01e0095d142"
+}

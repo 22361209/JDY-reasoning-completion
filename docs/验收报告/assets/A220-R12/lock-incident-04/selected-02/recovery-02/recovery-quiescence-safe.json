@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "registeredAppsAbsent": true,
+  "dbOtherClients": 0,
+  "exactCompleteSnapshotMatched": true,
+  "actorDBRedisSessionsAbsent": true,
+  "sourcePinsUnchanged": true
+}
