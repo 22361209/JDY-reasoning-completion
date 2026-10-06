@@ -588,6 +588,11 @@ try {
         `regression child output descriptors outlived its process: ${script}`
       ].filter(Boolean).join("; ");
     }
+    emitChildResultDiagnostic({
+      runId, tier, script, result, suiteFixture,
+      credentialsPassword: credentials.password,
+      childReportedSecrets
+    });
     const completedChild = activeChild;
     try {
       await completedChild?.stopProcessLedgerMonitor?.();
@@ -741,7 +746,7 @@ try {
   }
 } catch (error) {
   setupError = error instanceof Error ? error.message : String(error);
-  console.error(`Regression suite setup failed before script execution: ${redactOutput(setupError, suiteFixture?.password || "", [...childReportedSecrets])}`);
+  console.error(`Regression suite execution or cleanup failed: ${redactOutput(setupError, suiteFixture?.password || "", [...childReportedSecrets])}`);
 } finally {
   if (activeChild) {
     captureChildInvocationEvidence(activeChild);
@@ -3488,19 +3493,71 @@ function startChildProcessLedgerMonitor(handle, persistLedger, persistFailure = 
   };
 }
 
+// This is an observation before parent cleanup, never an accepted script result.
+// Even diagnostic construction/output failure must leave the original cleanup path intact.
+function emitChildResultDiagnostic({
+  runId, tier, script, result, suiteFixture, credentialsPassword, childReportedSecrets
+}) {
+  const identity = {
+    event: "regression-child-result-observed",
+    diagnosticOnly: true,
+    acceptance: "pending-closure",
+    runId, tier, script
+  };
+  try {
+    const diagnostic = {
+      ...identity,
+      childStatus: Number.isInteger(result.status) ? result.status : null,
+      secretReportComplete: result.secretReportComplete === true,
+      outputPolicy: "withheld",
+      outputReason: "SECRET_REPORT_INCOMPLETE",
+      stdoutTail: "",
+      stderrTail: ""
+    };
+    if (diagnostic.secretReportComplete) {
+      const knownSecrets = [
+        ...childReportedSecrets,
+        ...(suiteFixture?.sensitiveArtifactValues?.() || []),
+        ...(result.sensitiveValues || [])
+      ];
+      diagnostic.stdoutTail = tail(redactOutput(result.stdout, credentialsPassword, knownSecrets));
+      diagnostic.stderrTail = tail(redactOutput(result.stderr, credentialsPassword, knownSecrets));
+      diagnostic.outputPolicy = "redacted-tail";
+      diagnostic.outputReason = null;
+    }
+    console.error(JSON.stringify(diagnostic));
+  } catch {
+    try {
+      console.error(JSON.stringify({
+        ...identity,
+        childStatus: null,
+        secretReportComplete: false,
+        outputPolicy: "withheld",
+        outputReason: "DIAGNOSTIC_UNAVAILABLE",
+        stdoutTail: "",
+        stderrTail: ""
+      }));
+    } catch {
+      // A closed diagnostic sink cannot skip the caller's mandatory cleanup.
+    }
+  }
+}
+
 function secretVariants(secret) {
   if (!secret) return [];
   return unique([
     secret,
     Buffer.from(secret).toString("base64"),
     Buffer.from(secret).toString("base64url"),
-    encodeURIComponent(secret)
+    encodeURIComponent(secret),
+    JSON.stringify(secret).slice(1, -1)
   ]).filter((value) => value.length >= 8);
 }
 
 function redactOutput(value, password, exactSecrets = []) {
   let redacted = String(value ?? "");
-  for (const secret of unique([password, ...exactSecrets].flatMap(secretVariants))) {
+  for (const secret of unique([password, ...exactSecrets].flatMap(secretVariants))
+    .sort((left, right) => right.length - left.length)) {
     redacted = redacted.replaceAll(secret, "[REDACTED_RUN_SECRET]");
   }
   return redacted
