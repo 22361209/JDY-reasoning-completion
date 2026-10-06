@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "assets": 24,
+  "documents": 6,
+  "findings": 0,
+  "diagnosticTailMatchesActualSafeChildResult": true,
+  "secretScope": "Available original runtime secrets/common encodings, private-key pattern, actual event tail JSON equals A200 result; original destroyed run passwords not claimed. Parent standard secret scan and reviewed collector/diagnostic contract are separate evidence.",
+  "checkedAt": "2026-10-06T05:04:08.722Z"
+}

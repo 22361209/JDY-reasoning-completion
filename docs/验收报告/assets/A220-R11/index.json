@@ -1,0 +1,161 @@
+{
+  "task": "A220-R11",
+  "runId": "bdf406bbc2574e3ca20fab28f0ef385f",
+  "status": "PASS",
+  "fullRuns": 0,
+  "selectedRuns": 1,
+  "scope": "Safe child diagnostics and one actual A200 invocation; not full or main acceptance. Original failed run unchanged.",
+  "files": [
+    {
+      "file": "diagnostics-tests.log",
+      "source": "/tmp/a220-r11-diagnostics-01.log",
+      "sha256": "9cc9da1f7e4f2f6b54c93cdeab9c9cef55c233ecc6ee691d022b5d63891e0821",
+      "bytes": 2136
+    },
+    {
+      "file": "suite-lock-contract.log",
+      "source": "/tmp/a220-r11-suite-lock-contract-01.log",
+      "sha256": "ca622500bea2051c00336bebab192522b95af679ab57a4b7349282b22c63cc55",
+      "bytes": 525
+    },
+    {
+      "file": "source-review.md",
+      "source": "/tmp/a220-r11-source-review.md",
+      "sha256": "bb667d08358ebbcc93ce8f69ba0a2138bed9970e099f04c2d89ec4d8cb2f2ac5",
+      "bytes": 4915
+    },
+    {
+      "file": "wrapper-review.md",
+      "source": "/tmp/a220-r11-wrapper-review.md",
+      "sha256": "0d02bde7255635bd92d6e7195b6358c57df8fef0805e94a5a04dfd7aab7031fd",
+      "bytes": 4571
+    },
+    {
+      "file": "executed-wrapper.py",
+      "source": "/tmp/a220-r11-actual-01/executed-wrapper.py",
+      "sha256": "ffb05136d825b5442cb06d85371a0e2005b21fde2f6b60b3931ce1c5d59ba0fb",
+      "bytes": 9586
+    },
+    {
+      "file": "observation-source.py",
+      "source": "/tmp/a220-r11-close-observation.py",
+      "sha256": "279b74c1758559e056e9d04493996b5b6fde3c7899dfd9e936828609079c542a",
+      "bytes": 4975
+    },
+    {
+      "file": "postcheck-source.mjs",
+      "source": "/tmp/a220-r11-postcheck.mjs",
+      "sha256": "2f97dfa89a3abe1b2ade2e272be678567804db43d170994bae63aa4085d79b90",
+      "bytes": 3833
+    },
+    {
+      "file": "final-review.md",
+      "source": "/tmp/a220-r11-final-review.md",
+      "sha256": "b19a14e9040267a89080989d81ff251440c13ac34199882369f9bf3ee48bed2c",
+      "bytes": 9144
+    },
+    {
+      "file": "intent.json",
+      "source": "/tmp/a220-r11-actual-01/intent.json",
+      "sha256": "171e30413e129bae3e3ddc90f3614d4f5dc3413c309c2391fcee1f2399e53b18",
+      "bytes": 146815
+    },
+    {
+      "file": "terminal.json",
+      "source": "/tmp/a220-r11-actual-01/terminal.json",
+      "sha256": "7dd4566ae755b06b5d13317d80fed2b1c9a70613c276f7f4e7991cd704233fbf",
+      "bytes": 475
+    },
+    {
+      "file": "completion.json",
+      "source": "/tmp/a220-r11-actual-01/completion.json",
+      "sha256": "bd620f7ee2825960e645b9abfff47d419ddb3828f9a3f228271990a4ccbc67f2",
+      "bytes": 949
+    },
+    {
+      "file": "process.json",
+      "source": "/tmp/a220-r11-actual-01/process.json",
+      "sha256": "9b8c397f8bd46d94be32a3da3d4d849b5b5e0bc8c7df972ebdad9c41ef053196",
+      "bytes": 70
+    },
+    {
+      "file": "process-identity.json",
+      "source": "/tmp/a220-r11-actual-01/process-identity.json",
+      "sha256": "e403efa2cea3884fead5984818c7dce9ebaa7fcfa5440ce9a1fe18a931e4aae1",
+      "bytes": 111
+    },
+    {
+      "file": "observation-safe.json",
+      "source": "/tmp/a220-r11-actual-01/observation-safe.json",
+      "sha256": "c9fb26305f2f55899a978d791d3328f848af825e7e6264011a85a95a4b891a1b",
+      "bytes": 1326
+    },
+    {
+      "file": "diagnostic-event-safe.json",
+      "source": "/tmp/a220-r11-actual-01/diagnostic-event-safe.json",
+      "sha256": "8eedbd0c5ed45f5017a9de69fc6ee687c1d07ca892441741023d4c1c6800237d",
+      "bytes": 2803
+    },
+    {
+      "file": "parent-result-safe.json",
+      "source": "/tmp/a220-r11-actual-01/parent-result-safe.json",
+      "sha256": "0bc1fe683e9e7244f7058d54b0c911881d202b5d27dc85b14554035872236f0f",
+      "bytes": 33045
+    },
+    {
+      "file": "a200-summary-safe.json",
+      "source": "/tmp/a220-r11-actual-01/a200-summary-safe.json",
+      "sha256": "536bb0944200e8f35ab99e0884c3f245fe6b821be7ab592b0630a57d5fdd3496",
+      "bytes": 2109
+    },
+    {
+      "file": "postcheck-safe.json",
+      "source": "/tmp/a220-r11-actual-01/postcheck-safe.json",
+      "sha256": "75e216ab9c7d831c3843ad7a5ca08396dc9420c69b93b38428f5c6b4bc6ca16d",
+      "bytes": 1074
+    },
+    {
+      "file": "runtime-before-safe.json",
+      "source": "/tmp/a220-r11-actual-01/runtime-before-safe.json",
+      "sha256": "a779f107da268d05a8d1ca7e356a571797f676f4cf8d0410b110378abc05a44d",
+      "bytes": 569
+    },
+    {
+      "file": "runtime-after-safe.json",
+      "source": "/tmp/a220-r11-actual-01/runtime-after-safe.json",
+      "sha256": "6fd7368485c0cbf17b2e1b235d5fe43998651e1950941e5d0b68cd2721349c33",
+      "bytes": 569
+    },
+    {
+      "file": "old-residue-before-safe.json",
+      "source": "/tmp/a220-r11-actual-01/old-residue-before-safe.json",
+      "sha256": "4da5d09014b9a5e5c94a151ca80e8514cad853230b273d2d34ac2a4fb977cc80",
+      "bytes": 105
+    },
+    {
+      "file": "a200-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-bc98c7ae1dad/result.json",
+      "sha256": "69465b30b5cb89acaef023ed6792d121295701d85b2df7cf90c89da6ea7a9eba",
+      "bytes": 2537
+    },
+    {
+      "file": "return-dom.txt",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-bc98c7ae1dad/return-dom.txt",
+      "sha256": "665442917c133773b74c8c142e2db45be66b99e868c98d495f7cf86289b54b1f",
+      "bytes": 4315
+    },
+    {
+      "file": "return.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a200/A200-bc98c7ae1dad/return.png",
+      "sha256": "ac0b6168be22aa70268f0ab9851e4c2be9c282fe6ad0efa0964c32fcc9b27ae0",
+      "bytes": 96563
+    },
+    {
+      "file": "archive-check.json",
+      "source": "/tmp/a220-r11-archive-check.json",
+      "sha256": "161b53c3e95f2d4dd72cfe024b48b6bf518603eea1cdf8904696f33ca0885312",
+      "bytes": 442,
+      "role": "receipt covering preceding 24 assets and 6 documents; self excluded"
+    }
+  ]
+}

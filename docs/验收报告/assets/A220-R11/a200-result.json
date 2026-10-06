@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "run": "A200-bc98c7ae1dad",
+  "startedAt": "2026-10-06T04:55:28.413Z",
+  "assertions": [
+    "匿名退料详情拒绝",
+    "财务角色拒绝 /api/production/material-returns/draft: 403",
+    "财务角色拒绝 /api/production/material-returns/missing/audit: 403",
+    "财务角色拒绝 /api/production/material-returns/missing/reverse: 403",
+    "财务角色拒绝 /api/production/material-returns/missing: 403",
+    "财务角色拒绝 /api/lists/material-return-form-list: 403",
+    "财务角色拒绝 /api/lists/material-return-source-selector: 403",
+    "财务角色拒绝 /api/documents/material-return/missing/export.csv: 403",
+    "实际领料审核扣库10并回写任务",
+    "正式表单固定来源物料和原仓",
+    "页面保存退料草稿不动账",
+    "页面审核退3：库存43、材料净已领7、任务3.5套、流水1",
+    "HTTP重复审核不重复过账: 200",
+    "详情保留来源UUID、单号及剩余7",
+    "库存收发明细可精确定位退料单及分录",
+    "退料CSV输出包含实际材料",
+    "退料PDF输出有效",
+    "页面审核后可退数量刷新为7",
+    "来源行追溯打开原生产领料单",
+    "正式列表显示已审核退料",
+    "页面反审核恢复库存、净已领及套数，保留正反流水",
+    "保存、审核、反审核均记录真实操作员审计日志",
+    "独占业务夹具已清理",
+    "本轮全部主记录、单据分录、库存流水/余额与编辑锁零残留"
+  ],
+  "cleanup": true,
+  "runResultPath": "verification/a200/A200-bc98c7ae1dad/result.json",
+  "fixtureRecovery": {
+    "path": "verification/a200/A200-bc98c7ae1dad/fixture-recovery.json",
+    "sha256": "dd583452ef64f348b0e1ca85db8bc23dcf648bf80a96d6a16526da8953d582ad"
+  },
+  "issueOwnership": {
+    "path": "verification/a200/A200-bc98c7ae1dad/issue-ownership.json",
+    "sha256": "7c6148a0af4eb9262ffbe8ad469f88a682a28c834806a7782fb490daddefdcb2"
+  },
+  "returnOwnership": {
+    "path": "verification/a200/A200-bc98c7ae1dad/return-ownership.json",
+    "sha256": "6f193c6407c34fd6513f76254f7461ecd32554fb0d8b88c1e16c5581c39a2fce"
+  },
+  "clientsClosed": true,
+  "requestsDrained": true,
+  "cleanupSnapshot": {
+    "path": "verification/a200/A200-bc98c7ae1dad/business-before-cleanup.json",
+    "sha256": "d071a5c7e12477a300472229be28520d4b264a5f037b92bc6d428dbbd2e46ae7"
+  },
+  "businessRestored": true,
+  "seedAttempted": true,
+  "recoveryRetained": true,
+  "recoveryRequired": false,
+  "completedAt": "2026-10-06T04:56:27.418Z"
+}

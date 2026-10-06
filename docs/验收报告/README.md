@@ -1,6 +1,6 @@
 ---
-reportCount: 282
-reportFileListSha256: b8c95405d494bd125be0b04a0b5d9f1f96fe8a336ba4dc9ceebacecb13e42f82
+reportCount: 283
+reportFileListSha256: 1e023542f3a045fa25c66de740130c67bc58d78673901dc1b0337a173c0ffef5
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: b8c95405d494bd125be0b04a0b5d9f1f96fe8a336ba4dc9ceebacecb13
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R11 子结果安全诊断验收](验收报告-A220-R11-子进程结果安全诊断保全-20261006.md)：22+14、真实A200 1/1与24断言、完整收尾；旧失败保留。
 
 - [A220-R10 退料回归残留精确恢复](验收报告-A220-R10-A200退料回归残留精确恢复-20261006.md)：13条业务、2锁、2身份恢复及canonical释放；原FAIL与主41/97保持。
 

@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "parentRunId": "bdf406bbc2574e3ca20fab28f0ef385f",
+  "businessRun": "A200-bc98c7ae1dad",
+  "a200SourceSha": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+  "resultSha": "69465b30b5cb89acaef023ed6792d121295701d85b2df7cf90c89da6ea7a9eba",
+  "fixtureSha": "dd583452ef64f348b0e1ca85db8bc23dcf648bf80a96d6a16526da8953d582ad",
+  "ownedCounts": {
+    "boms": 0,
+    "locks": 0,
+    "plans": 0,
+    "tasks": 0,
+    "issues": 0,
+    "returns": 0,
+    "balances": 0,
+    "products": 0,
+    "snapshots": 0,
+    "issueLines": 0,
+    "warehouses": 0,
+    "returnLines": 0,
+    "transactions": 0
+  },
+  "identityReadScope": "Read-only counts of all reserved A200 UI/finance fixture name prefixes, zero confirms absence including this run; no deletion based on prefix.",
+  "identities": {
+    "allA200FixtureLocks": 0,
+    "allA200FixtureUsers": 0,
+    "allA200FixtureOperationLogs": 0
+  },
+  "canonicalAbsent": true,
+  "screenshotSha": "ac0b6168be22aa70268f0ab9851e4c2be9c282fe6ad0efa0964c32fcc9b27ae0",
+  "checkedAt": "2026-10-06T04:58:42.790Z"
+}

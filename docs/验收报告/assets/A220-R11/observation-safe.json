@@ -1,0 +1,46 @@
+{
+  "taskId": "A220-R11",
+  "attemptId": "actual-01",
+  "runId": "bdf406bbc2574e3ca20fab28f0ef385f",
+  "baseHead": "f6c55ce3f568413df0a05bd60225bc7bc4c1da49",
+  "wrapperExitCode": 0,
+  "elapsedSeconds": 134.388521,
+  "sourcePins": 1041,
+  "unchangedFrozenInputs": true,
+  "diagnosticEvents": 1,
+  "diagnostics": [
+    {
+      "runId": "bdf406bbc2574e3ca20fab28f0ef385f",
+      "script": "scripts/a200-material-return-regression.mjs",
+      "childStatus": 0,
+      "secretReportComplete": true,
+      "outputPolicy": "redacted-tail",
+      "outputReason": null,
+      "diagnosticOnly": true,
+      "acceptance": "pending-closure"
+    }
+  ],
+  "parentResultPublished": true,
+  "resultBoundToInvocation": true,
+  "parentPIDAbsent": true,
+  "canonicalAbsent": true,
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "a200Passed": true,
+  "runtimeUnchanged": true,
+  "pendingClosureDiagnosticIsNotAcceptance": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "checkedAt": "2026-10-06T04:57:04.950960+00:00"
+}

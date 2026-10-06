@@ -1,0 +1,31 @@
+{
+  "taskId": "A220-R11",
+  "attemptId": "actual-01",
+  "baseHead": "f6c55ce3f568413df0a05bd60225bc7bc4c1da49",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a200-material-return-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T04:54:35.936624+00:00",
+  "endedAt": "2026-10-06T04:56:50.326437+00:00",
+  "elapsedSeconds": 134.388521,
+  "exitCode": 0,
+  "parentPid": 56690,
+  "inputPinsUnchanged": true,
+  "canonicalPresent": false,
+  "latestAfter": {
+    "exists": true,
+    "sha256": "0bc1fe683e9e7244f7058d54b0c911881d202b5d27dc85b14554035872236f0f",
+    "bytes": 33045,
+    "runId": "bdf406bbc2574e3ca20fab28f0ef385f"
+  },
+  "diagnosticEvents": 1,
+  "invalidEvents": 0,
+  "logHashes": {
+    "stdout-private.log": "85b0a6ad6a6cd92dc3cc5f483994a8ebb098e0135878efdc7d7a5ba22ce276f4",
+    "stderr-private.log": "8c69b9ed65a33017d8c1769907a1a095ee16ea63fa86d37378ff5145c7543183"
+  }
+}

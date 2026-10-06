@@ -1,0 +1,18 @@
+{
+  "taskId": "A220-R11",
+  "attemptId": "actual-01",
+  "baseHead": "f6c55ce3f568413df0a05bd60225bc7bc4c1da49",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a200-material-return-regression.mjs"
+  ],
+  "parentPid": 56690,
+  "exitCode": 0,
+  "startedAt": "2026-10-06T04:54:35.936624+00:00",
+  "endedAt": "2026-10-06T04:56:50.326437+00:00",
+  "elapsedSeconds": 134.388521,
+  "processMetadataComplete": true
+}
