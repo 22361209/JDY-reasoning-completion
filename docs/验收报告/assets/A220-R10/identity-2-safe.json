@@ -1,0 +1,21 @@
+{
+  "userId": "b0593538-7383-4a00-b3e9-1f36adc35290",
+  "fence": {
+    "state": "CLOSED",
+    "activeCount": 0,
+    "generation": 0
+  },
+  "cleanup": {
+    "mode": "run-unique-admin",
+    "cleaned": true,
+    "runtimeAccessCleaned": true,
+    "closed": true,
+    "principalDeleted": true,
+    "retainedDisabled": false,
+    "reusableTombstone": false,
+    "forcedRedisSessionCount": 1,
+    "operationLogSchemaCount": 1,
+    "errorCount": 0,
+    "diagnostics": []
+  }
+}

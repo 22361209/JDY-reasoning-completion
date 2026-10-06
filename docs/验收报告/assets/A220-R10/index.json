@@ -1,0 +1,192 @@
+{
+  "task": "A220-R10",
+  "parentRunId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "status": "RECOVERED",
+  "originalParentExitCode": 1,
+  "mainCoverage": "41/97",
+  "originalPackageCompletion": "12/18",
+  "secretScope": "Only safe receipts/review/source; private owner/claim/SQL snapshots and original credentials excluded",
+  "files": [
+    {
+      "file": "context-source.mjs",
+      "source": "/tmp/a220-r10-context.mjs",
+      "sha256": "1591403d638cce97373fc76acb21ebe31bcd5c1b71b67e733dc81645050f12e4",
+      "bytes": 8229
+    },
+    {
+      "file": "business-restore-source.mjs",
+      "source": "/tmp/a220-r10-restore-business.mjs",
+      "sha256": "23c5096cb004f2743d6fec41389ffdde49e83540e874b7c727c833f3ee54bd0e",
+      "bytes": 10271
+    },
+    {
+      "file": "identity-close-source.mjs",
+      "source": "/tmp/a220-r10-close-identities.mjs",
+      "sha256": "2fdd44db56c761aefdcbebd11f4d1cbf8de27e4fcbbbc6e75a00cd71fbfbab86",
+      "bytes": 8057
+    },
+    {
+      "file": "suite-close-source.mjs",
+      "source": "/tmp/a220-r10-close-suite.mjs",
+      "sha256": "9efd9fb6a2a906caea7e7788452e93be99b7611a87b2e00ac26a20d768285df9",
+      "bytes": 13885
+    },
+    {
+      "file": "final-check-source.mjs",
+      "source": "/tmp/a220-r10-final-check.mjs",
+      "sha256": "6d87859df84d0156b8ab41d3e101e4c17fa9ac40855fae45dfe893eb2eea7642",
+      "bytes": 2825
+    },
+    {
+      "file": "runtime-check-source.py",
+      "source": "/tmp/a220-r10-runtime-check.py",
+      "sha256": "31fb822b7a28584c40704cd429f37d2443945fa835b6d3226d526f8245a7cbbd",
+      "bytes": 1639
+    },
+    {
+      "file": "inspection-safe.json",
+      "source": "/tmp/a220-r10-inspect-01/safe-summary.json",
+      "sha256": "681c1e9107216450ce40edd63b2946fc2e18c8792f780a3410701b33f81a82db",
+      "bytes": 1465
+    },
+    {
+      "file": "fences-safe.json",
+      "source": "/tmp/a220-r10-control-01/fences-02-safe.json",
+      "sha256": "83315e9cfce4161eb1ef6c8128bb97cc0c347f2fd46fa8b90a4c0690679408ed",
+      "bytes": 707
+    },
+    {
+      "file": "business-bind.json",
+      "source": "/tmp/a220-r10-business-bind-03/binding.json",
+      "sha256": "d879b3a8101689a3b24b6f7fc12291a43e501a0f15524987b4b7981469230fd1",
+      "bytes": 569
+    },
+    {
+      "file": "business-rollback.json",
+      "source": "/tmp/a220-r10-business-rollback-01/receipt.json",
+      "sha256": "143586a488d5ccacd529be1cb750640b606de5e472d39beeea61ffc4aa5474e2",
+      "bytes": 793
+    },
+    {
+      "file": "business-commit.json",
+      "source": "/tmp/a220-r10-business-commit-01/receipt.json",
+      "sha256": "5e32daf6c30a48e9e82a470acfff4b9ef2fa41c880475aa054bf7f8700bcfba5",
+      "bytes": 791
+    },
+    {
+      "file": "business-program-review.md",
+      "source": "/tmp/a220-r10-recovery-review.md",
+      "sha256": "170240c5c6e65fba1ae229220b1d849ac9b4f0c84e137fc7eb291f748627e0cb",
+      "bytes": 15509
+    },
+    {
+      "file": "business-final-review.md",
+      "source": "/tmp/a220-r10-business-final-review.md",
+      "sha256": "55923153503442b4430d0ec7dc7d4f83dea44094fb41590062994abf5447fb5a",
+      "bytes": 4300
+    },
+    {
+      "file": "identity-close.json",
+      "source": "/tmp/a220-r10-identities-close-01/receipt.json",
+      "sha256": "844e4516df8159cf099fd60710d847c84a94be774323f66d8106af4a37eb9650",
+      "bytes": 712
+    },
+    {
+      "file": "identity-1-safe.json",
+      "source": "/tmp/a220-r10-identities-close-01/identity-1-safe.json",
+      "sha256": "d8e4b22f18b05e033d87a3d1dacc23df98cf8a525ad7e19f81eac87a88f7bb33",
+      "bytes": 469
+    },
+    {
+      "file": "identity-2-safe.json",
+      "source": "/tmp/a220-r10-identities-close-01/identity-2-safe.json",
+      "sha256": "d94d444bc9a14ea646f8c65af403c12eb9e7d38db6c828e92a7d205713ef3198",
+      "bytes": 469
+    },
+    {
+      "file": "identity-program-review.md",
+      "source": "/tmp/a220-r10-identities-review.md",
+      "sha256": "9b932dc561eba18b48ca118919b04d47d908e84eab78e9422822ccdd97bbb85f",
+      "bytes": 3946
+    },
+    {
+      "file": "original-a200-index.json",
+      "source": "/tmp/a220-r10-original-a200/index.json",
+      "sha256": "83beda72f59c511f2271282609ae005ad451b7e984f5b7aed67e8a696b329fa7",
+      "bytes": 807
+    },
+    {
+      "file": "artifact-delta-index.json",
+      "source": "/tmp/a220-r10-artifact-delta-01/index.json",
+      "sha256": "8c6760e276d229dbc992ac9e67d34720242863fd47b467032c6a84a73292ea28",
+      "bytes": 1738
+    },
+    {
+      "file": "suite-program-review.md",
+      "source": "/tmp/a220-r10-suite-closure-review.md",
+      "sha256": "cebbadc76c1f2e6789d96a5dd34e161e0ef6d015d2038fbc1013489793bb75b7",
+      "bytes": 5827
+    },
+    {
+      "file": "suite-close.json",
+      "source": "/tmp/a220-r10-suite-close-01/receipt.json",
+      "sha256": "5365e150717fb7beead67559091a1535775be043b31617f2f8b220ad1bcad6f7",
+      "bytes": 1293
+    },
+    {
+      "file": "ledger-closed.json",
+      "source": "/tmp/a220-r10-suite-close-01/fixture-ledger-closed-safe.json",
+      "sha256": "ffd43869a5111f6bd2b71c4071463ddfbd17d15f0074a28883855c2b59c6f67d",
+      "bytes": 834
+    },
+    {
+      "file": "ledger-removed.json",
+      "source": "/tmp/a220-r10-suite-close-01/ledger-removed.json",
+      "sha256": "66cfa697c62714be8bbc0f3def64225d1cbab685f775002cfafb0fe3e0241f07",
+      "bytes": 267
+    },
+    {
+      "file": "artifact-restore-intent.json",
+      "source": "/tmp/a220-r10-suite-close-01/artifact-intent.json",
+      "sha256": "91a772b41c9bed9fa90ca9a6cca3ced1bae807d9a23e85cd2142365ac4633a7b",
+      "bytes": 247
+    },
+    {
+      "file": "artifact-secret-safe.json",
+      "source": "/tmp/a220-r10-suite-close-01/secret-safe.json",
+      "sha256": "faec21698642336ce668fa6142b0329df5160fa989005d0b48bbb4da0bea6872",
+      "bytes": 190
+    },
+    {
+      "file": "final-state-safe.json",
+      "source": "/tmp/a220-r10-final-state-safe.json",
+      "sha256": "bf17b14b7ceb75b15c74154a721b26bb131c2de9e275f5891150021ab00a6000",
+      "bytes": 554
+    },
+    {
+      "file": "runtime-final.json",
+      "source": "/tmp/a220-r10-runtime-final.json",
+      "sha256": "7f8a14544c895bf2f8694ffd73ed4d57daed2de3b6964d1774a5af7139b61c46",
+      "bytes": 1107
+    },
+    {
+      "file": "controller-stopped-safe.json",
+      "source": "/tmp/a220-r10-controller-stopped-safe.json",
+      "sha256": "d4154c42968a6c2b96bf7afb892efdff1f1c3c4922640618117fcad6357de9da",
+      "bytes": 319
+    },
+    {
+      "file": "final-review.md",
+      "source": "/tmp/a220-r10-final-review.md",
+      "sha256": "f3c53aa64c4a05f696ef78146b6b04ad55282790b414ef797edfb4e44cae65f2",
+      "bytes": 8550
+    },
+    {
+      "file": "archive-check.json",
+      "source": "/tmp/a220-r10-archive-check.json",
+      "sha256": "b71fbc02fb82a1d71a6bd33565f4cd6b54d01610bda5ef318915d140b3b2f52b",
+      "bytes": 379,
+      "role": "receipt covering preceding 29 assets and 5 documents; self excluded"
+    }
+  ]
+}

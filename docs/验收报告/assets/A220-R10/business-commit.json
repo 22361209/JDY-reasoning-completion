@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "mode": "commit",
+  "runId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "bindingSha": "d879b3a8101689a3b24b6f7fc12291a43e501a0f15524987b4b7981469230fd1",
+  "reviewSha": "170240c5c6e65fba1ae229220b1d849ac9b4f0c84e137fc7eb291f748627e0cb",
+  "programSha": "23c5096cb004f2743d6fec41389ffdde49e83540e874b7c727c833f3ee54bd0e",
+  "snapshotSha": "e69ee998b45cddc6a32da49ac56ab36b649ca74099c392c5d870161090598413",
+  "queriesSha": "2838274acd2c9e27a254af403fb2930cb3c399fcdf2526c51f3b90acd4ccb01a",
+  "sqlBytes": 74609,
+  "deletedRows": 15,
+  "independentReadbackMatches": true,
+  "protectedTables": 105,
+  "protectedSequences": 7,
+  "afterSha": "f9b6b58e0c8cc465ebb74b9c7cb6c464219014fef280f24a3bbc5a4ecdb0e3f1",
+  "canonicalRetained": true,
+  "checkedAt": "2026-10-06T04:28:38.005Z"
+}

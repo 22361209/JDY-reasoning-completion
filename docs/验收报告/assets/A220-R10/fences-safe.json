@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "runId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "claimEpoch": 1,
+  "auxiliary": [
+    {
+      "userId": "c790236b-5557-4d4a-9913-94e47b32313f",
+      "ledgerGeneration": 0,
+      "closedGeneration": 2,
+      "state": "CLOSED",
+      "activeCount": 0
+    },
+    {
+      "userId": "b0593538-7383-4a00-b3e9-1f36adc35290",
+      "ledgerGeneration": 0,
+      "closedGeneration": 0,
+      "state": "CLOSED",
+      "activeCount": 0
+    }
+  ],
+  "newIdentityCreated": false,
+  "oldGenerationAttempt": "409 expired; preserved. Current generation explicitly claimed. Tracker refuses advancement with old active requests.",
+  "parentFenceRechecked": false,
+  "checkedAt": "2026-10-06T04:20:40.380Z"
+}

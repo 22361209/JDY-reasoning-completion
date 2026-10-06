@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "runId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "closedIdentities": 2,
+  "principalDeleted": true,
+  "runtimeAccessCleaned": true,
+  "requestFencesClosed": true,
+  "protectedTables": 105,
+  "protectedSequences": 7,
+  "nonOwnedDataPreserved": true,
+  "remainingKnownReferences": 0,
+  "programSha": "2fdd44db56c761aefdcbebd11f4d1cbf8de27e4fcbbbc6e75a00cd71fbfbab86",
+  "reviewSha": "9b932dc561eba18b48ca118919b04d47d908e84eab78e9422822ccdd97bbb85f",
+  "businessReceiptSha": "5e32daf6c30a48e9e82a470acfff4b9ef2fa41c880475aa054bf7f8700bcfba5",
+  "afterSha": "1b3406a2e284c0d6c97cf20a417a39c7676c5e78b353413800e06bb39905cc0f",
+  "canonicalRetained": true,
+  "checkedAt": "2026-10-06T04:33:44.381Z"
+}

@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "runId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "suiteReceiptSha": "5365e150717fb7beead67559091a1535775be043b31617f2f8b220ad1bcad6f7",
+  "canonicalAbsent": true,
+  "recoveredDirectoryIdentityUnchanged": true,
+  "originalOwnerUnchanged": true,
+  "privateEmpty": true,
+  "latestClaimUnchanged": true,
+  "controllerAlive": true,
+  "originalParentAbsent": true,
+  "ownedBusinessAndReferences": 0,
+  "entirePostIdentitySnapshotUnchanged": true,
+  "protectedTables": 105,
+  "protectedSequences": 7,
+  "checkedAt": "2026-10-06T04:41:46.901Z"
+}

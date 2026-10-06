@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "inspectionReadOnly": true,
+  "runId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "a200Run": "A200-a19d07c6cf65",
+  "scriptSha": "cba11bb4af09b771c70be0052dc486b52f2d9372050ab6dd0406b026d86928c9",
+  "snapshotSha": "e69ee998b45cddc6a32da49ac56ab36b649ca74099c392c5d870161090598413",
+  "queriesSha": "2838274acd2c9e27a254af403fb2930cb3c399fcdf2526c51f3b90acd4ccb01a",
+  "claimEpoch": 1,
+  "controllerPid": 20918,
+  "counts": {
+    "boms": 1,
+    "locks": 2,
+    "plans": 1,
+    "tasks": 1,
+    "issues": 1,
+    "returns": 1,
+    "balances": 1,
+    "products": 1,
+    "snapshots": 1,
+    "issueLines": 1,
+    "warehouses": 1,
+    "returnLines": 1,
+    "transactions": 2
+  },
+  "ownedRows": 13,
+  "ownedLocks": 2,
+  "originalOtherOwnershipAssertionsPassed": true,
+  "originalSaveLogCounts": [
+    0,
+    0
+  ],
+  "logException": "Only absent-save-log assertion replaced with recording actual zero; original response/fixture/ledger identities and all other original ownership assertions match.",
+  "unknownReferences": [],
+  "protectedIdentityReferenceCounts": {
+    "public.sys_user": 2,
+    "public.sys_user_role": 1,
+    "public.sys_operation_log": 5,
+    "public.sys_user_account_set": 1,
+    "public.sys_session_account_scope": 1
+  },
+  "protectedTables": 105,
+  "protectedSequences": 7,
+  "deleteTriggersAbsent": true,
+  "activeRegressionPgTools": 0,
+  "statementBytes": 56593,
+  "canonicalRetained": true,
+  "checkedAt": "2026-10-06T04:22:39.133Z"
+}

@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "task": "A220-R10",
+  "checkedAssets": 29,
+  "indexFiles": 1,
+  "checkedCurrentDocuments": 5,
+  "integrityAndSecretFindings": 0,
+  "privateSecretsPrinted": false,
+  "scope": "Actual available private secret values and common encoded variants plus private-key pattern; no claim about destroyed original credentials.",
+  "checkedAt": "2026-10-06T04:45:29.541Z"
+}

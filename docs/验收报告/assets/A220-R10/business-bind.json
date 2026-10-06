@@ -1,0 +1,11 @@
+{
+  "runId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "claimEpoch": 1,
+  "controllerPid": 20918,
+  "snapshotSha": "e69ee998b45cddc6a32da49ac56ab36b649ca74099c392c5d870161090598413",
+  "queriesSha": "2838274acd2c9e27a254af403fb2930cb3c399fcdf2526c51f3b90acd4ccb01a",
+  "canonicalSha256": "3042fa457a89bb2c01f8aa398c028d91f9a8bc1e655bdfcf4aa635f79b7e8a81",
+  "programSha": "23c5096cb004f2743d6fec41389ffdde49e83540e874b7c727c833f3ee54bd0e",
+  "checkedAt": "2026-10-06T04:27:07.844Z",
+  "scope": "exact13businessRowsAnd2Locks; protected identities/logs/sequence unchanged"
+}

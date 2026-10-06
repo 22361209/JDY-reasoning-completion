@@ -1,0 +1,31 @@
+{
+  "closed": true,
+  "registeredCount": 2,
+  "identityCount": 2,
+  "results": [
+    {
+      "registrationId": "cd4b429af840540713959f21946a3e54",
+      "username": "r_a200_ui_031465bb6687ddf6",
+      "userId": "c790236b-5557-4d4a-9913-94e47b32313f",
+      "generation": 0,
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "closed": true,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1
+    },
+    {
+      "registrationId": "4e21d7eaa536d8e2da3218a3d76068ec",
+      "username": "r_a200_denied_f6dba7b4a4c2ee04",
+      "userId": "b0593538-7383-4a00-b3e9-1f36adc35290",
+      "generation": 0,
+      "mode": "run-unique-admin",
+      "cleaned": true,
+      "closed": true,
+      "absent": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1
+    }
+  ]
+}

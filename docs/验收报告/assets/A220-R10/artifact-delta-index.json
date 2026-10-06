@@ -1,0 +1,44 @@
+{
+  "runId": "2d2054e2bfc14a0395faa54ab70472ce",
+  "artifactBaselineSha": "17d0c913e75411e0ce7b33b8bbd9ff42ed8b6dadbd9b3d127fd61a1151e5e9f1",
+  "files": [
+    {
+      "source": "a200/A200-a19d07c6cf65/fixture-recovery.json",
+      "copy": "YTIwMC9BMjAwLWExOWQwN2M2Y2Y2NS9maXh0dXJlLXJlY292ZXJ5Lmpzb24",
+      "sha256": "8d53e8bd166ae79551097b1d938976483cfdb456e8afd8ee5b09c04c74303cce",
+      "bytes": 899
+    },
+    {
+      "source": "a200/A200-a19d07c6cf65/issue-ownership.json",
+      "copy": "YTIwMC9BMjAwLWExOWQwN2M2Y2Y2NS9pc3N1ZS1vd25lcnNoaXAuanNvbg",
+      "sha256": "d466b4c1a5e84f3fe33ddc3b75f5672a69cfcb234e4eb62e674ce9a7b9ca8763",
+      "bytes": 77
+    },
+    {
+      "source": "a200/A200-a19d07c6cf65/return-dom.txt",
+      "copy": "YTIwMC9BMjAwLWExOWQwN2M2Y2Y2NS9yZXR1cm4tZG9tLnR4dA",
+      "sha256": "aa819559c8d7eaee13ca742c897582929c0a52d5518f1dfe5c125627b6a9287c",
+      "bytes": 4315
+    },
+    {
+      "source": "a200/A200-a19d07c6cf65/return-ownership.json",
+      "copy": "YTIwMC9BMjAwLWExOWQwN2M2Y2Y2NS9yZXR1cm4tb3duZXJzaGlwLmpzb24",
+      "sha256": "f752f20a064290504d6eae4b1daa7a6dddc7c04563551af5ced19593f8872a90",
+      "bytes": 77
+    },
+    {
+      "source": "a200/A200-a19d07c6cf65/return.png",
+      "copy": "YTIwMC9BMjAwLWExOWQwN2M2Y2Y2NS9yZXR1cm4ucG5n",
+      "sha256": "43c78606f734053c012cd19a863be36a1f88398b36fe302789e2c852e3ff3630",
+      "bytes": 96494
+    },
+    {
+      "source": "a220/remaining-batch-01d/runner-completion.json",
+      "copy": "YTIyMC9yZW1haW5pbmctYmF0Y2gtMDFkL3J1bm5lci1jb21wbGV0aW9uLmpzb24",
+      "sha256": "92a0379ce4fcf15f981263c9d221ffe69d44d803b81d735151393ee65bf98d05",
+      "bytes": 833
+    }
+  ],
+  "absentBaselineFiles": [],
+  "checkedAt": "2026-10-06T04:31:30.144Z"
+}
