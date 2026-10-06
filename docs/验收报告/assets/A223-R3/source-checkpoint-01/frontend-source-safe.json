@@ -1,0 +1,12 @@
+{
+  "taskId": "A223-R3",
+  "ok": true,
+  "checkedAt": "2026-10-06T15:03:04.821723+00:00",
+  "url": "http://127.0.0.1:5173/src/services/systemApi.ts",
+  "httpStatus": 200,
+  "servedBodySha256": "f70efd08c8cd537813f1a1661e5739c2a408004c2ee2bf836fa886c1f0f35964",
+  "actualTypeScriptSha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+  "resetSuccessConsumesBodyBeforeReturning": true,
+  "backendRestartRequired": false,
+  "boundary": "Readonly served Vite module source confirms this one-line success body consumption. This is not a reset or authenticated browser business proof."
+}

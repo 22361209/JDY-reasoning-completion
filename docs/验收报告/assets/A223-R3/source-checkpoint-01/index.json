@@ -1,0 +1,122 @@
+{
+  "taskId": "A223-R3",
+  "kind": "Source/direct checkpoint, no actual business result yet",
+  "createdAt": "2026-10-06T15:04:17.781075+00:00",
+  "count": 19,
+  "entries": [
+    {
+      "path": "direct-build/collector-failure-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/collector-failure-safe.json",
+      "sha256": "726294fbd7015bea2cc1f93fc79608b5f1335c6d34f7dc71e204c810e6d02c45",
+      "bytes": 719
+    },
+    {
+      "path": "direct-build/direct-final-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/direct-final-safe.json",
+      "sha256": "52dd38a8ebfcae06d64b54f0798fd1bec71b5f99380c92690f2f7b3f8c719caf",
+      "bytes": 654
+    },
+    {
+      "path": "direct-build/executed-wrapper.py",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/executed-wrapper.py",
+      "sha256": "8ae43b26ecc65bec9178614078537a0970bbc85c899b0a2db6b461b8a7ca65c7",
+      "bytes": 3170
+    },
+    {
+      "path": "direct-build/frontend-build-process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/frontend-build-process.json",
+      "sha256": "d12bacf5d899692d99736b10b5e02fece93b710582f403d363cc3417801ca5ff",
+      "bytes": 188
+    },
+    {
+      "path": "direct-build/frozen-source.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/frozen-source.json",
+      "sha256": "a2ac35612fdc13c3bea9341363f1b0dc721a89367a8c1e84bb918993ea8b9b62",
+      "bytes": 146673
+    },
+    {
+      "path": "direct-build/native-build-terminal-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/native-build-terminal-safe.json",
+      "sha256": "a2e2d2e11b02edc22349bf58a3ed519cdeaa12b025cdda6b1e981a1421f1cc0b",
+      "bytes": 4920
+    },
+    {
+      "path": "direct-build/reset-contract-process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/reset-contract-process.json",
+      "sha256": "cab598be6969e8aeefa245f9042cfe5817af82ebfa40f4657872bbd85d74f829",
+      "bytes": 209
+    },
+    {
+      "path": "direct-build/reset-contract-result.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/reset-contract-result.json",
+      "sha256": "14bad04a76311444fcded55f4629a81d2ca0cd08e4d70cfec974ce8946b1f9f4",
+      "bytes": 2218
+    },
+    {
+      "path": "direct-build/reset-contract-terminal.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/direct-build-01/reset-contract-terminal.json",
+      "sha256": "9fdc6d0e629935f0a88ff6666be43ac06cc38307beccb2b2426fadca771742d2",
+      "bytes": 334
+    },
+    {
+      "path": "direct-build/frozen-task.md",
+      "originalPath": "/tmp/a223-r3-task-candidate.md",
+      "sha256": "d3ae477fb7f407d0288ff3fde6aa8fe1e5773bcb0e6d2fca7cacebe4e8839127",
+      "bytes": 5232
+    },
+    {
+      "path": "reviews/reset-body-design-review.md",
+      "originalPath": "/tmp/a223-r3-reset-body-design-review.md",
+      "sha256": "c040e4863b8fe99bf3f2c693cb2c2550952c49127f95fe683d8cc143ddb587f1",
+      "bytes": 6454
+    },
+    {
+      "path": "reviews/reset-body-source-review.md",
+      "originalPath": "/tmp/a223-r3-reset-body-source-review.md",
+      "sha256": "b6ba576eeaddea5507139abe31545da71b5ee315ce42838df9f5246f62fc10ec",
+      "bytes": 5561
+    },
+    {
+      "path": "reviews/direct-final-review.md",
+      "originalPath": "/tmp/a223-r3-direct-final-review.md",
+      "sha256": "e2b443464b47bcecd32638cd8131fec74e8c98210bc0a61693519da530ae351c",
+      "bytes": 7320
+    },
+    {
+      "path": "reviews/targeted-launcher-review.md",
+      "originalPath": "/tmp/a223-r3-targeted-launcher-review.md",
+      "sha256": "a5eeee3e6e005aaff3b7f031f0deb4a9a054cc5f154fb81b96fbef62caf4d304",
+      "bytes": 4202
+    },
+    {
+      "path": "frontend-source-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r3/frontend-source-safe.json",
+      "sha256": "fab90883d010057cd88e6edb701f979418fba72107ba3e2b1d437e48e0da9a56",
+      "bytes": 606
+    },
+    {
+      "path": "source/systemApi.ts",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/src/services/systemApi.ts",
+      "sha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+      "bytes": 33365
+    },
+    {
+      "path": "source/a223-reset-response-body-contract.mjs",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a223-reset-response-body-contract.mjs",
+      "sha256": "ccb14cac22fbd9ccde30cb7af617082168e8ad10eee32a06399865679ad384b3",
+      "bytes": 7953
+    },
+    {
+      "path": "observers/run-targeted-a58-01.py",
+      "originalPath": "/tmp/a223-r3-run-targeted-a58-01.py",
+      "sha256": "c0415f85b6167111ea37109da42dd2edc74c5e49220da622526ccd683782be62",
+      "bytes": 9658
+    },
+    {
+      "path": "observers/close-targeted-a58-01.py",
+      "originalPath": "/tmp/a223-r3-close-targeted-a58-01.py",
+      "sha256": "2f9d1a729db10c7a9e8360ac47a71e518357dadc99a1de99817f12ab9e53e93d",
+      "bytes": 8360
+    }
+  ]
+}

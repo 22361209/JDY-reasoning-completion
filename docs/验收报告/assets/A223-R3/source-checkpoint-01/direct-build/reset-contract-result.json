@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "sourcePath": "frontend/src/services/systemApi.ts",
+  "sourceSha256": "517720a63d0fde9c8b7a925b4b51cea88edf5d7727ec6b951fdacdedf8523f6e",
+  "contractSha256": "ccb14cac22fbd9ccde30cb7af617082168e8ad10eee32a06399865679ad384b3",
+  "compilerVersion": "5.9.3",
+  "count": 16,
+  "cases": [
+    {
+      "name": "reset: success waits for held body",
+      "ok": true
+    },
+    {
+      "name": "reset: 204 empty body",
+      "ok": true
+    },
+    {
+      "name": "reset: empty 200 body",
+      "ok": true
+    },
+    {
+      "name": "reset: non-JSON successful body",
+      "ok": true
+    },
+    {
+      "name": "reset: successful headers then body rejection",
+      "ok": true
+    },
+    {
+      "name": "reset: successful headers then synchronous body throw",
+      "ok": true
+    },
+    {
+      "name": "reset: error headers then body rejection",
+      "ok": true
+    },
+    {
+      "name": "reset: fetch rejection",
+      "ok": true
+    },
+    {
+      "name": "reset: message precedence error body",
+      "ok": true
+    },
+    {
+      "name": "reset: detail error body",
+      "ok": true
+    },
+    {
+      "name": "reset: reason error body",
+      "ok": true
+    },
+    {
+      "name": "reset: error error body",
+      "ok": true
+    },
+    {
+      "name": "reset: plain text error body",
+      "ok": true
+    },
+    {
+      "name": "reset: malformed JSON error body",
+      "ok": true
+    },
+    {
+      "name": "reset: unknown JSON fields error body",
+      "ok": true
+    },
+    {
+      "name": "reset: empty fallback error body",
+      "ok": true
+    }
+  ],
+  "observations": {
+    "fetchCalls": 16,
+    "textCalls": 15,
+    "jsonCalls": 0,
+    "deferredBodies": 1,
+    "bodyRejections": 3,
+    "fetchRejections": 1
+  },
+  "limits": [
+    "The entire actual TypeScript module is transpiled to CommonJS and evaluated; target functions and parseErrorMessage are not copied or replaced.",
+    "Only fetch and response I/O are modeled. Deferred bodies prove Promise completion ordering, not Chromium/CDP transport, authentication, database, Redis or UI behavior.",
+    "No network, service, SQL, browser or regression runner is invoked; source transpilation is not frontend project typechecking."
+  ]
+}

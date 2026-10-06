@@ -1,0 +1,13 @@
+{
+  "taskId": "A223-R3",
+  "kind": "one final asset integrity and exact-secret scan",
+  "ok": true,
+  "checkedAt": "2026-10-06T15:04:17.911Z",
+  "indexedAssets": 19,
+  "assetBytes": 247796,
+  "indexSha256": "206a97f0350290a2ae6e273856afc09ed7c68d3595b757c8472696f42b12cd12",
+  "originalAssetHashesMatch": true,
+  "frozenTaskMatchesActualDirectGatePin": true,
+  "sensitiveFindings": [],
+  "boundary": "Private original credentials/hash inspected only in memory; task source matches the actual changed-source direct-gate pin, while current task accurately advances the corrective checkpoint. Source checkpoint only;16actual-module contract once and native build terminal. Original collector failure and2actualbuilds retained; actualA58notexecuted."
+}

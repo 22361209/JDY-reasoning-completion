@@ -1,0 +1,9 @@
+{
+  "label": "reset-contract",
+  "exitCode": 0,
+  "finishedAt": "2026-10-06T15:01:15.721706+00:00",
+  "elapsedSeconds": 0.21156974998302758,
+  "stdoutSha256": "14bad04a76311444fcded55f4629a81d2ca0cd08e4d70cfec974ce8946b1f9f4",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrBytes": 0
+}

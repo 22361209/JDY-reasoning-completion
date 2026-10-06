@@ -1,0 +1,10 @@
+{
+  "pid": 1691,
+  "command": [
+    "npm",
+    "run",
+    "build"
+  ],
+  "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+  "startedAt": "2026-10-06T15:01:15.513615+00:00"
+}

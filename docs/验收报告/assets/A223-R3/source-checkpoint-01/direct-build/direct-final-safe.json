@@ -1,0 +1,18 @@
+{
+  "taskId": "A223-R3",
+  "ok": true,
+  "checkedAt": "2026-10-06T15:02:27.155980+00:00",
+  "contractActualRuns": 1,
+  "contractCases": 16,
+  "contractExitCode": 0,
+  "nativeBuildExitCode": 0,
+  "buildActualRuns": 2,
+  "firstCollectorFailed": true,
+  "sourcePinsUnchangedExceptJournal": true,
+  "journalChangedAfterFirstCollectorTerminal": [
+    "docs/12-当前批次验收清单.md"
+  ],
+  "standardFullRunsUsed": 0,
+  "actualA58Executed": false,
+  "boundary": "16actual-module cases once; first build collector refused a missing command echo, preserved. Native second build terminal exit0 closes evidence gap; inherited large-chunk warning remains."
+}

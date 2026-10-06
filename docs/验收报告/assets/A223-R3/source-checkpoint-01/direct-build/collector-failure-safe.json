@@ -1,0 +1,15 @@
+{
+  "taskId": "A223-R3",
+  "kind": "collector assertion failure after actual frontend build output",
+  "ok": false,
+  "checkedAt": "2026-10-06T15:02:03.322974+00:00",
+  "wholeModuleContractPassed": true,
+  "viteBuildCompletionObserved": true,
+  "typeErrorCount": 0,
+  "commandEchoObserved": false,
+  "childExitCodeRetained": false,
+  "wrapperExitCode": 1,
+  "stdoutSha256": "2d82b77878db91bc116f5e6bd818a10fe56459a894aeb3db1bce112f1efa5d41",
+  "stderrSha256": "de7929cb43c6b4292cac7cbec3a7b8ebe22866207fc963126b51ba86e944b42b",
+  "boundary": "Npm did not echo command string. Build completion log observed; child exit not retained before erroneous collector assertion. Do not invent exit0 or rerun passed16contract."
+}

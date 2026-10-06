@@ -652,6 +652,7 @@ export async function resetManagedUserPassword(username: string, password: strin
       const text = await response.text();
       return { ok: false, status: response.status, message: parseErrorMessage(text) || "密码重置失败。" };
     }
+    await response.text();
     return { ok: true, status: response.status, message: "" };
   } catch {
     return { ok: false, status: 0, message: "密码重置失败。" };
