@@ -157,5 +157,15 @@
       "bytes": 442,
       "role": "receipt covering preceding 24 assets and 6 documents; self excluded"
     }
-  ]
+  ],
+  "trackingCompletion": {
+    "reason": "Repository log ignore rule excluded two already inspected acceptance logs from directory add; explicitly track exactly these unchanged files.",
+    "files": [
+      "diagnostics-tests.log",
+      "suite-lock-contract.log"
+    ],
+    "packageCommits": 4,
+    "fullRuns": 0,
+    "testsRepeated": false
+  }
 }

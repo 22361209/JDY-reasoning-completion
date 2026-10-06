@@ -1,0 +1,30 @@
+✔ status 0 is diagnostic only, pending closure (1.6615ms)
+✔ status 1 is diagnostic only, pending closure (0.294333ms)
+✔ status 137 is diagnostic only, pending closure (0.258459ms)
+✔ incomplete secret report false never reads streams or derived secrets (0.268083ms)
+✔ incomplete secret report undefined never reads streams or derived secrets (0.221125ms)
+✔ incomplete secret report null never reads streams or derived secrets (0.222875ms)
+✔ incomplete secret report true never reads streams or derived secrets (0.4655ms)
+✔ all current and earlier run secret sources and encodings are removed from both streams (0.507083ms)
+✔ JSON escaped multiline, quotes and slash secrets cannot survive (0.318875ms)
+✔ longer overlapping secrets are removed first without revealing their suffix (0.331375ms)
+✔ redaction happens before tail truncation in both streams (34.883708ms)
+✔ existing SESSION and Redis key shapes remain redacted (0.457833ms)
+✔ extra result fields never serialize; successive children use their own result and all prior secrets (0.413209ms)
+✔ diagnostic derived-secret failure withholds original error and never throws (0.324291ms)
+✔ diagnostic stream-conversion failure withholds original error and never throws (0.223959ms)
+✔ diagnostic writer-once failure withholds original error and never throws (0.247416ms)
+✔ diagnostic writer-always failure withholds original error and never throws (0.21875ms)
+✔ real parent closure fragment retains child status 0 before auxiliary failure without result acceptance (0.746958ms)
+✔ real parent closure fragment retains child status 1 before auxiliary failure without result acceptance (0.287042ms)
+✔ real closure fragment reaches cleanup even when diagnostic writer or secret derivation fails (0.54975ms)
+✔ real closure fragment adds the formal result only after all existing cleanup and shared checks (0.948584ms)
+✔ only one observation is wired into the normal child path and outer failure copy is phase neutral (0.099083ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.412375
