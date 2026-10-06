@@ -47,6 +47,33 @@ function integerOrUnbounded(value, key, minimum, maximum) {
   integerInRange(value, key, minimum, maximum);
 }
 
+function checkAuthorizedThirdFull(task, taskBody) {
+  // This exception records the specific A220 approval; other finite budgets keep the existing cap.
+  const approved = {
+    taskId: "A220",
+    maxFullGateRuns: "3",
+    fullGateAuthorization: "user_authorized_20261007_a220_third_full",
+    firstFullGateRunId: "feed1155f5d743b3abf9b5a45310daaa",
+    firstFullGateExecutedScripts: "51",
+    firstFullGateSummarySha256: "7b82a931684d8e0495344fffd88c5d912447efc389504b1806829ac1f41fa038",
+    secondFullGateAuthorization: "user_authorized_20261007_a220_second_full",
+    secondFullGateRunId: "5c16e44b2f09466f99f10de69cb26e61",
+    secondFullGateExecutedScripts: "98",
+    secondFullGateSummarySha256: "8c414b227b7c2e2ebca1539c9f998fad5bf86bf344b4900c37b1c5e4af566d1d",
+    thirdFullGateRepairScope: "a220-r12-a112-owned-fixture-and-response",
+    thirdFullGateNonRepeat: "no_fourth_full_without_new_authorization",
+    fullGateRunsUsedBefore: "2",
+    fullGateTotalScripts: "172",
+    fullGateCommand: "node scripts/run-regression-tier.mjs full",
+  };
+  for (const [key, value] of Object.entries(approved)) {
+    expect(task[key] === value, `third full ${key} must match the specific recorded A220 approval`);
+    const escapedValue = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(new RegExp(`^${key}=${escapedValue}$`, "m").test(taskBody),
+      `third full body ${key} must bind the exact approved value`);
+  }
+}
+
 async function checkCurrentLinks() {
   const currentFiles = (await markdownFiles(docsDir)).filter((filePath) => (
     !filePath.includes(`${path.sep}archive${path.sep}`)
@@ -108,7 +135,8 @@ async function checkTaskAndSnapshot() {
   integerInRange(task.maxCommits, "maxCommits", 1, 10);
   integerInRange(task.maxConcurrentSubagents, "maxConcurrentSubagents", 0, 3);
   integerOrUnbounded(task.maxTotalSubagents, "maxTotalSubagents", 0, Number.MAX_SAFE_INTEGER);
-  integerOrUnbounded(task.maxFullGateRuns, "maxFullGateRuns", 0, 2);
+  if (task.maxFullGateRuns === "3") checkAuthorizedThirdFull(task, taskBody);
+  else integerOrUnbounded(task.maxFullGateRuns, "maxFullGateRuns", 0, 2);
   if (task.maxFullGateRuns === "unbounded") {
     expect(/^user_authorized_[a-z0-9_-]+$/i.test(task.fullGateAuthorization || ""),
       "an unbounded full gate requires an explicit recorded user authorization");

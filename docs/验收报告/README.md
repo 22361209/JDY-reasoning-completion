@@ -1,6 +1,6 @@
 ---
-reportCount: 295
-reportFileListSha256: 5a3909dadec55c127c84f6d73865ffe85b33285fa2436b9cdc713f342c923ff1
+reportCount: 296
+reportFileListSha256: f2e45d7ebc23dc135c46d1eb4773febda768393dbdff935095cff7c668531b17
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 5a3909dadec55c127c84f6d73865ffe85b33285fa2436b9cdc713f342c
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R13 第三全量授权预算治理](验收报告-A220-R13-第三全量授权预算治理-20261007.md)：实际旧cap/初版shortcut缺口保留，当前57项直接合同，严格本次A220第三授权与无第四次；仅治理依赖，第三full未运行。
 
 - [A220-R12 A112精确响应与自有夹具最终验收](验收报告-A220-R12-A112精确响应与自有夹具最终验收-20261007.md)：当前78离线/未变PG13、真实专项1/1及九图、58自有/37原锁/8预留、actor/105表和父十项完整闭合；主9/10/full2/2及原FAIL保持，第三full待新授权。
 

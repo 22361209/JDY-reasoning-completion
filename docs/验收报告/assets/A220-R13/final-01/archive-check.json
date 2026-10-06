@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "filesBeforeReceipt": 15,
+  "sourceCopies": 13,
+  "referencePins": 7,
+  "byteAndShaMatches": true,
+  "genericAndAvailableExactSecretFindings": 0,
+  "currentDocsScanned": 7,
+  "checks": 57,
+  "initialGapPreserved": true,
+  "indexSha256": "cb4d1def228fc79eee0ff59a0f8cad00dce80d88b1e7afd2386eb0dbaa654ef7",
+  "implementationReviewSha256": "8c1f8d0cf59726555324702b54d171e63604acc37731b59e514690ab81cce099",
+  "standardFullStarted": false
+}

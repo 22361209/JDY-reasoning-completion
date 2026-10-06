@@ -1,0 +1,126 @@
+{
+  "taskId": "A220-R13",
+  "createdAt": "2026-10-06T23:08:43.343836+00:00",
+  "baseHead": "376371e30aa0356f383192827d54d881972e69cc",
+  "currentDirectChecks": 57,
+  "baselineChecks": 2,
+  "initialChecks": 45,
+  "initialFirstBindingGapPreserved": true,
+  "standardFullRunsStarted": 0,
+  "mainFullUsed": 2,
+  "mainFullAllowed": 3,
+  "r12CommitsUsed": 7,
+  "mainCommitsUsed": 9,
+  "r13FinalSavePlanned": 1,
+  "files": [
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r13/before/docs-governance-check.mjs",
+      "path": "docs/验收报告/assets/A220-R13/final-01/source/before/docs-governance-check.mjs",
+      "bytes": 17078,
+      "sha256": "7a6b7a3f3412b529f4cd2d0fadaf195d38a87d7721ca899272b0380e26189deb"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r13/initial/source/docs-governance-check.mjs",
+      "path": "docs/验收报告/assets/A220-R13/final-01/source/initial/docs-governance-check.mjs",
+      "bytes": 18390,
+      "sha256": "5d6eef0cf72cbba63491bffd6d63f2c55207389fdeb17cc2f1b5960f0141ce55"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/docs-governance-check.mjs",
+      "path": "docs/验收报告/assets/A220-R13/final-01/source/current/docs-governance-check.mjs",
+      "bytes": 18590,
+      "sha256": "45317202b7fee62068cb3362c6e999c2eafa57a3ab4da922e5a516c434377242"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r13/initial/source/docs-governance-full-budget-contract.mjs",
+      "path": "docs/验收报告/assets/A220-R13/final-01/source/initial/docs-governance-full-budget-contract.mjs",
+      "bytes": 9329,
+      "sha256": "39264d7225201a7793b4a2730f47cd6382a1ee0be4cbebf035a3d51277af0cb6"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/docs-governance-full-budget-contract.mjs",
+      "path": "docs/验收报告/assets/A220-R13/final-01/source/current/docs-governance-full-budget-contract.mjs",
+      "bytes": 10544,
+      "sha256": "4971e7c7686e267fbdc0beb608e04d6cda956c0bcb6d1a4a264b2984f0e7e05a"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r13/baseline-numeric-cap.json",
+      "path": "docs/验收报告/assets/A220-R13/final-01/results/baseline-numeric-cap.json",
+      "bytes": 512,
+      "sha256": "29b318acc50ded70234dfa45f1922fc0893a6133ebdee3d6bc4e59a1325c16a3"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r13/docs-governance-full-budget-contract.json",
+      "path": "docs/验收报告/assets/A220-R13/final-01/results/docs-governance-full-budget-contract.json",
+      "bytes": 4525,
+      "sha256": "e31a2fd6e5a1e35e44911351842dabda4a1e41eb10c3f5d4c880c6aa61ab189b"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r13/first-binding-gap.json",
+      "path": "docs/验收报告/assets/A220-R13/final-01/results/first-binding-gap.json",
+      "bytes": 295,
+      "sha256": "378dfe6a14397e2d2c3c27638206d6082200bca6edb8c7a1bbdbe38bfddc8f03"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r13/docs-governance-full-budget-contract-v2.json",
+      "path": "docs/验收报告/assets/A220-R13/final-01/results/docs-governance-full-budget-contract-v2.json",
+      "bytes": 5729,
+      "sha256": "e00f956f7b793d09dde191b42016f7be72d3ac3cd07a0964eec786b6eb0be989"
+    },
+    {
+      "source": "/tmp/a220-r13-first-binding-gap.mjs",
+      "path": "docs/验收报告/assets/A220-R13/final-01/executors/first-binding-gap.mjs",
+      "bytes": 4522,
+      "sha256": "f5903567aed52c27b083ff50582a133c2f4fd31f302185ebe650ae26fff0ece2"
+    },
+    {
+      "source": "/tmp/a220-r13-governance-design-review.md",
+      "path": "docs/验收报告/assets/A220-R13/final-01/review/design-review.md",
+      "bytes": 8497,
+      "sha256": "f6ec0577f5c5650d003462685896e8013940504c76e65f38552efa3e8ace1308"
+    },
+    {
+      "source": "/tmp/a220-r13-implementation-review.md",
+      "path": "docs/验收报告/assets/A220-R13/final-01/review/implementation-review.md",
+      "bytes": 7965,
+      "sha256": "8c1f8d0cf59726555324702b54d171e63604acc37731b59e514690ab81cce099"
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/docs/plans/a220-r13-third-full-governance.md",
+      "path": "docs/验收报告/assets/A220-R13/final-01/frozen-task.md",
+      "bytes": 4804,
+      "sha256": "e0e1bc7c7dbbdf9f5f9d2d58f459d7e3a3571f206b172aaaf9b6a45dc7a8f209"
+    }
+  ],
+  "references": [
+    {
+      "path": "scripts/a112-table-core-scroll-regression.mjs",
+      "sha256": "0abe7572abb40f3c5dbdcb2a4c87901e11f4e784167bc62fb6f7b223d67db6ff"
+    },
+    {
+      "path": "scripts/a112-owned-fixture-contract.mjs",
+      "sha256": "eedda29dd034594c439afbd83c2a1714c8bc0e753e667e69e49b9e46810bff06"
+    },
+    {
+      "path": "scripts/helpers/a112-owned-fixture.mjs",
+      "sha256": "46718032cd8b0fb2cc5f34753112fc91b09452f48c5901ff61795e25c5ded37a"
+    },
+    {
+      "path": "scripts/a112-owned-fixture-pg-contract.mjs",
+      "sha256": "67afde93bf69386f51a9316e49f4ea13445623ba9e5aa2fd2cb0c39dbd1bd9b8"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/final-07/index.json",
+      "sha256": "b83d2b28777d065aaea07eaebf81f9e5539eee2dd989bf87e5bc925502940cc4"
+    },
+    {
+      "path": "docs/验收报告/验收报告-A220-R12-A112精确响应与自有夹具最终验收-20261007.md",
+      "sha256": "259201e7bca83bb1308e8ada8f9a1c7e7876287cf5173752e57e2a8d30ef4821"
+    }
+  ],
+  "privateMaterialCopied": false
+}

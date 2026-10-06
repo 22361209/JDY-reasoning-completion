@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "kind": "current R13 initial branch permits old preflight exception with wrong first full binding",
+  "actualCheckerAccepted": true,
+  "sourceSha256": "5d6eef0cf72cbba63491bffd6d63f2c55207389fdeb17cc2f1b5960f0141ce55",
+  "businessOrRuntimeCalls": 0,
+  "standardFullRuns": 0
+}

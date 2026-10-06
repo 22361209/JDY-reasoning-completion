@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "baselineOnly": true,
+  "sourceSha256": "7a6b7a3f3412b529f4cd2d0fadaf195d38a87d7721ca899272b0380e26189deb",
+  "checks": [
+    {
+      "name": "existing second-full contract remains accepted",
+      "passed": true
+    },
+    {
+      "name": "pre-change exact authorized third full is refused by old numeric cap",
+      "passed": true
+    }
+  ],
+  "count": 2,
+  "actualFunctionExercised": "checkTaskAndSnapshot",
+  "documentReadStubs": 2,
+  "businessOrRuntimeCalls": 0,
+  "standardFullRuns": 0
+}

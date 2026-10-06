@@ -1,0 +1,240 @@
+{
+  "ok": true,
+  "baselineOnly": false,
+  "sourceSha256": "45317202b7fee62068cb3362c6e999c2eafa57a3ab4da922e5a516c434377242",
+  "checks": [
+    {
+      "name": "existing second-full contract remains accepted",
+      "passed": true
+    },
+    {
+      "name": "existing finite 0 remains accepted",
+      "passed": true
+    },
+    {
+      "name": "existing finite 1 remains accepted",
+      "passed": true
+    },
+    {
+      "name": "exact authorized A220 third full accepted",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract missing firstFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing firstFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract missing firstFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing firstFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract missing firstFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing firstFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract missing thirdFullGateRepairScope",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing thirdFullGateRepairScope",
+      "passed": true
+    },
+    {
+      "name": "third contract missing thirdFullGateNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing thirdFullGateNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateRunsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateRunsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateTotalScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateTotalScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateCommand",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateCommand",
+      "passed": true
+    },
+    {
+      "name": "another task cannot inherit A220 third authorization",
+      "passed": true
+    },
+    {
+      "name": "second authorization cannot stand in for third",
+      "passed": true
+    },
+    {
+      "name": "different second run refused",
+      "passed": true
+    },
+    {
+      "name": "different executed count refused",
+      "passed": true
+    },
+    {
+      "name": "different second summary refused",
+      "passed": true
+    },
+    {
+      "name": "different repair scope refused",
+      "passed": true
+    },
+    {
+      "name": "missing used-two binding refused",
+      "passed": true
+    },
+    {
+      "name": "partial total refused",
+      "passed": true
+    },
+    {
+      "name": "selected command refused",
+      "passed": true
+    },
+    {
+      "name": "automatic continue refused",
+      "passed": true
+    },
+    {
+      "name": "automatic fourth refused",
+      "passed": true
+    },
+    {
+      "name": "fourth budget remains refused",
+      "passed": true
+    },
+    {
+      "name": "noncanonical third budget refused",
+      "passed": true
+    },
+    {
+      "name": "body suffix cannot substitute exact command",
+      "passed": true
+    },
+    {
+      "name": "first full binding still required with third",
+      "passed": true
+    },
+    {
+      "name": "third full cannot reuse first-preflight shortcut",
+      "passed": true
+    },
+    {
+      "name": "existing second first-preflight exception remains accepted",
+      "passed": true
+    },
+    {
+      "name": "third body must identify its task",
+      "passed": true
+    },
+    {
+      "name": "third body must identify its literal budget",
+      "passed": true
+    },
+    {
+      "name": "general task headings remain required with third",
+      "passed": true
+    },
+    {
+      "name": "general snapshot identity remains required with third",
+      "passed": true
+    },
+    {
+      "name": "original second repair scope still required",
+      "passed": true
+    },
+    {
+      "name": "original second nonrepeat still required",
+      "passed": true
+    },
+    {
+      "name": "original second authorization required",
+      "passed": true
+    },
+    {
+      "name": "existing explicitly recorded unbounded branch unchanged",
+      "passed": true
+    },
+    {
+      "name": "existing unbounded scope requirement unchanged",
+      "passed": true
+    },
+    {
+      "name": "existing unbounded authorization requirement unchanged",
+      "passed": true
+    }
+  ],
+  "count": 57,
+  "actualFunctionExercised": "checkTaskAndSnapshot",
+  "documentReadStubs": 2,
+  "businessOrRuntimeCalls": 0,
+  "standardFullRuns": 0
+}
