@@ -398,21 +398,21 @@ function childGuardTokenDigest(token) {
 function descriptorIdentity(descriptor, { regular = false } = {}) {
   let metadata;
   try {
-    metadata = fstatSync(descriptor);
+    metadata = trustedFstatSync(descriptor, { bigint: true });
   } catch {
     fail(`control descriptor ${descriptor} is unavailable`);
   }
-  if (regular && (!metadata.isFile()
-    || metadata.isSymbolicLink()
-    || metadata.nlink !== 1
-    || (metadata.mode & 0o077) !== 0
-    || (typeof process.getuid === "function" && metadata.uid !== process.getuid()))) {
+  if (regular && (!trustedStatsIsFile(metadata)
+    || trustedStatsIsSymbolicLink(metadata)
+    || metadata.nlink !== 1n
+    || (metadata.mode & 0o077n) !== 0n
+    || (trustedUid !== null && metadata.uid !== trustedBigInt(trustedUid)))) {
     fail(`control descriptor ${descriptor} is not a private owned ledger`);
   }
-  return Object.freeze({
+  return trustedObjectFreeze({
     device: trustedString(metadata.dev),
     inode: trustedString(metadata.ino),
-    mode: Number(metadata.mode),
+    mode: trustedNumber(metadata.mode),
     regular
   });
 }
