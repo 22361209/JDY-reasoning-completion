@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T19:23:56.381Z",
+  "observerPath": "/tmp/a220-r12-inspect-selected-03-02.mjs",
+  "observerSha256": "1320d3b4dbbb8dd5d8145d730f2af3f5ae63fb30401014113e28cdf709f839cb",
+  "authHelperSha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+  "target": {
+    "container": "jdy-erp-redis",
+    "database": 0
+  },
+  "defaultCliAndExplicitDaemonMatchBaseline": true,
+  "defaultCliAndExplicitRedisContainerMatch": true,
+  "defaultCliPath": "/opt/homebrew/Cellar/docker/29.6.0/bin/docker",
+  "defaultCliSha256": "7c1371ad997710754e73b97ba7f57c25fd4299eb7a75a8d2e668899cf225b9c0",
+  "explicitCliSha256": "f3f8d9217542c530d26070b6a1f498452f717eb61d5839ef38f9a0f5d48c2b05",
+  "cliBinariesDifferent": true,
+  "firstIdentityProbeRefusedDifferentBinaries": true,
+  "dockerContextUnset": true,
+  "proofScope": "same current observer environment; two actual CLI binaries proved same daemon/container/DB target, no SQL/Redis mutation or opaque orphan full-graph assertion"
+}

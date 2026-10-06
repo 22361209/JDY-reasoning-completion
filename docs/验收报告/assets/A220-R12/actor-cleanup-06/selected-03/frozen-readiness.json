@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "taskId": "A220-R12",
+  "baseHead": "65cd14871162f56402cbe3f7aa6973f335a482df",
+  "planSha256": "e1b85c6403f819e1b1aa15df4b7dc9779fb3a4f0e4103f0b34cae17b5253bf20",
+  "createdAt": "2026-10-06T19:09:04.600719+00:00",
+  "independentConcreteReviewAccepted": true,
+  "reviewPins": [
+    {
+      "path": "verification/a220-r12/a220-r12-selected-03-plan-review.md",
+      "sha256": "94e3490942b715db8aad65741d9175121a9dec08c673d629077e74104a355f66"
+    }
+  ],
+  "runWrapperSha256": "a78b9bda0b24b9e4acdd8c1cca6772d949f79b2750847e5008d140fdc26950fe",
+  "closeWrapperSha256": "0d5467445203488fb70d28b60f3f852ba4a99bb0bc6a574f0353becc40271af4",
+  "targetedOnly": true,
+  "count": 1,
+  "standardFullRunsUsed": 2,
+  "standardFullRunsAllowed": 2,
+  "noAdditionalStandardFull": true,
+  "noAutomaticRetry": true
+}

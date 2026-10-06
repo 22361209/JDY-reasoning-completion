@@ -1,0 +1,98 @@
+{
+  "taskId": "A220-R12",
+  "runId": "be7414a104ce4843bf44ca7e58748488",
+  "baseHead": "65cd14871162f56402cbe3f7aa6973f335a482df",
+  "parentResultSha256": "810cd7a1766d7737db6b8f4d87605077409601dafd81011fecbf4a63b70855ed",
+  "childResultPath": "verification/a112-054eecc9-687a-48de-8c76-fbd6e56d249f-result.json",
+  "childResultSha256": "5fdf121ac022fd38526fd38055def8afdbe6d2c9736be33d099c890e953dedf5",
+  "childRunId": "054eecc9-687a-48de-8c76-fbd6e56d249f",
+  "exitCode": 1,
+  "elapsedSeconds": 205.220442,
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "businessChecks": {
+    "businessResult": false,
+    "originalOperations": true,
+    "requestFence": true,
+    "knownWrites": true,
+    "fixtureCleanup": true,
+    "originalRows": false,
+    "ownedActor": false,
+    "ownedNumberedGraph": true,
+    "quoteIdentity": true,
+    "completeScreenshots": true,
+    "exactAcknowledgedBrowserLocks": true,
+    "originalLockBaseline": true
+  },
+  "allPassed": false,
+  "safeToContinue": false,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "sourcePinsUnchanged": true,
+  "actualWorkingTreeCleanVerified": true,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 2,
+  "newStandardFull": false,
+  "screenshots": [
+    {
+      "path": "verification/playwright/a112-quote-tab-own-fixture-isolation-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "3fa5837fbe50340b6e139150b51712f53afcd4a37d92a07c9a0bbaf582205c80",
+      "bytes": 95849
+    },
+    {
+      "path": "verification/playwright/a112-a112b-header-sparse-fill-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "2a9fd276dc997c1616a4a4bfa351983ca3f35593f36467f2ac48de7c2f384af7",
+      "bytes": 97554
+    },
+    {
+      "path": "verification/playwright/a112-a112b-header-deterministic-row-scroll-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "8bec15abd08f6bd56d3afbb48bc046199ad78c4fe7356e0d699911d4b3a9dc93",
+      "bytes": 214484
+    },
+    {
+      "path": "verification/playwright/a112-a112b-header-independent-column-resize-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "6f5005f7cc2dfc65dbb3bc5e31b961b9d364fcd64d2d73f2eae29acf1e5e30b6",
+      "bytes": 210802
+    },
+    {
+      "path": "verification/playwright/a112-a112b-tab-state-preserved-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "88fe6f8d20530a720be7a4c7558910cd90ea489fa9eea0b6a2f102062ccb85e7",
+      "bytes": 109013
+    },
+    {
+      "path": "verification/playwright/a112-a112b-new-line-blank-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "1108a890f0970e01b98e7e2bf564197f6c85942384f621cfec226b76a355f6c1",
+      "bytes": 93333
+    },
+    {
+      "path": "verification/playwright/a112-list-filter-alignment-no-seq-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "336f22b5985c53da75b19c8f558b9804da4989cab48035bfb86d57c86a31a539",
+      "bytes": 191140
+    },
+    {
+      "path": "verification/playwright/a112-entry-stock-columns-horizontal-scroll-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "631a0571b60ce9f0eb0dcbde11cb9daf98b99a6a2c153d79baedf7e07ba74d9c",
+      "bytes": 115250
+    },
+    {
+      "path": "verification/playwright/a112-entry-filter-alignment-seq-kept-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "c7daf130534fd9ded2e238b03347c70d6d876a255eabca067906c744ef1402ee",
+      "bytes": 111174
+    }
+  ],
+  "originalFullFailuresPreserved": true,
+  "knownNumberingAdvancementPreserved": true,
+  "balanceMetadataCompensatedNotRewound": true,
+  "runnerRunIdActuallyNull": true,
+  "parentChildBinding": "original entry invocation run/script sealed proof, actual unique child path and exact returned identity, times and frozen source; no fabricated post-consumption environment runId"
+}

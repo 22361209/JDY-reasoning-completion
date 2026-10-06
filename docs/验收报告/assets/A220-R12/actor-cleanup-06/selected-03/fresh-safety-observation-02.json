@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "kind": "fresh read-only safety observation after failed actor cleanup, no historical result upgrade",
+  "checkedAt": "2026-10-06T19:17:59.783Z",
+  "parentRunId": "be7414a104ce4843bf44ca7e58748488",
+  "childRunId": "054eecc9-687a-48de-8c76-fbd6e56d249f",
+  "originalChildStillFail": true,
+  "originalParentStillFail": true,
+  "journalSha256": "d27c7b45607290e75411a2f7b4f773280650b0747d00afc0641a6422914c3f4e",
+  "helperSha256": "46718032cd8b0fb2cc5f34753112fc91b09452f48c5901ff61795e25c5ded37a",
+  "readOnlyCaptureCount": 1,
+  "exactBusinessGraphResidue": 0,
+  "exactActorLogResidue": 0,
+  "ownedActorPgAndRedisAbsent": true,
+  "originalLocksRestored": true,
+  "originalLockCount": 37,
+  "unchangedProtectedTables": 102,
+  "parentIdentityTablesChanged": [
+    "sys_user",
+    "sys_user_role",
+    "sys_user_account_set"
+  ],
+  "parentOwnedPlatformChangeAllowanceOnly": true,
+  "complete105FinalOriginalChildProofStillAbsent": true,
+  "contextBalanceNumberingMatchCleanupAfter": true,
+  "canonicalAbsent": true,
+  "unknownCommitReplayed": false,
+  "targetedOrFullRunStarted": false
+}

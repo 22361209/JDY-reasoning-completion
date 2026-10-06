@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "kind": "read-only observer first attempt, no target mutations",
+  "checkedAt": "2026-10-06T19:17:59.271112+00:00",
+  "observerSha256": "5eefe5ab9eb768214059bc7b495e0e0c8dd3a5bfa681b475e38e43073f868bda",
+  "originalCaptureSavedPrivately": true,
+  "reason": "persisted-user-only session invariant rejects correctly absent actor; explicit zero-count observation required",
+  "businessCommitReplayed": false,
+  "cleanupReplayed": false,
+  "newSuiteStarted": false
+}

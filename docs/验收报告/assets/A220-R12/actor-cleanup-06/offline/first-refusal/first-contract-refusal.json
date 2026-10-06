@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "exitCode": 1,
+  "reason": "actual-finally VM harness omitted screenshots binding, ReferenceError before publication",
+  "targetSideEffects": false,
+  "sourcePins": {
+    "scripts/a112-table-core-scroll-regression.mjs": "0abe7572abb40f3c5dbdcb2a4c87901e11f4e784167bc62fb6f7b223d67db6ff",
+    "scripts/a112-owned-fixture-contract.mjs": "b9c5271f8e8b8424131534a4ccc76874986a21d1de44c268a8b1493daf9d7fc6"
+  },
+  "rawToolOutputArchived": false
+}

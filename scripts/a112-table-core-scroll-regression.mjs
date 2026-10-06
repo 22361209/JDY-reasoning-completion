@@ -672,7 +672,29 @@ try {
     }
     if (actor) {
       assert(!fixture || result.fixtureCleanup?.ok, 'A112 actor cannot close before its business graph');
-      result.actorCleanup = await operations.bounded(actor.cleanup());
+      assert(clientsClosed && operations.state().pending === 0
+        && result.requestFence?.state === 'CLOSED' && result.requestFence.activeCount === 0,
+      'A112 actor session release requires physically closed clients and a drained server fence');
+      try {
+        // The managed fence rejects HTTP logout after closing. Reuse the
+        // fixture's existing, owned Redis release while keeping its zero checks.
+        result.actorCleanup = await operations.bounded(actor.cleanup({ allowForcedRedisRelease: true }));
+      } catch (error) {
+        const closure = Object.getOwnPropertyDescriptor(error, 'cleanup')?.value;
+        const safe = {};
+        for (const key of ['cleaned', 'runtimeAccessCleaned', 'closed', 'principalDeleted', 'retainedDisabled',
+          'hardDisabled', 'reusableTombstone', 'requestFenceClosed']) {
+          const value = closure && Object.getOwnPropertyDescriptor(closure, key)?.value;
+          if (typeof value === 'boolean') safe[key] = value;
+        }
+        for (const key of ['forcedRedisSessionCount', 'operationLogSchemaCount', 'errorCount']) {
+          const value = closure && Object.getOwnPropertyDescriptor(closure, key)?.value;
+          if (Number.isSafeInteger(value) && value >= 0 && value <= 4096) safe[key] = value;
+        }
+        result.actorCleanupFailure = safe;
+        persist('actor-cleanup-failure', { error: String(error?.stack ?? error), cleanup: safe });
+        throw new Error('A112 owned actor cleanup failed; private cause and safe closure facts retained');
+      }
       assert(result.actorCleanup.closed === true, 'A112 owned actor did not close');
       if (fixture) result.originalStateClosure = fixture.verifyAfterActorCleanup();
     }
@@ -681,6 +703,7 @@ try {
   }
   if (cleanupFailures.length) result.cleanupError = cleanupFailures.join('\n');
   result.fixture = fixture?.evidence() ?? null;
+  result.finalOperationState = operations.state();
   result.orderNo = orderNo;
   result.noticeNo = noticeNo;
   result.seededOrderNos = seededOrderNos;

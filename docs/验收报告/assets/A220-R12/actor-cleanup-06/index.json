@@ -1,0 +1,311 @@
+{
+  "taskId": "A220-R12",
+  "kind": "selected03 failure preserved and managed-fence actor cleanup checkpoint, selected04 pending",
+  "createdAt": "2026-10-06T19:24:49.688055+00:00",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/source/scripts/a112-table-core-scroll-regression.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a112-table-core-scroll-regression.mjs",
+      "sha256": "0abe7572abb40f3c5dbdcb2a4c87901e11f4e784167bc62fb6f7b223d67db6ff",
+      "bytes": 40892
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/source/scripts/a112-owned-fixture-contract.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a112-owned-fixture-contract.mjs",
+      "sha256": "eedda29dd034594c439afbd83c2a1714c8bc0e753e667e69e49b9e46810bff06",
+      "bytes": 32628
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/offline/current78.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/a112-owned-fixture-contract.json",
+      "sha256": "f477c3690dce8b3bb5f2fd642c2d8a67e97e37b2d06370f235a22a4b647f2573",
+      "bytes": 5613
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/offline/first-refusal/a112-owned-fixture-contract.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/actor-cleanup-06/a112-owned-fixture-contract.mjs",
+      "sha256": "b9c5271f8e8b8424131534a4ccc76874986a21d1de44c268a8b1493daf9d7fc6",
+      "bytes": 32585
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/offline/first-refusal/a112-table-core-scroll-regression.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/actor-cleanup-06/a112-table-core-scroll-regression.mjs",
+      "sha256": "0abe7572abb40f3c5dbdcb2a4c87901e11f4e784167bc62fb6f7b223d67db6ff",
+      "bytes": 40892
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/offline/first-refusal/first-contract-refusal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/actor-cleanup-06/first-contract-refusal.json",
+      "sha256": "50dd1dbdb9706b9a5cd1623f4e84d45dcd73d244f371d6396ffa4210c5f9a0ff",
+      "bytes": 461
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/child-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/child-result.json",
+      "sha256": "5fdf121ac022fd38526fd38055def8afdbe6d2c9736be33d099c890e953dedf5",
+      "bytes": 75390
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/closure-review.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/closure-review.json",
+      "sha256": "ed63567f6ed2d51dd73c7a3964e60aa998a2e9f420970b0379c8f330a28ff252",
+      "bytes": 4130
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/executed-wrapper.py",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/executed-wrapper.py",
+      "sha256": "a78b9bda0b24b9e4acdd8c1cca6772d949f79b2750847e5008d140fdc26950fe",
+      "bytes": 10965
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/fresh-safety-observation-02.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/fresh-safety-observation-02.json",
+      "sha256": "202fc15dcf81c40f197c906b6814962feeda27b1879211296f002442651450f7",
+      "bytes": 1102
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/fresh-safety-observation-first-refusal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/fresh-safety-observation-first-refusal.json",
+      "sha256": "3836764a2b9ec5f5085859b396b806ca8e9108c694c9a34e681cf5e971fb8424",
+      "bytes": 482
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/fresh-safety-target-binding.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/fresh-safety-target-binding.json",
+      "sha256": "ba7c359644d98e18096f4520ab85aa385cf2fa0e28980a8d9cb9ed698374a58e",
+      "bytes": 1019
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/frozen-plan.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/frozen-plan.json",
+      "sha256": "e1b85c6403f819e1b1aa15df4b7dc9779fb3a4f0e4103f0b34cae17b5253bf20",
+      "bytes": 151161
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/frozen-readiness.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/frozen-readiness.json",
+      "sha256": "3bb7084d05518302054dc24d741189fde8058c28d3c8e41d80f642d9f93512ab",
+      "bytes": 817
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/frozen-task.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/frozen-task.md",
+      "sha256": "32be683b7bc80bf5a003363ca594ae008fdfd6b3603ee0c58596aeaed5ef77fb",
+      "bytes": 17757
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/intent.json",
+      "sha256": "4de580bf5951d375f4e893442988c6f9fc678babf0983c0889598012fd72f4d4",
+      "bytes": 1202
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/parent-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/parent-result.json",
+      "sha256": "810cd7a1766d7737db6b8f4d87605077409601dafd81011fecbf4a63b70855ed",
+      "bytes": 33751
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/process-identity.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/process-identity.json",
+      "sha256": "644ee1bd10bcc51d5842330420fe5c96897fb1c092716d7b65378850340ab088",
+      "bytes": 104
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/process.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/process.json",
+      "sha256": "352b3faaf42cd8766dfbaae86261adbec66638cda804460331fbd458eedf9053",
+      "bytes": 99
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/runner-completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/runner-completion.json",
+      "sha256": "eee7852bfb78236e7711f344b7fee7bf207c38b094e9929b891db21aee096220",
+      "bytes": 794
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/runtime-after-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/runtime-after-safe.json",
+      "sha256": "e1a846c0a59693e155d3a0cc1bc3712d58763324ac6e185c1ea6fa225520ce2d",
+      "bytes": 675
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/runtime-before-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/runtime-before-safe.json",
+      "sha256": "807ddf832e31f25fec76ea0e146f1f00ff1638b4769b045abf18077f9df1a898",
+      "bytes": 675
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-03/terminal.json",
+      "sha256": "073e01ef2d215c51ad918af92a2c39f6e39668c974721d17d558ac9646998e63",
+      "bytes": 152
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-quote-tab-own-fixture-isolation-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-quote-tab-own-fixture-isolation-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "3fa5837fbe50340b6e139150b51712f53afcd4a37d92a07c9a0bbaf582205c80",
+      "bytes": 95849
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-a112b-header-sparse-fill-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-header-sparse-fill-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "2a9fd276dc997c1616a4a4bfa351983ca3f35593f36467f2ac48de7c2f384af7",
+      "bytes": 97554
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-a112b-header-deterministic-row-scroll-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-header-deterministic-row-scroll-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "8bec15abd08f6bd56d3afbb48bc046199ad78c4fe7356e0d699911d4b3a9dc93",
+      "bytes": 214484
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-a112b-header-independent-column-resize-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-header-independent-column-resize-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "6f5005f7cc2dfc65dbb3bc5e31b961b9d364fcd64d2d73f2eae29acf1e5e30b6",
+      "bytes": 210802
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-a112b-tab-state-preserved-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-tab-state-preserved-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "88fe6f8d20530a720be7a4c7558910cd90ea489fa9eea0b6a2f102062ccb85e7",
+      "bytes": 109013
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-a112b-new-line-blank-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-a112b-new-line-blank-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "1108a890f0970e01b98e7e2bf564197f6c85942384f621cfec226b76a355f6c1",
+      "bytes": 93333
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-list-filter-alignment-no-seq-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-list-filter-alignment-no-seq-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "336f22b5985c53da75b19c8f558b9804da4989cab48035bfb86d57c86a31a539",
+      "bytes": 191140
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-entry-stock-columns-horizontal-scroll-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-entry-stock-columns-horizontal-scroll-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "631a0571b60ce9f0eb0dcbde11cb9daf98b99a6a2c153d79baedf7e07ba74d9c",
+      "bytes": 115250
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/selected-03/screenshots/a112-entry-filter-alignment-seq-kept-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/playwright/a112-entry-filter-alignment-seq-kept-20261006191008-054eecc9-687a-48de-8c76-fbd6e56d249f.png",
+      "sha256": "c7daf130534fd9ded2e238b03347c70d6d876a255eabca067906c744ef1402ee",
+      "bytes": 111174
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/review/a220-r12-selected-03-plan-review.md",
+      "source": "/tmp/a220-r12-selected-03-plan-review.md",
+      "sha256": "94e3490942b715db8aad65741d9175121a9dec08c673d629077e74104a355f66",
+      "bytes": 8484
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/review/a220-r12-selected-03-failure-review.md",
+      "source": "/tmp/a220-r12-selected-03-failure-review.md",
+      "sha256": "36ac876b8f9e102c99d82e0879c853bc81560605ef70130136cd487658506498",
+      "bytes": 11445
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/review/a220-r12-selected-03-visual-review.md",
+      "source": "/tmp/a220-r12-selected-03-visual-review.md",
+      "sha256": "42b8088634ad2337e872eb6d1f60a8c92fd478590b85089d50de0b28f7ae6b16",
+      "bytes": 1200
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/review/a220-r12-selected-03-safety-boundary.md",
+      "source": "/tmp/a220-r12-selected-03-safety-boundary.md",
+      "sha256": "a40ce7a40e2c2e83cee56e3ef4b73b3517c972bfd51f4247ec9dc6b5ed576490",
+      "bytes": 2440
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/review/a220-r12-actor-cleanup-design-review.md",
+      "source": "/tmp/a220-r12-actor-cleanup-design-review.md",
+      "sha256": "4f3e6d15eda4f3048fca31a51385d9cf59a3d20cf2167f91b722a62e6bbb12c9",
+      "bytes": 8620
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/review/a220-r12-actor-cleanup-implementation-review.md",
+      "source": "/tmp/a220-r12-actor-cleanup-implementation-review.md",
+      "sha256": "00e7a0856d6d008d33247edf7b7baa9aede82fe2b26c99a356ac2726ea28123e",
+      "bytes": 7188
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/review/a220-r12-selected-04-wrapper-static-review.md",
+      "source": "/tmp/a220-r12-selected-04-wrapper-static-review.md",
+      "sha256": "4f275c3f6f8e5b31189eb83d60193a389632821c674bf67cc6077870db90e178",
+      "bytes": 8449
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/readonly/a220-r12-inspect-selected-03.mjs",
+      "source": "/tmp/a220-r12-inspect-selected-03.mjs",
+      "sha256": "5eefe5ab9eb768214059bc7b495e0e0c8dd3a5bfa681b475e38e43073f868bda",
+      "bytes": 6012
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/readonly/a220-r12-inspect-selected-03-02.mjs",
+      "source": "/tmp/a220-r12-inspect-selected-03-02.mjs",
+      "sha256": "1320d3b4dbbb8dd5d8145d730f2af3f5ae63fb30401014113e28cdf709f839cb",
+      "bytes": 7217
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/candidate/run-selected-04.py",
+      "source": "/tmp/a220-r12-run-selected-04.py",
+      "sha256": "c4eb71ca75a1bfc0d11d92ddeb93d18b7502e702de3fd21727ee8fa6230302cc",
+      "bytes": 10965
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/actor-cleanup-06/candidate/close-selected-04.py",
+      "source": "/tmp/a220-r12-close-selected-04.py",
+      "sha256": "d3352453331d8816db52bc21e1e478c4748e7a02e9546a08f6c37488bfc75a7b",
+      "bytes": 11550
+    }
+  ],
+  "references": [
+    {
+      "path": "scripts/helpers/a112-owned-fixture.mjs",
+      "sha256": "46718032cd8b0fb2cc5f34753112fc91b09452f48c5901ff61795e25c5ded37a"
+    },
+    {
+      "path": "scripts/a112-owned-fixture-pg-contract.mjs",
+      "sha256": "67afde93bf69386f51a9316e49f4ea13445623ba9e5aa2fd2cb0c39dbd1bd9b8"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "5646d4641a6af881e9a56247703f1566e6cabc4ed7c550d54f49b7e339a5c488"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/index.json",
+      "sha256": "2ef87215b18258874cfd91f98e044e5f818a15ef806cb6bc3da169d08e3ffad5"
+    },
+    {
+      "path": "verification/a220-r12/pg-9875bfded28a4ad0b904988d865d72ae/result.json",
+      "sha256": "7d20f03e72c549cfcfc96807f93ad17b0c52c13e0a70ea2da4626ae6c7d62517"
+    }
+  ],
+  "selected03ParentRunId": "be7414a104ce4843bf44ca7e58748488",
+  "selected03ChildRunId": "054eecc9-687a-48de-8c76-fbd6e56d249f",
+  "selected03ActualPass": false,
+  "selected03ElapsedSeconds": 205.220442,
+  "businessReceipt": {
+    "terminal": "COMMIT",
+    "protectedTables": 105,
+    "ownedLocksDeleted": 2,
+    "businessRowsDeleted": 56,
+    "reservationReleased": 8,
+    "runOwnedRowsDeleted": 58,
+    "originalExpiredLocksRestored": 37
+  },
+  "offlineChecks": 78,
+  "unchangedPgChecks": 13,
+  "newSelectedExecuted": false,
+  "rawPrivateMaterialCopied": false,
+  "standardFullRunsUsed": 2,
+  "mainCommitsUsed": 9,
+  "r12CheckpointCommit": 6
+}

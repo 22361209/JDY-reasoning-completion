@@ -1,0 +1,11 @@
+# A220-R12 selected03 新鲜只读安全观察的边界
+
+原父be7414a104ce4843bf44ca7e58748488/child054eecc9-687a-48de-8c76-fbd6e56d249f、205.220442秒exit1和原closure-review.safeToContinue=false永久保留。
+
+root没有重放已成功的业务COMMIT，没有再次清理actor、恢复原数据或启动suite。第一次只读观察实际拒绝：已保存原capture，但captureUserSessionInvariant要求恰一个持久用户，本actor已不存在，不适用缺失用户；该拒绝metadata与源码保留。第二次改为精确UUID/username关联表零计数、既有readRedisPrimaryOwnerMask只读归属扫描和精确username键扫描，无写入。完成后自己的actor/角色/授权/scope、日志与全部业务图均为0，原37锁完整值恢复；当前余额、编号、context等于原cleanupAfter。
+
+原helper467180…只在私有观察副本把初始化空状态替换为该run已cleaned的原私有journal，调用其原capture，只允许单次READ ONLY查询；不调用cleanup/verifyAfterActorCleanup，不修改生产helper。实际102表原保护摘要完全相同；三个不同表为sys_user/sys_user_role/sys_user_account_set，位于父结束时应变化的身份表集合内。公开观察的parentOwnedPlatformChangeAllowanceOnly只表示这些变化落在既定允许集合，**没有逐行证明三个表所有变化都仅属于父**。父正式十项另证明既定共享权限、安全与身份闭合，也不充当这三表原完整值的证明。
+
+因此实际新鲜自有数据/原锁/102原表/余额/编号保护和父物理关闭足够排除本run仍需重放自有图恢复的情况；仍不声称原child actorCleanup.closed或最终完整105后验已获得。新run须从新鲜现状建立105基线，并在自己的actor成功清理后、父退出之前完成原完整105后验，才可验收R12。
+
+Redis读取补充：fresh-safety-target-binding.json实际确认同一观察环境的helper target为jdy-erp-redis/DB0，PATH的Homebrew Docker29.6.0与固定Desktop CLI虽然不同，二者实际daemonId与jdy-erp-redis完整CID均与原基线相同。第一次附加probe把CLI二进制相同作为要求而拒绝，未进入数据操作；后续以实际目标匹配证明同一daemon/container/DB，不声称二进制相同。归属mask/精确username键未检出不独立等于所有不可归属opaque expiration/member全图已验；父formal与该观察保持各自证明层级。

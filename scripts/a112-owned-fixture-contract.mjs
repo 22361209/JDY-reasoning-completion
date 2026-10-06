@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import vm from 'node:vm';
 import { matchesA112ListResponse, assertA112MutationIntent, createA112OperationTracker, createA112RequestLifecycle,
   createA112OwnedFixture, validateA112CleanupSnapshot, buildA112CleanupSql,
   a112Instant, assertA112LockRequest, validateA112LockReceipt, validateA112LockClosure } from './helpers/a112-owned-fixture.mjs';
@@ -141,6 +142,53 @@ await check('cached validated suite identity survives consumed environment seman
   assert(main.includes('runnerIdentity: result.runnerIdentity'));
   assert(main.includes("assert(result.runnerIdentity.mode === 'run-scoped'"));
   assert(!main.includes('process.env.JDY_REGRESSION_RUN_ID'));
+});
+
+const mainFinallySource = await readFile(path.join(root,'scripts/a112-table-core-scroll-regression.mjs'),'utf8');
+const mainFinallyMatches = [...mainFinallySource.matchAll(/^\} finally \{[\s\S]*?^\}$/gm)];
+assert.equal(mainFinallyMatches.length,1,'A112 actual main finally must be unique');
+const mainFinally = `try {} finally {${mainFinallyMatches[0][0].slice('} finally {'.length)}`;
+async function executeActualFinally(mode='normal') {
+  const events=[], files=[], output=[], privateRows=[], secret='A112_PRIVATE_ACTOR_ERROR_SENTINEL';
+  const operations=createA112OperationTracker();let stateCalls=0,cleanupCalls=0,connectionCalls=0;
+  const context=vm.createContext({
+    operations: mode==='late-pending' ? {...operations,state:()=> (++stateCalls===4 ? {pending:1,rejected:0} : operations.state())} : operations,
+    actor:{async closeAndDrainRequestFence(){events.push('fence');return mode==='missing-fence'?null:{state:mode==='unmanaged'?'UNMANAGED':mode==='open-fence'?'OPEN':'CLOSED',activeCount:mode==='active-fence'?1:0};},
+      async cleanup(options){cleanupCalls++;events.push('actor');assert.deepEqual(JSON.parse(JSON.stringify(options)),{allowForcedRedisRelease:true});
+        if(mode==='actor-error'||mode==='unsafe-actor-error'){
+          const error=new Error(secret);const facts={cleaned:false,runtimeAccessCleaned:true,closed:false,principalDeleted:true,retainedDisabled:false,forcedRedisSessionCount:1,operationLogSchemaCount:1,errorCount:1,password:secret};
+          if(mode==='unsafe-actor-error'){facts.forcedRedisSessionCount=4097;facts.errorCount=-1;Object.defineProperty(facts,'closed',{get(){throw Error(secret);}});facts.diagnostics=[{code:secret}];}
+          error.cleanup=facts;throw error;
+        }
+        return {closed:mode!=='actor-not-closed',principalDeleted:true,forcedRedisSessionCount:1};}},
+    fixture:{cleanup(){events.push('business');if(mode==='business-error')throw Error('model business refusal');return {ok:mode!=='business-not-ok'};},
+      verifyAfterActorCleanup(){events.push('verify105');if(mode==='original-drift')throw Error('model original row drift');return {ok:true,protectedTables:105};},evidence:()=>({unknown:false,cleaned:true})},
+    browser:{async close(){events.push('browser');},isConnected(){connectionCalls++;return mode==='client-open'&&connectionCalls>=2;}},
+    clientsClosed:false,requestLifecycle:{evidence:()=>[]},unknownWrite:mode==='unknown-write',result:{},failure:mode==='ui-error'?new Error('model original UI failure'):undefined,
+    assert:(condition,message)=>assert(condition,message),persist:(stage,value)=>privateRows.push({stage,value}),
+    quoteFixture:{id:ids.quote,billNo:'XSBJ000011'},orderNo:'XSDD000011',noticeNo:'FHTZD000011',seededOrderNos:['XSDD000011'],
+    runId,screenshots:[],runResultPath:'run.json',resultPath:'success-latest.json',writeFile:async(name,data)=>files.push({name,value:JSON.parse(data)}),console:{log:line=>output.push(JSON.parse(line))}
+  });
+  await new vm.Script(`(async()=>{${mainFinally}\n})()`).runInContext(context,{timeout:1000});
+  return {events,files,output,privateRows,result:context.result,cleanupCalls,secret};
+}
+await check('actual main finally closes business before one managed-fence actor release and verifies original105',async()=>{
+  const h=await executeActualFinally();assert.deepEqual(h.events,['browser','fence','business','actor','verify105']);assert.equal(h.cleanupCalls,1);
+  assert(h.result.ok);assert.equal(h.result.actorCleanup.closed,true);assert.deepEqual(h.result.finalOperationState,{pending:0,rejected:0});assert.deepEqual(h.files.map(f=>f.name),['run.json','success-latest.json']);
+});
+for(const mode of ['missing-fence','unmanaged','open-fence','active-fence','client-open','late-pending','unknown-write','business-error','business-not-ok'])await check(`actual main finally refuses actor session release for ${mode}`,async()=>{
+  const h=await executeActualFinally(mode);assert.equal(h.cleanupCalls,0);assert(!h.result.ok);assert(!h.events.includes('verify105'));assert.deepEqual(h.files.map(f=>f.name),['run.json']);
+});
+await check('actual main finally retains actor error facts and final rejected operation without publishing success',async()=>{
+  const h=await executeActualFinally('actor-error');assert.equal(h.cleanupCalls,1);assert(!h.result.ok);assert(!h.events.includes('verify105'));assert.equal(h.result.actorCleanupFailure.closed,false);assert.equal(h.result.actorCleanupFailure.principalDeleted,true);assert.equal(h.result.actorCleanupFailure.forcedRedisSessionCount,1);assert.equal(h.result.finalOperationState.rejected,1);
+  assert(!JSON.stringify({files:h.files,output:h.output}).includes(h.secret));assert(JSON.stringify(h.privateRows).includes(h.secret));assert.deepEqual(h.files.map(f=>f.name),['run.json']);
+});
+await check('actual main finally rejects unsafe actor diagnostic fields and never invokes their getters',async()=>{
+  const h=await executeActualFinally('unsafe-actor-error');assert.equal(h.cleanupCalls,1);assert(!h.result.ok);assert(!Object.hasOwn(h.result.actorCleanupFailure,'closed'));assert(!Object.hasOwn(h.result.actorCleanupFailure,'forcedRedisSessionCount'));assert(!Object.hasOwn(h.result.actorCleanupFailure,'errorCount'));
+  assert(!JSON.stringify({files:h.files,output:h.output}).includes(h.secret));assert(!h.events.includes('verify105'));
+});
+for(const mode of ['actor-not-closed','original-drift','ui-error'])await check(`actual main finally preserves failure for ${mode}`,async()=>{
+  const h=await executeActualFinally(mode);assert.equal(h.cleanupCalls,1);assert(!h.result.ok);assert.deepEqual(h.files.map(f=>f.name),['run.json']);if(mode==='actor-not-closed')assert(!h.events.includes('verify105'));
 });
 const lockRow = { document_type:'salesOrder', bill_no:'XSDD000011', holder_user_id:actor.userId,
   holder_username:actor.username, holder_display_name:'隔离回归系统管理员 a112',
