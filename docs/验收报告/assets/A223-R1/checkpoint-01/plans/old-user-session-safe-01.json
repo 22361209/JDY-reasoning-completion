@@ -1,0 +1,14 @@
+{
+  "taskId": "A223-R1",
+  "checkedAt": "2026-10-06T13:54:54.735Z",
+  "username": "a58u132028",
+  "userIdDigest": "6da2d0f00ed6cf0c29a7671d2c4bd66ce6b6fd2468357499e0fd2411b7183deb",
+  "scopeCount": 0,
+  "activeTokenAbsent": true,
+  "activeStartedAtAbsent": true,
+  "redisPrimaryCount": 0,
+  "redisRelatedKeyCount": 0,
+  "redisExpirationMemberCount": 0,
+  "zeroSessions": true,
+  "boundary": "Read-only session closure; not retrospective CREATE/RESET ownership or deletion authority."
+}

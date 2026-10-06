@@ -1,0 +1,84 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Actual targeted preflight rejection, no formal child result",
+  "ok": false,
+  "safeToContinue": true,
+  "checkedAt": "2026-10-06T14:14:54.646655+00:00",
+  "baseHead": "0b101682ed725d2b234afe5d29b6a5a6a06e8de7",
+  "parentPID": 23033,
+  "parentPIDAbsent": true,
+  "exitCode": 1,
+  "elapsedSeconds": 47.451482,
+  "canonicalLockAbsent": true,
+  "formalResultPublished": false,
+  "actualA58EntriesExecuted": 0,
+  "targetedLauncherAttempts": 1,
+  "standardFullRunsUsed": 0,
+  "parentA220FullRunsUsed": 1,
+  "diagnosticEvents": 0,
+  "failurePhase": "shared-admin/local-module static preflight",
+  "violations": [
+    {
+      "script": "scripts/a58-user-management-regression.mjs",
+      "reason": "auth helper imports must use the reviewed manifest export set"
+    },
+    {
+      "script": "scripts/a58-user-management-regression.mjs",
+      "reason": "local module dependencies must use the audited static regression module set"
+    }
+  ],
+  "stdoutBytes": 0,
+  "stderrBytes": 381,
+  "stderrSha256": "e4e06c7e240e0dfb9c8f27d16db04044a5a313b04446a9488f9cd3db8baa903f",
+  "sourcePinsUnchanged": true,
+  "workingTreeCleanVerified": true,
+  "protectedTableCount": 105,
+  "protectedRowsUnchanged": false,
+  "unchangedTableCount": 104,
+  "changedTables": [
+    "public.sys_user"
+  ],
+  "retainedSuiteTombstone": {
+    "count": 1,
+    "roles": 0,
+    "grants": 0,
+    "scopes": 0,
+    "version": 2851,
+    "disabled": true,
+    "updatedAt": "2026-10-06T14:10:07.562288+00:00",
+    "generation": 1263,
+    "noDbSession": true,
+    "ownedSentinel": true,
+    "credentialDisabled": true
+  },
+  "protectedComparisonBoundary": "sys_user digest changed during approved runner hard-disable/quarantine of the retained suite identity (generation/version/updated_at). No claim all33 full user rows were independently compared, because original protection receipt is table digests. Other104 tables unchanged; static recovery targets only the validated exact suite sentinel.",
+  "protectedPrivateSha256": "2b21f106a2f39d37bb5ba61885cc5b52147c91e90855110d8413c50e2d7779ff",
+  "runtime": {
+    "ok": true,
+    "checkedAt": "2026-10-06T14:14:54.585327+00:00",
+    "originalContainersUnchanged": 8,
+    "originalVolumesUnchanged": 11,
+    "registeredAppListenersUnchanged": true,
+    "registeredAppFingerprintVerified": true,
+    "runtimeTransitionSha256": "746e327038e5b8d69c7f75cb5ac709c26f07b629581ea225ddb3faea43c3f199",
+    "http": [
+      {
+        "url": "http://127.0.0.1:8080/actuator/health",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:8080/api/system/health",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:5173/api/system/health",
+        "status": 200
+      },
+      {
+        "url": "http://127.0.0.1:5173/",
+        "status": 200
+      }
+    ]
+  },
+  "boundary": "Preflight rejection retained. No A58 business execution/ordinary identity creation/real A58 PASS; no parent ten-closure result fabricated. Dependency registration requires a separate package."
+}

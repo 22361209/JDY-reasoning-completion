@@ -1,0 +1,7 @@
+{
+  "attemptedAt": "2026-10-06T14:06:24.525496+00:00",
+  "mutatingPsqlAttempted": true,
+  "commitAttempted": true,
+  "transport": "stdin",
+  "outcome": "pending-terminal"
+}

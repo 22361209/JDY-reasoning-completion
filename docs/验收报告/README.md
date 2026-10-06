@@ -1,6 +1,6 @@
 ---
-reportCount: 287
-reportFileListSha256: a3f7e556a1f0a9fb39c0591f521347073f3d575bef4f144c4c41a78eeccf0e76
+reportCount: 288
+reportFileListSha256: 9cb075213e706e6eb3fc93ba87462c7f83c21c1712c8a59044fe0015b4d3bb01
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: a3f7e556a1f0a9fb39c0591f521347073f3d575bef4f144c4c41a78eec
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A223-R1 精确身份恢复与预检拒绝检查点](验收报告-A223-R1-精确身份恢复与预检拒绝检查点-20261006.md)：旧身份恢复PASS；真实A58执行0，首次启动预检拒绝，独立R2先补审核登记。
 
 - [A220 必要97与唯一全量失败检查点](验收报告-A220-必要97与唯一全量失败检查点-20261006.md)：必要97/97；full1/1、50PASS/A58 FAIL/121未执行，A220未验收；A223-R1独立处理身份和阶段诊断。
 

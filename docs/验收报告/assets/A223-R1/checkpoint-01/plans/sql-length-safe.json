@@ -1,0 +1,9 @@
+{
+  "taskId": "A223-R1",
+  "kind": "length-only SQL projection; no SQL executed",
+  "lockedSnapshot03MaxBytes": 75605,
+  "ordinaryHelperCleanupBytes": 78385,
+  "ordinaryHelperNegativeBytes": 78385,
+  "argumentLimitBytes": 122880,
+  "argumentLimitSatisfied": true
+}

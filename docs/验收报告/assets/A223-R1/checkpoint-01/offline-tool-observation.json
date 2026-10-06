@@ -1,0 +1,19 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Preserved tool observation of the one previously executed offline contract",
+  "ok": true,
+  "count": 5,
+  "command": [
+    "node",
+    "scripts/a58-owned-user-fixture-contract.mjs"
+  ],
+  "exitCode": 0,
+  "captureBoundary": "After-call transcription of the actual functions.exec tool output, not an invented direct log/runId or current full-helper source pin. Later changes were restricted to SQL marker exclusions/UUID anchoring and cookie secret collection; tracker/cleanup precondition/create-receipt test paths unchanged and independently reviewed. Actual PG recovery separately proved wrong-row rejection and rollback.",
+  "assertions": [
+    "deadline keeps the original API/body operation owned until its real completion",
+    "body rejection has a terminal record and no orphaned rejection",
+    "drain includes API work created while an earlier response was settling",
+    "unknown caller, request, creator fence or Redis closure refuses before any SQL mutation/read",
+    "absent, wrong status or wrong target/credential create receipts cannot be adopted"
+  ]
+}

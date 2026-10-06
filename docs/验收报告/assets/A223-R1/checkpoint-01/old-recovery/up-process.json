@@ -1,0 +1,9 @@
+{
+  "pid": 18367,
+  "startedAt": "2026-10-06T14:06:25.335294+00:00",
+  "command": [
+    "bash",
+    "scripts/dev-up.sh",
+    "--isolated"
+  ]
+}

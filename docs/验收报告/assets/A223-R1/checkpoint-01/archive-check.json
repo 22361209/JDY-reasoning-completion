@@ -1,0 +1,15 @@
+{
+  "taskId": "A223-R1",
+  "kind": "one checkpoint integrity and exact-secret scan",
+  "ok": true,
+  "checkedAt": "2026-10-06T14:18:46.795Z",
+  "indexedAssets": 50,
+  "assetBytes": 371348,
+  "indexSha256": "1e4cdd0d1b4e039c7f203023a5485493cdd6d8d1c8ad7f9a2d3f58d5140642bd",
+  "allOriginalAssetHashesMatch": true,
+  "sensitiveFindings": [],
+  "actualA58Entries": 0,
+  "oldRecoveryAccepted": true,
+  "packageAccepted": false,
+  "boundary": "Assets are actual source/outcome/review safe projections; private raw/hash/SQL not copied. No full retry or formal parent closure invented."
+}
