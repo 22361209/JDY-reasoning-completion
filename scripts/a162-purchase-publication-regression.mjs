@@ -19,9 +19,9 @@ const resultPath = path.join(verificationDir, "a162-purchase-publication-regress
 const batch = new Date().toISOString().replace(/\D/g, "").slice(0, 14);
 
 const documents = [
-  { id: "purchase-order-form", listId: "purchase-order-form-list", api: "/api/purchase-orders", permission: "purchase.order.audit", controller: "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseOrderController.java", actions: ["saveDraft", "audit"] },
-  { id: "purchase-in-form", listId: "purchase-in-form-list", api: "/api/purchase-ins", permission: "purchase.in.audit", controller: "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java", actions: ["saveDraft", "audit", "reverse", "delete", "voidBill", "redReverse"] },
-  { id: "purchase-return-form", listId: "purchase-return-form-list", api: "/api/purchase-returns", permission: "purchase.return.audit", controller: "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java", actions: ["saveDraft", "audit", "reverse", "delete", "voidBill"] }
+  { id: "purchase-order-form", listId: "purchase-order-form-list", api: "/api/purchase-orders", type: "purchaseOrder", permission: "purchase.order.read", controller: "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseOrderController.java", actions: { saveDraft: "CREATE", audit: "AUDIT" } },
+  { id: "purchase-in-form", listId: "purchase-in-form-list", api: "/api/purchase-ins", type: "purchaseIn", permission: "purchase.in.read", controller: "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseInController.java", actions: { saveDraft: "CREATE", audit: "AUDIT", reverse: "REVERSE", delete: "DELETE", voidBill: "DELETE", redReverse: "REVERSE" } },
+  { id: "purchase-return-form", listId: "purchase-return-form-list", api: "/api/purchase-returns", type: "purchaseReturn", permission: "purchase.return.read", controller: "backend/src/main/java/com/jdy/erp/purchase/api/PurchaseReturnController.java", actions: { saveDraft: "CREATE", audit: "AUDIT", reverse: "REVERSE", delete: "DELETE", voidBill: "DELETE" } }
 ];
 
 await mkdir(verificationDir, { recursive: true });
@@ -119,13 +119,34 @@ try {
 await identity.installForApi("BLD-TEST");
 evidence = { batch, generatedAt: new Date().toISOString(), staticGuards: [], deniedWrites: [], businessChain: {}, browser: [] };
 deniedRoleCookie = await loginApi(apiBase, "finance", "finance123", "BLD-TEST");
+const deniedSessionResponse = await request(deniedRoleCookie, "/api/system/session");
+assert(deniedSessionResponse.status === 200, "A162 finance session must be readable before denied-write checks");
+const deniedSession = JSON.parse(deniedSessionResponse.text);
+assert(deniedSession.authenticated === true && deniedSession.user?.roleCode === "FINANCE"
+  && deniedSession.tenant?.code === "BLD-TEST" && deniedSession.tenant?.schemaName === "public"
+  && Array.isArray(deniedSession.user?.permissionCodes), "A162 finance session must have the expected role, tenant and explicit permission codes");
+for (const document of documents) {
+  assert(!deniedSession.user.permissionCodes.includes(document.permission),
+    `A162 finance fixture must lack ${document.permission} before denied writes`);
+}
+evidence.deniedRolePreconditions = { roleCode: "FINANCE", accountSetCode: "BLD-TEST",
+  absentReadPermissions: documents.map(document => document.permission) };
+
 for (const document of documents) {
   const source = await readFile(path.join(rootDir, document.controller), "utf8");
-  for (const action of document.actions) {
-    const permission = document.permission.replaceAll(".", "\\.");
-    assert(new RegExp(`@RequirePermission\\(\\"${permission}\\"\\)[\\s\\S]{0,320}?\\b${action}\\s*\\(`).test(source), `${document.id} ${action} must require ${document.permission}`);
+  const operations = [...source.matchAll(
+    /@(GetMapping|PostMapping|DeleteMapping)\("([^\"]+)"\)\s*((?:@(?!(?:GetMapping|PostMapping|DeleteMapping)\b)[A-Za-z_$][\w.$]*(?:\([^)]*\))?\s*)*)public Map<String,\s*Object>\s+(\w+)\(/g
+  )];
+  assert(!/@RequirePermission\b/.test(source), `${document.id} must not restore a legacy audit-only gate`);
+  for (const [method, action] of Object.entries(document.actions)) {
+    const matches = operations.filter(operation => operation[4] === method);
+    assert(matches.length === 1, `${document.id} must map ${method} exactly once`);
+    const annotations = matches[0][3];
+    assert((annotations.match(/@RequireDocumentPermission\(/g) ?? []).length === 1
+      && annotations.includes(`@RequireDocumentPermission(type = "${document.type}", action = DocumentAction.${action})`),
+      `${document.id} ${method} must require its explicit ${action} action`);
   }
-  evidence.staticGuards.push({ id: document.id, permission: document.permission, actions: document.actions });
+  evidence.staticGuards.push({ id: document.id, type: document.type, readPermission: document.permission, actions: document.actions });
 
   const deniedDraft = await request(deniedRoleCookie, `${document.api}/draft`, { method: "POST", body: {} });
   const deniedAudit = await request(deniedRoleCookie, `${document.api}/A162-NOT-FOUND-${batch}/audit`, { method: "POST" });

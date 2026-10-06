@@ -1033,6 +1033,7 @@ const requiredFormalReportIds = new Set([
 ]);
 const listQueryContractRegistry = readFileSync("backend/src/main/java/com/jdy/erp/system/application/list/ListQueryContractRegistry.java", "utf8");
 const listStubStateGuard = readFileSync("backend/src/main/java/com/jdy/erp/system/application/list/ListStubStateGuard.java", "utf8");
+const documentPermissionPolicySource = readFileSync("backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java", "utf8");
 const stubListSeedRowsProvider = readFileSync("backend/src/main/java/com/jdy/erp/system/application/list/StubListSeedRowsProvider.java", "utf8");
 const featureDeliveryStatus = JSON.parse(readFileSync("config/feature-delivery-status.json", "utf8"));
 const masterDataController = readFileSync("backend/src/main/java/com/jdy/erp/masterdata/api/MasterDataController.java", "utf8");
@@ -1882,20 +1883,33 @@ for (const [featureId, remainingCatalogEntryIds] of [
   );
 }
 assertTrue(!dataListDefinitionSource.includes("fallbackDefinition"), "列表定义不得保留 fallbackDefinition");
+const reportReadPermissionMap = listStubStateGuard.match(/READ_PERMISSIONS = Map\.ofEntries\(([\s\S]*?)\n    \);/)?.[1] ?? "";
 for (const [entryId, permission] of [
-  ["purchase-summary-report", "purchase.order.audit"],
-  ["task-track-report", "production.task.audit"]
+  ["purchase-summary-report", "purchase.order.read"],
+  ["task-track-report", "production.task.read"]
 ]) {
   const entry = catalogEntries.find((candidate) => candidate.id === entryId);
   assertTrue(entry?.permission === permission, `${entryId} catalog 必须声明 ${permission}`);
-  assertContains(listStubStateGuard, new RegExp(`"${entryId}"\\s*,\\s*"${permission}"`), `${entryId} 后端必须复用真实读权限 ${permission}`);
+  assertContains(reportReadPermissionMap, new RegExp(`"${entryId}"\\s*,\\s*"${permission.replaceAll(".", "\\.")}"`), `${entryId} 后端必须复用真实读权限 ${permission}`);
 }
-for (const [listKey, permission] of [
-  ["stock-count-form-list", "inventory.stock_count.audit"],
-  ["stock-count-gain-form-list", "inventory.stock_count_gain.audit"],
-  ["stock-count-loss-form-list", "inventory.stock_count_loss.audit"]
+const documentListTypeMap = listStubStateGuard.match(/DOCUMENT_LISTS = Map\.ofEntries\(([\s\S]*?)\n    \);/)?.[1] ?? "";
+const documentPermissionGroups = documentPermissionPolicySource.match(/PERMISSIONS = Map\.ofEntries\(([\s\S]*?)\n    \);/)?.[1] ?? "";
+for (const [listKey, documentType, permissionGroup] of [
+  ["stock-count-form-list", "stockCount", "inventory.stock_count"],
+  ["stock-count-gain-form-list", "stockCountGain", "inventory.stock_count_gain"],
+  ["stock-count-loss-form-list", "stockCountLoss", "inventory.stock_count_loss"]
 ]) {
-  assertContains(listStubStateGuard, new RegExp(`"${listKey}"\\s*,\\s*"${permission}"`), `${listKey} 必须按精确盘点权限读取`);
+  assertContains(documentListTypeMap, new RegExp(`"${listKey}"\\s*,\\s*"${documentType}"`), `${listKey} 必须映射精确盘点单据类型 ${documentType}`);
+  assertContains(documentPermissionGroups, new RegExp(`"${documentType}"\\s*,\\s*"${permissionGroup.replaceAll(".", "\\.")}"`), `${listKey} 必须使用 ${permissionGroup}.read 所属权限组`);
 }
+assertContains(listStubStateGuard,
+  /var documentType = DOCUMENT_LISTS\.get\(listKey\);\s*if \(documentType != null\) \{\s*documentPermissions\.requirePermission\(documentType, DocumentAction\.READ\);\s*\}/,
+  "盘点列表必须把精确单据类型委托共享 READ 鉴权，不复用审核总门");
+assertContains(documentPermissionPolicySource,
+  /var permission = documentType == null \? null : PERMISSIONS\.get\(documentType\);/,
+  "共享权限码必须使用精确单据类型查找权限组");
+assertContains(documentPermissionPolicySource,
+  /return permission \+ switch \(action\) \{\s*case READ -> "\.read";/,
+  "共享 READ 动作必须解析为对应权限组的 .read 码");
 
 console.log("A115 metadata definition regression passed");

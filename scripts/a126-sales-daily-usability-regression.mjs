@@ -752,10 +752,10 @@ async function runPermissionFlow() {
       ownerName: warehouseFixture.expectedRole,
       lines: [line(1)]
     },
-    expectedReason: "当前角色无权执行该操作：sales.order.audit"
+    expectedReason: "当前角色无权执行该操作：sales.order.read"
   });
   await expectApiFailure(warehouseCookie, `/api/sales-orders/${encodeURIComponent(evidence.data.mainFlow.orderNo)}/audit`, 403, {
-    expectedReason: "当前角色无权执行该操作：sales.order.audit"
+    expectedReason: "当前角色无权执行该操作：sales.order.read"
   });
   evidence.data.permissions = {
     salesOperator: `${adminFixture.username}/系统管理员模拟销售人员`,
@@ -875,6 +875,10 @@ async function setup() {
     "A126 ADMIN route must be BLD-TEST/public", adminSession);
   assert(warehouseSession?.tenant?.schemaName === "public" && warehouseSession?.tenant?.code === "BLD-TEST" && warehouseSession?.user?.roleCode === "WAREHOUSE",
     "A126 WAREHOUSE route must be BLD-TEST/public", warehouseSession);
+  assert(Array.isArray(warehouseSession?.user?.permissionCodes)
+    && !warehouseSession.user.permissionCodes.includes("sales.order.read"),
+    "A126 WAREHOUSE permission fixture must explicitly lack sales.order.read before denied writes");
+  evidence.data.permissionPreconditions = { warehouseLacksSalesOrderRead: true };
   baseline = captureA126Baseline();
   assert(numberOf(baseline.balance.qty_available) === numberOf(baseline.balance.qty_on_hand) - numberOf(baseline.balance.qty_reserved),
     "A126 baseline stock quantities must satisfy available = on-hand - reserved", baseline.balance);
