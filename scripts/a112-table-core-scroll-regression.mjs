@@ -31,6 +31,7 @@ const screenshots = [];
 const listResponses = [];
 const privateDirectory = path.join(tmpdir(), `jdy-a112-${runId}`);
 const operations = createA112OperationTracker();
+const uiLockRequests = new Map();
 let actor, fixture, apiCookie, lastApiReceipt, privateIndex = 0, unknownWrite = false, clientsClosed = false;
 const requestLifecycle = createA112RequestLifecycle({ operations, onUnknownWrite: () => {
   unknownWrite = true; fixture?.markUnknown();
@@ -197,6 +198,21 @@ async function queryOwnedRow(listKey, billNo, id = null) {
     `A112 exact filter must return the owned header row: ${JSON.stringify(evidence)}`);
   await page.getByTestId(`open-document-${billNo}`).waitFor({ state: "visible" });
   return evidence;
+}
+
+async function openOwnedDocumentWithLock(kind, billNo) {
+  fixture.planUiLock(kind, billNo);
+  const type = kind === 'order' ? 'salesOrder' : 'deliveryNotice';
+  await Promise.all([
+    page.waitForResponse(response => {
+      const url = new URL(response.url());
+      return response.request().method() === 'POST' && url.origin === 'http://127.0.0.1:5173'
+        && url.pathname === `/api/document-locks/${type}/${billNo}/acquire` && !url.search && !url.hash;
+    }),
+    page.getByTestId(`open-document-${billNo}`).click()
+  ]);
+  await operations.drain();
+  fixture.assertUiLockAcquired(kind);
 }
 
 async function screenshot(page, name, screenshots) {
@@ -371,12 +387,26 @@ try {
   context.on('request', request => {
     const url = new URL(request.url());
     if (['http://127.0.0.1:5173','http://127.0.0.1:8080'].includes(url.origin) && url.pathname.startsWith('/api/')) {
-      if (!['GET','HEAD'].includes(request.method())) { unknownWrite = true; fixture.markUnknown(); }
+      if (url.pathname.startsWith('/api/document-locks/') || !['GET','HEAD'].includes(request.method())) {
+        try {
+          const index = fixture.beginUiLockRequest({ url: request.url(), method: request.method(), body: request.postData() });
+          uiLockRequests.set(request, index);
+        } catch { unknownWrite = true; fixture.markUnknown(); }
+      }
       requestLifecycle.start(request, { method: request.method(), pathname: url.pathname, settled: false });
     }
   });
   context.on('requestfailed', request => requestLifecycle.failed(request));
-  context.on('response', response => requestLifecycle.response(response.request(), response.status(), () => response.finished()));
+  context.on('response', response => {
+    const request = response.request(), index = uiLockRequests.get(request);
+    requestLifecycle.response(request, response.status(), () => response.finished(), index === undefined ? null : async () => {
+      const cookie = await request.headerValue('cookie');
+      const text = await response.text();
+      persist('browser-lock-receipt', { status: response.status(), bodyFinished: true, sessionVerified: cookie === apiCookie, text });
+      const data = JSON.parse(text);
+      fixture.uiLockAcquired(index, { status: response.status(), bodyFinished: true, sessionVerified: cookie === apiCookie, data });
+    });
+  });
   const cookieSeparator = apiCookie.indexOf('=');
   assert(cookieSeparator > 0, 'A112 session cookie is malformed');
   await operations.bounded(context.addCookies([{ name:apiCookie.slice(0,cookieSeparator), value:apiCookie.slice(cookieSeparator+1),
@@ -490,7 +520,7 @@ try {
   assert(afterResize.billNo >= beforeResize.billNo + 24, `billNo column should resize independently: ${JSON.stringify({ beforeResize, afterResize })}`);
   assert(Math.abs(afterResize.customer - beforeResize.customer) <= 6, `customer neighbor width should stay stable after billNo resize: ${JSON.stringify({ beforeResize, afterResize })}`);
 
-  await page.getByTestId(`open-document-${orderNo}`).click();
+  await openOwnedDocumentWithLock('order', orderNo);
   await page.getByTestId("sales-line-product").waitFor({ state: "visible" });
   await page.waitForFunction((expected) => {
     const input = document.querySelector("[data-testid='sales-bill-no']");
@@ -533,7 +563,7 @@ try {
   await page.getByTestId("query-delivery-notice-form").click();
   await page.getByTestId("list-keyword").fill(noticeNo);
   await page.getByTestId("list-query").click();
-  await page.getByTestId(`open-document-${noticeNo}`).click();
+  await openOwnedDocumentWithLock('notice', noticeNo);
   await page.getByTestId("delivery-notice-line-stockOnHand").waitFor({ state: "visible" });
   await page.locator(".entry-table").evaluate((node) => {
     const stockCell = document.querySelector("[data-testid='delivery-notice-line-stockOnHand']");

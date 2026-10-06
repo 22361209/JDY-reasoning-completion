@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "actualExitCode": 1,
+  "error": "AssertionError [ERR_ASSERTION]: Missing expected exception.",
+  "actualLocation": "scripts/a112-owned-fixture-contract.mjs:211:97",
+  "scriptSha256": "3b2c3b0377b70b6fb2fa4a055ff7486f31723c1ff451598e2abb93128cea1564",
+  "helperSha256": "2e352ed1c2595e92b3aa5e768c2dde4f5ad5c6720ae8851d65215188a8e97975",
+  "recordedAt": "2026-10-06T18:53:58.825418+00:00",
+  "businessOrPGExecuted": false,
+  "newPassResultWritten": false,
+  "cause": "new contract sample shares protected sales_order object between baseline and current; negative case changes both"
+}

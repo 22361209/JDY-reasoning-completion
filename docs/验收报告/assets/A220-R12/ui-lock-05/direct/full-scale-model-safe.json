@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "kind": "SQL UTF8 size construction only; no DB execution or cleanup authority",
+  "tables": 105,
+  "businessRows": 56,
+  "ownedLocks": 2,
+  "originalLocksToRestore": 37,
+  "representativeActorLogs": 27,
+  "generatedBytes": 109272,
+  "limitBytes": 122880,
+  "helperSha256": "46718032cd8b0fb2cc5f34753112fc91b09452f48c5901ff61795e25c5ded37a",
+  "sqlSha256": "a0b9e386250a09bdd7d2480eb20d7f788420a63b54e718073cd2dc74332002f9",
+  "usesHistoricalOwnedRowsForModelOnly": true,
+  "usesPreviouslyFrozenRepresentativeLogModel": true,
+  "newHTTPRequestOrDBExecution": false
+}

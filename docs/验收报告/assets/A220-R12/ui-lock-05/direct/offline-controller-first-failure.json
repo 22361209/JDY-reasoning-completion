@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "actualExitCode": 1,
+  "error": "unexpected fake transport query",
+  "actualLocation": "scripts/a112-owned-fixture-contract.mjs:234:11",
+  "scriptSha256": "85b2dbf671014630e13f84eb9dc82613959fcd3d31f6263e55f0199adab19dfd",
+  "helperSha256": "d15f25acf31abaebeeb5f228c0aa1900266988e651fa00f6c4de60e5f109f09f",
+  "businessOrPGExecuted": false,
+  "cause": "new fake query transport omitted identifier-quoted public doc_edit_lock query"
+}

@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "run": "9875bfded28a4ad0b904988d865d72ae",
+  "plan": {
+    "kind": "A112 generated cleanup SQL real PostgreSQL contract",
+    "scriptSha256": "67afde93bf69386f51a9316e49f4ea13445623ba9e5aa2fd2cb0c39dbd1bd9b8",
+    "helperSha256": "46718032cd8b0fb2cc5f34753112fc91b09452f48c5901ff61795e25c5ded37a",
+    "mutationScope": "Fresh a112_contract_<random> schema only; all 105 original public tables read and protected",
+    "checks": [
+      "empty own set keeps protected sentinels",
+      "wrong complete balance version CAS refuses",
+      "changed complete owned row CAS refuses",
+      "changed owned composite lock and original lock CAS refuse",
+      "external exact UUID reference refuses",
+      "complete ROLLBACK preserves full graph and metadata",
+      "one COMMIT removes seven business rows and two owned composite locks, restores one original expired lock and compensates eight reservation units",
+      "numbering and all original/public rows preserved",
+      "fresh schema exact metadata/rows CAS and RESTRICT teardown"
+    ],
+    "transport": "existing controlled psql -c, each UTF8 <120KiB; no stdin, credentials, auth/production changes",
+    "budget": {
+      "full": 0,
+      "selected": 0
+    },
+    "automaticRetry": false
+  },
+  "checks": [
+    "empty owned set preserves original protected sentinel",
+    "only exact frozen expired original lock is admitted for restoration",
+    "wrong full balance version",
+    "wrong complete owned row",
+    "wrong complete owned composite lock",
+    "unexpected new original composite lock",
+    "same key replaced original composite lock",
+    "nonexpired original composite lock lost",
+    "external exact owned UUID",
+    "complete generated ROLLBACK unchanged",
+    "one COMMIT exact graph absent and reservation compensated",
+    "all 105 original public tables unchanged",
+    "exact owned schema removed and public preserved"
+  ],
+  "created": true,
+  "commitAttempted": true,
+  "removed": true,
+  "unknown": false,
+  "originalTables": 105,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a112-pg-9875bfded28a4ad0b904988d865d72ae"
+}

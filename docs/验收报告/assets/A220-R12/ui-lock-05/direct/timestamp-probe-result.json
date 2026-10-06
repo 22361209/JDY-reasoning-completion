@@ -1,0 +1,100 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.36766799993347377,
+  "sourceSha256": "6287fe433c4e907742b199cc3acd4907d7f33adfb3fbb2639795ce99c9ed244c",
+  "javaSha256": "04005388bac0c272ea914210ca519ce94b2f873ea3962b9874a6859f74d7f279",
+  "jars": [
+    {
+      "path": "/Users/linzhenyue/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.21/jackson-annotations-2.21.jar",
+      "sha256": "53ca085f4a150f703f49e1aabd935bd03b43e1ea3d55d135438292af22cef56b"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.21.4/jackson-core-2.21.4.jar",
+      "sha256": "4b40a06396f239f8de2da57419adde6e94e5edc18a2171d471ea05eeed4e5c2d"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.21.4/jackson-databind-2.21.4.jar",
+      "sha256": "3888e9e69ab66fbacaacc9aea0e9ffbf15368288e4aca468b024dba11c09fbf9"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/com/fasterxml/jackson/dataformat/jackson-dataformat-toml/2.21.4/jackson-dataformat-toml-2.21.4.jar",
+      "sha256": "c22e9f650a45d5697116e9beb85cb218792f03d19cf79134e692fe1a65f50cc6"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jdk8/2.21.4/jackson-datatype-jdk8-2.21.4.jar",
+      "sha256": "2dde4a8f1aad3306c040f56ff40da81c6d58dcef3434c00849c9bce09f56a074"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/com/fasterxml/jackson/datatype/jackson-datatype-jsr310/2.21.4/jackson-datatype-jsr310-2.21.4.jar",
+      "sha256": "d1ac4b98b70304e56448423589fde5e775b100889643ad1ead62cc7811633684"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/com/fasterxml/jackson/module/jackson-module-parameter-names/2.21.4/jackson-module-parameter-names-2.21.4.jar",
+      "sha256": "9510f91a4be2c700753ad244596b67424cb32c23659db1dc534219226e5df3a3"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/boot/spring-boot/3.5.15/spring-boot-3.5.15.jar",
+      "sha256": "1d3ea175f61f492d95cbca457d6cc9cf1b696b550422c1b424d50dfa58f7da15"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/boot/spring-boot-autoconfigure/3.5.15/spring-boot-autoconfigure-3.5.15.jar",
+      "sha256": "180af16bbaa61ae70b3d8c533fe36264b1305d4a6916965ed86d0f4e47b73b3b"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-aop/6.2.19/spring-aop-6.2.19.jar",
+      "sha256": "a11b93539d80b02caf76171db2da96df39abebbfef49a2fadd6dda0779f2e20b"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-beans/6.2.19/spring-beans-6.2.19.jar",
+      "sha256": "846dc8f30a639a36eb551ee99a30469be4d11bd285ca9daf164d98321571b404"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-context/6.2.19/spring-context-6.2.19.jar",
+      "sha256": "ead4b645f94a7f665f00093eaafde634e97b34524294de653b51e43e0b3fc4a4"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-context-support/6.2.19/spring-context-support-6.2.19.jar",
+      "sha256": "f99b9158ca52c8c2309663ae112f2c7ae10b1696b2350f401ee771a22722f7cc"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-core/6.2.19/spring-core-6.2.19.jar",
+      "sha256": "52146689e71a911c92bac26677d73c692512a739893a57710cc233591756bff6"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-expression/6.2.19/spring-expression-6.2.19.jar",
+      "sha256": "d710a44417d890353895b341a722d7d08199e2b7da52f0a11c0e92571e1d6e19"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-jcl/6.2.19/spring-jcl-6.2.19.jar",
+      "sha256": "9994478bcea1423b8892d4eb0db942c94da0090167c3c684050c1eaef04491d0"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-jdbc/6.2.19/spring-jdbc-6.2.19.jar",
+      "sha256": "c81fd8aca952aac243d9327af12596c2058012c9d3784f1313477a6d2cc56306"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-oxm/6.2.19/spring-oxm-6.2.19.jar",
+      "sha256": "a208114b98e48dc23010beab422b8f69c1d518ec27ce194d2ecead75d0898a0b"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-test/6.2.19/spring-test-6.2.19.jar",
+      "sha256": "f1cb8549021f50630b4152291fdcde56786421b8448a5ab8bef9befe2ac86b37"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-tx/6.2.19/spring-tx-6.2.19.jar",
+      "sha256": "34a1b6f5d87ef4cca6849e1bc70a0f965eec6476737b3cae73ff2561a266ef73"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-web/6.2.19/spring-web-6.2.19.jar",
+      "sha256": "ca88e364ecebee61163e2260e8a20584138eca74e28a050d6a2ef6302bad2f2d"
+    },
+    {
+      "path": "/Users/linzhenyue/.m2/repository/org/springframework/spring-webmvc/6.2.19/spring-webmvc-6.2.19.jar",
+      "sha256": "134f42320cedd31f54f683d2ca9936a4e015c011fb1882a31fa7213e2d8c7e94"
+    }
+  ],
+  "stdout": "{\"serializer\":\"com.fasterxml.jackson.databind.ser.std.DateSerializer\",\"expiresAt\":\"2026-10-07T00:30:01.123+00:00\",\"writeDatesAsTimestamps\":false,\"jdbcTimestampNanos\":123456000}\n",
+  "stderr": "",
+  "noDBAPIOrServerStartup": true,
+  "scope": "current cached Spring Boot default Jackson customizer and real java.sql.Timestamp; not an actual HTTP receipt"
+}

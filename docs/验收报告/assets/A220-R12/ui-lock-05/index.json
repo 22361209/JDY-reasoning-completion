@@ -1,0 +1,193 @@
+{
+  "kind": "A220-R12 owned UI locks implementation checkpoint, new selected pending",
+  "createdAt": "2026-10-06T19:03:24.238316+00:00",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/source/scripts/a112-table-core-scroll-regression.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a112-table-core-scroll-regression.mjs",
+      "sha256": "2b9efd28cf1c75fb3fd6ca30d142edf8c0ed286fc1e5dbc53da8bf053500e68e",
+      "bytes": 39361
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/source/scripts/helpers/a112-owned-fixture.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/a112-owned-fixture.mjs",
+      "sha256": "46718032cd8b0fb2cc5f34753112fc91b09452f48c5901ff61795e25c5ded37a",
+      "bytes": 42213
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/source/scripts/a112-owned-fixture-contract.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a112-owned-fixture-contract.mjs",
+      "sha256": "e3fcccd52794e86ce7f7b01889cbc9607c77c33b0008a2ba3e62dc02fefadccb",
+      "bytes": 26885
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/source/scripts/a112-owned-fixture-pg-contract.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a112-owned-fixture-pg-contract.mjs",
+      "sha256": "67afde93bf69386f51a9316e49f4ea13445623ba9e5aa2fd2cb0c39dbd1bd9b8",
+      "bytes": 20219
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/offline/current63.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/a112-owned-fixture-contract.json",
+      "sha256": "3802d2ed3c58d5ee079dcbfafc5592f13a18bd35e049d61e64f5c23019e9ba58",
+      "bytes": 4444
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/before-http-delta/a112-owned-fixture-contract.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/before-http-delta/a112-owned-fixture-contract.json",
+      "sha256": "a907b6f7a272d60fb37323a669e24ee52a764540272c4cc89055dbe7f88ae92f",
+      "bytes": 4237
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/before-http-delta/a112-owned-fixture-contract.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/before-http-delta/a112-owned-fixture-contract.mjs",
+      "sha256": "93fe0f1bcd3a12a7365a30fee4a55550395bf20b793586084e5c43218c9e0cb6",
+      "bytes": 26230
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/before-http-delta/a112-owned-fixture-pg-contract.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/before-http-delta/a112-owned-fixture-pg-contract.mjs",
+      "sha256": "67afde93bf69386f51a9316e49f4ea13445623ba9e5aa2fd2cb0c39dbd1bd9b8",
+      "bytes": 20219
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/before-http-delta/a112-owned-fixture.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/before-http-delta/a112-owned-fixture.mjs",
+      "sha256": "d15f25acf31abaebeeb5f228c0aa1900266988e651fa00f6c4de60e5f109f09f",
+      "bytes": 41836
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/before-http-delta/a112-table-core-scroll-regression.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/before-http-delta/a112-table-core-scroll-regression.mjs",
+      "sha256": "3ed037935a072a5f4216c54ca4f0cf819fd4dcd066c0dc1b8479b827d7aa18f6",
+      "bytes": 39310
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/full-scale-model-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/full-scale-model-safe.json",
+      "sha256": "a5e9b0a3fcfb307f4f1b86bf8fec3277b4e78f4a3adb37b09dc16a46707a11bd",
+      "bytes": 585
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/offline-controller-first-failure.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/offline-controller-first-failure.json",
+      "sha256": "d7036c6fa2c174552f562ab0b876f9d212c1cb80054f2a6c39e8ba6c3d7cc562",
+      "bytes": 454
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/offline-controller-first-source.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/offline-controller-first-source.mjs",
+      "sha256": "85b2dbf671014630e13f84eb9dc82613959fcd3d31f6263e55f0199adab19dfd",
+      "bytes": 26186
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/offline-first-failure.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/offline-first-failure.json",
+      "sha256": "d71014f260b084d3b7c7abf8bf4625710c13e1f552ce7910900d69c63475f8dc",
+      "bytes": 602
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/offline-first-source.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/offline-first-source.mjs",
+      "sha256": "3b2c3b0377b70b6fb2fa4a055ff7486f31723c1ff451598e2abb93128cea1564",
+      "bytes": 21445
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/offline59-before-register-guard.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/offline59-before-register-guard.json",
+      "sha256": "140911d22534a5c2780d2970c88440a0a366da7c8eab075473bdc3078b42c5ad",
+      "bytes": 3988
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/timestamp-probe-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/timestamp-probe-result.json",
+      "sha256": "594849138e1173dc71f7971dfbd11406afb0fe4e7acff058685ebf6299cf2d50",
+      "bytes": 5470
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/direct/timestamp-probe-source.java",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/ui-lock-05/timestamp-probe-source.java",
+      "sha256": "6287fe433c4e907742b199cc3acd4907d7f33adfb3fbb2639795ce99c9ed244c",
+      "bytes": 1609
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/pg/canonical-release.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/pg-9875bfded28a4ad0b904988d865d72ae/canonical-release.json",
+      "sha256": "63fe8d5b45aea8d0808fbf279fa98576a829520b5bade1f518a0bccb83383f31",
+      "bytes": 140
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/pg/result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/pg-9875bfded28a4ad0b904988d865d72ae/result.json",
+      "sha256": "7d20f03e72c549cfcfc96807f93ad17b0c52c13e0a70ea2da4626ae6c7d62517",
+      "bytes": 2147
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/pg/wrapper-child-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/pg-9875bfded28a4ad0b904988d865d72ae/wrapper-child-terminal.json",
+      "sha256": "17b60a57f4d65ac4e25aca19861e1abace2f6e22e028427dc196e99953190e5b",
+      "bytes": 331
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/pg/wrapper-intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/pg-9875bfded28a4ad0b904988d865d72ae/wrapper-intent.json",
+      "sha256": "50af265967011f9305e85b0a612b1dc94b9fb64927ee3df3dcd8f663ff6a28ce",
+      "bytes": 1800
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/pg/wrapper-terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/pg-9875bfded28a4ad0b904988d865d72ae/wrapper-terminal.json",
+      "sha256": "f252e30736a6bbede5d800a800c26c9689d24a6bc72a900e659c6bc229a7361b",
+      "bytes": 1902
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/review/a220-r12-ui-lock-sql-design-review.md",
+      "source": "/tmp/a220-r12-ui-lock-sql-design-review.md",
+      "sha256": "aa72599c4b29efe4844c92402727837c1868f46bd5154c673c74af28f2300bbd",
+      "bytes": 10563
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/review/a220-r12-ui-lock-implementation-review.md",
+      "source": "/tmp/a220-r12-ui-lock-implementation-review.md",
+      "sha256": "3daadcfd2c719917919698efa9679878177fbec66170877910078687a9bb3dac",
+      "bytes": 8894
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/review/a220-r12-ui-lock-implementation-delta-review.md",
+      "source": "/tmp/a220-r12-ui-lock-implementation-delta-review.md",
+      "sha256": "85524c48f7eae9b2f34642227b6b482ee82378d35cdb9faf3579a92d5907d031",
+      "bytes": 5811
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/review/a220-r12-ui-lock-pg-contract-review.md",
+      "source": "/tmp/a220-r12-ui-lock-pg-contract-review.md",
+      "sha256": "0c6b2245cad33634c2a5adfa6a1e76fdb7cc3ed8c0fcdf2f89f9575ea69a47d2",
+      "bytes": 4824
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/review/a220-r12-ui-lock-pg-wrapper-review.md",
+      "source": "/tmp/a220-r12-ui-lock-pg-wrapper-review.md",
+      "sha256": "ea1c7c7094f9c2b947aae2df1359ca4456413faffe221a00bd190ede480f4f18",
+      "bytes": 4817
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/review/a220-r12-ui-lock-pg-actual-review.md",
+      "source": "/tmp/a220-r12-ui-lock-pg-actual-review.md",
+      "sha256": "8dcc19c15fc92ddb0aaddc14403ea23b4488d75154301dbb91f988d88a532c8c",
+      "bytes": 5769
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/ui-lock-05/pg/executed-wrapper.py",
+      "source": "/tmp/a220-r12-run-ui-lock-pg-contract.py",
+      "sha256": "282c8ffe2948c1e685b8852b31b3db5174ba171490b6fc09a0b30c3ab1b575d7",
+      "bytes": 10436
+    }
+  ],
+  "standardFullRunsUsed": 2,
+  "rawPrivateMaterialCopied": false,
+  "offlineChecks": 63,
+  "pgChecks": 13,
+  "pgPassed": true,
+  "newSelectedExecuted": false,
+  "originalFailuresPreserved": true
+}

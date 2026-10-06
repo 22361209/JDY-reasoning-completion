@@ -3,7 +3,8 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { matchesA112ListResponse, assertA112MutationIntent, createA112OperationTracker, createA112RequestLifecycle,
-  createA112OwnedFixture, validateA112CleanupSnapshot, buildA112CleanupSql } from './helpers/a112-owned-fixture.mjs';
+  createA112OwnedFixture, validateA112CleanupSnapshot, buildA112CleanupSql,
+  a112Instant, assertA112LockRequest, validateA112LockReceipt, validateA112LockClosure } from './helpers/a112-owned-fixture.mjs';
 import { regressionAdminIdentity } from './helpers/regression-auth.mjs';
 import { classifyRunScopedAdminUsage, staticRegressionLocalDependencies } from './helpers/regression-preflight.mjs';
 
@@ -140,6 +141,129 @@ await check('cached validated suite identity survives consumed environment seman
   assert(main.includes('runnerIdentity: result.runnerIdentity'));
   assert(main.includes("assert(result.runnerIdentity.mode === 'run-scoped'"));
   assert(!main.includes('process.env.JDY_REGRESSION_RUN_ID'));
+});
+const lockRow = { document_type:'salesOrder', bill_no:'XSDD000011', holder_user_id:actor.userId,
+  holder_username:actor.username, holder_display_name:'隔离回归系统管理员 a112',
+  acquired_at:'2026-10-07T00:00:01.123456+00:00', expires_at:'2026-10-07T00:30:01.123456+00:00' };
+function lockReceiptSample() {
+  return { intent:{state:'REQUESTED',type:'salesOrder',billNo:'XSDD000011'}, actor, baselineAt:'2026-10-07T00:00:00Z',
+    displayName:lockRow.holder_display_name,row:structuredClone(lockRow),
+    receipt:{status:200,bodyFinished:true,sessionVerified:true,data:{mode:'editable',locked:false,readOnly:false,
+      overridden:false,canOverride:false,holderUsername:actor.username,holderName:lockRow.holder_display_name,expiresAt:'2026-10-07T00:30:01.123+00:00'}} };
+}
+await check('lock timestamps preserve exact microseconds across Java and PG offsets',()=>{
+  assert.equal(a112Instant('2026-10-07T08:00:01.123456+08:00'),a112Instant(lockRow.acquired_at));
+  assert.notEqual(a112Instant('2026-10-07T00:00:01.123457Z'),a112Instant(lockRow.acquired_at));
+  assert.throws(()=>a112Instant('2026-10-07 00:00:01'));
+});
+await check('only the exact planned POST acquire with no body query or override is admitted',()=>{
+  const request={url:'http://127.0.0.1:5173/api/document-locks/salesOrder/XSDD000011/acquire',method:'POST',body:null,
+    intent:{state:'INTENT',type:'salesOrder',billNo:'XSDD000011'}};
+  assertA112LockRequest(request);
+  for(const change of [s=>{s.url=s.url.replace('127.0.0.1','example.com');},s=>{s.method='DELETE';},s=>{s.body='{}';},
+    s=>{s.url+='?force=true';},s=>{s.url+='#override';},s=>{s.url=s.url.replace('acquire','override');},
+    s=>{s.url=s.url.replace('000011','000012');},s=>{s.intent.state='REQUESTED';}]) {
+    const bad=structuredClone(request);change(bad);assert.throws(()=>assertA112LockRequest(bad));
+  }
+});
+await check('acknowledged lock receipt binds HTTP semantics, original session and all seven real PG fields',()=>validateA112LockReceipt(lockReceiptSample()));
+for(const [name,change] of [
+  ['HTTP error',s=>{s.receipt.status=500;}],['unfinished body',s=>{s.receipt.bodyFinished=false;}],
+  ['different cookie session',s=>{s.receipt.sessionVerified=false;}],['HTTP200 readonly',s=>{s.receipt.data.mode='readonly';}],
+  ['HTTP200 locked',s=>{s.receipt.data.locked=true;}],['overridden',s=>{s.receipt.data.overridden=true;}],
+  ['wrong username',s=>{s.receipt.data.holderUsername='other';}],['wrong display name',s=>{s.receipt.data.holderName='other';}],
+  ['wrong holder UUID',s=>{s.row.holder_user_id=ids.quote;}],['wrong composite key',s=>{s.row.bill_no='XSDD000012';}],
+  ['missing real column',s=>{delete s.row.acquired_at;}],['invented lock UUID',s=>{s.row.id=ids.quote;}],
+  ['one millisecond HTTP expiry mismatch',s=>{s.receipt.data.expiresAt='2026-10-07T00:30:01.124Z';}],
+  ['unknown HTTP microsecond serialization',s=>{s.receipt.data.expiresAt='2026-10-07T00:30:01.123456Z';}],
+  ['one microsecond PG timeout change despite identical HTTP milliseconds',s=>{s.row.expires_at='2026-10-07T00:30:01.123457Z';}],
+  ['acquired before baseline',s=>{s.baselineAt='2026-10-07T00:00:01.123457Z';}]
+]) await check(`lock receipt refuses ${name}`,()=>{const s=lockReceiptSample();change(s);assert.throws(()=>validateA112LockReceipt(s));});
+await check('lock response body remains an original pending operation and failed proof latches unknown',async()=>{
+  const operations=createA112OperationTracker();let resolveBody,unknown=0;
+  const lifecycle=createA112RequestLifecycle({operations,onUnknownWrite:()=>{unknown+=1;}}),request={};
+  lifecycle.start(request,{method:'POST',pathname:'/api/document-locks/salesOrder/XSDD000011/acquire',settled:false});
+  lifecycle.response(request,200,async()=>null,async()=>{await new Promise(resolve=>{resolveBody=resolve;});throw Error('lost ownership body');});
+  await Promise.resolve();assert(operations.state().pending>0);resolveBody();await operations.drain();
+  assert.equal(unknown,1);assert(lifecycle.evidence()[0].failed);
+});
+function lockClosureSample() {
+  const expired={...lockRow,bill_no:'XSDD000002',holder_user_id:ids.quote,holder_username:'original',
+    acquired_at:'2026-10-06T23:00:00Z',expires_at:'2026-10-07T00:00:00.000001Z'};
+  const live={...expired,bill_no:'XSDD000003',expires_at:'2026-10-07T00:50:00Z'};
+  const protectedOther={sales_order:{count:1,sha256:'a'.repeat(64)}};
+  return {baseline:{originalLocks:[expired,live],protected:{...protectedOther,doc_edit_lock:{count:2,sha256:'b'.repeat(64)}}},
+    current:{originalLocks:[structuredClone(live)],graph:{doc_edit_lock:[structuredClone(lockRow)]},
+      protected:{...structuredClone(protectedOther),doc_edit_lock:{count:1,sha256:'c'.repeat(64)}}},
+    locks:[{state:'ACQUIRED',row:structuredClone(lockRow)}]};
+}
+await check('exact owned full-row lock allows only the originally frozen expired missing row to be restored',()=>{
+  const s=lockClosureSample();assert.deepEqual(validateA112LockClosure(s),[s.baseline.originalLocks[0]]);
+});
+for(const [name,change] of [
+  ['unresolved lock intent',s=>{s.locks[0].state='REQUESTED';}],['extra own lock',s=>{s.current.graph.doc_edit_lock.push({...lockRow,bill_no:'XSDD000012'});}],
+  ['same key new acquisition microsecond',s=>{s.current.graph.doc_edit_lock[0].acquired_at='2026-10-07T00:00:01.123457Z';}],
+  ['missing own lock',s=>{s.current.graph.doc_edit_lock=[];}],['original replacement',s=>{s.current.originalLocks[0].holder_username='other';}],
+  ['original added lock',s=>{s.current.originalLocks.push({...s.current.originalLocks[0],bill_no:'XSDD000004'});}],
+  ['nonexpired original deleted',s=>{s.current.originalLocks=[];}],
+  ['original expired one microsecond after first acquisition',s=>{s.baseline.originalLocks[0].expires_at='2026-10-07T00:00:01.123457Z';}],
+  ['missing original without known acquire',s=>{s.locks=[];s.current.graph.doc_edit_lock=[];}],
+  ['other original protected digest changed',s=>{s.current.protected.sales_order.sha256='d'.repeat(64);}]
+]) await check(`lock closure refuses ${name}`,()=>{const s=lockClosureSample();change(s);assert.throws(()=>validateA112LockClosure(s));});
+function ownedLockControllerSample() {
+  const s=sample(),tables=Array.from({length:105},(_,i)=>`table_${i}`);
+  for(const table of ['sys_user','sys_user_role','sys_user_account_set','sys_session_account_scope','sys_operation_log','doc_edit_lock','inv_stock_balance','document_number_sequence',...Object.keys(s.current.graph)]) if(!tables.includes(table)) tables[tables.indexOf(tables.find(t=>t.startsWith('table_')))]=table;
+  const setup={balance:s.baseline.balance,numberingScope:ids.notice,customerId:ids.quote,
+    products:{'CP-001':ids.quote},warehouses:{'CK-001':ids.order},actorDisplayName:lockRow.holder_display_name};
+  let audited=false,owned=[];
+  const body={billNo:null,customerCode:'KH-001',billDate:'2026-06-26',department:'销售部',remark:runId,
+    lines:[{productCode:'CP-001',warehouseCode:'CK-001',qty:8,unitPrice:86,taxRate:13,lineRemark:'exact'}]};
+  const header=()=>({id:ids.order,bill_no:lockRow.bill_no,created_by:actor.userId,remark:runId,customer_id:ids.quote,
+    bill_date:body.billDate,status:audited?'AUDITED':'DRAFT',version:audited?1:0,...(audited?{close_status:'OPEN',frozen_status:'NORMAL'}:{})});
+  const lines=[{id:ids.line,line_no:1,product_id:ids.quote,warehouse_id:ids.order,qty:8,unit_price:86,tax_rate:13,
+    line_remark:'exact',plan_delivery_date:null,shipped_qty:0,line_close_status:'OPEN',line_frozen_status:'NORMAL'}];
+  const first={...s.baseline,context:{tenantSchemas:[]},actorLogs:[s.baseline.actorLogs[0]],graph:graph(),originalLocks:[]};
+  const journal=[];
+  const sql=query=>{
+    if(query.startsWith('SELECT jsonb_agg(tablename'))return JSON.stringify(tables);
+    if(query.startsWith("SELECT jsonb_build_object('balance'"))return JSON.stringify(setup);
+    if(query.startsWith('BEGIN ISOLATION'))return JSON.stringify(first);
+    if(query.startsWith('SELECT to_jsonb(r)'))return JSON.stringify(header());
+    if(query.includes('ORDER BY line_no'))return JSON.stringify(lines);
+    if(query.startsWith('SELECT count(*) FROM public.doc_edit_lock'))return '0';
+    if(query.includes('public.doc_edit_lock') || query.includes('public."doc_edit_lock"'))return JSON.stringify(owned);
+    throw Error('unexpected fake transport query');
+  };
+  const fixture=createA112OwnedFixture({sql,runId,actor,persist:(stage,state)=>journal.push({stage,state})});fixture.prepare();
+  const created=fixture.created(fixture.createIntent('order',body),{status:201,bodyFinished:true,data:{id:ids.order,billNo:lockRow.bill_no}});
+  const audit=fixture.auditIntent(created);audited=true;fixture.audited(audit,{status:200,bodyFinished:true,data:{id:ids.order,billNo:lockRow.bill_no,status:'AUDITED'}});
+  return {fixture,journal,setOwned:rows=>{owned=structuredClone(rows);}};
+}
+await check('actual controller rejects preexisting actor lock, binds a single planned CREATE/AUDIT document and refuses duplicate request',()=>{
+  const {fixture,journal,setOwned}=ownedLockControllerSample();
+  setOwned([{...lockRow,bill_no:'XSDD000012'}]);assert.throws(()=>fixture.planUiLock('order',lockRow.bill_no));
+  assert.equal(fixture.state().locks.length,0);setOwned([]);
+  fixture.planUiLock('order',lockRow.bill_no);assert.throws(()=>fixture.planUiLock('order',lockRow.bill_no));
+  const request={url:`http://127.0.0.1:5173/api/document-locks/salesOrder/${lockRow.bill_no}/acquire`,method:'POST',body:null};
+  const index=fixture.beginUiLockRequest(request);assert.throws(()=>fixture.beginUiLockRequest(request));
+  setOwned([lockRow]);fixture.uiLockAcquired(index,lockReceiptSample().receipt);fixture.assertUiLockAcquired('order');
+  assert.equal(fixture.evidence().acquiredLocks,1);assert.equal(fixture.evidence().unresolvedLocks,0);
+  assert(journal.some(value=>value.stage==='lock-receipt'&&value.state.locks[0].receipt.bodyFinished));
+  fixture.markUnknown();assert.throws(()=>fixture.assertUiLockAcquired('order'));assert.throws(()=>fixture.beginUiLockRequest(request));
+});
+await check('actual controller durably retains a bad session receipt and never clears unknown or accepts a later good body',()=>{
+  const {fixture,journal,setOwned}=ownedLockControllerSample();fixture.planUiLock('order',lockRow.bill_no);
+  const index=fixture.beginUiLockRequest({url:`http://127.0.0.1:5173/api/document-locks/salesOrder/${lockRow.bill_no}/acquire`,method:'POST',body:null});
+  setOwned([lockRow]);const bad=lockReceiptSample().receipt;bad.sessionVerified=false;
+  assert.throws(()=>fixture.uiLockAcquired(index,bad));assert(fixture.evidence().unknown);
+  assert(journal.some(value=>value.stage==='lock-receipt'&&value.state.locks[0].receipt.sessionVerified===false));
+  assert.throws(()=>fixture.uiLockAcquired(index,lockReceiptSample().receipt));assert(fixture.evidence().unknown);
+  assert.throws(()=>fixture.cleanup(sample().options));
+});
+await check('actual observer treats every document lock read as an unplanned mutation-capable request',async()=>{
+  const main=await readFile(path.join(root,'scripts/a112-table-core-scroll-regression.mjs'),'utf8');
+  assert(main.includes("if (url.pathname.startsWith('/api/document-locks/') || !['GET','HEAD'].includes(request.method()))"));
+  assert.throws(()=>assertA112LockRequest({url:'http://127.0.0.1:5173/api/document-locks/salesOrder/XSDD000011',method:'GET',body:null,intent:{state:'INTENT',type:'salesOrder',billNo:'XSDD000011'}}));
 });
 const source=await readFile(path.join(root,'scripts/helpers/a112-owned-fixture.mjs'));
 const result={ok:true,kind:'Actual A112 helper offline lifecycle and response contract',checks,helperSha256:createHash('sha256').update(source).digest('hex'),generatedAt:new Date().toISOString()};

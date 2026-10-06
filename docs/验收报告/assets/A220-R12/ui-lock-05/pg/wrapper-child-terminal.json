@@ -1,0 +1,9 @@
+{
+  "run": "9875bfded28a4ad0b904988d865d72ae",
+  "childPid": 19845,
+  "exitCode": 0,
+  "physicalChildTerminal": true,
+  "elapsedSeconds": 5.0327191250398755,
+  "stdoutSha256": "f97ec395d342e380d9baf7c9abfc3373c2fab1998c8d4c707157a126a886ef87",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

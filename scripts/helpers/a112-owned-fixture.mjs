@@ -74,11 +74,13 @@ export function createA112RequestLifecycle({ operations, onUnknownWrite }) {
     const event = requests.get(request); if (!event) return;
     event.settled = true; event.failed = true; if (write(event)) onUnknownWrite(); finish(request);
   }
-  function response(request, status, finished) {
+  function response(request, status, finished, complete = null) {
     const event = requests.get(request); if (!event) return;
     return operations.observe((async () => {
       try {
         assert(!await finished(), 'A112 response transport did not finish');
+        assert(!event.failed, 'A112 request already failed');
+        if (complete) await complete();
         event.status = status; event.settled = true;
         if (write(event) && status >= 400) onUnknownWrite();
       } catch { event.failed = true; event.settled = true; if (write(event)) onUnknownWrite(); }
@@ -86,6 +88,74 @@ export function createA112RequestLifecycle({ operations, onUnknownWrite }) {
     })());
   }
   return { start, failed, response, evidence: () => [...requests.values()].map(event => ({ ...event })) };
+}
+
+// Preserve PostgreSQL microseconds when comparing its timestamptz JSON with
+// the Java HTTP timestamp. Date.parse alone silently drops those digits.
+export function a112Instant(value) {
+  assert.equal(typeof value, 'string');
+  const match = value.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.(\d{1,6}))?(?:Z|[+-]\d{2}:\d{2})$/);
+  assert(match && Number.isFinite(Date.parse(value)), 'A112 timestamp is not a complete instant');
+  return `${new Date(value).toISOString().slice(0, 19)}.${(match[1] ?? '').padEnd(6, '0')}Z`;
+}
+
+export function assertA112LockRequest({ url, method, body, intent }) {
+  const parsed = new URL(url);
+  assert(['http://127.0.0.1:5173', 'http://127.0.0.1:8080'].includes(parsed.origin));
+  assert.equal(method, 'POST'); assert.equal(body, null);
+  assert.equal(parsed.search, ''); assert.equal(parsed.hash, '');
+  assert.equal(intent?.state, 'INTENT');
+  assert.equal(parsed.pathname, `/api/document-locks/${intent.type}/${intent.billNo}/acquire`);
+}
+
+export function validateA112LockReceipt({ intent, receipt, row, actor, baselineAt, displayName }) {
+  assert.equal(intent.state, 'REQUESTED');
+  assert.equal(receipt.sessionVerified, true); assert.equal(receipt.status, 200); assert.equal(receipt.bodyFinished, true);
+  for (const [key, value] of Object.entries({ mode: 'editable', locked: false, readOnly: false, overridden: false,
+    holderUsername: actor.username, holderName: displayName })) assert.equal(receipt.data?.[key], value);
+  assert.equal(typeof receipt.data.canOverride, 'boolean');
+  assert.deepEqual(Object.keys(row).sort(), ['document_type', 'bill_no', 'holder_user_id', 'holder_username', 'holder_display_name', 'acquired_at', 'expires_at'].sort());
+  for (const [key, value] of Object.entries({ document_type: intent.type, bill_no: intent.billNo,
+    holder_user_id: actor.userId, holder_username: actor.username, holder_display_name: displayName })) assert.equal(row[key], value);
+  // The actual Spring Boot DateSerializer emits JDBC Timestamp at millisecond
+  // precision. Bind that exact HTTP representation; retain all PG microseconds
+  // in the frozen row, lock CAS and original-lock expiry authorization below.
+  assert.match(receipt.data.expiresAt ?? '', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}(?:Z|[+-]\d{2}:\d{2})$/);
+  assert.equal(a112Instant(receipt.data.expiresAt), a112Instant(new Date(row.expires_at).toISOString()));
+  assert(a112Instant(row.acquired_at) >= a112Instant(baselineAt));
+  const acquired = a112Instant(row.acquired_at);
+  const expectedExpiry = `${new Date(Date.parse(row.acquired_at) + 30 * 60 * 1000).toISOString().slice(0, 19)}${acquired.slice(19)}`;
+  assert.equal(a112Instant(row.expires_at), expectedExpiry);
+}
+
+export function validateA112LockClosure({ baseline, current, locks = [] }) {
+  assert(locks.every(lock => lock.state === 'ACQUIRED'), 'A112 unfinished lock intent');
+  assert(locks.length <= 2);
+  const key = row => `${row.document_type}/${row.bill_no}`;
+  const sort = rows => [...rows].sort((a, b) => key(a).localeCompare(key(b)));
+  assert.deepEqual(sort(current.graph.doc_edit_lock), sort(locks.map(lock => lock.row)), 'A112 exact owned lock changed');
+  // Older direct zero-lock contracts use no originalLocks field. Real prepare
+  // always captures complete original rows, including expired rows.
+  if (!baseline.originalLocks) {
+    assert.equal(locks.length, 0); assert.equal(current.graph.doc_edit_lock.length, 0);
+    assert.deepEqual(current.protected, baseline.protected); return [];
+  }
+  assert(Array.isArray(current.originalLocks));
+  const original = new Map(baseline.originalLocks.map(row => [key(row), row]));
+  assert.equal(original.size, baseline.originalLocks.length);
+  for (const row of current.originalLocks) assert.deepEqual(row, original.get(key(row)), 'A112 original lock added or replaced');
+  assert.equal(new Set(current.originalLocks.map(key)).size, current.originalLocks.length);
+  const missing = baseline.originalLocks.filter(row => !current.originalLocks.some(found => key(found) === key(row)));
+  if (missing.length) {
+    assert(locks.length > 0, 'A112 missing original lock has no acknowledged lock operation');
+    const firstAcquired = locks.map(lock => a112Instant(lock.row.acquired_at)).sort()[0];
+    for (const row of missing) assert(a112Instant(row.expires_at) <= firstAcquired, 'A112 nonexpired original lock lost');
+  }
+  const beforeProtected = { ...baseline.protected }, afterProtected = { ...current.protected };
+  delete beforeProtected.doc_edit_lock; delete afterProtected.doc_edit_lock;
+  assert.deepEqual(afterProtected, beforeProtected);
+  if (!missing.length) assert.deepEqual(current.protected.doc_edit_lock, baseline.protected.doc_edit_lock);
+  return missing;
 }
 
 export const A112_CONTEXT_SQL = `jsonb_build_object('database',current_database(),'databaseOid',(SELECT oid::text FROM pg_database WHERE datname=current_database()),
@@ -111,9 +181,9 @@ export function createA112OwnedFixture({ sql, runId, actor, persist }) {
   assert.match(runId, UUID); assert.match(actor.userId, UUID);
   assert.match(actor.username, /^r_a112_[0-9a-f]{12,32}$/);
   assert.equal(typeof persist, 'function');
-  const documents = [], intents = [];
+  const documents = [], intents = [], locks = [];
   let baseline, tables, unknown = false, commitAttempted = false, cleaned = false, cleanupBefore, cleanupReceipt, cleanupAfter;
-  const state = () => ({ runId, actor: { userId: actor.userId, username: actor.username }, documents, intents,
+  const state = () => ({ runId, actor: { userId: actor.userId, username: actor.username }, documents, intents, locks,
     baseline, unknown, commitAttempted, cleaned, cleanupBefore, cleanupReceipt, cleanupAfter });
   const save = stage => persist(stage, structuredClone(state()));
   const read = statement => JSON.parse(sql(statement));
@@ -153,6 +223,7 @@ export function createA112OwnedFixture({ sql, runId, actor, persist }) {
     const graph = graphPredicates();
     return read(`BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL timezone TO 'UTC'; SELECT jsonb_build_object(
       'at',clock_timestamp(),'context',${contextSql},'protected',${protectedSql()},
+      'originalLocks',${rowsSql('doc_edit_lock', `r.holder_user_id IS DISTINCT FROM ${literal(actor.userId)}::uuid`)},
       'graph',(SELECT jsonb_object_agg(name,rows) FROM (VALUES ${Object.entries(graph).map(([table, predicate]) => `(${literal(table)},${rowsSql(table, predicate)})`).join(',')}) g(name,rows)),
       'graphDigests',(SELECT jsonb_object_agg(name,state) FROM (VALUES ${Object.entries(graph).map(([table, predicate]) => `(${literal(table)},${digestSql(table, predicate)})`).join(',')}) g(name,state)),
       'balance',(SELECT to_jsonb(r) FROM public.inv_stock_balance r WHERE r.id=${literal(baseline.balance.id)}::uuid),
@@ -165,6 +236,7 @@ export function createA112OwnedFixture({ sql, runId, actor, persist }) {
     assert.equal(tables.length, 105, 'A112 reviewed public table topology changed'); tables.forEach(identifier);
     const setup = read(`SELECT jsonb_build_object('balance',(SELECT to_jsonb(b) FROM public.inv_stock_balance b JOIN public.md_product p ON p.id=b.product_id JOIN public.md_warehouse w ON w.id=b.warehouse_id JOIN public.sys_account_set a ON a.id=b.account_set_id WHERE p.code='CP-001' AND w.code='CK-001' AND a.code='BLD-TEST' AND a.schema_name='public'),
       'numberingScope',(SELECT account_set_id::text FROM public.document_number_sequence WHERE document_type='salesOrder'),
+      'actorDisplayName',(SELECT display_name FROM public.sys_user WHERE id=${literal(actor.userId)}::uuid AND username=${literal(actor.username)}),
       'customerId',(SELECT id::text FROM public.md_customer WHERE code='KH-001'),
       'products',(SELECT jsonb_object_agg(code,id::text) FROM public.md_product WHERE code IN ('CP-001','PJ-014')),
       'warehouses',(SELECT jsonb_object_agg(code,id::text) FROM public.md_warehouse WHERE code IN ('CK-001','CK-002')))`);
@@ -246,14 +318,51 @@ export function createA112OwnedFixture({ sql, runId, actor, persist }) {
       doc.audited = true; intent.state = 'COMPLETE'; freezeDocument(doc); save('audited');
     } catch (error) { markUnknown(); throw error; }
   }
-  return { prepare, createIntent, created, auditIntent, audited, capture, markUnknown,
+  function planUiLock(kind, billNo) {
+    assert(!unknown && !cleaned && !commitAttempted); assert(['order', 'notice'].includes(kind));
+    const doc = documents.find(value => value.kind === kind && value.billNo === billNo);
+    assert(doc?.audited && intents[doc.intentIndex]?.state === 'COMPLETE');
+    assert(!locks.some(lock => lock.kind === kind)); assert(locks.length < 2);
+    const existingOwned = read(`SELECT ${rowsSql('doc_edit_lock', `r.holder_user_id=${literal(actor.userId)}::uuid`)}`);
+    const key = row => `${row.document_type}/${row.bill_no}`;
+    assert(locks.every(lock => lock.state === 'ACQUIRED'));
+    assert.deepEqual(existingOwned.sort((a,b)=>key(a).localeCompare(key(b))), locks.map(lock=>lock.row).sort((a,b)=>key(a).localeCompare(key(b))), 'A112 unregistered or changed preexisting actor lock');
+    const type = kinds[kind].type;
+    const existing = read(`SELECT count(*) FROM public.doc_edit_lock WHERE document_type=${literal(type)} AND bill_no=${literal(billNo)}`);
+    assert.equal(existing, 0, 'A112 planned owned document already has a lock');
+    locks.push({ index: locks.length, state: 'INTENT', kind, type, billNo, documentId: doc.id }); save('lock-intent');
+  }
+  function beginUiLockRequest(request) {
+    assert(!unknown && !cleaned && !commitAttempted);
+    const pathname = new URL(request.url).pathname;
+    const lock = locks.find(value => pathname === `/api/document-locks/${value.type}/${value.billNo}/acquire`);
+    assertA112LockRequest({ ...request, intent: lock });
+    lock.state = 'REQUESTED'; save('lock-request'); return lock.index;
+  }
+  function uiLockAcquired(index, receipt) {
+    assert(!unknown && !commitAttempted && !cleaned);
+    const lock = locks[index]; assert(lock?.state === 'REQUESTED');
+    lock.receipt = structuredClone(receipt); save('lock-receipt');
+    try {
+      const rows = read(`SELECT COALESCE(jsonb_agg(to_jsonb(r)),'[]'::jsonb) FROM public.doc_edit_lock r WHERE document_type=${literal(lock.type)} AND bill_no=${literal(lock.billNo)}`);
+      assert.equal(rows.length, 1); lock.row = rows[0]; save('lock-row');
+      validateA112LockReceipt({ intent: lock, receipt, row: lock.row, actor, baselineAt: baseline.at, displayName: baseline.actorDisplayName });
+      lock.state = 'ACQUIRED'; save('lock-acquired');
+    } catch (error) { markUnknown(); throw error; }
+  }
+  function assertUiLockAcquired(kind) {
+    assert(!unknown); assert.equal(locks.find(lock => lock.kind === kind)?.state, 'ACQUIRED');
+  }
+  return { prepare, createIntent, created, auditIntent, audited, planUiLock, beginUiLockRequest, uiLockAcquired, assertUiLockAcquired, capture, markUnknown,
     state, evidence: () => ({ runId, actorId: actor.userId, created: documents.map(({ kind,id,billNo,audited }) => ({ kind,id,billNo,audited })),
-      unresolvedIntents: intents.filter(intent => intent.state !== 'COMPLETE').length, unknown, commitAttempted, cleaned }),
+      unresolvedIntents: intents.filter(intent => intent.state !== 'COMPLETE').length,
+      acquiredLocks: locks.filter(lock => lock.state === 'ACQUIRED').length,
+      unresolvedLocks: locks.filter(lock => lock.state !== 'ACQUIRED').length, unknown, commitAttempted, cleaned }),
     // Cleanup implementation below is deliberately kept in this same controller
     // so the private lifecycle registry is the only source of deletion authority.
     cleanup: options => {
       assert(!commitAttempted && !cleaned, 'A112 cleanup COMMIT cannot be replayed');
-      return cleanupA112OwnedGraph({ options, baseline, tables, documents, intents, unknown,
+      return cleanupA112OwnedGraph({ options, baseline, tables, documents, intents, locks, unknown,
       actor, capture, filters, graphPredicates, protectedSql, save, setCommitAttempted: () => { commitAttempted = true; save('commit-intent'); },
       recordBefore: current => { cleanupBefore=current; save('cleanup-frozen'); },
       recordReceipt: receipt => { cleanupReceipt=receipt; save('commit-receipt'); },
@@ -286,13 +395,13 @@ export function validateA112Reservation({ baseline, doc, transactions, balance }
   assert.deepEqual(balance, expected, 'A112 stock change must equal its single acknowledged reservation');
 }
 
-export function validateA112CleanupSnapshot({ options, baseline, documents, intents, unknown, actor, current }) {
+export function validateA112CleanupSnapshot({ options, baseline, documents, intents, locks = [], unknown, actor, current }) {
   assert.equal(options.clientsClosed, true); assert.equal(options.operationsPending, 0);
   assert.equal(options.fence?.state, 'CLOSED'); assert.equal(options.fence?.activeCount, 0);
   assert.equal(unknown, false, 'A112 unknown write prevents cleanup');
   assert(intents.every(intent => intent.state === 'COMPLETE'), 'A112 unresolved mutation intent');
-  assert.deepEqual(current.context, baseline.context); assert.deepEqual(current.protected, baseline.protected);
-  assert.equal(current.graph.doc_edit_lock.length, 0, 'A112 unexpected edit lock prevents cleanup');
+  assert.deepEqual(current.context, baseline.context);
+  const lockRestore = validateA112LockClosure({ baseline, current, locks });
   for (const [kind, info] of Object.entries(kinds)) {
     const owned = documents.filter(doc => doc.kind === kind);
     const sort = rows => [...rows].sort((a, b) => a.id.localeCompare(b.id));
@@ -330,15 +439,20 @@ export function validateA112CleanupSnapshot({ options, baseline, documents, inte
     assert.equal(log.action_code, 'AUDIT'); assert.equal(log.target_type, kinds[doc.kind].table); assert.equal(log.target_no, doc.billNo);
     assert.equal(log.success, true); assert(Date.parse(log.operated_at) >= Date.parse(baseline.at));
   }
-  return { reservation: notice?.audited ? 8 : 0, ownedRows: Object.values(current.graph).reduce((sum, rows) => sum + rows.length, 0) };
+  return { reservation: notice?.audited ? 8 : 0, ownedRows: Object.values(current.graph).reduce((sum, rows) => sum + rows.length, 0), lockRestore };
 }
 
 // This constructor is exported for the direct/PG contracts. The caller must
 // still prove its private lifecycle registry and closure before execution.
-export function buildA112CleanupSql({ tables, current, predicates, graphPredicates, reservation, actorId, needles, terminal = 'COMMIT' }) {
+export function buildA112CleanupSql({ tables, current, predicates, graphPredicates, reservation, actorId, needles, terminal = 'COMMIT', lockRestore = [], protectedAfter = current.protected }) {
   assert(['COMMIT','ROLLBACK'].includes(terminal)); assert.match(actorId, UUID);
   assert.equal(reservation === 0 || reservation === 8, true); tables.forEach(identifier);
   const protectedPlan = tables.map(table => ({ table, predicate: predicates[table], expected: current.protected[table] }));
+  const protectedAfterPlan = tables.map(table => ({ table, predicate: predicates[table], expected: protectedAfter[table] }));
+  for (const row of lockRestore) {
+    assert.notEqual(row.holder_user_id, actorId); a112Instant(row.acquired_at); a112Instant(row.expires_at);
+    assert.deepEqual(Object.keys(row).sort(), ['document_type', 'bill_no', 'holder_user_id', 'holder_username', 'holder_display_name', 'acquired_at', 'expires_at'].sort());
+  }
   const ownPlan = Object.entries(graphPredicates).map(([table, predicate]) => ({ table, predicate, expected: current.graphDigests[table] }));
   const checkRows = (plan, references) => `FOR item IN SELECT value FROM jsonb_array_elements(${json(plan)}) LOOP
     EXECUTE format('SELECT jsonb_build_object(''count'',count(*),''sha256'',encode(public.digest(COALESCE(string_agg(to_jsonb(r)::text,E''\\n'' ORDER BY to_jsonb(r)::text),''''),''sha256''),''hex'')) FROM public.%I r WHERE %s',item->>'table',item->>'predicate') INTO observed;
@@ -366,24 +480,29 @@ export function buildA112CleanupSql({ tables, current, predicates, graphPredicat
     const rows = current.graph[table];
     statement += `DELETE FROM public.${identifier(table)} WHERE id::text ${inValues(rows.map(row => row.id))}; GET DIAGNOSTICS n=ROW_COUNT; IF n<>${rows.length} THEN RAISE EXCEPTION 'A112_DELETE_COUNT_REFUSAL'; END IF;\n`;
   }
+  const ownedLocks = current.graph.doc_edit_lock;
+  if (ownedLocks.length) statement += `DELETE FROM public.doc_edit_lock WHERE holder_user_id=${literal(actorId)}::uuid AND (document_type,bill_no) IN (${ownedLocks.map(row => `(${literal(row.document_type)},${literal(row.bill_no)})`).join(',')});
+    GET DIAGNOSTICS n=ROW_COUNT; IF n<>${ownedLocks.length} THEN RAISE EXCEPTION 'A112_LOCK_DELETE_COUNT_REFUSAL'; END IF;\n`;
+  if (lockRestore.length) statement += `INSERT INTO public.doc_edit_lock SELECT r.* FROM jsonb_populate_recordset(NULL::public.doc_edit_lock,${json(lockRestore)}) r;
+    GET DIAGNOSTICS n=ROW_COUNT; IF n<>${lockRestore.length} THEN RAISE EXCEPTION 'A112_ORIGINAL_LOCK_RESTORE_COUNT_REFUSAL'; END IF;\n`;
   statement += `observed:=${balanceSql}; IF (observed-'updated_at') IS DISTINCT FROM ${json(expectedAfter)}
     OR ${reservation ? "(observed->>'updated_at')::timestamptz IS DISTINCT FROM transaction_timestamp()" : `observed IS DISTINCT FROM ${json(current.balance)}`}
     OR ${numbersSql} IS DISTINCT FROM ${json(current.numbers)} OR ${logsSql} IS DISTINCT FROM ${json(current.actorLogs)}
     OR ${contextSql} IS DISTINCT FROM ${json(current.context)} THEN RAISE EXCEPTION 'A112_AFTER_IMAGE_REFUSAL'; END IF;
-    ${checkRows(protectedPlan, true)}
+    ${checkRows(protectedAfterPlan, true)}
     ${Object.entries(graphPredicates).map(([table,predicate]) => `IF EXISTS(SELECT 1 FROM public.${identifier(table)} r WHERE ${predicate}) THEN RAISE EXCEPTION 'A112_GRAPH_RESIDUE_REFUSAL'; END IF;`).join('\n')}
-    END $a112$; ${terminal}; SELECT jsonb_build_object('terminal',${literal(terminal)},'runOwnedRowsDeleted',${Object.values(current.graph).reduce((sum,rows) => sum+rows.length,0)},'reservationReleased',${reservation},'protectedTables',${tables.length});`;
+    END $a112$; ${terminal}; SELECT jsonb_build_object('terminal',${literal(terminal)},'runOwnedRowsDeleted',${Object.values(current.graph).reduce((sum,rows) => sum+rows.length,0)},'businessRowsDeleted',${Object.values(current.graph).reduce((sum,rows) => sum+rows.length,0)-ownedLocks.length},'ownedLocksDeleted',${ownedLocks.length},'originalExpiredLocksRestored',${lockRestore.length},'reservationReleased',${reservation},'protectedTables',${tables.length});`;
   assert(Buffer.byteLength(statement,'utf8') < 120 * 1024, 'A112 guarded SQL UTF8 limit exceeded'); return statement;
 }
 
-function cleanupA112OwnedGraph({ options, baseline, tables, documents, intents, unknown, actor, capture, filters, graphPredicates, recordBefore, recordReceipt, recordAfter, setCommitAttempted, setCleaned, markUnknown, sql }) {
+function cleanupA112OwnedGraph({ options, baseline, tables, documents, intents, locks, unknown, actor, capture, filters, graphPredicates, recordBefore, recordReceipt, recordAfter, setCommitAttempted, setCleaned, markUnknown, sql }) {
   const current = capture();
   recordBefore(current);
-  const validated = validateA112CleanupSnapshot({ options, baseline, documents, intents, unknown, actor, current });
+  const validated = validateA112CleanupSnapshot({ options, baseline, documents, intents, locks, unknown, actor, current });
   const needles = [...new Set([actor.userId,actor.username,...documents.flatMap(doc => [doc.id, doc.billNo, ...doc.lines.map(line => line.id)]),
     ...current.graph.inv_stock_txn.map(fact=>fact.id)])];
   const build = terminal => buildA112CleanupSql({ tables, current, predicates: filters(), graphPredicates: graphPredicates(),
-    reservation: validated.reservation, actorId: actor.userId, needles, terminal });
+    reservation: validated.reservation, actorId: actor.userId, needles, terminal, lockRestore: validated.lockRestore, protectedAfter: baseline.protected });
   // COMMIT is attempted once. A transport error keeps commitAttempted=true and
   // the durable private graph; it is never retried or changed into a cleanup PASS.
   const statement = build('COMMIT');
@@ -392,6 +511,8 @@ function cleanupA112OwnedGraph({ options, baseline, tables, documents, intents, 
   const receipt = JSON.parse(sql(statement));
   recordReceipt(receipt);
   assert.deepEqual(receipt, { terminal: 'COMMIT', runOwnedRowsDeleted: validated.ownedRows,
+    businessRowsDeleted: validated.ownedRows - locks.length,
+    ownedLocksDeleted: locks.length, originalExpiredLocksRestored: validated.lockRestore.length,
     reservationReleased: validated.reservation, protectedTables: tables.length });
   const after = capture();
   recordAfter(after);

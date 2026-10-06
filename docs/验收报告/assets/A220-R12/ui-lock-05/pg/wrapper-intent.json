@@ -1,0 +1,35 @@
+{
+  "run": "9875bfded28a4ad0b904988d865d72ae",
+  "baseHead": "0aa9411ece373bb2cf6407287d5c6e6882382b91",
+  "pins": {
+    "scripts/a112-owned-fixture-pg-contract.mjs": "67afde93bf69386f51a9316e49f4ea13445623ba9e5aa2fd2cb0c39dbd1bd9b8",
+    "scripts/helpers/a112-owned-fixture.mjs": "46718032cd8b0fb2cc5f34753112fc91b09452f48c5901ff61795e25c5ded37a",
+    "scripts/a112-table-core-scroll-regression.mjs": "2b9efd28cf1c75fb3fd6ca30d142edf8c0ed286fc1e5dbc53da8bf053500e68e",
+    "scripts/helpers/regression-preflight.mjs": "5646d4641a6af881e9a56247703f1566e6cabc4ed7c550d54f49b7e339a5c488",
+    "scripts/a112-owned-fixture-contract.mjs": "e3fcccd52794e86ce7f7b01889cbc9607c77c33b0008a2ba3e62dc02fefadccb",
+    "docs/12-当前批次验收清单.md": "d9d7f1acc9851f80122422680a1c1585cad7f4319620abd948656b30a531d178"
+  },
+  "reviewPins": {
+    "/tmp/a220-r12-ui-lock-pg-contract-review.md": "0c6b2245cad33634c2a5adfa6a1e76fdb7cc3ed8c0fcdf2f89f9575ea69a47d2",
+    "/tmp/a220-r12-ui-lock-pg-wrapper-review.md": "ea1c7c7094f9c2b947aae2df1359ca4456413faffe221a00bd190ede480f4f18"
+  },
+  "nodePath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+  "nodeSha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+  "claimSourceSha256": "e4f5bcf58db0e5ea93a594ccef59ebd56ff0e109fce3da79c8924a5d8ff00ae8",
+  "runtimeProofSha256": "35ab713e1fc1f44d92487599f79d4ac944837c9abd90951f406361c5e241afca",
+  "beforeListeners": [
+    {
+      "port": 8080,
+      "pid": 4725,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend",
+      "startedAt": "Wed Oct  7 02:46:37 2026"
+    },
+    {
+      "port": 5173,
+      "pid": 5030,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+      "startedAt": "Wed Oct  7 02:46:45 2026"
+    }
+  ],
+  "newStandardFullOrSelected": false
+}
