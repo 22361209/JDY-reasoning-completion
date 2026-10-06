@@ -1,0 +1,90 @@
+{
+  "taskId": "A220",
+  "batchId": "05b",
+  "runId": "54f527e6123248b59787db6ec8baaea4",
+  "planSha256": "0df035fbba918b320a40d0ad4b598b3df37fe2ae37a7440b62db4baeff1ad896",
+  "baseHead": "4030eeec3a5e56f8f2e6e252bb3c4bbaa907994d",
+  "checkedAt": "2026-10-06T06:59:23.375432+00:00",
+  "parentResultPath": "verification/regression-tier-area-production-selected-7-a22949ce73c362af-latest.json",
+  "parentResultSHA": "1915912f22772a83d359f76b521c31c4bd43e3731db9a88bf9a156de97dc8f9a",
+  "wrapperExitCode": 1,
+  "elapsedSeconds": 395.325888,
+  "expected": 7,
+  "passed": [
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs"
+  ],
+  "failed": [
+    "scripts/a217-partial-completion-material-return-regression.mjs"
+  ],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "rawChildStatus": 1,
+      "formalStatus": 1,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": false,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

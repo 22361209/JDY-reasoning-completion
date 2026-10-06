@@ -1,0 +1,48 @@
+{
+  "taskId": "A220",
+  "batchId": "05b",
+  "baseHead": "4030eeec3a5e56f8f2e6e252bb3c4bbaa907994d",
+  "planSha256": "0df035fbba918b320a40d0ad4b598b3df37fe2ae37a7440b62db4baeff1ad896",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:production",
+    "--only",
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "--only",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "--only",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "--only",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "--only",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs",
+    "--only",
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "--only",
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "count": 7,
+  "scripts": [
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs",
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T06:45:17.285354+00:00",
+  "wrapperSha": "724eaa51b7fc1006436596543702ab15078f734498156fd4872fb95bbae8b659",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-production-selected-7-a22949ce73c362af-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan07-batch-05b",
+  "noAutomaticRetryOrRecovery": true,
+  "parentPid": 48090,
+  "exitCode": 1,
+  "endedAt": "2026-10-06T06:51:52.611709+00:00",
+  "elapsedSeconds": 395.325888,
+  "processMetadataComplete": true
+}

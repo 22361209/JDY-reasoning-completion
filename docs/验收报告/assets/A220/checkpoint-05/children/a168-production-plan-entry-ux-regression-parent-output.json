@@ -1,0 +1,88 @@
+{
+  "sourcePath": "verification/a220/remaining-v7-batch-05b/parent-result.json",
+  "sourceSha256": "1915912f22772a83d359f76b521c31c4bd43e3731db9a88bf9a156de97dc8f9a",
+  "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+  "stdoutTailSha256": "bff9bc950fc22fbf3779f44cbcd031bb60bdf73ad2fba84335dc5ea54e6745a2",
+  "value": {
+    "batch": "20261006064613",
+    "generatedAt": "2026-10-06T06:46:21.404Z",
+    "frontendUrl": "http://127.0.0.1:5173/",
+    "apiBase": "http://127.0.0.1:8080",
+    "billNo": "SCJH000048",
+    "products": [
+      "A168-FG-A-20261006064613",
+      "A168-FG-B-20261006064613"
+    ],
+    "bomCodes": [
+      "BOM-A168-A-20261006064613",
+      "BOM-A168-B-20261006064613"
+    ],
+    "checks": {
+      "rowActionsInsideRowNumber": true,
+      "singleRowRemoveDisabled": true,
+      "fullCellInputs": [
+        {
+          "testId": "production-plan-product-code-1",
+          "inputWidth": 215,
+          "inputHeight": 28,
+          "cellWidth": 220,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-warehouse-code-1",
+          "inputWidth": 135,
+          "inputHeight": 28,
+          "cellWidth": 140,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-department-code-1",
+          "inputWidth": 135,
+          "inputHeight": 28,
+          "cellWidth": 140,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-qty-1",
+          "inputWidth": 99,
+          "inputHeight": 28,
+          "cellWidth": 104,
+          "cellHeight": 32.5
+        },
+        {
+          "testId": "production-plan-delivery-date-1",
+          "inputWidth": 119,
+          "inputHeight": 28,
+          "cellWidth": 124,
+          "cellHeight": 32.5
+        }
+      ],
+      "escapeClosedLookup": true,
+      "enterSelectedFirstModel": true,
+      "tabSelectedSecondModel": true,
+      "fullSelectorFallbackOpened": true,
+      "insertedAndRemovedTargetRow": true,
+      "savedStableProductIds": [
+        {
+          "productId": "4cf75d47-323a-493d-9305-5fbd51503908",
+          "productCode": "A168-FG-A-20261006064613",
+          "warehouseCode": "CK-002",
+          "departmentCode": "CY",
+          "qty": 1
+        },
+        {
+          "productId": "a35c4ba2-b4f4-4487-afe2-410498f2389c",
+          "productCode": "A168-FG-B-20261006064613",
+          "warehouseCode": "CK-003",
+          "departmentCode": "HJ",
+          "qty": 1
+        }
+      ]
+    },
+    "screenshots": [
+      "verification/playwright/a168-production-plan-lookup-20261006064613.png",
+      "verification/playwright/a168-production-plan-two-models-20261006064613.png"
+    ]
+  },
+  "boundary": "Complete JSON from retained parent tail; not necessarily a complete independent child artifact."
+}

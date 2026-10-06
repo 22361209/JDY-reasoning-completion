@@ -1,0 +1,2288 @@
+{
+  "ok": true,
+  "token": "d5d2e003f6c6",
+  "generatedAt": "2026-10-06T06:41:01.129Z",
+  "finishedAt": "2026-10-06T06:43:31.020Z",
+  "repeat": {
+    "flywayOutput": [
+      "2026-10-06T14:41:49.377+08:00  INFO 15613 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5432/jdy_a151_mig_d5d2e003f6c6 (PostgreSQL 16.14)",
+      "2026-10-06T14:41:49.426+08:00  INFO 15613 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 129 migrations (execution time 00:00.036s)",
+      "2026-10-06T14:41:49.449+08:00  INFO 15613 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema \"public\": 131",
+      "2026-10-06T14:41:49.450+08:00  INFO 15613 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Schema \"public\" is up to date. No migration necessary."
+    ],
+    "noOp": true,
+    "v108Rows": 1,
+    "v109Rows": 1,
+    "v110Rows": 1,
+    "v111Rows": 1,
+    "v112Rows": 1,
+    "v113Rows": 1,
+    "currentHeadRows": 1
+  },
+  "historicalBackupRestore": {
+    "status": 200,
+    "restoredCustomer": "A151-C-D5D2E003F6C6",
+    "scrapRows": 0,
+    "backupMetadataTableCount": 82,
+    "targetManagedTables": 92
+  },
+  "fresh": {
+    "flywayOutput": [
+      "2026-10-06T14:42:35.887+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"113 - recalculate backup purchase plan reservations\"",
+      "2026-10-06T14:42:35.893+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"114 - product name master data\"",
+      "2026-10-06T14:42:35.904+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"115 - purchase plan to order source trace\"",
+      "2026-10-06T14:42:35.913+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"116 - purchase plan price snapshots\"",
+      "2026-10-06T14:42:35.920+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"117 - uat lifecycle and purchase remark\"",
+      "2026-10-06T14:42:35.928+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"118 - harden payable reversal and transfer version\"",
+      "2026-10-06T14:42:35.938+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"119 - registered tenant and red payable reversal hardening\"",
+      "2026-10-06T14:42:35.946+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"120 - red payable reversal shape guard\"",
+      "2026-10-06T14:42:35.954+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"121 - production inventory header remarks\"",
+      "2026-10-06T14:42:35.966+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"122 - standard document header remarks\"",
+      "2026-10-06T14:42:35.984+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"123 - production line remark snapshots\"",
+      "2026-10-06T14:42:36.001+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"124 - secure user passwords\"",
+      "2026-10-06T14:42:38.273+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"125 - production material return\"",
+      "2026-10-06T14:42:38.291+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"126 - normalize material return status constraint\"",
+      "2026-10-06T14:42:38.298+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"127 - product name import type\"",
+      "2026-10-06T14:42:38.307+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"128 - account set inventory activation\"",
+      "2026-10-06T14:42:38.314+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"129 - stock count baseline registry\"",
+      "2026-10-06T14:42:38.321+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"130 - purchase return replenishment basis\"",
+      "2026-10-06T14:42:38.327+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Migrating schema \"public\" to version \"131 - document action permissions\"",
+      "2026-10-06T14:42:38.335+08:00  INFO 28612 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Successfully applied 129 migrations to schema \"public\", now at version v131 (execution time 00:03.011s)"
+    ],
+    "repeatFlywayOutput": [
+      "2026-10-06T14:43:01.011+08:00  INFO 36211 --- [jdy-erp] [           main] [                                                 ] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5432/jdy_a151_fresh_d5d2e003f6c6 (PostgreSQL 16.14)",
+      "2026-10-06T14:43:01.063+08:00  INFO 36211 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbValidate     : Successfully validated 129 migrations (execution time 00:00.037s)",
+      "2026-10-06T14:43:01.089+08:00  INFO 36211 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Current version of schema \"public\": 131",
+      "2026-10-06T14:43:01.091+08:00  INFO 36211 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Schema \"public\" is up to date. No migration necessary."
+    ],
+    "migrationHistory": [
+      {
+        "script": "V1__baseline.sql",
+        "success": true,
+        "version": "1",
+        "checksum": 927446762
+      },
+      {
+        "script": "V2__master_data_seed.sql",
+        "success": true,
+        "version": "2",
+        "checksum": 1908587917
+      },
+      {
+        "script": "V3__sales_order_draft.sql",
+        "success": true,
+        "version": "3",
+        "checksum": -1637728693
+      },
+      {
+        "script": "V4__purchase_and_stock_documents.sql",
+        "success": true,
+        "version": "4",
+        "checksum": 2002118488
+      },
+      {
+        "script": "V5__advanced_business_closure.sql",
+        "success": true,
+        "version": "5",
+        "checksum": -1805197835
+      },
+      {
+        "script": "V6__business_closure_seed_and_indexes.sql",
+        "success": true,
+        "version": "6",
+        "checksum": 2050810144
+      },
+      {
+        "script": "V7__production_document_lines.sql",
+        "success": true,
+        "version": "7",
+        "checksum": -999560121
+      },
+      {
+        "script": "V8__source_line_trace.sql",
+        "success": true,
+        "version": "8",
+        "checksum": -1632911655
+      },
+      {
+        "script": "V9__document_line_remarks.sql",
+        "success": true,
+        "version": "9",
+        "checksum": -1893002095
+      },
+      {
+        "script": "V10__red_reversal_source_links.sql",
+        "success": true,
+        "version": "10",
+        "checksum": -1331566770
+      },
+      {
+        "script": "V11__list_filter_presets.sql",
+        "success": true,
+        "version": "11",
+        "checksum": -1319991967
+      },
+      {
+        "script": "V12__print_templates.sql",
+        "success": true,
+        "version": "12",
+        "checksum": 174940096
+      },
+      {
+        "script": "V13__list_filter_preset_defaults.sql",
+        "success": true,
+        "version": "13",
+        "checksum": -1173202205
+      },
+      {
+        "script": "V14__operation_log_default_preset_status.sql",
+        "success": true,
+        "version": "14",
+        "checksum": -1005405617
+      },
+      {
+        "script": "V15__list_filter_preset_role_scope.sql",
+        "success": true,
+        "version": "15",
+        "checksum": -453789133
+      },
+      {
+        "script": "V16__list_filter_preset_user_scope.sql",
+        "success": true,
+        "version": "16",
+        "checksum": 538126449
+      },
+      {
+        "script": "V17__print_template_role_scope.sql",
+        "success": true,
+        "version": "17",
+        "checksum": 1874953457
+      },
+      {
+        "script": "V18__production_red_source_links.sql",
+        "success": true,
+        "version": "18",
+        "checksum": -1099347457
+      },
+      {
+        "script": "V19__permission_catalog.sql",
+        "success": true,
+        "version": "19",
+        "checksum": -585432950
+      },
+      {
+        "script": "V20__local_login_users.sql",
+        "success": true,
+        "version": "20",
+        "checksum": 1886696963
+      },
+      {
+        "script": "V21__login_lock_audit.sql",
+        "success": true,
+        "version": "21",
+        "checksum": -1544384692
+      },
+      {
+        "script": "V22__print_template_page_settings.sql",
+        "success": true,
+        "version": "22",
+        "checksum": 2074279433
+      },
+      {
+        "script": "V23__password_reset_requests.sql",
+        "success": true,
+        "version": "23",
+        "checksum": 1707791539
+      },
+      {
+        "script": "V24__single_active_session.sql",
+        "success": true,
+        "version": "24",
+        "checksum": -2024679207
+      },
+      {
+        "script": "V25__security_settings.sql",
+        "success": true,
+        "version": "25",
+        "checksum": 1217604276
+      },
+      {
+        "script": "V26__session_timeout_setting.sql",
+        "success": true,
+        "version": "26",
+        "checksum": 350373178
+      },
+      {
+        "script": "V27__password_policy_settings.sql",
+        "success": true,
+        "version": "27",
+        "checksum": -802416392
+      },
+      {
+        "script": "V28__notification_outbox.sql",
+        "success": true,
+        "version": "28",
+        "checksum": 372940265
+      },
+      {
+        "script": "V29__notification_retry_fields.sql",
+        "success": true,
+        "version": "29",
+        "checksum": 1537256065
+      },
+      {
+        "script": "V30__notification_provider_receipts.sql",
+        "success": true,
+        "version": "30",
+        "checksum": 1021978011
+      },
+      {
+        "script": "V31__notification_provider_settings.sql",
+        "success": true,
+        "version": "31",
+        "checksum": 409502471
+      },
+      {
+        "script": "V32__other_stock_in_document.sql",
+        "success": true,
+        "version": "32",
+        "checksum": 955407531
+      },
+      {
+        "script": "V33__other_stock_out_document.sql",
+        "success": true,
+        "version": "33",
+        "checksum": 126816823
+      },
+      {
+        "script": "V34__stock_transfer_document.sql",
+        "success": true,
+        "version": "34",
+        "checksum": 397372256
+      },
+      {
+        "script": "V35__stock_count_document.sql",
+        "success": true,
+        "version": "35",
+        "checksum": -1382888860
+      },
+      {
+        "script": "V36__stock_count_gain_document.sql",
+        "success": true,
+        "version": "36",
+        "checksum": -1952580850
+      },
+      {
+        "script": "V37__stock_count_loss_document.sql",
+        "success": true,
+        "version": "37",
+        "checksum": -220166877
+      },
+      {
+        "script": "V38__sales_order_reverse_timestamps.sql",
+        "success": true,
+        "version": "38",
+        "checksum": -1224359837
+      },
+      {
+        "script": "V39__sales_document_fields.sql",
+        "success": true,
+        "version": "39",
+        "checksum": -1418782291
+      },
+      {
+        "script": "V40__document_tax_amounts.sql",
+        "success": true,
+        "version": "40",
+        "checksum": 969275743
+      },
+      {
+        "script": "V41__production_document_version_columns.sql",
+        "success": true,
+        "version": "41",
+        "checksum": -112465587
+      },
+      {
+        "script": "V42__production_document_updated_at_columns.sql",
+        "success": true,
+        "version": "42",
+        "checksum": -1030227230
+      },
+      {
+        "script": "V43__line_level_source_order_no.sql",
+        "success": true,
+        "version": "43",
+        "checksum": -79866326
+      },
+      {
+        "script": "V44__inventory_stock_alert_settings.sql",
+        "success": true,
+        "version": "44",
+        "checksum": 1389834633
+      },
+      {
+        "script": "V45__inventory_stock_alert_role_permissions.sql",
+        "success": true,
+        "version": "45",
+        "checksum": 1295690887
+      },
+      {
+        "script": "V46__bill_lifecycle_close_freeze_void.sql",
+        "success": true,
+        "version": "46",
+        "checksum": -1367531147
+      },
+      {
+        "script": "V47__product_default_sale_price.sql",
+        "success": true,
+        "version": "47",
+        "checksum": -1551805217
+      },
+      {
+        "script": "V48__document_edit_locks.sql",
+        "success": true,
+        "version": "48",
+        "checksum": 373561844
+      },
+      {
+        "script": "V49__delivery_notice_and_reserved_stock.sql",
+        "success": true,
+        "version": "49",
+        "checksum": -1302998725
+      },
+      {
+        "script": "V50__delivery_notice_lifecycle_columns.sql",
+        "success": true,
+        "version": "50",
+        "checksum": -1349050427
+      },
+      {
+        "script": "V51__document_number_sequence.sql",
+        "success": true,
+        "version": "51",
+        "checksum": -459386016
+      },
+      {
+        "script": "V52__sales_quote.sql",
+        "success": true,
+        "version": "52",
+        "checksum": 997956912
+      },
+      {
+        "script": "V53__sales_order_quote_source.sql",
+        "success": true,
+        "version": "53",
+        "checksum": 1109570466
+      },
+      {
+        "script": "V54__sales_quote_valid_until.sql",
+        "success": true,
+        "version": "54",
+        "checksum": 165414320
+      },
+      {
+        "script": "V55__master_data_enrichment.sql",
+        "success": true,
+        "version": "55",
+        "checksum": -1188071371
+      },
+      {
+        "script": "V56__product_material_facets.sql",
+        "success": true,
+        "version": "56",
+        "checksum": 68185758
+      },
+      {
+        "script": "V57__production_plan_and_material_snapshot.sql",
+        "success": true,
+        "version": "57",
+        "checksum": -1341072925
+      },
+      {
+        "script": "V58__production_snapshot_bom_line_nullable.sql",
+        "success": true,
+        "version": "58",
+        "checksum": 756200408
+      },
+      {
+        "script": "V59__product_default_workshop.sql",
+        "success": true,
+        "version": "59",
+        "checksum": -1055841014
+      },
+      {
+        "script": "V60__partner_product_codes_and_customer_order_no.sql",
+        "success": true,
+        "version": "60",
+        "checksum": 1083212204
+      },
+      {
+        "script": "V61__rename_customer_material_code.sql",
+        "success": true,
+        "version": "61",
+        "checksum": 1038401670
+      },
+      {
+        "script": "V62__sales_customer_order_no_restore.sql",
+        "success": true,
+        "version": "62",
+        "checksum": 1743607060
+      },
+      {
+        "script": "V63__backfill_price_tax_totals.sql",
+        "success": true,
+        "version": "63",
+        "checksum": -1427077860
+      },
+      {
+        "script": "V64__purchase_return_document.sql",
+        "success": true,
+        "version": "64",
+        "checksum": 1420069655
+      },
+      {
+        "script": "V65__purchase_order_supplier_material_and_delivery_date.sql",
+        "success": true,
+        "version": "65",
+        "checksum": 301590492
+      },
+      {
+        "script": "V66__product_display_snapshots.sql",
+        "success": true,
+        "version": "66",
+        "checksum": -289793983
+      },
+      {
+        "script": "V67__master_data_visible_system_no.sql",
+        "success": true,
+        "version": "67",
+        "checksum": -1233941137
+      },
+      {
+        "script": "V68__material_category_unit_master_data.sql",
+        "success": true,
+        "version": "68",
+        "checksum": 512342092
+      },
+      {
+        "script": "V69__product_unit_weight_snapshots.sql",
+        "success": true,
+        "version": "69",
+        "checksum": 1645568957
+      },
+      {
+        "script": "V70__master_audit_production_dept_outsourcing.sql",
+        "success": true,
+        "version": "70",
+        "checksum": 1658348287
+      },
+      {
+        "script": "V71__product_attachment_fields.sql",
+        "success": true,
+        "version": "71",
+        "checksum": -352655455
+      },
+      {
+        "script": "V72__product_master_reference_ids.sql",
+        "success": true,
+        "version": "72",
+        "checksum": -823431201
+      },
+      {
+        "script": "V73__production_plan_pushdown_purchase_requisition.sql",
+        "success": true,
+        "version": "73",
+        "checksum": -1736417084
+      },
+      {
+        "script": "V74__bom_history_constraints.sql",
+        "success": true,
+        "version": "74",
+        "checksum": -567302168
+      },
+      {
+        "script": "V75__account_sets_opening_stock_numbering_rules.sql",
+        "success": true,
+        "version": "75",
+        "checksum": 402331398
+      },
+      {
+        "script": "V76__bom_document_hardening.sql",
+        "success": true,
+        "version": "76",
+        "checksum": -1271212211
+      },
+      {
+        "script": "V77__outsourcing_document_chain.sql",
+        "success": true,
+        "version": "77",
+        "checksum": -1087809803
+      },
+      {
+        "script": "V78__account_set_user_grants.sql",
+        "success": true,
+        "version": "78",
+        "checksum": -1106161147
+      },
+      {
+        "script": "V79__account_set_operations_maintenance.sql",
+        "success": true,
+        "version": "79",
+        "checksum": 1685092943
+      },
+      {
+        "script": "V80__production_plan_draft_lifecycle.sql",
+        "success": true,
+        "version": "80",
+        "checksum": 1233763750
+      },
+      {
+        "script": "V81__sales_order_close_mode.sql",
+        "success": true,
+        "version": "81",
+        "checksum": 1526563855
+      },
+      {
+        "script": "V82__bom_last_modified_user.sql",
+        "success": true,
+        "version": "82",
+        "checksum": -1616333216
+      },
+      {
+        "script": "V83__bom_last_modified_user_backfill.sql",
+        "success": true,
+        "version": "83",
+        "checksum": 664025310
+      },
+      {
+        "script": "V84__production_task_lifecycle.sql",
+        "success": true,
+        "version": "84",
+        "checksum": 921190631
+      },
+      {
+        "script": "V85__outsourcing_work_order_source_completion.sql",
+        "success": true,
+        "version": "85",
+        "checksum": 1106043492
+      },
+      {
+        "script": "V86__drop_document_tax_inclusive_headers.sql",
+        "success": true,
+        "version": "86",
+        "checksum": 538944980
+      },
+      {
+        "script": "V87__production_task_status_lifecycle_only.sql",
+        "success": true,
+        "version": "87",
+        "checksum": -825705583
+      },
+      {
+        "script": "V88__recalculate_purchase_requisition_ordered_qty.sql",
+        "success": true,
+        "version": "88",
+        "checksum": -1737802279
+      },
+      {
+        "script": "V89__seed_factory_production_workshops.sql",
+        "success": true,
+        "version": "89",
+        "checksum": 684411450
+      },
+      {
+        "script": "V92__seed_default_workshop_warehouses.sql",
+        "success": true,
+        "version": "92",
+        "checksum": 83721576
+      },
+      {
+        "script": "V93__rename_default_workshop_warehouses.sql",
+        "success": true,
+        "version": "93",
+        "checksum": -1844501749
+      },
+      {
+        "script": "V94__retire_generic_production_department.sql",
+        "success": true,
+        "version": "94",
+        "checksum": 1941773716
+      },
+      {
+        "script": "V95__enforce_factory_workshops_across_tenants.sql",
+        "success": true,
+        "version": "95",
+        "checksum": -469635984
+      },
+      {
+        "script": "V96__password_reset_request_abuse_limits.sql",
+        "success": true,
+        "version": "96",
+        "checksum": -1673257636
+      },
+      {
+        "script": "V97__operation_log_actor_provenance.sql",
+        "success": true,
+        "version": "97",
+        "checksum": -1800791196
+      },
+      {
+        "script": "V98__tenant_schema_constraint_parity.sql",
+        "success": true,
+        "version": "98",
+        "checksum": 1143207774
+      },
+      {
+        "script": "V99__tenant_schema_exemption_runtime_guard.sql",
+        "success": true,
+        "version": "99",
+        "checksum": -1144028933
+      },
+      {
+        "script": "V100__employee_financial_account_master_data.sql",
+        "success": true,
+        "version": "100",
+        "checksum": 151253384
+      },
+      {
+        "script": "V101__session_account_scope_authority.sql",
+        "success": true,
+        "version": "101",
+        "checksum": -1668196227
+      },
+      {
+        "script": "V102__formal_receipt_payment_documents.sql",
+        "success": true,
+        "version": "102",
+        "checksum": -863740837
+      },
+      {
+        "script": "V103__sales_return_document.sql",
+        "success": true,
+        "version": "103",
+        "checksum": -1117853935
+      },
+      {
+        "script": "V104__master_data_excel_import.sql",
+        "success": true,
+        "version": "104",
+        "checksum": -824286064
+      },
+      {
+        "script": "V105__numbering_rule_reliability.sql",
+        "success": true,
+        "version": "105",
+        "checksum": -848130561
+      },
+      {
+        "script": "V106__inventory_source_trace.sql",
+        "success": true,
+        "version": "106",
+        "checksum": 1207842815
+      },
+      {
+        "script": "V107__inventory_source_trace_reaudit_fix.sql",
+        "success": true,
+        "version": "107",
+        "checksum": 1245463618
+      },
+      {
+        "script": "V108__production_material_scrap.sql",
+        "success": true,
+        "version": "108",
+        "checksum": 32021494
+      },
+      {
+        "script": "V109__cash_transfer_document.sql",
+        "success": true,
+        "version": "109",
+        "checksum": -1955046012
+      },
+      {
+        "script": "V110__production_plan_multi_line.sql",
+        "success": true,
+        "version": "110",
+        "checksum": 1117782105
+      },
+      {
+        "script": "V111__multilevel_production_purchase_planning.sql",
+        "success": true,
+        "version": "111",
+        "checksum": 1195966262
+      },
+      {
+        "script": "V112__recalculate_purchase_plan_reservations.sql",
+        "success": true,
+        "version": "112",
+        "checksum": -1613216154
+      },
+      {
+        "script": "V113__recalculate_backup_purchase_plan_reservations.sql",
+        "success": true,
+        "version": "113",
+        "checksum": -1592974444
+      },
+      {
+        "script": "V114__product_name_master_data.sql",
+        "success": true,
+        "version": "114",
+        "checksum": -393491719
+      },
+      {
+        "script": "V115__purchase_plan_to_order_source_trace.sql",
+        "success": true,
+        "version": "115",
+        "checksum": 347810640
+      },
+      {
+        "script": "V116__purchase_plan_price_snapshots.sql",
+        "success": true,
+        "version": "116",
+        "checksum": -1397696927
+      },
+      {
+        "script": "V117__uat_lifecycle_and_purchase_remark.sql",
+        "success": true,
+        "version": "117",
+        "checksum": 933516046
+      },
+      {
+        "script": "V118__harden_payable_reversal_and_transfer_version.sql",
+        "success": true,
+        "version": "118",
+        "checksum": -897697084
+      },
+      {
+        "script": "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+        "success": true,
+        "version": "119",
+        "checksum": -885484338
+      },
+      {
+        "script": "V120__red_payable_reversal_shape_guard.sql",
+        "success": true,
+        "version": "120",
+        "checksum": -1526940168
+      },
+      {
+        "script": "V121__production_inventory_header_remarks.sql",
+        "success": true,
+        "version": "121",
+        "checksum": 28478871
+      },
+      {
+        "script": "V122__standard_document_header_remarks.sql",
+        "success": true,
+        "version": "122",
+        "checksum": -708106043
+      },
+      {
+        "script": "V123__production_line_remark_snapshots.sql",
+        "success": true,
+        "version": "123",
+        "checksum": -1815489488
+      },
+      {
+        "script": "db.migration.V124__secure_user_passwords",
+        "success": true,
+        "version": "124",
+        "checksum": 124196001
+      },
+      {
+        "script": "V125__production_material_return.sql",
+        "success": true,
+        "version": "125",
+        "checksum": 1018180752
+      },
+      {
+        "script": "V126__normalize_material_return_status_constraint.sql",
+        "success": true,
+        "version": "126",
+        "checksum": -859030951
+      },
+      {
+        "script": "V127__product_name_import_type.sql",
+        "success": true,
+        "version": "127",
+        "checksum": 197296285
+      },
+      {
+        "script": "V128__account_set_inventory_activation.sql",
+        "success": true,
+        "version": "128",
+        "checksum": 1818653541
+      },
+      {
+        "script": "V129__stock_count_baseline_registry.sql",
+        "success": true,
+        "version": "129",
+        "checksum": -482538685
+      },
+      {
+        "script": "V130__purchase_return_replenishment_basis.sql",
+        "success": true,
+        "version": "130",
+        "checksum": -58723461
+      },
+      {
+        "script": "V131__document_action_permissions.sql",
+        "success": true,
+        "version": "131",
+        "checksum": -585677237
+      }
+    ],
+    "history": {
+      "script": "V131__document_action_permissions.sql",
+      "success": true,
+      "version": "131",
+      "checksum": -585677237
+    },
+    "currentMigrationHead": {
+      "version": "131",
+      "versionNumber": 131,
+      "script": "V131__document_action_permissions.sql",
+      "sourceScripts": [
+        "V1__baseline.sql",
+        "V2__master_data_seed.sql",
+        "V3__sales_order_draft.sql",
+        "V4__purchase_and_stock_documents.sql",
+        "V5__advanced_business_closure.sql",
+        "V6__business_closure_seed_and_indexes.sql",
+        "V7__production_document_lines.sql",
+        "V8__source_line_trace.sql",
+        "V9__document_line_remarks.sql",
+        "V10__red_reversal_source_links.sql",
+        "V11__list_filter_presets.sql",
+        "V12__print_templates.sql",
+        "V13__list_filter_preset_defaults.sql",
+        "V14__operation_log_default_preset_status.sql",
+        "V15__list_filter_preset_role_scope.sql",
+        "V16__list_filter_preset_user_scope.sql",
+        "V17__print_template_role_scope.sql",
+        "V18__production_red_source_links.sql",
+        "V19__permission_catalog.sql",
+        "V20__local_login_users.sql",
+        "V21__login_lock_audit.sql",
+        "V22__print_template_page_settings.sql",
+        "V23__password_reset_requests.sql",
+        "V24__single_active_session.sql",
+        "V25__security_settings.sql",
+        "V26__session_timeout_setting.sql",
+        "V27__password_policy_settings.sql",
+        "V28__notification_outbox.sql",
+        "V29__notification_retry_fields.sql",
+        "V30__notification_provider_receipts.sql",
+        "V31__notification_provider_settings.sql",
+        "V32__other_stock_in_document.sql",
+        "V33__other_stock_out_document.sql",
+        "V34__stock_transfer_document.sql",
+        "V35__stock_count_document.sql",
+        "V36__stock_count_gain_document.sql",
+        "V37__stock_count_loss_document.sql",
+        "V38__sales_order_reverse_timestamps.sql",
+        "V39__sales_document_fields.sql",
+        "V40__document_tax_amounts.sql",
+        "V41__production_document_version_columns.sql",
+        "V42__production_document_updated_at_columns.sql",
+        "V43__line_level_source_order_no.sql",
+        "V44__inventory_stock_alert_settings.sql",
+        "V45__inventory_stock_alert_role_permissions.sql",
+        "V46__bill_lifecycle_close_freeze_void.sql",
+        "V47__product_default_sale_price.sql",
+        "V48__document_edit_locks.sql",
+        "V49__delivery_notice_and_reserved_stock.sql",
+        "V50__delivery_notice_lifecycle_columns.sql",
+        "V51__document_number_sequence.sql",
+        "V52__sales_quote.sql",
+        "V53__sales_order_quote_source.sql",
+        "V54__sales_quote_valid_until.sql",
+        "V55__master_data_enrichment.sql",
+        "V56__product_material_facets.sql",
+        "V57__production_plan_and_material_snapshot.sql",
+        "V58__production_snapshot_bom_line_nullable.sql",
+        "V59__product_default_workshop.sql",
+        "V60__partner_product_codes_and_customer_order_no.sql",
+        "V61__rename_customer_material_code.sql",
+        "V62__sales_customer_order_no_restore.sql",
+        "V63__backfill_price_tax_totals.sql",
+        "V64__purchase_return_document.sql",
+        "V65__purchase_order_supplier_material_and_delivery_date.sql",
+        "V66__product_display_snapshots.sql",
+        "V67__master_data_visible_system_no.sql",
+        "V68__material_category_unit_master_data.sql",
+        "V69__product_unit_weight_snapshots.sql",
+        "V70__master_audit_production_dept_outsourcing.sql",
+        "V71__product_attachment_fields.sql",
+        "V72__product_master_reference_ids.sql",
+        "V73__production_plan_pushdown_purchase_requisition.sql",
+        "V74__bom_history_constraints.sql",
+        "V75__account_sets_opening_stock_numbering_rules.sql",
+        "V76__bom_document_hardening.sql",
+        "V77__outsourcing_document_chain.sql",
+        "V78__account_set_user_grants.sql",
+        "V79__account_set_operations_maintenance.sql",
+        "V80__production_plan_draft_lifecycle.sql",
+        "V81__sales_order_close_mode.sql",
+        "V82__bom_last_modified_user.sql",
+        "V83__bom_last_modified_user_backfill.sql",
+        "V84__production_task_lifecycle.sql",
+        "V85__outsourcing_work_order_source_completion.sql",
+        "V86__drop_document_tax_inclusive_headers.sql",
+        "V87__production_task_status_lifecycle_only.sql",
+        "V88__recalculate_purchase_requisition_ordered_qty.sql",
+        "V89__seed_factory_production_workshops.sql",
+        "V92__seed_default_workshop_warehouses.sql",
+        "V93__rename_default_workshop_warehouses.sql",
+        "V94__retire_generic_production_department.sql",
+        "V95__enforce_factory_workshops_across_tenants.sql",
+        "V96__password_reset_request_abuse_limits.sql",
+        "V97__operation_log_actor_provenance.sql",
+        "V98__tenant_schema_constraint_parity.sql",
+        "V99__tenant_schema_exemption_runtime_guard.sql",
+        "V100__employee_financial_account_master_data.sql",
+        "V101__session_account_scope_authority.sql",
+        "V102__formal_receipt_payment_documents.sql",
+        "V103__sales_return_document.sql",
+        "V104__master_data_excel_import.sql",
+        "V105__numbering_rule_reliability.sql",
+        "V106__inventory_source_trace.sql",
+        "V107__inventory_source_trace_reaudit_fix.sql",
+        "V108__production_material_scrap.sql",
+        "V109__cash_transfer_document.sql",
+        "V110__production_plan_multi_line.sql",
+        "V111__multilevel_production_purchase_planning.sql",
+        "V112__recalculate_purchase_plan_reservations.sql",
+        "V113__recalculate_backup_purchase_plan_reservations.sql",
+        "V114__product_name_master_data.sql",
+        "V115__purchase_plan_to_order_source_trace.sql",
+        "V116__purchase_plan_price_snapshots.sql",
+        "V117__uat_lifecycle_and_purchase_remark.sql",
+        "V118__harden_payable_reversal_and_transfer_version.sql",
+        "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+        "V120__red_payable_reversal_shape_guard.sql",
+        "V121__production_inventory_header_remarks.sql",
+        "V122__standard_document_header_remarks.sql",
+        "V123__production_line_remark_snapshots.sql",
+        "db.migration.V124__secure_user_passwords",
+        "V125__production_material_return.sql",
+        "V126__normalize_material_return_status_constraint.sql",
+        "V127__product_name_import_type.sql",
+        "V128__account_set_inventory_activation.sql",
+        "V129__stock_count_baseline_registry.sql",
+        "V130__purchase_return_replenishment_basis.sql",
+        "V131__document_action_permissions.sql"
+      ],
+      "sqlSourceScripts": [
+        "V1__baseline.sql",
+        "V2__master_data_seed.sql",
+        "V3__sales_order_draft.sql",
+        "V4__purchase_and_stock_documents.sql",
+        "V5__advanced_business_closure.sql",
+        "V6__business_closure_seed_and_indexes.sql",
+        "V7__production_document_lines.sql",
+        "V8__source_line_trace.sql",
+        "V9__document_line_remarks.sql",
+        "V10__red_reversal_source_links.sql",
+        "V11__list_filter_presets.sql",
+        "V12__print_templates.sql",
+        "V13__list_filter_preset_defaults.sql",
+        "V14__operation_log_default_preset_status.sql",
+        "V15__list_filter_preset_role_scope.sql",
+        "V16__list_filter_preset_user_scope.sql",
+        "V17__print_template_role_scope.sql",
+        "V18__production_red_source_links.sql",
+        "V19__permission_catalog.sql",
+        "V20__local_login_users.sql",
+        "V21__login_lock_audit.sql",
+        "V22__print_template_page_settings.sql",
+        "V23__password_reset_requests.sql",
+        "V24__single_active_session.sql",
+        "V25__security_settings.sql",
+        "V26__session_timeout_setting.sql",
+        "V27__password_policy_settings.sql",
+        "V28__notification_outbox.sql",
+        "V29__notification_retry_fields.sql",
+        "V30__notification_provider_receipts.sql",
+        "V31__notification_provider_settings.sql",
+        "V32__other_stock_in_document.sql",
+        "V33__other_stock_out_document.sql",
+        "V34__stock_transfer_document.sql",
+        "V35__stock_count_document.sql",
+        "V36__stock_count_gain_document.sql",
+        "V37__stock_count_loss_document.sql",
+        "V38__sales_order_reverse_timestamps.sql",
+        "V39__sales_document_fields.sql",
+        "V40__document_tax_amounts.sql",
+        "V41__production_document_version_columns.sql",
+        "V42__production_document_updated_at_columns.sql",
+        "V43__line_level_source_order_no.sql",
+        "V44__inventory_stock_alert_settings.sql",
+        "V45__inventory_stock_alert_role_permissions.sql",
+        "V46__bill_lifecycle_close_freeze_void.sql",
+        "V47__product_default_sale_price.sql",
+        "V48__document_edit_locks.sql",
+        "V49__delivery_notice_and_reserved_stock.sql",
+        "V50__delivery_notice_lifecycle_columns.sql",
+        "V51__document_number_sequence.sql",
+        "V52__sales_quote.sql",
+        "V53__sales_order_quote_source.sql",
+        "V54__sales_quote_valid_until.sql",
+        "V55__master_data_enrichment.sql",
+        "V56__product_material_facets.sql",
+        "V57__production_plan_and_material_snapshot.sql",
+        "V58__production_snapshot_bom_line_nullable.sql",
+        "V59__product_default_workshop.sql",
+        "V60__partner_product_codes_and_customer_order_no.sql",
+        "V61__rename_customer_material_code.sql",
+        "V62__sales_customer_order_no_restore.sql",
+        "V63__backfill_price_tax_totals.sql",
+        "V64__purchase_return_document.sql",
+        "V65__purchase_order_supplier_material_and_delivery_date.sql",
+        "V66__product_display_snapshots.sql",
+        "V67__master_data_visible_system_no.sql",
+        "V68__material_category_unit_master_data.sql",
+        "V69__product_unit_weight_snapshots.sql",
+        "V70__master_audit_production_dept_outsourcing.sql",
+        "V71__product_attachment_fields.sql",
+        "V72__product_master_reference_ids.sql",
+        "V73__production_plan_pushdown_purchase_requisition.sql",
+        "V74__bom_history_constraints.sql",
+        "V75__account_sets_opening_stock_numbering_rules.sql",
+        "V76__bom_document_hardening.sql",
+        "V77__outsourcing_document_chain.sql",
+        "V78__account_set_user_grants.sql",
+        "V79__account_set_operations_maintenance.sql",
+        "V80__production_plan_draft_lifecycle.sql",
+        "V81__sales_order_close_mode.sql",
+        "V82__bom_last_modified_user.sql",
+        "V83__bom_last_modified_user_backfill.sql",
+        "V84__production_task_lifecycle.sql",
+        "V85__outsourcing_work_order_source_completion.sql",
+        "V86__drop_document_tax_inclusive_headers.sql",
+        "V87__production_task_status_lifecycle_only.sql",
+        "V88__recalculate_purchase_requisition_ordered_qty.sql",
+        "V89__seed_factory_production_workshops.sql",
+        "V92__seed_default_workshop_warehouses.sql",
+        "V93__rename_default_workshop_warehouses.sql",
+        "V94__retire_generic_production_department.sql",
+        "V95__enforce_factory_workshops_across_tenants.sql",
+        "V96__password_reset_request_abuse_limits.sql",
+        "V97__operation_log_actor_provenance.sql",
+        "V98__tenant_schema_constraint_parity.sql",
+        "V99__tenant_schema_exemption_runtime_guard.sql",
+        "V100__employee_financial_account_master_data.sql",
+        "V101__session_account_scope_authority.sql",
+        "V102__formal_receipt_payment_documents.sql",
+        "V103__sales_return_document.sql",
+        "V104__master_data_excel_import.sql",
+        "V105__numbering_rule_reliability.sql",
+        "V106__inventory_source_trace.sql",
+        "V107__inventory_source_trace_reaudit_fix.sql",
+        "V108__production_material_scrap.sql",
+        "V109__cash_transfer_document.sql",
+        "V110__production_plan_multi_line.sql",
+        "V111__multilevel_production_purchase_planning.sql",
+        "V112__recalculate_purchase_plan_reservations.sql",
+        "V113__recalculate_backup_purchase_plan_reservations.sql",
+        "V114__product_name_master_data.sql",
+        "V115__purchase_plan_to_order_source_trace.sql",
+        "V116__purchase_plan_price_snapshots.sql",
+        "V117__uat_lifecycle_and_purchase_remark.sql",
+        "V118__harden_payable_reversal_and_transfer_version.sql",
+        "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+        "V120__red_payable_reversal_shape_guard.sql",
+        "V121__production_inventory_header_remarks.sql",
+        "V122__standard_document_header_remarks.sql",
+        "V123__production_line_remark_snapshots.sql",
+        "V125__production_material_return.sql",
+        "V126__normalize_material_return_status_constraint.sql",
+        "V127__product_name_import_type.sql",
+        "V128__account_set_inventory_activation.sql",
+        "V129__stock_count_baseline_registry.sql",
+        "V130__purchase_return_replenishment_basis.sql",
+        "V131__document_action_permissions.sql"
+      ]
+    },
+    "publicTopology": {
+      "fk": 207,
+      "pk": 92,
+      "uk": 90,
+      "check": 130,
+      "tables": 92
+    },
+    "tenantTopology": {
+      "fk": 203,
+      "pk": 92,
+      "uk": 90,
+      "check": 130,
+      "tables": 92
+    }
+  },
+  "migrationExecutions": [
+    {
+      "database": "jdy_a151_mig_d5d2e003f6c6",
+      "target": "107",
+      "driver": "flyway-maven-plugin / filesystem SQL"
+    },
+    {
+      "database": "jdy_a151_mig_d5d2e003f6c6",
+      "target": "131",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-1.log",
+      "processStopped": true
+    },
+    {
+      "database": "jdy_a151_mig_d5d2e003f6c6",
+      "target": "131",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-2.log",
+      "processStopped": true
+    },
+    {
+      "database": "jdy_a151_fresh_d5d2e003f6c6",
+      "target": "131",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-4.log",
+      "processStopped": true
+    },
+    {
+      "database": "jdy_a151_fresh_d5d2e003f6c6",
+      "target": "131",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-5.log",
+      "processStopped": true
+    }
+  ],
+  "processes": [
+    {
+      "name": "a151-migration-d5d2e003f6c6-flyway-1",
+      "database": "jdy_a151_mig_d5d2e003f6c6",
+      "purpose": "flyway",
+      "port": 62669,
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-1.log"
+    },
+    {
+      "name": "a151-migration-d5d2e003f6c6-flyway-2",
+      "database": "jdy_a151_mig_d5d2e003f6c6",
+      "purpose": "flyway",
+      "port": 62710,
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-2.log"
+    },
+    {
+      "name": "a151-migration-d5d2e003f6c6-restore-3",
+      "database": "jdy_a151_mig_d5d2e003f6c6",
+      "purpose": "restore",
+      "port": 62740,
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-restore-3.log"
+    },
+    {
+      "name": "a151-migration-d5d2e003f6c6-flyway-4",
+      "database": "jdy_a151_fresh_d5d2e003f6c6",
+      "purpose": "flyway",
+      "port": 62773,
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-4.log"
+    },
+    {
+      "name": "a151-migration-d5d2e003f6c6-flyway-5",
+      "database": "jdy_a151_fresh_d5d2e003f6c6",
+      "purpose": "flyway",
+      "port": 62797,
+      "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-5.log"
+    }
+  ],
+  "cleanup": {
+    "databases": {
+      "residue": ""
+    },
+    "redisKeys": [],
+    "errors": [],
+    "processResidue": [],
+    "forcedProcessKills": [],
+    "createdDatabases": [
+      "jdy_a151_mig_d5d2e003f6c6",
+      "jdy_a151_fresh_d5d2e003f6c6"
+    ],
+    "processStates": [
+      {
+        "name": "a151-migration-d5d2e003f6c6-flyway-1",
+        "pid": 4439,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-1.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-d5d2e003f6c6-flyway-2",
+        "pid": 14551,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-2.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-d5d2e003f6c6-restore-3",
+        "pid": 21394,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-restore-3.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-d5d2e003f6c6-flyway-4",
+        "pid": 28177,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-4.log",
+        "status": "closed"
+      },
+      {
+        "name": "a151-migration-d5d2e003f6c6-flyway-5",
+        "pid": 35749,
+        "log": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-flyway-5.log",
+        "status": "closed"
+      }
+    ],
+    "unprovenProcesses": [],
+    "processesClosed": true
+  },
+  "failure": null,
+  "upgrade": {
+    "currentMigrationHead": {
+      "version": "131",
+      "versionNumber": 131,
+      "script": "V131__document_action_permissions.sql",
+      "sourceScripts": [
+        "V1__baseline.sql",
+        "V2__master_data_seed.sql",
+        "V3__sales_order_draft.sql",
+        "V4__purchase_and_stock_documents.sql",
+        "V5__advanced_business_closure.sql",
+        "V6__business_closure_seed_and_indexes.sql",
+        "V7__production_document_lines.sql",
+        "V8__source_line_trace.sql",
+        "V9__document_line_remarks.sql",
+        "V10__red_reversal_source_links.sql",
+        "V11__list_filter_presets.sql",
+        "V12__print_templates.sql",
+        "V13__list_filter_preset_defaults.sql",
+        "V14__operation_log_default_preset_status.sql",
+        "V15__list_filter_preset_role_scope.sql",
+        "V16__list_filter_preset_user_scope.sql",
+        "V17__print_template_role_scope.sql",
+        "V18__production_red_source_links.sql",
+        "V19__permission_catalog.sql",
+        "V20__local_login_users.sql",
+        "V21__login_lock_audit.sql",
+        "V22__print_template_page_settings.sql",
+        "V23__password_reset_requests.sql",
+        "V24__single_active_session.sql",
+        "V25__security_settings.sql",
+        "V26__session_timeout_setting.sql",
+        "V27__password_policy_settings.sql",
+        "V28__notification_outbox.sql",
+        "V29__notification_retry_fields.sql",
+        "V30__notification_provider_receipts.sql",
+        "V31__notification_provider_settings.sql",
+        "V32__other_stock_in_document.sql",
+        "V33__other_stock_out_document.sql",
+        "V34__stock_transfer_document.sql",
+        "V35__stock_count_document.sql",
+        "V36__stock_count_gain_document.sql",
+        "V37__stock_count_loss_document.sql",
+        "V38__sales_order_reverse_timestamps.sql",
+        "V39__sales_document_fields.sql",
+        "V40__document_tax_amounts.sql",
+        "V41__production_document_version_columns.sql",
+        "V42__production_document_updated_at_columns.sql",
+        "V43__line_level_source_order_no.sql",
+        "V44__inventory_stock_alert_settings.sql",
+        "V45__inventory_stock_alert_role_permissions.sql",
+        "V46__bill_lifecycle_close_freeze_void.sql",
+        "V47__product_default_sale_price.sql",
+        "V48__document_edit_locks.sql",
+        "V49__delivery_notice_and_reserved_stock.sql",
+        "V50__delivery_notice_lifecycle_columns.sql",
+        "V51__document_number_sequence.sql",
+        "V52__sales_quote.sql",
+        "V53__sales_order_quote_source.sql",
+        "V54__sales_quote_valid_until.sql",
+        "V55__master_data_enrichment.sql",
+        "V56__product_material_facets.sql",
+        "V57__production_plan_and_material_snapshot.sql",
+        "V58__production_snapshot_bom_line_nullable.sql",
+        "V59__product_default_workshop.sql",
+        "V60__partner_product_codes_and_customer_order_no.sql",
+        "V61__rename_customer_material_code.sql",
+        "V62__sales_customer_order_no_restore.sql",
+        "V63__backfill_price_tax_totals.sql",
+        "V64__purchase_return_document.sql",
+        "V65__purchase_order_supplier_material_and_delivery_date.sql",
+        "V66__product_display_snapshots.sql",
+        "V67__master_data_visible_system_no.sql",
+        "V68__material_category_unit_master_data.sql",
+        "V69__product_unit_weight_snapshots.sql",
+        "V70__master_audit_production_dept_outsourcing.sql",
+        "V71__product_attachment_fields.sql",
+        "V72__product_master_reference_ids.sql",
+        "V73__production_plan_pushdown_purchase_requisition.sql",
+        "V74__bom_history_constraints.sql",
+        "V75__account_sets_opening_stock_numbering_rules.sql",
+        "V76__bom_document_hardening.sql",
+        "V77__outsourcing_document_chain.sql",
+        "V78__account_set_user_grants.sql",
+        "V79__account_set_operations_maintenance.sql",
+        "V80__production_plan_draft_lifecycle.sql",
+        "V81__sales_order_close_mode.sql",
+        "V82__bom_last_modified_user.sql",
+        "V83__bom_last_modified_user_backfill.sql",
+        "V84__production_task_lifecycle.sql",
+        "V85__outsourcing_work_order_source_completion.sql",
+        "V86__drop_document_tax_inclusive_headers.sql",
+        "V87__production_task_status_lifecycle_only.sql",
+        "V88__recalculate_purchase_requisition_ordered_qty.sql",
+        "V89__seed_factory_production_workshops.sql",
+        "V92__seed_default_workshop_warehouses.sql",
+        "V93__rename_default_workshop_warehouses.sql",
+        "V94__retire_generic_production_department.sql",
+        "V95__enforce_factory_workshops_across_tenants.sql",
+        "V96__password_reset_request_abuse_limits.sql",
+        "V97__operation_log_actor_provenance.sql",
+        "V98__tenant_schema_constraint_parity.sql",
+        "V99__tenant_schema_exemption_runtime_guard.sql",
+        "V100__employee_financial_account_master_data.sql",
+        "V101__session_account_scope_authority.sql",
+        "V102__formal_receipt_payment_documents.sql",
+        "V103__sales_return_document.sql",
+        "V104__master_data_excel_import.sql",
+        "V105__numbering_rule_reliability.sql",
+        "V106__inventory_source_trace.sql",
+        "V107__inventory_source_trace_reaudit_fix.sql",
+        "V108__production_material_scrap.sql",
+        "V109__cash_transfer_document.sql",
+        "V110__production_plan_multi_line.sql",
+        "V111__multilevel_production_purchase_planning.sql",
+        "V112__recalculate_purchase_plan_reservations.sql",
+        "V113__recalculate_backup_purchase_plan_reservations.sql",
+        "V114__product_name_master_data.sql",
+        "V115__purchase_plan_to_order_source_trace.sql",
+        "V116__purchase_plan_price_snapshots.sql",
+        "V117__uat_lifecycle_and_purchase_remark.sql",
+        "V118__harden_payable_reversal_and_transfer_version.sql",
+        "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+        "V120__red_payable_reversal_shape_guard.sql",
+        "V121__production_inventory_header_remarks.sql",
+        "V122__standard_document_header_remarks.sql",
+        "V123__production_line_remark_snapshots.sql",
+        "db.migration.V124__secure_user_passwords",
+        "V125__production_material_return.sql",
+        "V126__normalize_material_return_status_constraint.sql",
+        "V127__product_name_import_type.sql",
+        "V128__account_set_inventory_activation.sql",
+        "V129__stock_count_baseline_registry.sql",
+        "V130__purchase_return_replenishment_basis.sql",
+        "V131__document_action_permissions.sql"
+      ],
+      "sqlSourceScripts": [
+        "V1__baseline.sql",
+        "V2__master_data_seed.sql",
+        "V3__sales_order_draft.sql",
+        "V4__purchase_and_stock_documents.sql",
+        "V5__advanced_business_closure.sql",
+        "V6__business_closure_seed_and_indexes.sql",
+        "V7__production_document_lines.sql",
+        "V8__source_line_trace.sql",
+        "V9__document_line_remarks.sql",
+        "V10__red_reversal_source_links.sql",
+        "V11__list_filter_presets.sql",
+        "V12__print_templates.sql",
+        "V13__list_filter_preset_defaults.sql",
+        "V14__operation_log_default_preset_status.sql",
+        "V15__list_filter_preset_role_scope.sql",
+        "V16__list_filter_preset_user_scope.sql",
+        "V17__print_template_role_scope.sql",
+        "V18__production_red_source_links.sql",
+        "V19__permission_catalog.sql",
+        "V20__local_login_users.sql",
+        "V21__login_lock_audit.sql",
+        "V22__print_template_page_settings.sql",
+        "V23__password_reset_requests.sql",
+        "V24__single_active_session.sql",
+        "V25__security_settings.sql",
+        "V26__session_timeout_setting.sql",
+        "V27__password_policy_settings.sql",
+        "V28__notification_outbox.sql",
+        "V29__notification_retry_fields.sql",
+        "V30__notification_provider_receipts.sql",
+        "V31__notification_provider_settings.sql",
+        "V32__other_stock_in_document.sql",
+        "V33__other_stock_out_document.sql",
+        "V34__stock_transfer_document.sql",
+        "V35__stock_count_document.sql",
+        "V36__stock_count_gain_document.sql",
+        "V37__stock_count_loss_document.sql",
+        "V38__sales_order_reverse_timestamps.sql",
+        "V39__sales_document_fields.sql",
+        "V40__document_tax_amounts.sql",
+        "V41__production_document_version_columns.sql",
+        "V42__production_document_updated_at_columns.sql",
+        "V43__line_level_source_order_no.sql",
+        "V44__inventory_stock_alert_settings.sql",
+        "V45__inventory_stock_alert_role_permissions.sql",
+        "V46__bill_lifecycle_close_freeze_void.sql",
+        "V47__product_default_sale_price.sql",
+        "V48__document_edit_locks.sql",
+        "V49__delivery_notice_and_reserved_stock.sql",
+        "V50__delivery_notice_lifecycle_columns.sql",
+        "V51__document_number_sequence.sql",
+        "V52__sales_quote.sql",
+        "V53__sales_order_quote_source.sql",
+        "V54__sales_quote_valid_until.sql",
+        "V55__master_data_enrichment.sql",
+        "V56__product_material_facets.sql",
+        "V57__production_plan_and_material_snapshot.sql",
+        "V58__production_snapshot_bom_line_nullable.sql",
+        "V59__product_default_workshop.sql",
+        "V60__partner_product_codes_and_customer_order_no.sql",
+        "V61__rename_customer_material_code.sql",
+        "V62__sales_customer_order_no_restore.sql",
+        "V63__backfill_price_tax_totals.sql",
+        "V64__purchase_return_document.sql",
+        "V65__purchase_order_supplier_material_and_delivery_date.sql",
+        "V66__product_display_snapshots.sql",
+        "V67__master_data_visible_system_no.sql",
+        "V68__material_category_unit_master_data.sql",
+        "V69__product_unit_weight_snapshots.sql",
+        "V70__master_audit_production_dept_outsourcing.sql",
+        "V71__product_attachment_fields.sql",
+        "V72__product_master_reference_ids.sql",
+        "V73__production_plan_pushdown_purchase_requisition.sql",
+        "V74__bom_history_constraints.sql",
+        "V75__account_sets_opening_stock_numbering_rules.sql",
+        "V76__bom_document_hardening.sql",
+        "V77__outsourcing_document_chain.sql",
+        "V78__account_set_user_grants.sql",
+        "V79__account_set_operations_maintenance.sql",
+        "V80__production_plan_draft_lifecycle.sql",
+        "V81__sales_order_close_mode.sql",
+        "V82__bom_last_modified_user.sql",
+        "V83__bom_last_modified_user_backfill.sql",
+        "V84__production_task_lifecycle.sql",
+        "V85__outsourcing_work_order_source_completion.sql",
+        "V86__drop_document_tax_inclusive_headers.sql",
+        "V87__production_task_status_lifecycle_only.sql",
+        "V88__recalculate_purchase_requisition_ordered_qty.sql",
+        "V89__seed_factory_production_workshops.sql",
+        "V92__seed_default_workshop_warehouses.sql",
+        "V93__rename_default_workshop_warehouses.sql",
+        "V94__retire_generic_production_department.sql",
+        "V95__enforce_factory_workshops_across_tenants.sql",
+        "V96__password_reset_request_abuse_limits.sql",
+        "V97__operation_log_actor_provenance.sql",
+        "V98__tenant_schema_constraint_parity.sql",
+        "V99__tenant_schema_exemption_runtime_guard.sql",
+        "V100__employee_financial_account_master_data.sql",
+        "V101__session_account_scope_authority.sql",
+        "V102__formal_receipt_payment_documents.sql",
+        "V103__sales_return_document.sql",
+        "V104__master_data_excel_import.sql",
+        "V105__numbering_rule_reliability.sql",
+        "V106__inventory_source_trace.sql",
+        "V107__inventory_source_trace_reaudit_fix.sql",
+        "V108__production_material_scrap.sql",
+        "V109__cash_transfer_document.sql",
+        "V110__production_plan_multi_line.sql",
+        "V111__multilevel_production_purchase_planning.sql",
+        "V112__recalculate_purchase_plan_reservations.sql",
+        "V113__recalculate_backup_purchase_plan_reservations.sql",
+        "V114__product_name_master_data.sql",
+        "V115__purchase_plan_to_order_source_trace.sql",
+        "V116__purchase_plan_price_snapshots.sql",
+        "V117__uat_lifecycle_and_purchase_remark.sql",
+        "V118__harden_payable_reversal_and_transfer_version.sql",
+        "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+        "V120__red_payable_reversal_shape_guard.sql",
+        "V121__production_inventory_header_remarks.sql",
+        "V122__standard_document_header_remarks.sql",
+        "V123__production_line_remark_snapshots.sql",
+        "V125__production_material_return.sql",
+        "V126__normalize_material_return_status_constraint.sql",
+        "V127__product_name_import_type.sql",
+        "V128__account_set_inventory_activation.sql",
+        "V129__stock_count_baseline_registry.sql",
+        "V130__purchase_return_replenishment_basis.sql",
+        "V131__document_action_permissions.sql"
+      ]
+    },
+    "migrationHistory": [
+      {
+        "script": "V1__baseline.sql",
+        "success": true,
+        "version": "1",
+        "checksum": 927446762
+      },
+      {
+        "script": "V2__master_data_seed.sql",
+        "success": true,
+        "version": "2",
+        "checksum": 1908587917
+      },
+      {
+        "script": "V3__sales_order_draft.sql",
+        "success": true,
+        "version": "3",
+        "checksum": -1637728693
+      },
+      {
+        "script": "V4__purchase_and_stock_documents.sql",
+        "success": true,
+        "version": "4",
+        "checksum": 2002118488
+      },
+      {
+        "script": "V5__advanced_business_closure.sql",
+        "success": true,
+        "version": "5",
+        "checksum": -1805197835
+      },
+      {
+        "script": "V6__business_closure_seed_and_indexes.sql",
+        "success": true,
+        "version": "6",
+        "checksum": 2050810144
+      },
+      {
+        "script": "V7__production_document_lines.sql",
+        "success": true,
+        "version": "7",
+        "checksum": -999560121
+      },
+      {
+        "script": "V8__source_line_trace.sql",
+        "success": true,
+        "version": "8",
+        "checksum": -1632911655
+      },
+      {
+        "script": "V9__document_line_remarks.sql",
+        "success": true,
+        "version": "9",
+        "checksum": -1893002095
+      },
+      {
+        "script": "V10__red_reversal_source_links.sql",
+        "success": true,
+        "version": "10",
+        "checksum": -1331566770
+      },
+      {
+        "script": "V11__list_filter_presets.sql",
+        "success": true,
+        "version": "11",
+        "checksum": -1319991967
+      },
+      {
+        "script": "V12__print_templates.sql",
+        "success": true,
+        "version": "12",
+        "checksum": 174940096
+      },
+      {
+        "script": "V13__list_filter_preset_defaults.sql",
+        "success": true,
+        "version": "13",
+        "checksum": -1173202205
+      },
+      {
+        "script": "V14__operation_log_default_preset_status.sql",
+        "success": true,
+        "version": "14",
+        "checksum": -1005405617
+      },
+      {
+        "script": "V15__list_filter_preset_role_scope.sql",
+        "success": true,
+        "version": "15",
+        "checksum": -453789133
+      },
+      {
+        "script": "V16__list_filter_preset_user_scope.sql",
+        "success": true,
+        "version": "16",
+        "checksum": 538126449
+      },
+      {
+        "script": "V17__print_template_role_scope.sql",
+        "success": true,
+        "version": "17",
+        "checksum": 1874953457
+      },
+      {
+        "script": "V18__production_red_source_links.sql",
+        "success": true,
+        "version": "18",
+        "checksum": -1099347457
+      },
+      {
+        "script": "V19__permission_catalog.sql",
+        "success": true,
+        "version": "19",
+        "checksum": -585432950
+      },
+      {
+        "script": "V20__local_login_users.sql",
+        "success": true,
+        "version": "20",
+        "checksum": 1886696963
+      },
+      {
+        "script": "V21__login_lock_audit.sql",
+        "success": true,
+        "version": "21",
+        "checksum": -1544384692
+      },
+      {
+        "script": "V22__print_template_page_settings.sql",
+        "success": true,
+        "version": "22",
+        "checksum": 2074279433
+      },
+      {
+        "script": "V23__password_reset_requests.sql",
+        "success": true,
+        "version": "23",
+        "checksum": 1707791539
+      },
+      {
+        "script": "V24__single_active_session.sql",
+        "success": true,
+        "version": "24",
+        "checksum": -2024679207
+      },
+      {
+        "script": "V25__security_settings.sql",
+        "success": true,
+        "version": "25",
+        "checksum": 1217604276
+      },
+      {
+        "script": "V26__session_timeout_setting.sql",
+        "success": true,
+        "version": "26",
+        "checksum": 350373178
+      },
+      {
+        "script": "V27__password_policy_settings.sql",
+        "success": true,
+        "version": "27",
+        "checksum": -802416392
+      },
+      {
+        "script": "V28__notification_outbox.sql",
+        "success": true,
+        "version": "28",
+        "checksum": 372940265
+      },
+      {
+        "script": "V29__notification_retry_fields.sql",
+        "success": true,
+        "version": "29",
+        "checksum": 1537256065
+      },
+      {
+        "script": "V30__notification_provider_receipts.sql",
+        "success": true,
+        "version": "30",
+        "checksum": 1021978011
+      },
+      {
+        "script": "V31__notification_provider_settings.sql",
+        "success": true,
+        "version": "31",
+        "checksum": 409502471
+      },
+      {
+        "script": "V32__other_stock_in_document.sql",
+        "success": true,
+        "version": "32",
+        "checksum": 955407531
+      },
+      {
+        "script": "V33__other_stock_out_document.sql",
+        "success": true,
+        "version": "33",
+        "checksum": 126816823
+      },
+      {
+        "script": "V34__stock_transfer_document.sql",
+        "success": true,
+        "version": "34",
+        "checksum": 397372256
+      },
+      {
+        "script": "V35__stock_count_document.sql",
+        "success": true,
+        "version": "35",
+        "checksum": -1382888860
+      },
+      {
+        "script": "V36__stock_count_gain_document.sql",
+        "success": true,
+        "version": "36",
+        "checksum": -1952580850
+      },
+      {
+        "script": "V37__stock_count_loss_document.sql",
+        "success": true,
+        "version": "37",
+        "checksum": -220166877
+      },
+      {
+        "script": "V38__sales_order_reverse_timestamps.sql",
+        "success": true,
+        "version": "38",
+        "checksum": -1224359837
+      },
+      {
+        "script": "V39__sales_document_fields.sql",
+        "success": true,
+        "version": "39",
+        "checksum": -1418782291
+      },
+      {
+        "script": "V40__document_tax_amounts.sql",
+        "success": true,
+        "version": "40",
+        "checksum": 969275743
+      },
+      {
+        "script": "V41__production_document_version_columns.sql",
+        "success": true,
+        "version": "41",
+        "checksum": -112465587
+      },
+      {
+        "script": "V42__production_document_updated_at_columns.sql",
+        "success": true,
+        "version": "42",
+        "checksum": -1030227230
+      },
+      {
+        "script": "V43__line_level_source_order_no.sql",
+        "success": true,
+        "version": "43",
+        "checksum": -79866326
+      },
+      {
+        "script": "V44__inventory_stock_alert_settings.sql",
+        "success": true,
+        "version": "44",
+        "checksum": 1389834633
+      },
+      {
+        "script": "V45__inventory_stock_alert_role_permissions.sql",
+        "success": true,
+        "version": "45",
+        "checksum": 1295690887
+      },
+      {
+        "script": "V46__bill_lifecycle_close_freeze_void.sql",
+        "success": true,
+        "version": "46",
+        "checksum": -1367531147
+      },
+      {
+        "script": "V47__product_default_sale_price.sql",
+        "success": true,
+        "version": "47",
+        "checksum": -1551805217
+      },
+      {
+        "script": "V48__document_edit_locks.sql",
+        "success": true,
+        "version": "48",
+        "checksum": 373561844
+      },
+      {
+        "script": "V49__delivery_notice_and_reserved_stock.sql",
+        "success": true,
+        "version": "49",
+        "checksum": -1302998725
+      },
+      {
+        "script": "V50__delivery_notice_lifecycle_columns.sql",
+        "success": true,
+        "version": "50",
+        "checksum": -1349050427
+      },
+      {
+        "script": "V51__document_number_sequence.sql",
+        "success": true,
+        "version": "51",
+        "checksum": -459386016
+      },
+      {
+        "script": "V52__sales_quote.sql",
+        "success": true,
+        "version": "52",
+        "checksum": 997956912
+      },
+      {
+        "script": "V53__sales_order_quote_source.sql",
+        "success": true,
+        "version": "53",
+        "checksum": 1109570466
+      },
+      {
+        "script": "V54__sales_quote_valid_until.sql",
+        "success": true,
+        "version": "54",
+        "checksum": 165414320
+      },
+      {
+        "script": "V55__master_data_enrichment.sql",
+        "success": true,
+        "version": "55",
+        "checksum": -1188071371
+      },
+      {
+        "script": "V56__product_material_facets.sql",
+        "success": true,
+        "version": "56",
+        "checksum": 68185758
+      },
+      {
+        "script": "V57__production_plan_and_material_snapshot.sql",
+        "success": true,
+        "version": "57",
+        "checksum": -1341072925
+      },
+      {
+        "script": "V58__production_snapshot_bom_line_nullable.sql",
+        "success": true,
+        "version": "58",
+        "checksum": 756200408
+      },
+      {
+        "script": "V59__product_default_workshop.sql",
+        "success": true,
+        "version": "59",
+        "checksum": -1055841014
+      },
+      {
+        "script": "V60__partner_product_codes_and_customer_order_no.sql",
+        "success": true,
+        "version": "60",
+        "checksum": 1083212204
+      },
+      {
+        "script": "V61__rename_customer_material_code.sql",
+        "success": true,
+        "version": "61",
+        "checksum": 1038401670
+      },
+      {
+        "script": "V62__sales_customer_order_no_restore.sql",
+        "success": true,
+        "version": "62",
+        "checksum": 1743607060
+      },
+      {
+        "script": "V63__backfill_price_tax_totals.sql",
+        "success": true,
+        "version": "63",
+        "checksum": -1427077860
+      },
+      {
+        "script": "V64__purchase_return_document.sql",
+        "success": true,
+        "version": "64",
+        "checksum": 1420069655
+      },
+      {
+        "script": "V65__purchase_order_supplier_material_and_delivery_date.sql",
+        "success": true,
+        "version": "65",
+        "checksum": 301590492
+      },
+      {
+        "script": "V66__product_display_snapshots.sql",
+        "success": true,
+        "version": "66",
+        "checksum": -289793983
+      },
+      {
+        "script": "V67__master_data_visible_system_no.sql",
+        "success": true,
+        "version": "67",
+        "checksum": -1233941137
+      },
+      {
+        "script": "V68__material_category_unit_master_data.sql",
+        "success": true,
+        "version": "68",
+        "checksum": 512342092
+      },
+      {
+        "script": "V69__product_unit_weight_snapshots.sql",
+        "success": true,
+        "version": "69",
+        "checksum": 1645568957
+      },
+      {
+        "script": "V70__master_audit_production_dept_outsourcing.sql",
+        "success": true,
+        "version": "70",
+        "checksum": 1658348287
+      },
+      {
+        "script": "V71__product_attachment_fields.sql",
+        "success": true,
+        "version": "71",
+        "checksum": -352655455
+      },
+      {
+        "script": "V72__product_master_reference_ids.sql",
+        "success": true,
+        "version": "72",
+        "checksum": -823431201
+      },
+      {
+        "script": "V73__production_plan_pushdown_purchase_requisition.sql",
+        "success": true,
+        "version": "73",
+        "checksum": -1736417084
+      },
+      {
+        "script": "V74__bom_history_constraints.sql",
+        "success": true,
+        "version": "74",
+        "checksum": -567302168
+      },
+      {
+        "script": "V75__account_sets_opening_stock_numbering_rules.sql",
+        "success": true,
+        "version": "75",
+        "checksum": 402331398
+      },
+      {
+        "script": "V76__bom_document_hardening.sql",
+        "success": true,
+        "version": "76",
+        "checksum": -1271212211
+      },
+      {
+        "script": "V77__outsourcing_document_chain.sql",
+        "success": true,
+        "version": "77",
+        "checksum": -1087809803
+      },
+      {
+        "script": "V78__account_set_user_grants.sql",
+        "success": true,
+        "version": "78",
+        "checksum": -1106161147
+      },
+      {
+        "script": "V79__account_set_operations_maintenance.sql",
+        "success": true,
+        "version": "79",
+        "checksum": 1685092943
+      },
+      {
+        "script": "V80__production_plan_draft_lifecycle.sql",
+        "success": true,
+        "version": "80",
+        "checksum": 1233763750
+      },
+      {
+        "script": "V81__sales_order_close_mode.sql",
+        "success": true,
+        "version": "81",
+        "checksum": 1526563855
+      },
+      {
+        "script": "V82__bom_last_modified_user.sql",
+        "success": true,
+        "version": "82",
+        "checksum": -1616333216
+      },
+      {
+        "script": "V83__bom_last_modified_user_backfill.sql",
+        "success": true,
+        "version": "83",
+        "checksum": 664025310
+      },
+      {
+        "script": "V84__production_task_lifecycle.sql",
+        "success": true,
+        "version": "84",
+        "checksum": 921190631
+      },
+      {
+        "script": "V85__outsourcing_work_order_source_completion.sql",
+        "success": true,
+        "version": "85",
+        "checksum": 1106043492
+      },
+      {
+        "script": "V86__drop_document_tax_inclusive_headers.sql",
+        "success": true,
+        "version": "86",
+        "checksum": 538944980
+      },
+      {
+        "script": "V87__production_task_status_lifecycle_only.sql",
+        "success": true,
+        "version": "87",
+        "checksum": -825705583
+      },
+      {
+        "script": "V88__recalculate_purchase_requisition_ordered_qty.sql",
+        "success": true,
+        "version": "88",
+        "checksum": -1737802279
+      },
+      {
+        "script": "V89__seed_factory_production_workshops.sql",
+        "success": true,
+        "version": "89",
+        "checksum": 684411450
+      },
+      {
+        "script": "V92__seed_default_workshop_warehouses.sql",
+        "success": true,
+        "version": "92",
+        "checksum": 83721576
+      },
+      {
+        "script": "V93__rename_default_workshop_warehouses.sql",
+        "success": true,
+        "version": "93",
+        "checksum": -1844501749
+      },
+      {
+        "script": "V94__retire_generic_production_department.sql",
+        "success": true,
+        "version": "94",
+        "checksum": 1941773716
+      },
+      {
+        "script": "V95__enforce_factory_workshops_across_tenants.sql",
+        "success": true,
+        "version": "95",
+        "checksum": -469635984
+      },
+      {
+        "script": "V96__password_reset_request_abuse_limits.sql",
+        "success": true,
+        "version": "96",
+        "checksum": -1673257636
+      },
+      {
+        "script": "V97__operation_log_actor_provenance.sql",
+        "success": true,
+        "version": "97",
+        "checksum": -1800791196
+      },
+      {
+        "script": "V98__tenant_schema_constraint_parity.sql",
+        "success": true,
+        "version": "98",
+        "checksum": 1143207774
+      },
+      {
+        "script": "V99__tenant_schema_exemption_runtime_guard.sql",
+        "success": true,
+        "version": "99",
+        "checksum": -1144028933
+      },
+      {
+        "script": "V100__employee_financial_account_master_data.sql",
+        "success": true,
+        "version": "100",
+        "checksum": 151253384
+      },
+      {
+        "script": "V101__session_account_scope_authority.sql",
+        "success": true,
+        "version": "101",
+        "checksum": -1668196227
+      },
+      {
+        "script": "V102__formal_receipt_payment_documents.sql",
+        "success": true,
+        "version": "102",
+        "checksum": -863740837
+      },
+      {
+        "script": "V103__sales_return_document.sql",
+        "success": true,
+        "version": "103",
+        "checksum": -1117853935
+      },
+      {
+        "script": "V104__master_data_excel_import.sql",
+        "success": true,
+        "version": "104",
+        "checksum": -824286064
+      },
+      {
+        "script": "V105__numbering_rule_reliability.sql",
+        "success": true,
+        "version": "105",
+        "checksum": -848130561
+      },
+      {
+        "script": "V106__inventory_source_trace.sql",
+        "success": true,
+        "version": "106",
+        "checksum": 1207842815
+      },
+      {
+        "script": "V107__inventory_source_trace_reaudit_fix.sql",
+        "success": true,
+        "version": "107",
+        "checksum": 1245463618
+      },
+      {
+        "script": "V108__production_material_scrap.sql",
+        "success": true,
+        "version": "108",
+        "checksum": 32021494
+      },
+      {
+        "script": "V109__cash_transfer_document.sql",
+        "success": true,
+        "version": "109",
+        "checksum": -1955046012
+      },
+      {
+        "script": "V110__production_plan_multi_line.sql",
+        "success": true,
+        "version": "110",
+        "checksum": 1117782105
+      },
+      {
+        "script": "V111__multilevel_production_purchase_planning.sql",
+        "success": true,
+        "version": "111",
+        "checksum": 1195966262
+      },
+      {
+        "script": "V112__recalculate_purchase_plan_reservations.sql",
+        "success": true,
+        "version": "112",
+        "checksum": -1613216154
+      },
+      {
+        "script": "V113__recalculate_backup_purchase_plan_reservations.sql",
+        "success": true,
+        "version": "113",
+        "checksum": -1592974444
+      },
+      {
+        "script": "V114__product_name_master_data.sql",
+        "success": true,
+        "version": "114",
+        "checksum": -393491719
+      },
+      {
+        "script": "V115__purchase_plan_to_order_source_trace.sql",
+        "success": true,
+        "version": "115",
+        "checksum": 347810640
+      },
+      {
+        "script": "V116__purchase_plan_price_snapshots.sql",
+        "success": true,
+        "version": "116",
+        "checksum": -1397696927
+      },
+      {
+        "script": "V117__uat_lifecycle_and_purchase_remark.sql",
+        "success": true,
+        "version": "117",
+        "checksum": 933516046
+      },
+      {
+        "script": "V118__harden_payable_reversal_and_transfer_version.sql",
+        "success": true,
+        "version": "118",
+        "checksum": -897697084
+      },
+      {
+        "script": "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+        "success": true,
+        "version": "119",
+        "checksum": -885484338
+      },
+      {
+        "script": "V120__red_payable_reversal_shape_guard.sql",
+        "success": true,
+        "version": "120",
+        "checksum": -1526940168
+      },
+      {
+        "script": "V121__production_inventory_header_remarks.sql",
+        "success": true,
+        "version": "121",
+        "checksum": 28478871
+      },
+      {
+        "script": "V122__standard_document_header_remarks.sql",
+        "success": true,
+        "version": "122",
+        "checksum": -708106043
+      },
+      {
+        "script": "V123__production_line_remark_snapshots.sql",
+        "success": true,
+        "version": "123",
+        "checksum": -1815489488
+      },
+      {
+        "script": "db.migration.V124__secure_user_passwords",
+        "success": true,
+        "version": "124",
+        "checksum": 124196001
+      },
+      {
+        "script": "V125__production_material_return.sql",
+        "success": true,
+        "version": "125",
+        "checksum": 1018180752
+      },
+      {
+        "script": "V126__normalize_material_return_status_constraint.sql",
+        "success": true,
+        "version": "126",
+        "checksum": -859030951
+      },
+      {
+        "script": "V127__product_name_import_type.sql",
+        "success": true,
+        "version": "127",
+        "checksum": 197296285
+      },
+      {
+        "script": "V128__account_set_inventory_activation.sql",
+        "success": true,
+        "version": "128",
+        "checksum": 1818653541
+      },
+      {
+        "script": "V129__stock_count_baseline_registry.sql",
+        "success": true,
+        "version": "129",
+        "checksum": -482538685
+      },
+      {
+        "script": "V130__purchase_return_replenishment_basis.sql",
+        "success": true,
+        "version": "130",
+        "checksum": -58723461
+      },
+      {
+        "script": "V131__document_action_permissions.sql",
+        "success": true,
+        "version": "131",
+        "checksum": -585677237
+      }
+    ]
+  },
+  "sourcePath": "verification/a151-material-scrap-migration-isolation/a151-migration-d5d2e003f6c6-result.json",
+  "sourceSha256": "30decff7f00b0fc5a5a7ac7e792e0601cdbc53e30d701e9fa55859238b27f2e8",
+  "boundary": "backupCompatibility/sourceProof omitted; original hash and independent review retained."
+}

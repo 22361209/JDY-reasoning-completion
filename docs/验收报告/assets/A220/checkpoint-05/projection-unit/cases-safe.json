@@ -1,0 +1,41 @@
+{
+  "sourcePath": "verification/a220/product-in-projection-unit-01/TEST-com.jdy.erp.shared.application.DocumentSourceProjectionTest.xml",
+  "sourceSha256": "f8f305320a90847eecb9088cb74996655809d840cf68b0ca99a74e99bf56c2ca",
+  "counts": {
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "cases": [
+    {
+      "name": "previewDocumentDoesNotReturnTheFullSourceTaskHeaderOrInventFields",
+      "classname": "com.jdy.erp.shared.application.DocumentSourceProjectionTest",
+      "time": "0.028"
+    },
+    {
+      "name": "productInKeepsRemainingProductsDistinctFromMaterialLimitedCompletion",
+      "classname": "com.jdy.erp.shared.application.DocumentSourceProjectionTest",
+      "time": "0.001"
+    },
+    {
+      "name": "arbitraryClientPurposeCannotRequestWholeSourceObjects",
+      "classname": "com.jdy.erp.shared.application.DocumentSourceProjectionTest",
+      "time": "0.007"
+    },
+    {
+      "name": "materialReturnKeepsEveryVisibleQuantityBasisAndDropsInternalPostingFields",
+      "classname": "com.jdy.erp.shared.application.DocumentSourceProjectionTest",
+      "time": "0.001"
+    },
+    {
+      "name": "sourceProjectionPreservesEntryDefaultsAndAmountsButDropsUnrelatedStaff",
+      "classname": "com.jdy.erp.shared.application.DocumentSourceProjectionTest",
+      "time": "0.001"
+    }
+  ],
+  "omitted": [
+    "JVM system properties",
+    "environment and raw logs"
+  ]
+}

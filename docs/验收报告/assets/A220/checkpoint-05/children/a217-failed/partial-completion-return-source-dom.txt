@@ -1,0 +1,184 @@
+- heading "生产退料单" [level=2]
+- text: 草稿
+- button "新增"
+- button "保存"
+- button "审核" [disabled]
+- button "反审核" [disabled]
+- button "作废" [disabled]
+- button "选择领料来源"
+- button "删除" [disabled]
+- button "引出" [disabled]
+- button "打印" [disabled]
+- text: 有未保存改动 新单据将在首次保存时生成编号
+- button "查看可退依据"
+- text: 部分完工可退余料，已关闭任务须先反关闭。 单据编号
+- textbox "单据编号"
+- text: 单据日期
+- textbox "单据日期": 2026-10-06
+- text: 来源领料单
+- textbox "来源领料单"
+- text: 生产车间
+- textbox "生产车间": 生产部
+- text: 单据备注
+- textbox "单据备注"
+- button "列设置"
+- table:
+  - rowgroup:
+    - row "序号 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库过滤 退料数量 退料数量批量填充 退料数量过滤 可退数量 可退数量过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库过滤":
+        - text: 仓库
+        - button "仓库过滤"
+      - columnheader "退料数量 退料数量批量填充 退料数量过滤":
+        - text: 退料数量
+        - button "退料数量批量填充"
+        - button "退料数量过滤"
+      - columnheader "可退数量 可退数量过滤":
+        - text: 可退数量
+        - button "可退数量过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 0 0":
+      - cell "1"
+      - cell:
+        - textbox [disabled]
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell:
+        - textbox [disabled]
+      - cell "0":
+        - textbox: "0"
+      - cell "0"
+      - cell:
+        - textbox
+- table:
+  - rowgroup:
+    - row "合计 0":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "0"
+      - cell
+      - cell
+- heading "选择可退领料行" [level=3]
+- paragraph: 选择同一领料单的材料行。部分完工后按冻结用料保留已审核完工所需材料，余量退回原仓；已关闭任务须先反关闭，报废或领料红字关联仍不可退。成品数量与材料数量分别展示，同一任务用料的可退额度共享，不按行相加。
+- textbox "领料单号/任务单号/物料/仓库": SOUT000001
+- button "查询"
+- button "列设置"
+- strong: 0 行已选
+- table:
+  - rowgroup:
+    - row "选 领料单号 领料单号过滤 任务单号 任务单号过滤 来源行 来源行过滤 物料编码 物料编码过滤 物料名称 物料名称过滤 成品任务数量 成品任务数量过滤 成品已审核完工 成品已审核完工过滤 任务材料净已领 任务材料净已领过滤 材料最低保留 材料最低保留过滤 当前材料可退 当前材料可退过滤 材料单位 材料单位过滤 原仓库 原仓库过滤 来源领料数量 来源领料数量过滤 来源已退数量 来源已退数量过滤 来源材料未退 来源材料未退过滤 任务材料可退额度 任务材料可退额度过滤 规格 规格过滤":
+      - columnheader "选"
+      - columnheader "领料单号 领料单号过滤":
+        - text: 领料单号
+        - button "领料单号过滤"
+      - columnheader "任务单号 任务单号过滤":
+        - text: 任务单号
+        - button "任务单号过滤"
+      - columnheader "来源行 来源行过滤":
+        - text: 来源行
+        - button "来源行过滤"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "成品任务数量 成品任务数量过滤":
+        - text: 成品任务数量
+        - button "成品任务数量过滤"
+      - columnheader "成品已审核完工 成品已审核完工过滤":
+        - text: 成品已审核完工
+        - button "成品已审核完工过滤"
+      - columnheader "任务材料净已领 任务材料净已领过滤":
+        - text: 任务材料净已领
+        - button "任务材料净已领过滤"
+      - columnheader "材料最低保留 材料最低保留过滤":
+        - text: 材料最低保留
+        - button "材料最低保留过滤"
+      - columnheader "当前材料可退 当前材料可退过滤":
+        - text: 当前材料可退
+        - button "当前材料可退过滤"
+      - columnheader "材料单位 材料单位过滤":
+        - text: 材料单位
+        - button "材料单位过滤"
+      - columnheader "原仓库 原仓库过滤":
+        - text: 原仓库
+        - button "原仓库过滤"
+      - columnheader "来源领料数量 来源领料数量过滤":
+        - text: 来源领料数量
+        - button "来源领料数量过滤"
+      - columnheader "来源已退数量 来源已退数量过滤":
+        - text: 来源已退数量
+        - button "来源已退数量过滤"
+      - columnheader "来源材料未退 来源材料未退过滤":
+        - text: 来源材料未退
+        - button "来源材料未退过滤"
+      - columnheader "任务材料可退额度 任务材料可退额度过滤":
+        - text: 任务材料可退额度
+        - button "任务材料可退额度过滤"
+      - columnheader "规格 规格过滤":
+        - text: 规格
+        - button "规格过滤"
+- table:
+  - rowgroup:
+    - row "SOUT000001 SCRW000001 1 A217-31f89390f01f9df6-A A217-31f89390f01f9df6 A 10 4 10 4 6 PCS CK-001 10 0 10 6 A217":
+      - cell:
+        - checkbox
+      - cell "SOUT000001"
+      - cell "SCRW000001"
+      - cell "1"
+      - cell "A217-31f89390f01f9df6-A"
+      - cell "A217-31f89390f01f9df6 A"
+      - cell "10"
+      - cell "4"
+      - cell "10"
+      - cell "4"
+      - cell "6"
+      - cell "PCS"
+      - cell "CK-001"
+      - cell "10"
+      - cell "0"
+      - cell "10"
+      - cell "6"
+      - cell "A217"
+- text: 当前明细：1 行 已选：0 行 共 1 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 / 1 页
+- button "下一页" [disabled]
+- button "取消"
+- button "确定"

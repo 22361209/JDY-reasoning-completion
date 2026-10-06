@@ -1,0 +1,47 @@
+{
+  "taskId": "A220",
+  "batchId": "05a2",
+  "runId": "e3e4bec320bb443dbaa67d8ce03f7856",
+  "planSha256": "0df035fbba918b320a40d0ad4b598b3df37fe2ae37a7440b62db4baeff1ad896",
+  "baseHead": "4030eeec3a5e56f8f2e6e252bb3c4bbaa907994d",
+  "checkedAt": "2026-10-06T06:44:02.358855+00:00",
+  "parentResultPath": "verification/regression-tier-area-production-only-a151-material-scrap-migration-regression-latest.json",
+  "parentResultSHA": "2c5c9307fd3ef2d44a2c2050110301b376871bd3ec0e6cdc2ef18035ac2c7d9c",
+  "wrapperExitCode": 0,
+  "elapsedSeconds": 224.143185,
+  "expected": 1,
+  "passed": [
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "failed": [],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": true,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

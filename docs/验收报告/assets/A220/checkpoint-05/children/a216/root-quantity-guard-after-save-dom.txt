@@ -1,0 +1,90 @@
+- heading "生产任务单" [level=2]
+- text: 未审核
+- button "新增"
+- button "保存"
+- button "审核"
+- button "反审核" [disabled]
+- button "关闭" [disabled]
+- button "反关闭" [disabled]
+- button "冻结" [disabled]
+- button "解冻" [disabled]
+- button "作废"
+- button "下推生产领料单" [disabled]
+- text: 生产任务草稿已保存：SCRW000002
+- heading "表头" [level=3]
+- text: 任务单号
+- textbox "任务单号":
+  - /placeholder: 保存后生成
+  - text: SCRW000002
+- text: 来源生产计划
+- textbox "来源生产计划" [disabled]: SCJH000001
+- text: 任务来源
+- textbox "任务来源" [disabled]: 计划根任务
+- text: BOM 层级
+- textbox "BOM 层级" [disabled]: "0"
+- text: 上级任务
+- textbox "上级任务" [disabled]
+- text: 生产车间
+- textbox "生产车间" [disabled]: HJ
+- heading "母件信息" [level=3]
+- text: BOM 编码
+- textbox "BOM 编码" [disabled]: A216-a13443cb07c069e7-BOM-ROOT
+- text: 母件编码
+- textbox "母件编码" [disabled]: A216-a13443cb07c069e7-main
+- text: 母件名称
+- textbox "母件名称" [disabled]: A216-a13443cb07c069e7 main
+- text: 规格型号
+- textbox "规格型号" [disabled]: A216
+- text: 单位
+- textbox "单位" [disabled]: PCS
+- text: BOM 版本
+- textbox "BOM 版本" [disabled]: "1"
+- text: 完工仓库
+- textbox "完工仓库" [disabled]:
+  - /placeholder: 留空取母件默认仓库
+  - text: CK-001
+- text: 任务数量
+- spinbutton "任务数量" [disabled]: "10"
+- text: 生产剩余数量
+- textbox "生产剩余数量" [disabled]: "10"
+- text: 行备注
+- textbox "行备注" [disabled]: A216-a13443cb07c069e7
+- note:
+  - strong: 任务数量不可单独修改
+  - list:
+    - listitem: 生产任务单 SCRW000003（未审核）：已生成下级生产任务
+    - listitem: 采购申请单 CGSQ000001 第 1 行（未审核）：采购申请已关联本任务或其下级任务
+    - listitem: 采购申请单 CGSQ000001 第 2 行（未审核）：采购申请已关联本任务或其下级任务
+- heading "子件/材料信息" [level=3]
+- table:
+  - rowgroup:
+    - row "序号 子件编码 子件名称 规格型号 单位 发料仓库 应领数量 剩余可领 即时库存 可用库存 净重 毛重 行备注":
+      - columnheader "序号"
+      - columnheader "子件编码"
+      - columnheader "子件名称"
+      - columnheader "规格型号"
+      - columnheader "单位"
+      - columnheader "发料仓库"
+      - columnheader "应领数量"
+      - columnheader "剩余可领"
+      - columnheader "即时库存"
+      - columnheader "可用库存"
+      - columnheader "净重"
+      - columnheader "毛重"
+      - columnheader "行备注"
+- table:
+  - rowgroup:
+    - row "1 A216-a13443cb07c069e7-mid A216-a13443cb07c069e7 mid A216 PCS CK-001 10 10 0 0 0 0":
+      - cell "1"
+      - cell "A216-a13443cb07c069e7-mid"
+      - cell "A216-a13443cb07c069e7 mid"
+      - cell "A216"
+      - cell "PCS"
+      - cell "CK-001"
+      - cell "10"
+      - cell "10"
+      - cell "0"
+      - cell "0"
+      - cell "0"
+      - cell "0"
+      - cell

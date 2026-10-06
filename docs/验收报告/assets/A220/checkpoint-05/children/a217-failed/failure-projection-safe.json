@@ -1,0 +1,50 @@
+{
+  "taskId": "A220",
+  "parentRunId": "54f527e6123248b59787db6ec8baaea4",
+  "sourcePath": "verification/a217/31f89390f01f9df6/result.json",
+  "sourceSha256": "92d8665458ffbc23a1991fc95433e431db919ef5cdc3b00e1f3088c220f97784",
+  "privateEvidenceSha256": "1be4b4ac5f25c52fa3a855d8b90e19106633c443009122ad093ca8919b73a936",
+  "capturedAt": "2026-10-06T07:03:29.470076+00:00",
+  "phase": "remaining-completion-ui",
+  "failureKind": "AssertionError",
+  "failureMessage": "Expected values to be strictly equal:\n\nNaN !== 6\n",
+  "selectorReceipts": [
+    {
+      "status": 200,
+      "total": 1,
+      "quantities": [
+        {
+          "taskQty": 10,
+          "issuedSets": 8,
+          "completedQty": 4,
+          "completableQty": 4,
+          "remainingProductQty": null
+        }
+      ],
+      "remainingFieldPresent": [
+        false
+      ]
+    },
+    {
+      "status": 200,
+      "total": 1,
+      "quantities": [
+        {
+          "taskQty": 10,
+          "issuedSets": 8,
+          "completedQty": 4,
+          "completableQty": 4,
+          "remainingProductQty": null
+        }
+      ],
+      "remainingFieldPresent": [
+        false
+      ]
+    }
+  ],
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "sourcePinsUnchanged": true,
+  "boundary": "Minimal factual projection only; credentials, actor identities and full business snapshots omitted."
+}

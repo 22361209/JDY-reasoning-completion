@@ -44,7 +44,7 @@ public final class DocumentSourceProjection {
             "bomCode", "bomVersionNo", "taskQty", "completedQty", "remainingProductQty", "requiredQty", "issuedQty", "remainingQty")),
         Map.entry("product-in-task-source-selector", Set.of(
             "billNo", "planNo", "billDate", "department", "productId", "productCode", "productName", "spec", "unit",
-            "productLineRemark", "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty", "issuedSets", "completableQty")),
+            "productLineRemark", "warehouseCode", "bomCode", "bomVersionNo", "taskQty", "completedQty", "issuedSets", "remainingProductQty", "completableQty")),
         Map.entry("material-return-source-selector", Set.of(
             "id", "sourceIssueLineId", "billNo", "sourceOrderNo", "taskNo", "billDate", "lineNo", "sourceLineNo",
             "productId", "productCode", "productName", "spec", "unit", "warehouseCode", "taskQty", "completedQty",

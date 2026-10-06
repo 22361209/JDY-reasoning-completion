@@ -1,0 +1,22 @@
+{
+  "command": [
+    "bash",
+    "scripts/backend-test.sh",
+    "-q",
+    "-Dtest=DocumentSourceProjectionTest",
+    "test"
+  ],
+  "startedAt": "2026-10-06T07:02:40.724208+00:00",
+  "finishedAt": "2026-10-06T07:02:46.973562+00:00",
+  "elapsedSeconds": 6.249,
+  "exitCode": 0,
+  "inputChanges": [],
+  "freshReport": true,
+  "counts": {
+    "tests": "5",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0"
+  },
+  "status": "PASS"
+}

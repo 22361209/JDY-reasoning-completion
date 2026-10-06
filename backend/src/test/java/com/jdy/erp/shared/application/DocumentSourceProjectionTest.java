@@ -42,6 +42,25 @@ class DocumentSourceProjectionTest {
     }
 
     @Test
+    void productInKeepsRemainingProductsDistinctFromMaterialLimitedCompletion() {
+        var quantities = Map.<String, Object>of(
+            "taskQty", new BigDecimal("10.0001"), "completedQty", new BigDecimal("4.0000"),
+            "issuedSets", new BigDecimal("8.0000"), "remainingProductQty", new BigDecimal("6.0001"),
+            "completableQty", new BigDecimal("4.0000"));
+        var input = new LinkedHashMap<String, Object>(quantities);
+        input.put("ownerName", "upstream-operator");
+        input.put("requiredQty", new BigDecimal("10.0001"));
+        input.put("issuedQty", new BigDecimal("8.0000"));
+        input.put("privateExtraField", "hidden");
+
+        var result = DocumentSourceProjection.projectRow("product-in-task-source-selector", input);
+
+        assertThat(result).containsExactlyInAnyOrderEntriesOf(quantities);
+        assertThat(input).hasSize(9);
+        assertThat(DocumentSourceProjection.projectRow("material-issue-preview-document", quantities)).isEmpty();
+    }
+
+    @Test
     void previewDocumentDoesNotReturnTheFullSourceTaskHeaderOrInventFields() {
         var output = DocumentSourceProjection.projectRow("material-issue-preview-document",
             Map.of("sourceOrderNo", "SCTASK-1", "billDate", "2026-10-06", "department", "车间",

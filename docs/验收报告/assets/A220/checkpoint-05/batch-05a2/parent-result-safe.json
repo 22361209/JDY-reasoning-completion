@@ -1,0 +1,181 @@
+{
+  "runId": "e3e4bec320bb443dbaa67d8ce03f7856",
+  "generatedAt": "2026-10-06T06:43:52.094Z",
+  "tier": "area:production",
+  "resultTier": "area:production-only-a151-material-scrap-migration-regression",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a151-material-scrap-migration-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a151-material-scrap-migration-regression.mjs"
+    ]
+  },
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-06T06:40:10.479Z",
+  "finishedAt": "2026-10-06T06:43:52.094Z",
+  "resultPath": "verification/regression-tier-area-production-only-a151-material-scrap-migration-regression-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "terminationSignal": null,
+  "kind": "safe-parent-projection",
+  "sourcePath": "verification/a220/remaining-v7-batch-05a2/parent-result.json",
+  "sourceSha256": "2c5c9307fd3ef2d44a2c2050110301b376871bd3ec0e6cdc2ef18035ac2c7d9c",
+  "sourceBytes": 39032,
+  "boundary": "Original tails omitted, hashes retained. Scope and limitations are in the independent review.",
+  "results": [
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 153402,
+      "startedAt": "2026-10-06T06:40:59.449Z",
+      "finishedAt": "2026-10-06T06:43:32.851Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "e3e4bec320bb443dbaa67d8ce03f7856",
+        "childScript": "scripts/a151-material-scrap-migration-regression.mjs",
+        "available": true,
+        "bytes": 97472,
+        "sha256": "e4b85029dfb003608a7af448239073fb5ae20b71d011a77ab363b592c0f266c8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 96,
+          "active": 96,
+          "completed": 96,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 82,
+            "redis-cli": 10,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 4000,
+        "characters": 4000,
+        "sha256": "63500764fa14278f2ee84773d21c81d5fb28ded3e47ebfee7a78ec1a28dab0c3",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": true,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 4000,
+        "characters": 4000,
+        "sha256": "9bc1ec2793e8d3f07241a3b390610a0f5b282a267fa987c0bbd02bace63a14dc",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": true,
+        "bodyOmitted": true
+      }
+    }
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-06T06:40:58.412Z",
+    "cleanWorktree": null,
+    "expectedBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+    "directBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+    "frontendBuildFingerprint": null
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-06T06:43:43.294Z",
+    "cleanWorktree": null
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "e3e4bec320bb443dbaa67d8ce03f7856",
+        "childScript": "scripts/a151-material-scrap-migration-regression.mjs",
+        "available": true,
+        "bytes": 97472,
+        "sha256": "e4b85029dfb003608a7af448239073fb5ae20b71d011a77ab363b592c0f266c8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 96,
+          "active": 96,
+          "completed": 96,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 82,
+            "redis-cli": 10,
+            "pg_dump": 0,
+            "createdb": 2,
+            "dropdb": 2
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "d2b641f2006197af8cfd5b2ed9b2a0b3a9e1b30716c291d83e097f798d1d4191",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 9,
+    "counts": {
+      "exposedFiles": 0,
+      "remediatedFiles": 0,
+      "classificationErrors": 0,
+      "cleanupErrors": 0,
+      "residueFiles": 0
+    }
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "cleanup": {
+      "ok": true,
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "sourcePath": "verification/a220/remaining-v7-batch-05b/parent-result.json",
+  "sourceSha256": "1915912f22772a83d359f76b521c31c4bd43e3731db9a88bf9a156de97dc8f9a",
+  "script": "scripts/a188-production-line-remark-regression.mjs",
+  "stdoutTailSha256": "583913b4b841155f98018fa7349cc26b96972f6bde1c0b7e62d570fc92290c11",
+  "value": {
+    "ok": true,
+    "runId": "c5dbb1eb-abca-490c-b448-bf3e57b2ed2c",
+    "resultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a188-production-line-remark-regression.json",
+    "checks": {
+      "sourceUiSaveAndDetailReopen": true,
+      "taskProductAndMaterialSnapshot": true,
+      "planRootProductRemarkReadonly": true,
+      "materialIssuePreviewLineRemark": true,
+      "strictProductInProductLineRemarkAlias": true,
+      "downstreamManualOverride": true,
+      "downstreamExplicitClear": true,
+      "sourceLaterChangeDoesNotBackwrite": true,
+      "secondBatchReadsFrozenTaskSnapshot": true,
+      "targetSaveDetailCloseReopen": true,
+      "targetDetailList": true,
+      "targetFormCsvPdf": true,
+      "targetDetailListCsv": true,
+      "exactDocumentLockSequence": true,
+      "openedPdfBlobCount": 3,
+      "sourceSaveCount": 4,
+      "targetDraftCount": 4,
+      "targetDetailGetCount": 8,
+      "unexpectedWriteCount": 0
+    },
+    "screenshots": [
+      "verification/playwright/a188-task-snapshots-C5DBB1EBABCA.png",
+      "verification/playwright/a188-target-detail-lists-C5DBB1EBABCA.png"
+    ]
+  },
+  "boundary": "Complete JSON from retained parent tail; not necessarily a complete independent child artifact."
+}

@@ -1,0 +1,25 @@
+{
+  "taskId": "A220",
+  "batchId": "05a",
+  "baseHead": "4030eeec3a5e56f8f2e6e252bb3c4bbaa907994d",
+  "planSha256": "29e13278c0d732cb6feb757e28d161288f4a5ad84d87e6def66bad645f7c9054",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:production",
+    "--only",
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "count": 1,
+  "scripts": [
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T06:32:22.329189+00:00",
+  "wrapperSha": "9b69f5a2b9f4a7fe8f051fe3c0bd69e50bf2b535e9f8d9be33dd647d2e16bd66",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-production-only-a151-material-scrap-migration-regression-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan06-batch-05a",
+  "noAutomaticRetryOrRecovery": true
+}

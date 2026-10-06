@@ -1,0 +1,55 @@
+{
+  "sourcePath": "verification/a220/remaining-v7-batch-05b/parent-result.json",
+  "sourceSha256": "1915912f22772a83d359f76b521c31c4bd43e3731db9a88bf9a156de97dc8f9a",
+  "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+  "stdoutTailSha256": "de7150849348e6124dbb257b7af1eed5596331c446900b501e4ea4baf4b14c33",
+  "value": {
+    "ok": true,
+    "apiBase": "http://127.0.0.1:8080",
+    "batch": "20261006064609",
+    "fixtures": {
+      "parentA": "A167-FG-CY-20261006064609",
+      "parentB": "A167-FG-HJ-20261006064609",
+      "materialA": "A167-RM-CY-20261006064609",
+      "materialB": "A167-RM-HJ-20261006064609",
+      "bomA": "BOM-A167-CY-20261006064609",
+      "bomB": "BOM-A167-HJ-20261006064609"
+    },
+    "planNo": "SCJH000047",
+    "taskNos": [
+      "SCRW000108",
+      "SCRW000109"
+    ],
+    "materialIssueNos": [
+      "SOUT000096",
+      "SOUT000097"
+    ],
+    "productInNos": [
+      "SCRK000061",
+      "SCRK000062"
+    ],
+    "checks": {
+      "stableProductIds": true,
+      "stablePlanLineIds": true,
+      "planLineCount": 2,
+      "taskCount": 2,
+      "duplicatePushBlocked": true,
+      "materialIssueQty": [
+        6,
+        6
+      ],
+      "issuedSets": [
+        3,
+        2
+      ],
+      "completedQty": [
+        3,
+        2
+      ],
+      "mixedMotherProductBlocked": true,
+      "issueReverseBlockedAfterReceipt": true,
+      "productInSelectorCompletableQty": 2
+    }
+  },
+  "boundary": "Complete JSON from retained parent tail; not necessarily a complete independent child artifact."
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 284
-reportFileListSha256: 79afb54d9bf43ae8271cdc2dfd33fdc7b097f62fea18652b16ccc24c934b12d0
+reportCount: 285
+reportFileListSha256: 8aaaf6f941752c7033f85148cda1fa1fe68ec0cead019e35bc089c15e460954d
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 79afb54d9bf43ae8271cdc2dfd33fdc7b097f62fea18652b16ccc24c93
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220 产品入库来源数量与续跑检查点](验收报告-A220-产品入库来源数量与续跑检查点-20261006.md)：必要88/97；A151补验通过，A217投影字段窄修5/5，余9与最终full待验。
 
 - [A220 V131备份兼容与区域验收检查点](验收报告-A220-V131备份兼容与区域验收检查点-20261006.md)：必要82/97；旧生产FAIL保持，窄修离线22/PG29通过，A151与余15待验。
 
