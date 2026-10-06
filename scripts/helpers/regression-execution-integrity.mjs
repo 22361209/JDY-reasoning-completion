@@ -16,6 +16,12 @@ import {
 import path from "node:path";
 
 const trustedExecFileSync = nodeExecFileSync.bind(null);
+// The guard later replaces public fs methods and synchronizes ESM bindings.
+// Keep only stableFileBytes' private, fixed read-only opens and their matching
+// closes here; persistence and capability operations still use the public guard.
+const trustedOpenExecutionFile = openSync;
+const trustedCloseExecutionFile = closeSync;
+const executionReadFlags = fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW;
 const trustedJsonParse = JSON.parse.bind(JSON);
 const trustedJsonStringify = JSON.stringify.bind(JSON);
 const trustedObjectFreeze = Object.freeze.bind(Object);
@@ -102,7 +108,7 @@ function stableFileBytes(filePath, expected = null) {
     && beforePath.nlink === 1n
     && (trustedUid === null || beforePath.uid === trustedBigInt(trustedUid)),
   `tracked execution file is not one owned regular inode: ${filePath}`);
-  const descriptor = openSync(filePath, fsConstants.O_RDONLY | fsConstants.O_NOFOLLOW);
+  const descriptor = trustedOpenExecutionFile(filePath, executionReadFlags);
   try {
     const before = fstatSync(descriptor, { bigint: true });
     assert(trustedStatsIsFile(before)
@@ -140,7 +146,7 @@ function stableFileBytes(filePath, expected = null) {
     }
     return snapshot;
   } finally {
-    closeSync(descriptor);
+    trustedCloseExecutionFile(descriptor);
   }
 }
 
