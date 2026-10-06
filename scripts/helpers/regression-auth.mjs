@@ -29,6 +29,9 @@ import {
 } from "./regression-fixture-ledger.mjs";
 
 const nativeFetch = globalThis.fetch.bind(globalThis);
+// Captured before the child guard installs its public FD mutation boundary.
+// This private path only writes validated secret frames to the captured channel.
+const trustedSecretReportWriteSync = writeSync;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const mainApiBase = "http://127.0.0.1:8080";
 const mainFrontendBase = "http://127.0.0.1:5173";
@@ -100,7 +103,7 @@ function reportSensitiveValue(value) {
   const frame = encodeRegressionSecretFrame(value);
   if (!frame) return;
   try {
-    writeSync(runtimeSecretReportFd, frame);
+    trustedSecretReportWriteSync(runtimeSecretReportFd, frame);
   } catch {
     throw new Error("regression secret report channel is unavailable");
   }

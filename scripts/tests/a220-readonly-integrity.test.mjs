@@ -14,7 +14,7 @@ import vm from 'node:vm';
 const project = path.resolve(import.meta.dirname, '../..');
 const require = createRequire(path.join(project, 'package.json'));
 const fs = require('node:fs'), fsp = require('node:fs/promises');
-const raw = Object.fromEntries(['openSync', 'closeSync', 'readFileSync', 'lstatSync', 'rmSync']
+const raw = Object.fromEntries(['openSync', 'closeSync', 'readFileSync', 'lstatSync', 'fstatSync', 'rmSync']
   .map(name => [name, fs[name].bind(fs)]));
 const realpath = (fs.realpathSync.native || fs.realpathSync).bind(null);
 const guardSource = raw.readFileSync(path.join(project, 'scripts/helpers/regression-child-process-guard.mjs'), 'utf8');
@@ -24,6 +24,7 @@ function extract(start, end) {
   return guardSource.slice(a, b);
 }
 const boundary = extract('function normalizedFilesystemPath(value) {', '\nfunction prepareRegressionDockerInvocation(');
+const recordSnapshot = extract('function snapshotPlainRecord(value, label, maximumKeys = 64) {', '\nfunction snapshotSpawnOptions(');
 const resolver = extract('function resolveExpectedPlaywrightExecutable(headed = false) {', '\nconst expectedPlaywrightExecutable =');
 const failSource = extract('function fail(message, admittedCount = null) {', '\nfunction childGuardTokenDigest(');
 const rejected = error => error?.code === 'REGRESSION_CHILD_PROCESS_GUARD_REJECTED';
@@ -75,6 +76,15 @@ test('A220-R7 private readonly integrity with real production FS boundary', asyn
   assert.equal(activeFDs.size, 0);
   let boundaryRealpathCalls = 0;
   const context = {
+    trustedFstatSync: raw.fstatSync, trustedLstatSync: raw.lstatSync, trustedCloseSync: raw.closeSync,
+    trustedWeakMapGet: Function.call.bind(WeakMap.prototype.get), trustedWeakMapSet: Function.call.bind(WeakMap.prototype.set),
+    trustedMapGet: Function.call.bind(Map.prototype.get), trustedMapSet: Function.call.bind(Map.prototype.set),
+    trustedObjectGetPrototypeOf: Object.getPrototypeOf.bind(Object),
+    trustedObjectGetOwnPropertyDescriptor: Object.getOwnPropertyDescriptor.bind(Object),
+    trustedObjectHasOwn: Object.hasOwn.bind(Object),
+    trustedArrayIsArray: Array.isArray.bind(Array), trustedObjectCreate: Object.create.bind(Object),
+    trustedObjectGetOwnPropertyNames: Object.getOwnPropertyNames.bind(Object),
+    trustedObjectGetOwnPropertySymbols: Object.getOwnPropertySymbols.bind(Object),
     process, fsModule: fs, fsPromisesModule: fsp, syncBuiltinESMExports, require, homedir,
     readFileSync: raw.readFileSync, lstatSync: raw.lstatSync, TrustedURL: URL, TrustedError: Error,
     trustedPathResolve: path.resolve.bind(path), trustedPathJoin: path.join.bind(path),
@@ -90,7 +100,7 @@ test('A220-R7 private readonly integrity with real production FS boundary', asyn
     maximumDockerIntents: 1024, regressionProtectedSuiteLockDir: realpath(protectedDir),
     trustedNodeExecutable: realpath(process.execPath), trustedJavaHome: realpath('/opt/homebrew/opt/openjdk@21')
   };
-  new vm.Script(`${failSource}\n${resolver}\nconst expectedPlaywrightExecutable = resolveExpectedPlaywrightExecutable();\n${boundary}\ninstallSuiteLockFilesystemBoundary();`)
+  new vm.Script(`${failSource}\n${recordSnapshot}\n${resolver}\nconst expectedPlaywrightExecutable = resolveExpectedPlaywrightExecutable();\n${boundary}\ninstallSuiteLockFilesystemBoundary();`)
     .runInNewContext(context, { timeout: 10000 });
   const fsNamed = await import('node:fs');
   assert.equal(fsNamed.openSync, fs.openSync); assert.equal(fsNamed.closeSync, fs.closeSync);
@@ -141,8 +151,9 @@ test('A220-R7 private readonly integrity with real production FS boundary', asyn
     try { assert.throws(() => { unexpectedFD = fs.openSync(protectedFile, 'w'); }, rejected); }
     finally { if (unexpectedFD >= 0) raw.closeSync(unexpectedFD); }
     assertForeignDescriptorUnchanged();
-    // A220-R7-OUT-01 retains the separately reproduced pre-existing native
-    // /dev/fd resolution gap. This contract does not claim that gap is fixed.
+    // R9 restores the original strict negative; historical R7 evidence is unchanged.
+    assert.throws(() => fs.closeSync(protectedFD), rejected);
+    assertForeignDescriptorUnchanged();
   });
   await t.test('persist and capability write paths still cross the protected filesystem boundary', () => {
     const before = fs.readdirSync(protectedDir).sort();

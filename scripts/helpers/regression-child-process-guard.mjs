@@ -1783,19 +1783,120 @@ function filesystemMutationThreatensTrustedRuntime(value) {
     || trustedStringStartsWith(trustedJavaHome, `${candidate}${trustedPathSeparator}`);
 }
 
+// Darwin realpath(/dev/fd/N) does not identify the backing file. Only a
+// descriptor opened through this boundary has a proven ordinary path. Unknown
+// inherited regular/directory descriptors remain closed to public mutations.
+const approvedFilesystemDescriptors = new Map();
+const approvedFilesystemFileHandles = new WeakMap();
+let protectedFilesystemDescriptorProofs = [];
+let guardedFileHandlePrototype = null;
+
 function filesystemDescriptorThreatensProtectedState(value) {
   if (!trustedNumberIsInteger(value) || value < 0) return false;
-  const descriptorPath = process.platform === "linux"
-    ? `/proc/self/fd/${value}`
-    : `/dev/fd/${value}`;
-  let target;
-  try {
-    target = trustedRealpathSync(descriptorPath);
-  } catch {
-    return false;
+  let metadata;
+  try { metadata = trustedFstatSync(value, { bigint: true }); }
+  catch (error) { return error?.code !== "EBADF"; }
+  const device = trustedString(metadata.dev), inode = trustedString(metadata.ino);
+  for (const proof of protectedFilesystemDescriptorProofs) {
+    if (device === proof.device && inode === proof.inode) return true;
   }
-  return filesystemMutationThreatensSuiteLock(target)
-    || filesystemMutationThreatensTrustedRuntime(target);
+  const kind = metadata.mode & 0o170000n;
+  if (kind !== 0o100000n && kind !== 0o040000n) return false;
+  const proof = trustedMapGet(approvedFilesystemDescriptors, value);
+  if (!proof || proof.device !== device || proof.inode !== inode || proof.kind !== kind) return true;
+  if (kind === 0o100000n && metadata.nlink > 1n) return true;
+  return filesystemMutationThreatensSuiteLock(proof.path)
+    || filesystemMutationThreatensTrustedRuntime(proof.path);
+}
+
+function assertFilesystemDescriptorAllowed(value, name) {
+  if (filesystemDescriptorThreatensProtectedState(value)) {
+    fail(`filesystem ${name} cannot mutate a protected regression descriptor`);
+  }
+}
+
+function filesystemPathUsesDescriptorAlias(value) {
+  const candidate = trustedPathResolve(value);
+  // Native realpath may turn /dev/fd/4 into /dev/fd/<basename> on Darwin.
+  // Reject the capability namespace before native open can truncate anything.
+  return candidate === "/dev/fd" || trustedStringStartsWith(candidate, "/dev/fd/")
+    || candidate === "/proc/self/fd" || trustedStringStartsWith(candidate, "/proc/self/fd/")
+    || candidate === `/proc/${process.pid}/fd` || trustedStringStartsWith(candidate, `/proc/${process.pid}/fd/`)
+    || candidate === "/dev/stdin" || candidate === "/dev/stdout" || candidate === "/dev/stderr";
+}
+
+function registerFilesystemDescriptor(descriptor, pathname) {
+  const metadata = trustedFstatSync(descriptor, { bigint: true });
+  const kind = metadata.mode & 0o170000n;
+  const canonical = normalizedFilesystemPath(pathname);
+  if (filesystemPathUsesDescriptorAlias(canonical)
+    || filesystemMutationThreatensSuiteLock(canonical)
+    || filesystemMutationThreatensTrustedRuntime(canonical)
+    || (kind === 0o100000n && metadata.nlink > 1n)) {
+    fail("filesystem open returned an unproven regression descriptor");
+  }
+  for (const proof of protectedFilesystemDescriptorProofs) {
+    if (trustedString(metadata.dev) === proof.device && trustedString(metadata.ino) === proof.inode) {
+      fail("filesystem open returned a protected regression descriptor");
+    }
+  }
+  trustedMapSet(approvedFilesystemDescriptors, descriptor, {
+    device: trustedString(metadata.dev), inode: trustedString(metadata.ino), kind, path: canonical
+  });
+}
+
+function protectFilesystemFileHandle(handle) {
+  const prototype = trustedObjectGetPrototypeOf(handle);
+  const fdGetter = trustedObjectGetOwnPropertyDescriptor(prototype, "fd")?.get;
+  if (typeof fdGetter !== "function") fail("filesystem FileHandle identity is unavailable");
+  const check = (receiver, name) => {
+    const proof = trustedWeakMapGet(approvedFilesystemFileHandles, receiver);
+    const property = trustedObjectGetOwnPropertyDescriptor(receiver, "fd");
+    if (trustedIsProxy(receiver) || trustedObjectGetPrototypeOf(receiver) !== prototype
+      || !proof || property?.get !== proof.get || property.configurable !== false) {
+      fail(`filesystem ${name} cannot substitute a FileHandle descriptor`);
+    }
+    trustedReflectApply(proof.get, receiver, []);
+  };
+  if (guardedFileHandlePrototype !== prototype) {
+    if (guardedFileHandlePrototype) fail("filesystem FileHandle prototype changed");
+    guardedFileHandlePrototype = prototype;
+    objectDefineProperty(prototype, "fd", { configurable: false, enumerable: false, get: fdGetter });
+    for (const name of ["appendFile", "chmod", "chown", "datasync", "sync", "truncate", "utimes",
+      "write", "writev", "writeFile", "createReadStream", "createWriteStream", "readableWebStream"]) {
+      const original = prototype[name];
+      if (typeof original !== "function") continue;
+      const guarded = function guardedFileHandleMutation(...args) {
+        check(this, name);
+        return trustedReflectApply(original, this, args);
+      };
+      objectDefineProperty(prototype, name, {
+        configurable: false, enumerable: false, get() { return guarded; }, set() {}
+      });
+    }
+  }
+  // Native promise methods read this.fd again after option getters / awaits.
+  // Bind every such read to the original descriptor, not a mutable public slot.
+  const originalDescriptor = trustedReflectApply(fdGetter, handle, []);
+  const guardedFdGetter = function guardedFileHandleDescriptor() {
+    const descriptor = trustedReflectApply(fdGetter, handle, []);
+    if (descriptor !== originalDescriptor && descriptor !== -1) {
+      fail("filesystem FileHandle descriptor identity changed");
+    }
+    assertFilesystemDescriptorAllowed(descriptor, "FileHandle");
+    return descriptor;
+  };
+  objectDefineProperty(handle, "fd", { configurable: false, enumerable: false, get: guardedFdGetter });
+  trustedWeakMapSet(approvedFilesystemFileHandles, handle, { get: guardedFdGetter });
+  // close is an own arrow function, not a prototype method in Node FileHandle.
+  const originalClose = handle.close;
+  objectDefineProperty(handle, "close", { configurable: false, enumerable: true, writable: false,
+    value: function guardedFileHandleClose(...args) {
+      check(handle, "close");
+      return trustedReflectApply(originalClose, handle, args);
+    }
+  });
+  return handle;
 }
 
 function snapshotFilesystemPath(value, operation) {
@@ -1810,7 +1911,9 @@ function snapshotFilesystemPath(value, operation) {
   fail(`filesystem ${operation} path must be an immutable string`);
 }
 
-function installSuiteLockFilesystemBoundary() {
+function installSuiteLockFilesystemBoundary(descriptorProof = null) {
+  protectedFilesystemDescriptorProofs = descriptorProof
+    ? [descriptorProof.secret, descriptorProof.detachedLedger] : [];
   if (!trustedPathIsAbsolute(regressionProtectedSuiteLockDir)) {
     fail("suite lock filesystem boundary is unavailable");
   }
@@ -1818,13 +1921,62 @@ function installSuiteLockFilesystemBoundary() {
     const original = target?.[name];
     if (typeof original !== "function") return;
     const guarded = function guardedFilesystemMutation(...args) {
+      const stream = name === "createReadStream" || name === "createWriteStream";
+      if (stream && args[1] && typeof args[1] === "object") {
+        args[1] = snapshotPlainRecord(args[1], "filesystem stream options");
+        if (args[1].fd !== undefined && args[1].fd !== null) {
+          if (trustedNumberIsInteger(args[1].fd)) assertFilesystemDescriptorAllowed(args[1].fd, name);
+          else {
+            const handle = args[1].fd;
+            const proof = trustedWeakMapGet(approvedFilesystemFileHandles, handle);
+            if (!proof || trustedIsProxy(handle) || trustedObjectGetPrototypeOf(handle) !== guardedFileHandlePrototype
+              || trustedObjectGetOwnPropertyDescriptor(handle, "fd")?.get !== proof.get) {
+              fail("filesystem stream requires a proven FileHandle descriptor");
+            }
+            trustedReflectApply(proof.get, handle, []);
+          }
+        }
+      }
       for (const index of pathIndexes) {
+        if (stream && args[0] == null && args[1]?.fd != null) continue;
         const immutablePath = snapshotFilesystemPath(args[index], name);
         args[index] = immutablePath;
-        if (filesystemMutationThreatensSuiteLock(immutablePath)
+        if (filesystemPathUsesDescriptorAlias(immutablePath)
+          || filesystemPathUsesDescriptorAlias(normalizedFilesystemPath(immutablePath))
+          || filesystemMutationThreatensSuiteLock(immutablePath)
           || filesystemMutationThreatensTrustedRuntime(immutablePath)) {
           fail(`filesystem ${name} cannot mutate protected regression state`);
         }
+      }
+      if (name === "open" || name === "openSync") {
+        // A hardlink may alias a protected inode outside its canonical path.
+        // Check before a writable native open, not after it has truncated data.
+        let metadata;
+        try { metadata = trustedLstatSync(normalizedFilesystemPath(args[0]), { bigint: true }); }
+        catch (error) { if (error?.code !== "ENOENT") throw error; }
+        if (metadata && (metadata.mode & 0o170000n) === 0o100000n && metadata.nlink > 1n) {
+          fail("filesystem open cannot admit a multiply linked descriptor");
+        }
+        const register = descriptor => {
+          try { registerFilesystemDescriptor(descriptor, args[0]); }
+          catch (error) { try { trustedCloseSync(descriptor); } catch {} throw error; }
+          return descriptor;
+        };
+        if (name === "openSync") return register(trustedReflectApply(original, target, args));
+        if (target === fsPromisesModule) {
+          return (async () => {
+            const handle = await trustedReflectApply(original, target, args);
+            try { registerFilesystemDescriptor(handle.fd, args[0]); return protectFilesystemFileHandle(handle); }
+            catch (error) { await handle.close(); throw error; }
+          })();
+        }
+        const callback = args[args.length - 1];
+        if (typeof callback === "function") args[args.length - 1] = function guardedOpenCallback(error, descriptor) {
+          if (!error) {
+            try { register(descriptor); } catch (failure) { return callback(failure); }
+          }
+          return callback(error, descriptor);
+        };
       }
       return trustedReflectApply(original, target, args);
     };
@@ -1842,9 +1994,7 @@ function installSuiteLockFilesystemBoundary() {
     const original = fsModule?.[name];
     if (typeof original !== "function") return;
     const guarded = function guardedFilesystemDescriptorMutation(...args) {
-      if (filesystemDescriptorThreatensProtectedState(args[0])) {
-        fail(`filesystem ${name} cannot mutate a protected regression descriptor`);
-      }
+      assertFilesystemDescriptorAllowed(args[0], name);
       return trustedReflectApply(original, fsModule, args);
     };
     objectDefineProperty(fsModule, name, {
@@ -1874,12 +2024,14 @@ function installSuiteLockFilesystemBoundary() {
   for (const name of ["copyFileSync", "cpSync", "linkSync", "renameSync", "symlinkSync"]) {
     wrap(fsModule, name, [0, 1]);
   }
+  wrap(fsModule, "createReadStream", [0]);
   wrap(fsModule, "createWriteStream", [0]);
   wrap(fsModule, "mkdtempDisposableSync", [0]);
   wrap(fsPromisesModule, "mkdtempDisposable", [0]);
   for (const name of [
     "close", "closeSync", "fchmod", "fchmodSync", "fchown", "fchownSync",
-    "ftruncate", "ftruncateSync", "write", "writeSync", "writev", "writevSync"
+    "ftruncate", "ftruncateSync", "write", "writeSync", "writev", "writevSync",
+    "futimes", "futimesSync", "fsync", "fsyncSync", "fdatasync", "fdatasyncSync"
   ]) wrapDescriptor(name);
   syncBuiltinESMExports();
 }
@@ -2130,7 +2282,7 @@ function installGuard() {
     originalSpawn,
     originalExecFileSync
   });
-  installSuiteLockFilesystemBoundary();
+  installSuiteLockFilesystemBoundary(descriptorProof);
   assertExecutionIntegrity();
   const originalPrototypeSpawn = childProcess.ChildProcess.prototype.spawn;
   let approvedPrototypeSpawnDepth = 0;

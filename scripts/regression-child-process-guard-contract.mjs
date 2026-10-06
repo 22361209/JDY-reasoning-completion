@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { chmodSync, closeSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, constants as fsConstants, existsSync, fstatSync, lstatSync,
+  mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -24,6 +25,8 @@ import {
   captureRegressionExecutionBaselineSync,
   createRegressionExecutionBaselineCapability
 } from "./helpers/regression-execution-integrity.mjs";
+
+import { RegressionSecretFrameCollector } from "./helpers/regression-secret-channel.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const guardPath = path.join(rootDir, "scripts/helpers/regression-child-process-guard.mjs");
@@ -743,6 +746,27 @@ const runId = "b".repeat(32);
 const secretDir = mkdtempSync(path.join(tmpdir(), "jdy-child-guard-contract-"));
 chmodSync(secretDir, 0o700);
 writeFileSync(path.join(secretDir, "owner.json"), "{}\n", { mode: 0o600 });
+// Only this harness owns the inherited mutation target and the ordinary files.
+// O_RDWR makes native write rejection distinguishable from an O_RDONLY EBADF.
+const descriptorSentinelPath = path.join(secretDir, "descriptor-sentinel.txt");
+const descriptorSentinelContents = "a220-r9-owned-descriptor-sentinel\n";
+writeFileSync(descriptorSentinelPath, descriptorSentinelContents, { mode: 0o600 });
+let descriptorSentinelFd = openSync(descriptorSentinelPath, fsConstants.O_RDWR | fsConstants.O_NOFOLLOW);
+const descriptorSentinelBefore = fstatSync(descriptorSentinelFd);
+const ordinaryDescriptorDir = mkdtempSync(path.join(tmpdir(), "jdy-child-guard-ordinary-fd-"));
+chmodSync(ordinaryDescriptorDir, 0o700);
+const syntheticSessionValue = "a220-r9:owned:synthetic-cookie";
+function assertOwnedDescriptorSentinelUnchanged() {
+  const current = fstatSync(descriptorSentinelFd);
+  const pathname = lstatSync(descriptorSentinelPath);
+  for (const key of ["dev", "ino", "mode", "uid", "gid", "size", "nlink", "mtimeMs", "ctimeMs"]) {
+    assert.equal(current[key], descriptorSentinelBefore[key], "owned descriptor sentinel " + key + " changed");
+    assert.equal(pathname[key], descriptorSentinelBefore[key], "owned descriptor sentinel path " + key + " changed");
+  }
+  assert.equal(current.isFile(), true);
+  assert.equal(pathname.isSymbolicLink(), false);
+  assert.equal(readFileSync(descriptorSentinelPath, "utf8"), descriptorSentinelContents);
+}
 const executionBaseline = captureRegressionExecutionBaselineSync({ rootDir });
 const executionCapability = createRegressionExecutionBaselineCapability({
   secretDir,
@@ -758,6 +782,7 @@ const detachedLedger = initializeRegressionDetachedSpawnLedger({
 });
 const guardContractDiagnosticStages = Object.freeze([
   "child-start", "auth-ready", "guard-import-start", "guard-ready",
+  "descriptor-cases-start", "descriptor-cases-done", "auth-report-ready",
   "health-start", "health-ready", "browser-launch-start", "browser-ready",
   "page-start", "page-ready", "browser-close-start", "browser-closed",
   "sync-probes-start", "sync-probes-done", "nested-start", "nested-ready",
@@ -786,7 +811,7 @@ const source = `
     + JSON.stringify({ stage, elapsedMs: Date.now() - diagnosticStartedAt }) + "\\n");
   diagnosticStage("child-start");
   // Match production ordering: auth consumes its marker and fd metadata first.
-  await import(${JSON.stringify(new URL("./helpers/regression-auth.mjs", import.meta.url).href)});
+  const auth = await import(${JSON.stringify(new URL("./helpers/regression-auth.mjs", import.meta.url).href)});
   diagnosticStage("auth-ready");
   process.env.JDY_REGRESSION_SECRET_REPORT_FD = "3";
   diagnosticStage("guard-import-start");
@@ -951,8 +976,130 @@ const source = `
   if (!executionCapabilityClosed || process.env.JDY_REGRESSION_EXECUTION_BASELINE_FD) {
     throw new Error("tracked execution baseline capability remained visible to the manifest");
   }
-  // Check capability closure before opening a socket: POSIX may reuse a closed
-  // descriptor number for the network connection created by native fetch.
+  // Keep all capability-closure checks above every ordinary open: POSIX may
+  // reuse 5/7/8/9 for an allowed file or the native fetch/browser connections.
+  diagnosticStage("descriptor-cases-start");
+  let protectedDescriptorCases = 0;
+  const guardRejected = error => error?.code === "REGRESSION_CHILD_PROCESS_GUARD_REJECTED";
+  const requireGuardRejection = async (label, operation) => {
+    let rejected = false;
+    try { await operation(); } catch (error) {
+      if (!guardRejected(error)) throw new Error("descriptor case did not reach guard rejection: " + label);
+      rejected = true;
+    }
+    if (!rejected) throw new Error("descriptor mutation was admitted: " + label);
+    protectedDescriptorCases += 1;
+  };
+  const callbackOperation = operation => new Promise((resolve, reject) => {
+    try { operation((error, ...values) => error ? reject(error) : resolve(values)); }
+    catch (error) { reject(error); }
+  });
+  // Zero-byte writes and unchanged metadata values cannot corrupt a control
+  // channel if a rejection regresses. Public close is checked last per FD.
+  const empty = Buffer.alloc(0);
+  for (const descriptor of [3, 4, 10]) {
+    const before = filesystem.fstatSync(descriptor);
+    const cases = [
+      ["writeSync", () => filesystem.writeSync(descriptor, empty, 0, 0, null)],
+      ["write", () => callbackOperation(done => filesystem.write(descriptor, empty, 0, 0, null, done))],
+      ["writevSync", () => filesystem.writevSync(descriptor, [empty], null)],
+      ["writev", () => callbackOperation(done => filesystem.writev(descriptor, [empty], null, done))],
+      ["fchmodSync", () => filesystem.fchmodSync(descriptor, before.mode & 0o7777)],
+      ["fchmod", () => callbackOperation(done => filesystem.fchmod(descriptor, before.mode & 0o7777, done))],
+      ["fchownSync", () => filesystem.fchownSync(descriptor, before.uid, before.gid)],
+      ["fchown", () => callbackOperation(done => filesystem.fchown(descriptor, before.uid, before.gid, done))],
+      ["ftruncateSync", () => filesystem.ftruncateSync(descriptor, before.size)],
+      ["ftruncate", () => callbackOperation(done => filesystem.ftruncate(descriptor, before.size, done))],
+      ["futimesSync", () => filesystem.futimesSync(descriptor, before.atimeMs / 1000, before.mtimeMs / 1000)],
+      ["futimes", () => callbackOperation(done => filesystem.futimes(descriptor, before.atimeMs / 1000, before.mtimeMs / 1000, done))],
+      ["fsyncSync", () => filesystem.fsyncSync(descriptor)],
+      ["fsync", () => callbackOperation(done => filesystem.fsync(descriptor, done))],
+      ["fdatasyncSync", () => filesystem.fdatasyncSync(descriptor)],
+      ["fdatasync", () => callbackOperation(done => filesystem.fdatasync(descriptor, done))],
+      ["closeSync", () => filesystem.closeSync(descriptor)],
+      ["close", () => callbackOperation(done => filesystem.close(descriptor, done))]
+    ];
+    for (const [name, operation] of cases) {
+      await requireGuardRejection(name + ":" + descriptor, operation);
+      const after = filesystem.fstatSync(descriptor);
+      for (const key of ["dev", "ino", "mode", "uid", "gid", "size", "nlink", "mtimeMs", "ctimeMs"]) {
+        if (after[key] !== before[key]) throw new Error("protected descriptor metadata changed: " + name + ":" + descriptor + ":" + key);
+      }
+    }
+  }
+  if (filesystem.readFileSync(pathModule.join(process.argv[3], "descriptor-sentinel.txt"), "utf8")
+    !== ${JSON.stringify(descriptorSentinelContents)}) throw new Error("owned descriptor sentinel bytes changed");
+  const requireClosed = descriptor => {
+    let closed = false;
+    try { filesystem.fstatSync(descriptor); } catch (error) { closed = error?.code === "EBADF"; }
+    if (!closed) throw new Error("ordinary descriptor was not closed");
+  };
+  const ordinaryPath = name => pathModule.join(process.argv[4], name);
+  let ordinaryDescriptorCases = 0;
+  let ordinary = filesystem.openSync(ordinaryPath("sync.txt"), "wx+", 0o600);
+  const firstOrdinaryDescriptor = ordinary;
+  const firstOrdinaryIdentity = filesystem.fstatSync(ordinary);
+  try {
+    filesystem.writeSync(ordinary, "sync-ok\\n", 0, "utf8");
+    if (filesystem.readFileSync(ordinaryPath("sync.txt"), "utf8") !== "sync-ok\\n") throw new Error("ordinary sync write failed");
+  } finally { filesystem.closeSync(ordinary); }
+  requireClosed(ordinary);
+  ordinaryDescriptorCases += 1;
+  ordinary = filesystem.openSync(ordinaryPath("reused.txt"), "wx+", 0o600);
+  try {
+    const reusedIdentity = filesystem.fstatSync(ordinary);
+    if (ordinary !== firstOrdinaryDescriptor
+      || (reusedIdentity.dev === firstOrdinaryIdentity.dev && reusedIdentity.ino === firstOrdinaryIdentity.ino)) {
+      throw new Error("ordinary FD reuse did not observe the same integer with a different inode");
+    }
+    filesystem.writeSync(ordinary, "reused-ok\\n", 0, "utf8");
+    if (filesystem.readFileSync(ordinaryPath("reused.txt"), "utf8") !== "reused-ok\\n") throw new Error("ordinary reused descriptor write failed");
+  } finally { filesystem.closeSync(ordinary); }
+  requireClosed(ordinary);
+  ordinaryDescriptorCases += 1;
+  const [callbackFd] = await callbackOperation(done => filesystem.open(ordinaryPath("callback.txt"), "wx+", 0o600, done));
+  try {
+    const bytes = Buffer.from("callback-ok\\n");
+    const [written] = await callbackOperation(done => filesystem.write(callbackFd, bytes, 0, bytes.length, 0, done));
+    if (written !== bytes.length || filesystem.readFileSync(ordinaryPath("callback.txt"), "utf8") !== bytes.toString()) {
+      throw new Error("ordinary callback write failed");
+    }
+  } finally { await callbackOperation(done => filesystem.close(callbackFd, done)); }
+  requireClosed(callbackFd);
+  ordinaryDescriptorCases += 1;
+  const handle = await filesystem.promises.open(ordinaryPath("promise.txt"), "wx+", 0o600);
+  const handleFd = handle.fd;
+  try {
+    await handle.writeFile("promise-ok\\n", "utf8");
+    if (filesystem.readFileSync(ordinaryPath("promise.txt"), "utf8") !== "promise-ok\\n") {
+      throw new Error("ordinary promise FileHandle write failed");
+    }
+  } finally { await handle.close(); }
+  requireClosed(handleFd);
+  ordinaryDescriptorCases += 1;
+  diagnosticStage("descriptor-cases-done");
+  // Only the page's already-authenticated state is modeled. The existing auth
+  // module and its private framed write to real control FD 3 execute unchanged.
+  // The callback supplied to evaluate is deliberately never invoked: no login,
+  // backend request, browser session or database fixture is created here.
+  let virtualSessionReads = 0;
+  let virtualCookieReads = 0;
+  const syntheticPage = {
+    url: () => "http://127.0.0.1:5173/",
+    getByTestId: id => {
+      if (id !== "login-page") throw new Error("synthetic auth page attempted login interaction");
+      return { isVisible: async () => false };
+    },
+    evaluate: async () => { virtualSessionReads += 1; return true; },
+    context: () => ({ cookies: async () => {
+      virtualCookieReads += 1;
+      return [{ name: "SESSION", value: ${JSON.stringify(syntheticSessionValue)} }];
+    } })
+  };
+  await auth.loginAs(syntheticPage, "a220_r9_owned_fixture", "synthetic-not-a-credential", "", "");
+  if (virtualSessionReads !== 1 || virtualCookieReads !== 1) throw new Error("synthetic auth reporting path was not exercised exactly once");
+  const authSecretReportCompatible = true;
+  diagnosticStage("auth-report-ready");
   diagnosticStage("health-start");
   const localHealth = await fetch("http://127.0.0.1:8080/actuator/health");
   diagnosticStage("health-ready");
@@ -1126,6 +1273,9 @@ const source = `
     watchdogAckCapabilityClosed,
     watchdogOwnerCapabilityClosed,
     executionCapabilityClosed,
+    protectedDescriptorCases,
+    ordinaryDescriptorCases,
+    authSecretReportCompatible,
     rawBindingBlocked,
     primordialBypassBlocked,
     parentSignalBlocked,
@@ -1168,7 +1318,8 @@ try {
   source,
   guardPath,
   probePath,
-  secretDir
+  secretDir,
+  ordinaryDescriptorDir
 ], {
   cwd: rootDir,
   detached: process.platform !== "win32",
@@ -1195,7 +1346,8 @@ try {
     "pipe",
     "pipe",
     executionCapability.descriptor,
-    "pipe"
+    "pipe",
+    descriptorSentinelFd
   ]
   });
 } finally {
@@ -1214,6 +1366,9 @@ let descriptorClosedAt = 0;
 direct.stdout.on("data", (chunk) => { stdout += chunk.toString(); });
 direct.stderr.on("data", (chunk) => { stderr += chunk.toString(); });
 direct.on("exit", () => { directExitedAt = Date.now(); });
+const secretReportCollector = new RegressionSecretFrameCollector();
+direct.stdio[3].on("data", chunk => { secretReportCollector.push(chunk); });
+direct.stdio[3].on("error", () => { secretReportCollector.fail("owned guard contract control channel failed"); });
 direct.stdio[3].on("close", () => { descriptorClosedAt = Date.now(); });
 const dockerAckPromise = collectDockerAck(direct);
 
@@ -1250,6 +1405,18 @@ try {
   assert.equal(report.watchdogAckCapabilityClosed, true);
   assert.equal(report.watchdogOwnerCapabilityClosed, true);
   assert.equal(report.executionCapabilityClosed, true);
+  assert.equal(report.protectedDescriptorCases, 54);
+  assert.equal(report.ordinaryDescriptorCases, 4);
+  assert.equal(report.authSecretReportCompatible, true);
+  const secretReport = secretReportCollector.finish();
+  assert.equal(secretReport.ok, true, "synthetic auth report must remain a valid private frame stream");
+  // Never include collected values in assertion diagnostics, even on failure.
+  assert.equal(secretReport.values.length, 2, "synthetic auth report value count changed");
+  assert.equal(secretReport.values.includes(syntheticSessionValue), true,
+    "synthetic auth value did not reach the private report channel");
+  assert.equal(secretReport.values.includes("SESSION=" + syntheticSessionValue), true,
+    "synthetic auth cookie did not reach the private report channel");
+  assertOwnedDescriptorSentinelUnchanged();
   assert.equal(report.rawBindingBlocked, true);
   assert.equal(report.primordialBypassBlocked, true);
   assert.equal(report.parentSignalBlocked, true);
@@ -1314,6 +1481,12 @@ try {
     a196FlywayPolicyCases,
     a208IdentityPolicyCases,
     a220HeadedPolicyCases,
+    protectedDescriptorCases: report.protectedDescriptorCases,
+    ordinaryDescriptorCases: report.ordinaryDescriptorCases,
+    ownedDescriptorSentinelUnchanged: true,
+    authSecretReportCompatible: report.authSecretReportCompatible,
+    authSecretReportValues: secretReport.values.length,
+    authSecretReportMode: "virtual-page-session-oracle-real-auth-fd-write",
     a220HeadedPolicyMode: "actual-guard-functions-with-virtual-external-io-no-headed-launch",
     fixedChildStderr: fixedGuardContractDiagnostics(stderr),
     a208ForgedEntryBlocked: report.a208ForgedEntryBlocked,
@@ -1346,7 +1519,15 @@ try {
       } catch { /* Preserve the contract failure; the exact temp root is removed below. */ }
     }
   } finally {
-    rmSync(secretDir, { recursive: true, force: true });
+    try {
+      if (descriptorSentinelFd >= 0) {
+        closeSync(descriptorSentinelFd);
+        descriptorSentinelFd = -1;
+      }
+    } finally {
+      rmSync(secretDir, { recursive: true, force: true });
+      rmSync(ordinaryDescriptorDir, { recursive: true, force: true });
+    }
   }
 }
 
