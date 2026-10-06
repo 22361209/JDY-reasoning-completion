@@ -9,6 +9,7 @@ import path from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { currentMigrationHead, assertPublishedMigrationHistory } from "./helpers/current-migration-head.mjs";
 import { registerRegressionProcessTree, regressionProcessTreeIsAlive, signalRegressionProcessTree } from "./helpers/regression-process-tree.mjs";
+import { readClosedLoopbackHealth } from "./helpers/regression-health-request.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const migrationDir = path.join(root, "backend/src/main/resources/db/migration");
@@ -32,6 +33,7 @@ const safeErrorCodes = new Set([
   "A196_R14_DATABASE_NAME_REFUSED", "A196_R14_DATABASE_OWNERSHIP_UNPROVEN", "A196_R14_DATABASE_PORT_REFUSED",
   "A196_R14_DATABASE_RESIDUE_OR_REPLACEMENT", "A196_R14_DATABASE_STATE_INVALID", "A196_R14_DROP_ALREADY_ATTEMPTED",
   "A196_R14_FAILURE", "A196_R14_HEALTH_IDENTITY_REFUSED", "A196_R14_HEALTH_STATUS_REFUSED",
+  "A196_R14_HEALTH_CLOSE_UNPROVEN", "A196_R14_HEALTH_BODY_TOO_LARGE", "A196_R14_HEALTH_REQUEST_TIMEOUT",
   "A196_R14_HEALTH_TIMEOUT", "A196_R14_HISTORY_INVALID", "A196_R14_HTTP_PORT_REFUSED",
   "A196_R14_INHERITED_CONFIGURATION_REFUSED", "A196_R14_INTERRUPTED", "A196_R14_LOG_PROCESS_NOT_CLOSED",
   "A196_R14_MAINTENANCE_IDENTITY_DRIFT", "A196_R14_PREVIOUS_PROCESS_NOT_CLOSED", "A196_R14_PRIVATE_DIRECTORY_REFUSED",
@@ -127,6 +129,7 @@ async function persistRecovery(stage, extra = {}) {
 async function captureSourceIdentity() {
   const observedHead = await currentMigrationHead(migrationDir);
   const paths = ["scripts/a196-password-migration-regression.mjs", "scripts/helpers/current-migration-head.mjs",
+    "scripts/helpers/regression-health-request.mjs",
     "scripts/helpers/regression-process-tree.mjs", "backend/pom.xml", "backend/mvnw",
     "backend/src/main/resources/application.yml", "backend/src/main/resources/application-local.yml",
     ...observedHead.sourceScripts.map(script => script.startsWith("db.migration.")
@@ -238,36 +241,42 @@ function launchEnvironment(port, fingerprint) {
 async function readHealth(info) {
   const controller = new AbortController(), request = { controller, promise: null };
   pendingHealth.set(info.pass, request);
-  const timer = setTimeout(() => controller.abort(), 1000);
   request.promise = (async () => {
     let response;
-    try { response = await fetch(`${info.baseUrl}/api/system/health`, { signal: controller.signal, redirect: "error" }); }
+    try { response = await readClosedLoopbackHealth(`${info.baseUrl}/api/system/health`, { signal: controller.signal }); }
     catch (error) {
+      if (error?.transportClosed !== true) healthUncertain = true;
       if (signalBeingHandled) throw error;
-      // Connection refusal while Maven builds has no response body to close.
-      if (error?.cause?.code === "ECONNREFUSED") return null;
+      // Only a closed pre-header startup probe may retry. Aborting fetch alone
+      // did not establish this closure and used to strand the owned database.
+      if (error?.transportClosed === true && (error.code === "ECONNREFUSED" || error.healthTimedOutBeforeHeaders === true)) return null;
       healthUncertain = true; throw operationError(error, "health-fetch");
     }
-    let text;
-    try { text = await response.text(); }
-    catch (error) { healthUncertain = true; throw operationError(error, "health-body"); }
+    if (!response.transportClosed || !response.bodyConsumed) {
+      healthUncertain = true; demand(false, "A196_R14_HEALTH_CLOSE_UNPROVEN");
+    }
+    const text = response.text;
     if (response.status !== 200) { healthUncertain = true; demand(false, "A196_R14_HEALTH_STATUS_REFUSED"); }
     let data;
     try { data = JSON.parse(text); } catch (error) { healthUncertain = true; throw operationError(error, "health-json"); }
     demand(data.status === "UP" && data.service === "jdy-erp" && data.devBuildFingerprint === info.fingerprint
       && data.testInventoryAdjustmentApi === false, "A196_R14_HEALTH_IDENTITY_REFUSED");
-    return { status: data.status, service: data.service, fingerprint: data.devBuildFingerprint, bodyBytes: Buffer.byteLength(text), bodyConsumed: true };
+    return { status: data.status, service: data.service, fingerprint: data.devBuildFingerprint,
+      bodyBytes: Buffer.byteLength(text), bodyConsumed: true, transportClosed: true };
   })();
   try { return await request.promise; }
-  finally { clearTimeout(timer); pendingHealth.delete(info.pass); }
+  finally { pendingHealth.delete(info.pass); }
 }
 async function waitForHealth(info) {
-  for (let attempt = 1; attempt <= 240; attempt++) {
+  const deadline = Date.now() + 360_000;
+  for (let attempt = 1; attempt <= 240 && Date.now() < deadline; attempt++) {
     ensureRunning();
     demand(!info.spawnError && info.child.exitCode == null, "A196_R14_BACKEND_EXITED_BEFORE_HEALTH");
     const observed = await readHealth(info);
+    ensureRunning();
+    if (Date.now() >= deadline) break;
     if (observed) { info.healthy = true; info.health = observed; return; }
-    await sleep(500);
+    await sleep(Math.min(500, Math.max(0, deadline - Date.now())));
   }
   throw Object.assign(new Error("health deadline exceeded"), { code: "A196_R14_HEALTH_TIMEOUT" });
 }

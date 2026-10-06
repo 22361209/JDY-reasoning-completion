@@ -13,7 +13,8 @@ import { currentMigrationHead, assertPublishedMigrationHistory } from './helpers
 const sourceUrl = new URL('./a196-password-migration-regression.mjs', import.meta.url);
 const source = await readFile(sourceUrl, 'utf8');
 const sourceSha256 = createHash('sha256').update(source).digest('hex');
-assert.equal(sourceSha256, 'aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d', 'reviewed R14 source binding changed');
+assert.equal(sourceSha256, '443f8c39c5df8e6a0e81655b9941b14993069049ea3ae7c6acc901dd48179da0', 'reviewed R14 source binding changed');
+const healthHelperSource = await readFile(new URL('./helpers/regression-health-request.mjs', import.meta.url), 'utf8');
 const sourceDirectory = path.dirname(fileURLToPath(sourceUrl));
 const cases = [];
 const observations = [];
@@ -67,6 +68,7 @@ const limits = [
   'Actual migration regression declarations, complete run/finally and signal registration execute in a fresh VM. The live regression is never imported.',
   'Repository source files, currentMigrationHead and its published-history validator are real read-only inputs. The actual regression filesystem operations remain modeled; no migration is executed by reading its source.',
   'External filesystem, child process, process-tree, health response, PostgreSQL and Redis operations use explicit in-memory adapters. Model refusals are not evidence of real PostgreSQL locking, command completion, process ownership or network behavior.',
+  'readClosedLoopbackHealth is an explicit external HTTP adapter in this VM. Only complete modeled bodies or explicitly injected closed startup failures carry closure proof; the separate real HTTP contract validates the actual helper and socket close behavior.',
   'SQL argv, UTF-8 bounds, exact namespace selection and returned provenance are checked against actual emitted source operations. The model does not parse or execute PostgreSQL statements.',
   'The name-based dropdb command and preceding OID/marker observation are separate operations. This contract cannot establish atomic server-side OID compare-and-delete or eliminate the final replacement gap.',
   'The real migration and password/idempotence outcomes require the single standard targeted runner. Simulated lost receipts and modeled cleanup do not prove the outcome of a real server transaction.',
@@ -158,6 +160,7 @@ for (const directory of [migrationsDirectory, path.join(repositoryRoot, 'backend
   }
 }
 for (const relative of ['scripts/helpers/current-migration-head.mjs', 'scripts/helpers/regression-process-tree.mjs',
+  'scripts/helpers/regression-health-request.mjs',
   'backend/pom.xml', 'backend/mvnw', 'backend/src/main/resources/application.yml', 'backend/src/main/resources/application-local.yml']) {
   const filename = path.join(repositoryRoot, relative);
   repositoryFiles.set(filename, await readFile(filename));
@@ -503,6 +506,21 @@ function harness(options = {}) {
       return server;
     }
   };
+  function scheduleModelTimer(callback, ms) {
+    assertModel(ms === 1000, 'the modeled HTTP adapter keeps one bounded request timer');
+    const id = nextTimer++; timers.set(id, { callback, ms, cleared: false }); return id;
+  }
+  function clearModelTimer(id) { if (timers.has(id)) timers.get(id).cleared = true; }
+  function headerTimeout(closed, info) {
+    const active = [...timers.values()].filter(timer => !timer.cleared);
+    assertModel(active.length === 1 && h.state().pendingHealth.size === 1, 'header timeout has one pending bounded request');
+    h.advanceClock(options.headerElapsedMs ?? active[0].ms); active[0].callback();
+    h.events.push({ name: 'health:header-timeout', pass: info.pass, transportClosed: closed });
+    return Object.assign(modelError('header timeout'), {
+      code: 'A196_R14_HEALTH_REQUEST_TIMEOUT', healthTimedOutBeforeHeaders: true,
+      ...(closed ? { transportClosed: true } : {})
+    });
+  }
   function timerBodyFailure(signal) {
     return new Promise((_resolve, reject) => {
       signal.addEventListener('abort', () => { h.events.push({ name: 'health:body-settled-after-abort' }); reject(modelError('body aborted')); }, { once: true });
@@ -523,7 +541,19 @@ function harness(options = {}) {
     h.events.push({ name: 'health:fetch', pass: info.pass });
     if (options.redisFixture) h.addRedisFixtureKeys();
     h.controller.fail('health:fetch');
-    if (options.connectionRefusedOnce && fetchCount === 1) throw Object.assign(new Error('modeled connection refusal'), { cause: { code: 'ECONNREFUSED' } });
+    if ((options.connectionRefusedOnce && fetchCount === 1) || options.connectionRefusedAlways) throw Object.assign(new Error('modeled connection refusal'), {
+      code: 'ECONNREFUSED', cause: { code: 'ECONNREFUSED' }, transportClosed: true
+    });
+    if ((options.closedHeaderTimeoutOnce && fetchCount === 1) || options.closedHeaderTimeoutAlways) {
+      throw headerTimeout(true, info);
+    }
+    if (h.controller.hit('health:header-timeout-unproven')) throw headerTimeout(false, info);
+    if (options.signalAt === 'health-close-unproven') {
+      h.controller.hit('signal:health-close-unproven'); h.signalHandlers.get('SIGTERM')?.();
+      throw Object.assign(modelError('health interrupted without close proof'), {
+        code: 'A196_R14_HEALTH_CLOSE_UNPROVEN', transportClosed: false, healthTimedOutBeforeHeaders: false
+      });
+    }
     if (options.signalAt === 'health') {
       h.controller.hit('signal:health'); h.signalHandlers.get('SIGTERM')?.();
       throw modelError('health interrupted');
@@ -543,14 +573,31 @@ function harness(options = {}) {
       }
     };
   }
+  // The actual driver's imported HTTP boundary is modeled here. Awaiting the
+  // whole body preserves the original pending-body and fault injection points.
+  // Never attach closure proof to an arbitrary old fetch/body exception.
+  async function readClosedHealthModel(url, { signal } = {}) {
+    const controller = new AbortController();
+    const onAbort = () => controller.abort();
+    if (signal?.aborted) onAbort();
+    else signal?.addEventListener('abort', onAbort, { once: true });
+    const timer = scheduleModelTimer(onAbort, 1000);
+    try {
+      const response = await fetchModel(url, { signal: controller.signal, redirect: 'error' });
+      const text = await response.text();
+      if (options.responseAfterDeadline) h.advanceClock(360_000);
+      return { status: response.status, text, bodyConsumed: true, transportClosed: true };
+    } finally {
+      clearModelTimer(timer); signal?.removeEventListener('abort', onAbort);
+    }
+  }
   const context = vm.createContext({ assert, Buffer, URL, Error, AggregateError, AbortController,
     path, os: { tmpdir: () => '/tmp' }, Date: h.ModelDate, createHash, pbkdf2Sync, timingSafeEqual,
     randomBytes: h.nextRandomBytes, __sourceDirectory: sourceDirectory,
     ...h.filesystem.api, ...h.processModel, http: httpModel,
-    execFileSync: h.execFileSync, process: h.modelProcess, fetch: fetchModel,
+    execFileSync: h.execFileSync, process: h.modelProcess, readClosedLoopbackHealth: readClosedHealthModel,
     currentMigrationHead: h.modelHead, assertPublishedMigrationHistory,
-    setTimeout(callback, ms) { assertModel(ms === 1000, 'actual health timeout remains one second'); const id = nextTimer++; timers.set(id, { callback, ms, cleared: false }); return id; },
-    clearTimeout(id) { if (timers.has(id)) timers.get(id).cleared = true; },
+    setTimeout: scheduleModelTimer, clearTimeout: clearModelTimer,
     console: { log(value) { h.outputs.push(String(value) + '\n'); }, error(value) { h.outputs.push(String(value) + '\n'); } }
   });
   const exposure = `\nglobalThis.__methods = { ${actualNames.join(',')} };\n` +
@@ -624,6 +671,87 @@ await check('actual health retries connection refusal before headers without los
   const h = harness({ connectionRefusedOnce: true }); const result = await h.run();
   assert.equal(result.ok, true); assert.equal(h.healthCounts().fetchCount, 3); assert.equal(h.healthCounts().bodyCount, 2);
   assert.equal(result.cleanupEvidence.healthUncertain, false);
+});
+
+await check('actual health retries one explicitly closed pre-header timeout and then completes both migrations', async () => {
+  const h = harness({ closedHeaderTimeoutOnce: true }); const result = await h.run();
+  assert.equal(result.ok, true); assert.equal(result.cleanup, true);
+  assert.equal(result.cleanupEvidence.healthUncertain, false); assert.equal(result.cleanupEvidence.pendingHealth, 0);
+  assert.equal(h.healthCounts().fetchCount, 3); assert.equal(h.healthCounts().bodyCount, 2);
+  assert.equal(h.healthCounts().activeTimers, 0); assert.equal(result.migrations.length, 2);
+  assert(result.migrations.every(row => row.health.bodyConsumed && row.health.transportClosed));
+  assert.deepEqual(h.events.filter(event => event.name === 'health:header-timeout'), [
+    { name: 'health:header-timeout', pass: 1, transportClosed: true }
+  ]);
+});
+
+await check('actual 240-probe startup limit preserves FAIL after closed timeouts and independently safe cleanup', async () => {
+  const h = harness({ closedHeaderTimeoutAlways: true, redisFixture: true }); await h.run(); failed(h);
+  const result = h.state().result;
+  assert(result.failures.some(row => row.code === 'A196_R14_HEALTH_TIMEOUT'));
+  assert.equal(h.healthCounts().fetchCount, 240); assert.equal(h.healthCounts().bodyCount, 0);
+  assert.equal(h.healthCounts().activeTimers, 0);
+  assert.equal(h.events.filter(event => event.name === 'health:header-timeout' && event.transportClosed).length, 240);
+  assert.equal(result.assertions.length, 0); assert.equal(result.migrations.length, 0);
+  assert.equal(h.processModel.children.length, 1); assert(h.processModel.children.every(child => !child.alive));
+  assert.equal(result.cleanupEvidence.healthUncertain, false); assert.equal(result.cleanupEvidence.pendingHealth, 0);
+  assert.equal(result.cleanup, true); assert.equal(result.recoveryRequired, false);
+  assert.equal(h.stats().createCalls, 1); assert.equal(h.stats().dropCalls, 1); assert.equal(h.stats().db, null);
+  assert.equal(h.redisDeleted.length, 2); assert.equal(h.redisKeys.size, 0);
+});
+
+for (const [label, options, requests, bodies] of [
+  ['slow closed probes exhaust the wall-clock deadline before the attempt cap',
+    { closedHeaderTimeoutAlways: true, headerElapsedMs: 120_000 }, 3, 0],
+  ['a complete healthy response beyond the wall-clock deadline cannot become healthy',
+    { responseAfterDeadline: true }, 1, 1]
+]) await check(`actual startup deadline: ${label}`, async () => {
+  const h = harness(options); await h.run(); failed(h);
+  const result = h.state().result;
+  assert(result.failures.some(row => row.code === 'A196_R14_HEALTH_TIMEOUT'));
+  assert.equal(h.healthCounts().fetchCount, requests); assert.equal(h.healthCounts().bodyCount, bodies);
+  assert.equal(h.healthCounts().activeTimers, 0);
+  assert.equal(result.migrations.length, 0); assert.equal(result.assertions.length, 0);
+  assert.equal(result.processes.length, 1); assert.equal(result.processes[0].healthy, false);
+  assert.equal(result.processes[0].stopped, true);
+  assert.equal(result.cleanup, true); assert.equal(result.cleanupEvidence.healthUncertain, false);
+  assert.equal(h.stats().dropCalls, 1); assert.equal(h.stats().db, null);
+});
+
+await check('actual 240-attempt cap stops fast closed connection refusals before the independent time deadline', async () => {
+  const h = harness({ connectionRefusedAlways: true }); await h.run(); failed(h);
+  const result = h.state().result;
+  assert(result.failures.some(row => row.code === 'A196_R14_HEALTH_TIMEOUT'));
+  assert.equal(h.healthCounts().fetchCount, 240); assert.equal(h.healthCounts().bodyCount, 0);
+  assert.equal(h.events.filter(event => event.name === 'health:header-timeout').length, 0);
+  assert.equal(h.healthCounts().activeTimers, 0);
+  assert.equal(result.processes.length, 1); assert.equal(result.processes[0].healthy, false);
+  assert.equal(result.processes[0].stopped, true);
+  assert.equal(result.migrations.length, 0); assert.equal(result.cleanup, true);
+  assert.equal(result.cleanupEvidence.healthUncertain, false); assert.equal(h.stats().dropCalls, 1);
+});
+
+await check('actual pre-header timeout without closure proof fails closed instead of retrying', async () => {
+  const h = harness({ fault: 'health:header-timeout-unproven', redisFixture: true }); await h.run(); failed(h); noDestructiveCleanup(h);
+  assert.equal(h.healthCounts().fetchCount, 1); assert.equal(h.healthCounts().bodyCount, 0);
+  assert.equal(h.healthCounts().activeTimers, 0); assert.equal(h.processModel.children.length, 1);
+  assert.equal(h.state().result.cleanupEvidence.healthUncertain, true);
+  assert.equal(h.state().result.cleanup, false); assert.equal(h.state().result.recoveryRequired, true);
+  assert(h.stats().db); assert.equal(h.redisKeys.size, 2);
+  assert.deepEqual(h.events.filter(event => event.name === 'health:header-timeout'), [
+    { name: 'health:header-timeout', pass: 1, transportClosed: false }
+  ]);
+});
+
+await check('actual signal combined with missing health closure proof still forbids database and Redis cleanup', async () => {
+  const h = harness({ fault: 'signal:health-close-unproven', signalAt: 'health-close-unproven', redisFixture: true });
+  await h.run(); failed(h); noDestructiveCleanup(h);
+  assert.equal(h.state().result.signal, 'SIGTERM'); assert.equal(h.healthCounts().fetchCount, 1);
+  assert.equal(h.healthCounts().bodyCount, 0); assert.equal(h.healthCounts().activeTimers, 0);
+  assert.equal(h.processModel.children.length, 1); assert(h.processModel.children.every(child => !child.alive));
+  assert.equal(h.state().result.cleanupEvidence.healthUncertain, true);
+  assert.equal(h.state().result.cleanup, false); assert.equal(h.state().result.recoveryRequired, true);
+  assert(h.stats().db); assert.equal(h.redisKeys.size, 2);
 });
 
 await check('actual cleanup guard refuses an unsettled health body even after its registered process has closed', async () => {
@@ -801,6 +929,6 @@ for (const point of ['initialize', 'health', 'second-start']) await check(`actua
 });
 
 console.log(JSON.stringify({ ok: true, count: cases.length, cases, observations, faultProofs,
-  sourceSha256, helperSourceSha256: sha(migrationHelperSource), limits,
+  sourceSha256, helperSourceSha256: sha(migrationHelperSource), healthHelperSourceSha256: sha(healthHelperSource), limits,
   sourceBoundary: { declarationAdaptation: 'one import.meta.dirname replaced by the supplied repository source directory',
     actualDriver: true, actualRunBusiness: true, actualCleanup: true, liveBusinessIO: false } }, null, 2));
