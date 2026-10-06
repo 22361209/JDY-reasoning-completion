@@ -106,3 +106,6 @@ owner: project-governance
 
 
 2026-10-07用户回复“批准”，明确追加A220一次全部原172项最终标准full，记为`user_authorized_20261007_a220_second_full`，累计上限2、无自动第三次；首轮已执行51且FAIL原样保存，绑定runId/summarySHA/窄scope见[实际授权](../plans/erp-remediation-20261007-authorization.md)。此授权不提高其他包full额度或每包10提交上限。A221推荐待办口径同时批准，不提前计验收完成。
+
+
+2026-10-07用户再次直接回复“确认”，授权`user_authorized_20261007_a220_third_full`仅本次A220恰好第三次全部原有序172标准full，累计上限2→3、启动父即消费、无自动重试或第四次。前两轮50PASS/A58FAIL/121未执行、97PASS/A112FAIL/74未执行与run/executed/SHA保持，第三窄scope仅R12已验收修复；[实际授权](../plans/erp-remediation-20261007-third-full-authorization.md)冻结完整绑定。R13治理源码独立验收，用户确认R12第8仅纯治理授权交接，主A220仍9/10、最后第10真实终态。此为本次精确例外，不改变其他包默认额度、提交10上限或业务/原数据/push边界。

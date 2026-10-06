@@ -1,0 +1,73 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T23:12:50.047Z",
+  "docsOnly": true,
+  "pins": [
+    {
+      "path": "docs/09-交接清单.md",
+      "sha256": "804d3f37d0b750fd768e7232b22e27cfbf29f488bfcb9d28fc699a0260932e30",
+      "bytes": 99589
+    },
+    {
+      "path": "docs/12-当前批次验收清单.md",
+      "sha256": "8a4f3bee522604e6f1cb333beb51f5072dd0ebd80041c3782ee84ac9c5534ccd",
+      "bytes": 26134
+    },
+    {
+      "path": "docs/guides/codex-execution-policy.md",
+      "sha256": "a958db1fe3c8517d15129aec1383f0994066ee72f4d7a53ab63b5bba6e378b7b",
+      "bytes": 13774
+    },
+    {
+      "path": "docs/plans/a220-r12-a112-owned-fixture-and-response.md",
+      "sha256": "cb70a035ec5d0333148359088d99fce54a45871deec784166cbeb5effbef8c5a",
+      "bytes": 18985
+    },
+    {
+      "path": "docs/plans/erp-delivery-remediation.md",
+      "sha256": "bbe45fe4090c2ba057a38af3760103268976d846ff49b3e06e017bb79609fcbd",
+      "bytes": 63631
+    },
+    {
+      "path": "docs/archive/2026-10-07-A220-R12-最终验收与治理交接.md",
+      "sha256": "cb70a035ec5d0333148359088d99fce54a45871deec784166cbeb5effbef8c5a",
+      "bytes": 18985
+    },
+    {
+      "path": "docs/archive/2026-10-07-A220-R13-最终验收任务包.md",
+      "sha256": "bb5e3fa60f6d3b6e684ff191608c39eb7b0d4fe7ec13cf90e04c87be8a9fff8d",
+      "bytes": 4801
+    },
+    {
+      "path": "docs/archive/2026-10-07-A220-第三全量确认提案.md",
+      "sha256": "e436bc5495eb7cd0294e8bc512b27da107aa26ddfa27811998accbf530707c10",
+      "bytes": 3344
+    },
+    {
+      "path": "docs/plans/erp-remediation-20261007-third-full-authorization.md",
+      "sha256": "d2b1e2d2121bdf57cc0e6f7e5d609693edc0806d9f2c696f74723b76d5c98a16",
+      "bytes": 3448
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/handoff-08/docs-governance.json",
+      "sha256": "fb8e399e3033f0d29b2c1f6edfe4dcff0530cf88c9fa2e91838e2e17db4e2352",
+      "bytes": 183
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/handoff-08/independent-review.md",
+      "sha256": "389582c096f7cbbb12ee90ed090985afefd4d35972b4c37e2ead20c86c51381a",
+      "bytes": 7003
+    }
+  ],
+  "genericAndAvailableExactSecretFindings": 0,
+  "reviewAccepted": true,
+  "nativeGovernanceOk": true,
+  "reportCount": 296,
+  "R12SaveBefore": 7,
+  "R12SaveAfterThisCommit": 8,
+  "A220Save": 9,
+  "A220SaveMax": 10,
+  "standardFullRunsUsed": 2,
+  "standardFullRunsAllowed": 3,
+  "thirdFullStarted": false
+}
