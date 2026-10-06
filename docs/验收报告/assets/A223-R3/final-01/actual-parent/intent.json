@@ -1,0 +1,32 @@
+{
+  "taskId": "A223-R3",
+  "kind": "One selected A58 targeted regression, not standard full",
+  "baseHead": "42bc9ea2add93199fc4088f3583d3d5329525de9",
+  "startedAt": "2026-10-06T15:04:28.634654+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "full",
+    "--only",
+    "scripts/a58-user-management-regression.mjs"
+  ],
+  "scripts": [
+    "scripts/a58-user-management-regression.mjs"
+  ],
+  "count": 1,
+  "launcherAttempt": 1,
+  "correctiveActualChildBudget": 1,
+  "priorActualR1ChildCount": 2,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 0,
+  "wrapperSha256": "c0415f85b6167111ea37109da42dd2edc74c5e49220da622526ccd683782be62",
+  "planSha256": "119fe07e0550dabe5bd1c9da80f532aec78f76a532aaf039923510efd01784ac",
+  "latestBefore": {
+    "exists": true,
+    "sha256": "50abc2d53d6a7cab1dc127b7aa66809c6f0ee7a9f38fed5b0335e931d5669f1f",
+    "runId": "3994fc47d04c4f55814f02771229f862"
+  },
+  "latestPath": "verification/regression-tier-full-only-a58-user-management-regression-latest.json",
+  "privateEvidenceDirectory": "/tmp/a223-r3-targeted-a58-private-01",
+  "noAutomaticRetry": true
+}

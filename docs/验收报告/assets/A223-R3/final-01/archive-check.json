@@ -1,0 +1,13 @@
+{
+  "taskId": "A223-R3",
+  "kind": "one final asset integrity and exact-secret scan",
+  "ok": true,
+  "checkedAt": "2026-10-06T15:12:17.895Z",
+  "indexedAssets": 22,
+  "assetBytes": 727220,
+  "indexSha256": "9794a006960fbb3366fa698e2ec8209f0a671d1642228d6a82504200840e97c1",
+  "originalAssetHashesMatch": true,
+  "frozenTaskMatchesActualSelectedGatePin": true,
+  "sensitiveFindings": [],
+  "boundary": "Private original credentials/hash inspected only in memory; task source matches the actual changed-source direct-gate pin, while current task accurately advances the corrective checkpoint. Actual selected13assertions/4PNG plus independentordinarycleanup and10parentclosure; originalFAIL/full1retained."
+}

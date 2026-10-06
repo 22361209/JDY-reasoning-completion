@@ -1,0 +1,60 @@
+{
+  "taskId": "A223-R3",
+  "kind": "Actual one selected A58 parent/child closure",
+  "runId": "76b4252019334e28b9ed73d5b6bc745b",
+  "checkedAt": "2026-10-06T15:06:46.699290+00:00",
+  "baseHead": "42bc9ea2add93199fc4088f3583d3d5329525de9",
+  "planSha256": "119fe07e0550dabe5bd1c9da80f532aec78f76a532aaf039923510efd01784ac",
+  "parentResultSha256": "74c98403ac172a9c1eea35e20eccd0b65e5062961dbef15c8b60ca60d2f5755b",
+  "parentResultPath": "verification/regression-tier-full-only-a58-user-management-regression-latest.json",
+  "exitCode": 0,
+  "elapsedSeconds": 129.861651,
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "childCleanupProven": true,
+  "safeToContinue": true,
+  "allPassed": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanEnabled": true,
+  "actualWorkingTreeCleanVerified": true,
+  "sourcePinsUnchanged": true,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 0,
+  "parentA220FullRunsUsed": 1,
+  "expected": 1,
+  "passed": [
+    "scripts/a58-user-management-regression.mjs"
+  ],
+  "failed": [],
+  "unexecuted": [],
+  "diagnosticObservations": [
+    {
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputPolicy": "redacted-tail"
+    }
+  ],
+  "child": {
+    "runId": "18c7034ba76f4c3e98b818d0d68fba39",
+    "path": "verification/a58/18c7034ba76f4c3e98b818d0d68fba39/result.json",
+    "sha256": "d35676b2e678db0295170fc826458948da07020f1380d4892e3b7b243c013ccf",
+    "ok": true,
+    "failedPhase": null,
+    "assertions": 13,
+    "artifacts": 4,
+    "cleanupOk": true,
+    "recoveryRequired": false
+  },
+  "boundary": "Targeted actual result only; ordinary child identity closure is independently required, not implied by parent closure. Original A220 full 50PASS/1FAIL/121UNEXECUTED and full1/1 unchanged."
+}
