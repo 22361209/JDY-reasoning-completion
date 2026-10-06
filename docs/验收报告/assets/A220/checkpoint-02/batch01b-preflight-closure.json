@@ -1,0 +1,16 @@
+{
+  "taskId": "A220",
+  "batchId": "01b",
+  "runId": "7122533b6fa84b79b6e71655a477efae",
+  "checkedAt": "2026-10-06T01:04:37.521427+00:00",
+  "exitCode": 1,
+  "elapsedSeconds": 48.116684,
+  "businessEntriesExecuted": 0,
+  "reason": "Regression preflight failed: Regression backend was not built from the current workspace: running=048fb5a162bb08512ae3445d2a55e579b82aba065289980c8cec21c00fb60651, expected=2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+  "canonicalLockAbsent": true,
+  "parentPIDAbsent": true,
+  "finalParentResultPublished": false,
+  "recoveryErrorReported": false,
+  "sourceOrder": "regression-preflight fingerprint check at1644 precedes readSharedRegressionBaseline1673 and admin identity creation1896; runner preflight catch closes ledger and tombstone then releases lock.",
+  "next": "Refresh owned application runtime to current broad backend fingerprint; retain this failure and use a fresh attempt directory. No full consumed."
+}

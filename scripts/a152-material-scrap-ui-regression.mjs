@@ -72,7 +72,7 @@ contains(sources.reportProtocol, /F042\/F061 等纯数量报表不伪造 currenc
 contains(sources.actionRules, /列表页和单据详情页必须使用同一份生命周期能力口径/, "页面和列表必须复用统一生命周期动作口径");
 
 assert(occurrences(sources.backend, '"material-scrap-summary"') === 1, "后端必须精确登记一次 material-scrap-summary");
-contains(sources.backend, /PERMISSION = "production\.document\.audit"/, "F061 单据和统计必须复用 production.document.audit");
+contains(sources.backend, /PERMISSION = "production\.document\.read"/, "F061 统计必须使用 production.document.read 读取权限");
 contains(sources.backend, /WHERE scrap\.status = 'AUDITED'/, "统计事实只允许已审核材料报废单");
 contains(sources.backend, /requiredDateRange\("businessDate", PredicatePlacement\.FACT\)/, "日期必须在聚合前 FACT 层过滤");
 contains(sources.backend, /GROUP BY "workshopId", "productId", "unit"/, "报废数量必须按车间 UUID、商品 UUID 和单位快照分组");
@@ -102,7 +102,7 @@ contains(sources.test, /prepareExport\(MaterialScrapReportQuerySpec\.REPORT_KEY[
 contains(sources.test, /pageOne\.total\(\)\)\.isEqualTo\(21L\)[\s\S]*pageTwo\.rows\(\)\)\.hasSize\(1\)/, "测试必须覆盖 20+1 稳定分页");
 contains(sources.test, /"businessType", List\.of\("OTHER"\)[\s\S]*HttpStatus\.BAD_REQUEST/, "报表查询测试必须拒绝非法 businessType 过滤参数");
 contains(sources.test, /"currency", List\.of\("USD"\)/, "测试必须拒绝 quantity-only 报表的 currency 参数");
-contains(sources.test, /doThrow\(new ResponseStatusException\(HttpStatus\.FORBIDDEN[\s\S]*verify\(permissionService, atLeastOnce\(\)\)\.requirePermission\("production\.document\.audit"\)/, "测试必须执行并验证真实报表权限门禁");
+contains(sources.test, /doThrow\(new ResponseStatusException\(HttpStatus\.FORBIDDEN[\s\S]*verify\(permissionService, atLeastOnce\(\)\)\.requirePermission\("production\.document\.read"\)/, "测试必须执行并验证真实报表读取权限门禁");
 contains(sources.test, /dropDatabase\(settings, databaseName\)[\s\S]*databaseExists\(settings, databaseName\)\)\.isFalse\(\)/, "测试必须销毁隔离数据库并验证清理完成");
 
 contains(sources.form, /<StandardDocument/, "材料报废页面必须直接复用 StandardDocument");
@@ -199,7 +199,9 @@ for (const columns of [materialScrapHeaderColumns, materialScrapDetailColumns]) 
   excludes(columns, /field: "(?:currency|amount|unitPrice|taxInclusiveUnitPrice|priceTaxTotal|netWeight|grossWeight)"/, "材料报废列表不得落入金额、币种或重量通用列");
 }
 contains(sources.listPage, /"material-scrap-form-list": "materialScrap"/, "列表打开和生命周期动作必须路由到 materialScrap");
-contains(sources.listPage, /"material-scrap-form-list": "production\.document\.audit"/, "材料报废列表动作必须复用生产单据权限");
+contains(sources.listPage, /const documentPermissionTypeByListKey[\s\S]*"material-scrap-form-list": "materialScrap"/, "材料报废列表必须登记共享单据权限类型");
+contains(sources.listPage, /function hasListDocumentAction\(action: DocumentPermissionAction\)[\s\S]*const type = documentPermissionTypeByListKey\[props\.listKey\];[\s\S]*hasDocumentPermission\(session\.hasPermission, type, action\)/, "材料报废列表必须通过共享 helper 分别验证读取与具体写动作");
+contains(sources.listPage, /if \(documentPermissionTypeByListKey\[props\.listKey\]\) return hasListDocumentAction\("create"\)/, "材料报废列表录单必须优先校验 create，不能回退到旧 audit 映射");
 contains(sources.app, /import MaterialScrapForm from "\.\.\/modules\/production\/material-scrap\/MaterialScrapForm\.vue"/, "App 必须静态接入 MaterialScrapForm");
 contains(sources.app, /materialScrapSharedBusy,[\s\S]*resetMaterialScrapRuntime,[\s\S]*const materialScrapMutationInFlight = materialScrapSharedBusy;/, "App 必须直接观察跨 remount 的共享材料报废 busy");
 contains(sources.app, /materialScrapSharedDirty,[\s\S]*materialScrapSharedDirtyRevision,[\s\S]*watch\(materialScrapSharedDirty,[\s\S]*\{ flush: "sync" \}\)/, "App 必须常驻同步 module dirty 到固定材料报废页签，不能依赖组件 emit");
@@ -235,7 +237,11 @@ contains(openMaterialSource, /allowDuringPush: options\.materialScrapAllowDuring
 contains(openMaterialSource, /applyMaterialScrapSharedDetail\(currentMaterialScrapAccountSetKey\(\), detail, billNo, loadedMessage\)/, "锁等待期间即使 form unmount，也必须把匹配 billNo 的详情写入共享 runtime");
 excludes(openMaterialSource, /materialScrapFormRef\.value\?\.applyDetail/, "材料报废详情正确性不得依赖已挂载 form ref");
 excludes(openMaterialSource, /clearActiveDirty\(\)/, "材料报废异步打开不得误清当前其他表单 dirty");
-contains(sources.app, /async function applyMaterialScrapDocumentLock[\s\S]*acquireDocumentLock\("materialScrap", billNo\)[\s\S]*if \(!tab \|\| !isCurrent\(\)\)[\s\S]*releaseDocumentLock\("materialScrap", billNo\)/, "acquire 完成时页签已关闭或过期必须立即释放新锁");
+const scrapLockSource = sliceBetween(sources.app, "async function applyMaterialScrapDocumentLock(", "function applyLockStateToTab(", "必须能提取材料报废共享锁接线");
+contains(scrapLockSource, /const accessCurrent = captureDocumentAccess\("materialScrap"\);[\s\S]*return applyDocumentLock\(materialScrapTabId, "materialScrap", billNo, \(\) => accessCurrent\(\) && isCurrent\(\)\)/, "材料报废锁必须通过共享锁函数同时复验权限上下文和当前页签请求");
+const sharedLockSource = sliceBetween(sources.app, "async function applyDocumentLock(", "async function applyMaterialScrapDocumentLock(", "必须能提取共享单据锁实现");
+contains(sharedLockSource, /writable \? acquireDocumentLock\(type, billNo\) : fetchDocumentLockStatus\(type, billNo\)/, "只读用户只能查询锁状态，有写权限才允许取得编辑锁");
+contains(sharedLockSource, /if \(!tab \|\| !isCurrent\(\)\) \{[\s\S]*if \(writable && lock\.ok && lock\.data && !lock\.data\.readOnly[\s\S]*ownerContext === JSON\.stringify\(\[session\.masterDataSessionKey\.value, session\.accountSetId\.value \|\| session\.accountSetCode\.value\]\)[\s\S]*documentAcquireSerials\.get\(acquireKey\) === acquireSerial\) \{[\s\S]*await releaseDocumentLock\(type, billNo\);[\s\S]*return false;/, "页签关闭或请求过期必须释放本登录账套尚未被更新获取取代的自有新锁，不释放状态查询或其他上下文的锁");
 contains(sources.app, /restoreReleasedMaterialScrapLock[\s\S]*applyMaterialScrapDocumentLock\(previousLockBillNo[\s\S]*restoredTab\.dirty = snapshot\.dirty/, "旧锁补偿恢复后必须保留原脏页标记");
 const switchSource = sliceBetween(sources.app, "async function requestAccountSetSwitch(", "function applyAccountSetSummary(", "必须能提取账套切换 guard");
 contains(switchSource, /materialScrapMutationInFlight\.value[\s\S]*materialScrapReplacementInFlight\.value[\s\S]*materialScrapPushInFlight\.value[\s\S]*materialScrapOverrideInFlight\.value[\s\S]*完成前不能切换账套/, "材料报废 mutation、replacement、push 或强制解锁期间必须在请求前拒绝切账套");
@@ -245,7 +251,7 @@ contains(sources.app, /function applyAccountSetSummary[\s\S]*materialScrapOpenRe
 
 assert(occurrences(sources.report, 'entryId: "material-scrap-summary"') === 1, "前端必须精确配置一次 F061 entryId");
 assert(occurrences(sources.report, 'reportKey: "material-scrap-summary"') === 1, "前端必须精确配置一次 F061 reportKey");
-contains(sources.report, /permission: "production\.document\.audit"/, "前端报表必须复用生产单据权限");
+contains(sources.report, /permission: "production\.document\.read"/, "前端报表必须使用生产单据读取权限");
 contains(sources.report, /groupKeys: \["unit"\][\s\S]*valueKeys: \["scrapQty"\]/, "浏览器只能展示服务端按单位返回的数量 totals");
 excludes(sources.report, /\bcurrency\s*:|key:\s*"(?:amount|cost|priceTaxTotal)"|title:\s*"(?:金额|成本|含税金额)"/, "F061 前端报表不得伪造币种、金额或成本");
 contains(sources.registry, /import \{ materialScrapReport \} from "\.\/materialScrapReport";/, "共享 registry 必须 runtime import F061 definition");
@@ -254,9 +260,9 @@ const importGraph = assertReportImportGraph(rootDir);
 assert(importGraph.domainConfigs.includes(paths.report), "共享 report import graph 必须覆盖 F061 definition");
 
 assert(occurrences(sources.catalog, 'id: "material-scrap-form"') === 1, "catalog 必须精确发布一个材料报废单入口");
-contains(sources.catalog, /\{ id: "material-scrap-form", label: "材料报废单", module: "生产管理", mode: "form", queryable: true, dirty: true, permission: "production\.document\.audit" \}/, "材料报废单 catalog 必须使用真实 form、dirty 与精确生产权限");
+contains(sources.catalog, /\{ id: "material-scrap-form", label: "材料报废单", module: "生产管理", mode: "form", queryable: true, dirty: true, permission: "production\.document\.read" \}/, "材料报废单 catalog 必须使用真实 form、dirty 与精确生产读取权限");
 assert(occurrences(sources.catalog, 'id: "material-scrap-summary"') === 1, "catalog 必须精确发布一个材料报废统计入口");
-contains(sources.catalog, /\{ id: "material-scrap-summary", label: "材料报废统计", module: "生产管理", mode: "report", queryable: true, permission: "production\.document\.audit" \}/, "材料报废统计 catalog 必须使用真实 report 与精确生产权限");
+contains(sources.catalog, /\{ id: "material-scrap-summary", label: "材料报废统计", module: "生产管理", mode: "report", queryable: true, permission: "production\.document\.read" \}/, "材料报废统计 catalog 必须使用真实 report 与精确生产读取权限");
 excludes(sources.catalog, /id: ["']scrap-report["']/, "A152 不得复活旧 scrap-report fallback");
 
 mkdirSync(verificationDir, { recursive: true });

@@ -130,12 +130,12 @@ class MaterialScrapReportQueryIntegrationTest {
             assertFilters(service, "TENANT");
 
             doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN, "forbidden"))
-                .when(permissionService).requirePermission("production.document.audit");
+                .when(permissionService).requirePermission("production.document.read");
             assertThatThrownBy(() -> service.query(MaterialScrapReportQuerySpec.REPORT_KEY, dateQuery("2026-07-14")))
                 .isInstanceOfSatisfying(ResponseStatusException.class, failure ->
                     assertThat(failure.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN)
                 );
-            verify(permissionService, atLeastOnce()).requirePermission("production.document.audit");
+            verify(permissionService, atLeastOnce()).requirePermission("production.document.read");
             try (var files = Files.list(exportDirectory)) {
                 assertThat(files).isEmpty();
             }

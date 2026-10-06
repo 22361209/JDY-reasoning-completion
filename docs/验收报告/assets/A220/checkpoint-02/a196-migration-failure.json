@@ -1,0 +1,124 @@
+{
+  "ok": false,
+  "token": "82bd86548147",
+  "database": "jdy_a196_fresh_82bd86548147",
+  "assertions": [],
+  "migrations": [],
+  "processes": [
+    {
+      "pass": 1,
+      "pid": 32754,
+      "port": 56164,
+      "registered": true,
+      "stopped": true,
+      "forcedKill": false,
+      "healthy": false,
+      "logPath": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/migration-1.log",
+      "fingerprint": "cc464ba7f71891aa35833c59e78dae8c0564805858bd6470fcf9a42f5553e209"
+    }
+  ],
+  "cleanup": false,
+  "cleanupEvidence": {
+    "creationConfirmed": true,
+    "creationDurable": true,
+    "markerConfirmed": true,
+    "createOutcomeUncertain": false,
+    "dropAttempted": false,
+    "dropOutcomeUncertain": false,
+    "databaseRemoved": false,
+    "processUncertain": false,
+    "healthUncertain": true,
+    "pendingHealth": 0,
+    "allProcessesStopped": true,
+    "redis": [],
+    "recoveryFailed": false,
+    "databaseOid": "1561147",
+    "ownershipMarkerSha256": "fffbedbfdf713450019afcecdab653ac3baaa5d41754c6a96b760a2cb5996628"
+  },
+  "failures": [
+    {
+      "phase": "migration-1-start",
+      "code": "A196_R14_FAILURE",
+      "status": null,
+      "signal": null
+    },
+    {
+      "phase": "owned-resource-cleanup",
+      "code": "A196_R14_CLEANUP_UNSAFE",
+      "status": null,
+      "signal": null
+    }
+  ],
+  "recoveryRequired": true,
+  "privateArtifacts": [
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0000-intent-before-source.json",
+      "sha256": "b0b3e192abd77758d894758280010d25a46eb6392d250c308a5bb278ddf3e2b7",
+      "bytes": 893
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0001-empty-baseline.json",
+      "sha256": "a112a646e446e22520550838401d6dfd63836386113863bde94861801197d22b",
+      "bytes": 44252
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0002-creation-intent.json",
+      "sha256": "423e705873f923abd55b3e75aee434752e02c3d8e2c0eeeed26eebd49f7b7903",
+      "bytes": 44041
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0003-created-oid-before-marker.json",
+      "sha256": "890a8560247ae30b1d07dc89ec7289a155f7f332254de02ebcf5701815df5941",
+      "bytes": 44156
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0004-ownership-confirmed.json",
+      "sha256": "1ea340b3cefe55cf71c69c9648b718454c85b1995f90c7b62f5305cd7cef864e",
+      "bytes": 44178
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0005-migration-1-launch-intent.json",
+      "sha256": "52b5763125e4442010ee27b61316560cbea585fe30512214f9a5295ff05fd048",
+      "bytes": 44363
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0006-migration-1-registered.json",
+      "sha256": "f9159bdd45d1b350af6f8b3fad403ac70782813dca04f0537facd0089429be88",
+      "bytes": 44524
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0007-before-cleanup.json",
+      "sha256": "762aadd1105e44786426083760fb0f67420846b458a7d50116de75dd8ff941e8",
+      "bytes": 46581
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/migration-1.log",
+      "bytes": 47837,
+      "sha256": "a168a85fb8bbb4b64fab571dff866a492206eba2e65922911fe340b16e0e3a53"
+    },
+    {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147/0008-final-state.json",
+      "sha256": "2328561805980ee540c65a33e7b944472044d1bf829adeb44897455f76ee9557",
+      "bytes": 51975
+    }
+  ],
+  "limits": [
+    "dropdb addresses a name after a separate OID/owner/marker readback; this is not an atomic server-side OID CAS. Isolation also relies on the parent exclusive regression lease and random database name.",
+    "The launch fingerprint binds the run and source manifest; its health echo alone does not prove arbitrary compiled class equivalence."
+  ],
+  "startedAt": "2026-10-06T01:35:41.230Z",
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a210-r14-82bd86548147"
+  },
+  "source": {
+    "sha256": "398fcf6fa6cc14dd8ef899020ebd251659c02622f7488336bb7235fdc01c4127",
+    "files": 136,
+    "scriptSha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d"
+  },
+  "artifacts": {
+    "result": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a196-migration/82bd86548147/result.json",
+    "fixedResult": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a196-password-migration-regression.json"
+  },
+  "generatedAt": "2026-10-06T01:36:17.751Z",
+  "signal": null
+}

@@ -1,0 +1,212 @@
+{
+  "taskId": "A208",
+  "runId": "25177a38fdb979ce8a711596536b47b0",
+  "phase": "formal",
+  "identity": {
+    "gitHead": "4d913e0e88d315b7d35a9599fb338f1a78472c0d",
+    "sourceSha256": "41c7a41e15163c4c18cf927b40b82aafd74941edb54e6330aeaa2db29edc8d3c",
+    "sourceFileCount": 1041,
+    "backendFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+    "runnerSha256": "6d78096368b22a8e963e19d134ad298c49c469335ccdb8d9b93e2dbeb051cbac"
+  },
+  "startedAt": "2026-10-06T01:24:28.708Z",
+  "completedAt": "2026-10-06T01:33:41.430Z",
+  "injectionReached": false,
+  "failures": [
+    {
+      "name": "TimeoutError",
+      "message": "page.goto: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:55721/\", waiting until \"domcontentloaded\"\u001b[22m\n"
+    }
+  ],
+  "resource": {
+    "runId": "25177a38fdb979ce8a711596536b47b0",
+    "phase": "formal",
+    "database": "jdy_a208_fresh_9c4741a64aba",
+    "databaseOid": "1555344",
+    "ownerMarker": "A208:25177a38fdb979ce8a711596536b47b0:formal:9c4741a64aba",
+    "redisPrefix": "jdy:a208:9c4741a64aba:",
+    "seeded": true,
+    "inputSha256": "4c3c970457b5e9f6a5ae136df6b5839c08ebe38927018c5238098a1663a45da3",
+    "bootstrapSessions": [
+      {
+        "purpose": "bootstrap",
+        "cookieSha256": "d96b76999d03af369f5102fe2d381bf7f11cb4d0cc1504ccf506fabc2efb2f14",
+        "authenticatedAfterLogout": false
+      }
+    ],
+    "closed": true,
+    "cleanup": {
+      "database": 0,
+      "redis": 0,
+      "sessions": 0,
+      "processes": 0,
+      "residue": 0,
+      "deletedOwnedRedisKeys": 0,
+      "databaseOid": "1555344",
+      "sessionsBeforeCleanup": 0,
+      "explicitSessionClosureVerified": true,
+      "ok": true
+    }
+  },
+  "cleanup": {
+    "database": 0,
+    "redis": 0,
+    "sessions": 0,
+    "processes": 0,
+    "residue": 0,
+    "deletedOwnedRedisKeys": 0,
+    "databaseOid": "1555344",
+    "sessionsBeforeCleanup": 0,
+    "explicitSessionClosureVerified": true,
+    "ok": true
+  },
+  "browser": {
+    "diagnostics": {
+      "consoleErrors": [],
+      "pageErrors": [],
+      "requestFailures": []
+    },
+    "proxy": {
+      "origin": "http://127.0.0.1:55721",
+      "backendOrigin": "http://127.0.0.1:55330",
+      "frontendOrigin": "http://127.0.0.1:5173",
+      "apiRequests": 2,
+      "assetRequests": 68,
+      "rejectedRequests": 0,
+      "adjustmentRequests": 0,
+      "upstreamErrors": 0,
+      "hmrConnections": 1,
+      "transportRequestCount": 71,
+      "upstreamDiagnostics": [],
+      "upstreamDiagnosticsDropped": 0,
+      "responseDrainsStarted": 1,
+      "responseDrainsCompleted": 1,
+      "proxyClosing": true,
+      "transportClosure": {
+        "observed": 149,
+        "closed": 149,
+        "pending": 0,
+        "pendingKinds": {}
+      }
+    },
+    "navigationDiagnostics": [
+      {
+        "role": "admin",
+        "viewport": "1366x768",
+        "startedAt": "2026-10-06T01:32:12.020Z",
+        "firstDocumentResponse": {
+          "receivedAt": "2026-10-06T01:32:22.363Z",
+          "status": 200,
+          "origin": "http://127.0.0.1:55721",
+          "pathname": "/"
+        },
+        "domContentLoadedAt": null,
+        "gotoResponseStatus": null,
+        "completedAt": null,
+        "failedAt": "2026-10-06T01:32:34.751Z",
+        "pendingRequestCount": 12,
+        "pendingRequests": [
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/styles/base.css",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/node_modules/.vite/deps/chunk-PXG64RU4.js",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/app/featureScope.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/app/documentModel.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/modules/catalog.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/components/DataListPage.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/modules/master-data/useMasterDataMaintenance.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/components/report/ReportQueryPage.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/components/fields/fieldOptions.ts",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/modules/inventory/other-stock-out/OtherStockOutForm.vue",
+            "method": "GET"
+          },
+          {
+            "origin": "http://127.0.0.1:55721",
+            "pathname": "/src/modules/inventory/stock-count/StockCountForm.vue",
+            "method": "GET"
+          }
+        ],
+        "pendingRequestsTruncated": false
+      }
+    ],
+    "cleanup": {
+      "browserClosed": true,
+      "proxyClosed": true,
+      "contextsOpened": 1,
+      "contextsClosed": 1,
+      "downloads": [],
+      "profiles": [
+        {
+          "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/playwright_chromiumdev_profile-UeM6Vk",
+          "device": 16777230,
+          "inode": 146240203,
+          "removed": true
+        }
+      ],
+      "logouts": [
+        {
+          "role": "admin",
+          "viewport": "1366x768",
+          "authenticated": false,
+          "status": null,
+          "sessionStatus": 200,
+          "wasAuthenticated": false,
+          "via": "cleanup-api"
+        }
+      ],
+      "temporaryFilesRemaining": 0
+    },
+    "summary": {},
+    "catalogCounts": [],
+    "reportCounts": {
+      "sales-detail": 0,
+      "sales-summary": 0,
+      "sales-order-tracking": 0,
+      "receivable-detail": 0,
+      "receivable-summary": 0,
+      "payable-detail": 0,
+      "payable-summary": 0
+    }
+  }
+}

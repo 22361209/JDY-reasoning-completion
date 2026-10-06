@@ -9,12 +9,12 @@ import { loginAs } from "./regression-auth.mjs";
 const FRONTEND = "http://127.0.0.1:5173";
 export const A208_VIEWPORTS = Object.freeze([{ width: 1366, height: 768 }, { width: 1920, height: 1080 }]);
 export const A208_ENTRIES = Object.freeze([
-  ["sales-detail", "销售管理", "sales.order.audit", "report"],
-  ["sales-summary", "销售管理", "sales.order.audit", "report"],
-  ["sales-order-tracking", "销售管理", "sales.order.audit", "report"],
+  ["sales-detail", "销售管理", "sales.order.read", "report"],
+  ["sales-summary", "销售管理", "sales.order.read", "report"],
+  ["sales-order-tracking", "销售管理", "sales.order.read", "report"],
   ["inventory-movement-detail", "库存管理", "inventory.stock.view", "report"],
-  ["material-scrap-form", "生产管理", "production.document.audit", "form"],
-  ["material-scrap-summary", "生产管理", "production.document.audit", "report"],
+  ["material-scrap-form", "生产管理", "production.document.read", "form"],
+  ["material-scrap-summary", "生产管理", "production.document.read", "report"],
   ["receivable-detail", "应收应付", "finance.report.view", "report"],
   ["receivable-summary", "应收应付", "finance.report.view", "report"],
   ["payable-detail", "应收应付", "finance.report.view", "report"],

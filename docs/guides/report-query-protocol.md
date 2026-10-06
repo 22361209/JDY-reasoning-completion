@@ -17,15 +17,15 @@
 
 | report key | 功能 | 真实来源 | 首版权限 |
 | --- | --- | --- | --- |
-| `sales-detail` | F029 销售明细 | 有效销售出库（AUDITED/legacy RED_REVERSED）与已审核销售退货头行 | `sales.order.audit` |
-| `sales-summary` | F029 销售汇总 | 与销售明细相同的共享查询定义 | `sales.order.audit` |
-| `sales-order-tracking` | F029 销售订单跟踪 | 已审核销售订单行及真实下游数量 | `sales.order.audit` |
+| `sales-detail` | F029 销售明细 | 有效销售出库（AUDITED/legacy RED_REVERSED）与已审核销售退货头行 | `sales.order.read` |
+| `sales-summary` | F029 销售汇总 | 与销售明细相同的共享查询定义 | `sales.order.read` |
+| `sales-order-tracking` | F029 销售订单跟踪 | 已审核销售订单行及真实下游数量 | `sales.order.read` |
 | `inventory-movement-detail` | F042 商品收发明细 | `inv_stock_txn` + 主数据快照/来源定位 | `inventory.stock.view` |
 | `receivable-detail` | F091 应收明细 | 销售出库过账生命周期 AR 正负事实、A141 收款核销/反审核、A142 finance allocation 冲应收及待退款状态 | `finance.report.view` |
 | `receivable-summary` | F091 应收汇总 | 与应收明细相同的共享查询定义 | `finance.report.view` |
 | `payable-detail` | F091 应付明细 | 正式采购/退货过账 AP 正负事实、A141 付款核销/反审核 | `finance.report.view` |
 | `payable-summary` | F091 应付汇总 | 与应付明细相同的共享查询定义 | `finance.report.view` |
-| `material-scrap-summary` | F061 材料报废统计 | 已审核正式材料报废单 | `production.document.audit` |
+| `material-scrap-summary` | F061 材料报废统计 | 已审核正式材料报废单 | `production.document.read` |
 
 首版严格复用项目现有粗粒度权限，避免只为报表另造角色语义。report key→权限映射必须在后端 registry/state guard 中精确登记；查询和引出在任何 JDBC 业务读取前执行同一权限检查，前端 catalog 隐藏不能代替 403。
 

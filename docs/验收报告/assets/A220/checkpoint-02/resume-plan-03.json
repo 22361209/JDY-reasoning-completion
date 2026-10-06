@@ -1,0 +1,1536 @@
+{
+  "taskId": "A220",
+  "state": "READY_REMAINING_62_AFTER_SAFE_RUNTIME02_FAILURE",
+  "resumedAt": "2026-10-06T01:15:48.061248+00:00",
+  "headAtResume": "4d913e0e88d315b7d35a9599fb338f1a78472c0d",
+  "currentTaskSHA": "92f20542d319416bba218b4a8191bb803174e3998767e67cdd0eb2e7233e2d4a",
+  "originalMachinePlanSHA": "0a797ea48b788712ef0d654c9f7ad853d67e5b495c493c687f3dc48f19b9e6d4",
+  "originalAreaPlanSHA": "7d75b2e4a3560503a97b6ad3cce815295a14e5dd9d80216c4b03df952bde3963",
+  "manifestSHA": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+  "batches": [
+    {
+      "id": "01c",
+      "tier": "area:security",
+      "count": 8,
+      "scripts": [
+        "scripts/a152-material-scrap-ui-regression.mjs",
+        "scripts/a153-6e-closure-regression.mjs",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a196-password-security-regression.mjs",
+        "scripts/a196-password-migration-regression.mjs",
+        "scripts/a199-backup-restore-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a202-backup-location-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:security",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a152-material-scrap-ui-regression.mjs",
+        "--only",
+        "scripts/a153-6e-closure-regression.mjs",
+        "--only",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "--only",
+        "scripts/a196-password-security-regression.mjs",
+        "--only",
+        "scripts/a196-password-migration-regression.mjs",
+        "--only",
+        "scripts/a199-backup-restore-regression.mjs",
+        "--only",
+        "scripts/a200-material-return-regression.mjs",
+        "--only",
+        "scripts/a202-backup-location-regression.mjs"
+      ],
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    },
+    {
+      "id": "02",
+      "tier": "area:sales",
+      "count": 11,
+      "scripts": [
+        "scripts/a20-entry-name-spec-paste-regression.mjs",
+        "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+        "scripts/a92-sales-document-fields-regression.mjs",
+        "scripts/a98-line-level-source-regression.mjs",
+        "scripts/a100-purchase-direct-push-regression.mjs",
+        "scripts/a103-price-memory-regression.mjs",
+        "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "scripts/a126-sales-daily-usability-regression.mjs",
+        "scripts/a149-sales-report-regression.mjs",
+        "scripts/a186-selector-bom-regression.mjs",
+        "scripts/a198-database-pagination-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:sales",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a20-entry-name-spec-paste-regression.mjs",
+        "--only",
+        "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+        "--only",
+        "scripts/a92-sales-document-fields-regression.mjs",
+        "--only",
+        "scripts/a98-line-level-source-regression.mjs",
+        "--only",
+        "scripts/a100-purchase-direct-push-regression.mjs",
+        "--only",
+        "scripts/a103-price-memory-regression.mjs",
+        "--only",
+        "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+        "--only",
+        "scripts/a126-sales-daily-usability-regression.mjs",
+        "--only",
+        "scripts/a149-sales-report-regression.mjs",
+        "--only",
+        "scripts/a186-selector-bom-regression.mjs",
+        "--only",
+        "scripts/a198-database-pagination-regression.mjs"
+      ],
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "state": "PENDING_NOT_EXECUTED_BY_THIS_CONVERSION",
+      "manifestSelectionValid": true,
+      "oneOnlyFlagPerScript": true,
+      "selectedOrderMatchesRunner": true,
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    },
+    {
+      "id": "03",
+      "tier": "area:purchase",
+      "count": 9,
+      "scripts": [
+        "scripts/a116-production-plan-pushdown-regression.mjs",
+        "scripts/a116b-production-source-chain-regression.mjs",
+        "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+        "scripts/a162-purchase-publication-regression.mjs",
+        "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "scripts/a172-purchase-planning-concurrency-regression.mjs",
+        "scripts/a176-purchase-plan-order-closure-regression.mjs",
+        "scripts/a219-purchase-return-replenishment-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:purchase",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a116-production-plan-pushdown-regression.mjs",
+        "--only",
+        "scripts/a116b-production-source-chain-regression.mjs",
+        "--only",
+        "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+        "--only",
+        "scripts/a162-purchase-publication-regression.mjs",
+        "--only",
+        "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+        "--only",
+        "scripts/a170-multilevel-production-procurement-regression.mjs",
+        "--only",
+        "scripts/a172-purchase-planning-concurrency-regression.mjs",
+        "--only",
+        "scripts/a176-purchase-plan-order-closure-regression.mjs",
+        "--only",
+        "scripts/a219-purchase-return-replenishment-regression.mjs"
+      ],
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "state": "PENDING_NOT_EXECUTED_BY_THIS_CONVERSION",
+      "manifestSelectionValid": true,
+      "oneOnlyFlagPerScript": true,
+      "selectedOrderMatchesRunner": true,
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    },
+    {
+      "id": "04",
+      "tier": "area:inventory",
+      "count": 13,
+      "scripts": [
+        "scripts/a87-stock-transfer-regression.mjs",
+        "scripts/a88-stock-count-regression.mjs",
+        "scripts/a88-stock-count-gain-regression.mjs",
+        "scripts/a88-stock-count-loss-regression.mjs",
+        "scripts/a101-stock-alert-regression.mjs",
+        "scripts/a139-list-fail-closed-regression.mjs",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "scripts/a184-a166-usability-regression.mjs",
+        "scripts/a186-production-output-regression.mjs",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "scripts/a214-opening-activation-regression.mjs",
+        "scripts/a215-stock-count-baseline-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:inventory",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a87-stock-transfer-regression.mjs",
+        "--only",
+        "scripts/a88-stock-count-regression.mjs",
+        "--only",
+        "scripts/a88-stock-count-gain-regression.mjs",
+        "--only",
+        "scripts/a88-stock-count-loss-regression.mjs",
+        "--only",
+        "scripts/a101-stock-alert-regression.mjs",
+        "--only",
+        "scripts/a139-list-fail-closed-regression.mjs",
+        "--only",
+        "scripts/a147-inventory-source-trace-migration-regression.mjs",
+        "--only",
+        "scripts/a184-a166-usability-regression.mjs",
+        "--only",
+        "scripts/a186-production-output-regression.mjs",
+        "--only",
+        "scripts/a187-standard-document-header-remark-regression.mjs",
+        "--only",
+        "scripts/a211-product-master-usability-regression.mjs",
+        "--only",
+        "scripts/a214-opening-activation-regression.mjs",
+        "--only",
+        "scripts/a215-stock-count-baseline-regression.mjs"
+      ],
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "state": "PENDING_NOT_EXECUTED_BY_THIS_CONVERSION",
+      "manifestSelectionValid": true,
+      "oneOnlyFlagPerScript": true,
+      "selectedOrderMatchesRunner": true,
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    },
+    {
+      "id": "05",
+      "tier": "area:production",
+      "count": 14,
+      "scripts": [
+        "scripts/a40-production-document-pdf-regression.mjs",
+        "scripts/a46-document-print-template-regression.mjs",
+        "scripts/a53-production-red-source-print-regression.mjs",
+        "scripts/a64-production-red-source-ui-regression.mjs",
+        "scripts/a114-production-plan-snapshot-regression.mjs",
+        "scripts/a118-outsourcing-chain-regression.mjs",
+        "scripts/a151-material-scrap-migration-regression.mjs",
+        "scripts/a167-production-multi-model-chain-regression.mjs",
+        "scripts/a168-production-plan-entry-ux-regression.mjs",
+        "scripts/a188-production-line-remark-regression.mjs",
+        "scripts/a197-kit-analysis-regression.mjs",
+        "scripts/a216-selective-issue-task-quantity-regression.mjs",
+        "scripts/a217-partial-completion-material-return-regression.mjs",
+        "scripts/a218-task-net-material-demand-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:production",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a40-production-document-pdf-regression.mjs",
+        "--only",
+        "scripts/a46-document-print-template-regression.mjs",
+        "--only",
+        "scripts/a53-production-red-source-print-regression.mjs",
+        "--only",
+        "scripts/a64-production-red-source-ui-regression.mjs",
+        "--only",
+        "scripts/a114-production-plan-snapshot-regression.mjs",
+        "--only",
+        "scripts/a118-outsourcing-chain-regression.mjs",
+        "--only",
+        "scripts/a151-material-scrap-migration-regression.mjs",
+        "--only",
+        "scripts/a167-production-multi-model-chain-regression.mjs",
+        "--only",
+        "scripts/a168-production-plan-entry-ux-regression.mjs",
+        "--only",
+        "scripts/a188-production-line-remark-regression.mjs",
+        "--only",
+        "scripts/a197-kit-analysis-regression.mjs",
+        "--only",
+        "scripts/a216-selective-issue-task-quantity-regression.mjs",
+        "--only",
+        "scripts/a217-partial-completion-material-return-regression.mjs",
+        "--only",
+        "scripts/a218-task-net-material-demand-regression.mjs"
+      ],
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "state": "PENDING_NOT_EXECUTED_BY_THIS_CONVERSION",
+      "manifestSelectionValid": true,
+      "oneOnlyFlagPerScript": true,
+      "selectedOrderMatchesRunner": true,
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    },
+    {
+      "id": "06",
+      "tier": "area:lifecycle",
+      "count": 2,
+      "scripts": [
+        "scripts/a95-lifecycle-workbench-regression.mjs",
+        "scripts/a104-document-lock-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:lifecycle",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a95-lifecycle-workbench-regression.mjs",
+        "--only",
+        "scripts/a104-document-lock-regression.mjs"
+      ],
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "state": "PENDING_NOT_EXECUTED_BY_THIS_CONVERSION",
+      "manifestSelectionValid": true,
+      "oneOnlyFlagPerScript": true,
+      "selectedOrderMatchesRunner": true,
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    },
+    {
+      "id": "07",
+      "tier": "area:print",
+      "count": 2,
+      "scripts": [
+        "scripts/a38-document-pdf-output-regression.mjs",
+        "scripts/a39-core-document-pdf-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:print",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a38-document-pdf-output-regression.mjs",
+        "--only",
+        "scripts/a39-core-document-pdf-regression.mjs"
+      ],
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "state": "PENDING_NOT_EXECUTED_BY_THIS_CONVERSION",
+      "manifestSelectionValid": true,
+      "oneOnlyFlagPerScript": true,
+      "selectedOrderMatchesRunner": true,
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    },
+    {
+      "id": "08",
+      "tier": "area:system",
+      "count": 3,
+      "scripts": [
+        "scripts/a119-account-set-switch-ui-regression.mjs",
+        "scripts/a119-full-isolation-regression.mjs",
+        "scripts/a140-employee-financial-account-regression.mjs"
+      ],
+      "argv": [
+        "node",
+        "scripts/run-regression-tier.mjs",
+        "area:system",
+        "--continue-on-failure",
+        "--only",
+        "scripts/a119-account-set-switch-ui-regression.mjs",
+        "--only",
+        "scripts/a119-full-isolation-regression.mjs",
+        "--only",
+        "scripts/a140-employee-financial-account-regression.mjs"
+      ],
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+      "state": "PENDING_NOT_EXECUTED_BY_THIS_CONVERSION",
+      "manifestSelectionValid": true,
+      "oneOnlyFlagPerScript": true,
+      "selectedOrderMatchesRunner": true,
+      "continueOrdinaryFailureAfterOwnedCleanup": true
+    }
+  ],
+  "necessaryUnique": 97,
+  "remainingUnique": 62,
+  "roleAlreadyPassed": {
+    "script": "scripts/a220-document-role-regression.mjs",
+    "parentRunId": "94eab217f400470789e798854f061741",
+    "childToken": "4c91ece72979ab5e",
+    "childSHA": "8ee957266d02f79def04b0b7f2e5394b1efc5bf1177b06ccca4bd9618cd4eed8",
+    "parentSHA": "69092ce55928d56fccae3b639aed0420a844bc405c5b992e98e2ee5aebe3161b",
+    "sourcePins": [
+      {
+        "path": "scripts/a220-document-role-regression.mjs",
+        "sha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b"
+      },
+      {
+        "path": "scripts/helpers/regression-auth.mjs",
+        "sha256": "bdf5a87e6e5647478a9f5e6fda56fbcac76e2e7815f81611216d06bcdea90ecd"
+      },
+      {
+        "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+        "sha256": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8"
+      },
+      {
+        "path": "scripts/helpers/regression-preflight.mjs",
+        "sha256": "b18a782e9db5c56af2c86f57fce1394a238e5ffc445a4faa69a054ecac2f4bbf"
+      },
+      {
+        "path": "frontend/src/app/documentPermissions.ts",
+        "sha256": "3e62967abe6975b504472512950b7629f37c5e6572683addb8d3156b8c3e5414"
+      },
+      {
+        "path": "frontend/src/app/App.vue",
+        "sha256": "20623050d59c76b7261486f54e3b7d97d292a0ca4a06b0d19771ec61efbcf0b6"
+      },
+      {
+        "path": "frontend/src/components/StandardDocument.vue",
+        "sha256": "d8db06d52eed95b5acbdfaccbdfd00902a2f11a998f7f11ac7c9251717102b23"
+      },
+      {
+        "path": "frontend/src/components/DocumentForm.vue",
+        "sha256": "2d785a9a1c549cb9e9fa2b25939bf8c4d54870788a185d394b016d0fce18acf5"
+      },
+      {
+        "path": "frontend/src/components/DataListPage.vue",
+        "sha256": "76c361841e90b996ce701a45f89e766abbba6508e72a310dc44807168da361da"
+      },
+      {
+        "path": "frontend/src/modules/documents/useDocumentModule.ts",
+        "sha256": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2"
+      },
+      {
+        "path": "frontend/src/modules/shell/useShellSession.ts",
+        "sha256": "b10a18cfa91ac777aa66d5cd643449f247a3e2876fe36bf7a6648df176ed26ed"
+      },
+      {
+        "path": "frontend/src/modules/system/permission/PermissionMatrixPage.vue",
+        "sha256": "c62ba39ca041979daaf37d9d8cc9d53075bd1e8390f6d3b487faf44492133a4f"
+      },
+      {
+        "path": "frontend/src/modules/system/permission/usePermissionMatrixPage.ts",
+        "sha256": "88ca8719ce3926f021e4d111fcd597d5aa45bfac318eee37e62e19478aeaa769"
+      },
+      {
+        "path": "frontend/src/services/documentApi.ts",
+        "sha256": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b"
+      },
+      {
+        "path": "frontend/src/modules/sales/sales-order/SalesOrderForm.vue",
+        "sha256": "b42e19691946e10f58a88cc8a0973d6253b6892706cdea4404c3b13aa8f21298"
+      },
+      {
+        "path": "frontend/src/modules/purchase/purchase-order/PurchaseOrderForm.vue",
+        "sha256": "d4f3161e526b691f72799e50312470d26311b86d62451ca4c259c69c1e8d3eb3"
+      },
+      {
+        "path": "frontend/src/modules/inventory/other-stock-in/OtherStockInForm.vue",
+        "sha256": "66eedbc6e17cb91a511f3fea73e6ac6c0dd3fdc0a29a33dfa358a23887932cd4"
+      },
+      {
+        "path": "frontend/src/modules/production/material-issue/MaterialIssueForm.vue",
+        "sha256": "98147c3cf060fa239ba8f89c11648d5a9a1441d01cddc359eac6e602c45912ca"
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentPermissionPolicy.java",
+        "sha256": "55f090b30284501daa1bb26063d52450371de2653d1f827e5a0f983c3f3089c8"
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/shared/api/BillLifecycleController.java",
+        "sha256": "5a10d502fdd0473861afc831c8c2434d9c81daf6d614d43f809eaf467132cdff"
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/system/api/RolePermissionController.java",
+        "sha256": "5dbe826b2b2f7cab009f3f4d88326c9de44dbad6ebf77632d413a0905f7b471c"
+      },
+      {
+        "path": "backend/src/main/java/com/jdy/erp/system/security/PermissionGuardInterceptor.java",
+        "sha256": "d5250653612d0cc08a2a776301b20b6bbcff07544ace7b2cc480b383450c2faa"
+      }
+    ]
+  },
+  "currentScriptPins": [
+    {
+      "path": "scripts/a2-a7-multiline-regression.mjs",
+      "sha256": "608b91e6cf71a35b0949df017a55e3221d593a26e7fe1f878d1e0dc2dd925282"
+    },
+    {
+      "path": "scripts/a9-partial-pushdown-regression.mjs",
+      "sha256": "5bd3aa07f4da0507784e2cde9618d26e1c5e4fc7af745965fe08d60d4c1440b8"
+    },
+    {
+      "path": "scripts/a10-entry-efficiency-regression.mjs",
+      "sha256": "c156ca586bee5e1e4e405223cdad6a746d8c6332cac9ac5f091ab512e905dd5a"
+    },
+    {
+      "path": "scripts/a11-push-confirm-regression.mjs",
+      "sha256": "38b588e2f184cfc32336d63c15ac588500082a9ace9ebd0f5dd81e3b7c8118a9"
+    },
+    {
+      "path": "scripts/a12-execution-columns-regression.mjs",
+      "sha256": "cff3ce8a2f660c673acbb711a99841b50c1033ebace9bc08ac7f5d189f9232c9"
+    },
+    {
+      "path": "scripts/a13-entry-row-reorder-regression.mjs",
+      "sha256": "4842babbbed75977e6fd8cf3138754f3383690f7369817d726d4e44f9b187143"
+    },
+    {
+      "path": "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "sha256": "11e66fb6e581cd823f545fe76099a265347b98f2062a675d47a3e3f1f5aeb4c0"
+    },
+    {
+      "path": "scripts/a15-source-trace-regression.mjs",
+      "sha256": "6a122c14045223891436b8b0bc3de33b152d6ad928c3e8afc83ebef2e412cbde"
+    },
+    {
+      "path": "scripts/a16-source-line-trace-regression.mjs",
+      "sha256": "0581ff0ede0322b1384270ac9f0d426077f990c11c7fe8cec9f1c14e5d9fae54"
+    },
+    {
+      "path": "scripts/a17-entry-excel-paste-regression.mjs",
+      "sha256": "1cf7f8d27d4ea2f949fbad45095697b881d47858e9a671f13a86dc8e4b4d4774"
+    },
+    {
+      "path": "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "sha256": "aeef619acfdedc99d7bdad14417c10774d723c40ae1afd19ad166553e0db791a"
+    },
+    {
+      "path": "scripts/a19-source-line-focus-regression.mjs",
+      "sha256": "05b9f8a38b74990fa625bc63c099e56bde4dde81f05990f44a43c61ba2e8a110"
+    },
+    {
+      "path": "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "sha256": "d0995b01d2ed2fc307ea1b4167d989ac89cffdb590998f5350efb062677077ec"
+    },
+    {
+      "path": "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "sha256": "a19bd759c770d9df3e2f6f0f725faee4ce05e4c6a92be693817a3c7167106d8b"
+    },
+    {
+      "path": "scripts/a22-source-line-downstream-regression.mjs",
+      "sha256": "c519d235ae62edbe89d4a8af170e11dfd1808a43e5e9591760090d09e77bcfaa"
+    },
+    {
+      "path": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "sha256": "9ccba780f54720db181f4e3fe942e713d65e5d24f0eafdbd4a92c584eb98cd12"
+    },
+    {
+      "path": "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "sha256": "74031b545f646e4771f8087014fc85cbe9bec8ca15b85ce7870bafb52d31a426"
+    },
+    {
+      "path": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "sha256": "9e83e4dc2b0a2e44e23c5cec91ed667f08ad69be5ffda326a783d8785a275331"
+    },
+    {
+      "path": "scripts/a26-selector-next-field-regression.mjs",
+      "sha256": "9ad11dfc8dca1eedbd0047f660ba77ea596f140caedd667a9f79c19f72c5796e"
+    },
+    {
+      "path": "scripts/a27-entry-enter-next-line-regression.mjs",
+      "sha256": "411283b724e1968d0ec278039a815310ed0d395f052f692d94813e20128648c9"
+    },
+    {
+      "path": "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "sha256": "605416767eb03765a9599245c838f6072ea130316d02840c30f6f97b4fc25004"
+    },
+    {
+      "path": "scripts/a29-entry-save-validation-regression.mjs",
+      "sha256": "9adb13dd52000d3128591504ae0e62d26fe10325edbb6b989887d8d1c6477aeb"
+    },
+    {
+      "path": "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "sha256": "748216d89f392f02c4fadb89b1cd8f5956b779402a848fc9b0636ba903055b31"
+    },
+    {
+      "path": "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "sha256": "ba2a0346c0420b45008ea16eac14fed09012d2552346e728ce7fa67e284689f3"
+    },
+    {
+      "path": "scripts/a32-line-remark-output-regression.mjs",
+      "sha256": "c47d9292c46408f7b6376edde202361dc6a3e9fbfdda70e6a7bb61d997221ccb"
+    },
+    {
+      "path": "scripts/a33-downstream-impact-chain-regression.mjs",
+      "sha256": "282f293614e56ea68cf0ab2eaf9f0bf28a5b3e8fbd409561f59e4c69ae3f8fd8"
+    },
+    {
+      "path": "scripts/a34-risky-action-confirm-regression.mjs",
+      "sha256": "cc4334094c8251df976b9ff4bf244b78f7b939ef94638d58ba9acd055be3e471"
+    },
+    {
+      "path": "scripts/a35-red-reverse-backlink-regression.mjs",
+      "sha256": "fd394d3a6ec026edd3df25b109dc1c27c1483fca9ced598aa7ece705deefe221"
+    },
+    {
+      "path": "scripts/a36-red-source-backlink-regression.mjs",
+      "sha256": "a458a50c84f2c480249551758c3cbfeb0f85c626d9ec2d6404fff78d2e1567a3"
+    },
+    {
+      "path": "scripts/a37-operation-log-regression.mjs",
+      "sha256": "c012f6b2a3336e55fbcbbf121e191c90a230582776b96024c8b956b7bc45a6e1"
+    },
+    {
+      "path": "scripts/a38-document-pdf-output-regression.mjs",
+      "sha256": "c14b1d92ef2815b0d80229136bf893dc8de29bdee0ce3524a7ec00e654c1268f"
+    },
+    {
+      "path": "scripts/a39-core-document-pdf-regression.mjs",
+      "sha256": "5b2266c7784ad6ac3de3c5a99990a0f3116b03ff68f1df166200379614224f46"
+    },
+    {
+      "path": "scripts/a40-production-document-pdf-regression.mjs",
+      "sha256": "2cf92dad15c5dab004cbc35018d7d4f6dfbc095c401708f60524645079202cce"
+    },
+    {
+      "path": "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "sha256": "e1688abe6dd06f095d477647dacecede30c0137566105651510bafa0787b6b26"
+    },
+    {
+      "path": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "sha256": "23543030ca721c9dd9096ea73c6cbff25c7a6bd0ec59a65591b7a47c8dba7f8e"
+    },
+    {
+      "path": "scripts/a43-operation-log-export-regression.mjs",
+      "sha256": "b1612215bb942f7dfa1f4d24d1d81be3b74bde4b6773482f57b0c3acb19beaf8"
+    },
+    {
+      "path": "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "sha256": "8106c1951977f1f86595e457f0be09a7a7965d0d1e9e2f69a64f0dec1a31539f"
+    },
+    {
+      "path": "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "sha256": "09cb7d13c22e21c3529cc1c27cdcd7d89c4efadf7e9413bdc723fd652b9f5cde"
+    },
+    {
+      "path": "scripts/a46-document-print-template-regression.mjs",
+      "sha256": "80ee506c7e65a90fa9e3a900e14714f0f9f0de8e41967aa875000b2bfc702c97"
+    },
+    {
+      "path": "scripts/a47-print-template-settings-regression.mjs",
+      "sha256": "76fa35bb903cf5cfeff305d432cb4f48e7b20017e063b82203b1eea6650e99f4"
+    },
+    {
+      "path": "scripts/a48-print-template-copy-regression.mjs",
+      "sha256": "70cd0e0c3344f6c6857a4c10f25ee3965bf1992f9472915435da34c5240069af"
+    },
+    {
+      "path": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "sha256": "f8a1bd0143248c919dbaa98ae2e4c5a38bf23d1a0dd513a03a1f73ce5f836015"
+    },
+    {
+      "path": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "sha256": "91546ca93414c2663ab3f471120a5c959840aab079ab26a692041324600d8ebc"
+    },
+    {
+      "path": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "sha256": "4a1da2baed49434ae2b3a9bda33cd0c953ef478457be1fb4f7ae72e749eb1e4f"
+    },
+    {
+      "path": "scripts/a52-print-template-role-default-regression.mjs",
+      "sha256": "a5128c78e11d6dc6419ede618db0bca46bba2b1a2036c44e5d9db93abb7d6652"
+    },
+    {
+      "path": "scripts/a53-production-red-source-print-regression.mjs",
+      "sha256": "d40e463c5aa0d8714ab7ea5ad51f05285c5e11edfe1ea03a5a17ab4f4fb5445c"
+    },
+    {
+      "path": "scripts/a54-role-permission-matrix-regression.mjs",
+      "sha256": "7afc8aa5210b0d03d038e5c103baba6442c415df1fc2b99bf94d91d06b7436ad"
+    },
+    {
+      "path": "scripts/a55-permission-driven-ui-regression.mjs",
+      "sha256": "7420501aeab2083d8f3aa70a9961b74ef894fd54d30929f8a813b5bb88431445"
+    },
+    {
+      "path": "scripts/a56-backend-permission-guard-regression.mjs",
+      "sha256": "16bd40ef720e0ad37e5c2892a04b6abdb6ad2d96f8848c1729224ba05ccd4000"
+    },
+    {
+      "path": "scripts/a57-session-user-switch-regression.mjs",
+      "sha256": "a6c2dd15376510ddb3c862ecacc2d0f2cc93487276f62361b44d3bc8807b3f86"
+    },
+    {
+      "path": "scripts/a58-user-management-regression.mjs",
+      "sha256": "3cb73990f8524f5d1ee4cf9fa59ef3349fd00bee483b3985655152a085cae465"
+    },
+    {
+      "path": "scripts/a59-formal-login-regression.mjs",
+      "sha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f"
+    },
+    {
+      "path": "scripts/a60-password-session-regression.mjs",
+      "sha256": "1e731f231156b71e2598082aebb445eaec56121c72370ebe0a7a7f80a8402d38"
+    },
+    {
+      "path": "scripts/a61-login-lock-audit-regression.mjs",
+      "sha256": "eb7a98415647f456f065d732667b61c32a75566fc4316ea5d59fa16f3ce63f6f"
+    },
+    {
+      "path": "scripts/a62-user-unlock-regression.mjs",
+      "sha256": "048522d129ae03c94130694932161d849a9f5fc23aeb9772b06deafbe9ebe1f7"
+    },
+    {
+      "path": "scripts/a63-print-page-settings-regression.mjs",
+      "sha256": "41c36132455bee9aee0b1639647a8d4a60b4c4f7d59f5886ca63aa1220103989"
+    },
+    {
+      "path": "scripts/a64-production-red-source-ui-regression.mjs",
+      "sha256": "122ee8e21676221c3a23618df3258d11eeff6783b92a7a5d8949b50c17d26b9b"
+    },
+    {
+      "path": "scripts/a65-password-reset-request-regression.mjs",
+      "sha256": "225fd220bc59678b3088a4f2fdbe11e58473215fc2bf61537027555d33e78a6b"
+    },
+    {
+      "path": "scripts/a67-cross-tab-session-regression.mjs",
+      "sha256": "2211d3a406ba166e9d60c5c0127596fce6c946c82e4e536b1fe9eb46f7349e35"
+    },
+    {
+      "path": "scripts/a68-single-active-session-regression.mjs",
+      "sha256": "dcc01a793baf2a1c9211952039bd316d35b88b490b19314f61488491e960c859"
+    },
+    {
+      "path": "scripts/a69-security-settings-policy-regression.mjs",
+      "sha256": "855cc3c71d69f9849a2c158ff28a6d35b90c751d9ab1646013c64d6c4ab08ab4"
+    },
+    {
+      "path": "scripts/a70-session-timeout-settings-regression.mjs",
+      "sha256": "4ea61b450e61c19b3b7534179bbf881ba5d95564ad59c6e9167ec870038e649f"
+    },
+    {
+      "path": "scripts/a71-password-policy-settings-regression.mjs",
+      "sha256": "989e2c2c5798ca40cae31cfae675931668f69c7a32caf36b4013d30f65bd4dc8"
+    },
+    {
+      "path": "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "sha256": "c3380c700f7936d36d87c1cf04e1c5d124ce845aef523300da550c325dc709c6"
+    },
+    {
+      "path": "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "sha256": "d2cb25723efe19842242d10a14cf99a5b4fa8bc94ffff9568f0969355c1ec83c"
+    },
+    {
+      "path": "scripts/a74-notification-retry-regression.mjs",
+      "sha256": "0c7d9e01e7f278db675861220bc9266a6edaae196425636637dcd854baf64691"
+    },
+    {
+      "path": "scripts/a75-notification-auto-retry-regression.mjs",
+      "sha256": "90d4ea8f13e34875fdf7c244d8120520e51249c4d300c94467b5ab17bb239d0d"
+    },
+    {
+      "path": "scripts/a76-notification-receipt-regression.mjs",
+      "sha256": "208d559e53e6ef88cda2220427174eee2dcc4d7ae65cea1cbd5db0195def248b"
+    },
+    {
+      "path": "scripts/a77-notification-provider-settings-regression.mjs",
+      "sha256": "c4ff137e114e33c8afbb2db087d81e80fe6b78c9ebe2b42cdff910a023fa3349"
+    },
+    {
+      "path": "scripts/a85-finance-posting-regression.mjs",
+      "sha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13"
+    },
+    {
+      "path": "scripts/a86-other-stock-in-regression.mjs",
+      "sha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e"
+    },
+    {
+      "path": "scripts/a87-other-stock-out-regression.mjs",
+      "sha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724"
+    },
+    {
+      "path": "scripts/a87-stock-transfer-regression.mjs",
+      "sha256": "f59fff29892a6a4bc860189c5a31cb959c097ebf01a64a421afb1d55b64016c2"
+    },
+    {
+      "path": "scripts/a88-stock-count-gain-regression.mjs",
+      "sha256": "1fe0b1fd2475a9ed9f78db358d8db15bf89a9b8b2b5fb63f11bb909d3d31b28d"
+    },
+    {
+      "path": "scripts/a88-stock-count-loss-regression.mjs",
+      "sha256": "af27e0be6bbf2d33c3fb0171a8bf41292a4e86c529e6d8b8660b6ff8f6a56ee6"
+    },
+    {
+      "path": "scripts/a88-stock-count-regression.mjs",
+      "sha256": "da8ec71a24211971b344ad32d2dd474239e86beb8a7a28e34725da644521300d"
+    },
+    {
+      "path": "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "sha256": "82bb812ae0d17147fe7ea311dd27ed5ee110cca3bedb014b6c82ea7cf1a3afb8"
+    },
+    {
+      "path": "scripts/a90-numbering-regression.mjs",
+      "sha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e"
+    },
+    {
+      "path": "scripts/a91-frontend-ux-regression.mjs",
+      "sha256": "4ffd621b77547ae50478f3ef5cd6670886e58e1595fa0b70cf7d69c7c87728b9"
+    },
+    {
+      "path": "scripts/a92-sales-document-fields-regression.mjs",
+      "sha256": "bcc46313c4b1f023a116a91aa1d4ba1813a803f971f05788a16b399e8defafcd"
+    },
+    {
+      "path": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "sha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6"
+    },
+    {
+      "path": "scripts/a94-tax-amount-regression.mjs",
+      "sha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8"
+    },
+    {
+      "path": "scripts/a95-lifecycle-workbench-regression.mjs",
+      "sha256": "e68607f57b9bafafb97c00d3078c673848a2819e556956df9eec68be84b49b6f"
+    },
+    {
+      "path": "scripts/a96-master-selector-dialog-regression.mjs",
+      "sha256": "402d647f82421f67c9ffc28b58519d8444f2f28a541df7b2bd8a8d45b372e8aa"
+    },
+    {
+      "path": "scripts/a97-entry-table-ux-regression.mjs",
+      "sha256": "4f36b36e90173f476951ad31ce0c47b7006cc78f5837adbdb90b9e5b1966aff0"
+    },
+    {
+      "path": "scripts/a98-line-level-source-regression.mjs",
+      "sha256": "984affde50b3262ed85acc67dd95ad7c9bcccf35a491aa72057b414703c73bc6"
+    },
+    {
+      "path": "scripts/a99-density-regression.mjs",
+      "sha256": "25ffa3afaf637afc96dbd407a832320273234be523c76b80145ba36fde143575"
+    },
+    {
+      "path": "scripts/a100-purchase-direct-push-regression.mjs",
+      "sha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4"
+    },
+    {
+      "path": "scripts/a101-stock-alert-regression.mjs",
+      "sha256": "962b36637f9aaff17b8b3790d2e94020380f7fbc850cc1a7e8a0e2bae26ff201"
+    },
+    {
+      "path": "scripts/a102-core-flow-ui-regression.mjs",
+      "sha256": "4ca6147708ba16892414ec4444b9e884021ae6dd631eeddc627eaeee56696ae1"
+    },
+    {
+      "path": "scripts/a103-price-memory-regression.mjs",
+      "sha256": "3599f681d52a2fd1b27be4643baeb9725e122ff074066f5976127ea3ef640cfd"
+    },
+    {
+      "path": "scripts/a104-document-lock-regression.mjs",
+      "sha256": "6bd6efc2933396cf2a3dd7ea1279d360b9bfe4c614f1f818a44372910283da8d"
+    },
+    {
+      "path": "scripts/a105-bill-lifecycle-regression.mjs",
+      "sha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc"
+    },
+    {
+      "path": "scripts/a106-detail-view-regression.mjs",
+      "sha256": "e149659bd775c8199cf5c99331396f8b40bb97fbd84cdc275ccb8904c5b8f91f"
+    },
+    {
+      "path": "scripts/a107-table-structure-regression.mjs",
+      "sha256": "2c3655b0ec81eb3c24c0eeeed16accda366d43ea46232cb2e0f7802ef11ef105"
+    },
+    {
+      "path": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "sha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5"
+    },
+    {
+      "path": "scripts/a110-table-display-brand-regression.mjs",
+      "sha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede"
+    },
+    {
+      "path": "scripts/a112-table-core-scroll-regression.mjs",
+      "sha256": "6ab46f49043474190597eadbc0da889da848209fdb0c7373e7ddb13301827a04"
+    },
+    {
+      "path": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "sha256": "6edada8b38cacd48d74080f226e14950992e909f05a81b7279f04518eaa472f0"
+    },
+    {
+      "path": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "sha256": "8c306cc5e9a4b1b6a224a9fc5f0b823d29aff3501d1c3c28d587eb1aed4704b3"
+    },
+    {
+      "path": "scripts/a115-metadata-definition-regression.mjs",
+      "sha256": "2e25b2d82e77d24488c6936e2da8dd36f5cfadde106a3618e6b884a4d379abec"
+    },
+    {
+      "path": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "sha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39"
+    },
+    {
+      "path": "scripts/a116b-production-source-chain-regression.mjs",
+      "sha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd"
+    },
+    {
+      "path": "scripts/a118-outsourcing-chain-regression.mjs",
+      "sha256": "69fcb9c0dbf9596bf079c21851ccf38ed511878a539eb64f704b67897fbed703"
+    },
+    {
+      "path": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "sha256": "ae6fd9cbdc260f1f9bcf55111cea960840d0bea0d263804ccf32d8ff56c13166"
+    },
+    {
+      "path": "scripts/a119-full-isolation-regression.mjs",
+      "sha256": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9"
+    },
+    {
+      "path": "scripts/a126-sales-daily-usability-regression.mjs",
+      "sha256": "1e459a3fe3cbac25cede3275c4f272d6b490b292d3235e1bb1484253210733be"
+    },
+    {
+      "path": "scripts/a128-list-query-unification-regression.mjs",
+      "sha256": "1d030ca8ad9d3ba5287cf0aa19b9a93050314c60bc5eff708c8e052db6cf13c1"
+    },
+    {
+      "path": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "sha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381"
+    },
+    {
+      "path": "scripts/a134-security-boundary-regression.mjs",
+      "sha256": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58"
+    },
+    {
+      "path": "scripts/a135-public-security-boundary-regression.mjs",
+      "sha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76"
+    },
+    {
+      "path": "scripts/a136-operation-log-actor-regression.mjs",
+      "sha256": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582"
+    },
+    {
+      "path": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "sha256": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305"
+    },
+    {
+      "path": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "sha256": "91c36ac4f00652b5d510564308853a91a1dba5a4c646996c1586ed82b6e06a1d"
+    },
+    {
+      "path": "scripts/a160-master-data-publication-regression.mjs",
+      "sha256": "690094152bcd747ad1c045374ab09ed4a626a3452fbf7d6294ac1358298ce8cf"
+    },
+    {
+      "path": "scripts/a139-list-fail-closed-regression.mjs",
+      "sha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2"
+    },
+    {
+      "path": "scripts/a140-employee-financial-account-regression.mjs",
+      "sha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b"
+    },
+    {
+      "path": "scripts/a141-formal-settlement-regression.mjs",
+      "sha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd"
+    },
+    {
+      "path": "scripts/a141-settlement-migration-regression.mjs",
+      "sha256": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a"
+    },
+    {
+      "path": "scripts/a163-cash-transfer-regression.mjs",
+      "sha256": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0"
+    },
+    {
+      "path": "scripts/a142-sales-return-regression.mjs",
+      "sha256": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973"
+    },
+    {
+      "path": "scripts/a142-sales-return-migration-regression.mjs",
+      "sha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441"
+    },
+    {
+      "path": "scripts/a143-master-data-import-regression.mjs",
+      "sha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668"
+    },
+    {
+      "path": "scripts/a143-master-data-import-migration-regression.mjs",
+      "sha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf"
+    },
+    {
+      "path": "scripts/a145-report-query-foundation-regression.mjs",
+      "sha256": "4bd57257370e24a6af4acee30909df299532d84587f73695ea219c9cbe554d31"
+    },
+    {
+      "path": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "sha256": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1"
+    },
+    {
+      "path": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "sha256": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122"
+    },
+    {
+      "path": "scripts/a147-inventory-source-trace-regression.mjs",
+      "sha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf"
+    },
+    {
+      "path": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "sha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686"
+    },
+    {
+      "path": "scripts/a148-inventory-movement-report-regression.mjs",
+      "sha256": "39265ea7e7c490284592409f6c010f5da3284da7d2559c495a754da66247509b"
+    },
+    {
+      "path": "scripts/a149-sales-report-regression.mjs",
+      "sha256": "08a895f5004bc4267262ae0c58701276bffc83cee73f5cfda2652be5c2fa8b2b"
+    },
+    {
+      "path": "scripts/a150-finance-report-regression.mjs",
+      "sha256": "2fd1c5bc1785fd90db73acdaefd264a6807f863f189efe7b146020f9248a3a88"
+    },
+    {
+      "path": "scripts/a151-material-scrap-backend-regression.mjs",
+      "sha256": "6c066885960ffa55f15510eafd1e4e707eb3135f5cee20cb9349a241def1e49d"
+    },
+    {
+      "path": "scripts/a151-material-scrap-migration-regression.mjs",
+      "sha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253"
+    },
+    {
+      "path": "scripts/a152-material-scrap-ui-regression.mjs",
+      "sha256": "949fc9736ec1eae5836986eb9d0b7348e861e0b6c013349205c665bf9008bf1b"
+    },
+    {
+      "path": "scripts/a153-6e-closure-regression.mjs",
+      "sha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580"
+    },
+    {
+      "path": "scripts/a162-purchase-publication-regression.mjs",
+      "sha256": "a35aefc78dce4e432b563f53b6462e6cb5cd6711e175ce7cb1f1d0d2009f54d0"
+    },
+    {
+      "path": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "sha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5"
+    },
+    {
+      "path": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "sha256": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c"
+    },
+    {
+      "path": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "sha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316"
+    },
+    {
+      "path": "scripts/a169-list-density-alignment-regression.mjs",
+      "sha256": "69af730c2d019047b5fc9e6a1eab2204cda518b53c009bbfc7df42de9765579d"
+    },
+    {
+      "path": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "sha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99"
+    },
+    {
+      "path": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "sha256": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244"
+    },
+    {
+      "path": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "sha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e"
+    },
+    {
+      "path": "scripts/a176-uat-defects-regression.mjs",
+      "sha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d"
+    },
+    {
+      "path": "scripts/a179-warehouse-selector-regression.mjs",
+      "sha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a"
+    },
+    {
+      "path": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "sha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f"
+    },
+    {
+      "path": "scripts/a184-a166-usability-regression.mjs",
+      "sha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93"
+    },
+    {
+      "path": "scripts/a186-selector-bom-regression.mjs",
+      "sha256": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac"
+    },
+    {
+      "path": "scripts/a186-permission-masterdata-regression.mjs",
+      "sha256": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067"
+    },
+    {
+      "path": "scripts/a186-production-output-regression.mjs",
+      "sha256": "15af9f95a56bf4c3fc0b48a4c354c558c66d1540ddaee555f42ad4c93e9af1eb"
+    },
+    {
+      "path": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "sha256": "8ed88df707f446a44243cd2b53e077245957f6519b88d5ec3d1de4724f775b18"
+    },
+    {
+      "path": "scripts/a188-production-line-remark-regression.mjs",
+      "sha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25"
+    },
+    {
+      "path": "scripts/a196-password-security-regression.mjs",
+      "sha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678"
+    },
+    {
+      "path": "scripts/a196-password-migration-regression.mjs",
+      "sha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d"
+    },
+    {
+      "path": "scripts/a197-kit-analysis-regression.mjs",
+      "sha256": "041eece7006706ccffc637779a2a30c7771e1b7b51e3f045d204776d1617b6c3"
+    },
+    {
+      "path": "scripts/a198-database-pagination-regression.mjs",
+      "sha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b"
+    },
+    {
+      "path": "scripts/a199-backup-restore-regression.mjs",
+      "sha256": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb"
+    },
+    {
+      "path": "scripts/a200-material-return-regression.mjs",
+      "sha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24"
+    },
+    {
+      "path": "scripts/a202-backup-location-regression.mjs",
+      "sha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42"
+    },
+    {
+      "path": "scripts/a209-master-maintenance-regression.mjs",
+      "sha256": "d19c73a1f61814b6bbbfc4d22026ad86bb75b7bfd877e1bed727356ecc4de073"
+    },
+    {
+      "path": "scripts/a210-material-capability-regression.mjs",
+      "sha256": "3b30579035d6ce0115cc5cb99c493df037f4be39730f19d92adae3e1a628dbb6"
+    },
+    {
+      "path": "scripts/a211-product-master-usability-regression.mjs",
+      "sha256": "3f4e526afafb777ab6dcf87accb7467798c5bc53dc13f1cb9103bfa2e64ca7de"
+    },
+    {
+      "path": "scripts/a212-product-attachments-regression.mjs",
+      "sha256": "70112d48e415fdf5f215ce05851b31ea3971c4520888996530928016c7efb6f8"
+    },
+    {
+      "path": "scripts/a213-master-batch-name-import-regression.mjs",
+      "sha256": "d7ff7f10b142149b80e0acc28738c789f426c6a974e084197b0af66837107cd2"
+    },
+    {
+      "path": "scripts/a214-opening-activation-regression.mjs",
+      "sha256": "a120407c3c56f6f1eb3ec39239de2484996a8640cebbf072f14892cfaf8da241"
+    },
+    {
+      "path": "scripts/a215-stock-count-baseline-regression.mjs",
+      "sha256": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c"
+    },
+    {
+      "path": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "sha256": "d6f499ede02756e9624d412d785fbbe489587705228b749e3af853b716763c03"
+    },
+    {
+      "path": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "sha256": "774318384eefd5038f0297fcf0ee5d121eb784c4821a18d5e0071c22f96f7ffb"
+    },
+    {
+      "path": "scripts/a218-task-net-material-demand-regression.mjs",
+      "sha256": "200897d176127191b24bd618ec33ccb1a62a43a715ceefc983dc7d4475223e6b"
+    },
+    {
+      "path": "scripts/a219-purchase-return-replenishment-regression.mjs",
+      "sha256": "9533c681d68c0ed74f71ac227d644e9352f176952e2f15e1f7f2de010e0542de"
+    },
+    {
+      "path": "scripts/a220-document-role-regression.mjs",
+      "sha256": "e4115ee4b419bf8e44cdd7d0ea8f0008a955098dfd3eb3915bc698a54828243b"
+    }
+  ],
+  "finalFull": {
+    "tier": "full",
+    "count": 172,
+    "argv": [
+      "node",
+      "scripts/run-regression-tier.mjs",
+      "full"
+    ],
+    "cwd": "/Users/linzhenyue/Projects/JDY 推理补完",
+    "scripts": [
+      "scripts/a2-a7-multiline-regression.mjs",
+      "scripts/a9-partial-pushdown-regression.mjs",
+      "scripts/a10-entry-efficiency-regression.mjs",
+      "scripts/a11-push-confirm-regression.mjs",
+      "scripts/a12-execution-columns-regression.mjs",
+      "scripts/a13-entry-row-reorder-regression.mjs",
+      "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "scripts/a15-source-trace-regression.mjs",
+      "scripts/a16-source-line-trace-regression.mjs",
+      "scripts/a17-entry-excel-paste-regression.mjs",
+      "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "scripts/a19-source-line-focus-regression.mjs",
+      "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "scripts/a22-source-line-downstream-regression.mjs",
+      "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "scripts/a26-selector-next-field-regression.mjs",
+      "scripts/a27-entry-enter-next-line-regression.mjs",
+      "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "scripts/a29-entry-save-validation-regression.mjs",
+      "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "scripts/a32-line-remark-output-regression.mjs",
+      "scripts/a33-downstream-impact-chain-regression.mjs",
+      "scripts/a34-risky-action-confirm-regression.mjs",
+      "scripts/a35-red-reverse-backlink-regression.mjs",
+      "scripts/a36-red-source-backlink-regression.mjs",
+      "scripts/a37-operation-log-regression.mjs",
+      "scripts/a38-document-pdf-output-regression.mjs",
+      "scripts/a39-core-document-pdf-regression.mjs",
+      "scripts/a40-production-document-pdf-regression.mjs",
+      "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "scripts/a43-operation-log-export-regression.mjs",
+      "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "scripts/a46-document-print-template-regression.mjs",
+      "scripts/a47-print-template-settings-regression.mjs",
+      "scripts/a48-print-template-copy-regression.mjs",
+      "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "scripts/a52-print-template-role-default-regression.mjs",
+      "scripts/a53-production-red-source-print-regression.mjs",
+      "scripts/a54-role-permission-matrix-regression.mjs",
+      "scripts/a55-permission-driven-ui-regression.mjs",
+      "scripts/a56-backend-permission-guard-regression.mjs",
+      "scripts/a57-session-user-switch-regression.mjs",
+      "scripts/a58-user-management-regression.mjs",
+      "scripts/a59-formal-login-regression.mjs",
+      "scripts/a60-password-session-regression.mjs",
+      "scripts/a61-login-lock-audit-regression.mjs",
+      "scripts/a62-user-unlock-regression.mjs",
+      "scripts/a63-print-page-settings-regression.mjs",
+      "scripts/a64-production-red-source-ui-regression.mjs",
+      "scripts/a65-password-reset-request-regression.mjs",
+      "scripts/a67-cross-tab-session-regression.mjs",
+      "scripts/a68-single-active-session-regression.mjs",
+      "scripts/a69-security-settings-policy-regression.mjs",
+      "scripts/a70-session-timeout-settings-regression.mjs",
+      "scripts/a71-password-policy-settings-regression.mjs",
+      "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "scripts/a74-notification-retry-regression.mjs",
+      "scripts/a75-notification-auto-retry-regression.mjs",
+      "scripts/a76-notification-receipt-regression.mjs",
+      "scripts/a77-notification-provider-settings-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a87-stock-transfer-regression.mjs",
+      "scripts/a88-stock-count-gain-regression.mjs",
+      "scripts/a88-stock-count-loss-regression.mjs",
+      "scripts/a88-stock-count-regression.mjs",
+      "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a91-frontend-ux-regression.mjs",
+      "scripts/a92-sales-document-fields-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a95-lifecycle-workbench-regression.mjs",
+      "scripts/a96-master-selector-dialog-regression.mjs",
+      "scripts/a97-entry-table-ux-regression.mjs",
+      "scripts/a98-line-level-source-regression.mjs",
+      "scripts/a99-density-regression.mjs",
+      "scripts/a100-purchase-direct-push-regression.mjs",
+      "scripts/a101-stock-alert-regression.mjs",
+      "scripts/a102-core-flow-ui-regression.mjs",
+      "scripts/a103-price-memory-regression.mjs",
+      "scripts/a104-document-lock-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a106-detail-view-regression.mjs",
+      "scripts/a107-table-structure-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a112-table-core-scroll-regression.mjs",
+      "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "scripts/a114-production-plan-snapshot-regression.mjs",
+      "scripts/a115-metadata-definition-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a118-outsourcing-chain-regression.mjs",
+      "scripts/a119-account-set-switch-ui-regression.mjs",
+      "scripts/a119-full-isolation-regression.mjs",
+      "scripts/a126-sales-daily-usability-regression.mjs",
+      "scripts/a128-list-query-unification-regression.mjs",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scripts/a134-security-boundary-regression.mjs",
+      "scripts/a135-public-security-boundary-regression.mjs",
+      "scripts/a136-operation-log-actor-regression.mjs",
+      "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "scripts/a160-master-data-publication-regression.mjs",
+      "scripts/a139-list-fail-closed-regression.mjs",
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a141-settlement-migration-regression.mjs",
+      "scripts/a163-cash-transfer-regression.mjs",
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a142-sales-return-migration-regression.mjs",
+      "scripts/a143-master-data-import-regression.mjs",
+      "scripts/a143-master-data-import-migration-regression.mjs",
+      "scripts/a145-report-query-foundation-regression.mjs",
+      "scripts/a146-numbering-rule-closure-regression.mjs",
+      "scripts/a146-numbering-rule-migration-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "scripts/a148-inventory-movement-report-regression.mjs",
+      "scripts/a149-sales-report-regression.mjs",
+      "scripts/a150-finance-report-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a151-material-scrap-migration-regression.mjs",
+      "scripts/a152-material-scrap-ui-regression.mjs",
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a162-purchase-publication-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "scripts/a169-list-density-alignment-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a184-a166-usability-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a196-password-security-regression.mjs",
+      "scripts/a196-password-migration-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a199-backup-restore-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs",
+      "scripts/a209-master-maintenance-regression.mjs",
+      "scripts/a210-material-capability-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a212-product-attachments-regression.mjs",
+      "scripts/a213-master-batch-name-import-regression.mjs",
+      "scripts/a214-opening-activation-regression.mjs",
+      "scripts/a215-stock-count-baseline-regression.mjs",
+      "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "scripts/a217-partial-completion-material-return-regression.mjs",
+      "scripts/a218-task-net-material-demand-regression.mjs",
+      "scripts/a219-purchase-return-replenishment-regression.mjs",
+      "scripts/a220-document-role-regression.mjs"
+    ],
+    "quota": {
+      "used": 0,
+      "allowed": 1
+    },
+    "onlyFilterAllowed": false,
+    "requiresNecessaryUniqueCoverage": 97,
+    "state": "PENDING_FINAL_A220_GATE_NOT_EXECUTED_BY_THIS_CONVERSION",
+    "priorNecessaryPassesDoNotRemoveFullEntries": true,
+    "failureDoesNotAuthorizeAutomaticRerun": true
+  },
+  "fullOnlyDifference": {
+    "count": 75,
+    "scripts": [
+      "scripts/a2-a7-multiline-regression.mjs",
+      "scripts/a9-partial-pushdown-regression.mjs",
+      "scripts/a10-entry-efficiency-regression.mjs",
+      "scripts/a11-push-confirm-regression.mjs",
+      "scripts/a12-execution-columns-regression.mjs",
+      "scripts/a13-entry-row-reorder-regression.mjs",
+      "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "scripts/a15-source-trace-regression.mjs",
+      "scripts/a16-source-line-trace-regression.mjs",
+      "scripts/a17-entry-excel-paste-regression.mjs",
+      "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "scripts/a19-source-line-focus-regression.mjs",
+      "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "scripts/a22-source-line-downstream-regression.mjs",
+      "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "scripts/a26-selector-next-field-regression.mjs",
+      "scripts/a27-entry-enter-next-line-regression.mjs",
+      "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "scripts/a29-entry-save-validation-regression.mjs",
+      "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "scripts/a32-line-remark-output-regression.mjs",
+      "scripts/a33-downstream-impact-chain-regression.mjs",
+      "scripts/a34-risky-action-confirm-regression.mjs",
+      "scripts/a35-red-reverse-backlink-regression.mjs",
+      "scripts/a36-red-source-backlink-regression.mjs",
+      "scripts/a37-operation-log-regression.mjs",
+      "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "scripts/a43-operation-log-export-regression.mjs",
+      "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "scripts/a47-print-template-settings-regression.mjs",
+      "scripts/a48-print-template-copy-regression.mjs",
+      "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "scripts/a52-print-template-role-default-regression.mjs",
+      "scripts/a57-session-user-switch-regression.mjs",
+      "scripts/a58-user-management-regression.mjs",
+      "scripts/a63-print-page-settings-regression.mjs",
+      "scripts/a65-password-reset-request-regression.mjs",
+      "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "scripts/a74-notification-retry-regression.mjs",
+      "scripts/a75-notification-auto-retry-regression.mjs",
+      "scripts/a76-notification-receipt-regression.mjs",
+      "scripts/a77-notification-provider-settings-regression.mjs",
+      "scripts/a91-frontend-ux-regression.mjs",
+      "scripts/a96-master-selector-dialog-regression.mjs",
+      "scripts/a97-entry-table-ux-regression.mjs",
+      "scripts/a99-density-regression.mjs",
+      "scripts/a102-core-flow-ui-regression.mjs",
+      "scripts/a106-detail-view-regression.mjs",
+      "scripts/a107-table-structure-regression.mjs",
+      "scripts/a112-table-core-scroll-regression.mjs",
+      "scripts/a115-metadata-definition-regression.mjs",
+      "scripts/a128-list-query-unification-regression.mjs",
+      "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "scripts/a160-master-data-publication-regression.mjs",
+      "scripts/a141-settlement-migration-regression.mjs",
+      "scripts/a163-cash-transfer-regression.mjs",
+      "scripts/a142-sales-return-migration-regression.mjs",
+      "scripts/a143-master-data-import-migration-regression.mjs",
+      "scripts/a145-report-query-foundation-regression.mjs",
+      "scripts/a146-numbering-rule-migration-regression.mjs",
+      "scripts/a150-finance-report-regression.mjs",
+      "scripts/a169-list-density-alignment-regression.mjs",
+      "scripts/a209-master-maintenance-regression.mjs",
+      "scripts/a210-material-capability-regression.mjs",
+      "scripts/a212-product-attachments-regression.mjs",
+      "scripts/a213-master-batch-name-import-regression.mjs"
+    ],
+    "state": "PENDING_FINAL_FULL_NOT_PASS_NOT_EXEMPT",
+    "responsibility": "仍须纳入 A220 唯一完整 172 项 full；仅免提前单独跑，不记 PASS、不豁免、不自动转 A224。A224 自身最终全局责任不抵消 A220 此次 full。"
+  },
+  "reviewedPlanSHA": "83d79340b1dbd9ac4ad1cfbcdffeb3da8cc8f9037a4d132a96a67e04aae39ae8",
+  "knownHistoricalPinsNotCurrent": "Historical99 file pins differ on3 download product files,2 helper/credential scripts and progress docs; the current172 script pins and role22 above are fresh. Original plan remains unchanged.",
+  "previousPlanSHA": "021ce0f34114b37b3d3277dfdf588e39436816a7ec578c19b452a5248caf1193",
+  "creditedNecessaryUnique": 35,
+  "additionalChangedInputs": [
+    {
+      "path": "scripts/helpers/a208-current-browser.mjs",
+      "sha256": "c66c783e216784bafacefc032655b3fe447653f3606ea70bbddc87a0960e5180"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/production/application/MaterialScrapReportQueryIntegrationTest.java",
+      "sha256": "da6bc878678584c30ced5f00e744ad7cd8af552d13ea4ae60ecbeec9f5c98bfd"
+    },
+    {
+      "path": "backend/src/test/java/com/jdy/erp/sales/application/SalesReportQueryIntegrationTest.java",
+      "sha256": "f69d383c3dcc8c5b4fa39c34c6a4908317f7c784a9eb367a281d8f92a871d00c"
+    },
+    {
+      "path": "docs/guides/report-query-protocol.md",
+      "sha256": "acf209c1d05d4d3f4db9b489dbb2a25cb9accf03c22b8fbea7fcb5abbf47618e"
+    }
+  ],
+  "batch01Closed": {
+    "runId": "b3e904ed94b44fc594898f9345bdbf10",
+    "resultSHA": "1ba5559ba2c065a9c150283d00be30ea9e902968e9c853f2e28d5cbb09beae06",
+    "closureSHA": "3ee085e693918708b9ed2838e6338af3260d64f4b13ff3941c302e5e2f61843c",
+    "passed": [
+      "scripts/a59-formal-login-regression.mjs",
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a62-user-unlock-regression.mjs",
+      "scripts/a54-role-permission-matrix-regression.mjs",
+      "scripts/a55-permission-driven-ui-regression.mjs",
+      "scripts/a56-backend-permission-guard-regression.mjs",
+      "scripts/a60-password-session-regression.mjs",
+      "scripts/a61-login-lock-audit-regression.mjs",
+      "scripts/a67-cross-tab-session-regression.mjs",
+      "scripts/a68-single-active-session-regression.mjs",
+      "scripts/a69-security-settings-policy-regression.mjs",
+      "scripts/a70-session-timeout-settings-regression.mjs",
+      "scripts/a71-password-policy-settings-regression.mjs",
+      "scripts/a134-security-boundary-regression.mjs",
+      "scripts/a135-public-security-boundary-regression.mjs",
+      "scripts/a136-operation-log-actor-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a143-master-data-import-regression.mjs",
+      "scripts/a146-numbering-rule-closure-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a148-inventory-movement-report-regression.mjs"
+    ],
+    "failed": [
+      "scripts/a151-material-scrap-backend-regression.mjs"
+    ],
+    "unexecuted": [
+      "scripts/a152-material-scrap-ui-regression.mjs",
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a196-password-security-regression.mjs",
+      "scripts/a196-password-migration-regression.mjs",
+      "scripts/a199-backup-restore-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs"
+    ],
+    "unchangedPassedEntrySHA": true,
+    "mainAccepted": false
+  },
+  "currentContractReviews": [
+    {
+      "path": "verification/a220/report-contract-fix-02/a220-a151-contract-review.md",
+      "sha256": "f494129bed4209c666db31409cfda07020845d747f21cce16e0eedfcac5ce9fc"
+    },
+    {
+      "path": "verification/a220/report-contract-fix-02/a220-a152-a153-permission-review.md",
+      "sha256": "db5af0f20eb92014c5ab434a9aa0dce6a5139331dd86426b8d0b94b8a11ea0e3"
+    },
+    {
+      "path": "verification/a220/report-contract-fix-02/a220-batch01-a141-evidence-review.md",
+      "sha256": "c94d8dea76aa75873b93edcabbbc5b3b87c63cf71afb452571dee7bcf59c6b16"
+    },
+    {
+      "path": "verification/a220/report-contract-fix-03/a220-a152-lock-contract-review.md",
+      "sha256": "903f2d985629602df6ebdbdf04046e98af33e4d0d480e4ad5cb6777e01d05c6e"
+    }
+  ],
+  "sourceApplicabilityNote": "33 prior entry scripts and product/auth/runner sources unchanged. This stage changes three still-unpassed regression scripts, A208 current-only metadata, two report test permission literals and four current guide rows. Independent narrow review retains prior passes without claiming old whole input digest equals current. Role22 pins unchanged; source subtree integrity re-frozen per new standard run. Historical A153 unchanged. Relative to plan02 only A152 static lock delegation contract changed; product/runner/other entry sources unchanged. A151 current PASS132 is proven by runtime02 parent stdout, not baseline-restored old fixed-path JSON.",
+  "batch01bRuntime02Closed": {
+    "runId": "275c2b685def4948bfcbf1029dc8183f",
+    "resultSHA": "5855c0c5fbb2b673c2deb794d261e0b750116528a48b5286b324ca932c416813",
+    "closureSHA": "1dc916f5bc9d18163c9476de6bcb2425c3a9841a1224168296b8a88f9d2aa76d",
+    "passed": [
+      "scripts/a151-material-scrap-backend-regression.mjs"
+    ],
+    "failed": [
+      "scripts/a152-material-scrap-ui-regression.mjs"
+    ],
+    "unexecuted": [
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a196-password-security-regression.mjs",
+      "scripts/a196-password-migration-regression.mjs",
+      "scripts/a199-backup-restore-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs"
+    ],
+    "allClosureChecks": true,
+    "mainAccepted": false
+  },
+  "ordinaryFailureContinuation": {
+    "flag": "--continue-on-failure",
+    "scope": "remaining 62 necessary area entries only",
+    "authorization": "user_authorized_20261004_risk_based_acceptance",
+    "runnerUnchanged": true,
+    "closureAndInvariantsStillRequired": true,
+    "doesNotWaiveFailure": true,
+    "fullPlanUnchanged": true
+  }
+}

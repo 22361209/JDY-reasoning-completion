@@ -110,7 +110,7 @@ class SalesReportQueryIntegrationTest {
         assertThat(registry.require("sales-summary")).isSameAs(summarySpec);
         assertThat(registry.require("sales-order-tracking")).isSameAs(trackingSpec);
         assertThat(List.of(detailSpec, summarySpec, trackingSpec))
-            .allSatisfy(spec -> assertThat(spec.requiredPermission()).isEqualTo("sales.order.audit"));
+            .allSatisfy(spec -> assertThat(spec.requiredPermission()).isEqualTo("sales.order.read"));
 
         var factPrefix = fixturePrefix + "-FACT";
         var firstOutLine = insertSalesOut(

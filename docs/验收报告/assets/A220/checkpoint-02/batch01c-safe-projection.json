@@ -1,0 +1,107 @@
+{
+  "runId": "554e500eaa3b48348f084105176db0b7",
+  "projectionAt": "2026-10-06T01:48:23.371313+00:00",
+  "parentPID": 24006,
+  "terminalExitCode": 130,
+  "ownerRevision": 3418,
+  "ownerSHA": "51379fb23e2f2a22138c247f86195982d0b3eaf398f64180da38d04705fc8334",
+  "state": "process-ownership-incomplete",
+  "retainedChild": {
+    "pid": 61925,
+    "script": "scripts/a200-material-return-regression.mjs"
+  },
+  "diagnostic": {
+    "suiteCleanupClosed": true,
+    "suiteCleanupOk": true,
+    "childProcessGroupClosed": true,
+    "auxiliaryFixturesClosed": true,
+    "processOwnershipComplete": false,
+    "dockerLeaseClosureComplete": false,
+    "executionIntegrityComplete": true,
+    "secretResidueFree": true,
+    "secretScanOk": true,
+    "secretScanError": "",
+    "secretScanChangedFiles": 14,
+    "secretScanResidueCount": 0,
+    "postflightOk": true,
+    "postflightError": "",
+    "setupError": "regression Docker lease cleanup failed for scripts/a200-material-return-regression.mjs: regression detached spawn ledger has an unclosed spawn intent",
+    "terminationSignal": "SIGINT"
+  },
+  "completedEntries": [
+    {
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2934
+    },
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 999467
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14589
+    },
+    {
+      "script": "scripts/a196-password-security-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 100443
+    },
+    {
+      "script": "scripts/a196-password-migration-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 39615
+    },
+    {
+      "script": "scripts/a199-backup-restore-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 85880
+    }
+  ],
+  "stdoutCompactSummary": {
+    "ok": false,
+    "tier": "area:security",
+    "resultTier": "area:security-selected-8-87180247c09bf1ff",
+    "continueOnFailure": true,
+    "scriptSelection": {
+      "mode": "selected",
+      "requestedScripts": [
+        "scripts/a152-material-scrap-ui-regression.mjs",
+        "scripts/a153-6e-closure-regression.mjs",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a196-password-security-regression.mjs",
+        "scripts/a196-password-migration-regression.mjs",
+        "scripts/a199-backup-restore-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a202-backup-location-regression.mjs"
+      ],
+      "scripts": [
+        "scripts/a152-material-scrap-ui-regression.mjs",
+        "scripts/a153-6e-closure-regression.mjs",
+        "scripts/a186-permission-masterdata-regression.mjs",
+        "scripts/a196-password-security-regression.mjs",
+        "scripts/a196-password-migration-regression.mjs",
+        "scripts/a199-backup-restore-regression.mjs",
+        "scripts/a200-material-return-regression.mjs",
+        "scripts/a202-backup-location-regression.mjs"
+      ]
+    },
+    "total": 6,
+    "expectedTotal": 8,
+    "badCount": 7,
+    "skipped": 2,
+    "resultPath": "verification/regression-tier-area-security-selected-8-87180247c09bf1ff-latest.json"
+  },
+  "summaryPublished": false,
+  "a200": "interrupted after owned issue audit and return draft; no entry completion; business recovery required",
+  "a202": "not executed",
+  "boundary": "Preserved stdout/owner projection, not a published standard parent result, not safeToContinue and not acceptance."
+}

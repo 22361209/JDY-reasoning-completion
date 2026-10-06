@@ -1,0 +1,195 @@
+{
+  "taskId": "A220",
+  "phase": "checkpoint-02",
+  "state": "NOT_ACCEPTED_RECOVERY_REQUIRED",
+  "createdAt": "2026-10-06T01:48:23.371627+00:00",
+  "boundary": "Original failures and old reports unchanged. Raw owner/recovery credentials stay private outside git. Fixed-path restored historical artifacts are not credited as current.",
+  "files": [
+    {
+      "path": "batch01-parent.json",
+      "source": "verification/a220/remaining-batch-01/parent-result.json",
+      "sha256": "1ba5559ba2c065a9c150283d00be30ea9e902968e9c853f2e28d5cbb09beae06",
+      "bytes": 159790
+    },
+    {
+      "path": "batch01-closure.json",
+      "source": "verification/a220/remaining-batch-01/closure-review.json",
+      "sha256": "3ee085e693918708b9ed2838e6338af3260d64f4b13ff3941c302e5e2f61843c",
+      "bytes": 3312
+    },
+    {
+      "path": "batch01b-preflight-closure.json",
+      "source": "verification/a220/remaining-batch-01b/preflight-closure-review.json",
+      "sha256": "906edba4b2b95a64c8cfa2f8d2f1d926d09cf8ef253dda2fd861185386fc0e6f",
+      "bytes": 975
+    },
+    {
+      "path": "batch01b-runtime02-parent.json",
+      "source": "verification/a220/remaining-batch-01b-runtime02/parent-result.json",
+      "sha256": "5855c0c5fbb2b673c2deb794d261e0b750116528a48b5286b324ca932c416813",
+      "bytes": 34594
+    },
+    {
+      "path": "batch01b-runtime02-closure.json",
+      "source": "verification/a220/remaining-batch-01b-runtime02/closure-review.json",
+      "sha256": "1dc916f5bc9d18163c9476de6bcb2425c3a9841a1224168296b8a88f9d2aa76d",
+      "bytes": 1530
+    },
+    {
+      "path": "sales-report-result.json",
+      "source": "verification/a220/sales-report-02/result.json",
+      "sha256": "c90e4bcb547dcac2d8ead29449ae21f9e82a05e30a09fbad0272dcd351ace16a",
+      "bytes": 620
+    },
+    {
+      "path": "scrap-report-result.json",
+      "source": "verification/a220/scrap-report-02/result.json",
+      "sha256": "b372c4d605fbc9352e06d1c26248d03ef2ff552f1e8ee8d2389c422fb7db1c2e",
+      "bytes": 627
+    },
+    {
+      "path": "report-inputs.json",
+      "source": "verification/a220/sales-report-02/inputs.json",
+      "sha256": "538856ae3e54c9b72c3a9d3bd94e61e04eb5cfc12e5a349aedc125d18563a183",
+      "bytes": 112359
+    },
+    {
+      "path": "report-runtime-cleanup.json",
+      "source": "verification/a220/report-runtime-cleanup-02.json",
+      "sha256": "45b4e5195fcaf5dfe4af1effa8cc77bbf45a074f7adec1a23e012e7a05d6b0d3",
+      "bytes": 115
+    },
+    {
+      "path": "report-runtime-refresh.json",
+      "source": "verification/a220/report-runtime-refresh-02/verification.json",
+      "sha256": "c4dca35ac4df96a01babb87bdbfd23ece499cfc85c71ef19e9ff4291b74662ca",
+      "bytes": 1163
+    },
+    {
+      "path": "batch01c-intent.json",
+      "source": "verification/a220/remaining-batch-01c/intent.json",
+      "sha256": "c6c583d3aa36bf8db56412db9f168559915edb5a1b3fbd16d5f7aeac3a3b2321",
+      "bytes": 1547
+    },
+    {
+      "path": "batch01c-completion.json",
+      "source": "verification/a220/remaining-batch-01c/runner-completion.json",
+      "sha256": "823c0edb5e089fa47f61c1619b822a7ed14e3c235d56569a2835987879829a5d",
+      "bytes": 1648
+    },
+    {
+      "path": "batch01c-safety-stop.json",
+      "source": "verification/a220/remaining-batch-01c/operator-safety-stop.json",
+      "sha256": "1c95f78a164004b67e97c2fa5c28b29db6d087e80447451b97f1c7562524dfc3",
+      "bytes": 466
+    },
+    {
+      "path": "a153-fault.json",
+      "source": "verification/logs/a208-25177a38fdb979ce8a711596536b47b0-fault-result.json",
+      "sha256": "45c39b42edf35af64e611fb396115a23b96a08fe1a495f4d9c2032b443f52406",
+      "bytes": 1903
+    },
+    {
+      "path": "a153-formal-failure.json",
+      "source": "verification/logs/a208-25177a38fdb979ce8a711596536b47b0-formal-result.json",
+      "sha256": "3c364ec2927dd9afaf01e6ecfb25896f9744936c616441acabe37d0f8cb9e4d8",
+      "bytes": 6415
+    },
+    {
+      "path": "a196-migration-failure.json",
+      "source": "verification/a196-migration/82bd86548147/result.json",
+      "sha256": "1632cb5ae218e7d7ddf0f7a70184953a47092e09a2efe6da30c071865ab78515",
+      "bytes": 4848
+    },
+    {
+      "path": "resume-plan-03.json",
+      "source": "verification/a220/resume-area-plan-03.json",
+      "sha256": "33ce8528b8d174733b4b41758854c5051208d313fdda0cd91f25a6a90a949495",
+      "bytes": 67354
+    },
+    {
+      "path": "a220-main-direct-evidence-applicability.md",
+      "source": "/tmp/a220-main-direct-evidence-applicability.md",
+      "sha256": "da470807835a7279ddd989d3f3375e71e66eaaecc821db749ffb83b68417fec3",
+      "bytes": 11229
+    },
+    {
+      "path": "a220-report-test-applicability-addendum.md",
+      "source": "/tmp/a220-report-test-applicability-addendum.md",
+      "sha256": "0db41129225264821006b7e80c547eff2c4df989ddec1d82ce12adabd94490fe",
+      "bytes": 7440
+    },
+    {
+      "path": "a220-a151-contract-review.md",
+      "source": "/tmp/a220-a151-contract-review.md",
+      "sha256": "f494129bed4209c666db31409cfda07020845d747f21cce16e0eedfcac5ce9fc",
+      "bytes": 6335
+    },
+    {
+      "path": "a220-a152-a153-permission-review.md",
+      "source": "/tmp/a220-a152-a153-permission-review.md",
+      "sha256": "db5af0f20eb92014c5ab434a9aa0dce6a5139331dd86426b8d0b94b8a11ea0e3",
+      "bytes": 14349
+    },
+    {
+      "path": "a220-a152-lock-contract-review.md",
+      "source": "/tmp/a220-a152-lock-contract-review.md",
+      "sha256": "903f2d985629602df6ebdbdf04046e98af33e4d0d480e4ad5cb6777e01d05c6e",
+      "bytes": 4009
+    },
+    {
+      "path": "a220-remaining-area-permission-precheck.md",
+      "source": "/tmp/a220-remaining-area-permission-precheck.md",
+      "sha256": "0b3990e092264695f33f1c182dec52c26ea32144ca5b14d240365cce045a82b7",
+      "bytes": 9288
+    },
+    {
+      "path": "a220-followup-contract-candidate-review.md",
+      "source": "/tmp/a220-followup-contract-candidate-review.md",
+      "sha256": "54aa9b460dfa3faf27a009c0f3cafdae05b9e105724e181e70aaea483017dc98",
+      "bytes": 4688
+    },
+    {
+      "path": "a220-followup-contract-candidate-fix-review.md",
+      "source": "/tmp/a220-followup-contract-candidate-fix-review.md",
+      "sha256": "826eed10685a1ea4a300604b599e22b4a2e0aeb3d1835b46fb2c9a7500c18dcb",
+      "bytes": 2162
+    },
+    {
+      "path": "a220-full-only-permission-precheck.md",
+      "source": "/tmp/a220-full-only-permission-precheck.md",
+      "sha256": "944438fac37d5e9ee98b495ba066b0c201523467112f5beb9d68a0e4d622c189",
+      "bytes": 5342
+    },
+    {
+      "path": "a220-a115-contract-candidate-review.md",
+      "source": "/tmp/a220-a115-contract-candidate-review.md",
+      "sha256": "557d664ed321715d5af5114f050b4ad2c28f43f09e03a1e4ef8c990eb7b75dc4",
+      "bytes": 3508
+    },
+    {
+      "path": "a220-a153-navigation-diagnosis.md",
+      "source": "/tmp/a220-a153-navigation-diagnosis.md",
+      "sha256": "d8838570f7391e8d684f9d94b2077d244c21293eecff36bf072ef1322748f90c",
+      "bytes": 12292
+    },
+    {
+      "path": "a220-a196-owned-recovery-prep.md",
+      "source": "/tmp/a220-a196-owned-recovery-prep.md",
+      "sha256": "126800dbc949b10ab0f16e0b2f35ae4a9d01502ccce72af301747a642cf1134d",
+      "bytes": 9801
+    },
+    {
+      "path": "a220-retained-suite-recovery-prep.md",
+      "source": "/tmp/a220-retained-suite-recovery-prep.md",
+      "sha256": "e9cdd7cf33a2b65a6543e802d92c315266a1e934fa46fe65cb244ea35e5a2bb4",
+      "bytes": 13134
+    },
+    {
+      "path": "batch01c-safe-projection.json",
+      "source": "root sanitized projection of preserved log and exact retained owner",
+      "sha256": "074ea05b3c35f1d46f4575ec82acc115badb158f67205bab946e33ef84f7db8e",
+      "bytes": 3633
+    }
+  ]
+}

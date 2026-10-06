@@ -42,7 +42,7 @@ for (const key of ["sales-detail", "sales-summary", "sales-order-tracking"]) {
   contains(spec, new RegExp(`(?:ReportQuerySpec\\.builder|salesFactBuilder)\\(\\"${key}\\"`), `${key} 必须使用精确 registry definition`);
   contains(frontend, new RegExp(`reportKey: \\"${key}\\"`), `${key} 必须提供共享前端配置`);
 }
-contains(spec, /PERMISSION = "sales\.order\.audit"/, "三个销售报表必须复用 sales.order.audit");
+contains(spec, /PERMISSION = "sales\.order\.read"/, "三个销售报表必须使用 sales.order.read 读取权限");
 contains(spec, /bill\.status IN \('AUDITED', 'RED_REVERSED'\)/, "销售出库必须纳入 AUDITED 与 legacy RED_REVERSED");
 contains(spec, /line\.qty AS "qty"[\s\S]*?line\.amount AS "amount"[\s\S]*?line\.tax_amount AS "taxAmount"/, "销售出库必须保留行内 signed 数值");
 contains(spec, /-line\.qty AS "qty"[\s\S]*?-line\.amount AS "amount"[\s\S]*?-line\.tax_amount AS "taxAmount"[\s\S]*?-line\.price_tax_total AS "priceTaxTotal"/, "销售退货必须只在共享事实层负向一次");
@@ -120,8 +120,8 @@ for (const [key, label] of [
 ]) {
   contains(
     catalog,
-    new RegExp(`id: ["']${key}["'], label: ["']${label}["'], module: ["']销售管理["'], mode: ["']report["'], queryable: true, permission: ["']sales\\.order\\.audit["']`),
-    `${key} 必须以 sales.order.audit 发布最终 catalog 入口`
+    new RegExp(`id: ["']${key}["'], label: ["']${label}["'], module: ["']销售管理["'], mode: ["']report["'], queryable: true, permission: ["']sales\\.order\\.read["']`),
+    `${key} 必须以 sales.order.read 发布最终 catalog 入口`
   );
 }
 

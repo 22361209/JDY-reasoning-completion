@@ -1,6 +1,6 @@
 ---
-reportCount: 275
-reportFileListSha256: d8105681442d2f3a6718e1f6a4ac28fbe04fe449d867671e8b514d69a1daad6b
+reportCount: 276
+reportFileListSha256: 209658186abb6238fd0c915f1df1a536f2fc64e1ad0fada175671f8f92c61bc9
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: d8105681442d2f3a6718e1f6a4ac28fbe04fe449d867671e8b514d69a1
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220 区域权限检查与中断恢复检查点](验收报告-A220-区域权限检查与中断恢复检查点-20261006.md)：未验收，01c4PASS/2FAIL后安全停止，A196临时库/A200夹具及canonical待独立精确恢复；原失败保留。
 
 - [A220-R1 整单CSV浏览器下载最终验收](验收报告-A220-R1-整单CSV浏览器下载最终验收-20261006.md)：原要求与当前源码/R5完整证据相符，验收通过；历史FAIL保持，不重复无变化门禁。
 

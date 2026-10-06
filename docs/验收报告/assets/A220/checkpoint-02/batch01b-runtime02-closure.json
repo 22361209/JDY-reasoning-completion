@@ -1,0 +1,45 @@
+{
+  "taskId": "A220",
+  "batchId": "01b-runtime02",
+  "runId": "275c2b685def4948bfcbf1029dc8183f",
+  "checkedAt": "2026-10-06T01:08:09.246323+00:00",
+  "parentResultPath": "verification/regression-tier-area-security-selected-9-61008b9a70fe8f3c-latest.json",
+  "parentResultSHA": "5855c0c5fbb2b673c2deb794d261e0b750116528a48b5286b324ca932c416813",
+  "wrapperExitCode": 1,
+  "elapsedSeconds": 73.97998,
+  "expected": 9,
+  "passed": [
+    "scripts/a151-material-scrap-backend-regression.mjs"
+  ],
+  "failed": [
+    "scripts/a152-material-scrap-ui-regression.mjs"
+  ],
+  "unexecuted": [
+    "scripts/a153-6e-closure-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a196-password-security-regression.mjs",
+    "scripts/a196-password-migration-regression.mjs",
+    "scripts/a199-backup-restore-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": false,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictClean": false,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

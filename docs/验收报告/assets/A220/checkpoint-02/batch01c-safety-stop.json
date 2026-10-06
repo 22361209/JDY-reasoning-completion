@@ -1,0 +1,11 @@
+{
+  "taskId": "A220",
+  "runId": "554e500eaa3b48348f084105176db0b7",
+  "at": "2026-10-06T01:38:12.931132+00:00",
+  "pid": 24006,
+  "signal": "SIGINT",
+  "currentChild": "scripts/a200-material-return-regression.mjs",
+  "reason": "A196 child result explicitly reports cleanup=false/recoveryRequired=true; stop further entries despite ordinary-failure continuation",
+  "sourceResult": "verification/a196-migration/82bd86548147/result.json",
+  "commandVerified": true
+}

@@ -1,0 +1,6 @@
+{
+  "phase": "removed",
+  "originalResourcesUnchanged": true,
+  "baselineContainers": 8,
+  "baselineVolumes": 11
+}

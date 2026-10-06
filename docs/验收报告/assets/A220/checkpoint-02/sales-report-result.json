@@ -1,0 +1,29 @@
+{
+  "command": [
+    "bash",
+    "scripts/backend-test.sh",
+    "-q",
+    "-Dtest=SalesReportQueryIntegrationTest",
+    "test"
+  ],
+  "startedAt": "2026-10-06T00:59:47.519631+00:00",
+  "finishedAt": "2026-10-06T00:59:58.691370+00:00",
+  "elapsedSeconds": 11.172,
+  "exitCode": 0,
+  "inputChanges": [],
+  "freshReports": true,
+  "counts": [
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "ownedMigrationDatabasesRemain": [],
+  "ownedHttpFixturesRemain": [],
+  "platformTableChanges": [],
+  "originalResourcesUnchanged": true,
+  "secretRedactions": 0,
+  "status": "PASS"
+}

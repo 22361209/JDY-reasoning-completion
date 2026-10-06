@@ -128,7 +128,33 @@ for (const route of [
 check(source.controller.includes('@RequestMapping("/api")'), "material scrap controller must use the shared /api prefix");
 check(source.controller.includes('@DeleteMapping("/production/material-scraps/{billNo}")'), "material scrap controller must preserve the frozen DELETE route");
 check(count(source.controller, /@(GetMapping|PostMapping|DeleteMapping)\(/g) === 9, "material scrap controller must expose exactly nine mapped operations");
-check(count(source.controller, /@RequirePermission\("production\.document\.audit"\)/g) === 1, "material scrap controller must centrally require the existing production permission");
+// A220 separates reads and draft creation from audit, reversal and deletion.
+// Freeze each existing operation's business action instead of requiring the old
+// class-wide audit permission, which would exclude valid read-only operators.
+const controllerActions = {
+  detail: "READ",
+  previewFromIssue: "CREATE",
+  pushFromIssue: "CREATE",
+  saveDraft: "CREATE",
+  deleteDraft: "DELETE",
+  audit: "AUDIT",
+  reverse: "REVERSE",
+  stockIn: "AUDIT",
+  reverseStockIn: "REVERSE"
+};
+const controllerOperations = [...source.controller.matchAll(
+  /@(GetMapping|PostMapping|DeleteMapping)\("([^\"]+)"\)([\s\S]*?)public Map<String,\s*Object>\s+(\w+)\(/g
+)];
+check(controllerOperations.length === 9, "all nine mapped scrap operations must have individually inspectable permission declarations");
+check(!/@RequirePermission\b/.test(source.controller), "material scrap controller must not restore the legacy audit-only permission gate");
+for (const [method, action] of Object.entries(controllerActions)) {
+  const matches = controllerOperations.filter(operation => operation[4] === method);
+  check(matches.length === 1, `material scrap controller must map ${method} exactly once`);
+  const annotations = matches[0][3];
+  check(count(annotations, /@RequireDocumentPermission\(/g) === 1
+    && annotations.includes(`@RequireDocumentPermission(type = "materialScrap", action = DocumentAction.${action})`),
+  `material scrap ${method} must require its explicit ${action} action`);
+}
 check(!/JdbcTemplate|PostingPipeline|InventoryPosting/.test(source.controller), "controller must not contain business or inventory rules");
 const controllerSaveDraft = methodBody(source.controller, "public Map<String, Object> saveDraft(");
 check(controllerSaveDraft.indexOf("lockService.assertWritable") < controllerSaveDraft.indexOf("materialScrapAppService.saveDraft")
@@ -149,7 +175,9 @@ for (const marker of [
 check(source.issueService.includes("production_material_scrap"), "material issue writes must guard non-VOID material scrap downstream facts");
 check(source.lifecycleController.includes('Map.entry("materialScrap"'), "shared lifecycle controller must register materialScrap");
 check(source.lifecyclePolicy.includes('Map.entry("production_material_scrap"'), "backend lifecycle policy must register material scrap");
-check(source.permissionPolicy.includes('Map.entry("materialScrap", "production.document.audit")'), "document permission policy must reuse production.document.audit");
+check(source.permissionPolicy.includes('Map.entry("materialScrap", "production.document")')
+  && source.permissionPolicy.includes('case AUDIT -> ".audit"'),
+"material scrap must retain production.document.audit through the shared group/action policy");
 check(source.lockGuard.includes('Map.entry("/api/production/material-scraps/", "materialScrap")'), "document lock interceptor must protect material scrap writes");
 
 check(source.numbering.includes('new NumberingRule("materialScrap", "CLBF", "production_material_scrap", "材料报废单")'), "numbering registry must contain the frozen materialScrap member");
