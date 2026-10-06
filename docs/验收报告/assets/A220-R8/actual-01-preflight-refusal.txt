@@ -1,0 +1,1 @@
+Regression preflight failed: Full regression contains shared-admin usages outside the run-scoped contract: [{"script":"scripts/a196-password-migration-regression.mjs","reason":"local module dependencies must use the audited static regression module set"}]

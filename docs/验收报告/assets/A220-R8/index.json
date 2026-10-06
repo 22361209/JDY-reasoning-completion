@@ -1,0 +1,176 @@
+{
+  "taskId": "A220-R8",
+  "status": "PASS",
+  "executionHead": "c5d70af2c5bc830870f8650e566876bc1de3bb78",
+  "parentRunId": "e17583dfab204114a98426800868c627",
+  "childToken": "1b7d0f1549c4",
+  "generatedAt": "2026-10-06T03:28:08.852798+00:00",
+  "files": [
+    {
+      "file": "original-failure-projection.json",
+      "source": "/private/tmp/a220-r8-original-failure-projection.json",
+      "sha256": "b1e0ce29cbe1191d1f9c82d116f93c7de074a010fd1246b4c59bfc090967d6dc",
+      "bytes": 2290
+    },
+    {
+      "file": "code-review.md",
+      "source": "/private/tmp/a220-r8-code-review.md",
+      "sha256": "9933d30fcac8222c513dc02f8724c2544b63e3fe1f293f81c83d10575f353b22",
+      "bytes": 7217
+    },
+    {
+      "file": "contract-review.md",
+      "source": "/private/tmp/a220-r8-contract-review.md",
+      "sha256": "53188b3b630cd4d0ca8d0fc8b3a417dec7b8ca801fabe3f9cff53b2f99fca56a",
+      "bytes": 5085
+    },
+    {
+      "file": "preflight-review.md",
+      "source": "/private/tmp/a220-r8-preflight-review.md",
+      "sha256": "fbd28fd6a84fe115c566aafbf3465083d3009fa1847db0177742680ff00face3",
+      "bytes": 2731
+    },
+    {
+      "file": "evidence-review.md",
+      "source": "/private/tmp/a220-r8-evidence-review.md",
+      "sha256": "716e2cbd4f288cc24bae4a230eaa58fc8121339a5e78cc4f12bec0afa7c2fce3",
+      "bytes": 8799
+    },
+    {
+      "file": "real-driver-comparison.json",
+      "source": "/private/tmp/a220-r8-real-driver-comparison.json",
+      "sha256": "c386d56f3b6ba20547f7b12c606fc7be89038820852aa12c0ab1f4eb6fe7f8bf",
+      "bytes": 1305
+    },
+    {
+      "file": "real-driver-comparison.mjs.txt",
+      "source": "/private/tmp/a220-r8-real-driver-comparison.mjs",
+      "sha256": "13a83fe5320829a6839fb32d6819bbb51d085c2ac28a53ceb504837b089bf7f2",
+      "bytes": 4012
+    },
+    {
+      "file": "http-contract.txt",
+      "source": "/private/tmp/a220-r8-health-request-contract-01.log",
+      "sha256": "53367cf902fb1e93b056945cbd5bb87613564f6807efa822b0f5238509130bf2",
+      "bytes": 5880
+    },
+    {
+      "file": "driver-contract-01.json",
+      "source": "/private/tmp/a220-r8-r14-contract-01.json",
+      "sha256": "c4a10cbc9717f1be809eee6671cf7f59c841408a46dcc4193dd0d7e4414a58c0",
+      "bytes": 18201
+    },
+    {
+      "file": "driver-contract-02.json",
+      "source": "/private/tmp/a220-r8-r14-contract-02.json",
+      "sha256": "36961b31aa2ba07f58ba0bef423e91641e515228d1c609c90f32ae7450f7e383",
+      "bytes": 18306
+    },
+    {
+      "file": "preflight-contract-01.json",
+      "source": "/private/tmp/a220-r8-preflight-contract-01.json",
+      "sha256": "7eb01afd68246a6724571169ddaa403926f4a306b6d78198f787bc22753a5e0e",
+      "bytes": 170
+    },
+    {
+      "file": "preflight-contract-02.json",
+      "source": "/private/tmp/a220-r8-preflight-contract-02.json",
+      "sha256": "03f6b72f8cd29b0e9ba69226ee7e8ab7ed33a464497d1ecbd8431d3a4bca404c",
+      "bytes": 170
+    },
+    {
+      "file": "actual-01-preflight-refusal.txt",
+      "source": "/private/tmp/a220-r8-migration-actual-01.log",
+      "sha256": "521d73f859946e9306f33cd512bafe9d69158b32b8c342ab41634c0dd6b474ed",
+      "bytes": 256
+    },
+    {
+      "file": "actual-check.json",
+      "source": "/private/tmp/a220-r8-actual-check.json",
+      "sha256": "85f96d887403f6ef37770f15f5193234c5be813690b8c57591b84f2f142b6afe",
+      "bytes": 1718
+    },
+    {
+      "file": "runtime-final.json",
+      "source": "/private/tmp/a220-r8-runtime-final-02.json",
+      "sha256": "518e66cecd8845772700286a89b0bc25d45542e70ea50b09e34ec545f1fe68b7",
+      "bytes": 1107
+    },
+    {
+      "file": "actual-check.py.txt",
+      "source": "/private/tmp/a220-r8-verify-actual.py",
+      "sha256": "1821a8581b2d502766edcb6925da9776a699e002fdddc817d51c76629ce5d939",
+      "bytes": 3997
+    },
+    {
+      "file": "runtime-check.py.txt",
+      "source": "/private/tmp/a220-r8-runtime-check.py",
+      "sha256": "0e8d9d805fcc03dc40ed8cf03d985ef8c6448cab263de736e6960d038f5a79ce",
+      "bytes": 1641
+    },
+    {
+      "file": "parent-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/regression-tier-area-security-only-a196-password-migration-regression-latest.json",
+      "sha256": "c7fffe37e014ed644c87ac1f19a0d3c1fda6a088c17fae241375ffc548e83c04",
+      "bytes": 34723
+    },
+    {
+      "file": "child-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a196-migration/1b7d0f1549c4/result.json",
+      "sha256": "361288b1355e0f251020693efbe3b1ce71bf7bc2b43be54564314488543f6695",
+      "bytes": 61306
+    },
+    {
+      "file": "actual-01/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r8/actual-01/intent.json",
+      "sha256": "e85bc4ef6de82333b9dc57e818768d19ca04cd4be57e843b01a956d88ed49839",
+      "bytes": 1563
+    },
+    {
+      "file": "actual-01/runner-completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r8/actual-01/runner-completion.json",
+      "sha256": "6e73cd8599b51da4211f639b2349e5562cb4bbc3dd955dcd5306eb38f03a2768",
+      "bytes": 1688
+    },
+    {
+      "file": "actual-01/executed-wrapper.py.txt",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r8/actual-01/executed-wrapper.py",
+      "sha256": "7062629720411849139fee8f69847b682f302669a24d045643c0c43fbfa8a519",
+      "bytes": 2498
+    },
+    {
+      "file": "actual-02/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r8/actual-02/intent.json",
+      "sha256": "4a0ce9dfd1af9b001e99da2c917d61cbf3d4f69aa3c1cab625adff5a238a6930",
+      "bytes": 1803
+    },
+    {
+      "file": "actual-02/runner-completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r8/actual-02/runner-completion.json",
+      "sha256": "e4dd691bbdecb12e2432021ca62bcaf3fd664095966f28d2883987b07342fac2",
+      "bytes": 1930
+    },
+    {
+      "file": "actual-02/executed-wrapper.py.txt",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r8/actual-02/executed-wrapper.py",
+      "sha256": "73c6fee4de7a70a6698e2cc97ba72946e0790bc1eb09fda4149d0df4bc94e7de",
+      "bytes": 2592
+    },
+    {
+      "file": "executed-task.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md",
+      "sha256": "debf50acb1b3d71a5541827b2b0163ff87c33e4b0ac60ce121eb670ea3fdb917",
+      "bytes": 7990,
+      "sourceRevision": "c5d70af2c5bc830870f8650e566876bc1de3bb78"
+    }
+  ],
+  "privateExcluded": [
+    "raw owner marker and recovery snapshots",
+    "backend logs",
+    "password hashes and runtime credentials"
+  ],
+  "historicalFailuresPreserved": [
+    "82bd86548147 health-fetch AbortError; cleanup recovered separately in R6",
+    "actual-01 preflight unregistered helper; no A196 business execution"
+  ]
+}

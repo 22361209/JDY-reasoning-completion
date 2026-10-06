@@ -1,0 +1,146 @@
+PASS real-loopback-http: complete chunked body closes request, response and socket before success (41ms)
+PASS real-loopback-http: no headers for 1s rejects only after actual client closure and marks startup timeout (1005ms)
+PASS real-loopback-http: truncated Content-Length rejects despite headers and closes every client resource (36ms)
+PASS real-loopback-http: headers with no body expire at 1s without pre-header retry classification (1003ms)
+PASS real-loopback-http: ongoing partial body cannot extend the fixed 1s operation deadline (1004ms)
+PASS real-loopback-http: external abort before headers closes the client and never becomes a startup timeout (2ms)
+PASS real-loopback-http: external abort after a body chunk closes response, request and socket (1ms)
+PASS real-loopback-http: already aborted signal creates no request and is closed without retry eligibility (1ms)
+PASS real-loopback-http: redirect response is consumed and closed without following its Location (1ms)
+PASS real-loopback-http: HTTP failure remains visible to the caller (1ms)
+PASS real-loopback-http: invalid JSON remains visible for caller validation (2ms)
+PASS real-loopback-http: wrong service identity is not upgraded or rewritten by transport (1ms)
+PASS real-loopback-http: body over 64 KiB fails with proven closure instead of returning truncated text (1ms)
+PASS real-source-validation: unsafe targets refuse before constructing any HTTP request (1ms)
+PASS real-loopback-http: refused connection is a closed ECONNREFUSED, not a 1s startup timeout (1ms)
+PASS simulated-events-and-clock: body end cancels operation timer while three close events may arrive after original 1s (1ms)
+PASS simulated-events-and-clock: destroyed socket without close stays unknown and rejects at independent close deadline (0ms)
+{
+  "ok": true,
+  "count": 17,
+  "passed": 17,
+  "failed": 0,
+  "unhandledRejections": [],
+  "cases": [
+    {
+      "name": "complete chunked body closes request, response and socket before success",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 41,
+      "observedClientCloseEvents": [
+        "response",
+        "request",
+        "socket"
+      ]
+    },
+    {
+      "name": "no headers for 1s rejects only after actual client closure and marks startup timeout",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1005
+    },
+    {
+      "name": "truncated Content-Length rejects despite headers and closes every client resource",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 36
+    },
+    {
+      "name": "headers with no body expire at 1s without pre-header retry classification",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1003
+    },
+    {
+      "name": "ongoing partial body cannot extend the fixed 1s operation deadline",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1004
+    },
+    {
+      "name": "external abort before headers closes the client and never becomes a startup timeout",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 2
+    },
+    {
+      "name": "external abort after a body chunk closes response, request and socket",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "already aborted signal creates no request and is closed without retry eligibility",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "redirect response is consumed and closed without following its Location",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "HTTP failure remains visible to the caller",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "invalid JSON remains visible for caller validation",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 2
+    },
+    {
+      "name": "wrong service identity is not upgraded or rewritten by transport",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "body over 64 KiB fails with proven closure instead of returning truncated text",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "unsafe targets refuse before constructing any HTTP request",
+      "kind": "real-source-validation",
+      "ok": true,
+      "elapsedMs": 1,
+      "rejectedBeforeRequest": 12
+    },
+    {
+      "name": "refused connection is a closed ECONNREFUSED, not a 1s startup timeout",
+      "kind": "real-loopback-http",
+      "ok": true,
+      "elapsedMs": 1
+    },
+    {
+      "name": "body end cancels operation timer while three close events may arrive after original 1s",
+      "kind": "simulated-events-and-clock",
+      "ok": true,
+      "elapsedMs": 1,
+      "bodyEndAtMs": 900,
+      "lastCloseAtMs": 1200,
+      "originalOperationDeadlineMs": 1000,
+      "closeDeadlineMs": 1900
+    },
+    {
+      "name": "destroyed socket without close stays unknown and rejects at independent close deadline",
+      "kind": "simulated-events-and-clock",
+      "ok": true,
+      "elapsedMs": 0,
+      "bodyEndAtMs": 100,
+      "closeDeadlineMs": 1100,
+      "missingCloseEvent": "socket"
+    }
+  ],
+  "source": {
+    "path": "file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/regression-health-request.mjs",
+    "sha256": "99475895e77957e701b78b73ffc95cdc51a2d3f8657bbcd7b42ecb5d2cb8c5ec"
+  },
+  "boundary": "Real loopback client close events are asserted before fixture teardown. The last two cases are explicitly simulated event/timer fault models. HTTP status, JSON and service identity validation remains the A196 caller's responsibility; its driver contract is separate. No ERP HTTP/DB/session/service lifecycle is exercised."
+}

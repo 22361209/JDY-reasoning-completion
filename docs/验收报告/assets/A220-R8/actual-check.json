@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "executionHead": "c5d70af2c5bc830870f8650e566876bc1de3bb78",
+  "parentRunId": "e17583dfab204114a98426800868c627",
+  "childToken": "1b7d0f1549c4",
+  "childResult": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a196-migration/1b7d0f1549c4/result.json",
+  "elapsedSeconds": 127.527263,
+  "assertions": 16,
+  "migrationPasses": 2,
+  "head": {
+    "version": "131",
+    "script": "V131__document_action_permissions.sql",
+    "count": 129
+  },
+  "source": {
+    "sha256": "15b976ea439f4c2318468f8a5d7fe1d54389184fcbbacb88fa3c3ac7a2298316",
+    "files": 137,
+    "scriptSha256": "443f8c39c5df8e6a0e81655b9941b14993069049ea3ae7c6acc901dd48179da0"
+  },
+  "cleanupEvidence": {
+    "creationConfirmed": true,
+    "creationDurable": true,
+    "markerConfirmed": true,
+    "createOutcomeUncertain": false,
+    "dropAttempted": true,
+    "dropOutcomeUncertain": false,
+    "databaseRemoved": true,
+    "processUncertain": false,
+    "healthUncertain": false,
+    "pendingHealth": 0,
+    "allProcessesStopped": true,
+    "redis": [
+      {
+        "prefix": "jdy:a196:migration:1b7d0f1549c4:session",
+        "observed": 0,
+        "deleted": 0,
+        "remaining": 0,
+        "failures": []
+      },
+      {
+        "prefix": "jdy:a196:{migration-1b7d0f1549c4}:password-reset",
+        "observed": 0,
+        "deleted": 0,
+        "remaining": 0,
+        "failures": []
+      }
+    ],
+    "recoveryFailed": false,
+    "databaseOid": "1575819",
+    "ownershipMarkerSha256": "35d5040077a954f55c12046e9282af2ba8c7347f49ca1d575089b76243b9e906"
+  },
+  "parentClosure": "PASS",
+  "canonicalAbsent": true,
+  "cleanWorktree": true,
+  "pinsUnchanged": true,
+  "checkedAt": "2026-10-06T03:23:51.724490+00:00"
+}

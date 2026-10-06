@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "evidence": [
+    {
+      "label": "before",
+      "sourceSha256": "aa6eb637985341c21358dbe2bab2eab957ffbf112939d37b6198105c453bf88d",
+      "elapsedMs": 1009,
+      "requests": 1,
+      "accepted": 1,
+      "closedBeforeTeardown": 0,
+      "pendingServerSocketsBeforeTeardown": 1,
+      "failure": {
+        "name": "AbortError",
+        "code": 20
+      },
+      "state": {
+        "healthUncertain": true,
+        "pending": 0
+      },
+      "healthy": false,
+      "health": null
+    },
+    {
+      "label": "after",
+      "sourceSha256": "c1f337d99cd1af91581a98c7f10cfbb34f7e10df519c0d749325e8d4080d2542",
+      "elapsedMs": 1511,
+      "requests": 2,
+      "accepted": 2,
+      "closedBeforeTeardown": 2,
+      "pendingServerSocketsBeforeTeardown": 0,
+      "failure": null,
+      "state": {
+        "healthUncertain": false,
+        "pending": 0
+      },
+      "healthy": true,
+      "health": {
+        "status": "UP",
+        "service": "jdy-erp",
+        "fingerprint": "owned-test-fingerprint",
+        "bodyBytes": 117,
+        "bodyConsumed": true,
+        "transportClosed": true
+      }
+    }
+  ],
+  "boundary": "Actual old/current readHealth and waitForHealth functions with real loopback HTTP; process liveness is supplied, no backend/database/migration is launched."
+}

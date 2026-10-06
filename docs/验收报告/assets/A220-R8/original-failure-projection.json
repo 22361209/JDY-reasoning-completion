@@ -1,0 +1,65 @@
+{
+  "originalResultSha256": "1632cb5ae218e7d7ddf0f7a70184953a47092e09a2efe6da30c071865ab78515",
+  "result": {
+    "ok": false,
+    "token": "82bd86548147",
+    "assertions": [],
+    "cleanup": false,
+    "cleanupEvidence": {
+      "creationConfirmed": true,
+      "creationDurable": true,
+      "markerConfirmed": true,
+      "createOutcomeUncertain": false,
+      "dropAttempted": false,
+      "dropOutcomeUncertain": false,
+      "databaseRemoved": false,
+      "processUncertain": false,
+      "healthUncertain": true,
+      "pendingHealth": 0,
+      "allProcessesStopped": true,
+      "redis": [],
+      "recoveryFailed": false,
+      "databaseOid": "1561147",
+      "ownershipMarkerSha256": "fffbedbfdf713450019afcecdab653ac3baaa5d41754c6a96b760a2cb5996628"
+    },
+    "failures": [
+      {
+        "phase": "migration-1-start",
+        "code": "A196_R14_FAILURE",
+        "status": null,
+        "signal": null
+      },
+      {
+        "phase": "owned-resource-cleanup",
+        "code": "A196_R14_CLEANUP_UNSAFE",
+        "status": null,
+        "signal": null
+      }
+    ],
+    "recoveryRequired": true,
+    "startedAt": "2026-10-06T01:35:41.230Z",
+    "generatedAt": "2026-10-06T01:36:17.751Z"
+  },
+  "privateErrorTypes": [
+    {
+      "phase": "health-fetch",
+      "name": "AbortError",
+      "causeCode": null
+    },
+    {
+      "phase": "migration-1-start",
+      "name": "Error",
+      "causeCode": null
+    },
+    {
+      "phase": "owned-resource-cleanup",
+      "name": "Error",
+      "causeCode": null
+    }
+  ],
+  "startupEvents": [
+    "2026-10-06T09:35:56.654+08:00  INFO 33313 --- [jdy-erp] [           main] [                                                 ] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 56164 (http)",
+    "2026-10-06T09:36:00.645+08:00  INFO 33313 --- [jdy-erp] [           main] [                                                 ] o.f.core.internal.command.DbMigrate      : Successfully applied 129 migrations to schema \"public\", now at version v131 (execution time 00:03.001s)",
+    "2026-10-06T09:36:01.343+08:00  INFO 33313 --- [jdy-erp] [           main] [                                                 ] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 56164 (http) with context path '/'"
+  ]
+}

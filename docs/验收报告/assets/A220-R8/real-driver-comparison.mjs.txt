@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import vm from 'node:vm';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { readClosedLoopbackHealth } from '/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/regression-health-request.mjs';
+const root='/Users/linzhenyue/Projects/JDY 推理补完';
+const before=execFileSync('git',['show','bdba1f78:scripts/a196-password-migration-regression.mjs'],{cwd:root,encoding:'utf8'});
+const after=readFileSync(root+'/scripts/a196-password-migration-regression.mjs','utf8');
+const hash=s=>createHash('sha256').update(s).digest('hex');
+function extract(source,name){const start=source.indexOf(`async function ${name}(`);assert(start>=0); const tail=source.slice(start);return tail.slice(0,tail.indexOf('\n}')+2);}
+const evidence=[];
+for(const [label,source] of [['before',before],['after',after]]){
+ let requests=0, accepted=0, closed=0;
+ const sockets=new Set();
+ const server=http.createServer((req,res)=>{
+  requests++;
+  assert.equal(req.method,'GET');assert.equal(req.url,'/api/system/health');
+  if(requests===1)return; // Real accepted connection with no response headers.
+  res.writeHead(200,{'Content-Type':'application/json'});
+  res.end(JSON.stringify({status:'UP',service:'jdy-erp',devBuildFingerprint:'owned-test-fingerprint',testInventoryAdjustmentApi:false}));
+ });
+ server.on('connection',s=>{accepted++;sockets.add(s);s.once('close',()=>{closed++;sockets.delete(s);});});
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const ctx=vm.createContext({AbortController,Buffer,Map,setTimeout,clearTimeout,fetch,readClosedLoopbackHealth,sleep,
+  demand:(condition,code)=>{if(!condition)throw Object.assign(new Error(code),{code});},operationError:error=>error});
+ new vm.Script(`let healthUncertain=false,signalBeingHandled=null;const pendingHealth=new Map();function ensureRunning(){if(signalBeingHandled)throw new Error('interrupted');}\n${extract(source,'readHealth')}\n${extract(source,'waitForHealth')}\nglobalThis.run=waitForHealth;globalThis.state=()=>({healthUncertain,pending:pendingHealth.size});`).runInContext(ctx);
+ const info={pass:1,baseUrl:`http://127.0.0.1:${server.address().port}`,fingerprint:'owned-test-fingerprint',spawnError:null,child:{exitCode:null}};
+ const started=Date.now();let failure=null;
+ try{
+  try{await ctx.run(info);}catch(error){failure={name:error.name,code:error.code??null};}
+  if(label==='before'){assert(failure);assert.equal(ctx.state().healthUncertain,true);assert.equal(requests,1);assert(!info.healthy);}
+  else{assert.equal(failure,null);assert.equal(ctx.state().healthUncertain,false);assert.equal(requests,2);assert(info.healthy);assert(info.health.bodyConsumed&&info.health.transportClosed);}
+  assert.equal(ctx.state().pending,0);
+  // Inspect before server teardown. A fetch abort may also create a spare socket;
+  // old behavior is deliberately recorded, not assigned a new closure guarantee.
+  if(label==='after'){
+   for(let n=0;n<20&&sockets.size;n++)await sleep(10);
+   assert.equal(sockets.size,0);assert.equal(accepted,closed);
+  }
+  evidence.push({label,sourceSha256:hash(source),elapsedMs:Date.now()-started,requests,accepted,closedBeforeTeardown:closed,
+    pendingServerSocketsBeforeTeardown:sockets.size,failure,state:ctx.state(),healthy:info.healthy===true,health:info.health??null});
+ }finally{for(const socket of sockets)socket.destroy();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
+}
+const result={ok:true,evidence,boundary:'Actual old/current readHealth and waitForHealth functions with real loopback HTTP; process liveness is supplied, no backend/database/migration is launched.'};
+writeFileSync('/tmp/a220-r8-real-driver-comparison.json',JSON.stringify(result,null,2)+'\n',{flag:'wx',mode:0o600});
+console.log(JSON.stringify(result));

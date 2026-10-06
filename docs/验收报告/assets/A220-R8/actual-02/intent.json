@@ -1,0 +1,27 @@
+{
+  "taskId": "A220-R8",
+  "startedAt": "2026-10-06T03:20:54.533421+00:00",
+  "baseHead": "c5d70af2c5bc830870f8650e566876bc1de3bb78",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a196-password-migration-regression.mjs"
+  ],
+  "expectedEntries": 1,
+  "mode": "selected fail-fast; A196 fresh classpath migration and repeat pass with complete owned cleanup; full budget unchanged",
+  "pins": {
+    "docs/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md": "debf50acb1b3d71a5541827b2b0163ff87c33e4b0ac60ce121eb670ea3fdb917",
+    "config/regression-manifest.json": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+    "scripts/a196-password-migration-regression.mjs": "443f8c39c5df8e6a0e81655b9941b14993069049ea3ae7c6acc901dd48179da0",
+    "scripts/helpers/regression-health-request.mjs": "99475895e77957e701b78b73ffc95cdc51a2d3f8657bbcd7b42ecb5d2cb8c5ec",
+    "scripts/helpers/regression-process-tree.mjs": "e794914cf3d77d7fea7b6280e189e223e5884e0f4e6a41953910aaf1fb0e63d2",
+    "scripts/helpers/regression-execution-integrity.mjs": "2a3fd0925c73f3adecca9beccd7e791ad237b6bda7b3dbcf7fab9b5763c1d791",
+    "scripts/helpers/regression-child-process-guard.mjs": "9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e",
+    "scripts/helpers/regression-preflight.mjs": "1d1977c83184e081e64b9de93ed7b8fe676fb904936c44850da64e8a3eeb6c7f",
+    "scripts/regression-admin-credential-contract.mjs": "01aa4d62a0e1416a14d87ca39dee229f004d31fbb5c23546d535c68077bc4fa6",
+    "scripts/a210-r14-password-migration-contract.mjs": "65372bb2695ae3a40296857f9e0fb23a2230a89b444fbd116ee4faa85ab0f54a",
+    "scripts/tests/a220-health-request.test.mjs": "2b4f90c6bf858222a254ba17c7f991eb50715d632ec0d2a95b9e7e1a5085434a"
+  }
+}

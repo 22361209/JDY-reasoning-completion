@@ -1,0 +1,509 @@
+{
+  "ok": true,
+  "count": 94,
+  "cases": [
+    "actual complete driver runs fresh SQL/JDBC history, legacy password and exact second-pass user idempotence",
+    "actual process stop escalates only from TERM to needed KILL and still closes both passes",
+    "actual health retries connection refusal before headers without losing its later body-consumption proof",
+    "actual health retries one explicitly closed pre-header timeout and then completes both migrations",
+    "actual 240-probe startup limit preserves FAIL after closed timeouts and independently safe cleanup",
+    "actual startup deadline: slow closed probes exhaust the wall-clock deadline before the attempt cap",
+    "actual startup deadline: a complete healthy response beyond the wall-clock deadline cannot become healthy",
+    "actual 240-attempt cap stops fast closed connection refusals before the independent time deadline",
+    "actual pre-header timeout without closure proof fails closed instead of retrying",
+    "actual signal combined with missing health closure proof still forbids database and Redis cleanup",
+    "actual cleanup guard refuses an unsettled health body even after its registered process has closed",
+    "both exact namespaces delete only observed owned keys after all producers close",
+    "SCAN final-key spaces remain exact bytes through the actual cleanup DEL calls",
+    "actual SQL accepts ASCII below 120 KiB with one -c and ignored stdin",
+    "actual SQL accepts UTF-8 below 120 KiB with one -c and ignored stdin",
+    "actual SQL refuses ASCII equal to 120 KiB before process I/O",
+    "actual SQL refuses UTF-8 equal to 120 KiB before process I/O",
+    "actual SQL refuses empty SQL before process I/O",
+    "actual SQL refuses non-string SQL before process I/O",
+    "actual SQL refuses an unrelated database before subprocess invocation",
+    "actual SQL exception retains only safe classification publicly and private child details separately",
+    "actual safe-error projection rejects an arbitrary uppercase secret disguised as error.code",
+    "actual driver fails closed at initialize:mkdir",
+    "actual driver fails closed at initialize:head",
+    "actual driver fails closed at private:directory-mode",
+    "actual driver fails closed at private:file-owner",
+    "actual driver fails closed at persist:intent-before-source",
+    "actual driver fails closed at persist:empty-baseline",
+    "actual driver fails closed at persist:creation-intent",
+    "actual driver fails closed at baseline:database",
+    "actual driver fails closed at baseline:redis-1",
+    "actual driver fails closed at baseline:redis-2",
+    "actual driver fails closed at create:rejected",
+    "actual driver fails closed at create:receipt-lost",
+    "actual driver fails closed at create:identity-read",
+    "actual driver fails closed at persist:created-oid-before-marker",
+    "actual driver fails closed at marker:rejected",
+    "actual driver fails closed at persist:ownership-confirmed",
+    "actual driver fails closed at identity:oid",
+    "actual driver fails closed at identity:name",
+    "actual driver fails closed at identity:owner",
+    "actual driver fails closed at identity:comment",
+    "actual driver fails closed at identity:maintenance",
+    "actual driver fails closed at persist:migration-1-launch-intent",
+    "actual driver fails closed at spawn:before",
+    "actual driver fails closed at register:failure",
+    "actual driver fails closed at register:exited-root",
+    "actual driver fails closed at log:close",
+    "actual driver fails closed at log:read",
+    "actual driver fails closed at process:identity",
+    "actual driver fails closed at process:signal",
+    "actual driver fails closed at process:remains",
+    "actual driver fails closed at health:fetch",
+    "actual driver fails closed at health:body",
+    "actual driver fails closed at health:body-timeout",
+    "actual driver fails closed at health:status",
+    "actual driver fails closed at health:json",
+    "actual driver fails closed at persist:before-cleanup",
+    "actual driver fails closed at persist:database-drop-intent",
+    "actual initialization refuses initialize:credential inside finalization coverage",
+    "actual initialization refuses initialize:inherited inside finalization coverage",
+    "lost marker receipt resolves only from the durable created OID and exact planned marker while preserving FAIL",
+    "business failure history:missing cannot become PASS after independently authorized precise cleanup",
+    "business failure history:repeatable cannot become PASS after independently authorized precise cleanup",
+    "business failure history:failed cannot become PASS after independently authorized precise cleanup",
+    "business failure history:jdbc-type cannot become PASS after independently authorized precise cleanup",
+    "business failure history:jdbc-checksum cannot become PASS after independently authorized precise cleanup",
+    "business failure history:published-checksum cannot become PASS after independently authorized precise cleanup",
+    "business failure password:wrong cannot become PASS after independently authorized precise cleanup",
+    "business failure repeat:replacement cannot become PASS after independently authorized precise cleanup",
+    "business failure repeat:version cannot become PASS after independently authorized precise cleanup",
+    "business failure repeat:hash cannot become PASS after independently authorized precise cleanup",
+    "business failure migration:read cannot become PASS after independently authorized precise cleanup",
+    "business failure health:fingerprint cannot become PASS after independently authorized precise cleanup",
+    "business failure source:changed cannot become PASS after independently authorized precise cleanup",
+    "actual pre-delete observation refuses cleanup-identity:oid",
+    "actual pre-delete observation refuses cleanup-identity:owner",
+    "actual pre-delete observation refuses cleanup-identity:comment",
+    "actual pre-delete observation refuses drop:active-connection",
+    "actual pre-delete observation refuses session:active",
+    "actual pre-delete observation refuses session:scope",
+    "both namespace outcomes remain explicit after redis:foreign",
+    "both namespace outcomes remain explicit after redis:delete",
+    "both namespace outcomes remain explicit after redis:residue",
+    "both namespace outcomes remain explicit after redis:reply-empty",
+    "single drop attempt and independent outcome evidence preserve drop:rejected as FAIL",
+    "single drop attempt and independent outcome evidence preserve drop:receipt-lost as FAIL",
+    "single drop attempt and independent outcome evidence preserve drop:postread as FAIL",
+    "single drop attempt and independent outcome evidence preserve drop:replacement as FAIL",
+    "late evidence failure persist:final-state cannot manufacture final PASS",
+    "late evidence failure result:write cannot manufacture final PASS",
+    "actual registered signal callback interrupts initialize without starting later work",
+    "actual registered signal callback interrupts health without starting later work",
+    "actual registered signal callback interrupts second-start without starting later work"
+  ],
+  "observations": [
+    {
+      "kind": "complete-driver",
+      "assertions": 16,
+      "migrations": 2,
+      "sourceMigrationCount": 129,
+      "createCommands": 1,
+      "dropCommands": 1,
+      "healthBodiesConsumed": 2,
+      "completeSourceFinallyExecuted": true
+    }
+  ],
+  "faultProofs": [
+    {
+      "fault": "health:header-timeout-unproven",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "signal:health-close-unproven",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "sql:raw",
+      "hitCount": 1,
+      "boundary": "direct actual SQL"
+    },
+    {
+      "fault": "initialize:mkdir",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "initialize:head",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "private:directory-mode",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "private:file-owner",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:intent-before-source",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:empty-baseline",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:creation-intent",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "baseline:database",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "baseline:redis-1",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "baseline:redis-2",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "create:rejected",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "create:receipt-lost",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "create:identity-read",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:created-oid-before-marker",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "marker:rejected",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:ownership-confirmed",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "identity:oid",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "identity:name",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "identity:owner",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "identity:comment",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "identity:maintenance",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:migration-1-launch-intent",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "spawn:before",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "register:failure",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "register:exited-root",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "log:close",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "log:read",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "process:identity",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "process:signal",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "process:remains",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "health:fetch",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "health:body",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "health:body-timeout",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "health:status",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "health:json",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:before-cleanup",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:database-drop-intent",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "initialize:credential",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "initialize:inherited",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "marker:receipt-lost",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "history:missing",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "history:repeatable",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "history:failed",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "history:jdbc-type",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "history:jdbc-checksum",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "history:published-checksum",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "password:wrong",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "repeat:replacement",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "repeat:version",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "repeat:hash",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "migration:read",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "health:fingerprint",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "source:changed",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "cleanup-identity:oid",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "cleanup-identity:owner",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "cleanup-identity:comment",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "drop:active-connection",
+      "hitCount": 9,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "session:active",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "session:scope",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "redis:foreign",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "redis:delete",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "redis:residue",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "redis:reply-empty",
+      "hitCount": 2,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "drop:rejected",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "drop:receipt-lost",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "drop:postread",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "drop:replacement",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "persist:final-state",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "result:write",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "signal:initialize",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "signal:health",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    },
+    {
+      "fault": "signal:second-start",
+      "hitCount": 1,
+      "boundary": "complete actual driver"
+    }
+  ],
+  "sourceSha256": "443f8c39c5df8e6a0e81655b9941b14993069049ea3ae7c6acc901dd48179da0",
+  "helperSourceSha256": "fe293f4c0eed8e85cb8b1dbfd991e674058cc09a77108553ffb8b154aab3e582",
+  "healthHelperSourceSha256": "99475895e77957e701b78b73ffc95cdc51a2d3f8657bbcd7b42ecb5d2cb8c5ec",
+  "limits": [
+    "Actual migration regression declarations, complete run/finally and signal registration execute in a fresh VM. The live regression is never imported.",
+    "Repository source files, currentMigrationHead and its published-history validator are real read-only inputs. The actual regression filesystem operations remain modeled; no migration is executed by reading its source.",
+    "External filesystem, child process, process-tree, health response, PostgreSQL and Redis operations use explicit in-memory adapters. Model refusals are not evidence of real PostgreSQL locking, command completion, process ownership or network behavior.",
+    "readClosedLoopbackHealth is an explicit external HTTP adapter in this VM. Only complete modeled bodies or explicitly injected closed startup failures carry closure proof; the separate real HTTP contract validates the actual helper and socket close behavior.",
+    "SQL argv, UTF-8 bounds, exact namespace selection and returned provenance are checked against actual emitted source operations. The model does not parse or execute PostgreSQL statements.",
+    "The name-based dropdb command and preceding OID/marker observation are separate operations. This contract cannot establish atomic server-side OID compare-and-delete or eliminate the final replacement gap.",
+    "The real migration and password/idempotence outcomes require the single standard targeted runner. Simulated lost receipts and modeled cleanup do not prove the outcome of a real server transaction.",
+    "Each named injected fault must be reached and preserve a failed final result. Model assertion errors are kept separately so the source catch cannot conceal a broken adapter."
+  ],
+  "sourceBoundary": {
+    "declarationAdaptation": "one import.meta.dirname replaced by the supplied repository source directory",
+    "actualDriver": true,
+    "actualRunBusiness": true,
+    "actualCleanup": true,
+    "liveBusinessIO": false
+  }
+}

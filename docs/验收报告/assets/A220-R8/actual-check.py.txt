@@ -1,0 +1,40 @@
+from pathlib import Path
+import json,hashlib,datetime,tempfile,subprocess,re
+root=Path('/Users/linzhenyue/Projects/JDY 推理补完')
+out=root/'verification/a220-r8/actual-02'
+i=json.loads((out/'intent.json').read_text());c=json.loads((out/'runner-completion.json').read_text())
+assert c['exitCode']==0 and c['pinnedSourceChanges']==[]
+for p,sha in i['pins'].items():assert hashlib.sha256((root/p).read_bytes()).hexdigest()==sha
+p=root/'verification/regression-tier-area-security-only-a196-password-migration-regression-latest.json'
+r=json.loads(p.read_text());assert r['ok'] and r['total']==r['expectedTotal']==1
+assert r['badCount']==r['scriptBadCount']==r['skipped']==0 and not r['continueOnFailure']
+assert datetime.datetime.fromisoformat(r['startedAt'].replace('Z','+00:00'))>=datetime.datetime.fromisoformat(i['startedAt'])
+e=r['results'][0];assert e['script']=='scripts/a196-password-migration-regression.mjs' and e['status']==0 and e['ok'] and e['sharedStateInvariantError'] is None
+assert r['preflight']['ok'] and r['setup']['ok'] and r['postflight']['ok']
+assert r['processOwnership']['complete'] and r['executionIntegrity']['complete'] and r['auxiliaryFixtures']['closed']
+assert r['dockerLeaseClosure']['complete'] and r['suiteLock']['releasePrepared'] and r['suiteLock']['releaseCommitted']
+assert r['suiteIdentity']['cleanup']['ok'] and r['suiteIdentity']['cleanup']['closed'] and r['suiteIdentity']['cleanup']['runtimeAccessCleaned']
+assert r['secretScan']['ok'] and r['secretScan']['residueFree'] and not r['secretScan']['exposedFiles']
+assert not (Path(tempfile.gettempdir())/'jdy-erp-regression-suite.lock').exists()
+matches=re.findall(r'"result":\s*"([^"]+/verification/a196-migration/[0-9a-f]{12}/result.json)"',e['stdoutTail'])
+assert len(matches)==1
+f=Path(matches[0]);assert f.resolve().is_relative_to((root/'verification/a196-migration').resolve())
+a=json.loads(f.read_text())
+assert a['ok'] and a['cleanup'] and not a['recoveryRequired'] and a['failures']==[]
+assert a['source']['scriptSha256']==i['pins'][e['script']]
+assert len(a['assertions'])==16 and len(a['migrations'])==2 and len(a['processes'])==2
+runPath=Path(a['artifacts']['result']);assert runPath==f
+assert datetime.datetime.fromisoformat(a['startedAt'].replace('Z','+00:00'))>=datetime.datetime.fromisoformat(r['startedAt'].replace('Z','+00:00'))
+assert str(runPath) in e['stdoutTail']
+assert all(p['registered'] and p['healthy'] and p['stopped'] for p in a['processes'])
+assert all(m['health']['bodyConsumed'] and m['health']['transportClosed'] and m['processStopped'] for m in a['migrations'])
+assert a['migrations'][0]['history']==a['migrations'][1]['history']
+assert a['migrations'][0]['userSnapshotSha256']==a['migrations'][1]['userSnapshotSha256']
+cl=a['cleanupEvidence']
+assert cl['creationConfirmed'] and cl['creationDurable'] and cl['markerConfirmed'] and cl['dropAttempted'] and cl['databaseRemoved'] and cl['allProcessesStopped']
+assert not any(cl[k] for k in ['createOutcomeUncertain','dropOutcomeUncertain','processUncertain','healthUncertain','pendingHealth','recoveryFailed'])
+assert len(cl['redis'])==2 and all(x['remaining']==0 and not x['failures'] for x in cl['redis'])
+assert subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True)==''
+result={'ok':True,'executionHead':i['baseHead'],'parentRunId':r['runId'],'childToken':a['token'],'childResult':str(runPath),'elapsedSeconds':c['elapsedSeconds'],'assertions':len(a['assertions']),'migrationPasses':2,'head':a['head'],'source':a['source'],'cleanupEvidence':cl,'parentClosure':'PASS','canonicalAbsent':True,'cleanWorktree':True,'pinsUnchanged':True,'checkedAt':datetime.datetime.now(datetime.timezone.utc).isoformat()}
+with Path('/tmp/a220-r8-actual-check.json').open('x') as stream:json.dump(result,stream,ensure_ascii=False,indent=2);stream.write('\n')
+print(json.dumps({k:result[k] for k in ['ok','parentRunId','childToken','elapsedSeconds','assertions','migrationPasses','head','parentClosure','canonicalAbsent']}))

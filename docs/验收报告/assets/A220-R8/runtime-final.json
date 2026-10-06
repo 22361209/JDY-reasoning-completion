@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T03:25:16.686571+00:00",
+  "http": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health",
+      "httpStatus": 200,
+      "bytes": 49
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/system/health",
+      "httpStatus": 200,
+      "bytes": 282,
+      "status": "UP",
+      "service": "jdy-erp",
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/system/health",
+      "httpStatus": 200,
+      "bytes": 282,
+      "status": "UP",
+      "service": "jdy-erp",
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "httpStatus": 200,
+      "bytes": 661
+    }
+  ],
+  "listeners": [
+    {
+      "port": 8080,
+      "pid": "8707",
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend"
+    },
+    {
+      "port": 5173,
+      "pid": "9005",
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend"
+    }
+  ],
+  "applicationRestarted": false
+}
