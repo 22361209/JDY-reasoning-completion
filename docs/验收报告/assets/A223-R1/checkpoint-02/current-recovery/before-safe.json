@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T14:40:02.593351+00:00",
+  "listeners": [
+    {
+      "role": "backend",
+      "port": 8080,
+      "pid": 19870,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend",
+      "startedAt": "Tue Oct  6 22:06:36 2026"
+    },
+    {
+      "role": "frontend",
+      "port": 5173,
+      "pid": 20178,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+      "startedAt": "Tue Oct  6 22:06:45 2026"
+    }
+  ],
+  "http": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "status": 200
+    }
+  ],
+  "originalContainers": 8,
+  "originalVolumes": 11,
+  "daemonContainersMountsVolumesUnchanged": true
+}

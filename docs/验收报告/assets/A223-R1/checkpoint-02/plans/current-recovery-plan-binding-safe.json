@@ -1,0 +1,28 @@
+{
+  "taskId": "A223-R1",
+  "kind": "supplemental exact content and metadata-validator binding; no SQL executed",
+  "createdAt": "2026-10-06T14:37:54.675Z",
+  "helperSha256": "23278f335bc5ed416f1b6effa252857de6e5b9f74d3f41ceffd110264145b2f5",
+  "validatedDerivedHelperSha256": "2a733d71e91d552b86296893b50d57a21e1d7a6744c19a05ca4d030467900339",
+  "validatorInvocation": "Existing exact validateMetadata(metadata) called as pure function on the privately pinned metadata; no SQL/adoption/write.",
+  "metadataValidated": true,
+  "inputPrivateSha256": "f01652613e64f36a91fcae83dc20a19b9a1e658228ee122678ecc2bdb014285c",
+  "safe03Sha256": "e472d73d841cee03f23917695736303f734bd9a522f3c469ff7c496a96fb9838",
+  "concretePlanSha256": "567887c190ac9683c1c6c6894e7922345790613507dc7c5e8b4f1c264657dded",
+  "snapshotContentIdentical": true,
+  "safe03Snapshot": {
+    "algorithm": "SHA256(JSON.stringify(current))",
+    "sha256": "27d6405201f183ec47bec6d355568ac525b80812ba56cad65c1e8c72c81bf9fa"
+  },
+  "concreteSnapshot": {
+    "algorithm": "SHA256(canonical(current))",
+    "sha256": "abc167a8f9b96dc102c639eeab65adcb4c8d2256bcd3f5da9364aa6d46de5249"
+  },
+  "metadata": {
+    "algorithm": "SHA256(canonical(metadata))",
+    "sha256": "4b5ae2a275b7f36bea9bf0eaf0f4a15c9f7a4338beca58ebdc7be1d58fd15aa9"
+  },
+  "ordinaryGeneratedCleanupBytes": 80287,
+  "ordinaryGeneratedCleanupSha256": "dafb15899e4999e1e7ae5e999ac500a202d7335f8ec512c6b4b5bc9be5c7c9ea",
+  "boundary": "Digest algorithm distinction explicit; actual durable CREATE receipt and terminal graph preserved; no SQL or deletion executed."
+}

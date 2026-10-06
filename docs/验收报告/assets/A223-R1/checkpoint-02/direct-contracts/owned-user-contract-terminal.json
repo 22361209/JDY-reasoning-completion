@@ -1,0 +1,10 @@
+{
+  "label": "owned-user-contract",
+  "script": "scripts/a58-owned-user-fixture-contract.mjs",
+  "exitCode": 0,
+  "finishedAt": "2026-10-06T14:41:13.321672+00:00",
+  "elapsedSeconds": 1.3676236249739304,
+  "stdoutSha256": "92aaefb4ce296f114a2c2e5ff50bfdfbd47764b6835bb14f3717d9e6cf7eeeec",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "privateLogs": "/tmp/a223-r1-lifecycle-direct-private-01"
+}

@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T14:40:04.758361+00:00",
+  "oldExactPidsAbsent": [
+    19715,
+    19870,
+    20147,
+    20178
+  ],
+  "portsAbsent": [
+    8080,
+    5173
+  ],
+  "freshCompleteGraphMatches": true,
+  "freshPrivateSnapshotSha256": "e42d8e0ad22e26108eb7af98dcaeed47384517458d0d28de49553124bb76854a",
+  "referenceTables": 105,
+  "externalReferenceRows": 0,
+  "sessions": {
+    "zeroSessions": true,
+    "scopeCount": 0,
+    "dbActiveSession": false,
+    "redisPrimary": 0,
+    "redisRelated": 0,
+    "redisExpirationMembers": 0
+  },
+  "protectedTableCount": 105,
+  "protectedRowsSha256": "e37992f60d8f3d0bf72de3b9d3cd54cf0b5f5fd29e92dc04c05194e57f9b3f3e",
+  "originalContainers": 8,
+  "originalVolumes": 11,
+  "daemonContainersMountsVolumesUnchanged": true
+}

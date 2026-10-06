@@ -1,0 +1,220 @@
+{
+  "ok": false,
+  "runId": "a47b73f9bfdf4bdbafd886dac30bb450",
+  "username": "a58_a47b73f9bfdf4bdbafd886dac30bb450",
+  "displayName": "A58 回归员工 a47b73f9",
+  "startedAt": "2026-10-06T14:31:36.041Z",
+  "phase": "cleanup",
+  "loginFlow": "formal-login",
+  "assertions": [
+    "creator-login: actual exact login response",
+    "create: exact UI target, credential and complete HTTP 200 response"
+  ],
+  "responses": [
+    {
+      "kind": "login",
+      "phase": "creator-login",
+      "status": 200,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "settled": true,
+      "authenticated": true,
+      "roleMatches": true,
+      "identityMatches": true
+    },
+    {
+      "kind": "create",
+      "phase": "create-user",
+      "method": "POST",
+      "status": 200,
+      "settled": true,
+      "pathnameMatches": true,
+      "usernameMatches": true,
+      "passwordMatches": true,
+      "roleMatches": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "verification/a58/a47b73f9bfdf4bdbafd886dac30bb450/failure.png",
+      "sha256": "198ed4982d47e0a1c406dc8d77da92e9a709995c5ffcbc15d2798dd8951be1e1",
+      "domPath": "verification/a58/a47b73f9bfdf4bdbafd886dac30bb450/failure-dom.txt",
+      "domSHA": "042839aae2dd2d54122b9d3b6bd9c5a4bd75ada4772cff0cbf952a93be44841a"
+    }
+  ],
+  "cleanup": {
+    "ok": false,
+    "adminDrained": true,
+    "failures": [],
+    "unknownWrite": false,
+    "clientsClosed": true,
+    "originalOperations": {
+      "pending": 0,
+      "rejected": 0
+    }
+  },
+  "ordinaryUsesServerFence": false,
+  "preparation": {
+    "metadataSHA": "4b5ae2a275b7f36bea9bf0eaf0f4a15c9f7a4338beca58ebdc7be1d58fd15aa9",
+    "emptyBefore": true
+  },
+  "failedPhase": "create-user",
+  "failure": {
+    "kind": "Error",
+    "message": "A58 stage failed; safe response evidence and private recovery retained"
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "phase": "initialization",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "initialization",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "originMatches": true,
+      "route": "formal-login"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "current-session"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "creator-login",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    },
+    {
+      "method": "POST",
+      "phase": "create-user",
+      "settled": true,
+      "status": 200,
+      "expected": true,
+      "failed": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "create-user",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "managed-users"
+    },
+    {
+      "method": "GET",
+      "phase": "create-user",
+      "settled": true,
+      "status": 200,
+      "expected": null,
+      "failed": false,
+      "originMatches": true,
+      "route": "other-read-or-unexpected"
+    }
+  ],
+  "recovery": {
+    "privateDirectory": "/tmp/jdy-a223-r1-a58-a47b73f9bfdf4bdbafd886dac30bb450",
+    "snapshots": [
+      {
+        "filename": "0000-intent.json",
+        "sha256": "155f36f8fe27b772a6c7633df3aeea52140b3ea89d9b3b176a702d3f744185b9",
+        "bytes": 380
+      },
+      {
+        "filename": "0001-identity-intent.json",
+        "sha256": "8464aeea110118b59bdbf2f5985cea77486c7fa04766da352b0ef316bebeffc4",
+        "bytes": 35715
+      },
+      {
+        "filename": "0002-login-cookies-observed.json",
+        "sha256": "427db6a6a3725ffa5f418c30c791f3413a5fbc3b5e0ece8078cac7fc478b00b3",
+        "bytes": 561
+      },
+      {
+        "filename": "0003-login-response-observed.json",
+        "sha256": "3dbc8737d349ff3ea50a63eb3ce5abf44a734ab0bdf43a509e4a12a792526c71",
+        "bytes": 526
+      },
+      {
+        "filename": "0004-create-http-observed.json",
+        "sha256": "c058ec4953d51ac418130362c9ca5d56809abfb4e50647353fba24dcb03aa0b3",
+        "bytes": 370
+      },
+      {
+        "filename": "0005-caller-terminal-observation.json",
+        "sha256": "fa953bb64138c426ad1494425c2f07a3a560838e1b565e274a75b32acf53e258",
+        "bytes": 2957
+      },
+      {
+        "filename": "0006-final-private-identity-observation.json",
+        "sha256": "d05c8f0373155b4868b30ce26d690ee92219412eba457c2b8ec5ecc8b80143fc",
+        "bytes": 38027
+      }
+    ]
+  },
+  "recoveryRequired": true,
+  "finishedAt": "2026-10-06T14:31:53.495Z"
+}

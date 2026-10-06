@@ -1,0 +1,65 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Current failed A58 ownership and physical caller closure proof",
+  "checkedAt": "2026-10-06T14:33:45.702Z",
+  "runId": "a47b73f9bfdf4bdbafd886dac30bb450",
+  "containerVerified": true,
+  "privateDirectory": "/tmp/a223-r1-current-failure-inspection-private-01",
+  "metadataMatchesOriginal": true,
+  "currentMatchesBeforeParentClose": false,
+  "userId": "f2bfcd05-f3d6-4bd4-8304-44b7b44cad54",
+  "username": "a58_a47b73f9bfdf4bdbafd886dac30bb450",
+  "counts": {
+    "users": 1,
+    "roles": 1,
+    "grants": 1,
+    "logs": 0,
+    "scopes": 0
+  },
+  "referenceTableCount": 105,
+  "externalReferences": 0,
+  "initialCredentialMatches": true,
+  "resetCredentialMatches": false,
+  "version": 1,
+  "generation": 0,
+  "activeSessionAbsent": true,
+  "ordinaryUserEverLoggedIn": false,
+  "knownCreateReceiptComplete": true,
+  "callersClosed": true,
+  "logs": [],
+  "createdByNull": true,
+  "updatedByNull": true,
+  "queries": [
+    {
+      "ordinal": 0,
+      "bytes": 4349,
+      "sha256": "cfd5bf2115b9ec17ca00220807135711292393fe8695e50bacafd092f726f9ae",
+      "ok": true
+    },
+    {
+      "ordinal": 1,
+      "bytes": 81663,
+      "sha256": "e58870142840022d8cf593a95ff623efa2544582fe1065a9563f8b1102d1c2cb",
+      "ok": true
+    }
+  ],
+  "deleted": false,
+  "ownershipAccepted": false,
+  "boundary": "Actual complete create HTTP receipt, empty precondition, exact persisted final ordinary graph and physically closed callers; original intermediate closure failure remains. Only the exact 3 current identity rows are proposed for recovery; shared role/original rows stay protected.",
+  "closureFailedAtIntermediateObservation": true,
+  "allRecordedRequestsTerminal": true,
+  "allOriginalOperationsTerminal": true,
+  "parentAndChildPhysicalClosureProven": true,
+  "freshGraphEqualsPrivateFinalExceptCreatorOwnedCreateLog": true,
+  "removedCreateLogExplainedByParentCreatorCleanup": true,
+  "sources": {
+    "actualChild": "50791c1a6645b4fed2d623475f7e4a2a57b61c81ae835f3bf9cf0ed02d368c5e",
+    "actualParent": "afb62e424d42dd1eddc400569c41b251d805d39e400b50f4fac71c53d83facd5",
+    "actualClosure": "7da173c28808270273d39e67345f44dc25bc8a51a1ae73342e1930bbe6b7cb9e",
+    "durableIntent": "155f36f8fe27b772a6c7633df3aeea52140b3ea89d9b3b176a702d3f744185b9",
+    "durableCreateReceipt": "c058ec4953d51ac418130362c9ca5d56809abfb4e50647353fba24dcb03aa0b3",
+    "durableTerminal": "fa953bb64138c426ad1494425c2f07a3a560838e1b565e274a75b32acf53e258",
+    "durableFinalGraph": "d05c8f0373155b4868b30ce26d690ee92219412eba457c2b8ec5ecc8b80143fc",
+    "freshGraph": "f01652613e64f36a91fcae83dc20a19b9a1e658228ee122678ecc2bdb014285c"
+  }
+}

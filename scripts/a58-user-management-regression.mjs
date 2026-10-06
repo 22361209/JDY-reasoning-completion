@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createIsolatedAdminSessionFixture, loginAs, logout, captureRedisSessionForCookie,
   verifyRedisSessionReleased, captureUserSessionInvariant, logoutApiSession } from './helpers/regression-auth.mjs';
 import { regressionArtifactPayloadContainsSecret } from './helpers/regression-artifact-secret-detection.mjs';
-import { createA58OwnedUserFixture, createA58OperationTracker } from './helpers/a58-owned-user-fixture.mjs';
+import { createA58OwnedUserFixture, createA58OperationTracker, createA58RequestLifecycle } from './helpers/a58-owned-user-fixture.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const apiBase = process.env.JDY_API_BASE || 'http://127.0.0.1:8080';
@@ -23,6 +23,7 @@ const result = { ok: false, runId: run, username, displayName, startedAt: new Da
 const operations = createA58OperationTracker();
 const bodyTasks = new Set(), requests = new Map(), sessions = new Map();
 let browser, page, admin, fixture, failure, unknownWrite = false, privateFailure = false, browserClosed = false, created = false, index = 0, closureFailed = false, recoveryLogouts = 0;
+const requestLifecycles = createA58RequestLifecycle({ operations, requests, onUnknownWrite: () => { unknownWrite = true; } });
 const privateSnapshots = [];
 const secrets = new Set([initialPassword, resetPassword]);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -87,20 +88,14 @@ function observe() {
       event.duplicate = [...requests.values()].some(prior => prior.method === event.method && prior.pathname === event.pathname && prior.phase === event.phase);
       if (!event.expected || event.duplicate) unknownWrite = true;
     }
-    requests.set(request, event);
+    requestLifecycles.start(request, event);
   });
   page.on('requestfailed', request => {
-    const event = requests.get(request); if (!event) return;
-    event.settled = true; event.failed = true;
-    if (!['GET', 'HEAD'].includes(event.method)) unknownWrite = true;
+    requestLifecycles.failed(request);
   });
   page.on('response', response => {
-    const event = requests.get(response.request()); if (!event) return;
-    const task = (async () => {
-      try { const transportError = await response.finished(); assert(!transportError); event.status = response.status(); event.settled = true; if (!['GET','HEAD'].includes(event.method) && event.status >= 400) unknownWrite = true; }
-      catch { event.failed = true; event.settled = true; if (!['GET', 'HEAD'].includes(event.method)) unknownWrite = true; }
-    })();
-    operations.observe(task); bodyTasks.add(task); task.finally(() => bodyTasks.delete(task));
+    const task = requestLifecycles.response(response.request(), response.status(), () => response.finished());
+    if (task) { bodyTasks.add(task); task.finally(() => bodyTasks.delete(task)); }
   });
 }
 async function settleBodies() {
@@ -306,7 +301,7 @@ try {
     result.cleanup.creator = await admin.cleanup({ allowForcedRedisRelease: true }); assert(result.cleanup.creator.closed);
   });
   result.cleanup.ok = cleanupFailures.length === 0 && !unknownWrite && !closureFailed && !privateFailure && Boolean(result.cleanup.identity) && result.cleanup.creator?.closed === true;
-  result.cleanup.failures = cleanupFailures; result.cleanup.unknownWrite = unknownWrite; result.cleanup.clientsClosed = browserClosed; result.cleanup.originalOperations = operations.state();
+  result.cleanup.failures = cleanupFailures; result.cleanup.unknownWrite = unknownWrite; result.cleanup.closureFailed = closureFailed; result.cleanup.clientsClosed = browserClosed; result.cleanup.originalOperations = operations.state();
   result.requests = [...requests.values()].map(event => ({ method: event.method, phase: event.phase, settled: event.settled, status: event.status ?? null, expected: event.expected ?? null, failed: event.failed === true,
     originMatches: event.originMatches, route: event.pathname === '/api/system/login' ? 'formal-login' : event.pathname === '/api/system/logout' ? 'formal-logout'
       : event.pathname === '/api/system/managed-users' ? 'managed-users' : event.pathname === `/api/system/managed-users/${username}/password` ? 'owned-user-password'

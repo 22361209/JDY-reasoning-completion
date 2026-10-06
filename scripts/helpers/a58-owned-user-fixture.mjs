@@ -325,3 +325,42 @@ export function createA58OperationTracker() {
   }
   return { observe, bounded, drain, state: () => ({ pending: pending.size, rejected }) };
 }
+
+// A request owns work from the request event, including the pre-response interval.
+export function createA58RequestLifecycle({ operations, requests, onUnknownWrite }) {
+  const completions = new Map();
+  const isWrite = event => !['GET', 'HEAD'].includes(event.method);
+  function finish(request) {
+    const resolve = completions.get(request);
+    if (resolve) { completions.delete(request); resolve(); }
+  }
+  function start(request, event) {
+    requireCondition(!requests.has(request), 'request lifecycle already exists');
+    let resolve;
+    const terminal = new Promise(done => { resolve = done; });
+    requests.set(request, event); completions.set(request, resolve);
+    operations.observe(terminal);
+  }
+  function failed(request) {
+    const event = requests.get(request); if (!event) return;
+    event.settled = true; event.failed = true;
+    if (isWrite(event)) onUnknownWrite();
+    finish(request);
+  }
+  function response(request, status, finished) {
+    const event = requests.get(request); if (!event) return;
+    // Keep the original body operation owned even if requestfailed arrives first.
+    return operations.observe((async () => {
+      try {
+        const transportError = await finished();
+        requireCondition(!transportError, 'response transport did not finish');
+        event.status = status; event.settled = true;
+        if (isWrite(event) && status >= 400) onUnknownWrite();
+      } catch {
+        event.failed = true; event.settled = true;
+        if (isWrite(event)) onUnknownWrite();
+      } finally { finish(request); }
+    })());
+  }
+  return { start, failed, response };
+}

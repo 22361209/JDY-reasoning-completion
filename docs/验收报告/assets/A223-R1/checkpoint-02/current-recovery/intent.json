@@ -1,0 +1,59 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Exact current failed A58 owned test identity recovery",
+  "startedAt": "2026-10-06T14:40:02.580384+00:00",
+  "baseHead": "3ac1c49796315465a22ac6931541a287e2111f48",
+  "wrapperSha256": "54296714448e12d9c8fe8496b95a9b51866619613d5c4badb6ed74a73d32e961",
+  "planSha256": "567887c190ac9683c1c6c6894e7922345790613507dc7c5e8b4f1c264657dded",
+  "reviewSha256": "259b5537ee0efd2c7672986f3bb22ed0131a5d98c294d61f54c89c87cc77cb41",
+  "bindingSha256": "f3f38ec768c2b1601120fbcf6636dc278c0e0abcc3f7fb873ebc6b069cf7ad36",
+  "oldApplicationStateSha256": "e52fe30cac65f59de8e2057c2dc896c529da2bff7cba6ac2fc9cfccd0501207d",
+  "isolatedRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "sourcePins": {
+    "scripts/a58-user-management-regression.mjs": "c1d035e1bcc1130a54c9d4028ad3dead4301356c8e250ddda70ad246b47d60ac",
+    "scripts/helpers/a58-owned-user-fixture.mjs": "23278f335bc5ed416f1b6effa252857de6e5b9f74d3f41ceffd110264145b2f5",
+    "scripts/a58-owned-user-fixture-contract.mjs": "7a7deefa9bd0ba8473465a9e20b8e4208b8c850f9d7ccb635a96653d278fa2ac",
+    "docs/12-当前批次验收清单.md": "ffe3e31e3163dbd7d364d50625aea6a63305b04add8bc921b2a546448965c100",
+    "scripts/dev-down.sh": "06d3ddaca1e645b9114ecc6dfd11e583ec80e2da5ee9c7fd1410a7b7e87fe681",
+    "scripts/dev-up.sh": "14560d66e872f1bacb38a80a39b8e24655343a3e4e608899abbab38e0e89fb97",
+    "scripts/isolated-app-process.py": "1bda9f6ccb7569063ba524727cc566c2289b959a7e9b5b464c631b73f5bb8bf9",
+    "scripts/helpers/regression-auth.mjs": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+    "config/regression-manifest.json": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+    "config/effective-feature-scope.json": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b"
+  },
+  "target": {
+    "id": "f2bfcd05-f3d6-4bd4-8304-44b7b44cad54",
+    "username": "a58_a47b73f9bfdf4bdbafd886dac30bb450",
+    "counts": {
+      "users": 1,
+      "userRoleAssociations": 1,
+      "grants": 1,
+      "logs": 0,
+      "scopes": 0
+    },
+    "logIds": [],
+    "grantIds": [
+      "a68de2c6-c9d1-4f31-98db-6f48202b88b4"
+    ],
+    "roleId": "b0257eb6-2763-4685-a4fe-2267797eb3b7"
+  },
+  "commands": [
+    [
+      "bash",
+      "scripts/dev-down.sh",
+      "--isolated"
+    ],
+    [
+      "controlled-psql-stdin",
+      "wrong",
+      "rollback",
+      "commit"
+    ],
+    [
+      "bash",
+      "scripts/dev-up.sh",
+      "--isolated"
+    ]
+  ],
+  "boundary": "Exact durable CREATE receipt and complete terminal graph test identity only. No shared role or original business data deletion; no extra full or push."
+}

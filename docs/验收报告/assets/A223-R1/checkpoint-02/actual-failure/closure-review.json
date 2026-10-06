@@ -1,0 +1,60 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Actual one selected A58 parent/child closure",
+  "runId": "86343145e1e444538d63a7a996265d85",
+  "checkedAt": "2026-10-06T14:32:22.899644+00:00",
+  "baseHead": "3ac1c49796315465a22ac6931541a287e2111f48",
+  "planSha256": "7663f7bcc76d4d988d10e115ceb8b29936d75c00ff2af0398677fd25656c48d2",
+  "parentResultSha256": "afb62e424d42dd1eddc400569c41b251d805d39e400b50f4fac71c53d83facd5",
+  "parentResultPath": "verification/regression-tier-full-only-a58-user-management-regression-latest.json",
+  "exitCode": 1,
+  "elapsedSeconds": 99.693569,
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "childCleanupProven": false,
+  "safeToContinue": false,
+  "allPassed": false,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanEnabled": true,
+  "actualWorkingTreeCleanVerified": true,
+  "sourcePinsUnchanged": true,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 0,
+  "parentA220FullRunsUsed": 1,
+  "expected": 1,
+  "passed": [],
+  "failed": [
+    "scripts/a58-user-management-regression.mjs"
+  ],
+  "unexecuted": [],
+  "diagnosticObservations": [
+    {
+      "rawChildStatus": 1,
+      "formalStatus": 1,
+      "outputPolicy": "redacted-tail"
+    }
+  ],
+  "child": {
+    "runId": "a47b73f9bfdf4bdbafd886dac30bb450",
+    "path": "verification/a58/a47b73f9bfdf4bdbafd886dac30bb450/result.json",
+    "sha256": "50791c1a6645b4fed2d623475f7e4a2a57b61c81ae835f3bf9cf0ed02d368c5e",
+    "ok": false,
+    "failedPhase": "create-user",
+    "assertions": 2,
+    "artifacts": 1,
+    "cleanupOk": false,
+    "recoveryRequired": true
+  },
+  "boundary": "Targeted actual result only; ordinary child identity closure is independently required, not implied by parent closure. Original A220 full 50PASS/1FAIL/121UNEXECUTED and full1/1 unchanged."
+}

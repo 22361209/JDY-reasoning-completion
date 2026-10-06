@@ -1,6 +1,6 @@
 ---
-reportCount: 289
-reportFileListSha256: 42331a2332f2ce6058b7471a4c497e3e5ef91fbf3a423503c6322e044b37ce30
+reportCount: 290
+reportFileListSha256: a77a0c2ca23823d37b8ac94daff0fc3155252acda010d9a3f955a93f03745efd
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 42331a2332f2ce6058b7471a4c497e3e5ef91fbf3a423503c6322e044b
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A223-R1 请求等待失败恢复与生命周期纠正检查点](验收报告-A223-R1-请求等待失败恢复与生命周期纠正检查点-20261006.md)：首次实际FAIL保留，三行精确恢复与10组合同通过，真实全链待新来源补验。
 
 - [A223-R2 A58安全依赖静态审核登记](验收报告-A223-R2-A58安全依赖静态审核登记-20261006.md)：两直接合同一次PASS，172源码/23helper/16独立负例，恢复R1真实业务验收。
 

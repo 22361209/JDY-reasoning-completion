@@ -1,0 +1,70 @@
+{
+  "taskId": "A223-R1",
+  "kind": "concrete current failed A58 recovery plan; NOT EXECUTED",
+  "createdAt": "2026-10-06T14:37:54.588Z",
+  "sourceHelperSha256": "23278f335bc5ed416f1b6effa252857de6e5b9f74d3f41ceffd110264145b2f5",
+  "derivedHelperSha256": "e12666f5e99080d46bf1292d614b9ae444b832181a49cab901c9da7576e84158",
+  "derivation": "Only expose existing pure SQL builders for a root-controlled temporary plan; no origin adoption or receipt is created.",
+  "originReviewSha256": "eccfeedbf6f21cea1d6fbdba40120f9cbe08f87512720eb7d03565d2bcf4106a",
+  "originalPlanSha256": "83df4e4bd0ee11aa351b5b3b6a64872693fbdc3c302bc2c6dcf4ef61b4d3c1e5",
+  "privateDir": "/tmp/a223-r1-current-recovery-plan-private-01",
+  "target": {
+    "id": "f2bfcd05-f3d6-4bd4-8304-44b7b44cad54",
+    "username": "a58_a47b73f9bfdf4bdbafd886dac30bb450",
+    "counts": {
+      "users": 1,
+      "userRoleAssociations": 1,
+      "grants": 1,
+      "logs": 0,
+      "scopes": 0
+    },
+    "logIds": [],
+    "grantIds": [
+      "a68de2c6-c9d1-4f31-98db-6f48202b88b4"
+    ],
+    "roleId": "b0257eb6-2763-4685-a4fe-2267797eb3b7"
+  },
+  "snapshotSha256": "abc167a8f9b96dc102c639eeab65adcb4c8d2256bcd3f5da9364aa6d46de5249",
+  "metadataSha256": "4b5ae2a275b7f36bea9bf0eaf0f4a15c9f7a4338beca58ebdc7be1d58fd15aa9",
+  "inputPrivateSha256": "f01652613e64f36a91fcae83dc20a19b9a1e658228ee122678ecc2bdb014285c",
+  "referenceTableCount": 105,
+  "externalReferenceRows": 0,
+  "sql": {
+    "fresh": {
+      "bytes": 73615,
+      "sha256": "7167c75dc49cfaf5f3bff46ae2d5cabd479f5dacf6f9fea279e350b8ed274f9f"
+    },
+    "protected": {
+      "bytes": 22857,
+      "sha256": "06fd1c0247ad6f7d8e766897b65d0476523710489b0c3b2de58564fe10650447"
+    },
+    "after": {
+      "bytes": 43434,
+      "sha256": "fe261160fc9a8088188455f67c51baf991c3423004073cd43dbfe7b4ab1515b4"
+    },
+    "wrong": {
+      "bytes": 173064,
+      "sha256": "6c241a114c492f52c193534bea8ac82fa800cfd89d890779ddc22aec840b411e"
+    },
+    "rollback": {
+      "bytes": 173066,
+      "sha256": "664d2e762a010bccf366e420cd7b5f0e93bc97d041e534059c09b9883ae84cb0"
+    },
+    "commit": {
+      "bytes": 173064,
+      "sha256": "101de5c85442133ad58696cc1e11cbfdd9e7ad25fa80daaf5a6cdaffccc0a2b7"
+    }
+  },
+  "executionProtocol": [
+    "Registered old application down and exact PIDs absent; original Docker/volumes preserved",
+    "Fresh complete metadata/full graph CAS equals pinned snapshot after quiescence; fresh DB/Redis sessions zero",
+    "Wrong complete-row CAS must fail with the exact ownership refusal and unchanged complete graph/protected rows",
+    "Correct exact delete dry-run ROLLBACK; unchanged graph/protected rows",
+    "One exact COMMIT with protected-other-row digest and zero full graph checked before COMMIT",
+    "Confirm exact graph absent/protected rows unchanged, restart the same isolated app build"
+  ],
+  "sqlTransport": "Controlled SQL via psql stdin; no private full-row/hash values in command arguments or public stderr.",
+  "deletionExecuted": false,
+  "safeToExecute": false,
+  "boundary": "No prefix cleanup, no shared role deletion, no ordinary/production data deletion; actual durable source receipt retained; parent creator-owned CREATE log cleanup is explicitly bound."
+}

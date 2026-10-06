@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T14:32:18.922914+00:00",
+  "originalContainersUnchanged": 8,
+  "originalVolumesUnchanged": 11,
+  "registeredAppListenersUnchanged": true,
+  "registeredAppFingerprintVerified": true,
+  "runtimeTransitionSha256": "746e327038e5b8d69c7f75cb5ac709c26f07b629581ea225ddb3faea43c3f199",
+  "http": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "status": 200
+    }
+  ]
+}

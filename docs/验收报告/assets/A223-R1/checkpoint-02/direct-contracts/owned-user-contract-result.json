@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "count": 10,
+  "assertions": [
+    "deadline keeps the original API/body operation owned until its real completion",
+    "body rejection has a terminal record and no orphaned rejection",
+    "drain includes API work created while an earlier response was settling",
+    "unknown caller, request, creator fence or Redis closure refuses before any SQL mutation/read",
+    "absent, wrong status or wrong target/credential create receipts cannot be adopted",
+    "request and delayed response body stay owned before creation adoption",
+    "requestfailed without a response closes once and preserves unknown writes",
+    "request failure cannot release an original response body still pending",
+    "response transport rejection and HTTP write errors remain unsafe",
+    "requests created while draining join the same owned lifecycle"
+  ],
+  "boundary": "Offline request/body ownership and unsafe cleanup/creation rejection; no browser/API/DB or business success mocked."
+}

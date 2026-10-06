@@ -1,0 +1,14 @@
+{
+  "taskId": "A223-R1",
+  "ok": true,
+  "startedAt": "2026-10-06T14:40:02.580384+00:00",
+  "finishedAt": "2026-10-06T14:40:29.063659+00:00",
+  "elapsedSeconds": 25.848558707977645,
+  "commitConfirmed": true,
+  "commitAttempted": true,
+  "outcomeUnknown": false,
+  "remotePsqlTerminalConfirmed": true,
+  "runtimeRestored": true,
+  "oldAppProcessesTerminated": true,
+  "boundary": "Only the exact proven current failed A58 three identity rows were recovered; original actual failure and intermediate closure refusal retained. No production changes, push or new full."
+}
