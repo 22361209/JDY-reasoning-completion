@@ -1,0 +1,31 @@
+{
+  "ok": false,
+  "safeToContinue": true,
+  "allPassed": false,
+  "taskId": "A220-R12",
+  "runId": "9aa37365600b45cd9c9435f1aa1bd18e",
+  "childRunId": "f474e7af-eb19-4a9f-a85e-9d3fa19ba978",
+  "parentResultSha256": "3709515928b2c6a9c9aa53c49f90d3e35cc4995ff801fccc33f603b1a285a1e4",
+  "childResultSha256": "9ecaee80c2d458506cf44b58d12acaf78c087cf6b9a0d07ed5260adb8df8a8d4",
+  "parentPIDAbsent": true,
+  "elapsedSeconds": 80.519313,
+  "baseHead": "9dfbcec131316991ff3fa2f16071b998caf41ee7",
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "a112OwnedActorCreated": false,
+  "businessMutationAttempted": false,
+  "screenshots": 0,
+  "runnerRunIdActuallyNull": true,
+  "standardAuthConsumedRunEnvironmentBeforeEntry": true,
+  "boundary": "Parent controlled principal may perform its normal setup/cleanup; no A112 actor or business CREATE attempted. Ten closures are their existing protected boundary, not full105 row proof. Failure preserved, no automatic business replay."
+}

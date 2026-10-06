@@ -1,0 +1,28 @@
+{
+  "runId": "f474e7af-eb19-4a9f-a85e-9d3fa19ba978",
+  "runnerRunId": null,
+  "resultPath": "verification/a112-f474e7af-eb19-4a9f-a85e-9d3fa19ba978-result.json",
+  "batch": "20261006181145-f474e7af-eb19-4a9f-a85e-9d3fa19ba978",
+  "startedAt": "2026-10-06T18:11:45.798Z",
+  "ok": false,
+  "quoteFixture": {
+    "creationAttempted": false,
+    "id": null,
+    "billNo": null,
+    "marker": "A112 quote f474e7af-eb19-4a9f-a85e-9d3fa19ba978"
+  },
+  "screenshots": [],
+  "listResponses": [],
+  "error": "Error: A112 requires the standard controlled suite\n    at assert (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a112-table-core-scroll-regression.mjs:57:25)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a112-table-core-scroll-regression.mjs:362:3",
+  "operationClosure": {
+    "pending": 0,
+    "rejected": 0
+  },
+  "browserRequests": [],
+  "requestFence": null,
+  "fixture": null,
+  "orderNo": "",
+  "noticeNo": "",
+  "seededOrderNos": [],
+  "finishedAt": "2026-10-06T18:11:45.798Z"
+}

@@ -1,0 +1,167 @@
+{
+  "kind": "A220-R12 identity checkpoint, first selected FAIL preserved; second selected pending",
+  "createdAt": "2026-10-06T18:20:54.856484+00:00",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/source/scripts/a112-table-core-scroll-regression.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a112-table-core-scroll-regression.mjs",
+      "sha256": "2da87b0730b82f3963ae27daa97d1ae121fc7b4eb74f7e6935d1888cbc52e02d",
+      "bytes": 37945
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/source/scripts/a112-owned-fixture-contract.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a112-owned-fixture-contract.mjs",
+      "sha256": "3f592b941be5f339be954356088664698f9642021aba3d0cb1ded38784f1912c",
+      "bytes": 15341
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/review/a220-r12-identity-delta-review.md",
+      "source": "/tmp/a220-r12-identity-delta-review.md",
+      "sha256": "1b10d4e0ccd745c5ac7f1efc18605a15f4fde93b3f7a843b919b2c2cb53a12cc",
+      "bytes": 7152
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/review/a220-r12-selected-02-wrapper-static-review.md",
+      "source": "/tmp/a220-r12-selected-02-wrapper-static-review.md",
+      "sha256": "18c55868d155829f0dfadd1e1157476c072eeed864440829ff2e36444141e645",
+      "bytes": 8122
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/review/a220-r12-selected-wrapper-static-review.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/a220-r12-selected-wrapper-static-review.md",
+      "sha256": "2e610f6ba4640023f8268247a42a5d9d9b2a1946be30a125dbeb39372cac7e7c",
+      "bytes": 7976
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/review/a220-r12-selected-plan-review.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/a220-r12-selected-plan-review.md",
+      "sha256": "c6672fed3a52f3ef1674d5be00d123f870ac37d1df137fcc77d8fd7ad40778fd",
+      "bytes": 9221
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/child-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/child-result.json",
+      "sha256": "9ecaee80c2d458506cf44b58d12acaf78c087cf6b9a0d07ed5260adb8df8a8d4",
+      "bytes": 1072
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/executed-close-wrapper.py",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/executed-close-wrapper.py",
+      "sha256": "842c50beb36a197ac2d86475470ced0eb1585780b5b241314edfbb1c1f594075",
+      "bytes": 9581
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/executed-main.mjs",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/executed-main.mjs",
+      "sha256": "1f8ec364f3a4fd86fbdb12edcd39f27b27f731c5f087158b44304cea8fc68724",
+      "bytes": 37888
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/executed-wrapper.py",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/executed-wrapper.py",
+      "sha256": "e394e9541f076d414ea4fdc38e2889744e5f66850d2ec38d7858a1412ee375a9",
+      "bytes": 10980
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/failure-closure-review.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/failure-closure-review.json",
+      "sha256": "f6ef22c95f87ecd7f75d5f9ccc6d2e23a29cb4a2034f1416f889cbb2a59a33cf",
+      "bytes": 1233
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/frozen-plan.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/frozen-plan.json",
+      "sha256": "13c6e5f7a8e5aafbc7da6749c4d0defcd5736a3f93ac1f5c324e328942ebe551",
+      "bytes": 149940
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/frozen-readiness.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/frozen-readiness.json",
+      "sha256": "c85992af0d884699d86f29e6603797859634602adec04030202fc0151fb6b831",
+      "bytes": 930
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/frozen-task.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/frozen-task.md",
+      "sha256": "feab395a2bc88230f826f7d258c71e22e7d73d957b6c5e2dd692193bc7d529d7",
+      "bytes": 11572
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/intent.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/intent.json",
+      "sha256": "fd4fa2f69a83c6e527c68a6ab5fc14dccd0303f51b2695645edd39072958660c",
+      "bytes": 1072
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/parent-result.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/parent-result.json",
+      "sha256": "3709515928b2c6a9c9aa53c49f90d3e35cc4995ff801fccc33f603b1a285a1e4",
+      "bytes": 31690
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/process-identity.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/process-identity.json",
+      "sha256": "67ac65bd1ee56b8aab72dcff5dcd599f79562ecad9e61cc673229d0be80edb0f",
+      "bytes": 104
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/process.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/process.json",
+      "sha256": "8c10399fe168c129cabc049c282ba487701da18ef1d3378fe83c0ba5cabe0406",
+      "bytes": 99
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/runner-completion.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/runner-completion.json",
+      "sha256": "6b75a2ca2667b7ef0eb8c64e4d3c586bb27744237b855175b1a92ae95819d0f5",
+      "bytes": 793
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/runtime-after-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/runtime-after-safe.json",
+      "sha256": "77be47a247ed52846695556bba7fc55aed1013ef0d879b211bb8cc3e9f18b501",
+      "bytes": 675
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/runtime-before-safe.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/runtime-before-safe.json",
+      "sha256": "b9fc78f8ce62d66f96c39f70257cb90da9045bef4dd41298c6e13b0a352d5496",
+      "bytes": 675
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/terminal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-01/terminal.json",
+      "sha256": "53b061932927a524ec67f26cd0e9d433753ee97f22641b32c636d1df791d09eb",
+      "bytes": 151
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-first/invocation-first-refusal.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/selected-invocation-first-refusal.json",
+      "sha256": "dedaf10ed51f12080c097f7b32e4d2e4072a6f432a7c4fa0a55107e7842ed253",
+      "bytes": 498
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/offline/contract29.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r12/a112-owned-fixture-contract.json",
+      "sha256": "ae8f76fc5d58864779accee1d0e106db88d2a749eb08cf9a7d3fe637c3335615",
+      "bytes": 2233
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-next/run-wrapper.py",
+      "source": "/tmp/a220-r12-run-selected-02.py",
+      "sha256": "75dcd628f1892213e34463006f4905bfa6a50ec8926d1ec0f5bca16bc30c7006",
+      "bytes": 10986
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/identity-03/selected-next/close-wrapper.py",
+      "source": "/tmp/a220-r12-close-selected-02.py",
+      "sha256": "4e6ed06a6139aa6901989b5a5c8f526a40a5fbebfca764aad9dc9984e3bf12ca",
+      "bytes": 10555
+    }
+  ],
+  "standardFullRunsUsed": 2,
+  "rawPrivateMaterialCopied": false,
+  "firstSelectedBusinessMutationAttempted": false,
+  "firstSelectedSafeToContinue": true,
+  "secondSelectedExecuted": false
+}

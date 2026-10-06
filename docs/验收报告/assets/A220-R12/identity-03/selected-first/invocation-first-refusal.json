@@ -1,0 +1,12 @@
+{
+  "ok": false,
+  "stage": "wrapper_preflight_before_directories_or_child",
+  "reason": "Caller supplied incorrect readiness SHA argument",
+  "actualReadinessSha256": "c85992af0d884699d86f29e6603797859634602adec04030202fc0151fb6b831",
+  "providedReadinessSha256": "6ec6aef2efca3f7f11f49c6925631b442b53e4f8768c48e16212da11d40f733f",
+  "standardChildStarted": false,
+  "nodeChildrenStarted": 0,
+  "canonicalAbsent": true,
+  "sourceChanged": false,
+  "noBusinessMutationOrFullBudgetConsumed": true
+}

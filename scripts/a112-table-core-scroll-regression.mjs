@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { createIsolatedAdminSessionFixture } from "./helpers/regression-auth.mjs";
+import { createIsolatedAdminSessionFixture, regressionAdminIdentity } from "./helpers/regression-auth.mjs";
 import { addEntryLineBelow } from "./helpers/entry-table-actions.mjs";
 import { matchesA112ListResponse, assertA112MutationIntent, createA112OperationTracker, createA112RequestLifecycle, createA112OwnedFixture } from "./helpers/a112-owned-fixture.mjs";
 
@@ -40,7 +40,8 @@ let page;
 let failure;
 let result = {
   runId,
-  runnerRunId: process.env.JDY_REGRESSION_RUN_ID ?? null,
+  runnerRunId: null,
+  runnerIdentity: regressionAdminIdentity(),
   resultPath: path.relative(rootDir, runResultPath),
   batch,
   startedAt: new Date().toISOString(),
@@ -359,7 +360,7 @@ async function dragBillNoWidth(page, deltaX) {
 }
 
 try {
-  assert(/^[0-9a-f]{32}$/.test(process.env.JDY_REGRESSION_RUN_ID ?? ''), 'A112 requires the standard controlled suite');
+  assert(result.runnerIdentity.mode === 'run-scoped', 'A112 requires the standard controlled suite');
   actor = createIsolatedAdminSessionFixture(apiBase, { label: 'a112', autoManageRequestFence: true });
   apiCookie = await operations.bounded(actor.login());
   fixture = createA112OwnedFixture({ sql, runId, actor, persist });
@@ -661,6 +662,7 @@ try {
     ok: result.ok,
     runId,
     runnerRunId: result.runnerRunId,
+    runnerIdentity: result.runnerIdentity,
     resultPath: result.resultPath,
     quoteFixture,
     quoteCleanup: result.quoteCleanup,

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { matchesA112ListResponse, assertA112MutationIntent, createA112OperationTracker, createA112RequestLifecycle,
   createA112OwnedFixture, validateA112CleanupSnapshot, buildA112CleanupSql } from './helpers/a112-owned-fixture.mjs';
+import { regressionAdminIdentity } from './helpers/regression-auth.mjs';
 import { classifyRunScopedAdminUsage, staticRegressionLocalDependencies } from './helpers/regression-preflight.mjs';
 
 const checks = [], root = path.resolve(import.meta.dirname,'..');
@@ -128,6 +129,17 @@ await check('actual entry keeps strict HTTP/owned-row assertions, UI checks, wai
   assert(source.includes('response.status() === 200 && Array.isArray(data.rows)'));assert(source.includes('evidence.total === 1 && evidence.rows.length === 1'));
   for(const token of ['tabIsolation','sparseBodyFillsAvailable','requiredOverflowRows','afterResize.billNo >= beforeResize.billNo + 24','Math.abs(afterResize.customer - beforeResize.customer) <= 6','newLine.product === ""','metric.cellHeight < 32','metric.controlHeight !== 28','stockReservedVisible']) assert(source.includes(token),token);
   assert.equal((source.match(/waitForTimeout\(150\)/g)??[]).length,2);assert.equal((source.match(/waitForTimeout\(180\)/g)??[]).length,1);
+});
+await check('cached validated suite identity survives consumed environment semantics and rejects restored standalone marker',async()=>{
+  assert.equal(regressionAdminIdentity().mode,'standalone-default');
+  const previous=process.env.JDY_REGRESSION_RUN_ID;
+  try{process.env.JDY_REGRESSION_RUN_ID='f'.repeat(32);assert.equal(regressionAdminIdentity().mode,'standalone-default');}
+  finally{if(previous===undefined)delete process.env.JDY_REGRESSION_RUN_ID;else process.env.JDY_REGRESSION_RUN_ID=previous;}
+  const main=await readFile(path.join(root,'scripts/a112-table-core-scroll-regression.mjs'),'utf8');
+  assert(main.includes('runnerIdentity: regressionAdminIdentity()'));
+  assert(main.includes('runnerIdentity: result.runnerIdentity'));
+  assert(main.includes("assert(result.runnerIdentity.mode === 'run-scoped'"));
+  assert(!main.includes('process.env.JDY_REGRESSION_RUN_ID'));
 });
 const source=await readFile(path.join(root,'scripts/helpers/a112-owned-fixture.mjs'));
 const result={ok:true,kind:'Actual A112 helper offline lifecycle and response contract',checks,helperSha256:createHash('sha256').update(source).digest('hex'),generatedAt:new Date().toISOString()};
