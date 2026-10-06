@@ -1,0 +1,30 @@
+{
+  "taskId": "A220",
+  "fullRunId": "feed1155f5d743b3abf9b5a45310daaa",
+  "kind": "read-only isolation diagnostic",
+  "isolatedContainerId": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+  "checkedAt": "2026-10-06T13:26:25.510396+00:00",
+  "candidateUsers": [
+    {
+      "id": "99cc9271-c85d-4e50-9ac5-63c3baaa80e8",
+      "roles": [
+        "WAREHOUSE"
+      ],
+      "enabled": true,
+      "version": 4,
+      "username": "a58u132028",
+      "createdAt": "2026-10-06T13:20:31.412353+00:00",
+      "createdBy": null,
+      "updatedAt": "2026-10-06T13:20:37.794811+00:00",
+      "updatedBy": null,
+      "displayName": "A58 回归员工",
+      "lastLoginAt": "2026-10-06T13:20:34.162024+00:00",
+      "lockedUntil": null,
+      "failedLoginCount": 1,
+      "sessionGeneration": 0,
+      "activeSessionStartedAt": null,
+      "activeSessionTokenPresent": false
+    }
+  ],
+  "boundary": "Prefix/time candidates only, not cleanup authority. No password/token values, state mutations or API/login attempts."
+}

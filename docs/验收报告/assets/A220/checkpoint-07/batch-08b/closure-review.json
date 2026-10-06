@@ -1,0 +1,55 @@
+{
+  "taskId": "A220",
+  "batchId": "08b",
+  "runId": "495b9467d8204c07989d81aa968a2b57",
+  "planSha256": "81dc95bfc7a0c49cf696a2c1694aa05b506490af3ad005741261231a4b3558ec",
+  "baseHead": "34a1e44e523b1f9aabae1fd5e163c089bd8c62f1",
+  "checkedAt": "2026-10-06T12:53:25.797923+00:00",
+  "parentResultPath": "verification/regression-tier-area-system-selected-2-08a442f5057558d7-latest.json",
+  "parentResultSHA": "12b6c4b69d61343b7ace773cfb7c6f149451639561e0c9a726e4e24dbc2c444a",
+  "wrapperExitCode": 0,
+  "elapsedSeconds": 209.468654,
+  "expected": 2,
+  "passed": [
+    "scripts/a119-full-isolation-regression.mjs",
+    "scripts/a140-employee-financial-account-regression.mjs"
+  ],
+  "failed": [],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": true,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

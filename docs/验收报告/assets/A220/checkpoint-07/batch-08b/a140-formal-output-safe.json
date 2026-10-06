@@ -1,0 +1,70 @@
+{
+  "taskId": "A220",
+  "runId": "495b9467d8204c07989d81aa968a2b57",
+  "script": "scripts/a140-employee-financial-account-regression.mjs",
+  "sourcePath": "verification/a220/remaining-v10-batch-08b/parent-result.json",
+  "sourceSHA": "12b6c4b69d61343b7ace773cfb7c6f149451639561e0c9a726e4e24dbc2c444a",
+  "stdoutTailSHA": "a394bfcd803c22ef2f03be2281fe0719e7d244ed4efbb8649825ddb3ece758f4",
+  "entryStartedAt": "2026-10-06T12:51:29.049Z",
+  "entryFinishedAt": "2026-10-06T12:52:56.314Z",
+  "value": {
+    "ok": true,
+    "resultPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a140-employee-financial-account-regression.json",
+    "screenshots": [
+      "verification/playwright/a140-employee-1366x768-20261006125130-ad7eeb12.jpg",
+      "verification/playwright/a140-financialAccount-1920x1080-20261006125130-ad7eeb12.jpg",
+      "verification/playwright/a140-employee-link-1920x1080-20261006125130-ad7eeb12.jpg",
+      "verification/playwright/a140-permission-master-1366x768-20261006125130-ad7eeb12.jpg",
+      "verification/playwright/a140-permission-finance-1366x768-20261006125130-ad7eeb12.jpg",
+      "verification/playwright/a140-permission-warehouse-1366x768-20261006125130-ad7eeb12.jpg"
+    ],
+    "cleanup": {
+      "users": 0,
+      "roles": 0,
+      "grants": 0,
+      "employees": 0,
+      "accounts": 0,
+      "logs": 0,
+      "replayEmployees": 0,
+      "replayAccounts": 0,
+      "replayLogs": 0,
+      "customRoles": 0,
+      "customRolePermissions": 0,
+      "replayAccountSets": 0,
+      "replaySchemas": 0
+    }
+  },
+  "artifacts": [
+    {
+      "path": "verification/playwright/a140-employee-1366x768-20261006125130-ad7eeb12.jpg",
+      "sha256": "f1aa184a3423f09d49313599df27ff4a17793436939f352a507643bbdb08da08",
+      "bytes": 112911
+    },
+    {
+      "path": "verification/playwright/a140-financialAccount-1920x1080-20261006125130-ad7eeb12.jpg",
+      "sha256": "99d15c7c6193a615d1a45783ad425f5879e2caa5d2105fab42be14711df7da4f",
+      "bytes": 150304
+    },
+    {
+      "path": "verification/playwright/a140-employee-link-1920x1080-20261006125130-ad7eeb12.jpg",
+      "sha256": "f6f2c1c5661563b3f0f60439f765dd0d7530d1c27454556b5e91101de77f4fbd",
+      "bytes": 246124
+    },
+    {
+      "path": "verification/playwright/a140-permission-master-1366x768-20261006125130-ad7eeb12.jpg",
+      "sha256": "3a739593208a02b8bb751c847d876f6abd74b01540e944cbf5b02ace7fa7e609",
+      "bytes": 204779
+    },
+    {
+      "path": "verification/playwright/a140-permission-finance-1366x768-20261006125130-ad7eeb12.jpg",
+      "sha256": "be308081e4c7115a62c19753121d41dbf8275df1be93a77774dcb8fcf40e1531",
+      "bytes": 203536
+    },
+    {
+      "path": "verification/playwright/a140-permission-warehouse-1366x768-20261006125130-ad7eeb12.jpg",
+      "sha256": "441657fb3031c5c9036f509f6b90c32ed6dda0421197cb976de311a86e58c5da",
+      "bytes": 86445
+    }
+  ],
+  "boundary": "Exact complete summary JSON in actual formal parent output; fixed canonical child result was restored and is not used as new full assertion evidence. Six new screenshots and 13 cleanup categories have actual new evidence. No assertion count promoted from historical result."
+}

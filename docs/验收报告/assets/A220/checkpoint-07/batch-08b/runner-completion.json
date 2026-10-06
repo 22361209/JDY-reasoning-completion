@@ -1,0 +1,47 @@
+{
+  "taskId": "A220",
+  "batchId": "08b",
+  "baseHead": "34a1e44e523b1f9aabae1fd5e163c089bd8c62f1",
+  "planSha256": "81dc95bfc7a0c49cf696a2c1694aa05b506490af3ad005741261231a4b3558ec",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a119-full-isolation-regression.mjs",
+    "--only",
+    "scripts/a140-employee-financial-account-regression.mjs"
+  ],
+  "count": 2,
+  "scripts": [
+    "scripts/a119-full-isolation-regression.mjs",
+    "scripts/a140-employee-financial-account-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T12:49:49.687665+00:00",
+  "wrapperSha": "fd13b6e588d1ff4a0f54096799afdfd71c017dca54386951358cdf604ac87fe5",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-system-selected-2-08a442f5057558d7-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan10-batch-08b",
+  "noAutomaticRetryOrRecovery": true,
+  "parentPid": 66637,
+  "exitCode": 0,
+  "endedAt": "2026-10-06T12:53:19.156846+00:00",
+  "elapsedSeconds": 209.468654,
+  "processMetadataComplete": true,
+  "inputPinsUnchanged": true,
+  "canonicalPresent": false,
+  "latestAfter": {
+    "exists": true,
+    "sha256": "12b6c4b69d61343b7ace773cfb7c6f149451639561e0c9a726e4e24dbc2c444a",
+    "bytes": 42919,
+    "runId": "495b9467d8204c07989d81aa968a2b57"
+  },
+  "diagnosticEvents": 2,
+  "invalidEvents": 0,
+  "logHashes": {
+    "stdout-private.log": "b4421da39cb33f265aacb7ada774912063e000ae04af44a17098f348587efe51",
+    "stderr-private.log": "d22bb768d30138da14c38351be34e39bd7e3786532dcdef3a3097a16b895b41a"
+  }
+}

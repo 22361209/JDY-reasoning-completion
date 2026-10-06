@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T13:37:03.963235+00:00",
+  "indexedAssets": 58,
+  "filesChecked": 65,
+  "sourceCopiesAndHashesVerified": true,
+  "necessary97UniqueVerified": true,
+  "soleFullFailed50Pass1Fail121UnexecutedVerified": true,
+  "full1of1Preserved": true,
+  "F095ScopeManifestUnchanged": true,
+  "sensitiveFindings": 0,
+  "boundary": "Single new-checkpoint integrity and sensitive-text check; failed full and candidate user residue not promoted to acceptance."
+}

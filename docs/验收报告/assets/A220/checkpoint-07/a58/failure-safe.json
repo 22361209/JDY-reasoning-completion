@@ -1,0 +1,12 @@
+{
+  "sourcePath": "verification/a220/final-full-01/parent-result.json",
+  "sourceSha256": "7b82a931684d8e0495344fffd88c5d912447efc389504b1806829ac1f41fa038",
+  "runId": "feed1155f5d743b3abf9b5a45310daaa",
+  "script": "scripts/a58-user-management-regression.mjs",
+  "startedAt": "2026-10-06T13:20:27.103Z",
+  "finishedAt": "2026-10-06T13:20:48.638Z",
+  "status": 1,
+  "stdoutTail": "",
+  "stderrTail": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('content-area') to be visible\u001b[22m\n\n    at loginAs (/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/regression-auth.mjs:1165:42)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a58-user-management-regression.mjs:80:3\n",
+  "boundary": "Actual scanner-approved redacted failure tails. No new independent A58 child result exists; historical fixed canonical JSON is excluded."
+}

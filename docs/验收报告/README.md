@@ -1,6 +1,6 @@
 ---
-reportCount: 286
-reportFileListSha256: a078df10fdd6933ca456be62d35a74a05c8c4864e94c553f7f4caf657072deb2
+reportCount: 287
+reportFileListSha256: a3f7e556a1f0a9fb39c0591f521347073f3d575bef4f144c4c41a78eeccf0e76
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: a078df10fdd6933ca456be62d35a74a05c8c4864e94c553f7f4caf6570
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220 必要97与唯一全量失败检查点](验收报告-A220-必要97与唯一全量失败检查点-20261006.md)：必要97/97；full1/1、50PASS/A58 FAIL/121未执行，A220未验收；A223-R1独立处理身份和阶段诊断。
 
 - [A220 来源投影隔离合同与区域续验检查点](验收报告-A220-来源投影隔离合同与区域续验检查点-20261006.md)：必要95/97；修后隔离及A140待验，7/10提交预算汇报，full0/1。
 

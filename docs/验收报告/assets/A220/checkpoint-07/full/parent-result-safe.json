@@ -1,0 +1,4500 @@
+{
+  "runId": "feed1155f5d743b3abf9b5a45310daaa",
+  "generatedAt": "2026-10-06T13:21:26.004Z",
+  "tier": "full",
+  "resultTier": "full",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "tier",
+    "requestedScripts": [],
+    "scripts": [
+      "scripts/a2-a7-multiline-regression.mjs",
+      "scripts/a9-partial-pushdown-regression.mjs",
+      "scripts/a10-entry-efficiency-regression.mjs",
+      "scripts/a11-push-confirm-regression.mjs",
+      "scripts/a12-execution-columns-regression.mjs",
+      "scripts/a13-entry-row-reorder-regression.mjs",
+      "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "scripts/a15-source-trace-regression.mjs",
+      "scripts/a16-source-line-trace-regression.mjs",
+      "scripts/a17-entry-excel-paste-regression.mjs",
+      "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "scripts/a19-source-line-focus-regression.mjs",
+      "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "scripts/a22-source-line-downstream-regression.mjs",
+      "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "scripts/a26-selector-next-field-regression.mjs",
+      "scripts/a27-entry-enter-next-line-regression.mjs",
+      "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "scripts/a29-entry-save-validation-regression.mjs",
+      "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "scripts/a32-line-remark-output-regression.mjs",
+      "scripts/a33-downstream-impact-chain-regression.mjs",
+      "scripts/a34-risky-action-confirm-regression.mjs",
+      "scripts/a35-red-reverse-backlink-regression.mjs",
+      "scripts/a36-red-source-backlink-regression.mjs",
+      "scripts/a37-operation-log-regression.mjs",
+      "scripts/a38-document-pdf-output-regression.mjs",
+      "scripts/a39-core-document-pdf-regression.mjs",
+      "scripts/a40-production-document-pdf-regression.mjs",
+      "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "scripts/a43-operation-log-export-regression.mjs",
+      "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "scripts/a46-document-print-template-regression.mjs",
+      "scripts/a47-print-template-settings-regression.mjs",
+      "scripts/a48-print-template-copy-regression.mjs",
+      "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "scripts/a52-print-template-role-default-regression.mjs",
+      "scripts/a53-production-red-source-print-regression.mjs",
+      "scripts/a54-role-permission-matrix-regression.mjs",
+      "scripts/a55-permission-driven-ui-regression.mjs",
+      "scripts/a56-backend-permission-guard-regression.mjs",
+      "scripts/a57-session-user-switch-regression.mjs",
+      "scripts/a58-user-management-regression.mjs",
+      "scripts/a59-formal-login-regression.mjs",
+      "scripts/a60-password-session-regression.mjs",
+      "scripts/a61-login-lock-audit-regression.mjs",
+      "scripts/a62-user-unlock-regression.mjs",
+      "scripts/a63-print-page-settings-regression.mjs",
+      "scripts/a64-production-red-source-ui-regression.mjs",
+      "scripts/a65-password-reset-request-regression.mjs",
+      "scripts/a67-cross-tab-session-regression.mjs",
+      "scripts/a68-single-active-session-regression.mjs",
+      "scripts/a69-security-settings-policy-regression.mjs",
+      "scripts/a70-session-timeout-settings-regression.mjs",
+      "scripts/a71-password-policy-settings-regression.mjs",
+      "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "scripts/a74-notification-retry-regression.mjs",
+      "scripts/a75-notification-auto-retry-regression.mjs",
+      "scripts/a76-notification-receipt-regression.mjs",
+      "scripts/a77-notification-provider-settings-regression.mjs",
+      "scripts/a85-finance-posting-regression.mjs",
+      "scripts/a86-other-stock-in-regression.mjs",
+      "scripts/a87-other-stock-out-regression.mjs",
+      "scripts/a87-stock-transfer-regression.mjs",
+      "scripts/a88-stock-count-gain-regression.mjs",
+      "scripts/a88-stock-count-loss-regression.mjs",
+      "scripts/a88-stock-count-regression.mjs",
+      "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "scripts/a90-numbering-regression.mjs",
+      "scripts/a91-frontend-ux-regression.mjs",
+      "scripts/a92-sales-document-fields-regression.mjs",
+      "scripts/a93-sales-out-source-selection-regression.mjs",
+      "scripts/a94-tax-amount-regression.mjs",
+      "scripts/a95-lifecycle-workbench-regression.mjs",
+      "scripts/a96-master-selector-dialog-regression.mjs",
+      "scripts/a97-entry-table-ux-regression.mjs",
+      "scripts/a98-line-level-source-regression.mjs",
+      "scripts/a99-density-regression.mjs",
+      "scripts/a100-purchase-direct-push-regression.mjs",
+      "scripts/a101-stock-alert-regression.mjs",
+      "scripts/a102-core-flow-ui-regression.mjs",
+      "scripts/a103-price-memory-regression.mjs",
+      "scripts/a104-document-lock-regression.mjs",
+      "scripts/a105-bill-lifecycle-regression.mjs",
+      "scripts/a106-detail-view-regression.mjs",
+      "scripts/a107-table-structure-regression.mjs",
+      "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "scripts/a110-table-display-brand-regression.mjs",
+      "scripts/a112-table-core-scroll-regression.mjs",
+      "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "scripts/a114-production-plan-snapshot-regression.mjs",
+      "scripts/a115-metadata-definition-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a118-outsourcing-chain-regression.mjs",
+      "scripts/a119-account-set-switch-ui-regression.mjs",
+      "scripts/a119-full-isolation-regression.mjs",
+      "scripts/a126-sales-daily-usability-regression.mjs",
+      "scripts/a128-list-query-unification-regression.mjs",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scripts/a134-security-boundary-regression.mjs",
+      "scripts/a135-public-security-boundary-regression.mjs",
+      "scripts/a136-operation-log-actor-regression.mjs",
+      "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "scripts/a160-master-data-publication-regression.mjs",
+      "scripts/a139-list-fail-closed-regression.mjs",
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a141-formal-settlement-regression.mjs",
+      "scripts/a141-settlement-migration-regression.mjs",
+      "scripts/a163-cash-transfer-regression.mjs",
+      "scripts/a142-sales-return-regression.mjs",
+      "scripts/a142-sales-return-migration-regression.mjs",
+      "scripts/a143-master-data-import-regression.mjs",
+      "scripts/a143-master-data-import-migration-regression.mjs",
+      "scripts/a145-report-query-foundation-regression.mjs",
+      "scripts/a146-numbering-rule-closure-regression.mjs",
+      "scripts/a146-numbering-rule-migration-regression.mjs",
+      "scripts/a147-inventory-source-trace-regression.mjs",
+      "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "scripts/a148-inventory-movement-report-regression.mjs",
+      "scripts/a149-sales-report-regression.mjs",
+      "scripts/a150-finance-report-regression.mjs",
+      "scripts/a151-material-scrap-backend-regression.mjs",
+      "scripts/a151-material-scrap-migration-regression.mjs",
+      "scripts/a152-material-scrap-ui-regression.mjs",
+      "scripts/a153-6e-closure-regression.mjs",
+      "scripts/a162-purchase-publication-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "scripts/a169-list-density-alignment-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a176-uat-defects-regression.mjs",
+      "scripts/a179-warehouse-selector-regression.mjs",
+      "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "scripts/a184-a166-usability-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a186-permission-masterdata-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a196-password-security-regression.mjs",
+      "scripts/a196-password-migration-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a199-backup-restore-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs",
+      "scripts/a209-master-maintenance-regression.mjs",
+      "scripts/a210-material-capability-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a212-product-attachments-regression.mjs",
+      "scripts/a213-master-batch-name-import-regression.mjs",
+      "scripts/a214-opening-activation-regression.mjs",
+      "scripts/a215-stock-count-baseline-regression.mjs",
+      "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "scripts/a217-partial-completion-material-return-regression.mjs",
+      "scripts/a218-task-net-material-demand-regression.mjs",
+      "scripts/a219-purchase-return-replenishment-regression.mjs",
+      "scripts/a220-document-role-regression.mjs"
+    ]
+  },
+  "ok": false,
+  "total": 51,
+  "expectedTotal": 172,
+  "badCount": 1,
+  "scriptBadCount": 1,
+  "skipped": 121,
+  "startedAt": "2026-10-06T13:03:21.626Z",
+  "finishedAt": "2026-10-06T13:21:26.004Z",
+  "resultPath": "verification/regression-tier-full-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "terminationSignal": null,
+  "kind": "safe-parent-projection",
+  "sourcePath": "verification/a220/final-full-01/parent-result.json",
+  "sourceSha256": "7b82a931684d8e0495344fffd88c5d912447efc389504b1806829ac1f41fa038",
+  "sourceBytes": 227279,
+  "boundary": "Original tails omitted, hashes retained. Scope and limitations are in the independent review.",
+  "results": [
+    {
+      "script": "scripts/a2-a7-multiline-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 34048,
+      "startedAt": "2026-10-06T13:04:13.749Z",
+      "finishedAt": "2026-10-06T13:04:47.797Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a2-a7-multiline-regression.mjs",
+        "available": true,
+        "bytes": 1613,
+        "sha256": "33b4ad940e8c391ac46aaa60f5db11db9ecfd7d8bfb78c8495b094a35156c1c7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 4352,
+        "characters": 4000,
+        "sha256": "9f387f1d80245a63c1239be3f3e490d3bd1e616f165d71bd472004912afc5f08",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": true,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a9-partial-pushdown-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8041,
+      "startedAt": "2026-10-06T13:04:48.080Z",
+      "finishedAt": "2026-10-06T13:04:56.121Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a9-partial-pushdown-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "10757671ab125bdab44e55260a2fda614a27c79d6caa6adfbbc076b932fd34b8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 766,
+        "characters": 736,
+        "sha256": "cd36cc4451174e07097789171ca2fc6fa971cd46c6dd82d170096ef83a40259e",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a10-entry-efficiency-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 4955,
+      "startedAt": "2026-10-06T13:04:56.407Z",
+      "finishedAt": "2026-10-06T13:05:01.362Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a10-entry-efficiency-regression.mjs",
+        "available": true,
+        "bytes": 1618,
+        "sha256": "3cd74d3c1214905459aa5d5d5d71f0512f72df48a7749b3e2842f356e0e9ba48",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 379,
+        "characters": 379,
+        "sha256": "2efa12d840160bd956124047b2a16c5e16f9c95dd8301d04adcf8620a3859180",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a11-push-confirm-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2376,
+      "startedAt": "2026-10-06T13:05:01.639Z",
+      "finishedAt": "2026-10-06T13:05:04.015Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a11-push-confirm-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "969089ff92d72aee44b4555d38094c52bd94c7b37496684ba1b706e4f7290db5",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 594,
+        "characters": 594,
+        "sha256": "fc00c23c46a6dfd7aafef54b03b3be824ce43cdd4d2cad71aae3f71320e95aba",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a12-execution-columns-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7052,
+      "startedAt": "2026-10-06T13:05:04.312Z",
+      "finishedAt": "2026-10-06T13:05:11.364Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a12-execution-columns-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "452aded4bf80bda71967827cabcd8dbc0caa03d106f918d41509f14f1917d349",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 518,
+        "characters": 518,
+        "sha256": "5779d5b62a352f98740f2b5234b0c576eeb50800642d54fd602b868ab3d237c2",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a13-entry-row-reorder-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 5023,
+      "startedAt": "2026-10-06T13:05:11.651Z",
+      "finishedAt": "2026-10-06T13:05:16.674Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a13-entry-row-reorder-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "6bd0d472fe766edd229d11e55103dfee1340d1fcfa8889cacab50e9fd9337981",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 404,
+        "characters": 404,
+        "sha256": "ff06412174bfa136957512a9f848c443c43c2f95bf164ffbdaece853eb3a355a",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2359,
+      "startedAt": "2026-10-06T13:05:16.960Z",
+      "finishedAt": "2026-10-06T13:05:19.319Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "b83b83af7a699caf54d50351941d101144ade230c728867f3541459b10dfa460",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 571,
+        "characters": 571,
+        "sha256": "30a96b8f91b3ac5130b628e24b5705f97a83fd4dc445179901dc56e4de663ca0",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a15-source-trace-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7135,
+      "startedAt": "2026-10-06T13:05:19.603Z",
+      "finishedAt": "2026-10-06T13:05:26.738Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a15-source-trace-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "855138f74af35c731946d0e026df402ae1ca0ff48090605f360202112f093a35",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 803,
+        "characters": 803,
+        "sha256": "df062e20f4711ccee99a7316a6088f03bd9001ac65f01efbb3a6f68649a01536",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a16-source-line-trace-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7506,
+      "startedAt": "2026-10-06T13:05:27.023Z",
+      "finishedAt": "2026-10-06T13:05:34.529Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a16-source-line-trace-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "856481b903d26b51691407f94dc7d7b28d034f9aa7082ad27ea929b157546a64",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 825,
+        "characters": 809,
+        "sha256": "637c649faac357abfdba759016570ef137da40da9e3b2abe31bac320747f66e7",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a17-entry-excel-paste-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11512,
+      "startedAt": "2026-10-06T13:05:34.816Z",
+      "finishedAt": "2026-10-06T13:05:46.328Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a17-entry-excel-paste-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "7facfa075c9b43193fbaf3973149a130125810768e1f1b676638b62cad9bc2ae",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1042,
+        "characters": 1042,
+        "sha256": "21cf1f8ecfa7202bdd76cff3f3155335288de3c7328b9977904ac2bf39b82f95",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2373,
+      "startedAt": "2026-10-06T13:05:46.612Z",
+      "finishedAt": "2026-10-06T13:05:48.985Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a18-push-confirm-selected-lines-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "9d01ffed31b122ee828e4aecd4a0177e7394e04da2f20e293cad49556d88c732",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 514,
+        "characters": 514,
+        "sha256": "4fc339d3c5999058ee706dc2206838226c23630de1bdb049221f707d12b4c6d7",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a19-source-line-focus-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7692,
+      "startedAt": "2026-10-06T13:05:49.274Z",
+      "finishedAt": "2026-10-06T13:05:56.966Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a19-source-line-focus-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "26d9d5977fc1191a538f06ef9f3bf1b0237e8a42541be09e5dc0e81a44bcc38d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1204,
+        "characters": 990,
+        "sha256": "fb4a79dab2617af2cf7698a71bf5ca40c6f2673c027ac39dfcbbd80ef2ff8ebc",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 13381,
+      "startedAt": "2026-10-06T13:05:57.254Z",
+      "finishedAt": "2026-10-06T13:06:10.635Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a20-entry-name-spec-paste-regression.mjs",
+        "available": true,
+        "bytes": 2623,
+        "sha256": "f24864ccddeff6574f173b2763f1e3fe24152eae0b0ecb1df27496baa99db5c1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 1,
+          "active": 1,
+          "completed": 1,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 1,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 3714,
+        "characters": 3596,
+        "sha256": "6f028913d35b66c5599ca290082ca38aa0266d0cb8a89debfa4a3ab62b4b76e2",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2399,
+      "startedAt": "2026-10-06T13:06:10.918Z",
+      "finishedAt": "2026-10-06T13:06:13.317Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a21-push-confirm-bidirectional-regression.mjs",
+        "available": true,
+        "bytes": 1628,
+        "sha256": "19da76d8b539023d7328f6ec1a3595a7bc8850db34d319805fc544c0e104d0d3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 511,
+        "characters": 511,
+        "sha256": "5f15786eb462ebc8f75ce2da28c46537e731fb441e86b14933885fdebe9b8ecf",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a22-source-line-downstream-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7436,
+      "startedAt": "2026-10-06T13:06:13.605Z",
+      "finishedAt": "2026-10-06T13:06:21.041Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a22-source-line-downstream-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "2a27845f6048c131236294200b0975e9fa0b45bddcacb60bcef5ae2cb29047b1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1820,
+        "characters": 1524,
+        "sha256": "fbf794b540d918c51d745321948faf43cc2b71c6953b9a1ab0005c9ee2ccf4b6",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12748,
+      "startedAt": "2026-10-06T13:06:21.322Z",
+      "finishedAt": "2026-10-06T13:06:34.070Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+        "available": true,
+        "bytes": 1633,
+        "sha256": "7b7870341ecf916fe8fd0ecd65118f29d349ec3cc3e9968266d14fe4589ec45b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1607,
+        "characters": 1523,
+        "sha256": "03c1bbcf7aa3210dcada539224890737ac2a2285a9f30405159983a3a2ee9ee9",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 2382,
+      "startedAt": "2026-10-06T13:06:34.362Z",
+      "finishedAt": "2026-10-06T13:06:36.744Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+        "available": true,
+        "bytes": 1633,
+        "sha256": "296091d4faf2e09671143a4cdb4d025cd18d9d7fa08d3b3c9ac2ea8e12f89525",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 528,
+        "characters": 528,
+        "sha256": "d6af3d322261a6f44397a3a4429d0b26c8f34e7e4ee349c4a834299ff369c5db",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12747,
+      "startedAt": "2026-10-06T13:06:37.027Z",
+      "finishedAt": "2026-10-06T13:06:49.774Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+        "available": true,
+        "bytes": 1631,
+        "sha256": "5b026ed9ca27b88935815cf7de6a08e639828420493a8f4bc1048580c24f7697",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1561,
+        "characters": 1485,
+        "sha256": "2000be81cf0ea79c3ae25b2b31bcc0ae08ed35b1b852c8eb2d496d7eefe79587",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10017,
+      "startedAt": "2026-10-06T13:06:50.064Z",
+      "finishedAt": "2026-10-06T13:07:00.081Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a26-selector-next-field-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "8abec2f6116609c578d7f2e158fa38f32eb6f1cfa755225cc3cebb642543ba73",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 737,
+        "characters": 703,
+        "sha256": "5278a486b26c7f14234f249fcbbc95011615a0b4bd0560458648afc11d31aeb5",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a27-entry-enter-next-line-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12117,
+      "startedAt": "2026-10-06T13:07:00.369Z",
+      "finishedAt": "2026-10-06T13:07:12.486Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a27-entry-enter-next-line-regression.mjs",
+        "available": true,
+        "bytes": 1623,
+        "sha256": "ae2f23194a42d821072b56b3d1c65096ec269951ae9ad98e8c010a4c10b0236c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 891,
+        "characters": 891,
+        "sha256": "b3de3ba3170c0ddeabb022eaf9953e6fd09495655cf162d3dbf93c86ed7037be",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11531,
+      "startedAt": "2026-10-06T13:07:12.777Z",
+      "finishedAt": "2026-10-06T13:07:24.308Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+        "available": true,
+        "bytes": 1634,
+        "sha256": "7a0e7d5eae70ccab9447d0a0b0cd24e0d77be8ef7a11efbbc9c85c0d9a246562",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1104,
+        "characters": 1104,
+        "sha256": "aac7531c47bd041b5b58db3835f03e4f44fd94709b36c434c1c23a6b23d90db2",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a29-entry-save-validation-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12174,
+      "startedAt": "2026-10-06T13:07:24.592Z",
+      "finishedAt": "2026-10-06T13:07:36.766Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a29-entry-save-validation-regression.mjs",
+        "available": true,
+        "bytes": 1623,
+        "sha256": "3155cc66c2c1acf0423bdd05fdf02452a0f556f9c40f38b02ae0d830595a4912",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 985,
+        "characters": 937,
+        "sha256": "87166553ddc18b0515340305e037d2dce61b4b246661ff0aa119b1eafc1afcf2",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 5283,
+      "startedAt": "2026-10-06T13:07:37.059Z",
+      "finishedAt": "2026-10-06T13:07:42.342Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a30-entry-zero-value-confirm-regression.mjs",
+        "available": true,
+        "bytes": 1626,
+        "sha256": "3f0289181fa1d372fbb587903e30c84f727b6873f88e247cd7957a5760c2d2d3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1046,
+        "characters": 938,
+        "sha256": "022a37e9e7418bdf8fd667bd3bf949807897a656bdc35185e0ec877403cc45a6",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 5288,
+      "startedAt": "2026-10-06T13:07:42.632Z",
+      "finishedAt": "2026-10-06T13:07:47.920Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a31-zero-value-reason-remark-regression.mjs",
+        "available": true,
+        "bytes": 1626,
+        "sha256": "d413c17db77d740ed0b01c3ee3b8a4f70d55139a8fdc9bc59b76a959768ce0d8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1246,
+        "characters": 1110,
+        "sha256": "decc4571c61a48a425d5e542d9aac311588a781a3c5f7872cde0a0d1f7578be5",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a32-line-remark-output-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8009,
+      "startedAt": "2026-10-06T13:07:48.205Z",
+      "finishedAt": "2026-10-06T13:07:56.214Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a32-line-remark-output-regression.mjs",
+        "available": true,
+        "bytes": 8629,
+        "sha256": "2e458e0803c03f4ef538debd3425925306b16f669dd2e1dd285f217e101381c4",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 7,
+          "active": 7,
+          "completed": 7,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 7,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 3390,
+        "characters": 3128,
+        "sha256": "c16eb5bca0145cd033974d31d1ed2f5a824bf9fc3fb396d989f144d971b1a78c",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a33-downstream-impact-chain-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7323,
+      "startedAt": "2026-10-06T13:07:56.502Z",
+      "finishedAt": "2026-10-06T13:08:03.825Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a33-downstream-impact-chain-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "b49e704d7ee77683928412a2e5a757004b97c6a88becc4a00c2aba249996be10",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1665,
+        "characters": 1369,
+        "sha256": "48a7125fdb4ef46308f67833c1d278482cdfebb59f378a7d6575176a2e2020ef",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a34-risky-action-confirm-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 12685,
+      "startedAt": "2026-10-06T13:08:04.118Z",
+      "finishedAt": "2026-10-06T13:08:16.803Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a34-risky-action-confirm-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "b9a9189315b77883f43e2a8d7553c347300866f92c8566ad91b7e9939d663cea",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 448,
+        "characters": 448,
+        "sha256": "25cb12ce5ece62e6bd6d0a860cb3d75320f186fa55829bddf1ae313668a21af1",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a35-red-reverse-backlink-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7152,
+      "startedAt": "2026-10-06T13:08:17.091Z",
+      "finishedAt": "2026-10-06T13:08:24.243Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a35-red-reverse-backlink-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "719437bfda28da016fb63be6d163b01815bb2b4156c1b4272e61671dad3a98e9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 573,
+        "characters": 573,
+        "sha256": "e47e1367bce726374cd19a39b62bbd02ce189fa4efadea556c2206e67e166566",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a36-red-source-backlink-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7768,
+      "startedAt": "2026-10-06T13:08:24.530Z",
+      "finishedAt": "2026-10-06T13:08:32.298Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a36-red-source-backlink-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "75bf081c94141207ec921bfcf25ba28d134ea22cd9c5baf180de3e0b1d581a21",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 643,
+        "characters": 643,
+        "sha256": "b425e227a5684036dc048f76f43727294988038c5e1b279cf97791d6a0372401",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a37-operation-log-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6242,
+      "startedAt": "2026-10-06T13:08:32.587Z",
+      "finishedAt": "2026-10-06T13:08:38.829Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a37-operation-log-regression.mjs",
+        "available": true,
+        "bytes": 1615,
+        "sha256": "45b2298682d2f98294bd44462c18afd44b010d3e0410db63c0f62a67fd42e144",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1043,
+        "characters": 997,
+        "sha256": "f4db0ad9d5e48d0291b134de3020fe397a14be00ac16484b3041d2d99f0ae153",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a38-document-pdf-output-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 11280,
+      "startedAt": "2026-10-06T13:08:39.110Z",
+      "finishedAt": "2026-10-06T13:08:50.390Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a38-document-pdf-output-regression.mjs",
+        "available": true,
+        "bytes": 8630,
+        "sha256": "1b94d0764ce133c12c6e209949866e2d6de78d1a665aca207a84bb4fc5e30fa2",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 7,
+          "active": 7,
+          "completed": 7,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 7,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 2800,
+        "characters": 2800,
+        "sha256": "248713d24b63d8a6233d057c4778856a437f2620a273812aafcf5313d52f56b5",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a39-core-document-pdf-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9495,
+      "startedAt": "2026-10-06T13:08:50.679Z",
+      "finishedAt": "2026-10-06T13:09:00.174Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a39-core-document-pdf-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "b0faa2726b93fc5d9e28c3bdca6f2e96975f327e1bed52f83dd4f28fa67fa2a7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 2862,
+        "characters": 2790,
+        "sha256": "a65e7269c53a45530410ab7bcee226fc6b18175aaf91d033d82a64152d78b244",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7331,
+      "startedAt": "2026-10-06T13:09:00.468Z",
+      "finishedAt": "2026-10-06T13:09:07.799Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a40-production-document-pdf-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "29d1440e895b9cdb6bbadcd30cc5c8c2283cabd5642e73dec0ac290befd7b106",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1424,
+        "characters": 1384,
+        "sha256": "109a521016d99244ae9bf38b37a290ae40f01de9bd723b727712df5c71ee6d6f",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6326,
+      "startedAt": "2026-10-06T13:09:08.092Z",
+      "finishedAt": "2026-10-06T13:09:14.418Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a41-operation-log-composite-filter-regression.mjs",
+        "available": true,
+        "bytes": 1632,
+        "sha256": "6a6bf81e97349aa99620a60c32814f2e72a3e58d01a0ffb4e8a5c66fd9264881",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1213,
+        "characters": 1167,
+        "sha256": "429b714f6493cc2b5deaa522067a51c9febf1844c5d565fea7ac6229e3cc85a5",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6883,
+      "startedAt": "2026-10-06T13:09:14.705Z",
+      "finishedAt": "2026-10-06T13:09:21.588Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+        "available": true,
+        "bytes": 1638,
+        "sha256": "a734f7aff73f4eb7436f4dde1584b232bd643bc9c2f5be59e8a298070168207a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 3625,
+        "characters": 3555,
+        "sha256": "83aec43af9eda7720c6c819c4022b9491d1a8d20fa4b03b750204533b88a15d2",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a43-operation-log-export-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 444187,
+      "startedAt": "2026-10-06T13:09:21.877Z",
+      "finishedAt": "2026-10-06T13:16:46.064Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a43-operation-log-export-regression.mjs",
+        "available": true,
+        "bytes": 643421,
+        "sha256": "653ee718c095e72e01a16732586cf4d5e6e8dd2b61872aa80640f3f9d9c92e4d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 665,
+          "active": 665,
+          "completed": 665,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 85,
+            "redis-cli": 580,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 4024,
+        "characters": 4000,
+        "sha256": "8c21801e1af86dcdec3331f5be400c4e154431e9fb8138ec6b729d3d40ae9b38",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": true,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 37194,
+      "startedAt": "2026-10-06T13:16:46.367Z",
+      "finishedAt": "2026-10-06T13:17:23.561Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a44-operation-log-filter-preset-regression.mjs",
+        "available": true,
+        "bytes": 39804,
+        "sha256": "2bc3555d4bd18ab59e984867bc3a1a69febf75531bd4e42d6ab700959602d034",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 39,
+          "active": 39,
+          "completed": 39,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 19,
+            "redis-cli": 20,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 168,
+        "characters": 168,
+        "sha256": "7d952a3e07330bd55d1d4e8b6d2dafc441b1a6a64ebef04e14ded3e9723f8dfc",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 32346,
+      "startedAt": "2026-10-06T13:17:23.869Z",
+      "finishedAt": "2026-10-06T13:17:56.215Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a45-operation-log-shared-preset-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "2079624f9fc3b54b4cdf5f80421ca2807574c734f49bec9ee4211206a3de0fe7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 551,
+        "characters": 539,
+        "sha256": "f0787f728d22bfd5af306c70a11636303606b1e25664db42f8f1cdbc8f15f6fc",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 9853,
+      "startedAt": "2026-10-06T13:17:56.520Z",
+      "finishedAt": "2026-10-06T13:18:06.373Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a46-document-print-template-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "397b817f1ce695c5945effabb78b21b2eff39a298b473e5738e9ca51b1ca4bac",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 4338,
+        "characters": 4000,
+        "sha256": "079f2ef355e0b287bbb3ccd68d40885e3f3ed01fd326f560ce19cba9bf1bf96a",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": true,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a47-print-template-settings-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7660,
+      "startedAt": "2026-10-06T13:18:06.684Z",
+      "finishedAt": "2026-10-06T13:18:14.344Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a47-print-template-settings-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "75b8a4407159d128826dbb15c13ac96038fd9364968ccded08c2a2d30ae3aa05",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 2062,
+        "characters": 1896,
+        "sha256": "c85ef6aac95c94cc452aa1d2041600fd7c5e5abf8fbd4763d9de647f2244887b",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a48-print-template-copy-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7717,
+      "startedAt": "2026-10-06T13:18:14.647Z",
+      "finishedAt": "2026-10-06T13:18:22.364Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a48-print-template-copy-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "6c7ba16d1a893fc47232d113cd546ddb04c7760e4a45476caa54976eaf679d33",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 2192,
+        "characters": 2010,
+        "sha256": "d72a0173c48e84b87c6f166f981e3dc9b78b034299e6b485c09a72204f2275bf",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 22749,
+      "startedAt": "2026-10-06T13:18:22.665Z",
+      "finishedAt": "2026-10-06T13:18:45.414Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+        "available": true,
+        "bytes": 16666,
+        "sha256": "ba2a3695825bfcde18c09ff52690572cf11edb4525f2f3eceec4f1cc7e567a13",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 15,
+          "active": 15,
+          "completed": 15,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 15,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 716,
+        "characters": 716,
+        "sha256": "e3680eac7a039bbe03696c9bd24438835b81fb175e53f23d4cf0a6931ed7b76e",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10350,
+      "startedAt": "2026-10-06T13:18:45.713Z",
+      "finishedAt": "2026-10-06T13:18:56.063Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+        "available": true,
+        "bytes": 5637,
+        "sha256": "80c5d75dffd96813fbef09f7f51f50424ac6855ab62d7a6190c5c2b642826882",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 812,
+        "characters": 802,
+        "sha256": "b0f8691c8d81d886aa76618e66409c707ac9e1137dffa10b8d2fc7aabc14ba58",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10154,
+      "startedAt": "2026-10-06T13:18:56.369Z",
+      "finishedAt": "2026-10-06T13:19:06.523Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+        "available": true,
+        "bytes": 5639,
+        "sha256": "a827e02b98b11c170f2293a426d0010c987701b7a8d27bebc14411e163aa8e7a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 807,
+        "characters": 807,
+        "sha256": "c161fc9515f2e0c8b4234296cc8c40882411ada465c6fd1e417d39b50a822f44",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a52-print-template-role-default-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 7750,
+      "startedAt": "2026-10-06T13:19:06.837Z",
+      "finishedAt": "2026-10-06T13:19:14.587Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a52-print-template-role-default-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "22058baf472097e93a89999ef91ec923ad6c923f72c4a8e860710f4b593d8f2e",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 2212,
+        "characters": 2022,
+        "sha256": "282be6c0cb6915c3eff9cc17f5ccf149743c70473c0dea5273769cee60e2e324",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 6119,
+      "startedAt": "2026-10-06T13:19:14.890Z",
+      "finishedAt": "2026-10-06T13:19:21.009Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a53-production-red-source-print-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "587f0e9a39f478be217ca827259b66b55953721e0e0d2dfdb0cd7725f37f32b1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1383,
+        "characters": 1363,
+        "sha256": "3e81228ad2583b95d94a89b7c1c37fc3abfc8643fec1146483907afa282489b1",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a54-role-permission-matrix-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 10961,
+      "startedAt": "2026-10-06T13:19:21.325Z",
+      "finishedAt": "2026-10-06T13:19:32.286Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a54-role-permission-matrix-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "dd0604775afad263d6b6c30fef6153c6b7c6a5783e31d4a2df1f716a93408e19",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 4000,
+        "characters": 4000,
+        "sha256": "09dcf394062044262ff3e441c3909befc55ee0929c366c2842be2f93bb85377d",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": true,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a55-permission-driven-ui-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 14978,
+      "startedAt": "2026-10-06T13:19:32.592Z",
+      "finishedAt": "2026-10-06T13:19:47.570Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a55-permission-driven-ui-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "0d937d7bd7085731021db88995e9b29ebd355b663246efcc66d02778e828ac94",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 452,
+        "characters": 452,
+        "sha256": "a4a7653068e3c037a20c3bd5099775e4d3d267757b1cc799801f76b44f1e937a",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 30097,
+      "startedAt": "2026-10-06T13:19:47.879Z",
+      "finishedAt": "2026-10-06T13:20:17.976Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a56-backend-permission-guard-regression.mjs",
+        "available": true,
+        "bytes": 35973,
+        "sha256": "541c772096dcbcec907088a4f4f90371f22c24e240b51b0185dc29247aa51756",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 35,
+          "active": 35,
+          "completed": 35,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 19,
+            "redis-cli": 16,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 1460,
+        "characters": 1316,
+        "sha256": "e9cc99a0cd19fd0d0a8c017c0bcfb7258a455909e9ea86880fd2136633c6eeb1",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a57-session-user-switch-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 8512,
+      "startedAt": "2026-10-06T13:20:18.284Z",
+      "finishedAt": "2026-10-06T13:20:26.796Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a57-session-user-switch-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "94472b63467f7e33163cbae4bc6896bdea3397f94f9aac6337f86ea21a5eb8c2",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 437,
+        "characters": 437,
+        "sha256": "7b8d30e5672216e6a06b184cdb36f5cbed96009bf0b2f91c4588b6be3c299c4e",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    },
+    {
+      "script": "scripts/a58-user-management-regression.mjs",
+      "ok": false,
+      "status": 1,
+      "durationMs": 21535,
+      "startedAt": "2026-10-06T13:20:27.103Z",
+      "finishedAt": "2026-10-06T13:20:48.638Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a58-user-management-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "dceeabbc6273fecdd91a5af290fa2f60ae73d067cf343b4ee5e8c131afdd03f9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 364,
+        "characters": 356,
+        "sha256": "39b3329598400eaed1a1b22702e093a3224e95b3a4e8410cf1ae7f0fa1813bc2",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    }
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-06T13:04:12.635Z",
+    "cleanWorktree": true,
+    "expectedBuildFingerprint": "1123fefb5b7d54a5c0fbd684b9aec349f4309479926cd98333f9e7d850504505",
+    "directBuildFingerprint": "1123fefb5b7d54a5c0fbd684b9aec349f4309479926cd98333f9e7d850504505",
+    "frontendBuildFingerprint": "1123fefb5b7d54a5c0fbd684b9aec349f4309479926cd98333f9e7d850504505"
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-06T13:21:12.675Z",
+    "cleanWorktree": true
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a2-a7-multiline-regression.mjs",
+        "available": true,
+        "bytes": 1613,
+        "sha256": "33b4ad940e8c391ac46aaa60f5db11db9ecfd7d8bfb78c8495b094a35156c1c7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a9-partial-pushdown-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "10757671ab125bdab44e55260a2fda614a27c79d6caa6adfbbc076b932fd34b8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a10-entry-efficiency-regression.mjs",
+        "available": true,
+        "bytes": 1618,
+        "sha256": "3cd74d3c1214905459aa5d5d5d71f0512f72df48a7749b3e2842f356e0e9ba48",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a11-push-confirm-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "969089ff92d72aee44b4555d38094c52bd94c7b37496684ba1b706e4f7290db5",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a12-execution-columns-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "452aded4bf80bda71967827cabcd8dbc0caa03d106f918d41509f14f1917d349",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a13-entry-row-reorder-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "6bd0d472fe766edd229d11e55103dfee1340d1fcfa8889cacab50e9fd9337981",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "b83b83af7a699caf54d50351941d101144ade230c728867f3541459b10dfa460",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a15-source-trace-regression.mjs",
+        "available": true,
+        "bytes": 1614,
+        "sha256": "855138f74af35c731946d0e026df402ae1ca0ff48090605f360202112f093a35",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a16-source-line-trace-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "856481b903d26b51691407f94dc7d7b28d034f9aa7082ad27ea929b157546a64",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a17-entry-excel-paste-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "7facfa075c9b43193fbaf3973149a130125810768e1f1b676638b62cad9bc2ae",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a18-push-confirm-selected-lines-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "9d01ffed31b122ee828e4aecd4a0177e7394e04da2f20e293cad49556d88c732",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a19-source-line-focus-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "26d9d5977fc1191a538f06ef9f3bf1b0237e8a42541be09e5dc0e81a44bcc38d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a20-entry-name-spec-paste-regression.mjs",
+        "available": true,
+        "bytes": 2623,
+        "sha256": "f24864ccddeff6574f173b2763f1e3fe24152eae0b0ecb1df27496baa99db5c1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 1,
+          "active": 1,
+          "completed": 1,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 1,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a21-push-confirm-bidirectional-regression.mjs",
+        "available": true,
+        "bytes": 1628,
+        "sha256": "19da76d8b539023d7328f6ec1a3595a7bc8850db34d319805fc544c0e104d0d3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a22-source-line-downstream-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "2a27845f6048c131236294200b0975e9fa0b45bddcacb60bcef5ae2cb29047b1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+        "available": true,
+        "bytes": 1633,
+        "sha256": "7b7870341ecf916fe8fd0ecd65118f29d349ec3cc3e9968266d14fe4589ec45b",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+        "available": true,
+        "bytes": 1633,
+        "sha256": "296091d4faf2e09671143a4cdb4d025cd18d9d7fa08d3b3c9ac2ea8e12f89525",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+        "available": true,
+        "bytes": 1631,
+        "sha256": "5b026ed9ca27b88935815cf7de6a08e639828420493a8f4bc1048580c24f7697",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a26-selector-next-field-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "8abec2f6116609c578d7f2e158fa38f32eb6f1cfa755225cc3cebb642543ba73",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a27-entry-enter-next-line-regression.mjs",
+        "available": true,
+        "bytes": 1623,
+        "sha256": "ae2f23194a42d821072b56b3d1c65096ec269951ae9ad98e8c010a4c10b0236c",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+        "available": true,
+        "bytes": 1634,
+        "sha256": "7a0e7d5eae70ccab9447d0a0b0cd24e0d77be8ef7a11efbbc9c85c0d9a246562",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a29-entry-save-validation-regression.mjs",
+        "available": true,
+        "bytes": 1623,
+        "sha256": "3155cc66c2c1acf0423bdd05fdf02452a0f556f9c40f38b02ae0d830595a4912",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a30-entry-zero-value-confirm-regression.mjs",
+        "available": true,
+        "bytes": 1626,
+        "sha256": "3f0289181fa1d372fbb587903e30c84f727b6873f88e247cd7957a5760c2d2d3",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a31-zero-value-reason-remark-regression.mjs",
+        "available": true,
+        "bytes": 1626,
+        "sha256": "d413c17db77d740ed0b01c3ee3b8a4f70d55139a8fdc9bc59b76a959768ce0d8",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a32-line-remark-output-regression.mjs",
+        "available": true,
+        "bytes": 8629,
+        "sha256": "2e458e0803c03f4ef538debd3425925306b16f669dd2e1dd285f217e101381c4",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 7,
+          "active": 7,
+          "completed": 7,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 7,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a33-downstream-impact-chain-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "b49e704d7ee77683928412a2e5a757004b97c6a88becc4a00c2aba249996be10",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a34-risky-action-confirm-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "b9a9189315b77883f43e2a8d7553c347300866f92c8566ad91b7e9939d663cea",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a35-red-reverse-backlink-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "719437bfda28da016fb63be6d163b01815bb2b4156c1b4272e61671dad3a98e9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a36-red-source-backlink-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "75bf081c94141207ec921bfcf25ba28d134ea22cd9c5baf180de3e0b1d581a21",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a37-operation-log-regression.mjs",
+        "available": true,
+        "bytes": 1615,
+        "sha256": "45b2298682d2f98294bd44462c18afd44b010d3e0410db63c0f62a67fd42e144",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a38-document-pdf-output-regression.mjs",
+        "available": true,
+        "bytes": 8630,
+        "sha256": "1b94d0764ce133c12c6e209949866e2d6de78d1a665aca207a84bb4fc5e30fa2",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 7,
+          "active": 7,
+          "completed": 7,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 7,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a39-core-document-pdf-regression.mjs",
+        "available": true,
+        "bytes": 1619,
+        "sha256": "b0faa2726b93fc5d9e28c3bdca6f2e96975f327e1bed52f83dd4f28fa67fa2a7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a40-production-document-pdf-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "29d1440e895b9cdb6bbadcd30cc5c8c2283cabd5642e73dec0ac290befd7b106",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a41-operation-log-composite-filter-regression.mjs",
+        "available": true,
+        "bytes": 1632,
+        "sha256": "6a6bf81e97349aa99620a60c32814f2e72a3e58d01a0ffb4e8a5c66fd9264881",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+        "available": true,
+        "bytes": 1638,
+        "sha256": "a734f7aff73f4eb7436f4dde1584b232bd643bc9c2f5be59e8a298070168207a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a43-operation-log-export-regression.mjs",
+        "available": true,
+        "bytes": 643421,
+        "sha256": "653ee718c095e72e01a16732586cf4d5e6e8dd2b61872aa80640f3f9d9c92e4d",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 665,
+          "active": 665,
+          "completed": 665,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 85,
+            "redis-cli": 580,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a44-operation-log-filter-preset-regression.mjs",
+        "available": true,
+        "bytes": 39804,
+        "sha256": "2bc3555d4bd18ab59e984867bc3a1a69febf75531bd4e42d6ab700959602d034",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 39,
+          "active": 39,
+          "completed": 39,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 19,
+            "redis-cli": 20,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a45-operation-log-shared-preset-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "2079624f9fc3b54b4cdf5f80421ca2807574c734f49bec9ee4211206a3de0fe7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a46-document-print-template-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "397b817f1ce695c5945effabb78b21b2eff39a298b473e5738e9ca51b1ca4bac",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a47-print-template-settings-regression.mjs",
+        "available": true,
+        "bytes": 1625,
+        "sha256": "75b8a4407159d128826dbb15c13ac96038fd9364968ccded08c2a2d30ae3aa05",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a48-print-template-copy-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "6c7ba16d1a893fc47232d113cd546ddb04c7760e4a45476caa54976eaf679d33",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+        "available": true,
+        "bytes": 16666,
+        "sha256": "ba2a3695825bfcde18c09ff52690572cf11edb4525f2f3eceec4f1cc7e567a13",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 15,
+          "active": 15,
+          "completed": 15,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 15,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+        "available": true,
+        "bytes": 5637,
+        "sha256": "80c5d75dffd96813fbef09f7f51f50424ac6855ab62d7a6190c5c2b642826882",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+        "available": true,
+        "bytes": 5639,
+        "sha256": "a827e02b98b11c170f2293a426d0010c987701b7a8d27bebc14411e163aa8e7a",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 4,
+          "active": 4,
+          "completed": 4,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 4,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a52-print-template-role-default-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "22058baf472097e93a89999ef91ec923ad6c923f72c4a8e860710f4b593d8f2e",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a53-production-red-source-print-regression.mjs",
+        "available": true,
+        "bytes": 1629,
+        "sha256": "587f0e9a39f478be217ca827259b66b55953721e0e0d2dfdb0cd7725f37f32b1",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a54-role-permission-matrix-regression.mjs",
+        "available": true,
+        "bytes": 1624,
+        "sha256": "dd0604775afad263d6b6c30fef6153c6b7c6a5783e31d4a2df1f716a93408e19",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a55-permission-driven-ui-regression.mjs",
+        "available": true,
+        "bytes": 1622,
+        "sha256": "0d937d7bd7085731021db88995e9b29ebd355b663246efcc66d02778e828ac94",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a56-backend-permission-guard-regression.mjs",
+        "available": true,
+        "bytes": 35973,
+        "sha256": "541c772096dcbcec907088a4f4f90371f22c24e240b51b0185dc29247aa51756",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 35,
+          "active": 35,
+          "completed": 35,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 19,
+            "redis-cli": 16,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a57-session-user-switch-regression.mjs",
+        "available": true,
+        "bytes": 1621,
+        "sha256": "94472b63467f7e33163cbae4bc6896bdea3397f94f9aac6337f86ea21a5eb8c2",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      {
+        "runId": "feed1155f5d743b3abf9b5a45310daaa",
+        "childScript": "scripts/a58-user-management-regression.mjs",
+        "available": true,
+        "bytes": 1617,
+        "sha256": "dceeabbc6273fecdd91a5af290fa2f60ae73d067cf343b4ee5e8c131afdd03f9",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 0,
+          "active": 0,
+          "completed": 0,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 0,
+            "redis-cli": 0,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "cb0ec6dcf9bcb8c4b7101fe67e2a82a04fe0fd34c2c1da5f28f78125abc56125",
+    "strictClean": true
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 80,
+    "counts": {
+      "exposedFiles": 0,
+      "remediatedFiles": 0,
+      "classificationErrors": 0,
+      "cleanupErrors": 0,
+      "residueFiles": 0
+    }
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "cleanup": {
+      "ok": true,
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 73,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T12:44:49.708173+00:00",
+  "containerCount": 8,
+  "volumeCount": 11,
+  "daemonContainersMountsVolumesUnchanged": true,
+  "listeners": [
+    {
+      "role": "backend",
+      "port": 8080,
+      "pid": 61224,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend"
+    },
+    {
+      "role": "frontend",
+      "port": 5173,
+      "pid": 61531,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend"
+    }
+  ],
+  "fingerprint": "1123fefb5b7d54a5c0fbd684b9aec349f4309479926cd98333f9e7d850504505",
+  "http": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "status": 200
+    }
+  ],
+  "applicationStateSha256": "dede45df6b3d98326a0c29713e30ac869550a08b505cd7f763d4c65960f2e41a",
+  "isolatedRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "unchangedFrozenInputs": true,
+  "canonicalLockAbsent": true,
+  "elapsedSeconds": 25.55116995901335
+}

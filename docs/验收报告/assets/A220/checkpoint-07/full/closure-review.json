@@ -1,0 +1,571 @@
+{
+  "taskId": "A220",
+  "batchId": "full",
+  "runId": "feed1155f5d743b3abf9b5a45310daaa",
+  "planSha256": "81dc95bfc7a0c49cf696a2c1694aa05b506490af3ad005741261231a4b3558ec",
+  "baseHead": "34a1e44e523b1f9aabae1fd5e163c089bd8c62f1",
+  "checkedAt": "2026-10-06T13:21:46.197838+00:00",
+  "parentResultPath": "verification/regression-tier-full-latest.json",
+  "parentResultSHA": "7b82a931684d8e0495344fffd88c5d912447efc389504b1806829ac1f41fa038",
+  "wrapperExitCode": 1,
+  "elapsedSeconds": 1087.201099,
+  "expected": 172,
+  "passed": [
+    "scripts/a2-a7-multiline-regression.mjs",
+    "scripts/a9-partial-pushdown-regression.mjs",
+    "scripts/a10-entry-efficiency-regression.mjs",
+    "scripts/a11-push-confirm-regression.mjs",
+    "scripts/a12-execution-columns-regression.mjs",
+    "scripts/a13-entry-row-reorder-regression.mjs",
+    "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+    "scripts/a15-source-trace-regression.mjs",
+    "scripts/a16-source-line-trace-regression.mjs",
+    "scripts/a17-entry-excel-paste-regression.mjs",
+    "scripts/a18-push-confirm-selected-lines-regression.mjs",
+    "scripts/a19-source-line-focus-regression.mjs",
+    "scripts/a20-entry-name-spec-paste-regression.mjs",
+    "scripts/a21-push-confirm-bidirectional-regression.mjs",
+    "scripts/a22-source-line-downstream-regression.mjs",
+    "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+    "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+    "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+    "scripts/a26-selector-next-field-regression.mjs",
+    "scripts/a27-entry-enter-next-line-regression.mjs",
+    "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+    "scripts/a29-entry-save-validation-regression.mjs",
+    "scripts/a30-entry-zero-value-confirm-regression.mjs",
+    "scripts/a31-zero-value-reason-remark-regression.mjs",
+    "scripts/a32-line-remark-output-regression.mjs",
+    "scripts/a33-downstream-impact-chain-regression.mjs",
+    "scripts/a34-risky-action-confirm-regression.mjs",
+    "scripts/a35-red-reverse-backlink-regression.mjs",
+    "scripts/a36-red-source-backlink-regression.mjs",
+    "scripts/a37-operation-log-regression.mjs",
+    "scripts/a38-document-pdf-output-regression.mjs",
+    "scripts/a39-core-document-pdf-regression.mjs",
+    "scripts/a40-production-document-pdf-regression.mjs",
+    "scripts/a41-operation-log-composite-filter-regression.mjs",
+    "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+    "scripts/a43-operation-log-export-regression.mjs",
+    "scripts/a44-operation-log-filter-preset-regression.mjs",
+    "scripts/a45-operation-log-shared-preset-regression.mjs",
+    "scripts/a46-document-print-template-regression.mjs",
+    "scripts/a47-print-template-settings-regression.mjs",
+    "scripts/a48-print-template-copy-regression.mjs",
+    "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+    "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+    "scripts/a51-operation-log-user-preset-override-regression.mjs",
+    "scripts/a52-print-template-role-default-regression.mjs",
+    "scripts/a53-production-red-source-print-regression.mjs",
+    "scripts/a54-role-permission-matrix-regression.mjs",
+    "scripts/a55-permission-driven-ui-regression.mjs",
+    "scripts/a56-backend-permission-guard-regression.mjs",
+    "scripts/a57-session-user-switch-regression.mjs"
+  ],
+  "failed": [
+    "scripts/a58-user-management-regression.mjs"
+  ],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a2-a7-multiline-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a9-partial-pushdown-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a10-entry-efficiency-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a11-push-confirm-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a12-execution-columns-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a13-entry-row-reorder-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a15-source-trace-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a16-source-line-trace-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a17-entry-excel-paste-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a19-source-line-focus-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a22-source-line-downstream-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a27-entry-enter-next-line-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a29-entry-save-validation-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a32-line-remark-output-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a33-downstream-impact-chain-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a34-risky-action-confirm-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a35-red-reverse-backlink-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a36-red-source-backlink-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a37-operation-log-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a38-document-pdf-output-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a39-core-document-pdf-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a43-operation-log-export-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a47-print-template-settings-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a48-print-template-copy-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a52-print-template-role-default-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a54-role-permission-matrix-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a55-permission-driven-ui-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a57-session-user-switch-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a58-user-management-regression.mjs",
+      "rawChildStatus": 1,
+      "formalStatus": 1,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [
+    "scripts/a59-formal-login-regression.mjs",
+    "scripts/a60-password-session-regression.mjs",
+    "scripts/a61-login-lock-audit-regression.mjs",
+    "scripts/a62-user-unlock-regression.mjs",
+    "scripts/a63-print-page-settings-regression.mjs",
+    "scripts/a64-production-red-source-ui-regression.mjs",
+    "scripts/a65-password-reset-request-regression.mjs",
+    "scripts/a67-cross-tab-session-regression.mjs",
+    "scripts/a68-single-active-session-regression.mjs",
+    "scripts/a69-security-settings-policy-regression.mjs",
+    "scripts/a70-session-timeout-settings-regression.mjs",
+    "scripts/a71-password-policy-settings-regression.mjs",
+    "scripts/a72-security-settings-password-confirm-regression.mjs",
+    "scripts/a73-password-reset-notification-outbox-regression.mjs",
+    "scripts/a74-notification-retry-regression.mjs",
+    "scripts/a75-notification-auto-retry-regression.mjs",
+    "scripts/a76-notification-receipt-regression.mjs",
+    "scripts/a77-notification-provider-settings-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a87-stock-transfer-regression.mjs",
+    "scripts/a88-stock-count-gain-regression.mjs",
+    "scripts/a88-stock-count-loss-regression.mjs",
+    "scripts/a88-stock-count-regression.mjs",
+    "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a91-frontend-ux-regression.mjs",
+    "scripts/a92-sales-document-fields-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a95-lifecycle-workbench-regression.mjs",
+    "scripts/a96-master-selector-dialog-regression.mjs",
+    "scripts/a97-entry-table-ux-regression.mjs",
+    "scripts/a98-line-level-source-regression.mjs",
+    "scripts/a99-density-regression.mjs",
+    "scripts/a100-purchase-direct-push-regression.mjs",
+    "scripts/a101-stock-alert-regression.mjs",
+    "scripts/a102-core-flow-ui-regression.mjs",
+    "scripts/a103-price-memory-regression.mjs",
+    "scripts/a104-document-lock-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a106-detail-view-regression.mjs",
+    "scripts/a107-table-structure-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a112-table-core-scroll-regression.mjs",
+    "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+    "scripts/a114-production-plan-snapshot-regression.mjs",
+    "scripts/a115-metadata-definition-regression.mjs",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a118-outsourcing-chain-regression.mjs",
+    "scripts/a119-account-set-switch-ui-regression.mjs",
+    "scripts/a119-full-isolation-regression.mjs",
+    "scripts/a126-sales-daily-usability-regression.mjs",
+    "scripts/a128-list-query-unification-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a134-security-boundary-regression.mjs",
+    "scripts/a135-public-security-boundary-regression.mjs",
+    "scripts/a136-operation-log-actor-regression.mjs",
+    "scripts/a137-tenant-schema-constraint-regression.mjs",
+    "scripts/a138-master-data-sparse-patch-regression.mjs",
+    "scripts/a160-master-data-publication-regression.mjs",
+    "scripts/a139-list-fail-closed-regression.mjs",
+    "scripts/a140-employee-financial-account-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a141-settlement-migration-regression.mjs",
+    "scripts/a163-cash-transfer-regression.mjs",
+    "scripts/a142-sales-return-regression.mjs",
+    "scripts/a142-sales-return-migration-regression.mjs",
+    "scripts/a143-master-data-import-regression.mjs",
+    "scripts/a143-master-data-import-migration-regression.mjs",
+    "scripts/a145-report-query-foundation-regression.mjs",
+    "scripts/a146-numbering-rule-closure-regression.mjs",
+    "scripts/a146-numbering-rule-migration-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "scripts/a148-inventory-movement-report-regression.mjs",
+    "scripts/a149-sales-report-regression.mjs",
+    "scripts/a150-finance-report-regression.mjs",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs",
+    "scripts/a152-material-scrap-ui-regression.mjs",
+    "scripts/a153-6e-closure-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a169-list-density-alignment-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a184-a166-usability-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a187-standard-document-header-remark-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a196-password-security-regression.mjs",
+    "scripts/a196-password-migration-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs",
+    "scripts/a199-backup-restore-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs",
+    "scripts/a209-master-maintenance-regression.mjs",
+    "scripts/a210-material-capability-regression.mjs",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "scripts/a212-product-attachments-regression.mjs",
+    "scripts/a213-master-batch-name-import-regression.mjs",
+    "scripts/a214-opening-activation-regression.mjs",
+    "scripts/a215-stock-count-baseline-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs",
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs",
+    "scripts/a219-purchase-return-replenishment-regression.mjs",
+    "scripts/a220-document-role-regression.mjs"
+  ],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": false,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": true,
+  "actualWorkingTreeCleanVerified": true,
+  "fullGateRunsUsed": 1,
+  "boundary": "Actual sole A220 full outcome; not automatic package acceptance. Original historical failures unchanged. No automatic full retry."
+}

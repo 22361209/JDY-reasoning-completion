@@ -1,0 +1,21 @@
+{
+  "taskId": "A220",
+  "runId": "495b9467d8204c07989d81aa968a2b57",
+  "checkedAt": "2026-10-06T12:54:52.985038+00:00",
+  "kind": "manual view of actual new child screenshots",
+  "files": [
+    {
+      "path": "verification/playwright/a140-permission-warehouse-1366x768-20261006125130-ad7eeb12.jpg",
+      "sha256": "441657fb3031c5c9036f509f6b90c32ed6dda0421197cb976de311a86e58c5da"
+    },
+    {
+      "path": "verification/playwright/a140-employee-1366x768-20261006125130-ad7eeb12.jpg",
+      "sha256": "f1aa184a3423f09d49313599df27ff4a17793436939f352a507643bbdb08da08"
+    }
+  ],
+  "observations": [
+    "Actual A140 warehouse session basic data navigation shows only permitted material entry, no employee or financial account maintenance entry.",
+    "Actual A140 employee form shows new run employee code/name, enabled/audited status, readonly fields and disabled Save."
+  ],
+  "boundary": "Only two representative screenshots directly viewed; does not replace API assertions or review all six screenshot states."
+}

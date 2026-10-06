@@ -1,0 +1,299 @@
+{
+  "ok": true,
+  "runId": "495b9467d8204c07989d81aa968a2b57",
+  "script": "scripts/a119-full-isolation-regression.mjs",
+  "parentSHA": "12b6c4b69d61343b7ace773cfb7c6f149451639561e0c9a726e4e24dbc2c444a",
+  "entryStartedAt": "2026-10-06T12:50:42.592Z",
+  "entryFinishedAt": "2026-10-06T12:51:28.765Z",
+  "suites": [
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "sha256": "df1d7e127571568767ed92d599bd389c0664a6b911491ecf0a43a6d895307d10",
+      "modifiedAt": "2026-10-06T12:51:26.966656+00:00",
+      "class": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "createAccountSetCreatesTenantSchemaSeedsAndAdminGrant",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.814"
+        },
+        {
+          "name": "createAccountSetRefusesASecondRegistrationForTheSameTenantSchema",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.621"
+        },
+        {
+          "name": "createAccountSetRefusesToAdoptAnExistingUnregisteredSchema",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.125"
+        },
+        {
+          "name": "initializeCurrentAccountSetClearsOnlyCurrentTenantSchema",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "1.446"
+        },
+        {
+          "name": "publicTransitionAccountSetMaintenanceKeepsTheAccountSetScope",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "0.303"
+        },
+        {
+          "name": "backupAndRestoreCurrentAccountSetKeepsTenantDataAndLogsAccountSet",
+          "classname": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+          "time": "1.646"
+        }
+      ]
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "sha256": "9e5645f8b15824c48ec6cc75cac945a6d6185e6381e28dec57bad7f591482b0b",
+      "modifiedAt": "2026-10-06T12:51:21.986242+00:00",
+      "class": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "masterDataBomAndNumberingAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "1.357"
+        },
+        {
+          "name": "bomDirectSelfReferenceIsRejectedOnSavePreviewAndEveryAudit",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "0.721"
+        },
+        {
+          "name": "productReverseReferenceGuardUsesOnlyCurrentTenantSchema",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "1.26"
+        },
+        {
+          "name": "productAttachmentsRemainTenantAndVersionScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+          "time": "1.366"
+        }
+      ]
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "sha256": "92d644d067e734a18ba0c47744b63cb51d9451201ada87b31f3b8ecf4e5cd7e0",
+      "modifiedAt": "2026-10-06T12:50:53.322694+00:00",
+      "class": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "inventoryOpeningBalanceTransactionsAndListRowsAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+          "time": "1.953"
+        },
+        {
+          "name": "remainingInventoryHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+          "time": "0.889"
+        },
+        {
+          "name": "transferAndCountHeaderRemarksPersistAcrossDraftUpdateAndLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+          "time": "0.823"
+        }
+      ]
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "sha256": "c7fc6c4c44752f42c8ab9d84c72e86bc0558f50e20e9404002b71780486d7aa4",
+      "modifiedAt": "2026-10-06T12:51:04.836295+00:00",
+      "class": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+      "counts": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "salesReturnUsesTheSameGeneratedNumberWithoutCrossTenantDetailOrListLeakage",
+          "classname": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+          "time": "1.367"
+        },
+        {
+          "name": "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+          "time": "1.283"
+        }
+      ]
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "sha256": "e3190b0caa20578caf1e0b4a3b37306000694a5773d248b22b0f116103115ae0",
+      "modifiedAt": "2026-10-06T12:51:07.926628+00:00",
+      "class": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "paidPurchaseReturnReversalBlocksReauditAndRollsBackAllRuntimeEffects",
+          "classname": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+          "time": "0.792"
+        },
+        {
+          "name": "purchaseInHeaderRemarkPersistsAcrossDraftUpdateAndLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+          "time": "0.734"
+        },
+        {
+          "name": "purchaseRequisitionOrderInReturnAndSummaryAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+          "time": "1.561"
+        }
+      ]
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "sha256": "79b3bd1b424393882456ceb08a22700d5773b873da019958e28ff9391c8f2881",
+      "modifiedAt": "2026-10-06T12:51:17.274366+00:00",
+      "class": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "counts": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "productionLineRemarksKeepFrozenSourceExplicitTargetAndIssueTrace",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.973"
+        },
+        {
+          "name": "materialIssueReverseRestoresTaskIssuedQtyAndInventory",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.755"
+        },
+        {
+          "name": "standaloneTaskDraftIdIsIdempotentAndBlankWarehouseUsesProductDefault",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.831"
+        },
+        {
+          "name": "taskRemarkSnapshotsUseExactPlanBomChildAndManualSources",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.828"
+        },
+        {
+          "name": "redReverseCreatesExplicitNullProductionLineRemarks",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.748"
+        },
+        {
+          "name": "productionPlanTaskIssueCompletionAndKitAnalysisAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "1.557"
+        },
+        {
+          "name": "sameCodeCapabilitiesAndCandidatesAreReadFromTheSelectedTenantOnly",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "1.346"
+        },
+        {
+          "name": "productionDocumentProductInfoAndCompletionRemarkPersistAcrossLifecycle",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.817"
+        },
+        {
+          "name": "materialIssueDraftMatchesRequestedQtyBySourceLineNoWhenComponentRepeats",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.736"
+        },
+        {
+          "name": "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+          "classname": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+          "time": "0.747"
+        }
+      ]
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "sha256": "4c765750a34f5ea2cb8f451eddd0ff5d1cc809770a4bbc699ce8be4afee95854",
+      "modifiedAt": "2026-10-06T12:51:02.182880+00:00",
+      "class": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "outsourcingWorkOrderIssueReceiptAndAdjustmentsAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "1.634"
+        },
+        {
+          "name": "legacyOverallocatedReceiptCanBeRecoveredByExactReverse",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "0.756"
+        },
+        {
+          "name": "returnAndScrapShareOneAuditedReceiptCapacityAndReverseReleasesIt",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "0.765"
+        },
+        {
+          "name": "concurrentReturnAndScrapAuditsAllowExactlyOneSharedCapacityClaim",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "1.343"
+        },
+        {
+          "name": "receiptPushAndParentReverseSerializeInBothCommitOrders",
+          "classname": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+          "time": "1.602"
+        }
+      ]
+    },
+    {
+      "path": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "sha256": "3e4c70184cf170517e44bf1ce4342a08d728dd7ebbf264ab3bbb253f824c4f0f",
+      "modifiedAt": "2026-10-06T12:50:56.073551+00:00",
+      "class": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "name": "reportsExportsPrintsAndTemplatesAreTenantScoped",
+          "classname": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+          "time": "1.865"
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "tests": 34,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "boundary": "Fresh exact eight selected test reports, mtimes within actual formal entry. Raw JVM properties, environment, XML system-out and logs omitted. Source hashes retained."
+}
