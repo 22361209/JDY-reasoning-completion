@@ -950,6 +950,20 @@ assertA208Blocked("owned-account helper cannot be re-exported by another helper"
   'export * from "./regression-owned-account-set-fixture.mjs";', "audited static regression module set");
 adversarialCases += 1;
 const backupCompatibilityImport = 'import { inspectLegacyBackups } from "./helpers/legacy-backup-material-return-compatibility.mjs";';
+const healthRequestImport = 'import { readClosedLoopbackHealth } from "./helpers/regression-health-request.mjs";';
+const a196MigrationEntry = "scripts/a196-password-migration-regression.mjs";
+assert.deepEqual(classify(a196MigrationEntry, await readFile(path.join(rootDir, a196MigrationEntry), "utf8")).violations, [],
+  "complete A196 migration entry retains the reviewed credential boundary with its health transport");
+assert.deepEqual(classify("scripts/helpers/regression-health-request.mjs",
+  await readFile(path.join(rootDir, "scripts/helpers/regression-health-request.mjs"), "utf8")).violations, [],
+  "the actual health helper is audited along with manifest sources");
+for (const importer of ["scripts/a196-password-security-regression.mjs", "scripts/a196-password-migration-regression-copy.mjs",
+  "scripts/unknown-health-regression.mjs", a208EntryScript]) {
+  assertA208Blocked("health transport retains its exact reviewed migration importer", importer,
+    healthRequestImport, "audited static regression module set");
+}
+assertA208Blocked("health transport cannot be re-exported through another helper", "scripts/helpers/contract-health-proxy.mjs",
+  'export * from "./regression-health-request.mjs";', "audited static regression module set");
 for (const script of ["scripts/a141-settlement-migration-regression.mjs", "scripts/a151-material-scrap-migration-regression.mjs"]) {
   const actualSource = await readFile(path.join(rootDir, script), "utf8");
   assert(actualSource.includes('from "./helpers/legacy-backup-material-return-compatibility.mjs"'), "reviewed entries must actually import backup compatibility");

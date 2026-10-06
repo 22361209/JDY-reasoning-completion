@@ -69,6 +69,7 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/helpers/password-hash.mjs",
   "scripts/helpers/regression-auth.mjs",
   "scripts/helpers/regression-fixture-ledger.mjs",
+  "scripts/helpers/regression-health-request.mjs",
   "scripts/helpers/regression-process-tree.mjs",
   "scripts/helpers/regression-redis-lua.mjs",
   "scripts/helpers/regression-secret-channel.mjs",
@@ -78,6 +79,9 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/validate-regression-manifest.mjs"
 ]);
 const restrictedRegressionLocalModuleImporters = new Map([
+  ["scripts/helpers/regression-health-request.mjs", new Set([
+    "scripts/a196-password-migration-regression.mjs"
+  ])],
   ["scripts/helpers/a119-owned-account-snapshot.mjs", new Set([
     "scripts/a119-account-set-switch-ui-regression.mjs"
   ])],
