@@ -1,0 +1,14 @@
+{
+  "taskId": "A223-R1",
+  "ok": true,
+  "startedAt": "2026-10-06T14:56:04.329708+00:00",
+  "finishedAt": "2026-10-06T14:56:33.548952+00:00",
+  "elapsedSeconds": 28.552448874921538,
+  "commitConfirmed": true,
+  "commitAttempted": true,
+  "outcomeUnknown": false,
+  "remotePsqlTerminalConfirmed": true,
+  "runtimeRestored": true,
+  "oldAppProcessesTerminated": true,
+  "boundary": "Only the exact proven current failed A58 three identity rows and exact ordinary LOGIN log were recovered; original actual failure and intermediate closure refusal retained. No production changes, push or new full."
+}

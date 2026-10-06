@@ -1,0 +1,25 @@
+{
+  "ok": false,
+  "taskId": "A223-R1",
+  "parentPid": 67845,
+  "runId": "3994fc47d04c4f55814f02771229f862",
+  "exitCode": 1,
+  "endedAt": "2026-10-06T14:46:31.943056+00:00",
+  "elapsedSeconds": 129.39871,
+  "processMetadataComplete": true,
+  "inputPinsUnchanged": true,
+  "canonicalLockAbsent": true,
+  "latestAfter": {
+    "sha256": "50abc2d53d6a7cab1dc127b7aa66809c6f0ee7a9f38fed5b0335e931d5669f1f",
+    "runId": "3994fc47d04c4f55814f02771229f862",
+    "bytes": 30802
+  },
+  "diagnosticEvents": 1,
+  "logHashes": {
+    "stdout-private.log": "e85b907685035fe02d107d59e513d0f820837b0ecbd3a8b80ede188dedea9894",
+    "stderr-private.log": "499c21a1c653a30a072f32586a6be4e2d4bc893f9db251ac3ddc48684ddfb228"
+  },
+  "targetedOnly": true,
+  "standardFullRunsUsed": 0,
+  "parentA220FullRunsUsed": 1
+}

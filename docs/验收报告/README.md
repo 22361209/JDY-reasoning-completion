@@ -1,6 +1,6 @@
 ---
-reportCount: 290
-reportFileListSha256: a77a0c2ca23823d37b8ac94daff0fc3155252acda010d9a3f955a93f03745efd
+reportCount: 291
+reportFileListSha256: 99dee630ac1e1eff6b2c90a2174bb3fbb3add9e61f7784e8674f8fa5cc55d53b
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: a77a0c2ca23823d37b8ac94daff0fc3155252acda010d9a3f955a93f03
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A223-R1 重置失败恢复与响应阶段诊断检查点](验收报告-A223-R1-重置失败恢复与响应阶段诊断检查点-20261006.md)：真实FAIL保留，四行精确恢复与安全诊断合同通过，准备独立修复响应体消费。
 
 - [A223-R1 请求等待失败恢复与生命周期纠正检查点](验收报告-A223-R1-请求等待失败恢复与生命周期纠正检查点-20261006.md)：首次实际FAIL保留，三行精确恢复与10组合同通过，真实全链待新来源补验。
 

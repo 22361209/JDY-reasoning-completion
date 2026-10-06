@@ -91,9 +91,12 @@ function observe() {
     requestLifecycles.start(request, event);
   });
   page.on('requestfailed', request => {
+    const event = requests.get(request); if (event) event.requestFailureObserved = true;
     requestLifecycles.failed(request);
   });
   page.on('response', response => {
+    const event = requests.get(response.request());
+    if (event) { event.responseHeadersObserved = true; event.headerStatus = response.status(); }
     const task = requestLifecycles.response(response.request(), response.status(), () => response.finished());
     if (task) { bodyTasks.add(task); task.finally(() => bodyTasks.delete(task)); }
   });
@@ -115,8 +118,15 @@ async function receipt(response, kind, password) {
     pathnameMatches: new URL(request.url()).pathname === (kind === 'create' ? '/api/system/managed-users' : `/api/system/managed-users/${username}/password`),
     usernameMatches: kind !== 'create' || body?.username === username, passwordMatches: body?.password === password,
     roleMatches: kind !== 'create' || body?.roleCode === 'WAREHOUSE' };
-  const finished = await bounded(response.finished(), `${kind} response`); event.settled = !finished;
   result.responses.push(event);
+  await persist(`${kind}-headers-observed`, { event });
+  try {
+    const finished = await bounded(response.finished(), `${kind} response`);
+    event.settled = !finished; event.completion = finished ? 'transport-error' : 'complete';
+  } catch (error) {
+    event.completion = error?.code === 'A58_OBSERVATION_TIMEOUT' ? 'observation-deadline' : 'transport-failure';
+    await persist(`${kind}-completion-failed`, { event }); throw error;
+  }
   await persist(`${kind}-http-observed`, { event });
   check(event.settled && event.status === 200 && event.pathnameMatches && event.usernameMatches && event.passwordMatches && event.roleMatches,
     `${kind}: exact UI target, credential and complete HTTP 200 response`);
@@ -268,7 +278,7 @@ try {
   await logoutCurrent('reset-employee-logout'); await fixture.capture('final-logout-confirmed', expectedState());
 } catch (error) {
   failure = error; result.failedPhase = result.phase;
-  result.failure = { kind: error?.name === 'TimeoutError' ? 'TimeoutError' : 'Error', message: 'A58 stage failed; safe response evidence and private recovery retained' };
+  result.failure = { kind: error?.name === 'TimeoutError' ? 'TimeoutError' : 'Error', observationDeadline: error?.code === 'A58_OBSERVATION_TIMEOUT', message: 'A58 stage failed; safe response evidence and private recovery retained' };
   if (page) try { await capture('failure'); } catch { result.failureArtifactIncomplete = true; }
 } finally {
   result.phase = 'cleanup';
@@ -302,7 +312,7 @@ try {
   });
   result.cleanup.ok = cleanupFailures.length === 0 && !unknownWrite && !closureFailed && !privateFailure && Boolean(result.cleanup.identity) && result.cleanup.creator?.closed === true;
   result.cleanup.failures = cleanupFailures; result.cleanup.unknownWrite = unknownWrite; result.cleanup.closureFailed = closureFailed; result.cleanup.clientsClosed = browserClosed; result.cleanup.originalOperations = operations.state();
-  result.requests = [...requests.values()].map(event => ({ method: event.method, phase: event.phase, settled: event.settled, status: event.status ?? null, expected: event.expected ?? null, failed: event.failed === true,
+  result.requests = [...requests.values()].map(event => ({ method: event.method, phase: event.phase, settled: event.settled, status: event.status ?? null, expected: event.expected ?? null, failed: event.failed === true, responseHeadersObserved: event.responseHeadersObserved === true, headerStatus: event.headerStatus ?? null, requestFailureObserved: event.requestFailureObserved === true,
     originMatches: event.originMatches, route: event.pathname === '/api/system/login' ? 'formal-login' : event.pathname === '/api/system/logout' ? 'formal-logout'
       : event.pathname === '/api/system/managed-users' ? 'managed-users' : event.pathname === `/api/system/managed-users/${username}/password` ? 'owned-user-password'
       : event.pathname === '/api/system/session' ? 'current-session' : 'other-read-or-unexpected' })); result.recovery = { privateDirectory: privateDir, snapshots: privateSnapshots };

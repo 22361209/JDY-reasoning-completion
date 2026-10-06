@@ -1,0 +1,61 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Exact reset-failed A58 owned test identity recovery",
+  "startedAt": "2026-10-06T14:56:04.329708+00:00",
+  "baseHead": "82292d3f9813865ad0b71f55593b4b642679cda5",
+  "wrapperSha256": "996a75955eec03985c8ee199993e6b6d4782e3298fa245f584e7026dea407e29",
+  "planSha256": "05eda84f7604661e85baa343913884a1050e57437d09baf9a018447cb9d8828b",
+  "reviewSha256": "3081814f50c7d7b1ea2361a7dbe615d3b961ea0c92ad96be0700040874d9dc5f",
+  "bindingSha256": "fcfae3fbbedf829ec8e021cc16b8abdafffbbc9726f17b0f4bba1e5b0a017c72",
+  "oldApplicationStateSha256": "574c4fa5330621beaf1ceed3998faf2fc22c174f0a9281466ef03f5bd091a6aa",
+  "isolatedRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "sourcePins": {
+    "scripts/a58-user-management-regression.mjs": "44396b436dd5bafe6aab078e11be34df595a199e4bea42402f236c2c4cc072b6",
+    "scripts/helpers/a58-owned-user-fixture.mjs": "51cf534ec50867df013c3ff0c6708fc9424d4681f382669b62428f75930ff63d",
+    "scripts/a58-owned-user-fixture-contract.mjs": "2111ad29eb9dcf3c8e2596daedb360c8d7f238b23db691b8fa9a01f831f8e2cc",
+    "docs/12-当前批次验收清单.md": "e75e1c3c597baac7994e2c8a912e2e592801c363c1709918e69c2e25b7ae0d48",
+    "scripts/dev-down.sh": "06d3ddaca1e645b9114ecc6dfd11e583ec80e2da5ee9c7fd1410a7b7e87fe681",
+    "scripts/dev-up.sh": "14560d66e872f1bacb38a80a39b8e24655343a3e4e608899abbab38e0e89fb97",
+    "scripts/isolated-app-process.py": "1bda9f6ccb7569063ba524727cc566c2289b959a7e9b5b464c631b73f5bb8bf9",
+    "scripts/helpers/regression-auth.mjs": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+    "config/regression-manifest.json": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+    "config/effective-feature-scope.json": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b"
+  },
+  "target": {
+    "id": "0ad3a91a-69aa-46f6-bddd-3288ae4b1d9b",
+    "username": "a58_fbdc9b03b50e4b069ea414ff6f108c22",
+    "counts": {
+      "users": 1,
+      "userRoleAssociations": 1,
+      "grants": 1,
+      "logs": 1,
+      "scopes": 0
+    },
+    "logIds": [
+      "7d66943e-65aa-457b-af01-0d194e621e0a"
+    ],
+    "grantIds": [
+      "945a8bf2-c8e5-4ea9-8cf5-9b9c7ffca9cb"
+    ],
+    "roleId": "b0257eb6-2763-4685-a4fe-2267797eb3b7"
+  },
+  "commands": [
+    [
+      "bash",
+      "scripts/dev-down.sh",
+      "--isolated"
+    ],
+    [
+      "controlled-psql-stdin",
+      "wrong",
+      "rollback",
+      "commit"
+    ],
+    [
+      "bash",
+      "scripts/dev-up.sh",
+      "--isolated"
+    ]
+  ],
+  "boundary": "Exact durable CREATE/LOGIN/logout and complete intended committed-reset graph test identity only; missing reset complete HTTP receipt remains. No shared role or original business data deletion; no extra full or push."
+}

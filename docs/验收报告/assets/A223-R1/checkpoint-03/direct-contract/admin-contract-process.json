@@ -1,0 +1,8 @@
+{
+  "pid": 96996,
+  "command": [
+    "node",
+    "scripts/regression-admin-credential-contract.mjs"
+  ],
+  "startedAt": "2026-10-06T14:57:12.743163+00:00"
+}

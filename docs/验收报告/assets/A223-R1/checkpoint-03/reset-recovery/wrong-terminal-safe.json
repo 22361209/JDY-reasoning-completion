@@ -1,0 +1,8 @@
+{
+  "exitCode": 3,
+  "executedAt": "2026-10-06T14:56:06.580028+00:00",
+  "sqlSha256": "f88edc8214a3fc5ec6012a6889182d2d1e17c76ffb95f9ce3377c225e2a4687a",
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderrSha256": "e5d7a2898fc8cd04d2ccd2ace51bd30df8d0a39c5e91fac1ca19f8fc8f7482be",
+  "expectedExactOwnershipRefusal": true
+}

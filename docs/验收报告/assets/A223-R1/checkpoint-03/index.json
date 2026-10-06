@@ -1,0 +1,339 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Reset failure/recovery and safe diagnostics checkpoint, not final acceptance",
+  "createdAt": "2026-10-06T14:58:25.414372+00:00",
+  "count": 55,
+  "entries": [
+    {
+      "path": "actual-failure/closure-review.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/closure-review.json",
+      "sha256": "7c0199fbdffbbf1d0bdeecc8e3b0b73f4e0d6d403e683a646f5c2fdb922b6727",
+      "bytes": 2039
+    },
+    {
+      "path": "actual-failure/executed-wrapper.py",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/executed-wrapper.py",
+      "sha256": "a8cf4cff81bcd5d7b739af68560d0be4908c8f12bc99f8270d40bf9e13cb9fc9",
+      "bytes": 9660
+    },
+    {
+      "path": "actual-failure/frozen-plan.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/frozen-plan.json",
+      "sha256": "26abe3c5c91a51492949c5f3379ea264eaa0f3d74d9bf552839d4726e7227575",
+      "bytes": 147154
+    },
+    {
+      "path": "actual-failure/frozen-task.md",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/frozen-task.md",
+      "sha256": "e75e1c3c597baac7994e2c8a912e2e592801c363c1709918e69c2e25b7ae0d48",
+      "bytes": 10400
+    },
+    {
+      "path": "actual-failure/intent.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/intent.json",
+      "sha256": "b446e6833a932fec15af2aeb464f90050782710c9e2ce23f4bea5a58ea0a21f2",
+      "bytes": 1121
+    },
+    {
+      "path": "actual-failure/parent-result.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/parent-result.json",
+      "sha256": "50abc2d53d6a7cab1dc127b7aa66809c6f0ee7a9f38fed5b0335e931d5669f1f",
+      "bytes": 30802
+    },
+    {
+      "path": "actual-failure/process-identity.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/process-identity.json",
+      "sha256": "6ba0e4f38dd4fa93ea6ac1c12f9d38b836e37d9ae94c412b50ea5ab77d8d3525",
+      "bytes": 104
+    },
+    {
+      "path": "actual-failure/process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/process.json",
+      "sha256": "d7df988614afb55ebb3bb2f92e7954f54bbeac7b503c4be2a84e3b740c4499e4",
+      "bytes": 128
+    },
+    {
+      "path": "actual-failure/runner-completion.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/runner-completion.json",
+      "sha256": "71dd1a4bfbd1c7abcbe2167f1cd7e8406e47f38480515ea03dfce0ffa4acbab9",
+      "bytes": 795
+    },
+    {
+      "path": "actual-failure/runtime-after-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/runtime-after-safe.json",
+      "sha256": "b516cafbac527b7dfedeb6a99686672193ec24150060b795c73e8ef96dc9f0d1",
+      "bytes": 675
+    },
+    {
+      "path": "actual-failure/runtime-before-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/runtime-before-safe.json",
+      "sha256": "8860401613809d7437749707948a98c855930c26435bab9b737dc1c577ab016f",
+      "bytes": 675
+    },
+    {
+      "path": "actual-failure/terminal.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/targeted-a58-03/terminal.json",
+      "sha256": "c1535a3555fd4c287938984d2f4fb32a77c11dc0d4b20fc6f2a83f0261eb77a9",
+      "bytes": 180
+    },
+    {
+      "path": "reset-recovery/before-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/before-safe.json",
+      "sha256": "16ffad03277613c5adf591b916249696ff815268dac0cee0554af3dfde0fba9b",
+      "bytes": 930
+    },
+    {
+      "path": "reset-recovery/commit-attempt-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/commit-attempt-safe.json",
+      "sha256": "50d41a0bb787f19bd5d8ed6ec69c2577b8ffbb02bf639a8fc7b6580cd964d475",
+      "bytes": 173
+    },
+    {
+      "path": "reset-recovery/commit-terminal-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/commit-terminal-safe.json",
+      "sha256": "6497d5863893c32ed1d1bbc4e12934b6fca113e22181110dd12f1586fbe1a69f",
+      "bytes": 327
+    },
+    {
+      "path": "reset-recovery/down-process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/down-process.json",
+      "sha256": "5e139e94772aaeec8772effd08f489475113435853b4da667af64363d0079829",
+      "bytes": 146
+    },
+    {
+      "path": "reset-recovery/down-terminal.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/down-terminal.json",
+      "sha256": "dbd2e86efa216370f8de10e3eeea15c9493f206930cecdef3b4d06814f0e3e1e",
+      "bytes": 155
+    },
+    {
+      "path": "reset-recovery/executed-wrapper.py",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/executed-wrapper.py",
+      "sha256": "996a75955eec03985c8ee199993e6b6d4782e3298fa245f584e7026dea407e29",
+      "bytes": 14490
+    },
+    {
+      "path": "reset-recovery/intent.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/intent.json",
+      "sha256": "73e32c2f4f4f9f2a9225670f46cf80bb45cb832864f4c914bad3ada270b255c5",
+      "bytes": 2793
+    },
+    {
+      "path": "reset-recovery/quiescence-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/quiescence-safe.json",
+      "sha256": "ccfa2c5c93db0d397587970f6df393fe20ce2d799eb5e3e4e39d97532939fa03",
+      "bytes": 779
+    },
+    {
+      "path": "reset-recovery/recovery-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/recovery-safe.json",
+      "sha256": "91c8699694eff228fc998ee2e0dea41e3415322dce88d29ec2a7138c956240c9",
+      "bytes": 1048
+    },
+    {
+      "path": "reset-recovery/result-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/result-safe.json",
+      "sha256": "b7cae00852a431b82358eb626ea69facf55cddf49474adfcd899c3244239d7ab",
+      "bytes": 598
+    },
+    {
+      "path": "reset-recovery/rollback-attempt-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/rollback-attempt-safe.json",
+      "sha256": "3ff124b33aa0acb6df31e8dc049431addec6a83cd314f7e15cc7376a13b3cee5",
+      "bytes": 174
+    },
+    {
+      "path": "reset-recovery/rollback-terminal-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/rollback-terminal-safe.json",
+      "sha256": "b732e2e56580e8c9ac36808590c89c9e7e13a303b80c3f5abcdd7d47d19066ba",
+      "bytes": 327
+    },
+    {
+      "path": "reset-recovery/runtime-after-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/runtime-after-safe.json",
+      "sha256": "6ff6cb44d6c270cb2945f915786149fc287d4fad89b171ec1118194a0341bc73",
+      "bytes": 1276
+    },
+    {
+      "path": "reset-recovery/up-process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/up-process.json",
+      "sha256": "3ff28a3671a61f636fafcb714cfbe70bf2302199895652a228180ab7b0f78bc5",
+      "bytes": 144
+    },
+    {
+      "path": "reset-recovery/up-terminal.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/up-terminal.json",
+      "sha256": "dbff884466ab33e711eaab4ff4f918c1c54e333bf216f7a5bf9d39a1bae7f1b9",
+      "bytes": 155
+    },
+    {
+      "path": "reset-recovery/wrong-attempt-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/wrong-attempt-safe.json",
+      "sha256": "7988e2c893878b600a5e36c58acf95a429fe8c9c5eb897535493d3742874881e",
+      "bytes": 174
+    },
+    {
+      "path": "reset-recovery/wrong-terminal-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/reset-recovery-01/wrong-terminal-safe.json",
+      "sha256": "770d1e76da20e6b869bb006e8dee58fe3305774479a28deffdbdbdcaa007d792",
+      "bytes": 368
+    },
+    {
+      "path": "direct-contract/admin-contract-process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/headers-direct-01/admin-contract-process.json",
+      "sha256": "87c6e6be340a3a5cca36bbb2e2058c12b3f85197adacc4a2f8e1bbb507849d97",
+      "bytes": 157
+    },
+    {
+      "path": "direct-contract/admin-contract-result.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/headers-direct-01/admin-contract-result.json",
+      "sha256": "267b5e7bc714611ee4b93fe2a539e623009487a031c44fac859a2b589c21f98d",
+      "bytes": 235
+    },
+    {
+      "path": "direct-contract/admin-contract-terminal.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/headers-direct-01/admin-contract-terminal.json",
+      "sha256": "ebd88dd1afd746ad027091e7a536df7f26aee176259055ee1640f8158dd0c5e0",
+      "bytes": 436
+    },
+    {
+      "path": "direct-contract/executed-wrapper.py",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/headers-direct-01/executed-wrapper.py",
+      "sha256": "4388953f50ff56c12e7cf124c77d7b0400086389940548eea643686890aee697",
+      "bytes": 3183
+    },
+    {
+      "path": "direct-contract/frozen-source.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/headers-direct-01/frozen-source.json",
+      "sha256": "3983aa69719f758a96ee365f6e836b8e81e76683fa08d6bf5b9c107fcc071ce2",
+      "bytes": 146451
+    },
+    {
+      "path": "direct-contract/result-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/headers-direct-01/result-safe.json",
+      "sha256": "72a1c24af7e3656b079f3205f33cea4296f77d895e3db38edb63dae5d552bb67",
+      "bytes": 749
+    },
+    {
+      "path": "direct-contract/syntax-result.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r1/headers-direct-01/syntax-result.json",
+      "sha256": "06f4b79947474c64afb1632ade4c29c885e751b1505a7acd0d526c9db664de27",
+      "bytes": 123
+    },
+    {
+      "path": "direct-contract/frozen-task.md",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md",
+      "sha256": "24e1eaf0dbd52f639eab662c7fe80aab9d7ad84660aacac8c75f03e5c562a998",
+      "bytes": 11625
+    },
+    {
+      "path": "actual-child/created-user-dom.txt",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a58/fbdc9b03b50e4b069ea414ff6f108c22/created-user-dom.txt",
+      "sha256": "7a0c55e49e1b54fdc5800a7c571e6acd3e1e58fa3ef3b940f9c8752d6dade5ae",
+      "bytes": 4378
+    },
+    {
+      "path": "actual-child/created-user.png",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a58/fbdc9b03b50e4b069ea414ff6f108c22/created-user.png",
+      "sha256": "b9a096ffecde0f26b5e2b24764d12de027b5c7a30632269649300acfe7b99c69",
+      "bytes": 150981
+    },
+    {
+      "path": "actual-child/failure-dom.txt",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a58/fbdc9b03b50e4b069ea414ff6f108c22/failure-dom.txt",
+      "sha256": "3b2ca1c9fe8e243ebafbe171e85466fa388b7c62eeb6675708d9020975cd75dd",
+      "bytes": 4453
+    },
+    {
+      "path": "actual-child/failure.png",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a58/fbdc9b03b50e4b069ea414ff6f108c22/failure.png",
+      "sha256": "c1a77f61f3f38771d3b6f3cba15267accf7d4e76689ba70ec7e291c6de7f6ffc",
+      "bytes": 154622
+    },
+    {
+      "path": "actual-child/result.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a58/fbdc9b03b50e4b069ea414ff6f108c22/result.json",
+      "sha256": "3f051c75b6543ab134b4c67050ddc14b1745628b896de32456e7ee2575eb5411",
+      "bytes": 14778
+    },
+    {
+      "path": "actual-child/warehouse-management-denied-dom.txt",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a58/fbdc9b03b50e4b069ea414ff6f108c22/warehouse-management-denied-dom.txt",
+      "sha256": "b688a196730f19084d05df330c0b9fae17170a5b1ef52fabacb1a32234387f6b",
+      "bytes": 915
+    },
+    {
+      "path": "actual-child/warehouse-management-denied.png",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a58/fbdc9b03b50e4b069ea414ff6f108c22/warehouse-management-denied.png",
+      "sha256": "8a6ab923977eb0e5973f54d8872c2208d3a9db3a901900034d57b60fa1990dbe",
+      "bytes": 75211
+    },
+    {
+      "path": "reviews/reset-request-static-diagnosis.md",
+      "originalPath": "/tmp/a223-r1-reset-request-static-diagnosis.md",
+      "sha256": "7c012a8531b1117f25439a4e9f91ce03ac6f48a8bd00fdd54a4197f88a463124",
+      "bytes": 12405
+    },
+    {
+      "path": "reviews/reset-ownership-review.md",
+      "originalPath": "/tmp/a223-r1-reset-ownership-review.md",
+      "sha256": "b009f9dd237926f46e4a9429b17057164f2e9e9d39a64148bc7c4fc3997d3f9e",
+      "bytes": 8249
+    },
+    {
+      "path": "reviews/reset-recovery-concrete-review.md",
+      "originalPath": "/tmp/a223-r1-reset-recovery-concrete-review.md",
+      "sha256": "3081814f50c7d7b1ea2361a7dbe615d3b961ea0c92ad96be0700040874d9dc5f",
+      "bytes": 6588
+    },
+    {
+      "path": "reviews/reset-recovery-outcome-review.md",
+      "originalPath": "/tmp/a223-r1-reset-recovery-outcome-review.md",
+      "sha256": "bd7f1b56438e6ee1ba7cded117b0bd3629c60ed7bf3d7a3107e88eb99faadbe7",
+      "bytes": 4127
+    },
+    {
+      "path": "reviews/safe-header-diagnostics-review.md",
+      "originalPath": "/tmp/a223-r1-safe-header-diagnostics-review.md",
+      "sha256": "aee258cd1c8ad938abb27c55727bd5a61bd9b3b9705527c58c5b20e8e8fc7c17",
+      "bytes": 4855
+    },
+    {
+      "path": "plans/reset-failure-inspection-safe-01.json",
+      "originalPath": "/tmp/a223-r1-reset-failure-inspection-safe-01.json",
+      "sha256": "ec7f02bf874061ecb4da9210c638be4a470e8bab65aae0ec3d16f9b29ab9d2c1",
+      "bytes": 1742
+    },
+    {
+      "path": "plans/reset-ownership-plan-safe.json",
+      "originalPath": "/tmp/a223-r1-reset-ownership-plan-safe.json",
+      "sha256": "facd84ebd8093eaa6bc255e05c3076fa814161ef95e78526e34308cf48491d92",
+      "bytes": 3488
+    },
+    {
+      "path": "plans/reset-recovery-concrete-plan-safe.json",
+      "originalPath": "/tmp/a223-r1-reset-recovery-concrete-plan-safe.json",
+      "sha256": "05eda84f7604661e85baa343913884a1050e57437d09baf9a018447cb9d8828b",
+      "bytes": 3327
+    },
+    {
+      "path": "plans/reset-recovery-plan-binding-safe.json",
+      "originalPath": "/tmp/a223-r1-reset-recovery-plan-binding-safe.json",
+      "sha256": "fcfae3fbbedf829ec8e021cc16b8abdafffbbc9726f17b0f4bba1e5b0a017c72",
+      "bytes": 1589
+    },
+    {
+      "path": "source/a58-user-management-regression.mjs",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a58-user-management-regression.mjs",
+      "sha256": "b2d545cdb828f8b1cc2f5efe48a3343f0eac5edf4ddf644f83c130c2958bbc02",
+      "bytes": 25620
+    },
+    {
+      "path": "reviews/reset-checkpoint-final-review.md",
+      "originalPath": "/tmp/a223-r1-reset-checkpoint-final-review.md",
+      "sha256": "a34e798324028645b29ac180ec78ec560621d5bd6fb0697cb87b7bb5e7801c39",
+      "bytes": 5411
+    }
+  ],
+  "boundary": "Actual failed selected child preserved. No private rows/SQL/credentials copied; full quota unchanged."
+}

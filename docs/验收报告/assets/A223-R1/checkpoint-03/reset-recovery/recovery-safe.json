@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "recoveredAt": "2026-10-06T14:56:08.497945+00:00",
+  "exactTarget": {
+    "id": "0ad3a91a-69aa-46f6-bddd-3288ae4b1d9b",
+    "username": "a58_fbdc9b03b50e4b069ea414ff6f108c22",
+    "counts": {
+      "users": 1,
+      "userRoleAssociations": 1,
+      "grants": 1,
+      "logs": 1,
+      "scopes": 0
+    },
+    "logIds": [
+      "7d66943e-65aa-457b-af01-0d194e621e0a"
+    ],
+    "grantIds": [
+      "945a8bf2-c8e5-4ea9-8cf5-9b9c7ffca9cb"
+    ],
+    "roleId": "b0257eb6-2763-4685-a4fe-2267797eb3b7"
+  },
+  "negativeCASRefusedWithoutChanges": true,
+  "correctDryRunRolledBackWithoutChanges": true,
+  "exactOneCommittedTransaction": true,
+  "identityGraphAbsent": true,
+  "externalReferenceRows": 0,
+  "referenceTables": 105,
+  "protectedOriginalRowsUnchanged": true,
+  "protectedRowsSha256": "18bf50eb9d7e389a255521d4f273bcf677b83a96a9c13e311101ac630478e5fe",
+  "afterPrivateSnapshotSha256": "4e10874bc8cc3b555a7cf13d50fb26600db6acc9ecab88f7c205ce792817fe89",
+  "privateDirectory": "/tmp/a223-r1-reset-recovery-execution-private-01"
+}
