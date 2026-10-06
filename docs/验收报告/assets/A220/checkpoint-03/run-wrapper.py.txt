@@ -1,0 +1,42 @@
+from pathlib import Path
+import datetime,hashlib,json,subprocess,sys,tempfile
+root=Path('/Users/linzhenyue/Projects/JDY 推理补完')
+assert len(sys.argv)==2
+batch_id=sys.argv[1]
+plan_path=root/'verification/a220/resume-area-plan-04.json';plan=json.loads(plan_path.read_text())
+assert plan['taskId']=='A220' and plan['state']=='READY_DEFAULT_FAIL_FAST'
+batch=next(b for b in plan['batches'] if b['id']==batch_id)
+assert batch['argv']==['node','scripts/run-regression-tier.mjs',batch['tier']]+sum((['--only',s] for s in batch['scripts']),[])
+assert batch['tier']!='full' and '--continue-on-failure' not in batch['argv']
+assert len(batch['scripts'])==batch['count'] and not set(batch['scripts'])&set(plan['creditedScripts'])
+assert plan['necessaryUnique']==97 and plan['creditedNecessaryUnique']==41 and plan['remainingUnique']==56
+assert not (Path(tempfile.gettempdir())/'jdy-erp-regression-suite.lock').exists()
+assert subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True)==''
+assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()==plan['headAtResume']
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+assert sha(root/'docs/12-当前批次验收清单.md')==plan['currentTaskSHA']
+assert '\ntaskId: A220\n' in (root/'docs/12-当前批次验收清单.md').read_text()
+assert sha(root/'config/regression-manifest.json')==plan['manifestSHA']
+for key in ['currentScriptPins','sharedSourcePins','evidencePins']:
+ for pin in plan[key]: assert sha(root/pin['path'])==pin['sha256'],pin['path']
+index=next(i for i,b in enumerate(plan['batches']) if b['id']==batch_id)
+if index:
+ previous=plan['batches'][index-1]['id'];closure=json.loads((root/f'verification/a220/remaining-batch-{previous}/closure-review.json').read_text())
+ assert closure['safeToContinue'] and closure['allPassed']
+ assert closure['planSha256']==sha(plan_path)
+else:
+ assert batch_id=='01d'
+ assert json.loads((root/'docs/验收报告/assets/A220-R9/runtime-final.json').read_text())['guardOwnedProcessesRemaining']==0
+out=root/f'verification/a220/remaining-batch-{batch_id}';out.mkdir(parents=True,exist_ok=False)
+start=datetime.datetime.now(datetime.timezone.utc)
+intent={'taskId':'A220','batchId':batch_id,'attemptId':batch_id,'startedAt':start.isoformat(),'baseHead':plan['headAtResume'],'planSha256':sha(plan_path),'command':batch['argv'],'count':batch['count'],'scripts':batch['scripts'],'scope':'Frozen necessary set, default fail-fast, no full or repeated credited entry.'}
+(out/'intent.json').write_text(json.dumps(intent,indent=2)+'\n');(out/'frozen-plan.json').write_bytes(plan_path.read_bytes());(out/'frozen-task.md').write_bytes((root/'docs/12-当前批次验收清单.md').read_bytes());(out/'executed-wrapper.py').write_bytes(Path(__file__).read_bytes())
+log=Path(f'/tmp/a220-remaining-batch-{batch_id}-runner.log')
+with log.open('x') as stream:
+ log.chmod(0o600);child=subprocess.Popen(batch['argv'],cwd=root,stdout=stream,stderr=subprocess.STDOUT)
+ (out/'process.json').write_text(json.dumps({'pid':child.pid,'startedAt':start.isoformat(),'privateLog':str(log)},indent=2)+'\n')
+ code=child.wait()
+end=datetime.datetime.now(datetime.timezone.utc)
+completion={**intent,'endedAt':end.isoformat(),'elapsedSeconds':(end-start).total_seconds(),'exitCode':code,'inputPinsUnchanged':all(sha(root/p['path'])==p['sha256'] for key in ['currentScriptPins','sharedSourcePins','evidencePins'] for p in plan[key])}
+(out/'runner-completion.json').write_text(json.dumps(completion,indent=2)+'\n');print(json.dumps({'batchId':batch_id,'exitCode':code,'elapsedSeconds':completion['elapsedSeconds'],'inputPinsUnchanged':completion['inputPinsUnchanged']}),flush=True)
+sys.exit(code)

@@ -1,0 +1,23 @@
+{
+  "taskId": "A220",
+  "batchId": "01d",
+  "attemptId": "01d",
+  "startedAt": "2026-10-06T04:07:58.333684+00:00",
+  "baseHead": "748d9c0200141ff772f64ae29891931742f03a06",
+  "planSha256": "e0b5c83fffc29e62714729d27857079958375481a8a92b9633c88db808de452e",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a200-material-return-regression.mjs",
+    "--only",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "count": 2,
+  "scripts": [
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "scope": "Frozen necessary set, default fail-fast, no full or repeated credited entry."
+}

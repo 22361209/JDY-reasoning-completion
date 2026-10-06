@@ -1,0 +1,77 @@
+{
+  "taskId": "A220",
+  "kind": "unaccepted-checkpoint",
+  "createdAt": "2026-10-06T04:16:41.480014+00:00",
+  "files": [
+    {
+      "path": "batch01d-completion.json",
+      "sha256": "92a0379ce4fcf15f981263c9d221ffe69d44d803b81d735151393ee65bf98d05",
+      "bytes": 833
+    },
+    {
+      "path": "batch01d-intent.json",
+      "sha256": "cf1f10453aff251a906097d594c04904e4cf8a700dd0f3d873712bd9b6481201",
+      "bytes": 705
+    },
+    {
+      "path": "candidate-review.md",
+      "sha256": "a94912cbdd4be36c7e51cb42a95367ae801cad96db770a768511e8f875757586",
+      "bytes": 9124
+    },
+    {
+      "path": "candidate-syntax.json",
+      "sha256": "40687547133bf7d95784146722931db3f035f60444759ebafc6dd84569dbf87d",
+      "bytes": 709
+    },
+    {
+      "path": "close-wrapper.py.txt",
+      "sha256": "e1bdc7fba5291807da2cd8e6d03247b633c8264f933a220e34d4eef2c80f004d",
+      "bytes": 6156
+    },
+    {
+      "path": "credit-review.json",
+      "sha256": "7f3eb1864948d4c684d2ac22771e1c9778eb1602b80e86795acb0f7f0a20a407",
+      "bytes": 22728
+    },
+    {
+      "path": "credit-review.md",
+      "sha256": "915f1e68c732f7610d158757b39d3e8b3d63f5d1fec52d791f3789d8f221c4eb",
+      "bytes": 8113
+    },
+    {
+      "path": "failure-safe-projection.json",
+      "sha256": "ea71e4996cbfb36894529ad9e79e1d055041a28c915ad0a173b59c6df61b310e",
+      "bytes": 2167
+    },
+    {
+      "path": "plan04-wrapper-review.md",
+      "sha256": "42658a905c6af88aba301cf4dae5e632def9e3f6faabbf0e2dfd316cc7fd6e9d",
+      "bytes": 4254
+    },
+    {
+      "path": "plan04.json",
+      "sha256": "e0b5c83fffc29e62714729d27857079958375481a8a92b9633c88db808de452e",
+      "bytes": 243313
+    },
+    {
+      "path": "run-wrapper.py.txt",
+      "sha256": "e3a11776c871a25fb9e1c52e2dbf7904befe11a5e6b827dde02b8224257126f5",
+      "bytes": 3702
+    },
+    {
+      "path": "runtime-before-plan04.json",
+      "sha256": "38d884caa67cf2433d460d691f207820e2a628c3d9221179c541eecea828ba50",
+      "bytes": 1207
+    },
+    {
+      "path": "setup-diagnosis.md",
+      "sha256": "823017bef92e24148a9fe7f2cb640592845a9447363bfa0f0454868456443543",
+      "bytes": 13097
+    },
+    {
+      "path": "source-review.json",
+      "sha256": "9c372f5c743576fe3cfe62f816417cbe2fcb715dc6bc4fd2987f41c7b89c06ad",
+      "bytes": 661
+    }
+  ]
+}

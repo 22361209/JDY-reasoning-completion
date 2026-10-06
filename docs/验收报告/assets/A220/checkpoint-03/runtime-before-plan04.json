@@ -1,0 +1,47 @@
+{
+  "checkedAt": "2026-10-06T04:07:26.562136+00:00",
+  "http": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health",
+      "httpStatus": 200,
+      "bytes": 49
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/system/health",
+      "httpStatus": 200,
+      "bytes": 282,
+      "status": "UP",
+      "service": "jdy-erp",
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/system/health",
+      "httpStatus": 200,
+      "bytes": 282,
+      "status": "UP",
+      "service": "jdy-erp",
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "httpStatus": 200,
+      "bytes": 661
+    }
+  ],
+  "listeners": [
+    {
+      "port": 8080,
+      "pid": "8707",
+      "cwd": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/backend"
+    },
+    {
+      "port": 5173,
+      "pid": "9005",
+      "cwd": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/frontend"
+    }
+  ],
+  "sameRuntimeAsR9": true,
+  "canonicalLockAbsent": true,
+  "suiteProcessesAbsent": true,
+  "applicationRestarted": false
+}

@@ -1,0 +1,13 @@
+{
+  "r8NarrowMigrationSource": {
+    "files": 137,
+    "sha256": "15b976ea439f4c2318468f8a5d7fe1d54389184fcbbacb88fa3c3ac7a2298316",
+    "method": "Independent static reconstruction from captureSourceIdentity path and JSON serialization; no regression import or execution"
+  },
+  "r7StaticCurrentSource": {
+    "sourceFileCount": 1045,
+    "sourceSha256": "b38a5daeccf45994a0beb36412f4afa9cf23a195d201f0f4bd5199528ea3c8e6",
+    "runnerSha256": "6d78096368b22a8e963e19d134ad298c49c469335ccdb8d9b93e2dbeb051cbac",
+    "method": "Static current tracked bytes reconstructed from explicit A208 selectors; not guarded identity capture and no runtime assertion"
+  }
+}

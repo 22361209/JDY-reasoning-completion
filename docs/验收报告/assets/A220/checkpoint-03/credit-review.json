@@ -1,0 +1,470 @@
+{
+  "taskId": "A220",
+  "review": "resume-after-r9-credit-review",
+  "reviewedAt": "2026-10-06T04:03:02.565444+00:00",
+  "head": "48ef4b78b79a9e9785591766a81ed7f6f6996b4f",
+  "scope": "Read-only evidence adjudication. Only /tmp outputs. No suite/test/DB/API/browser/process actions. No private credential or recovery snapshots read.",
+  "counts": {
+    "priorConfirmed": 35,
+    "candidateEntries": 6,
+    "adoptablePastPasses": 6,
+    "unprovenCandidates": 0,
+    "afterAdoptionNecessaryCoverage": 41,
+    "necessaryTotal": 97,
+    "remaining": 56,
+    "a200AndA202": 2,
+    "otherOriginal02To08": 54,
+    "finalFullEntries": 172,
+    "mainFullUsed": 0,
+    "mainFullMax": 1
+  },
+  "setProof": {
+    "priorUnique": 35,
+    "pendingBefore": 62,
+    "priorPendingDisjoint": true,
+    "necessaryUnion": 97,
+    "candidatesSubsetOfPending": true,
+    "remainingScripts": [
+      "scripts/a100-purchase-direct-push-regression.mjs",
+      "scripts/a101-stock-alert-regression.mjs",
+      "scripts/a103-price-memory-regression.mjs",
+      "scripts/a104-document-lock-regression.mjs",
+      "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "scripts/a114-production-plan-snapshot-regression.mjs",
+      "scripts/a116-production-plan-pushdown-regression.mjs",
+      "scripts/a116b-production-source-chain-regression.mjs",
+      "scripts/a118-outsourcing-chain-regression.mjs",
+      "scripts/a119-account-set-switch-ui-regression.mjs",
+      "scripts/a119-full-isolation-regression.mjs",
+      "scripts/a126-sales-daily-usability-regression.mjs",
+      "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "scripts/a139-list-fail-closed-regression.mjs",
+      "scripts/a140-employee-financial-account-regression.mjs",
+      "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "scripts/a149-sales-report-regression.mjs",
+      "scripts/a151-material-scrap-migration-regression.mjs",
+      "scripts/a162-purchase-publication-regression.mjs",
+      "scripts/a167-production-multi-model-chain-regression.mjs",
+      "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "scripts/a184-a166-usability-regression.mjs",
+      "scripts/a186-production-output-regression.mjs",
+      "scripts/a186-selector-bom-regression.mjs",
+      "scripts/a187-standard-document-header-remark-regression.mjs",
+      "scripts/a188-production-line-remark-regression.mjs",
+      "scripts/a197-kit-analysis-regression.mjs",
+      "scripts/a198-database-pagination-regression.mjs",
+      "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "scripts/a200-material-return-regression.mjs",
+      "scripts/a202-backup-location-regression.mjs",
+      "scripts/a211-product-master-usability-regression.mjs",
+      "scripts/a214-opening-activation-regression.mjs",
+      "scripts/a215-stock-count-baseline-regression.mjs",
+      "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "scripts/a217-partial-completion-material-return-regression.mjs",
+      "scripts/a218-task-net-material-demand-regression.mjs",
+      "scripts/a219-purchase-return-replenishment-regression.mjs",
+      "scripts/a38-document-pdf-output-regression.mjs",
+      "scripts/a39-core-document-pdf-regression.mjs",
+      "scripts/a40-production-document-pdf-regression.mjs",
+      "scripts/a46-document-print-template-regression.mjs",
+      "scripts/a53-production-red-source-print-regression.mjs",
+      "scripts/a64-production-red-source-ui-regression.mjs",
+      "scripts/a87-stock-transfer-regression.mjs",
+      "scripts/a88-stock-count-gain-regression.mjs",
+      "scripts/a88-stock-count-loss-regression.mjs",
+      "scripts/a88-stock-count-regression.mjs",
+      "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "scripts/a92-sales-document-fields-regression.mjs",
+      "scripts/a95-lifecycle-workbench-regression.mjs",
+      "scripts/a98-line-level-source-regression.mjs"
+    ]
+  },
+  "notMainAcceptance": true,
+  "notFullFreshness": true,
+  "frozenPlan": {
+    "path": "verification/a220/remaining-batch-01c/frozen-plan.json",
+    "sha256": "33ce8528b8d174733b4b41758854c5051208d313fdda0cd91f25a6a90a949495"
+  },
+  "manifest": {
+    "path": "config/regression-manifest.json",
+    "sha256": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+    "matchesFrozen": true
+  },
+  "source": {
+    "productChangesSinceCheckpoint02": [],
+    "businessScopeApplicable": true,
+    "executionInfrastructureChangesSinceCheckpoint02": [
+      "scripts/a196-password-migration-regression.mjs",
+      "scripts/a210-r14-password-migration-contract.mjs",
+      "scripts/helpers/regression-auth.mjs",
+      "scripts/helpers/regression-child-process-guard.mjs",
+      "scripts/helpers/regression-execution-integrity.mjs",
+      "scripts/helpers/regression-health-request.mjs",
+      "scripts/helpers/regression-preflight.mjs",
+      "scripts/regression-admin-credential-contract.mjs",
+      "scripts/regression-child-process-guard-contract.mjs",
+      "scripts/tests/a220-health-request.test.mjs",
+      "scripts/tests/a220-protected-descriptor.test.mjs",
+      "scripts/tests/a220-readonly-integrity.test.mjs"
+    ],
+    "r9CurrentGuardPinsMatch": true,
+    "r9CurrentGuardEvidence": "docs/验收报告/assets/A220-R9/guard-02-result.json",
+    "r9SourceApplicability": "docs/验收报告/assets/A220-R9/source-applicability.json",
+    "r9Boundary": "54 protected/4 ordinary FD checks, real HTTP/headless Chromium and signed closure; not ERP/full PASS"
+  },
+  "credits": [
+    {
+      "id": "A152",
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "credit": "ADOPT_PAST_PASS_FOR_NECESSARY_COVERAGE",
+      "currentEntrySha256": "949fc9736ec1eae5836986eb9d0b7348e861e0b6c013349205c665bf9008bf1b",
+      "finalFullStillRequired": true,
+      "currentProductSourceApplicable": true,
+      "parentRunId": "554e500eaa3b48348f084105176db0b7",
+      "parentOriginalExitCode": 130,
+      "parentFinalOutcome": "RECOVERED separately in R6; original parent never PASS",
+      "entryResult": {
+        "script": "scripts/a152-material-scrap-ui-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 2934
+      },
+      "frozenPlanSha256": "33ce8528b8d174733b4b41758854c5051208d313fdda0cd91f25a6a90a949495",
+      "frozenEntryShaMatches": true,
+      "cleanupProof": "per-entry exit/closure contract plus R6 accepted final closure",
+      "currentWholeExecutionIdentityFresh": false,
+      "childRunId": null,
+      "childIdentityReason": "Pure static entry has no child run/token contract",
+      "evidenceLevel": "preserved exact runner entry ok0 + unchanged static entry/input source + R6 closure",
+      "limitations": [
+        "Fixed result restored to historical bytes; not used. No current assertion count inferred from historical fixed JSON. This is a static UI/report contract, not browser UI coverage."
+      ]
+    },
+    {
+      "id": "A186",
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "credit": "ADOPT_PAST_PASS_FOR_NECESSARY_COVERAGE",
+      "currentEntrySha256": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+      "finalFullStillRequired": true,
+      "currentProductSourceApplicable": true,
+      "parentRunId": "554e500eaa3b48348f084105176db0b7",
+      "parentOriginalExitCode": 130,
+      "parentFinalOutcome": "RECOVERED separately in R6; original parent never PASS",
+      "entryResult": {
+        "script": "scripts/a186-permission-masterdata-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 14589
+      },
+      "frozenPlanSha256": "33ce8528b8d174733b4b41758854c5051208d313fdda0cd91f25a6a90a949495",
+      "frozenEntryShaMatches": true,
+      "cleanupProof": "per-entry exit/closure contract plus R6 accepted final closure",
+      "currentWholeExecutionIdentityFresh": false,
+      "childRunId": null,
+      "childRunShort": "4AF3B38B475F",
+      "childIdentityReason": "Full UUID result was restored; three R6 delta PNG names preserve exact uppercase 12-hex runShort; UUID is not reconstructed",
+      "evidenceLevel": "preserved exact runner entry ok0 + unchanged fail-closed script + three runShort-bound PNGs + R6 closure",
+      "screenshots": [
+        {
+          "source": "playwright/a186-permission-masterdata-4AF3B38B475F.png",
+          "sha256": "8f21d58a83cb885e5562febe4ebec02f7740a0380c5f7a9e0bb22fa8de7650fd",
+          "bytes": 94684
+        },
+        {
+          "source": "playwright/a186-supplier-selector-4AF3B38B475F.png",
+          "sha256": "2794e5fbb75953cf800091618174f0f01664d418e30934c272fe62d49d272af5",
+          "bytes": 97159
+        },
+        {
+          "source": "playwright/a186-tab-overflow-4AF3B38B475F.png",
+          "sha256": "4390d2415bb6d16c33163d2df3214f2e819d552eb9a86e53752713743ac26924",
+          "bytes": 103377
+        }
+      ],
+      "limitations": [
+        "Browser writes for role/user fixture are route-mocked and unexpected writes abort; not real role/user creation or end-to-end authorization proof. Real initial login uses suite fixture. Three image bytes verified; no new visual inspection. No independently preserved full child JSON."
+      ]
+    },
+    {
+      "id": "A196-security",
+      "script": "scripts/a196-password-security-regression.mjs",
+      "credit": "ADOPT_PAST_PASS_FOR_NECESSARY_COVERAGE",
+      "currentEntrySha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+      "finalFullStillRequired": true,
+      "currentProductSourceApplicable": true,
+      "parentRunId": "554e500eaa3b48348f084105176db0b7",
+      "parentOriginalExitCode": 130,
+      "parentFinalOutcome": "RECOVERED separately in R6; original parent never PASS",
+      "entryResult": {
+        "script": "scripts/a196-password-security-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 100443
+      },
+      "frozenPlanSha256": "33ce8528b8d174733b4b41758854c5051208d313fdda0cd91f25a6a90a949495",
+      "frozenEntryShaMatches": true,
+      "cleanupProof": "per-entry exit/closure contract plus R6 accepted final closure",
+      "currentWholeExecutionIdentityFresh": false,
+      "childRunId": "e7a50f56beb50f0c",
+      "childIdentityReason": "Exact preserved public run-specific result in R6 delta",
+      "evidenceLevel": "27-assertion actual password-security child PASS with explicit cleanup + parent entry ok0 + R6 closure",
+      "childEvidence": {
+        "originalPublicResultSha256": "bbe88b3b74c3ebe5a43da3a341615ad2c2f7d706c9db92c390f7919dafb2a25a",
+        "preservedIndexSha256": "8a103294e6ffa6aff30d99453531374ff44ad233506590fee138fb7e6cd7cae2",
+        "parentRunId": "554e500eaa3b48348f084105176db0b7",
+        "token": "e7a50f56beb50f0c",
+        "startedAt": "2026-10-06T01:34:00.259Z",
+        "generatedAt": "2026-10-06T01:35:36.043Z",
+        "ok": true,
+        "assertions": 27,
+        "businessComplete": true,
+        "cleanup": true,
+        "recoveryRequired": false,
+        "cleanupEvidence": {
+          "browserPhysicalClosed": true,
+          "clientsClosed": true,
+          "ordinarySessionsReleased": true,
+          "adminSessionsReleased": true,
+          "adminDrained": true,
+          "ordinaryRedisEmpty": true,
+          "negativeOwnershipProbe": true,
+          "identityRemoved": true,
+          "completeFactSetsCompared": true,
+          "adminClosed": true,
+          "creationAttempted": true,
+          "creationResponseSettled": true,
+          "createTransportSettled": true,
+          "createOutcomeUncertain": false,
+          "requestOutcomeUncertain": false,
+          "clientClosureFailed": false,
+          "cleanupSqlUncertain": false,
+          "recoveryFailed": false,
+          "ordinaryUsesServerFence": false
+        },
+        "cleanupFailureCount": 0,
+        "source": "R6 artifact delta public result only; private recovery contents not read"
+      },
+      "limitations": [
+        "No private credential/recovery snapshots inspected. Link to parent uses R6 delta index runId, run-specific path, exact bytes and within-run timestamps."
+      ]
+    },
+    {
+      "id": "A199",
+      "script": "scripts/a199-backup-restore-regression.mjs",
+      "credit": "ADOPT_PAST_PASS_FOR_NECESSARY_COVERAGE",
+      "currentEntrySha256": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb",
+      "finalFullStillRequired": true,
+      "currentProductSourceApplicable": true,
+      "parentRunId": "554e500eaa3b48348f084105176db0b7",
+      "parentOriginalExitCode": 130,
+      "parentFinalOutcome": "RECOVERED separately in R6; original parent never PASS",
+      "entryResult": {
+        "script": "scripts/a199-backup-restore-regression.mjs",
+        "ok": true,
+        "status": 0,
+        "durationMs": 85880
+      },
+      "frozenPlanSha256": "33ce8528b8d174733b4b41758854c5051208d313fdda0cd91f25a6a90a949495",
+      "frozenEntryShaMatches": true,
+      "cleanupProof": "per-entry exit/closure contract plus R6 accepted final closure",
+      "currentWholeExecutionIdentityFresh": false,
+      "childRunId": null,
+      "childIdentityReason": "This entry defines no child run/token",
+      "evidenceLevel": "preserved exact runner entry ok0 + unchanged fail-closed assertion and four cleanup actions + R6 closure",
+      "assertionCountFromSourceContract": 5,
+      "limitations": [
+        "No independently preserved current child JSON or screenshot; current fixed result is unbound and not used. Script tests backup list authorization, denied low-role create/restore, and visible same-database backup wording; no successful backup creation or restore exercise. Cleanup success is inferred from exact unchanged exit contract, not from a claimed retained child cleanup record."
+      ]
+    },
+    {
+      "id": "A153",
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "credit": "ADOPT_PAST_PASS_FOR_NECESSARY_COVERAGE",
+      "currentEntrySha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+      "finalFullStillRequired": true,
+      "currentProductSourceApplicable": true,
+      "parentRunId": "c2f618eda66b4228b690470ecd46f919",
+      "parentExitCode": 0,
+      "executionHead": "f80936c42a22a521b7ecff52fb4882430e6a823b",
+      "parentCount": {
+        "total": 1,
+        "expectedTotal": 1,
+        "badCount": 0,
+        "skipped": 0
+      },
+      "entryDurationMs": 212261,
+      "cleanupProof": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true,
+        "suiteIdentityClosed": true,
+        "suiteIdentityRuntimeAccessCleaned": true
+      },
+      "wrapperPinsChangedSinceRun": [
+        {
+          "path": "docs/12-当前批次验收清单.md",
+          "runSha256": "fb798f1f570c1439066101bd79c6840d22a5688cf676a646fbc083e4583773bf",
+          "currentSha256": "38beba0aaac7a68e596d043802336536dc89b87423f164037280e090b23d7076"
+        },
+        {
+          "path": "scripts/helpers/regression-child-process-guard.mjs",
+          "runSha256": "9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e",
+          "currentSha256": "f7ed04ec1a499e89b32d8cd1bd6619a138807ecf0623e2ba4cc5ac9d8a147c27"
+        },
+        {
+          "path": "scripts/tests/a220-readonly-integrity.test.mjs",
+          "runSha256": "713e5c84dcedf7f90dcc94afc07f1aec8665f871aa0af64458eba18ac77ae174",
+          "currentSha256": "fe9a6026604493df8c3a79c49f7c37f756d1c5c5395031c346856c591b103ebd"
+        }
+      ],
+      "currentWholeExecutionIdentityFresh": false,
+      "suiteAdminTombstoneRetained": true,
+      "childRunId": "70f887d6642f60f0b8ec09a4f6c27b50",
+      "evidenceLevel": "complete archived strict-current bundle at original R7 run plus fault/formal and parent cleanup",
+      "pastRunIdentity": {
+        "gitHead": "f80936c42a22a521b7ecff52fb4882430e6a823b",
+        "sourceSha256": "1212466b019032f7e5a974f932e52549f43313d42f4bc608a8920c5575becb3f",
+        "sourceFileCount": 1042,
+        "backendFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+        "runnerSha256": "6d78096368b22a8e963e19d134ad298c49c469335ccdb8d9b93e2dbeb051cbac"
+      },
+      "currentStaticSourceComparison": {
+        "sourceFileCount": 1045,
+        "sourceSha256": "b38a5daeccf45994a0beb36412f4afa9cf23a195d201f0f4bd5199528ea3c8e6",
+        "runnerSha256": "6d78096368b22a8e963e19d134ad298c49c469335ccdb8d9b93e2dbeb051cbac",
+        "method": "Static current tracked bytes reconstructed from explicit A208 selectors; not guarded identity capture and no runtime assertion"
+      },
+      "currentRunnerShaMatches": true,
+      "bundleSha256": "7989ac097d9a71789c7e0a7d98945cdd65220b262b9b0780a550d362cb02eec1",
+      "routes": 22,
+      "monetaryRuns": 28,
+      "screenshots": 22,
+      "limitations": [
+        "Old bundle sourceSha/count/gitHead differs from current HEAD and must not be consumed as a current-head bundle. Only unchanged product/business coverage is adopted. Final full must regenerate A153 strict-current evidence; no new bundle verifier run or browser/DB run occurred in this review."
+      ]
+    },
+    {
+      "id": "A196-migration",
+      "script": "scripts/a196-password-migration-regression.mjs",
+      "credit": "ADOPT_PAST_PASS_FOR_NECESSARY_COVERAGE",
+      "currentEntrySha256": "443f8c39c5df8e6a0e81655b9941b14993069049ea3ae7c6acc901dd48179da0",
+      "finalFullStillRequired": true,
+      "currentProductSourceApplicable": true,
+      "parentRunId": "e17583dfab204114a98426800868c627",
+      "parentExitCode": 0,
+      "executionHead": "c5d70af2c5bc830870f8650e566876bc1de3bb78",
+      "parentCount": {
+        "total": 1,
+        "expectedTotal": 1,
+        "badCount": 0,
+        "skipped": 0
+      },
+      "entryDurationMs": 58996,
+      "cleanupProof": {
+        "auxiliaryFixtures": true,
+        "processOwnership": true,
+        "dockerLeaseClosure": true,
+        "executionIntegrity": true,
+        "suiteLock": true,
+        "secretScan": true,
+        "postflight": true,
+        "suiteIdentityClosed": true,
+        "suiteIdentityRuntimeAccessCleaned": true
+      },
+      "wrapperPinsChangedSinceRun": [
+        {
+          "path": "docs/12-当前批次验收清单.md",
+          "runSha256": "debf50acb1b3d71a5541827b2b0163ff87c33e4b0ac60ce121eb670ea3fdb917",
+          "currentSha256": "38beba0aaac7a68e596d043802336536dc89b87423f164037280e090b23d7076"
+        },
+        {
+          "path": "scripts/helpers/regression-child-process-guard.mjs",
+          "runSha256": "9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e",
+          "currentSha256": "f7ed04ec1a499e89b32d8cd1bd6619a138807ecf0623e2ba4cc5ac9d8a147c27"
+        }
+      ],
+      "currentWholeExecutionIdentityFresh": false,
+      "suiteAdminTombstoneRetained": true,
+      "childRunId": "1b7d0f1549c4",
+      "evidenceLevel": "actual migration child 16 assertions and 2 passes with explicit cleanup; parent stdout tail exactly matches archived child bytes",
+      "assertions": 16,
+      "migrationPasses": 2,
+      "childCleanup": true,
+      "recoveryRequired": false,
+      "migrationSource": {
+        "sha256": "15b976ea439f4c2318468f8a5d7fe1d54389184fcbbacb88fa3c3ac7a2298316",
+        "files": 137,
+        "scriptSha256": "443f8c39c5df8e6a0e81655b9941b14993069049ea3ae7c6acc901dd48179da0"
+      },
+      "currentNarrowMigrationSourceMatches": true,
+      "currentNarrowMigrationSource": {
+        "files": 137,
+        "sha256": "15b976ea439f4c2318468f8a5d7fe1d54389184fcbbacb88fa3c3ac7a2298316",
+        "method": "Independent static reconstruction from captureSourceIdentity path and JSON serialization; no regression import or execution"
+      },
+      "limitations": [
+        "137-file migration manifest remains current; full wrapper/guard identity does not. R9 accepted current guard/auth evidence bridges infrastructure change only. Parent suite identity is a disabled reusable tombstone, not a deleted principal."
+      ]
+    }
+  ],
+  "archiveHashChecks": [
+    {
+      "task": "A220-R7",
+      "files": 49,
+      "indexSha256": "40355fb8e9d92089b03d0d329773eb1ba2d06dbb0882eb8e7afc95b709ad9546",
+      "mismatches": []
+    },
+    {
+      "task": "A220-R8",
+      "files": 26,
+      "indexSha256": "30d5496a9b1cc7ba51f85915af56e2f2bf65156dad47d5daa9980c6029951b75",
+      "mismatches": []
+    },
+    {
+      "task": "A220-R9",
+      "files": 21,
+      "indexSha256": "05a07e6be5279d0a60f86c2b6c4136555d60afdee5cbc46f1ca009e534572f8b",
+      "mismatches": []
+    }
+  ],
+  "r6Closure": {
+    "ok": true,
+    "status": "RECOVERED",
+    "runId": "554e500eaa3b48348f084105176db0b7",
+    "originalParentExitCode": 130,
+    "originalResultsUnchanged": true,
+    "businessReceiptSha": "ac70e396b315a13adbdf5deabe08c777dbe6f4111e093235883fd071ef426fe6",
+    "dropReceiptSha": "4b977c8d7c74d3d2a8c5ed1a38378d3858e22e0530ba2768ff1753b611805f4c",
+    "programSha": "21888899521eedd68be4cc111e5c07e523eea0efcc446e557a970fed888573d1",
+    "reviewSha": "9db54746e7e4bcc0fddc2a2e3309371b393c8de0bf227f7d6287737b06fdbc82",
+    "ownedBusinessRowsRemaining": 0,
+    "migrationDatabaseAbsent": true,
+    "exactLeasesClosed": 24,
+    "originalContainersUnchanged": 8,
+    "originalVolumesUnchanged": 11,
+    "protectedTables": 105,
+    "protectedSequences": 7,
+    "artifactResidueFree": true,
+    "artifactChangedFiles": 0,
+    "secretProofScope": "zero changed verification artifacts plus generic/available exact secret scan; original destroyed passwords not claimed",
+    "canonicalAbsent": true,
+    "recoveredDirectoryPresent": true,
+    "recoveredPathSha": "f288924b0dce193643a1a96d51f562a0116669c84e1552ae7c04602155af7dab",
+    "claimControllerAlive": true,
+    "checkedAt": "2026-10-06T02:17:34.633Z"
+  },
+  "evidenceCautions": [
+    "01c original exit130, A153/A196-migration FAIL and A200 missing result are retained. No historical fixed latest JSON is used as current evidence.",
+    "A152/A186/A199 infer applicable PASS from exact preserved parent entry and unchanged output/cleanup contracts; their evidence is not described as independently archived full child JSON.",
+    "A153 requires a new current identity bundle during final full; the old complete R7 bundle is adopted only for past business coverage.",
+    "Archived runtime-final records are historical observations, not a fresh runtime probe by this reviewer."
+  ]
+}
