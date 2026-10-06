@@ -103,3 +103,6 @@ owner: project-governance
 - 每次交付都有独立 review、相关门禁和干净工作区。
 - 历史报告与生成物保持可追溯；不因执行治理而批量重写历史。
 - `node scripts/docs-governance-check.mjs` 对现行链接、当前任务/交接一致性、预算、顶层编号、历史方案标记和报告索引保持 fail-closed。
+
+
+2026-10-07用户回复“批准”，明确追加A220一次全部原172项最终标准full，记为`user_authorized_20261007_a220_second_full`，累计上限2、无自动第三次；首轮已执行51且FAIL原样保存，绑定runId/summarySHA/窄scope见[实际授权](../plans/erp-remediation-20261007-authorization.md)。此授权不提高其他包full额度或每包10提交上限。A221推荐待办口径同时批准，不提前计验收完成。
