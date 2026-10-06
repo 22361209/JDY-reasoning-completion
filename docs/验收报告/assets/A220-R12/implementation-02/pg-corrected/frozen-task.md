@@ -1,0 +1,78 @@
+---
+taskKind: governance
+roadmapItemIds: []
+roadmapGateId: null
+taskState: in_progress
+taskId: A220-R12
+title: A112 精确响应与自有业务夹具恢复
+timeBudgetMinutes: unbounded
+goalTokenBudget: unbounded
+goalTokenAuthorization: user_authorized_20261003_unbounded_tokens_agents
+maxCommits: 10
+commitThresholdPolicy: report-without-stop
+commitThresholdAuthorization: user_authorized_20261006_commit_threshold_continuation
+maxConcurrentSubagents: 3
+maxTotalSubagents: unbounded
+maxFullGateRuns: 0
+outOfScopePolicy: record-and-package
+outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
+---
+
+# A220-R12 A112 精确响应与自有业务夹具恢复
+
+## 来源与当前状态
+
+唯一活动独立依赖 A220-R12，root 为源码、docs、Git、运行与 DB 唯一写者，既有两个代理只读并只写指定 /tmp review。不新建代理。原18包12/18；A220仍未验收，主提交9/10，标准full2/2，不能自动第三次。R12提交1/10，full0/0；第1检查点827b3235已保存。用户批准的第二full已经实际运行：干净 HEAD 272d7d47，父5c16e44b2f09466f99f10de69cb26e61，2004.910447秒、exit1；97PASS/A112 FAIL/74未执行。父十项收尾全部通过，但保护基线仅覆盖共享权限/安全/admin身份，不能证明全部业务零残留。当前97PASS与先前必要97重合40，不能混计。
+
+A112实际run b9cb4447-2668-45e1-abf3-681af58f7c68，独立结果SHA-256 1a9733f22a10a72b047bed22906893fa06d3e1858c060c8ef521f678b544ee27。报价XSBJ000004已按UUID删除并证明404；25已审核订单XSDD000817—000841及通知FHTZD000425缺少finally清理。脚本在滚动之前错误选中keyword为空但自有报价身份正确的GET响应，等待谓词仅检查method/path。不能把初始化请求、输入清空等未经记录的UI因果断言为根因。
+
+[冻结前主包](archive/2026-10-07-A220-第二全量前冻结-任务包.md)原样保存；实际第二full原件verification/a220/final-full-02不改写。本包来源/检查点保存只计独立R12提交，不承接或移转A220业务实施/验收成本，不把main已用提交或full清零。A220最后一次提交留待真实主包终态保存，必要额外full仍须新的直接用户授权。
+
+## 精确恢复已完成检查点
+
+2026-10-07：具体候选及执行器独立review成立，真实wrong余额版本CAS拒绝/完整ROLLBACK/一次COMMIT+完整回执读回均通过；该旧run54自有行归零，确证8预留解除，105其他原行及编号序列保持。共享余额元数据按明确补偿前进，不声称恢复未知旧metadata。27.543703秒/exit0，应用恢复后新鲜完整图仍等于COMMIT后原读回；原8容器11卷及指纹保持，当前backend94725/frontend95049。该段为第1检查点前的恢复快照；第1检查点827b3235已完成。main9/10/full2/2和原18包12/18保持。报告：docs/验收报告/验收报告-A220-R12-第二全量失败与A112精确恢复检查点-20261007.md。
+
+## 目标、范围与产品价值
+
+JDY仅用于业务术语与交互参考；本包以当前ERP的数据一致性、tenant及库存历史保护为准，不因参考产品扩大范围。
+
+只修本次确定的A112验证缺陷，保护表格原有tab隔离、稀疏/密集滚动、表头/横向/筛选位置、行数动态溢出、列宽和新行断言。精确等待指定GET/path/keyword/header；响应状态、total、行数、系统单号及UUID仍在响应后强断言，不能过滤掉HTTP失败或错误身份来制造PASS。不改ERP页面/业务/权限/过账代码。
+
+1. 先只读核实旧run完整返回单据身份、父子来源、实际创建者、头/行/来源关系、精确库存RESERVE及下游引用；缺失回执明确标为缺失。禁止按前缀、时间段或单号范围认领/清理其他记录，notice UUID必须由具体已返回单号、精确marker、创建者、来源行及本run库存事实共同证明。
+2. 旧通知存在真实预留，普通反审后历史仍阻止物理删除；不得放宽业务保护。准备事故专用精确owned graph CAS teardown：仅清除此run的确证头/行/库存事实，准确解除8单位预留；其他余额数量、业务行、原日志与共享身份保持。旧pre-A112余额元数据未冻结时不得声称还原其旧version/updated_at；以当前精确行及明确补偿后的版本/时间作为可审查结果，完整写出限制。若证明不足则保留原数据，独立标阻断，不强删。
+3. 写入前先停止并证明本项目注册应用调用者终结（不杀外来进程），核原8容器11卷、DB/Redis身份及canonical锁无遗留；保存完整私有恢复图与105表非自有基线/表拓扑，独立review具体事务。wrong-CAS拒绝、同一完整图ROLLBACK后不变、一次COMMIT、精确删除回执及新鲜after/原数据比较，未知COMMIT保留证据且禁止自动再写。仅停止/恢复既有注册应用，不重置容器/库。
+4. 后续A112保留CREATE意图、完整UUID/系统单号回执、AUDIT终结、请求/浏览器物理闭合；异常或未知写入不能继续清理或标成功。选择已有隔离/自有夹具可复用点后冻结最小设计；完整自有业务恢复必须含报价、25订单、通知、精确库存事实和受影响余额。不会绕过物理删除历史守卫。共享helper需要新入口时仅精确登记，不扩权限或任意导入。
+
+## 新脚本最小实现冻结（第1检查点后）
+
+采用专用全新ADMIN actor和既有server request fence，不关闭父suite principal、不新建业务账套。第一次明确登录后冻结105表摘要/metadata与唯一库存余额；浏览器复用该已登记cookie，不再登录或替换API会话。Node写入沿原options.method默认接口，但必须先经本包新增精确mutation intent守卫：pending CREATE/AUDIT、POST、具体固定family/已返回单号、完整body一致，随后原fetch完整body/回执。现有auth静态分类只证明其既定层级，动态route安全由上述实际守卫及直接合同承担；不扩动态POST白名单、不变auth分类器。
+
+所有CREATE意图与完整返回UUID即时保全，AUDIT终态及完整头/行冻结。browser原请求/body与late launch原promise保留，finally分别尽力关闭browser、drain、CLOSE_AND_DRAIN；任意未知UI写入/请求/提交不能清理或PASS。业务SQL按确证UUID和完整PG行摘要锁内CAS清理报价、25订单、通知及唯一RESERVE，补偿8预留并前进version/timestamp；合法三类编号增长保留不回退。所有actor日志（包括初始LOGIN）先完整保全、业务SQL不删日志，再交既有actor.cleanup精确关闭；105非自有原行与最新余额/编号再次确认。报价清理改为与完整业务图同一原子事务的UUID/身份/完整行/精确删除计数与新鲜图零证明：fence关闭后不再发DELETE/GET，不把未请求的404写成证据。
+
+PG针对性合同仅在新a112_contract随机schema测试同一真实生成器（仅固定测试表qualifier替换，public metadata/digest表达式保持），覆盖完整wrong-CAS/外部引用/ROLLBACK/一次COMMIT和原105表保护；无业务API，不冒充新的25订单/全部UI验收。全新测试schema以真实OID/owner/表/行CAS和RESTRICT清理。真实标准selected仍只A112一次，独立结果与父完整收尾通过才可验收R12。
+
+## 新脚本验证状态（第1检查点后）
+
+新helper/main独立静态review及离线28项通过；PG首次run1407385bb11742e485766c83f302fe3d实际0.751秒/exit1，只有空owned保护检查计通过。wrong余额版本已真实返回精确A112_CONTEXT_CAS_REFUSAL/status1/signalnull，但脚本错误期待status3，使该run保持FAIL/unknown；目标清理COMMIT未尝试，测试schema和原锁保留，105 public原行及初值metadata完整不变已只读证明。先独立review并精确CAS/RESTRICT收束该schema和原锁，再仅修本diff引入的退出码判断（固定-c期望1、精确首行marker、signalnull及fresh图不变不放宽），运行一次修后PG合同；原首次FAIL与执行源码/review原字节保全，不覆盖或删除。新标准selected仍未执行，full2/2保持。
+
+## 验收与运行预算
+
+墙钟/Goal tokens/累计代理/上下文压缩不限，沿 user_authorized_20261003_unbounded_tokens_agents 和 user_authorized_20261003_unbounded_compactions；并发最多3子代理槽（实际只复用2）。maxCommits10，计划不超过6次；70%仅报告继续，10次硬上限。full0：不执行smoke/area全片或标准full；预计实现和事故恢复2—5小时，置信度低，约每60分钟检查是否形成直接证据。
+
+- 一次源码与具体恢复计划独立review，先完成旧fixture安全收束，再新业务测试。
+- 一次离线针对性合同：错keyword/path/view不匹配、匹配响应HTTP错误/错误行仍FAIL；创建回执缺失、audit不终结、未知写入、错误UUID/marker/外部下游/CAS拒绝、浏览器仍存活等清理拒绝；所有原表格断言保留。
+- 必要真实PG针对性事务合同一次，验证精确图、反例拒绝、rollback/commit原子性与非自有数据保持；事故真实恢复不冒充新脚本验收。
+- 最终干净来源下一次标准selected仅A112，无continue-on-failure；完整可见状态、原全部断言、运行独立结果、精确夹具清理与父十项收尾齐全。正式suite入口及172清单不变；本包不新增full配额。
+- 新证据完整性/敏感检查、文档治理、独立终审、报告归档及本地提交。A220/A210不在本包提前计完成。
+
+## 允许路径与不做事项
+
+root仅写scripts/a112-table-core-scroll-regression.mjs、scripts/helpers/a112-owned-fixture.mjs、scripts/a112-owned-fixture-contract.mjs、scripts/a112-owned-fixture-pg-contract.mjs、scripts/recover-a112-b9cb4447.py、scripts/helpers/regression-preflight.mjs（仅专用helper精确静态导入登记）、docs/09、docs/12、总表、本包计划/归档/新报告/新证据；不改manifest、auth核心、业务代码、旧迁移、effective scope/F095等级、历史失败/已关闭报告。任何共享文件仅root写。实际suite从preflight到终态期间冻结tracked/verification手写，进度只用/tmp。
+
+## 明确不做
+
+不做历史A112批量清仓、不碰其他run资料，不清除原库存历史，不以通用DELETE绕过库存trace保护，不降低断言，不调整等待时长掩盖失败，不push、不上线、不覆盖原业务数据。必要范围外问题先留证分包按授权连续处理；新业务取舍、原数据破坏与发布仍单独确认。
+
+## 停止条件
+
+maxCommits10及full0是硬边界，预算70%只报告继续，不触发停等；不因墙钟、Goal/代理累计或压缩次数停止。沿user_authorized_20261003_out_of_scope_continuation取消3范围外失败停等，必要问题先留证拆独立包，仍一次只激活一包。未知创建/提交/原请求或调用者未终结、外部依赖/完整CAS不符、原数据保护不能证明时先保全并收束，禁止自动重放写入/启动或升级为PASS；新的业务取舍、原数据破坏、push/上线及额外full仍分别确认。

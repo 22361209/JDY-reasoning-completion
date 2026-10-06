@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "run": "72b653d6bac14b7487db6773085462b4",
+  "exitCode": 0,
+  "physicalChildTerminal": true,
+  "elapsedSeconds": 3.4851785840000957,
+  "baseHead": "827b3235d8694de9f2c020f4945c50ccb2a97858",
+  "sourcePins": {
+    "scripts/a112-owned-fixture-pg-contract.mjs": "c95d221a001985af24a5bf4f691cd461713b50b8b7efd5724a37da3d3b738e8a",
+    "scripts/helpers/a112-owned-fixture.mjs": "9a25187b8645dbfc777415ce158bb69c80a174477638ccf0b64b199022efdc52",
+    "scripts/a112-table-core-scroll-regression.mjs": "1f8ec364f3a4fd86fbdb12edcd39f27b27f731c5f087158b44304cea8fc68724",
+    "scripts/helpers/regression-preflight.mjs": "5646d4641a6af881e9a56247703f1566e6cabc4ed7c550d54f49b7e339a5c488",
+    "scripts/a112-owned-fixture-contract.mjs": "36bf053edc946d6777ac08d76c5174910d611d9848eb8329f3de8b8704ee69a0",
+    "docs/12-当前批次验收清单.md": "f12dfea19304f3c7359c1037c499017a56a49c146c355b42980c2258ed647330"
+  },
+  "beforeListeners": [
+    {
+      "port": 8080,
+      "pid": 94725,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend",
+      "startedAt": "Wed Oct  7 01:20:10 2026"
+    },
+    {
+      "port": 5173,
+      "pid": 95049,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+      "startedAt": "Wed Oct  7 01:20:19 2026"
+    }
+  ],
+  "afterListeners": [
+    {
+      "port": 8080,
+      "pid": 94725,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend",
+      "startedAt": "Wed Oct  7 01:20:10 2026"
+    },
+    {
+      "port": 5173,
+      "pid": 95049,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+      "startedAt": "Wed Oct  7 01:20:19 2026"
+    }
+  ],
+  "resources": {
+    "containers": 8,
+    "volumes": 11,
+    "unchanged": true
+  },
+  "fullUsed": 2,
+  "fullAllowed": 2,
+  "newStandardFullOrSelected": false,
+  "privateDirectory": "/tmp/a220-r12-pg-wrapper-private-02",
+  "noAutomaticReplay": true
+}

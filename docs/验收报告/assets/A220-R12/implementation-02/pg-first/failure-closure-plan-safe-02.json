@@ -1,0 +1,59 @@
+{
+  "run": "1407385bb11742e485766c83f302fe3d",
+  "schema": "a112_contract_c497d8d85c5706fc",
+  "tables": [
+    "delivery_notice",
+    "delivery_notice_line",
+    "doc_edit_lock",
+    "document_number_sequence",
+    "inv_stock_balance",
+    "inv_stock_txn",
+    "protected_sentinel",
+    "sales_order",
+    "sales_order_line",
+    "sales_quote",
+    "sales_quote_line",
+    "sys_operation_log"
+  ],
+  "originalTables": 105,
+  "originalRefusalStatus": 1,
+  "expectedMarker": "A112_CONTEXT_CAS_REFUSAL",
+  "originalCommitAttempted": false,
+  "originalPidsAbsent": [
+    28755,
+    28708
+  ],
+  "completeOriginalPublicAndTestModelUnchanged": true,
+  "ownerSha256": "d9775b7863ab59b8839ac5afa9548d9aecd6f483d3f592156f408dcb3981d50a",
+  "claimIdentity": [
+    16777230,
+    147173530
+  ],
+  "privateDir": "/tmp/a220-r12-pg-failure-closure-private-02",
+  "originalJournalPins": {
+    "0005-wrong full balance version-error.json": "d4ce28693f7181c8f618dbe8d9cf2d6e87a24ccdb7a58a4ff17aa049c0734278",
+    "0003-initial.json": "310d75dfcceb64611fa8ade9cc2d3eb12d9ea89aced9fb62d963dbfdf291bcaa",
+    "0002-create-receipt.json": "0454e620b4cf74fa98c3dd9a42553f75166841338cfe2bae6760a80691f4fec1",
+    "0006-failure.json": "79945d0765bbbe86534450ed355c41e2e9fc2769c7bc30cf926a24f4af2f12ca",
+    "0004-wrong full balance version-intent.json": "c74690ca9454a1920f6a44a4385a47f9c7df5168db72fc41640f214ee3e562e2",
+    "0001-create-intent.json": "9eeac46df41db5e283c2670a0f861eab282c2e086a4e96cfc6b50e6a106aa583",
+    "0000-intent.json": "2c5e1beee20a7cdee9146646d26fe5b2ab48dd4b8d953cc133093f1426927b39"
+  },
+  "sql": {
+    "read": {
+      "sha256": "ad66b3f0fdf34c856c560af2cd1fba5653bbf4bfdb2338274726498693605364",
+      "bytes": 30301
+    },
+    "drop": {
+      "sha256": "f1542f95d540a2c6ae62a4c61097808efe66eb46e4a16a31df8fd2746be9d3ef",
+      "bytes": 47217
+    },
+    "after": {
+      "sha256": "86aa46c411c916640f41837c698a5f04a2ad48a2c566fc882a3e9fce7bac3f25",
+      "bytes": 26177
+    }
+  },
+  "builderSha256": "46c18c95e36db2d7e5075fd940e833df92cb50481d3a36222c066927d029c14d",
+  "mutationExecuted": false,
+  "noBusinessCleanupOrReplay": true
+}

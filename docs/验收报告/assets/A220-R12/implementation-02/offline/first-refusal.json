@@ -1,0 +1,9 @@
+{
+  "kind": "Observed initial direct contract refusal preserved",
+  "ok": false,
+  "phase": "actual source auth classification",
+  "violations": 1,
+  "reason": "POST transport target must resolve statically outside the auth helper",
+  "businessRunStarted": false,
+  "resolution": "Retained original options.method default interface; added mandatory exact persisted mutation intent/body/owned identity guard. No dynamic POST allowlist or auth classifier relaxation."
+}

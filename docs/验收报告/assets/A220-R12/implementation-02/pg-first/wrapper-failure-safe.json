@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "run": "1407385bb11742e485766c83f302fe3d",
+  "claimRetained": true,
+  "releaseConfirmed": false,
+  "evidenceFailureAfterRelease": false,
+  "childPid": 28755,
+  "childTerminal": true,
+  "noAutomaticRetryOrFixtureCleanup": true,
+  "privateDirectory": "/tmp/a220-r12-pg-wrapper-private-01"
+}

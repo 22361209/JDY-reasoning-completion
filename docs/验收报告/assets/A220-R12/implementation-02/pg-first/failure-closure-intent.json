@@ -1,0 +1,14 @@
+{
+  "run": "1407385bb11742e485766c83f302fe3d",
+  "planSha256": "37fceab3344cd356219d743c23a9be5c27a48b7b7191e016cde87a083f77445f",
+  "wrapperSha256": "99687b4b994647ea18f71e5abb419b7bd97926f55a6a871549574ff0075e42ac",
+  "reviewSha256": "9cb0663ce5ddaf7f5dc0b1ad15ceae048320e16a5d7540e3bbcc4eba35924a05",
+  "oldPidsAbsent": [
+    28755,
+    28708
+  ],
+  "testTables": 12,
+  "originalTables": 105,
+  "businessCleanupReplay": false,
+  "canonicalOriginalOwnerUnchanged": true
+}

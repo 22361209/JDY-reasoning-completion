@@ -1,0 +1,33 @@
+{
+  "ok": true,
+  "run": "1407385bb11742e485766c83f302fe3d",
+  "elapsedSeconds": 1.9546558340080082,
+  "newTestSchemaAbsent": true,
+  "testTablesRemoved": 12,
+  "all105PublicOriginalRowsAndMetadataUnchanged": true,
+  "originalTargetCleanupCommitAttempted": false,
+  "dropCommitReceiptVerified": true,
+  "remoteSqlTerminal": true,
+  "canonicalHeldUntilProof": true,
+  "originalFailurePreserved": true,
+  "resources": {
+    "containers": 8,
+    "volumes": 11,
+    "unchanged": true
+  },
+  "listeners": [
+    {
+      "port": 8080,
+      "pid": 94725,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend",
+      "startedAt": "Wed Oct  7 01:20:10 2026"
+    },
+    {
+      "port": 5173,
+      "pid": 95049,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+      "startedAt": "Wed Oct  7 01:20:19 2026"
+    }
+  ],
+  "noAutomaticReplay": true
+}

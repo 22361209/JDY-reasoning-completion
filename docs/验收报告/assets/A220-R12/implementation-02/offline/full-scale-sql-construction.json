@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "constructionOnly": true,
+  "noDatabaseExecution": true,
+  "modelBasis": "Full 105-table fixture/27 logs using actual log field shape and current lifecycle status states; not actual A112 runtime SQL",
+  "publicTables": 105,
+  "ownedRows": 56,
+  "actorLogs": 27,
+  "sqlBytes": 97578,
+  "limitBytes": 122880,
+  "modeledLogShapeBytes": 495,
+  "helperSha256": "9a25187b8645dbfc777415ce158bb69c80a174477638ccf0b64b199022efdc52"
+}

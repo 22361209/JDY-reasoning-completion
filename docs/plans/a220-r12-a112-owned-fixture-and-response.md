@@ -22,7 +22,7 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 
 ## 来源与当前状态
 
-唯一活动独立依赖 A220-R12，root 为源码、docs、Git、运行与 DB 唯一写者，既有两个代理只读并只写指定 /tmp review。不新建代理。原18包12/18；A220仍未验收，主提交9/10，标准full2/2，不能自动第三次。R12提交0/10，full0/0。用户批准的第二full已经实际运行：干净 HEAD 272d7d47，父5c16e44b2f09466f99f10de69cb26e61，2004.910447秒、exit1；97PASS/A112 FAIL/74未执行。父十项收尾全部通过，但保护基线仅覆盖共享权限/安全/admin身份，不能证明全部业务零残留。当前97PASS与先前必要97重合40，不能混计。
+唯一活动独立依赖 A220-R12，root 为源码、docs、Git、运行与 DB 唯一写者，既有两个代理只读并只写指定 /tmp review。不新建代理。原18包12/18；A220仍未验收，主提交9/10，标准full2/2，不能自动第三次。R12提交1/10，full0/0；第1检查点827b3235已保存。用户批准的第二full已经实际运行：干净 HEAD 272d7d47，父5c16e44b2f09466f99f10de69cb26e61，2004.910447秒、exit1；97PASS/A112 FAIL/74未执行。父十项收尾全部通过，但保护基线仅覆盖共享权限/安全/admin身份，不能证明全部业务零残留。当前97PASS与先前必要97重合40，不能混计。
 
 A112实际run b9cb4447-2668-45e1-abf3-681af58f7c68，独立结果SHA-256 1a9733f22a10a72b047bed22906893fa06d3e1858c060c8ef521f678b544ee27。报价XSBJ000004已按UUID删除并证明404；25已审核订单XSDD000817—000841及通知FHTZD000425缺少finally清理。脚本在滚动之前错误选中keyword为空但自有报价身份正确的GET响应，等待谓词仅检查method/path。不能把初始化请求、输入清空等未经记录的UI因果断言为根因。
 
@@ -30,7 +30,7 @@ A112实际run b9cb4447-2668-45e1-abf3-681af58f7c68，独立结果SHA-256 1a9733f
 
 ## 精确恢复已完成检查点
 
-2026-10-07：具体候选及执行器独立review成立，真实wrong余额版本CAS拒绝/完整ROLLBACK/一次COMMIT+完整回执读回均通过；该旧run54自有行归零，确证8预留解除，105其他原行及编号序列保持。共享余额元数据按明确补偿前进，不声称恢复未知旧metadata。27.543703秒/exit0，应用恢复后新鲜完整图仍等于COMMIT后原读回；原8容器11卷及指纹保持，当前backend94725/frontend95049。R12脚本修复/直接合同/新selected仍未运行，当前0/10，准备第1本地检查点；main9/10/full2/2和原18包12/18保持。报告：docs/验收报告/验收报告-A220-R12-第二全量失败与A112精确恢复检查点-20261007.md。
+2026-10-07：具体候选及执行器独立review成立，真实wrong余额版本CAS拒绝/完整ROLLBACK/一次COMMIT+完整回执读回均通过；该旧run54自有行归零，确证8预留解除，105其他原行及编号序列保持。共享余额元数据按明确补偿前进，不声称恢复未知旧metadata。27.543703秒/exit0，应用恢复后新鲜完整图仍等于COMMIT后原读回；原8容器11卷及指纹保持，当前backend94725/frontend95049。该段为第1检查点前的恢复快照；第1检查点827b3235已完成。main9/10/full2/2和原18包12/18保持。报告：docs/验收报告/验收报告-A220-R12-第二全量失败与A112精确恢复检查点-20261007.md。
 
 ## 目标、范围与产品价值
 
@@ -42,6 +42,20 @@ JDY仅用于业务术语与交互参考；本包以当前ERP的数据一致性�
 2. 旧通知存在真实预留，普通反审后历史仍阻止物理删除；不得放宽业务保护。准备事故专用精确owned graph CAS teardown：仅清除此run的确证头/行/库存事实，准确解除8单位预留；其他余额数量、业务行、原日志与共享身份保持。旧pre-A112余额元数据未冻结时不得声称还原其旧version/updated_at；以当前精确行及明确补偿后的版本/时间作为可审查结果，完整写出限制。若证明不足则保留原数据，独立标阻断，不强删。
 3. 写入前先停止并证明本项目注册应用调用者终结（不杀外来进程），核原8容器11卷、DB/Redis身份及canonical锁无遗留；保存完整私有恢复图与105表非自有基线/表拓扑，独立review具体事务。wrong-CAS拒绝、同一完整图ROLLBACK后不变、一次COMMIT、精确删除回执及新鲜after/原数据比较，未知COMMIT保留证据且禁止自动再写。仅停止/恢复既有注册应用，不重置容器/库。
 4. 后续A112保留CREATE意图、完整UUID/系统单号回执、AUDIT终结、请求/浏览器物理闭合；异常或未知写入不能继续清理或标成功。选择已有隔离/自有夹具可复用点后冻结最小设计；完整自有业务恢复必须含报价、25订单、通知、精确库存事实和受影响余额。不会绕过物理删除历史守卫。共享helper需要新入口时仅精确登记，不扩权限或任意导入。
+
+## 新脚本最小实现冻结（第1检查点后）
+
+采用专用全新ADMIN actor和既有server request fence，不关闭父suite principal、不新建业务账套。第一次明确登录后冻结105表摘要/metadata与唯一库存余额；浏览器复用该已登记cookie，不再登录或替换API会话。Node写入沿原options.method默认接口，但必须先经本包新增精确mutation intent守卫：pending CREATE/AUDIT、POST、具体固定family/已返回单号、完整body一致，随后原fetch完整body/回执。现有auth静态分类只证明其既定层级，动态route安全由上述实际守卫及直接合同承担；不扩动态POST白名单、不变auth分类器。
+
+所有CREATE意图与完整返回UUID即时保全，AUDIT终态及完整头/行冻结。browser原请求/body与late launch原promise保留，finally分别尽力关闭browser、drain、CLOSE_AND_DRAIN；任意未知UI写入/请求/提交不能清理或PASS。业务SQL按确证UUID和完整PG行摘要锁内CAS清理报价、25订单、通知及唯一RESERVE，补偿8预留并前进version/timestamp；合法三类编号增长保留不回退。所有actor日志（包括初始LOGIN）先完整保全、业务SQL不删日志，再交既有actor.cleanup精确关闭；105非自有原行与最新余额/编号再次确认。报价清理改为与完整业务图同一原子事务的UUID/身份/完整行/精确删除计数与新鲜图零证明：fence关闭后不再发DELETE/GET，不把未请求的404写成证据。
+
+PG针对性合同仅在新a112_contract随机schema测试同一真实生成器（仅固定测试表qualifier替换，public metadata/digest表达式保持），覆盖完整wrong-CAS/外部引用/ROLLBACK/一次COMMIT和原105表保护；无业务API，不冒充新的25订单/全部UI验收。全新测试schema以真实OID/owner/表/行CAS和RESTRICT清理。真实标准selected仍只A112一次，独立结果与父完整收尾通过才可验收R12。
+
+## 新脚本验证状态（实现检查点）
+
+新helper/main独立静态review及离线28项通过。PG首次1407385b实际0.750828秒/exit1：wrong余额版本精确CAS拒绝/status1被合同错误期待3，target cleanup COMMIT未尝试；原FAIL/unknown不改。随机12表/schema经独立review、完整初值metadata/owner/冻结行与原105行CAS后RESTRICT精确收束，1.954656秒，原锁释放。仅修本diff退出码3→1、精确错误首行/signalnull/fresh全图检查不放宽；修后72b653d6实际3.485179秒/exit0、8项PASS，7模型行零/8补偿、号码metadata保持、原105表完整前后读保护、schema移除与canonical释放均真实通过，独立实际终审PASS。105表前后读与12模型表锁内CAS的边界明确；不冒充新业务UI或标准父十闭包。
+
+完整规模仅模型构造（105表/56owned/27按当前日志形状），SQL97578字节小于122880限制，无DB执行，不宣称实际A112生成SQL。来源/原FAIL/收束/修后PG/review41件已归档implementation-02。本包已第1检查点827b3235/1提交，正在保存第2/10源码检查点。新标准selected仅A112一次仍未运行，full2/2/主9/10/原18包12/18保持；不重复已过的28离线合同。
 
 ## 验收与运行预算
 

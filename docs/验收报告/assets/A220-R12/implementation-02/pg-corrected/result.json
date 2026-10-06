@@ -1,0 +1,42 @@
+{
+  "ok": true,
+  "run": "72b653d6bac14b7487db6773085462b4",
+  "plan": {
+    "kind": "A112 generated cleanup SQL real PostgreSQL contract",
+    "scriptSha256": "c95d221a001985af24a5bf4f691cd461713b50b8b7efd5724a37da3d3b738e8a",
+    "helperSha256": "9a25187b8645dbfc777415ce158bb69c80a174477638ccf0b64b199022efdc52",
+    "mutationScope": "Fresh a112_contract_<random> schema only; all 105 original public tables read and protected",
+    "checks": [
+      "empty own set keeps protected sentinels",
+      "wrong complete balance version CAS refuses",
+      "changed complete owned row CAS refuses",
+      "external exact UUID reference refuses",
+      "complete ROLLBACK preserves full graph and metadata",
+      "one COMMIT removes seven exact test rows and compensates eight reservation units with metadata advancement",
+      "numbering and all original/public rows preserved",
+      "fresh schema exact metadata/rows CAS and RESTRICT teardown"
+    ],
+    "transport": "existing controlled psql -c, each UTF8 <120KiB; no stdin, credentials, auth/production changes",
+    "budget": {
+      "full": 0,
+      "selected": 0
+    },
+    "automaticRetry": false
+  },
+  "checks": [
+    "empty owned set preserves original protected sentinel",
+    "wrong full balance version",
+    "wrong complete owned row",
+    "external exact owned UUID",
+    "complete generated ROLLBACK unchanged",
+    "one COMMIT exact graph absent and reservation compensated",
+    "all 105 original public tables unchanged",
+    "exact owned schema removed and public preserved"
+  ],
+  "created": true,
+  "commitAttempted": true,
+  "removed": true,
+  "unknown": false,
+  "originalTables": 105,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a112-pg-72b653d6bac14b7487db6773085462b4"
+}

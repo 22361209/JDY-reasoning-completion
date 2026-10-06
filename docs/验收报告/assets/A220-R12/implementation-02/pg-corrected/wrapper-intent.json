@@ -1,0 +1,35 @@
+{
+  "run": "72b653d6bac14b7487db6773085462b4",
+  "baseHead": "827b3235d8694de9f2c020f4945c50ccb2a97858",
+  "pins": {
+    "scripts/a112-owned-fixture-pg-contract.mjs": "c95d221a001985af24a5bf4f691cd461713b50b8b7efd5724a37da3d3b738e8a",
+    "scripts/helpers/a112-owned-fixture.mjs": "9a25187b8645dbfc777415ce158bb69c80a174477638ccf0b64b199022efdc52",
+    "scripts/a112-table-core-scroll-regression.mjs": "1f8ec364f3a4fd86fbdb12edcd39f27b27f731c5f087158b44304cea8fc68724",
+    "scripts/helpers/regression-preflight.mjs": "5646d4641a6af881e9a56247703f1566e6cabc4ed7c550d54f49b7e339a5c488",
+    "scripts/a112-owned-fixture-contract.mjs": "36bf053edc946d6777ac08d76c5174910d611d9848eb8329f3de8b8704ee69a0",
+    "docs/12-当前批次验收清单.md": "f12dfea19304f3c7359c1037c499017a56a49c146c355b42980c2258ed647330"
+  },
+  "reviewPins": {
+    "/tmp/a220-r12-pg-contract-review.md": "9bade9cb9f601a4fb84657de09e9e156932fc217f2cbedb04759723b04741367",
+    "/tmp/a220-r12-pg-wrapper-review.md": "7d00a70acafa8e36220decca86c1f49413f890b94a45935a5c8e701c42a7eaff"
+  },
+  "nodePath": "/opt/homebrew/Cellar/node/26.5.1/bin/node",
+  "nodeSha256": "84db1fd4614aca4dd5317f06694a5c42f38597c0efd743de509041bf32daadbc",
+  "claimSourceSha256": "e4f5bcf58db0e5ea93a594ccef59ebd56ff0e109fce3da79c8924a5d8ff00ae8",
+  "runtimeProofSha256": "977c9454064dbf74dda1201e465f5e39683eda325088b6804d1cdd6cc87774b2",
+  "beforeListeners": [
+    {
+      "port": 8080,
+      "pid": 94725,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend",
+      "startedAt": "Wed Oct  7 01:20:10 2026"
+    },
+    {
+      "port": 5173,
+      "pid": 95049,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend",
+      "startedAt": "Wed Oct  7 01:20:19 2026"
+    }
+  ],
+  "newStandardFullOrSelected": false
+}

@@ -1,0 +1,34 @@
+{
+  "ok": false,
+  "run": "1407385bb11742e485766c83f302fe3d",
+  "plan": {
+    "kind": "A112 generated cleanup SQL real PostgreSQL contract",
+    "scriptSha256": "b358385340180e2ccb3180d03043b8d70d99f05f8b755d602cf36fd96989b755",
+    "helperSha256": "9a25187b8645dbfc777415ce158bb69c80a174477638ccf0b64b199022efdc52",
+    "mutationScope": "Fresh a112_contract_<random> schema only; all 105 original public tables read and protected",
+    "checks": [
+      "empty own set keeps protected sentinels",
+      "wrong complete balance version CAS refuses",
+      "changed complete owned row CAS refuses",
+      "external exact UUID reference refuses",
+      "complete ROLLBACK preserves full graph and metadata",
+      "one COMMIT removes seven exact test rows and compensates eight reservation units with metadata advancement",
+      "numbering and all original/public rows preserved",
+      "fresh schema exact metadata/rows CAS and RESTRICT teardown"
+    ],
+    "transport": "existing controlled psql -c, each UTF8 <120KiB; no stdin, credentials, auth/production changes",
+    "budget": {
+      "full": 0,
+      "selected": 0
+    },
+    "automaticRetry": false
+  },
+  "checks": [
+    "empty owned set preserves original protected sentinel"
+  ],
+  "created": true,
+  "commitAttempted": false,
+  "removed": false,
+  "unknown": true,
+  "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a112-pg-1407385bb11742e485766c83f302fe3d"
+}

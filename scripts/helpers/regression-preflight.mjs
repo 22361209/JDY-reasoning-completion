@@ -54,6 +54,7 @@ const isProhibitedDynamicExecutionModule = (specifier) => (
   prohibitedDynamicExecutionModules.has(String(specifier || "").replace(/^node:/, ""))
 );
 const approvedRegressionLocalModulePaths = new Set([
+  "scripts/helpers/a112-owned-fixture.mjs",
   "scripts/helpers/a58-owned-user-fixture.mjs",
   "scripts/helpers/regression-artifact-secret-detection.mjs",
   "scripts/helpers/a119-owned-account-snapshot.mjs",
@@ -81,6 +82,7 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/validate-regression-manifest.mjs"
 ]);
 const restrictedRegressionLocalModuleImporters = new Map([
+  ["scripts/helpers/a112-owned-fixture.mjs", new Set(["scripts/a112-table-core-scroll-regression.mjs"])],
   ["scripts/helpers/a58-owned-user-fixture.mjs", new Set(["scripts/a58-user-management-regression.mjs"])],
   ["scripts/helpers/regression-artifact-secret-detection.mjs", new Set([
     "scripts/a58-user-management-regression.mjs", "scripts/helpers/regression-artifact-safety.mjs"

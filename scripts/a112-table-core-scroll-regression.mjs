@@ -1,9 +1,13 @@
 import { chromium } from "playwright";
 import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
 import path from "node:path";
-import { installApiSession, loginAsAdmin } from "./helpers/regression-auth.mjs";
+import { createIsolatedAdminSessionFixture } from "./helpers/regression-auth.mjs";
 import { addEntryLineBelow } from "./helpers/entry-table-actions.mjs";
+import { matchesA112ListResponse, assertA112MutationIntent, createA112OperationTracker, createA112RequestLifecycle, createA112OwnedFixture } from "./helpers/a112-owned-fixture.mjs";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const screenshotDir = path.join(rootDir, "verification/playwright");
@@ -25,6 +29,12 @@ const seededOrderNos = [];
 const quoteFixture = { creationAttempted: false, id: null, billNo: null, marker: quoteMarker };
 const screenshots = [];
 const listResponses = [];
+const privateDirectory = path.join(tmpdir(), `jdy-a112-${runId}`);
+const operations = createA112OperationTracker();
+let actor, fixture, apiCookie, lastApiReceipt, privateIndex = 0, unknownWrite = false, clientsClosed = false;
+const requestLifecycle = createA112RequestLifecycle({ operations, onUnknownWrite: () => {
+  unknownWrite = true; fixture?.markUnknown();
+} });
 let browser;
 let page;
 let failure;
@@ -53,24 +63,45 @@ function generatedBillNo(row, prefix, label) {
   return value;
 }
 
-async function api(pathname, options = {}) {
-  const response = await fetch(`${apiBase}${pathname}`, {
-    method: options.method ?? "POST",
-    headers: options.body ? { "Content-Type": "application/json" } : undefined,
-    body: options.body ? JSON.stringify(options.body) : undefined
-  });
-  const text = await response.text();
-  const data = text ? JSON.parse(text) : {};
-  if (!response.ok) {
-    throw new Error(`${options.method ?? "POST"} ${pathname} failed ${response.status}: ${text}`);
+function persist(stage, state) {
+  mkdirSync(privateDirectory, { recursive: true, mode: 0o700 });
+  writeFileSync(path.join(privateDirectory, `${String(privateIndex++).padStart(4, '0')}-${stage}.json`),
+    JSON.stringify(state, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+}
+
+function sql(statement) {
+  assert(Buffer.byteLength(statement, 'utf8') < 120 * 1024, 'A112 guarded SQL limit exceeded');
+  try {
+    return execFileSync('docker', ['exec', 'jdy-erp-postgres', 'psql', '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', '-U', 'jdy', '-d', 'jdy_erp', '-c', statement],
+      { encoding: 'utf8', stdio: ['ignore','pipe','pipe'], maxBuffer: 32 * 1024 * 1024 }).trim();
+  } catch (error) {
+    persist('sql-failure', { name: error.name, status: error.status, signal: error.signal, stderr: String(error.stderr ?? '') });
+    throw new Error('A112 guarded SQL failed; private recovery retained');
   }
-  return data;
+}
+
+async function api(pathname, options = {}) {
+  const method = options.method ?? 'POST';
+  assertA112MutationIntent({ pathname,method,body:options.body,intentIndex:options.intentIndex,state:fixture.state() });
+  assert(!unknownWrite && apiCookie, 'A112 mutation transport has no proven session');
+  try {
+    return await operations.bounded((async () => {
+      const response = await fetch(`${apiBase}${pathname}`, {
+        method, headers: { 'Content-Type': 'application/json', Cookie: apiCookie }, body: options.body ? JSON.stringify(options.body) : undefined
+      });
+      const text = await response.text();
+      const data = text ? JSON.parse(text) : {};
+      lastApiReceipt = { status: response.status, bodyFinished: true, data };
+      persist('api-receipt', { pathname, ...lastApiReceipt });
+      assert(response.ok, `A112 ${pathname} returned HTTP ${response.status}; private receipt retained`);
+      return data;
+    })());
+  } catch (error) { unknownWrite = true; fixture.markUnknown(); throw error; }
 }
 
 async function seed() {
   quoteFixture.creationAttempted = true;
-  const savedQuote = await api("/api/sales-quotes/draft", {
-    body: {
+  const quoteBody = {
       billNo: null,
       customerCode: "KH-001",
       billDate,
@@ -79,8 +110,10 @@ async function seed() {
       ownerName: "本地管理员",
       remark: quoteMarker,
       lines: [{ productCode: "CP-001", warehouseCode: "CK-001", qty: 1, unitPrice: 86, taxRate: 13, lineRemark: quoteMarker }]
-    }
-  });
+    };
+  const quoteIntent = fixture.createIntent('quote', quoteBody);
+  const savedQuote = await api("/api/sales-quotes/draft", { body: quoteBody, intentIndex:quoteIntent });
+  fixture.created(quoteIntent, lastApiReceipt);
   // Register the returned identity before validation, so later failures still
   // retain the exact cleanup/recovery evidence. Never recover ownership by prefix.
   quoteFixture.id = savedQuote?.id ?? null;
@@ -94,8 +127,7 @@ async function seed() {
           { productCode: "PJ-014", warehouseCode: "CK-002", qty: 3, unitPrice: 12, taxRate: 13, lineRemark: "A112 line 2", planDeliveryDate: "2026-07-07" }
         ]
       : [{ productCode: "CP-001", warehouseCode: "CK-001", qty: index + 1, unitPrice: 86, taxRate: 13, lineRemark: `A112 flex row ${index + 1}`, planDeliveryDate: "2026-07-06" }];
-    const savedOrder = await api("/api/sales-orders/draft", {
-      body: {
+    const orderBody = {
         billNo: null,
         customerCode: "KH-001",
         billDate,
@@ -103,15 +135,18 @@ async function seed() {
         ownerName: "本地管理员",
         remark: listKeyword,
         lines
-      }
-    });
+      };
+    const orderIntent = fixture.createIntent('order', orderBody);
+    const savedOrder = await api("/api/sales-orders/draft", { body: orderBody, intentIndex:orderIntent });
+    const ownedOrder = fixture.created(orderIntent, lastApiReceipt);
     const generatedNo = generatedBillNo(savedOrder, "XSDD", `A112 sales order ${index + 1}`);
-    await api(`/api/sales-orders/${encodeURIComponent(generatedNo)}/audit`);
     seededOrderNos.push(generatedNo);
+    const auditIntent = fixture.auditIntent(ownedOrder);
+    await api(`/api/sales-orders/${encodeURIComponent(generatedNo)}/audit`, { intentIndex:auditIntent });
+    fixture.audited(auditIntent, lastApiReceipt);
   }
   [orderNo] = seededOrderNos;
-  const savedNotice = await api("/api/delivery-notices/draft", {
-    body: {
+  const noticeBody = {
       billNo: null,
       sourceOrderNo: orderNo,
       customerCode: "KH-001",
@@ -122,48 +157,19 @@ async function seed() {
       lines: [
         { productCode: "CP-001", warehouseCode: "CK-001", sourceOrderNo: orderNo, sourceLineNo: 1, qty: 8, unitPrice: 86, taxRate: 13, lineRemark: "A112 stock line", planDeliveryDate: "2026-07-06" }
       ]
-    }
-  });
+    };
+  const noticeIntent = fixture.createIntent('notice', noticeBody);
+  const savedNotice = await api("/api/delivery-notices/draft", { body: noticeBody, intentIndex:noticeIntent });
+  const ownedNotice = fixture.created(noticeIntent, lastApiReceipt);
   noticeNo = generatedBillNo(savedNotice, "FHTZD", "A112 delivery notice");
-  await api(`/api/delivery-notices/${encodeURIComponent(noticeNo)}/audit`);
+  const auditIntent = fixture.auditIntent(ownedNotice);
+  await api(`/api/delivery-notices/${encodeURIComponent(noticeNo)}/audit`, { intentIndex:auditIntent });
+  fixture.audited(auditIntent, lastApiReceipt);
 }
 
-async function cleanupQuote() {
-  if (!quoteFixture.creationAttempted) return { ok: true, created: false };
-  const evidence = { ok: false, creationAttempted: true, id: quoteFixture.id, billNo: quoteFixture.billNo };
-  result.quoteCleanup = evidence;
-  assert(
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(quoteFixture.id ?? "")
-      && /^XSBJ\d{6}$/.test(quoteFixture.billNo ?? ""),
-    "A112 quote creation outcome has no proven UUID/billNo; refuse to adopt or delete an unknown row"
-  );
-  const pathname = `/api/sales-quotes/${encodeURIComponent(quoteFixture.billNo)}`;
-  const detail = await api(pathname, { method: "GET" });
-  const document = detail.document;
-  assert(
-    document?.id === quoteFixture.id && document?.billNo === quoteFixture.billNo
-      && document?.remark === quoteMarker && document?.customerCode === "KH-001"
-      && document?.status === "DRAFT",
-    `A112 quote cleanup identity or draft state drifted; refuse deletion: ${JSON.stringify(document)}`
-  );
-  evidence.created = true;
-  evidence.identityVerified = true;
-  const deleted = await api(pathname, { method: "DELETE" });
-  evidence.deleted = deleted;
-  assert(deleted.id === quoteFixture.id && deleted.billNo === quoteFixture.billNo,
-    `A112 quote deletion must return the exact owned identity: ${JSON.stringify(deleted)}`);
-  const residue = await fetch(`${apiBase}${pathname}`, { method: "GET" });
-  await residue.text();
-  evidence.absenceStatus = residue.status;
-  assert(residue.status === 404, `A112 quote cleanup must prove absence, got HTTP ${residue.status}`);
-  evidence.ok = true;
-  return evidence;
-}
-
-async function listResponseAfter(listKey, action) {
+async function listResponseAfter(listKey, action, expected = null) {
   const [response] = await Promise.all([
-    page.waitForResponse((candidate) => candidate.request().method() === "GET"
-      && new URL(candidate.url()).pathname === `/api/lists/${listKey}`),
+    page.waitForResponse((candidate) => matchesA112ListResponse(candidate, listKey, expected)),
     action()
   ]);
   const url = new URL(response.url());
@@ -183,7 +189,7 @@ async function listResponseAfter(listKey, action) {
 
 async function queryOwnedRow(listKey, billNo, id = null) {
   await page.getByTestId("list-keyword").fill(billNo);
-  const evidence = await listResponseAfter(listKey, () => page.getByTestId("list-query").click());
+  const evidence = await listResponseAfter(listKey, () => page.getByTestId("list-query").click(), { keyword: billNo, view: 'header' });
   assert(evidence.query.keyword === billNo && evidence.query.view === "header"
     && evidence.total === 1 && evidence.rows.length === 1
     && evidence.rows[0].billNo === billNo && (!id || evidence.rows[0].id === id),
@@ -353,12 +359,29 @@ async function dragBillNoWidth(page, deltaX) {
 }
 
 try {
-  await installApiSession(apiBase);
+  assert(/^[0-9a-f]{32}$/.test(process.env.JDY_REGRESSION_RUN_ID ?? ''), 'A112 requires the standard controlled suite');
+  actor = createIsolatedAdminSessionFixture(apiBase, { label: 'a112', autoManageRequestFence: true });
+  apiCookie = await operations.bounded(actor.login());
+  fixture = createA112OwnedFixture({ sql, runId, actor, persist });
+  result.fixtureBaseline = fixture.prepare();
   await seed();
-  browser = await chromium.launch({ headless: true });
-  page = await browser.newPage({ viewport: tableViewport });
+  await operations.bounded(chromium.launch({ headless: true }).then(value => { browser = value; return value; }));
+  const context = await operations.bounded(browser.newContext({ viewport: tableViewport }));
+  context.on('request', request => {
+    const url = new URL(request.url());
+    if (['http://127.0.0.1:5173','http://127.0.0.1:8080'].includes(url.origin) && url.pathname.startsWith('/api/')) {
+      if (!['GET','HEAD'].includes(request.method())) { unknownWrite = true; fixture.markUnknown(); }
+      requestLifecycle.start(request, { method: request.method(), pathname: url.pathname, settled: false });
+    }
+  });
+  context.on('requestfailed', request => requestLifecycle.failed(request));
+  context.on('response', response => requestLifecycle.response(response.request(), response.status(), () => response.finished()));
+  const cookieSeparator = apiCookie.indexOf('=');
+  assert(cookieSeparator > 0, 'A112 session cookie is malformed');
+  await operations.bounded(context.addCookies([{ name:apiCookie.slice(0,cookieSeparator), value:apiCookie.slice(cookieSeparator+1),
+    url:frontendUrl, httpOnly:true, sameSite:'Lax' }]));
+  page = await operations.bounded(context.newPage());
   await page.goto(frontendUrl, { waitUntil: "networkidle" });
-  await loginAsAdmin(page);
   await page.evaluate(() => {
     localStorage.setItem("jdy:list-columns:v3:sales-order-form-list:header", JSON.stringify([
       { field: "status", width: 100, visible: true },
@@ -590,23 +613,48 @@ try {
   failure = error;
   result.error = String(error?.stack ?? error);
 } finally {
+  const cleanupFailures = [];
+  const recordCleanupFailure = error => { cleanupFailures.push(String(error?.stack ?? error)); failure ??= error; };
   try {
-    result.quoteCleanup = await cleanupQuote();
-  } catch (error) {
-    result.quoteCleanup = { ...result.quoteCleanup, ok: false, error: String(error?.stack ?? error) };
-    failure ??= error;
-  }
+    // A timed-out launch retains its original promise and assigns its eventual
+    // browser handle. Drain that work before deciding there is nothing to close.
+    await operations.drain();
+  } catch (error) { recordCleanupFailure(error); }
   try {
-    await browser?.close();
+    if (browser) { await operations.bounded(browser.close()); assert(!browser.isConnected(), 'A112 browser remains connected'); }
+    clientsClosed = operations.state().pending === 0 && (!browser || !browser.isConnected());
+  } catch (error) { recordCleanupFailure(error); }
+  try {
+    result.operationClosure = await operations.drain();
+    clientsClosed = operations.state().pending === 0 && (!browser || !browser.isConnected());
+    result.browserRequests = requestLifecycle.evidence();
+  } catch (error) { recordCleanupFailure(error); }
+  try {
+    result.requestFence = actor ? await operations.bounded(actor.closeAndDrainRequestFence()) : null;
+  } catch (error) { recordCleanupFailure(error); }
+  try {
+    assert(cleanupFailures.length === 0, 'A112 physical closure failed; retain business graph');
+    assert(!unknownWrite, 'A112 unknown mutation outcome prevents teardown');
+    if (fixture) {
+      result.fixtureCleanup = fixture.cleanup({ clientsClosed, operationsPending: operations.state().pending, fence:result.requestFence });
+      result.quoteCleanup = { ok: true, id: quoteFixture.id, billNo: quoteFixture.billNo, exactOwnedGraphAbsent: true };
+    }
+    if (actor) {
+      assert(!fixture || result.fixtureCleanup?.ok, 'A112 actor cannot close before its business graph');
+      result.actorCleanup = await operations.bounded(actor.cleanup());
+      assert(result.actorCleanup.closed === true, 'A112 owned actor did not close');
+      if (fixture) result.originalStateClosure = fixture.verifyAfterActorCleanup();
+    }
   } catch (error) {
-    result.browserCleanupError = String(error?.stack ?? error);
-    failure ??= error;
+    recordCleanupFailure(error);
   }
+  if (cleanupFailures.length) result.cleanupError = cleanupFailures.join('\n');
+  result.fixture = fixture?.evidence() ?? null;
   result.orderNo = orderNo;
   result.noticeNo = noticeNo;
   result.seededOrderNos = seededOrderNos;
   result.finishedAt = new Date().toISOString();
-  result.ok = !failure && result.quoteCleanup.ok;
+  result.ok = !failure && result.fixtureCleanup?.ok === true && result.originalStateClosure?.ok === true;
   await writeFile(runResultPath, `${JSON.stringify(result, null, 2)}\n`);
   if (result.ok) await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);
   console.log(JSON.stringify({
@@ -616,7 +664,7 @@ try {
     resultPath: result.resultPath,
     quoteFixture,
     quoteCleanup: result.quoteCleanup,
-    error: result.error ?? result.browserCleanupError ?? null,
+    error: result.error ?? result.cleanupError ?? null,
     screenshots
   }, null, 2));
 }
