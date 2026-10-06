@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "archiveFilesBeforeReceipt": 34,
+  "sourceAssets": 32,
+  "sourceCopies": 31,
+  "auxiliaryEvidenceFiles": 2,
+  "unchangedReferences": 16,
+  "byteAndShaMatches": true,
+  "genericAndAvailableExactSecretFindings": 0,
+  "currentDocsScanned": 6,
+  "indexSha256": "b83d2b28777d065aaea07eaebf81f9e5539eee2dd989bf87e5bc925502940cc4",
+  "finalReportGovernanceReviewSha256": "8d60131ca750d46f339371eb86e1d41afef4dd4dfa4d2f857719e1024af6154a",
+  "docsGovernanceSha256": "aac987442071cbfda4c98b50dec5dfb52d92b074938df0e61db9146e84e30b51",
+  "selectedActualPass": true,
+  "offlineChecks": 78,
+  "unchangedPgChecks": 13,
+  "standardFullRunsUsed": 2,
+  "newStandardFull": false,
+  "originalFailuresPreserved": true,
+  "rawPrivateMaterialCopied": false
+}
