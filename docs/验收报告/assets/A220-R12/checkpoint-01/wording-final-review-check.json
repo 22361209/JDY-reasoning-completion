@@ -1,0 +1,17 @@
+{
+  "ok": true,
+  "kind": "One report wording correction and independent final review supplement; unchanged prior checks retained",
+  "checkedAt": "2026-10-06T17:30:22.344Z",
+  "report": {
+    "path": "docs/验收报告/验收报告-A220-R12-第二全量失败与A112精确恢复检查点-20261007.md",
+    "sha256": "f4604ef3bda23f306ef0596b05010f497e77a082991df7011d691a68f8d634c0",
+    "bytes": 7310
+  },
+  "review": {
+    "path": "checkpoint-final-review.md",
+    "sha256": "910c037d7bf0010afe487553656a789f8d93ea43f230925d96e23f5c36a8ebaa",
+    "bytes": 8330
+  },
+  "unchangedEarlierPins": 61,
+  "sensitiveFindings": 0
+}

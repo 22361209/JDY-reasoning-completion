@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "kind": "Observed actual final docs governance result after new contract-format fixes",
+  "command": [
+    "node",
+    "scripts/docs-governance-check.mjs"
+  ],
+  "observedAt": "2026-10-06T17:26:21.475658+00:00",
+  "exitCode": 0,
+  "result": {
+    "ok": true,
+    "currentDocCount": 40,
+    "taskState": "active",
+    "reportCount": 294,
+    "reportFileListSha256": "24b3f17b38e86fcb20501ba28e1f298100cabe2c60114c3f9a73d467f627abeb"
+  },
+  "checkerSha256": "7a6b7a3f3412b529f4cd2d0fadaf195d38a87d7721ca899272b0380e26189deb",
+  "originalRefusalPreservedInCheckpoint": true
+}

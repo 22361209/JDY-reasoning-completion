@@ -1,6 +1,6 @@
 ---
-reportCount: 293
-reportFileListSha256: 38b7e2a4d0812d0d7164d89ddfeca7e484025cb7c3d37252be2e98386a4ef5df
+reportCount: 294
+reportFileListSha256: 24b3f17b38e86fcb20501ba28e1f298100cabe2c60114c3f9a73d467f627abeb
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 38b7e2a4d0812d0d7164d89ddfeca7e484025cb7c3d37252be2e98386a
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R12 第二全量失败与A112精确恢复检查点](验收报告-A220-R12-第二全量失败与A112精确恢复检查点-20261007.md)：full2/2仍FAIL，旧run54自有行/8预留精确恢复及105其他原行保持；脚本修复与新selected待验收。
 
 - [A223-R1 用户管理验证身份与阶段诊断最终验收](验收报告-A223-R1-用户管理验证身份与阶段诊断最终验收-20261006.md)：三次精确恢复和同源13断言/4图承接，准备关闭和A220交接，额外full仍待确认。
 

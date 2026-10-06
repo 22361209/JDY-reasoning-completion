@@ -1,0 +1,256 @@
+{
+  "ok": true,
+  "taskId": "A220",
+  "preparedAt": "2026-10-06T16:21:33.977045+00:00",
+  "baseHead": "272d7d47dee4be27319bc0fdba52f38b9a1cd6c2",
+  "planSha256": "94744c3ff78e0e7fda26c3968af3a264983900264959b5c447b429dd817469c0",
+  "necessaryScripts": [
+    "scripts/a100-purchase-direct-push-regression.mjs",
+    "scripts/a101-stock-alert-regression.mjs",
+    "scripts/a103-price-memory-regression.mjs",
+    "scripts/a104-document-lock-regression.mjs",
+    "scripts/a105-bill-lifecycle-regression.mjs",
+    "scripts/a108-delivery-notice-reservation-regression.mjs",
+    "scripts/a110-table-display-brand-regression.mjs",
+    "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+    "scripts/a114-production-plan-snapshot-regression.mjs",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a118-outsourcing-chain-regression.mjs",
+    "scripts/a119-account-set-switch-ui-regression.mjs",
+    "scripts/a119-full-isolation-regression.mjs",
+    "scripts/a126-sales-daily-usability-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a134-security-boundary-regression.mjs",
+    "scripts/a135-public-security-boundary-regression.mjs",
+    "scripts/a136-operation-log-actor-regression.mjs",
+    "scripts/a139-list-fail-closed-regression.mjs",
+    "scripts/a140-employee-financial-account-regression.mjs",
+    "scripts/a141-formal-settlement-regression.mjs",
+    "scripts/a142-sales-return-regression.mjs",
+    "scripts/a143-master-data-import-regression.mjs",
+    "scripts/a146-numbering-rule-closure-regression.mjs",
+    "scripts/a147-inventory-source-trace-migration-regression.mjs",
+    "scripts/a147-inventory-source-trace-regression.mjs",
+    "scripts/a148-inventory-movement-report-regression.mjs",
+    "scripts/a149-sales-report-regression.mjs",
+    "scripts/a151-material-scrap-backend-regression.mjs",
+    "scripts/a151-material-scrap-migration-regression.mjs",
+    "scripts/a152-material-scrap-ui-regression.mjs",
+    "scripts/a153-6e-closure-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a176-uat-defects-regression.mjs",
+    "scripts/a179-warehouse-selector-regression.mjs",
+    "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+    "scripts/a184-a166-usability-regression.mjs",
+    "scripts/a186-permission-masterdata-regression.mjs",
+    "scripts/a186-production-output-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a187-standard-document-header-remark-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a196-password-migration-regression.mjs",
+    "scripts/a196-password-security-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs",
+    "scripts/a199-backup-restore-regression.mjs",
+    "scripts/a20-entry-name-spec-paste-regression.mjs",
+    "scripts/a200-material-return-regression.mjs",
+    "scripts/a202-backup-location-regression.mjs",
+    "scripts/a211-product-master-usability-regression.mjs",
+    "scripts/a214-opening-activation-regression.mjs",
+    "scripts/a215-stock-count-baseline-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs",
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs",
+    "scripts/a219-purchase-return-replenishment-regression.mjs",
+    "scripts/a220-document-role-regression.mjs",
+    "scripts/a38-document-pdf-output-regression.mjs",
+    "scripts/a39-core-document-pdf-regression.mjs",
+    "scripts/a40-production-document-pdf-regression.mjs",
+    "scripts/a46-document-print-template-regression.mjs",
+    "scripts/a53-production-red-source-print-regression.mjs",
+    "scripts/a54-role-permission-matrix-regression.mjs",
+    "scripts/a55-permission-driven-ui-regression.mjs",
+    "scripts/a56-backend-permission-guard-regression.mjs",
+    "scripts/a59-formal-login-regression.mjs",
+    "scripts/a60-password-session-regression.mjs",
+    "scripts/a61-login-lock-audit-regression.mjs",
+    "scripts/a62-user-unlock-regression.mjs",
+    "scripts/a64-production-red-source-ui-regression.mjs",
+    "scripts/a67-cross-tab-session-regression.mjs",
+    "scripts/a68-single-active-session-regression.mjs",
+    "scripts/a69-security-settings-policy-regression.mjs",
+    "scripts/a70-session-timeout-settings-regression.mjs",
+    "scripts/a71-password-policy-settings-regression.mjs",
+    "scripts/a85-finance-posting-regression.mjs",
+    "scripts/a86-other-stock-in-regression.mjs",
+    "scripts/a87-other-stock-out-regression.mjs",
+    "scripts/a87-stock-transfer-regression.mjs",
+    "scripts/a88-stock-count-gain-regression.mjs",
+    "scripts/a88-stock-count-loss-regression.mjs",
+    "scripts/a88-stock-count-regression.mjs",
+    "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+    "scripts/a90-numbering-regression.mjs",
+    "scripts/a92-sales-document-fields-regression.mjs",
+    "scripts/a93-sales-out-source-selection-regression.mjs",
+    "scripts/a94-tax-amount-regression.mjs",
+    "scripts/a95-lifecycle-workbench-regression.mjs",
+    "scripts/a98-line-level-source-regression.mjs"
+  ],
+  "necessaryUnique": 97,
+  "fullGateRunsUsed": 1,
+  "fullGateRunsAllowed": 2,
+  "fullAttempt": 2,
+  "directEvidenceReviewed": true,
+  "directEvidencePins": [
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-02/a220-main-direct-evidence-applicability.md",
+      "sha256": "da470807835a7279ddd989d3f3375e71e66eaaecc821db749ffb83b68417fec3"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/backend-core-01/result.json",
+      "sha256": "1b34d6c7fcbda92dad933d28b0d1f54a31f26bcf8af07db7752f230ef514cc9f"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/backend-report-01/result.json",
+      "sha256": "dfe7cc6b61d14bca4a99c5a3c3e746eb68b0bf4b46eb3b28a01d9f6a70d6a917"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/migration-01/result.json",
+      "sha256": "7fbd68414dde47f31584ec71f7b7297ae6eb37f7ad91077255acfe6b8a7d376c"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/routes-01/result.json",
+      "sha256": "1bb7b174e77cd4bd77adaa859d604f6548c15590ac7600642f661e9d4ffdc007"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/http-current-coverage.json",
+      "sha256": "b675f54a6a9d725e372b6a4a9f06a0552f887984194a4bc933cab42733b44ff1"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/independent-02/gate-result.json",
+      "sha256": "8e35f31839c21e56f9ccda8a4d643f27d03b2ea27abb223b9c70190f2ae677d1"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/source-selector-02/gate-result.json",
+      "sha256": "9135a6ba37b0be563ed78ad73da157d51cb409e6483aa9b02305d1d581b5234b"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/scrap-source-wrapper-01/gate-result.json",
+      "sha256": "6cad11f33499faf39b121b06d7065621bd4020d4f82ab32e6f22bac95af23ef6"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/shared-document-01/gate-result.json",
+      "sha256": "3e356f5064ded510cd47cb22e39bd87498e3c64bb8d5a1558ce5eb9b917e15f4"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/shell-list-current-coverage.json",
+      "sha256": "b3c520ea4d5f4cfac00de796146435e8bcca01b1cd8e36b0742e81838eaebb58"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-01/frontend-build-06/gate-result.json",
+      "sha256": "78727473082f916939da443ca04f46d3fa1b38d4fce2ea40f61de029a2dc679f"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R1/final-acceptance-01/adoption-review.md",
+      "sha256": "3db0f25eeb04cc9912f922cc06281f49e8989cf4d4fd1b7c244b212ea1972f56"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/roles/result.json",
+      "sha256": "8ee957266d02f79def04b0b7f2e5394b1efc5bf1177b06ccca4bd9618cd4eed8"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/reviews/business-evidence-review.md",
+      "sha256": "16066153c41aabb45012643c651b7a10b94e9fdb65a2d6cad99e05a1f22c4370"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R5/acceptance-01/reviews/cleanup-evidence-review.md",
+      "sha256": "566686ad685e062d234e2cc0966b20e4df1fd5514c9f4de46aeb9cc835611c6a"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-04/v131-fix-review.md",
+      "sha256": "5ab50b52a4796875c841b05aaae669f5207b14d62ed455d5e4a61c90151006c3"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-04/v131-credit-applicability.md",
+      "sha256": "fe8e82a4ea0e9eb470cf2f05ad74c9d692651f1735292fb9a818e28f9c219747"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-04/v131-pg-result-review.md",
+      "sha256": "cf9c99ce4292000540372bc9650cc58a528bd6e15f1bd14288bcf8eafdf8516f"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-05/batch-05a2/independent-review.md",
+      "sha256": "99fd10b2e7e46867e9405463d3114150fea594fc061002d479bfaff6a48189bc"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-05/a217-diagnosis-and-fix-review.md",
+      "sha256": "c04d9b6b0313c25336b402db90c96651b3fa7e09887c6a70042347b2688dd693"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-05/projection-unit/result.json",
+      "sha256": "50aac70757a29a145dddec800c8d0dd819b1868976ed9fb4e6f0363f0017168e"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/checkpoint-06/isolation-contract-fix-review.md",
+      "sha256": "8c0dbc02fc76c7abeba2e6239e49d40e967cf2f1f9e7d010ee7ce3a57627595a"
+    },
+    {
+      "path": "verification/a220/final-full-prep/direct-quantity-applicability-review.md",
+      "sha256": "1f15f9b8e39a51b75c7e330793b23575950bc5e64a057b553b4af8fb22c51cd7"
+    },
+    {
+      "path": "verification/a220/final-full-prep/final-wrapper-runtime-review.md",
+      "sha256": "59fdd4b9295f724097b52679a4fe85a4ebfe166368c46d9e7eb1cd684a427d0e"
+    },
+    {
+      "path": "verification/a220/final-full-prep/a217-business-review.md",
+      "sha256": "ef7d2a042c2e6634c9b118770c57e74d7641f9e0eb6c6e8186022f30e3f7dbbf"
+    },
+    {
+      "path": "verification/a217/eaaa09ac34fd037b/result.json",
+      "sha256": "9eb2a21e0d512fbdc6aa8b5842ade714445adf75e94464d268dc0ef2cc736975"
+    }
+  ],
+  "historicalCoverage": {
+    "oldPlanSha256": "81dc95bfc7a0c49cf696a2c1694aa05b506490af3ad005741261231a4b3558ec",
+    "oldReadinessSha256": "f934522ef896091d73753fb77d899e3dd8596a19137c0ccfab1c0db95d4d1292",
+    "credited": 95,
+    "newlyPassed": 2,
+    "union": 97,
+    "batches": [
+      {
+        "id": "08b",
+        "runId": "495b9467d8204c07989d81aa968a2b57",
+        "parentSha256": "12b6c4b69d61343b7ace773cfb7c6f149451639561e0c9a726e4e24dbc2c444a",
+        "closureSha256": "cbd356a2ecf7b0724a12da0e98410f55a2d70431af7fddaff4370bc221f17351",
+        "scripts": [
+          "scripts/a119-full-isolation-regression.mjs",
+          "scripts/a140-employee-financial-account-regression.mjs"
+        ],
+        "reviewPath": "verification/a220/remaining-v10-batch-08b/independent-review.md",
+        "reviewSha256": "df39b98151c0f4ad284ea0b79239fe4a095d499282ebc5596f6f1c549cf3562c"
+      }
+    ]
+  },
+  "runWrapperSha256": "caedcb36aaad720b913cd239f268e7ced2799185b639776e0384a393763da66f",
+  "closeWrapperSha256": "e0646e9a69989df714dd3c70ea5d440dfc385d022be9660ad10adb1c43bb5bd1",
+  "independentConcreteReviewAccepted": true,
+  "reviewPins": [
+    {
+      "path": "verification/a220/second-full-prep/wrapper-review.md",
+      "sha256": "58307f0a62bf983a374b4566e47982db57881aa91bdb5433b3b8b118c86334d2"
+    },
+    {
+      "path": "verification/a220/second-full-prep/readiness-review.md",
+      "sha256": "30f814712a2b941693cc55b3da910a1b6b63a3a789ea51150d97fea69e8c20b3"
+    }
+  ],
+  "boundary": "Accepted concrete readiness/source applicability and static wrapper reviews; all172 actual not yet executed. First full FAIL preserved; second consumes quota2/2 at Popen. No automatic retry or third. Root fresh runtime, input pins and strictclean enforced before/after."
+}

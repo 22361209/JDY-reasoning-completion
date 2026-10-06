@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "recoveredAt": "2026-10-06T17:19:59.056735+00:00",
+  "incidentRunId": "b9cb4447-2668-45e1-abf3-681af58f7c68",
+  "negativeCASRefusedWithoutChanges": true,
+  "correctDryRunRolledBackWithoutChanges": true,
+  "exactOneCommittedTransaction": true,
+  "exactOwnedGraphAbsent": true,
+  "deletedRows": 54,
+  "protectedTableCount": 105,
+  "allOtherOriginalRowsAndNumberingSequencesUnchanged": true,
+  "specificBalanceCompensation": {
+    "id": "1acf9f50-1b5c-44d7-9041-8305e07ea0e2",
+    "reserved": -8,
+    "available": 8,
+    "onHand": 0,
+    "version": 1,
+    "updatedAt": "exact transaction_timestamp()",
+    "before": {
+      "qty_on_hand": 338561.0,
+      "qty_reserved": 883.0,
+      "qty_available": 337678.0,
+      "version": 1135
+    },
+    "after": {
+      "qty_on_hand": 338561.0,
+      "qty_reserved": 875.0,
+      "qty_available": 337686.0,
+      "version": 1136
+    }
+  },
+  "balanceUpdatedAtMatchesCommitTransactionInsideCAS": true,
+  "oldMetadataRestorationClaimed": false,
+  "otherDatabaseClients": 0,
+  "privateAfterReceiptSha256": "83305e05005a454f6f9f089f6c8a67cd171741ffbd290c472920fafba15004ed"
+}

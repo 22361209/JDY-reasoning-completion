@@ -1,0 +1,363 @@
+{
+  "taskId": "A220-R12",
+  "kind": "Second full failure origin and exact owned A112 incident recovery checkpoint; package not accepted",
+  "createdAt": "2026-10-06T17:22:47.996916+00:00",
+  "fullRunId": "5c16e44b2f09466f99f10de69cb26e61",
+  "fullPass": 97,
+  "fullFail": 1,
+  "unexecuted": 74,
+  "fullBudgetUsed": 2,
+  "fullBudgetAllowed": 2,
+  "mainCommitsUsed": 9,
+  "ownedIncidentRecoveryPassed": true,
+  "newA112AcceptanceRunStarted": false,
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/frozen-plan.json",
+      "source": "verification/a220/final-full-02/frozen-plan.json",
+      "sha256": "94744c3ff78e0e7fda26c3968af3a264983900264959b5c447b429dd817469c0",
+      "bytes": 187872
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/frozen-readiness.json",
+      "source": "verification/a220/final-full-02/frozen-readiness.json",
+      "sha256": "f4cca24bff60ffa188801a6d89488b468221b1b6f8bbdd94ccf6b7d92dcab906",
+      "bytes": 12623
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/frozen-task.md",
+      "source": "verification/a220/final-full-02/frozen-task.md",
+      "sha256": "89b7480d40ba5fd713c992f32fd0067265ac97d327425922aee2aefccb1bcbf2",
+      "bytes": 23220
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/intent.json",
+      "source": "verification/a220/final-full-02/intent.json",
+      "sha256": "65c8eaf7d2530d6df9aac9f9df70a4972e6ebf1361b01b2cdc7e1b5acc107e7e",
+      "bytes": 10789
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/process.json",
+      "source": "verification/a220/final-full-02/process.json",
+      "sha256": "73d5a61b6694b1d4fcd8817383c89fcdd84a7a84678c9d1c8ff2fbf7a3899bd2",
+      "bytes": 119
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/process-identity.json",
+      "source": "verification/a220/final-full-02/process-identity.json",
+      "sha256": "dc30ab3c35375890ab24e03b2a8b8496277b1fbbd72f783151fc60958f2ce19f",
+      "bytes": 104
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/terminal.json",
+      "source": "verification/a220/final-full-02/terminal.json",
+      "sha256": "e9a29d00992a941c0f15207f64b96bb9621b560ecef71ba3fb83b36243572fae",
+      "bytes": 173
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/runner-completion.json",
+      "source": "verification/a220/final-full-02/runner-completion.json",
+      "sha256": "ec94b41f3dd3ebb6f3108f4d9c6f19a1ca383b9ce0509a510e9bf0244fc080fe",
+      "bytes": 786
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/parent-result.json",
+      "source": "verification/a220/final-full-02/parent-result.json",
+      "sha256": "8c414b227b7c2e2ebca1539c9f998fad5bf86bf344b4900c37b1c5e4af566d1d",
+      "bytes": 397691
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/closure-review.json",
+      "source": "verification/a220/final-full-02/closure-review.json",
+      "sha256": "8a30fb2db81d99ef7ed8366de721964aed982b62cb708135c0385504e2ce06ef",
+      "bytes": 21638
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/runtime-before-safe.json",
+      "source": "verification/a220/final-full-02/runtime-before-safe.json",
+      "sha256": "e3b703b5fae47414b89cb3e4df5d0d8c0d34c1765291c5dc7a208e1579e2e6bf",
+      "bytes": 675
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/full-02/runtime-after-safe.json",
+      "source": "verification/a220/final-full-02/runtime-after-safe.json",
+      "sha256": "2c1fb9aab9141c964698736cdc8f4697a1c0264e134bed5adcbee4cfb9f7ebd5",
+      "bytes": 675
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a112/actual-failure.json",
+      "source": "verification/a112-b9cb4447-2668-45e1-abf3-681af58f7c68-result.json",
+      "sha256": "1a9733f22a10a72b047bed22906893fa06d3e1858c060c8ef521f678b544ee27",
+      "bytes": 25238
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/result.json",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/result.json",
+      "sha256": "e3a4f61f9457f60541bee379fd44d0005e76e45c578bc1975a621564a62fb980",
+      "bytes": 27171
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/created-user.png",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/created-user.png",
+      "sha256": "05488ccb53aa5a655d1b6e759af3f2699619e8a86006efbf42b470ed35a8bda3",
+      "bytes": 151912
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/created-user-dom.txt",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/created-user-dom.txt",
+      "sha256": "fe61daa228f0b71949677858fc9e4bb921654032cc7ceba93466b52e08ca7496",
+      "bytes": 4378
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/warehouse-management-denied.png",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/warehouse-management-denied.png",
+      "sha256": "8a6ab923977eb0e5973f54d8872c2208d3a9db3a901900034d57b60fa1990dbe",
+      "bytes": 75211
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/warehouse-management-denied-dom.txt",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/warehouse-management-denied-dom.txt",
+      "sha256": "71a010569def82e6662c1033bac135c8eb9f39b4564625e0ba475b7189c37b7b",
+      "bytes": 915
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/password-reset-confirmed.png",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/password-reset-confirmed.png",
+      "sha256": "99fe0346faf1b28ebf41c0ee8a373f739923d56396d3661395a58f1a1b25a43a",
+      "bytes": 155702
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/password-reset-confirmed-dom.txt",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/password-reset-confirmed-dom.txt",
+      "sha256": "7923eae63bf06bc6c89a6c63cf4136719a23f11f5dc5830ae31dc66c5e651d42",
+      "bytes": 4453
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/reset-employee-login.png",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/reset-employee-login.png",
+      "sha256": "3916d095ea676e907161d54706e5d5d4049f1115eb4ad5f4bb5de85997e25759",
+      "bytes": 97137
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/a58/reset-employee-login-dom.txt",
+      "source": "verification/a58/83703b57628f476194f1b4109671c050/reset-employee-login-dom.txt",
+      "sha256": "bcd18450834b7421de578f9a119bf423ad2ad053d731c41447980f53315fc216",
+      "bytes": 848
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/review/a220-second-full-actual-closure-review.md",
+      "source": "/tmp/a220-second-full-actual-closure-review.md",
+      "sha256": "556d8211231c00fd75c21fa7afc041818de445d21fa9133da7ae9b860ca28ee7",
+      "bytes": 10753
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/review/a220-full02-a58-visual-review.md",
+      "source": "/tmp/a220-full02-a58-visual-review.md",
+      "sha256": "4aa1c730f25a543d9c43bed81d67398e11fd9e3b9ed6a178382bd5b292428fab",
+      "bytes": 1430
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/review/a220-a112-response-selection-diagnosis.md",
+      "source": "/tmp/a220-a112-response-selection-diagnosis.md",
+      "sha256": "b9beb9af212102fdbff5d2bed5e7c7b595e51009833db7d316dddbe0b328c59a",
+      "bytes": 8263
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/review/a220-r12-fixture-design-review.md",
+      "source": "/tmp/a220-r12-fixture-design-review.md",
+      "sha256": "4581b256765c4f39026f32e6b7cc6df23bae1f95981e45a67dbe5d11a05ae73d",
+      "bytes": 14657
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/review/a220-r12-contract-review.md",
+      "source": "/tmp/a220-r12-contract-review.md",
+      "sha256": "42ae01d435578188b0be365b26c4772e3e106939f71caf3bf4c3e40768fd3b7f",
+      "bytes": 7784
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/review/a220-r12-recovery-evidence-review.md",
+      "source": "/tmp/a220-r12-recovery-evidence-review.md",
+      "sha256": "e3ea22ab7649540bfb6b74aeed4b0b2cfecf7fbfe8dae72b487d57f18e871c86",
+      "bytes": 11694
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/inspection-safe.json",
+      "source": "/tmp/a220-r12-incident-inspection-safe.json",
+      "sha256": "f8c4213bc323c390753c1668edc5b499211ef328b31d7b440283ffd70a70283a",
+      "bytes": 1227
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/executed-builder.py",
+      "source": "/tmp/a220-r12-build-incident-plan.py",
+      "sha256": "e82c125cde39bf00afe3f62a34ed88b3003513524155c1782639fcfcf2dc826c",
+      "bytes": 15577
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/executed-inspector.py",
+      "source": "/tmp/a220-r12-inspect.py",
+      "sha256": "d3c6d2666cecd3c64efa7b34f96953e03f018599695d46d754f322292f683b32",
+      "bytes": 8021
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/candidate-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/candidate-safe.json",
+      "sha256": "1af8d1741a17506232fb49ae419f7fe02c5739f375c8f7f7613e0abe79d6354e",
+      "bytes": 5939
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/canonical-release-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/canonical-release-safe.json",
+      "sha256": "93a046a952976cf67bf4d1199b2cad5a00d61d847693bf77da335ca5e37c7f21",
+      "bytes": 94
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/commit-intent.json",
+      "source": "verification/a220-r12/incident-recovery-01/commit-intent.json",
+      "sha256": "0dd69185156f8e10cbd86ccc456327e85a56605bb0bd88efc91297cb6fc5b796",
+      "bytes": 193
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/commit-terminal-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/commit-terminal-safe.json",
+      "sha256": "c0a5bff5900db3b01c13567f65619f686875c20b56ff4f31398054d0eef28869",
+      "bytes": 349
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/concrete-review.md",
+      "source": "verification/a220-r12/incident-recovery-01/concrete-review.md",
+      "sha256": "1cb775b3dd26e2079fc7d0b93fb83e8873321f50a7418d6f7efc58280c6b82a4",
+      "bytes": 6368
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/down-process.json",
+      "source": "verification/a220-r12/incident-recovery-01/down-process.json",
+      "sha256": "eccfcecabbf7c1f57cbfb99b78e79dac0848159d79f9df50cee8fc9569b41d60",
+      "bytes": 146
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/down-terminal.json",
+      "source": "verification/a220-r12/incident-recovery-01/down-terminal.json",
+      "sha256": "835250411209686851621bc532670bb7d4e1ac36eb78868cc7264d72b6f935ff",
+      "bytes": 155
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/executed-wrapper.py",
+      "source": "verification/a220-r12/incident-recovery-01/executed-wrapper.py",
+      "sha256": "2307c85077c477d845ee0c7dcb4e2734fa8f81baa213a4866d5231492227ad9c",
+      "bytes": 18911
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/executor-review.md",
+      "source": "verification/a220-r12/incident-recovery-01/executor-review.md",
+      "sha256": "5b4dd595e61ee4c8af31095295e006c781d43958a010cfb425aef7f88af0b60f",
+      "bytes": 11903
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/incident-creator-session-closure-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/incident-creator-session-closure-safe.json",
+      "sha256": "d855dfed89be701e48215c02c54cd1b022e3d2d37f762c8e5acd32923873efd6",
+      "bytes": 119
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/intent.json",
+      "source": "verification/a220-r12/incident-recovery-01/intent.json",
+      "sha256": "3e0ee6776c82ce840d3eacf064dc89e2bd9136c3c55a3c680883e2816080221d",
+      "bytes": 148304
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/post-runtime-readback-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/post-runtime-readback-safe.json",
+      "sha256": "86e04ed40689b15f46741608e280c2e1e3ca19f12dc6f5a2908037408cfcb0dc",
+      "bytes": 377
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/quiescence-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/quiescence-safe.json",
+      "sha256": "b8d8f580e2ffa347fb5fe6b22d06cdd9e9dcd4cf25d73609c9b082e8de96d460",
+      "bytes": 378
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/recovery-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/recovery-safe.json",
+      "sha256": "68b134885c45214d671fa10fdf0ded701982be3647e1bacba1c55bce92232973",
+      "bytes": 1128
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/result.json",
+      "source": "verification/a220-r12/incident-recovery-01/result.json",
+      "sha256": "2590676af62a305177c0a7fa65fc99e466e0362ac952280af7ccf45062e0b799",
+      "bytes": 583
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/rollback-intent.json",
+      "source": "verification/a220-r12/incident-recovery-01/rollback-intent.json",
+      "sha256": "d6464b0c80553b4a3df15347aa5c3513435cee8cf2f0a46488a07cc5cdef247a",
+      "bytes": 194
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/rollback-terminal-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/rollback-terminal-safe.json",
+      "sha256": "dfc1ca959dfd9e2bd081ebd1e65a01203f997c2c5b34196555e857c70a13dc01",
+      "bytes": 350
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/runtime-after-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/runtime-after-safe.json",
+      "sha256": "977c9454064dbf74dda1201e465f5e39683eda325088b6804d1cdd6cc87774b2",
+      "bytes": 1263
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/runtime-before-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/runtime-before-safe.json",
+      "sha256": "0716a066ae8d0b8bf5c803b32481a19a9fd508dbb2f7944658926bdbfdd4a2a3",
+      "bytes": 888
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/up-process.json",
+      "source": "verification/a220-r12/incident-recovery-01/up-process.json",
+      "sha256": "8f29c708ea6de9cae66235949e326321f800146a8a7a1179223e2809427236b3",
+      "bytes": 144
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/up-terminal.json",
+      "source": "verification/a220-r12/incident-recovery-01/up-terminal.json",
+      "sha256": "3dcebc6c945e0826c1ec619f888f0e87a3a1ec15a76b54eb9043c244d01b69a4",
+      "bytes": 155
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/wrong-intent.json",
+      "source": "verification/a220-r12/incident-recovery-01/wrong-intent.json",
+      "sha256": "93f6bd5f28d6fdaef102b31282c27bc1ac1cb329c2a1adcf5a22db626f8d4817",
+      "bytes": 194
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/recovery/wrong-terminal-safe.json",
+      "source": "verification/a220-r12/incident-recovery-01/wrong-terminal-safe.json",
+      "sha256": "f461b4380868e6d5d4c715df819a757d26199ddf1af3fc80c21b503b4d7afb2f",
+      "bytes": 349
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R12/checkpoint-01/review/incident-terminal-review.md",
+      "source": "/tmp/a220-r12-incident-terminal-review.md",
+      "sha256": "f0133dc657aaebb6fecf905ea8b2756c47bb46b7106d3b2a330922f21e32d370",
+      "bytes": 6902
+    }
+  ],
+  "references": [
+    {
+      "path": "docs/plans/erp-remediation-20261007-authorization.md",
+      "sha256": "62de77a2ae8334e0f8d22b2c61e9b1846764a046bf150ad294c2c2084a12e721",
+      "bytes": 2266
+    },
+    {
+      "path": "docs/archive/2026-10-07-A220-第二全量前冻结-任务包.md",
+      "sha256": "89b7480d40ba5fd713c992f32fd0067265ac97d327425922aee2aefccb1bcbf2",
+      "bytes": 23220
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e",
+      "bytes": 28640
+    }
+  ]
+}

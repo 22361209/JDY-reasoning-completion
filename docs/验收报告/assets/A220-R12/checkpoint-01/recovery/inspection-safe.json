@@ -1,0 +1,40 @@
+{
+  "capturedAt": "2026-10-06T17:08:46.796691+00:00",
+  "incidentRunId": "b9cb4447-2668-45e1-abf3-681af58f7c68",
+  "ownedCounts": {
+    "sales_order": 25,
+    "sales_order_line": 26,
+    "delivery_notice": 1,
+    "delivery_notice_line": 1,
+    "inv_stock_txn": 1
+  },
+  "orderUUIDReceipts": 25,
+  "noticeUUID": "52043145-8a0b-4c18-8d31-8c85d53fa646",
+  "allOwnedSameCreator": true,
+  "allHeaderAudited": true,
+  "headerRemarksMatch": true,
+  "lineCounts": 26,
+  "externalReferences": [],
+  "publicTables": 105,
+  "otherTenantSchemas": 0,
+  "reservation": {
+    "txn_type": "DELIVERY_NOTICE_RESERVE",
+    "source_bill_type": "DELIVERY_NOTICE",
+    "source_bill_id": "52043145-8a0b-4c18-8d31-8c85d53fa646",
+    "source_bill_line_id": "0d68b516-35e5-4d2f-831a-6b81b4f37f64",
+    "source_bill_no": "FHTZD000425",
+    "posting_action": "RESERVE",
+    "trace_quality": "EXACT",
+    "qty_delta": 0.0,
+    "reversal_of_txn_id": null
+  },
+  "balanceQuantity": {
+    "qty_on_hand": 338561.0,
+    "qty_available": 337678.0,
+    "qty_reserved": 883.0,
+    "version": 1135
+  },
+  "originalDockerResourcesUnchanged": true,
+  "snapshotSha256": "c83d7f0aa51bca4fa2b26f4346c53f5ccac9039f9b04ae4535dd47cd026e7a9b",
+  "mutationExecuted": false
+}

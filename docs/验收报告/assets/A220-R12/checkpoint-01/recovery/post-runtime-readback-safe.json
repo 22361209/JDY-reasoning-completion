@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "afterRuntimeFreshGraphContextMetadataProtectedStateEqualsCommittedReadback": true,
+  "ownedRows": 0,
+  "protectedTables": 105,
+  "balanceExactlyMatchesAcceptedCompensation": true,
+  "privateReceiptSha256": "83305e05005a454f6f9f089f6c8a67cd171741ffbd290c472920fafba15004ed",
+  "sqlSha256": "2b156e26b8f4ecc3f07f9ef639d9706713aec3b595c75bff787d4ec842628ca4"
+}

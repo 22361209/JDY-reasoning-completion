@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "kind": "Only new contract-format, refusal-history and report-index delta; earlier 59 unchanged pins retained",
+  "checkedAt": "2026-10-06T17:26:21.454Z",
+  "baseArchiveCheckSha256": "5d49a2cc016ab27f0b95503199a33084d4d595b75d3fea97a354b2add31dabc7",
+  "baseFiles": 62,
+  "changedFiles": 3,
+  "addedFiles": 1,
+  "sensitiveFindings": 0,
+  "pins": [
+    {
+      "path": "docs/12-当前批次验收清单.md",
+      "sha256": "2e59ab7f41cdfd002b6a78b9cc962bb0bb18467dcb4a2329827c8c88c934b687",
+      "bytes": 8363
+    },
+    {
+      "path": "docs/plans/a220-r12-a112-owned-fixture-and-response.md",
+      "sha256": "82084268d9e85751e19a3607e9900b223313ab634ad5f0ef0b3cfb994e4d7b33",
+      "bytes": 8366
+    },
+    {
+      "path": "docs/验收报告/验收报告-A220-R12-第二全量失败与A112精确恢复检查点-20261007.md",
+      "sha256": "a043de763ebddc6d5bdd7a6ae7bcfd0f4dd6ef72c59f05b16b835f9c03101639",
+      "bytes": 7293
+    },
+    {
+      "path": "docs/验收报告/README.md",
+      "sha256": "b02f1f1181abd49c53ef54e666c73a9be3f3b154999451a734e8d10f4d7c4293",
+      "bytes": 31150
+    }
+  ]
+}

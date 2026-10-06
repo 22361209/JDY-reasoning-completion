@@ -1,0 +1,148 @@
+{
+  "taskId": "A220-R12",
+  "kind": "Exact A112 second-full owned fixture compensation candidate",
+  "incidentRunId": "b9cb4447-2668-45e1-abf3-681af58f7c68",
+  "parentRunId": "5c16e44b2f09466f99f10de69cb26e61",
+  "privateDir": "/tmp/a220-r12-recovery-plan-private-04",
+  "privateSnapshotSha256": "c83d7f0aa51bca4fa2b26f4346c53f5ccac9039f9b04ae4535dd47cd026e7a9b",
+  "sources": {
+    "child": "1a9733f22a10a72b047bed22906893fa06d3e1858c060c8ef521f678b544ee27",
+    "parent": "8c414b227b7c2e2ebca1539c9f998fad5bf86bf344b4900c37b1c5e4af566d1d",
+    "closure": "8a30fb2db81d99ef7ed8366de721964aed982b62cb708135c0385504e2ce06ef"
+  },
+  "creatorDisabled": true,
+  "ordersBoundByActualListUUIDs": 25,
+  "noticeIdentity": "returned exact billNo + unique batch remark + exact suite creator + source order/line + one exact RESERVE in child interval",
+  "ownedUUIDs": {
+    "sales_order": [
+      "027cc3d5-91f5-41a3-91d5-b785402733df",
+      "8eaef6b0-3a25-460e-a5c7-20e3d2be2d17",
+      "91e39142-3bfe-4dd7-875e-a41f0f90afd7",
+      "bd53c902-9bda-4d55-bea7-77b8b06c171c",
+      "4418f674-d7ce-460a-a3c1-764dee7d39ef",
+      "7d31292f-fad6-4558-835a-ec6874266902",
+      "28c26e83-8d29-4fbb-8254-c640de392730",
+      "964a3b73-3575-4369-8ecd-fdc83591b1c2",
+      "55304459-b239-4958-b907-847ada45a96c",
+      "454bfe3f-fcb4-42da-a205-c889d2b75f45",
+      "ffad9b88-bd4b-4597-87e4-d9b2b7a4e7eb",
+      "372e5835-46f7-4a25-a12e-bf66d34d7b9e",
+      "71a1371c-4c09-4e23-b8a7-2b7941d0f2e5",
+      "fad8277e-e7a3-44af-a187-f0ce6ff88ed1",
+      "c226415d-a8c5-438a-b71d-2514b35d0797",
+      "7c49ddbd-4463-4b66-b91b-2f996135c8c1",
+      "d751cc31-0118-46ab-911c-ad0d9b289387",
+      "3cd2f6bd-01f8-42dc-9e49-878fd3c18650",
+      "48da6a9b-0f6c-4518-93e5-90f70044480c",
+      "32d69698-a818-428e-a8ab-443b278b1427",
+      "aa410b0d-3c48-46ba-a255-849159bf0e55",
+      "897d2638-c11b-4329-b1a0-07193057c33d",
+      "5c82d05a-d85b-4304-9538-b1d79daf32d2",
+      "19bf318d-9962-4de5-adfd-f944dca49ba9",
+      "3992e45a-9d3e-4ef3-a507-c47c6bfcaaec"
+    ],
+    "sales_order_line": [
+      "17579ba4-7b5d-4400-ad98-11ccac573152",
+      "1f1c6d6c-b82f-45a4-9bae-57ca6b8e1b64",
+      "20facfb5-e1dc-4a1d-a85f-801888f5df82",
+      "2b3d7981-ac02-4857-9eb4-da2386c22da4",
+      "3333b90a-75a0-4b42-9ef7-630900bfd217",
+      "348f1843-1a5b-4e72-a91f-7c629142654e",
+      "3c63c6a6-3214-4c85-8450-fe480062a0b0",
+      "3eed81cb-aa68-4de3-8d8b-1804bb07a88c",
+      "42c384a2-5f71-428c-aba0-a9b195d44d82",
+      "4ef41a78-da6a-4517-886b-b324bc132412",
+      "5ea4203e-7fef-4561-b23f-f2081add5fe4",
+      "7246227c-59c7-40be-97b6-fbde520cc49f",
+      "74f1ff05-d8e4-4961-b0ec-52e343cb630a",
+      "779b3f13-383d-4715-bcbe-a4904538160b",
+      "9c3fbfd9-be1e-4075-92d9-7dde023092b2",
+      "9ff513aa-f26c-4fbd-92fd-eb5b7548a4fd",
+      "a0105774-039e-414a-adbb-a23415f209a2",
+      "aa9e41f2-310d-474f-9212-147b256fa894",
+      "b4104c67-4dc0-403c-8177-dc0bc6e6d0f6",
+      "c381d271-4a01-4afd-80ba-32e979662918",
+      "c3b4dc5c-737e-46e5-8cd5-93dd59ef4a36",
+      "dd2b26cb-28a1-47c1-bcd2-36827b484e1b",
+      "f1eb61b5-242c-4527-a159-958900b707eb",
+      "f4378cae-b9bb-4d8d-bdbf-1f2e56fe1c78",
+      "f606128d-256b-4531-b62f-3271ba0a4ac1",
+      "f676694b-68ae-47fe-99ca-c9602bf4d1ed"
+    ],
+    "delivery_notice": [
+      "52043145-8a0b-4c18-8d31-8c85d53fa646"
+    ],
+    "delivery_notice_line": [
+      "0d68b516-35e5-4d2f-831a-6b81b4f37f64"
+    ],
+    "inv_stock_txn": [
+      "60e5344e-037f-4621-b2fe-21c364a20a3e"
+    ]
+  },
+  "ownedCounts": {
+    "sales_order": 25,
+    "sales_order_line": 26,
+    "delivery_notice": 1,
+    "delivery_notice_line": 1,
+    "inv_stock_txn": 1
+  },
+  "noticeBillNo": "FHTZD000425",
+  "externalReferences": 0,
+  "recursiveOriginalRowReferencesAbsent": true,
+  "originalTables": 105,
+  "originalRowsProtectedExceptPreciselyCompensatedBalance": true,
+  "balanceDelta": {
+    "id": "1acf9f50-1b5c-44d7-9041-8305e07ea0e2",
+    "reserved": -8,
+    "available": 8,
+    "onHand": 0,
+    "version": 1,
+    "updatedAt": "exact transaction_timestamp()",
+    "before": {
+      "qty_on_hand": 338561.0,
+      "qty_reserved": 883.0,
+      "qty_available": 337678.0,
+      "version": 1135
+    },
+    "after": {
+      "qty_on_hand": 338561.0,
+      "qty_reserved": 875.0,
+      "qty_available": 337686.0,
+      "version": 1136
+    }
+  },
+  "sequencePolicy": "all current numbering rows preserved; no rollback/reuse",
+  "oldMetadataLimit": "No pre-A112 balance metadata snapshot: do not claim old version/updated_at restoration. This one controlled compensation advances metadata, other fields unchanged.",
+  "targetTablesHaveNoDeleteSideEffects": true,
+  "targetBalanceHasNoUpdateSideEffects": true,
+  "processRequirement": "all registered application processes and sessions closed; canonical exclusive suite claim; fresh exact graph/context/hashes equal plan after stop",
+  "builderSha256": "e82c125cde39bf00afe3f62a34ed88b3003513524155c1782639fcfcf2dc826c",
+  "inspectorSha256": "d3c6d2666cecd3c64efa7b34f96953e03f018599695d46d754f322292f683b32",
+  "negativeCAS": "same real CAS with only expected shared balance.version changed from 1135 to 1136",
+  "receiptAfterTransactionTerminal": true,
+  "metadataCASWithinTransaction": true,
+  "sql": {
+    "fresh": {
+      "sha256": "2b156e26b8f4ecc3f07f9ef639d9706713aec3b595c75bff787d4ec842628ca4",
+      "bytes": 28589
+    },
+    "after": {
+      "sha256": "2b156e26b8f4ecc3f07f9ef639d9706713aec3b595c75bff787d4ec842628ca4",
+      "bytes": 28589
+    },
+    "wrong": {
+      "sha256": "e4dc7a4e1ea8b8b115f50522e7d1df239c43d6004f56df9cbef071da54f4d49d",
+      "bytes": 698325
+    },
+    "rollback": {
+      "sha256": "7ae0b59dbc442675333293b1308b92b0e98a9f9bb516f311195876f7540f9fd6",
+      "bytes": 698471
+    },
+    "commit": {
+      "sha256": "5359a29fb9aa33d30be0fdf333fdcf06827542ed2dc844937608c6bd2d586c97",
+      "bytes": 698467
+    }
+  },
+  "safeToExecute": false,
+  "mutationExecuted": false
+}

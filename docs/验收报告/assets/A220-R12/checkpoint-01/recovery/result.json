@@ -1,0 +1,19 @@
+{
+  "taskId": "A220-R12",
+  "ok": true,
+  "startedAt": "2026-10-06T17:19:54.066219+00:00",
+  "finishedAt": "2026-10-06T17:20:22.304545+00:00",
+  "elapsedSeconds": 27.54370270902291,
+  "commitAttempted": true,
+  "commitTransportTerminalReceived": true,
+  "commitReceiptVerified": true,
+  "completeRecoveryVerified": true,
+  "outcomeUnknown": false,
+  "appOperationUnknown": false,
+  "remotePsqlTerminalConfirmed": true,
+  "applicationsRestored": true,
+  "runtimeVerified": true,
+  "canonicalClaimRetained": false,
+  "standardFullRunsUsed": 2,
+  "originalFullFailurePreserved": true
+}

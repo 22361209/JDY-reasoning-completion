@@ -1,0 +1,9 @@
+{
+  "finishedAt": "2026-10-06T17:19:57.518593+00:00",
+  "exitCode": 0,
+  "remoteTerminal": true,
+  "expectedExactCASRefusal": false,
+  "commitTransportTerminalReceived": false,
+  "stdoutSha256": "ca6028b53970fb2e4fd9e7d49752571d637c90267b9c1aed822ae3a4f25b8f7b",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
