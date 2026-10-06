@@ -1,0 +1,15 @@
+{
+  "startedAt": "2026-10-06T06:15:59.032673+00:00",
+  "argv": [
+    "node",
+    "scripts/legacy-backup-material-return-contract.mjs"
+  ],
+  "pins": {
+    "scripts/helpers/legacy-backup-material-return-compatibility.mjs": "46cb470511ed1366c220fc7e212da0d8687652abe391380ede5a99d9e213dc30",
+    "scripts/legacy-backup-material-return-contract.mjs": "59ac518964ba4f2116fe01b88dd158f785e0e7271cff6a5fb06f55e0d44ee9c9",
+    "scripts/legacy-backup-material-return-pg-contract.mjs": "b33b8613100f5ddb27da5beaa778bc37601c9b6d501669490cfdf37f4a68e899",
+    "backend/src/main/resources/db/migration/V131__document_action_permissions.sql": "971405c7ec012b28a7f98c59336f075361eb537e66e3bd71f0cf3e021d309013"
+  },
+  "taskId": "A220",
+  "kind": "offline-no-database"
+}

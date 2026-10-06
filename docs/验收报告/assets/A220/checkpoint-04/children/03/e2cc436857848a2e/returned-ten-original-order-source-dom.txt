@@ -1,0 +1,365 @@
+- heading "采购入库单" [level=2]
+- text: 草稿
+- button "新增"
+- button "保存"
+- button "审核" [disabled]
+- button "反审核" [disabled]
+- button "作废" [disabled]
+- button "选源单"
+- button "删除" [disabled]
+- button "引出" [disabled]
+- button "打印" [disabled]
+- text: 有未保存改动 新单据将在首次保存时生成编号 币种
+- combobox "币种":
+  - option "人民币 / CNY" [selected]
+  - option "美元 / USD"
+- text: 供应商编码
+- textbox "供应商编码 整列表选择": A219-e2cc436857848a2e-SUP
+- button "整列表选择": ...
+- text: 供应商名称
+- textbox "供应商名称": A219-e2cc436857848a2e供应商
+- text: 业务日期
+- textbox "业务日期": 2026-10-06
+- text: 单据编号
+- textbox "单据编号"
+- text: 部门
+- textbox "部门": 采购部
+- text: 录入人
+- textbox "录入人": 隔离回归系统管理员 a219_main_admin
+- text: 单据备注
+- textbox "单据备注"
+- button "列设置"
+- table:
+  - rowgroup:
+    - row "序号 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库批量填充 仓库过滤 数量 数量批量填充 数量过滤 单价 单价过滤 含税单价 含税单价过滤 税率% 税率%过滤 金额 金额过滤 税额 税额过滤 含税金额 含税金额过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库批量填充 仓库过滤":
+        - text: 仓库
+        - button "仓库批量填充"
+        - button "仓库过滤"
+      - columnheader "数量 数量批量填充 数量过滤":
+        - text: 数量
+        - button "数量批量填充"
+        - button "数量过滤"
+      - columnheader "单价 单价过滤":
+        - text: 单价
+        - button "单价过滤"
+      - columnheader "含税单价 含税单价过滤":
+        - text: 含税单价
+        - button "含税单价过滤"
+      - columnheader "税率% 税率%过滤":
+        - text: 税率%
+        - button "税率%过滤"
+      - columnheader "金额 金额过滤":
+        - text: 金额
+        - button "金额过滤"
+      - columnheader "税额 税额过滤":
+        - text: 税额
+        - button "税额过滤"
+      - columnheader "含税金额 含税金额过滤":
+        - text: 含税金额
+        - button "含税金额过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 整列表选择 整列表选择 0 0 0.00 13 0.00 0.00 0.00":
+      - cell "1"
+      - cell "整列表选择":
+        - textbox
+        - button "整列表选择": ...
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "整列表选择":
+        - textbox
+        - button "整列表选择": ...
+      - cell "0":
+        - textbox: "0"
+      - cell "0":
+        - textbox: "0"
+      - cell "0.00"
+      - cell "13":
+        - textbox: "13"
+      - cell "0.00"
+      - cell "0.00"
+      - cell "0.00"
+      - cell:
+        - textbox
+- table:
+  - rowgroup:
+    - row "合计 0 0.00 0.00 0.00":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "0"
+      - cell
+      - cell
+      - cell
+      - cell "0.00"
+      - cell "0.00"
+      - cell "0.00"
+      - cell
+- heading "选择采购订单" [level=3]
+- paragraph: A219-e2cc436857848a2e-SUP A219-e2cc436857848a2e供应商 已审核且有可继续入库数量的采购订单明细，包含已生效退货恢复的额度；历史待复核退货暂不释放额度。
+- textbox "供应商/商品/订单号": CGDD000001
+- button "查询"
+- button "列设置"
+- strong: 0 行已选
+- table:
+  - rowgroup:
+    - row "采购订单 采购订单过滤 行号 行号过滤 供应商名称 供应商名称过滤 单据日期 单据日期过滤 币种 币种过滤 预计交期 预计交期过滤 物料编码 物料编码过滤 供应商物料编码 供应商物料编码过滤 物料名称 物料名称过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库过滤 订单数量 订单数量过滤 订单净已入库 订单净已入库过滤 可继续入库 可继续入库过滤 累计入库 累计入库过滤 已审核退货 已审核退货过滤 实际净入库 实际净入库过滤 历史待复核退货 历史待复核退货过滤 单价 单价过滤 含税金额 含税金额过滤 行备注 行备注过滤":
+      - columnheader:
+        - checkbox
+      - columnheader "采购订单 采购订单过滤":
+        - text: 采购订单
+        - button "采购订单过滤"
+      - columnheader "行号 行号过滤":
+        - text: 行号
+        - button "行号过滤"
+      - columnheader "供应商名称 供应商名称过滤":
+        - text: 供应商名称
+        - button "供应商名称过滤"
+      - columnheader "单据日期 单据日期过滤":
+        - text: 单据日期
+        - button "单据日期过滤"
+      - columnheader "币种 币种过滤":
+        - text: 币种
+        - button "币种过滤"
+      - columnheader "预计交期 预计交期过滤":
+        - text: 预计交期
+        - button "预计交期过滤"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "供应商物料编码 供应商物料编码过滤":
+        - text: 供应商物料编码
+        - button "供应商物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库过滤":
+        - text: 仓库
+        - button "仓库过滤"
+      - columnheader "订单数量 订单数量过滤":
+        - text: 订单数量
+        - button "订单数量过滤"
+      - columnheader "订单净已入库 订单净已入库过滤":
+        - text: 订单净已入库
+        - button "订单净已入库过滤"
+      - columnheader "可继续入库 可继续入库过滤":
+        - text: 可继续入库
+        - button "可继续入库过滤"
+      - columnheader "累计入库 累计入库过滤":
+        - text: 累计入库
+        - button "累计入库过滤"
+      - columnheader "已审核退货 已审核退货过滤":
+        - text: 已审核退货
+        - button "已审核退货过滤"
+      - columnheader "实际净入库 实际净入库过滤":
+        - text: 实际净入库
+        - button "实际净入库过滤"
+      - columnheader "历史待复核退货 历史待复核退货过滤":
+        - text: 历史待复核退货
+        - button "历史待复核退货过滤"
+      - columnheader "单价 单价过滤":
+        - text: 单价
+        - button "单价过滤"
+      - columnheader "含税金额 含税金额过滤":
+        - text: 含税金额
+        - button "含税金额过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - 'row "CGDD000001 #1 A219-e2cc436857848a2e-SUP A219-e2cc436857848a2e供应商 2026-10-06 CNY - A219-e2cc436857848a2e-MAT - A219-e2cc436857848a2e采购补齐物料 PCS - - CK-001 100 90 10 100 10 90 0 10.00 1000.00 A219-e2cc436857848a2e-order"':
+      - cell:
+        - checkbox
+      - cell "CGDD000001"
+      - cell "#1"
+      - cell "A219-e2cc436857848a2e-SUP A219-e2cc436857848a2e供应商"
+      - cell "2026-10-06"
+      - cell "CNY"
+      - cell "-"
+      - cell "A219-e2cc436857848a2e-MAT"
+      - cell "-"
+      - cell "A219-e2cc436857848a2e采购补齐物料"
+      - cell "PCS"
+      - cell "-"
+      - cell "-"
+      - cell "CK-001"
+      - cell "100"
+      - cell "90"
+      - cell "10"
+      - cell "100"
+      - cell "10"
+      - cell "90"
+      - cell "0"
+      - cell "10.00"
+      - cell "1000.00"
+      - cell "A219-e2cc436857848a2e-order"
+- text: 当前明细：1 行 已选：0 行 可继续入库合计：10 已选数量：0 含税金额合计：1000.00 共 1 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 / 1 页
+- button "下一页" [disabled]
+- button "取消"
+- button "确定"
+purchase-in-source-selector-dialog:
+- heading "选择采购订单" [level=3]
+- paragraph: A219-e2cc436857848a2e-SUP A219-e2cc436857848a2e供应商 已审核且有可继续入库数量的采购订单明细，包含已生效退货恢复的额度；历史待复核退货暂不释放额度。
+- textbox "供应商/商品/订单号": CGDD000001
+- button "查询"
+- button "列设置"
+- strong: 0 行已选
+- table:
+  - rowgroup:
+    - row "采购订单 采购订单过滤 行号 行号过滤 供应商名称 供应商名称过滤 单据日期 单据日期过滤 币种 币种过滤 预计交期 预计交期过滤 物料编码 物料编码过滤 供应商物料编码 供应商物料编码过滤 物料名称 物料名称过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库过滤 订单数量 订单数量过滤 订单净已入库 订单净已入库过滤 可继续入库 可继续入库过滤 累计入库 累计入库过滤 已审核退货 已审核退货过滤 实际净入库 实际净入库过滤 历史待复核退货 历史待复核退货过滤 单价 单价过滤 含税金额 含税金额过滤 行备注 行备注过滤":
+      - columnheader:
+        - checkbox
+      - columnheader "采购订单 采购订单过滤":
+        - text: 采购订单
+        - button "采购订单过滤"
+      - columnheader "行号 行号过滤":
+        - text: 行号
+        - button "行号过滤"
+      - columnheader "供应商名称 供应商名称过滤":
+        - text: 供应商名称
+        - button "供应商名称过滤"
+      - columnheader "单据日期 单据日期过滤":
+        - text: 单据日期
+        - button "单据日期过滤"
+      - columnheader "币种 币种过滤":
+        - text: 币种
+        - button "币种过滤"
+      - columnheader "预计交期 预计交期过滤":
+        - text: 预计交期
+        - button "预计交期过滤"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "供应商物料编码 供应商物料编码过滤":
+        - text: 供应商物料编码
+        - button "供应商物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库过滤":
+        - text: 仓库
+        - button "仓库过滤"
+      - columnheader "订单数量 订单数量过滤":
+        - text: 订单数量
+        - button "订单数量过滤"
+      - columnheader "订单净已入库 订单净已入库过滤":
+        - text: 订单净已入库
+        - button "订单净已入库过滤"
+      - columnheader "可继续入库 可继续入库过滤":
+        - text: 可继续入库
+        - button "可继续入库过滤"
+      - columnheader "累计入库 累计入库过滤":
+        - text: 累计入库
+        - button "累计入库过滤"
+      - columnheader "已审核退货 已审核退货过滤":
+        - text: 已审核退货
+        - button "已审核退货过滤"
+      - columnheader "实际净入库 实际净入库过滤":
+        - text: 实际净入库
+        - button "实际净入库过滤"
+      - columnheader "历史待复核退货 历史待复核退货过滤":
+        - text: 历史待复核退货
+        - button "历史待复核退货过滤"
+      - columnheader "单价 单价过滤":
+        - text: 单价
+        - button "单价过滤"
+      - columnheader "含税金额 含税金额过滤":
+        - text: 含税金额
+        - button "含税金额过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - 'row "CGDD000001 #1 A219-e2cc436857848a2e-SUP A219-e2cc436857848a2e供应商 2026-10-06 CNY - A219-e2cc436857848a2e-MAT - A219-e2cc436857848a2e采购补齐物料 PCS - - CK-001 100 90 10 100 10 90 0 10.00 1000.00 A219-e2cc436857848a2e-order"':
+      - cell:
+        - checkbox
+      - cell "CGDD000001"
+      - cell "#1"
+      - cell "A219-e2cc436857848a2e-SUP A219-e2cc436857848a2e供应商"
+      - cell "2026-10-06"
+      - cell "CNY"
+      - cell "-"
+      - cell "A219-e2cc436857848a2e-MAT"
+      - cell "-"
+      - cell "A219-e2cc436857848a2e采购补齐物料"
+      - cell "PCS"
+      - cell "-"
+      - cell "-"
+      - cell "CK-001"
+      - cell "100"
+      - cell "90"
+      - cell "10"
+      - cell "100"
+      - cell "10"
+      - cell "90"
+      - cell "0"
+      - cell "10.00"
+      - cell "1000.00"
+      - cell "A219-e2cc436857848a2e-order"
+- text: 当前明细：1 行 已选：0 行 可继续入库合计：10 已选数量：0 含税金额合计：1000.00 共 1 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 / 1 页
+- button "下一页" [disabled]
+- button "取消"
+- button "确定"

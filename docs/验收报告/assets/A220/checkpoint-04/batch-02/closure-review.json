@@ -1,0 +1,127 @@
+{
+  "taskId": "A220",
+  "batchId": "02",
+  "runId": "c8f215a4ae1641b98c92c8e021f487e1",
+  "planSha256": "487e576c34d243355e2dcb19ff51322dbc4e9c9b78be707272696924377cbd2f",
+  "baseHead": "39f51af5e707ca5ddd238fe06ea7072a7fbe5b91",
+  "checkedAt": "2026-10-06T05:25:04.929990+00:00",
+  "parentResultPath": "verification/regression-tier-area-sales-selected-11-4fdb0c06d8bffa39-latest.json",
+  "parentResultSHA": "31d937afe08ddd63776555b80c76584e1aed9b2d5db5f4d89891c86caba69bdd",
+  "wrapperExitCode": 0,
+  "elapsedSeconds": 301.344636,
+  "expected": 11,
+  "passed": [
+    "scripts/a20-entry-name-spec-paste-regression.mjs",
+    "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+    "scripts/a92-sales-document-fields-regression.mjs",
+    "scripts/a98-line-level-source-regression.mjs",
+    "scripts/a100-purchase-direct-push-regression.mjs",
+    "scripts/a103-price-memory-regression.mjs",
+    "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+    "scripts/a126-sales-daily-usability-regression.mjs",
+    "scripts/a149-sales-report-regression.mjs",
+    "scripts/a186-selector-bom-regression.mjs",
+    "scripts/a198-database-pagination-regression.mjs"
+  ],
+  "failed": [],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a92-sales-document-fields-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a98-line-level-source-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a100-purchase-direct-push-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a149-sales-report-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": true,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

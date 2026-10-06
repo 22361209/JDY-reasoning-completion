@@ -1,0 +1,31 @@
+{
+  "parentRunId": "c6a5d8e23607454e939a95da41352092",
+  "childRun": "A202-ff3c0c3c857a",
+  "assertions": 11,
+  "assertionLabels": [
+    "匿名读取位置拒绝",
+    "匿名修改位置拒绝",
+    "仓库角色读取位置拒绝",
+    "仓库角色修改位置拒绝",
+    "无效目录显示错误且不改变设置",
+    "页面保存到持久平台设置",
+    "位置变更记录真实操作员和目录",
+    "刷新页面后回读默认位置",
+    "重新加载恢复已保存值",
+    "备份位置原设置整行或原始无行状态精确还原",
+    "测试设置归还且无测试身份引用"
+  ],
+  "ok": true,
+  "cleanup": true,
+  "settingRestored": true,
+  "clientsClosed": true,
+  "requestsDrained": true,
+  "directoryRemoved": true,
+  "recoveryRequired": false,
+  "childResultPath": "verification/a202/A202-ff3c0c3c857a/result.json",
+  "childResultSHA": "2703a18911e36abd4c61190d08b7e7062a796412b398591c4adfb81b7916906b",
+  "screenshot": "verification/a202/A202-ff3c0c3c857a/backup-location.png",
+  "screenshotSHA": "687e0eb6f34b4a66d6ff303b125a204c931f32eb746737d7de5f0fc01efb3f8d",
+  "domSHA": "b253118451a4f94ef8be83fee0b1f78cb64c13c3e2b99295965a66942623fdc2",
+  "boundary": "Passed backup location permission and UI checks plus precise restoration; not independent disaster recovery or final A220 acceptance."
+}

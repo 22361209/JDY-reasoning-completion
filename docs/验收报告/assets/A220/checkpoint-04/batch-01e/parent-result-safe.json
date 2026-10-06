@@ -1,0 +1,181 @@
+{
+  "runId": "c6a5d8e23607454e939a95da41352092",
+  "generatedAt": "2026-10-06T05:18:51.760Z",
+  "tier": "area:security",
+  "resultTier": "area:security-only-a202-backup-location-regression",
+  "continueOnFailure": false,
+  "scriptSelection": {
+    "mode": "selected",
+    "requestedScripts": [
+      "scripts/a202-backup-location-regression.mjs"
+    ],
+    "scripts": [
+      "scripts/a202-backup-location-regression.mjs"
+    ]
+  },
+  "ok": true,
+  "total": 1,
+  "expectedTotal": 1,
+  "badCount": 0,
+  "scriptBadCount": 0,
+  "skipped": 0,
+  "startedAt": "2026-10-06T05:16:44.214Z",
+  "finishedAt": "2026-10-06T05:18:51.760Z",
+  "resultPath": "verification/regression-tier-area-security-only-a202-backup-location-regression-latest.json",
+  "manifest": "config/regression-manifest.json",
+  "terminationSignal": null,
+  "kind": "safe-parent-projection",
+  "sourcePath": "verification/a220/remaining-batch-01e/parent-result.json",
+  "sourceSha256": "f7e5ce0742f1bc0d73725023698aca26c8559503a1a15095c9f27993579145c7",
+  "sourceBytes": 31675,
+  "boundary": "Formal parent outcome and closure with output hashes; original tails and private credentials are not copied. Independent review records exact scope and limitations.",
+  "results": [
+    {
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "ok": true,
+      "status": 0,
+      "durationMs": 60189,
+      "startedAt": "2026-10-06T05:17:33.097Z",
+      "finishedAt": "2026-10-06T05:18:33.286Z",
+      "sharedStateInvariantError": null,
+      "invocationEvidence": {
+        "runId": "c6a5d8e23607454e939a95da41352092",
+        "childScript": "scripts/a202-backup-location-regression.mjs",
+        "available": true,
+        "bytes": 72593,
+        "sha256": "090447801a0bc8062f8d3d3edda7aa1ecb3beda016d566e280beae51990402c7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 72,
+          "active": 72,
+          "completed": 72,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 45,
+            "redis-cli": 27,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      },
+      "stdoutTailEvidence": {
+        "bytes": 969,
+        "characters": 709,
+        "sha256": "d772d06f71cc884cf244a21f90991f2e500668d54de64fe0d95b6a3dcb4cf546",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      },
+      "stderrTailEvidence": {
+        "bytes": 0,
+        "characters": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "tailLimitCharacters": 4000,
+        "potentiallyTruncated": false,
+        "bodyOmitted": true
+      }
+    }
+  ],
+  "preflight": {
+    "ok": true,
+    "checkedAt": "2026-10-06T05:17:32.013Z",
+    "cleanWorktree": null,
+    "expectedBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+    "directBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+    "frontendBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+  },
+  "postflight": {
+    "ok": true,
+    "checkedAt": "2026-10-06T05:18:43.255Z",
+    "cleanWorktree": null
+  },
+  "setup": {
+    "ok": true,
+    "error": null
+  },
+  "auxiliaryFixtures": {
+    "closed": true
+  },
+  "processOwnership": {
+    "complete": true
+  },
+  "dockerLeaseClosure": {
+    "complete": true,
+    "invocationEvidence": [
+      {
+        "runId": "c6a5d8e23607454e939a95da41352092",
+        "childScript": "scripts/a202-backup-location-regression.mjs",
+        "available": true,
+        "bytes": 72593,
+        "sha256": "090447801a0bc8062f8d3d3edda7aa1ecb3beda016d566e280beae51990402c7",
+        "sealed": true,
+        "partial": false,
+        "docker": {
+          "intent": 72,
+          "active": 72,
+          "completed": 72,
+          "aborted": 0,
+          "pending": 0,
+          "tools": {
+            "psql": 45,
+            "redis-cli": 27,
+            "pg_dump": 0,
+            "createdb": 0,
+            "dropdb": 0
+          }
+        },
+        "spawn": {
+          "intent": 1,
+          "spawned": 1,
+          "failed": 0,
+          "pending": 0
+        }
+      }
+    ]
+  },
+  "executionIntegrity": {
+    "complete": true,
+    "rootDigest": "f28ed5fac6b2d5ea87c9ccf3e862a7f49a3e234aa625432fac0f2ff52ca9d523",
+    "strictClean": false
+  },
+  "suiteLock": {
+    "releasePrepared": true,
+    "releaseCommitted": true
+  },
+  "secretScan": {
+    "ok": true,
+    "residueFree": true,
+    "scannedChangedFiles": 6,
+    "counts": {
+      "exposedFiles": 0,
+      "remediatedFiles": 0,
+      "classificationErrors": 0,
+      "cleanupErrors": 0,
+      "residueFiles": 0
+    }
+  },
+  "suiteIdentity": {
+    "mode": "suite-tombstone-admin",
+    "cleanup": {
+      "ok": true,
+      "cleaned": false,
+      "runtimeAccessCleaned": true,
+      "closed": true,
+      "principalDeleted": false,
+      "retainedDisabled": true,
+      "reusableTombstone": true,
+      "forcedRedisSessionCount": 0,
+      "operationLogSchemaCount": 1,
+      "errorCount": 0
+    }
+  }
+}

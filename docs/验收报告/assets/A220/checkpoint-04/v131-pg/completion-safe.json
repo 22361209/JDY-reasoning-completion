@@ -1,0 +1,34 @@
+{
+  "ok": true,
+  "exitCode": 0,
+  "childRunId": "7b202b9f18ac",
+  "childResultPath": "verification/a209-r5/contract-7b202b9f18ac/result.json",
+  "childResultSha256": "72cb7159904e9e0ddda4bf7e657dc4bcce8cd47fd0b02d31a447bae591e8c46c",
+  "cases": 29,
+  "failedCases": [],
+  "migrationTargets": [
+    "123",
+    "131"
+  ],
+  "cleanup": {
+    "ok": true,
+    "errors": [],
+    "processStates": [
+      {
+        "name": "a209r5-7b202b9f18ac",
+        "pid": 76542,
+        "port": 61415,
+        "log": "verification/a209-r5/contract-7b202b9f18ac/backend-1.log",
+        "status": "closed"
+      }
+    ],
+    "databaseResidue": [],
+    "redisKeysRemaining": 0
+  },
+  "unchangedFrozenInputs": true,
+  "canonicalLockAbsent": true,
+  "stdoutSha256": "f1ce082fd259342397f1ae99a25c9c1a2a851ba86cb522d50fcf40b253d41525",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "startedAt": "2026-10-06T06:19:59.406115+00:00",
+  "endedAt": "2026-10-06T06:21:52.862236+00:00"
+}

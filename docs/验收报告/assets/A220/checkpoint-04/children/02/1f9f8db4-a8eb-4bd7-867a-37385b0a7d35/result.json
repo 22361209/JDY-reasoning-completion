@@ -1,0 +1,455 @@
+{
+  "taskId": "A186-4",
+  "runId": "1f9f8db4-a8eb-4bd7-867a-37385b0a7d35",
+  "generatedAt": "2026-10-06T05:23:16.872Z",
+  "ok": true,
+  "checks": {
+    "quoteWarehouse": {
+      "before": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-001 A186 一仓 CK-002 A186 二仓 CK-003 A186 三仓 0.00 0.00 0.00 0.00"
+      },
+      "afterTyping": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-003 A186 三仓 0.00 0.00 0.00 0.00"
+      },
+      "afterInline": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-001",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0.00 0.00 0.00 0.00"
+      },
+      "afterFull": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0.00 0.00 0.00 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 0.00 0.00 0.00 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-002"
+      }
+    },
+    "quotePrice": {
+      "before": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 0.00 0.00 0.00 0.00"
+      },
+      "afterTyped": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "17",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 19.21 0.00 0.00 0.00"
+      },
+      "afterPaste": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "19",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 21.47 0.00 0.00 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "19"
+      }
+    },
+    "orderWarehouse": {
+      "before": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 正在查询可选资料… 0 0 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterTyping": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-003 A186 三仓 0 0 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterInline": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-001",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0 0 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterFull": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0 0 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 正在查询可选资料… 0 0 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-002"
+      }
+    },
+    "structuredPaste": {
+      "prevented": true,
+      "rows": 2
+    },
+    "deliveryWarehouse": {
+      "before": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 正在查询可选资料… 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterTyping": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 正在查询可选资料… 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterInline": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-001",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterFull": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 0 0 0 0 0.00 0.00 0.00 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-002"
+      }
+    },
+    "purchaseWarehouse": {
+      "before": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 正在查询可选资料… 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterTyping": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-003 A186 三仓 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterInline": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-001",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0 0 0.00 0.00 0.00 0.00"
+      },
+      "afterFull": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0 0 0.00 0.00 0.00 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 0 0 0.00 0.00 0.00 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-002"
+      }
+    },
+    "transferWarehouse": {
+      "before": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 正在查询可选资料… ... 0.00"
+      },
+      "afterTyping": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-003 A186 三仓 ... 0.00"
+      },
+      "afterInline": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-001",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... ... 0.00"
+      },
+      "afterFull": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-003",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... ... 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 ... 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-002"
+      }
+    },
+    "transferTargetWarehouse": {
+      "before": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... CK-002 A186 二仓 ... 0.00"
+      },
+      "after": {
+        "productCode": "A186-P-1f9f8db4a8eb",
+        "productName": "A186 选择器物料 1f9f8db4a8eb",
+        "spec": "A186-SPEC",
+        "unit": "件",
+        "warehouseCode": "CK-002",
+        "targetWarehouseCode": "CK-003",
+        "qty": "0",
+        "price": "0",
+        "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... ... CK-003 A186 三仓 0.00"
+      },
+      "paste": {
+        "defaultPrevented": false,
+        "value": "CK-003"
+      }
+    },
+    "delayedGenericTargets": {
+      "selectorInsertDelete": true,
+      "pasteNewDocument": true,
+      "pasteLastEditWins": true,
+      "autoPriceManualAndReplacement": true,
+      "bulkPriceStableTargets": true,
+      "newerPasteWinsOverOlderBulk": true,
+      "newerBulkCancelsOlderPaste": true,
+      "savedCleanBulkMarksDirty": true
+    },
+    "salesOutAsyncPrice": {
+      "manualPrice": "77",
+      "removedTarget": true,
+      "selectorAndPasteTargets": true,
+      "pasteLastEditWins": true
+    },
+    "outsourcingCancelInvalidation": true,
+    "bomStates": {
+      "error": true,
+      "empty": true,
+      "success": true,
+      "savedDraftDirtyAfterFullSelectorEmpty": true,
+      "fullSelectorEmpty": true,
+      "inverseResponse": true,
+      "parallelRows": true,
+      "code": "BOM-A186-1f9f8db4a8eb"
+    }
+  },
+  "requests": {
+    "productLists": 52,
+    "warehouseLists": 49,
+    "bomLists": 9,
+    "mockedBusinessWrites": [
+      "POST /api/sales-orders/draft",
+      "POST /api/production/plans"
+    ],
+    "blockedUnexpectedWrites": []
+  },
+  "screenshots": [
+    "verification/playwright/a186-selector-bom-1f9f8db4a8eb.png"
+  ],
+  "error": "",
+  "pasteRace": {
+    "expected": {
+      "productCode": "A186-P-1f9f8db4a8eb",
+      "warehouseCode": "CK-002",
+      "qty": 2,
+      "price": 66
+    },
+    "olderBulkCompleted": true,
+    "productResponseCompleted": true,
+    "warehouseResponseCompleted": true,
+    "actual": {
+      "productCode": "A186-P-1f9f8db4a8eb",
+      "productName": "A186 选择器物料 1f9f8db4a8eb",
+      "spec": "A186-SPEC",
+      "unit": "件",
+      "warehouseCode": "CK-002",
+      "targetWarehouseCode": "",
+      "qty": "2",
+      "price": "66",
+      "rowText": "+ - ... A186 选择器物料 1f9f8db4a8eb A186-SPEC 件 ... 0 2 0 0 0 0 74.58 132.00 17.16 149.16"
+    },
+    "formApplied": true
+  },
+  "mockGateCleanup": {
+    "beforeClose": {},
+    "afterClose": {}
+  },
+  "browserClosed": true,
+  "completedAt": "2026-10-06T05:23:24.179Z",
+  "resultPath": "verification/a186/1f9f8db4-a8eb-4bd7-867a-37385b0a7d35/result.json"
+}

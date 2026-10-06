@@ -1,0 +1,104 @@
+{
+  "taskId": "A220",
+  "batchId": "05",
+  "runId": "3e10d9ac93144b92ba1d3d2a63905825",
+  "planSha256": "487e576c34d243355e2dcb19ff51322dbc4e9c9b78be707272696924377cbd2f",
+  "baseHead": "39f51af5e707ca5ddd238fe06ea7072a7fbe5b91",
+  "checkedAt": "2026-10-06T06:07:54.356746+00:00",
+  "parentResultPath": "verification/regression-tier-area-production-selected-14-efee1c75e681b855-latest.json",
+  "parentResultSHA": "2285970bb26ef4e1463a2e4b84511b67da6a86ff38d4faac0b4ec940c24dd391",
+  "wrapperExitCode": 1,
+  "elapsedSeconds": 309.624653,
+  "expected": 14,
+  "passed": [
+    "scripts/a40-production-document-pdf-regression.mjs",
+    "scripts/a46-document-print-template-regression.mjs",
+    "scripts/a53-production-red-source-print-regression.mjs",
+    "scripts/a64-production-red-source-ui-regression.mjs",
+    "scripts/a114-production-plan-snapshot-regression.mjs",
+    "scripts/a118-outsourcing-chain-regression.mjs"
+  ],
+  "failed": [
+    "scripts/a151-material-scrap-migration-regression.mjs"
+  ],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a118-outsourcing-chain-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "rawChildStatus": 1,
+      "formalStatus": 1,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [
+    "scripts/a167-production-multi-model-chain-regression.mjs",
+    "scripts/a168-production-plan-entry-ux-regression.mjs",
+    "scripts/a188-production-line-remark-regression.mjs",
+    "scripts/a197-kit-analysis-regression.mjs",
+    "scripts/a216-selective-issue-task-quantity-regression.mjs",
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": false,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

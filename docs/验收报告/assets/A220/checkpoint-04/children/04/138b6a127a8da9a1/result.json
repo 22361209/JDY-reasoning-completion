@@ -1,0 +1,402 @@
+{
+  "ok": true,
+  "run": "A214-138b6a127a8da9a1",
+  "token": "138b6a127a8da9a1",
+  "startedAt": "2026-10-06T05:52:18.745Z",
+  "assertions": [
+    "共享public初始化true/false均409，原库存/期初/流水/编号/账套注册、其余受管表及角色权限保持；原日志整集不变且每次仅追加一条已确认失败审计",
+    "A：开放账套初始化false的expectedAccountSetId错配409且零写；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：开放账套初始化true的expectedAccountSetId错配409且零写；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：开放期初PUT身份错配409且期初100不变；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：正式启用缺失或错配expectedAccountSetId返回400，不封存也不动账；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：正式启用缺失或错配expectedAccountSetId返回409，不封存也不动账；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A184-A166原OPEN合同在A独立开放账套复验：两条未保存行稳定键、连续输入焦点、Tab及删除保持，零服务器写入",
+    "A：期初100→页面正式启用→真实出库20→旧OPEN页仅改备注被409拒绝，余额80及期初/流水/version/日志整行保持；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：直接PUT不能绕过投产锁，即使数量仍是100且只改备注；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：已投产初始化clearBusinessData=false拒绝且注册/编号/所有本轮业务/日志零变化；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：已投产初始化clearBusinessData=true拒绝且注册/编号/所有本轮业务/日志零变化；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "A：重复正式启用幂等，锁定时间、版本和日志不增加",
+    "B：WAREHOUSE GET系统启用入口403，沿原期初权限读取状态",
+    "B：WAREHOUSE POST系统启用入口403，沿原期初权限读取状态；原日志整集不变，仅追加一条已精确确认的HTTP失败审计",
+    "B：新独立空schema初始化true正常，同编码物料期初/录单保持OPEN；无系统管理权限的WAREHOUSE首笔正式审核原子封存为FIRST_FORMAL_STOCK；A完整事实保持"
+  ],
+  "artifacts": [
+    {
+      "name": "opening-open-100",
+      "path": "verification/a214/138b6a127a8da9a1/opening-open-100.png",
+      "sha256": "275354989a30270b6ad808a4f12e8062089f8d0f688faed04133ff3c7e11c554",
+      "dom": "verification/a214/138b6a127a8da9a1/opening-open-100-dom.txt",
+      "domSha256": "ec8a1957d8d631a810acb2ae67ae9c89d1eec54a77c3f91c5450e14580cd068b",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-06T05:53:24.162Z",
+      "token": "138b6a127a8da9a1"
+    },
+    {
+      "name": "account-manual-locked",
+      "path": "verification/a214/138b6a127a8da9a1/account-manual-locked.png",
+      "sha256": "2bf5093ac92baeee90bf0db692c175573b78d9baf26129e6c4b4cf21c24390dc",
+      "dom": "verification/a214/138b6a127a8da9a1/account-manual-locked-dom.txt",
+      "domSha256": "e41703657f8bde044caa98e5e4fb1efdcaadaa514bb99ed8eb19fe73548f7c56",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-06T05:53:27.714Z",
+      "token": "138b6a127a8da9a1"
+    },
+    {
+      "name": "stale-opening-remark-rejected",
+      "path": "verification/a214/138b6a127a8da9a1/stale-opening-remark-rejected.png",
+      "sha256": "9d99a07faf7835377a9af5b1d3bab6ab18fb12c18c306420894973410c99e72f",
+      "dom": "verification/a214/138b6a127a8da9a1/stale-opening-remark-rejected-dom.txt",
+      "domSha256": "682ea567d8ebdd0ceb5a12832236cafa23eef3ceb7c6c6fc6b11ec313905bb2d",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-06T05:53:30.429Z",
+      "token": "138b6a127a8da9a1"
+    }
+  ],
+  "screenshots": [
+    "verification/a214/138b6a127a8da9a1/opening-open-100.png",
+    "verification/a214/138b6a127a8da9a1/account-manual-locked.png",
+    "verification/a214/138b6a127a8da9a1/stale-opening-remark-rejected.png"
+  ],
+  "cleanup": [
+    {
+      "label": "isolation",
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "exactRows": {
+        "inv_stock_txn": {
+          "ids": [
+            "67490a74-3156-4220-bb49-8ad94e5220ec",
+            "839c67e1-8757-4191-85fd-4a4e62bb7b8d"
+          ],
+          "sha256": "0d06b02728fb0e82a0e74bf0262264091af57ece94cb2395dc86f9b71ec6042a"
+        },
+        "inv_stock_opening": {
+          "ids": [
+            "97a78c8c-ecb8-4090-85bf-6f7eb44e8fa1"
+          ],
+          "sha256": "e322e1631040f9d8e4068adde3fda81ac5e1df057e94a80e65e2f4479d8f262f"
+        },
+        "inv_stock_balance": {
+          "ids": [
+            "e18b11fb-1e3f-4f65-a5e5-c3ec6b5cc799"
+          ],
+          "sha256": "4fdd57570de689bb5db579104d99e82d4ffc31e10a234e3e65d78d431b4e63f1"
+        },
+        "other_stock_out_line": {
+          "ids": [
+            "b779b8e6-9361-47a5-a2bf-7a1446e21000"
+          ],
+          "sha256": "d19825fad71e02119ce63b9fcbfbb973c6c92fdd4933f107cf564a81617d880e"
+        },
+        "other_stock_out": {
+          "ids": [
+            "a34bf425-4b45-499f-8da6-f69ad66c2a24"
+          ],
+          "sha256": "bafe653e4ff5432aca96e3d33d1402dddf9480e46733f9cf22fb673e50d5ceda"
+        },
+        "md_product": {
+          "ids": [
+            "f4d2aef5-512e-4c86-b239-434a4ac7c94b"
+          ],
+          "sha256": "1a9b30ddc2734b88a932d579109feba09fc012ca38d0635fbd8a7b4adeeb29b9"
+        },
+        "sys_operation_log": {
+          "ids": [
+            "03c8669c-0d60-442e-aadf-4f93312c3eef",
+            "20892664-2916-42cd-bbaa-9eb190f1d548",
+            "5c5c11e3-cfc2-4f3e-bf26-28cd63085202",
+            "acd37444-1109-4adc-b78f-f969edd2ec18"
+          ],
+          "sha256": "9a025ac0196922c72041ad69566ded8a7464fd499351f243587c437f2abfc5aa"
+        }
+      },
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true,
+      "controller": {
+        "label": "a214_isolation",
+        "plan": {
+          "code": "A214-A214_ISOLATION-5FE5239DC1D7B5CC",
+          "schemaName": "tenant_a214_a214_isolation_5fe5239dc1d7b5cc",
+          "name": "A214 a214_isolation 5fe5239dc1d7b5cc",
+          "environment": "A214 owned A214-138b6a127a8da9a1",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lastRecoveryPath": "verification/a214-owned/a214_isolation-5fe5239dc1d7b5cc-012-closed.json",
+        "accountId": "2046ce37-7a20-4272-a445-ea5c6d87bd5a",
+        "schemaOid": "1609177",
+        "lifecycleTransitions": 2,
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 3,
+        "drainedActors": 3,
+        "closedActors": 3,
+        "numberedDocuments": 1
+      }
+    },
+    {
+      "label": "main",
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "exactRows": {
+        "inv_stock_txn": {
+          "ids": [
+            "2e133613-f965-4d2a-80c6-9caaa89f7a52",
+            "c2b074f0-f2f4-4f65-bfcc-a419d6f775eb"
+          ],
+          "sha256": "cb13212a39562f0f71c1771c344c7790dc49ee94f2fa58f49c3f871dbd192d22"
+        },
+        "inv_stock_opening": {
+          "ids": [
+            "83a0929d-f140-404f-8e78-78e9ebc4fadd"
+          ],
+          "sha256": "4fdd4bc6651737425a8c53c964ac3aba135e4b984e482aa513bce7108739b7e2"
+        },
+        "inv_stock_balance": {
+          "ids": [
+            "c9217847-e56d-4530-b654-6c4835615972"
+          ],
+          "sha256": "998b1ec6bc246860104687fa6e1e6d99c6f3d02daa9a6850b68008bb63299504"
+        },
+        "other_stock_out_line": {
+          "ids": [
+            "437cc665-f609-43c9-a569-3decbb1e814d"
+          ],
+          "sha256": "5142ef7414839da6f2917a5762d10f37ce91cad39b8a192a89eee1f9a92073af"
+        },
+        "other_stock_out": {
+          "ids": [
+            "0111df7d-db01-404e-bedf-bc7f6e2e11fb"
+          ],
+          "sha256": "83c438d6bb06e26ccc86065a12553c3705f712ef3d5db9cac8762972757f3280"
+        },
+        "md_product": {
+          "ids": [
+            "67f4e706-81e1-48d0-b621-a3a7733d68f8"
+          ],
+          "sha256": "8ff16c0b926e41078883f1a319fbf49dc65f8b158d0979bfbd3020670aaca038"
+        },
+        "sys_operation_log": {
+          "ids": [
+            "05f4186f-ea4b-4638-a1d2-e1aa23c6e0e0",
+            "198821ac-0f0c-49f5-83ba-5dbc51ee1e8c",
+            "611b73e9-fffa-40ad-9e7b-595cf3b18767",
+            "676f5174-0e1f-4297-b938-d907f629af08",
+            "723b79ce-ff60-4553-a19a-1ce505b2b0d3",
+            "7c8cae88-46e7-4077-8a72-8eab32890e7d",
+            "8483d2f6-29eb-4ad5-8376-3fc92de2f49f",
+            "9f5db456-7d30-4b22-be9a-aec1f5a3559c",
+            "b72fbe4f-8ce0-4f30-af18-52e08350a736",
+            "bda5fcac-e582-4851-8b8d-450dcf40a46f",
+            "ca1032c7-7dd4-47d0-b5c5-7abff67ba865",
+            "dc11802d-35b2-4f0b-9a59-764879d268cf"
+          ],
+          "sha256": "602dc9b1ebf7b09affb9e3d6486200c8ea05a67b82fe99bf9b4aff51734bc72d"
+        }
+      },
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true,
+      "controller": {
+        "label": "a214_main",
+        "plan": {
+          "code": "A214-A214_MAIN-72EC54B49057BBDA",
+          "schemaName": "tenant_a214_a214_main_72ec54b49057bbda",
+          "name": "A214 a214_main 72ec54b49057bbda",
+          "environment": "A214 owned A214-138b6a127a8da9a1",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lastRecoveryPath": "verification/a214-owned/a214_main-72ec54b49057bbda-011-closed.json",
+        "accountId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+        "schemaOid": "1606456",
+        "lifecycleTransitions": 2,
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 2,
+        "drainedActors": 2,
+        "closedActors": 2,
+        "numberedDocuments": 1
+      }
+    }
+  ],
+  "coverageDependencies": [
+    "Backend integration methods prove exact locking races, failed posting rollback, historical zero/reversed/reservation facts, TEST exclusion and migration preservation."
+  ],
+  "limits": [
+    "Only the two run-owned schemas are writable. Master fixtures use one controlled SQL product per schema; all inventory facts come from the real opening and other-stock-out APIs.",
+    "Any uncontrolled unknown write, unconfirmed lifecycle, changed complete row or failed client/fence closure retains the schema; no stock correction, unlock, business retry or broad deletion is used."
+  ],
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a214-138b6a127a8da9a1",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a214-138b6a127a8da9a1/0085-protected-final.json",
+      "sha256": "81b9964f1c72f5cbf008cd4d0f976a14e6aad12cc796ac16a497a812f6951995"
+    }
+  },
+  "publicInitialization": {
+    "clearFalse": 409,
+    "clearTrue": 409,
+    "managedTableCount": 92,
+    "baselineSha256": "ea5b5893e7fc1fb47c4a24dba45d363c42c1bd26599476da9e51a567ec63378e",
+    "exactFailureLogIds": [
+      "eae5ac3d-f6f9-427e-9b73-7695dff0c9d4",
+      "db9f29ca-ec3a-42e1-91e4-e51f8f3291c5"
+    ],
+    "priorLogsUnchanged": true
+  },
+  "rejectedWriteAudits": [
+    {
+      "id": "ca1032c7-7dd4-47d0-b5c5-7abff67ba865",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "POST",
+      "pathname": "/api/system/account-sets/current/initialize",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "6e26e0cb3a03045619e5a20fca32083c7ca3f907a2fd5d61d0da4e2df570cfc4"
+    },
+    {
+      "id": "05f4186f-ea4b-4638-a1d2-e1aa23c6e0e0",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "POST",
+      "pathname": "/api/system/account-sets/current/initialize",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "f1de0794a25b2296f422ef8aac8a48a946039dec399184a1ffd23ba773cacce5"
+    },
+    {
+      "id": "dc11802d-35b2-4f0b-9a59-764879d268cf",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "PUT",
+      "pathname": "/api/inventory/opening-stock",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "3a5b1c7880f0a4b94d5ed0302b6f18bc75a9677cbfe72f2434bd35a6fc39b16b"
+    },
+    {
+      "id": "198821ac-0f0c-49f5-83ba-5dbc51ee1e8c",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "POST",
+      "pathname": "/api/system/account-sets/current/inventory-activation",
+      "status": 400,
+      "action": "WRITE_FAILED",
+      "sha256": "fb55345f1735071ae926115fcec9ded6587f2de44a8a82e85dcfa24c60c08328"
+    },
+    {
+      "id": "611b73e9-fffa-40ad-9e7b-595cf3b18767",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "POST",
+      "pathname": "/api/system/account-sets/current/inventory-activation",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "d064587d697f2cf66cedb9b32c8397b71195b7735bda4a7ea8ed3f89147ee5f4"
+    },
+    {
+      "id": "676f5174-0e1f-4297-b938-d907f629af08",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "PUT",
+      "pathname": "/api/inventory/opening-stock",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "8126216b84547012fa5a92b2a4716edd5fa213a082e07814b8fadda83a002947"
+    },
+    {
+      "id": "b72fbe4f-8ce0-4f30-af18-52e08350a736",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "PUT",
+      "pathname": "/api/inventory/opening-stock",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "b585cb79754b17ef27eb6f3e35710fa64f867630c177dc35a3de9873d9288650"
+    },
+    {
+      "id": "9f5db456-7d30-4b22-be9a-aec1f5a3559c",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "POST",
+      "pathname": "/api/system/account-sets/current/initialize",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "a76b3cb0d6008e0c894546d779b0667b390b199c57d83bf0ac99a0cd8797a769"
+    },
+    {
+      "id": "723b79ce-ff60-4553-a19a-1ce505b2b0d3",
+      "accountSetId": "8799c52b-ab3a-4e0e-9215-00d52cbbfa24",
+      "actorId": "671bfe36-cc45-4fe7-83ac-b719e073e6dc",
+      "method": "POST",
+      "pathname": "/api/system/account-sets/current/initialize",
+      "status": 409,
+      "action": "WRITE_FAILED",
+      "sha256": "24efac4e9fca03ac5ac0d5b0bc3f807fdca7fde7aa85f4f09726f402f5755899"
+    },
+    {
+      "id": "5c5c11e3-cfc2-4f3e-bf26-28cd63085202",
+      "accountSetId": "2046ce37-7a20-4272-a445-ea5c6d87bd5a",
+      "actorId": "69944c54-1d99-42c2-a24a-4cd7468502a9",
+      "method": "POST",
+      "pathname": "/api/system/account-sets/current/inventory-activation",
+      "status": 403,
+      "action": "WRITE_DENIED",
+      "sha256": "65621f48d38984ed237d64e7d9a3405aeb44d7447752f31348bd09ac8bddce10"
+    }
+  ],
+  "protectedChecks": [
+    {
+      "stage": "main-complete",
+      "equal": true
+    },
+    {
+      "stage": "isolation-complete",
+      "equal": true
+    },
+    {
+      "stage": "final",
+      "equal": true
+    }
+  ],
+  "businessComplete": true,
+  "publicLogsRestored": {
+    "originalRows": 488,
+    "confirmedFailureLogsRemoved": [
+      "eae5ac3d-f6f9-427e-9b73-7695dff0c9d4",
+      "db9f29ca-ec3a-42e1-91e4-e51f8f3291c5"
+    ],
+    "originalFullRowsUnchanged": true
+  },
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "endedAt": "2026-10-06T05:56:48.996Z",
+  "elapsedSeconds": 270.251
+}

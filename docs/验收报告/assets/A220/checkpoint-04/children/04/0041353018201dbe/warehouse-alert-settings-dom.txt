@@ -1,0 +1,122 @@
+- heading "库存预警查询表" [level=2]
+- paragraph: 按物料与仓库的安全库存阈值直查当前库存余额，低于安全库存或高于上限时进入预警列表。
+- text: 列表
+- paragraph: 当前物料：001835435416565 · A211参考材料A211-0041353018201dbe。预警按仓库分别设置；无预警记录不代表未设置阈值，可打开安全库存设置查看。
+- text: 关键字
+- textbox "关键字":
+  - /placeholder: 物料编码、物料名称、仓库，空格分隔多条件
+- button "查询"
+- button "重置"
+- button "安全库存设置"
+- button "刷新"
+- button "更多"
+- text: 已选中 0 条
+- button "列设置"
+- button "更新库存"
+- table:
+  - rowgroup:
+    - row "全选列表行 物料编码 物料编码过滤 物料名称 物料名称过滤 物料分类 物料分类过滤 仓库名称 仓库名称过滤 规格型号 规格型号过滤 基本单位 基本单位过滤 可用量 可用量过滤 最低安全量 最低安全量过滤 库存上限 库存上限过滤 预警差量 预警差量过滤 安全库存状况 安全库存状况过滤":
+      - columnheader "全选列表行":
+        - checkbox "全选列表行"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "物料分类 物料分类过滤":
+        - text: 物料分类
+        - button "物料分类过滤"
+      - columnheader "仓库名称 仓库名称过滤":
+        - text: 仓库名称
+        - button "仓库名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "基本单位 基本单位过滤":
+        - text: 基本单位
+        - button "基本单位过滤"
+      - columnheader "可用量 可用量过滤":
+        - text: 可用量
+        - button "可用量过滤"
+      - columnheader "最低安全量 最低安全量过滤":
+        - text: 最低安全量
+        - button "最低安全量过滤"
+      - columnheader "库存上限 库存上限过滤":
+        - text: 库存上限
+        - button "库存上限过滤"
+      - columnheader "预警差量 预警差量过滤":
+        - text: 预警差量
+        - button "预警差量过滤"
+      - columnheader "安全库存状况 安全库存状况过滤":
+        - text: 安全库存状况
+        - button "安全库存状况过滤"
+- table:
+  - rowgroup:
+    - row "选择列表行 001835435416565 A211参考材料A211-0041353018201dbe 原材料 A211-0041353018201dbe目标仓 历史规格 PCS 50 100 200 50 低于安全库存":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "001835435416565"
+      - cell "A211参考材料A211-0041353018201dbe"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe目标仓"
+      - cell "历史规格"
+      - cell "PCS"
+      - cell "50"
+      - cell "100"
+      - cell "200"
+      - cell "50"
+      - cell "低于安全库存"
+- text: 共 1 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 页
+- button "下一页" [disabled]
+- heading "安全库存设置" [level=3]
+- paragraph: 每个物料、仓库单独设置。请明确填写仓库编码，不会自动使用物料的默认仓库。
+- text: 物料编码
+- textbox "物料编码":
+  - /placeholder: 如 CP-118
+  - text: "001835435416565"
+- text: 仓库编码
+- textbox "仓库编码":
+  - /placeholder: 请填写仓库编码，如 CK-001
+  - text: A211-0041353018201dbe-warehouse
+- text: 最低安全量
+- spinbutton "最低安全量": "100"
+- text: 库存上限
+- spinbutton "库存上限": "200"
+- button "关闭"
+- button "保存"
+- paragraph: 安全库存设置已保存
+- table:
+  - rowgroup:
+    - row "物料编码 物料名称 仓库 最低安全量 库存上限 操作":
+      - columnheader "物料编码"
+      - columnheader "物料名称"
+      - columnheader "仓库"
+      - columnheader "最低安全量"
+      - columnheader "库存上限"
+      - columnheader "操作"
+  - rowgroup:
+    - row "001835435416565 A211参考材料A211-0041353018201dbe A211-0041353018201dbe另仓 20 200 编辑 删除":
+      - cell "001835435416565"
+      - cell "A211参考材料A211-0041353018201dbe"
+      - cell "A211-0041353018201dbe另仓"
+      - cell "20"
+      - cell "200"
+      - cell "编辑 删除":
+        - button "编辑"
+        - button "删除"
+    - row "001835435416565 A211参考材料A211-0041353018201dbe A211-0041353018201dbe目标仓 100 200 编辑 删除":
+      - cell "001835435416565"
+      - cell "A211参考材料A211-0041353018201dbe"
+      - cell "A211-0041353018201dbe目标仓"
+      - cell "100"
+      - cell "200"
+      - cell "编辑 删除":
+        - button "编辑"
+        - button "删除"

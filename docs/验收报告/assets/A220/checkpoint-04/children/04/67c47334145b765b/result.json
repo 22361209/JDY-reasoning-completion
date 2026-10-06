@@ -1,0 +1,638 @@
+{
+  "ok": true,
+  "run": "A215-67c47334145b765b",
+  "token": "67c47334145b765b",
+  "startedAt": "2026-10-06T05:57:01.905Z",
+  "assertions": [
+    "仅自有账套四个物料以真实期初API建立各100库存及四条受控期初流水",
+    "主流程100/95保存后正式出10，备注保存仍100/-5且审核409，无子单或库存半写",
+    "重盘前拒绝丢弃未保存备注；保存后预览只读且不增加版本",
+    "PD000001审核只生成正确来源盈亏草稿，所有余额及流水整集不变",
+    "真实UI重盘90/85/-5，Count审核不动账，来源loss备注与成本保存不丢源，审核精确扣5到85",
+    "PD000002审核只生成正确来源盈亏草稿，所有余额及流水整集不变",
+    "来源调整生成后正式库存变化，盘亏审核409且余额、流水、来源全量保持",
+    "来源盘亏数量篡改受控拒绝且完整事实不变",
+    "来源盘亏商品篡改受控拒绝且完整事实不变",
+    "来源盘亏源行篡改受控拒绝且完整事实不变",
+    "来源盘亏缺行篡改受控拒绝且完整事实不变",
+    "财务角色不可执行库存重盘或来源调整审核，403仅追加精确失败审计",
+    "财务角色不可执行库存重盘或来源调整审核，403仅追加精确失败审计",
+    "PD000003审核只生成正确来源盈亏草稿，所有余额及流水整集不变",
+    "混合盈亏先审Gain A再审Loss B均成功，仅校验各自来源键",
+    "PD000001已有子单时reverse受控拒绝且历史链不改写",
+    "PD000001已有子单时recount-preview受控拒绝且历史链不改写",
+    "PD000002已有子单时reverse受控拒绝且历史链不改写",
+    "PD000002已有子单时recount-preview受控拒绝且历史链不改写",
+    "PD000003已有子单时reverse受控拒绝且历史链不改写",
+    "PD000003已有子单时recount-preview受控拒绝且历史链不改写",
+    "五笔已过账操作均按原header/line/流水ID精确反向，反向流水逐条关联原流水，四种物料回到100且不删除历史流水",
+    "反向后即使库存回到原数量，版本变化仍阻止旧来源重新正向审核"
+  ],
+  "artifacts": [
+    {
+      "name": "fixed-baseline-conflict",
+      "path": "verification/a215/67c47334145b765b/fixed-baseline-conflict.png",
+      "sha256": "96719a159fefbb1878b2a2ed11dbb9517558a47d103a2c50d17c6108c0cde0a4",
+      "dom": "verification/a215/67c47334145b765b/fixed-baseline-conflict-dom.txt",
+      "domSha256": "ab19ee9c3493f456b8cbeaad8c4adcc6971ece158ddf83722d15997eb79312c6",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-06T05:57:46.419Z",
+      "token": "67c47334145b765b"
+    },
+    {
+      "name": "recount-empty-new-quantity",
+      "path": "verification/a215/67c47334145b765b/recount-empty-new-quantity.png",
+      "sha256": "e1a7149f190d2f8c35d73a0d8bce276379755356c40b0576eaec61ba5d8caa55",
+      "dom": "verification/a215/67c47334145b765b/recount-empty-new-quantity-dom.txt",
+      "domSha256": "6ec8d18e45f53d65f4cfbb76747d8a42fb3200a9b2ae1ee69fa7270dbabe9445",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-06T05:57:51.172Z",
+      "token": "67c47334145b765b"
+    },
+    {
+      "name": "source-adjustment-blocked",
+      "path": "verification/a215/67c47334145b765b/source-adjustment-blocked.png",
+      "sha256": "bdda87fdb79b805dcd666f398f619bccfcbcd03515e638ac0961eb0048c61921",
+      "dom": "verification/a215/67c47334145b765b/source-adjustment-blocked-dom.txt",
+      "domSha256": "b853381d0b07dc0c40bd41a575d2282d8f44b52fc9dfb4ddefbec2ae778a009c",
+      "width": 1920,
+      "height": 1080,
+      "capturedAt": "2026-10-06T05:58:01.571Z",
+      "token": "67c47334145b765b"
+    }
+  ],
+  "screenshots": [
+    "verification/a215/67c47334145b765b/fixed-baseline-conflict.png",
+    "verification/a215/67c47334145b765b/recount-empty-new-quantity.png",
+    "verification/a215/67c47334145b765b/source-adjustment-blocked.png"
+  ],
+  "cleanup": [
+    {
+      "label": "main",
+      "documentLocksReleased": true,
+      "releasedDocumentLockCount": 1,
+      "loggedOut": true,
+      "drained": true,
+      "businessRemoved": true,
+      "exactRows": {
+        "inv_stock_txn": {
+          "ids": [
+            "319709a7-035d-40a0-b44b-75e3b820e3c1",
+            "37cfb328-332e-4a35-b974-911aa75eb627",
+            "37f0a051-a351-46ea-8d07-a73cd561e90d",
+            "407e9550-f00e-450a-8f66-a844ba01b09e",
+            "4c5257b6-5f36-4839-b052-76c43948853d",
+            "5d80b4d7-5475-4f70-80c7-e2360b68a6bc",
+            "66efd723-eb92-4116-ab6c-dbbf3b5b7859",
+            "89734778-f3fe-4be4-956a-e0fd5dc18b3d",
+            "8d7f9165-11f6-4b45-8766-8be8672ad972",
+            "a7c848ca-ebbe-4931-a848-7067c3da015b",
+            "aadb9ff8-f5ff-4b97-9416-980680da8f04",
+            "dd939366-063f-463d-a45c-da9dcb71c03e",
+            "e836d1b0-fd52-4fcf-9db3-0badcb162955",
+            "ea038d8f-8c40-453a-a409-82c25dc1816d"
+          ],
+          "sha256": "a9a21d3c2a315fe51c4e22a9b50d51c0ce5ca199f06c430fe57311afe60000fc"
+        },
+        "inv_stock_opening": {
+          "ids": [
+            "04309cbc-eb40-4900-98a6-d3f1be0f2d24",
+            "ad3abc29-34f4-490d-b94e-c4624b3e7d32",
+            "e28eb2be-65bd-4d3d-bd3a-567924e00be2",
+            "e8824ebb-784d-49ea-8061-8f46bcdbfb82"
+          ],
+          "sha256": "1f2df10376f436f00b5e06bf9c06fe866ddd7edea77c0e3aa997f647e8941560"
+        },
+        "inv_stock_balance": {
+          "ids": [
+            "0db5aa05-4174-4baf-97f5-13541819a669",
+            "2fff79cf-874b-4677-a7f3-b03e8cb6a649",
+            "9036254f-610b-4e7a-81a7-1ec2f3413501",
+            "c4d3eaf5-50ef-4566-a62e-246bc6ec246b"
+          ],
+          "sha256": "29f78722c59c3f9fe9c189dcd11b36567710e9a22f5107062f80acb0bbadc29a"
+        },
+        "stock_count_gain_line": {
+          "ids": [
+            "83b2b763-7bac-4eeb-9d45-a00ef0d4b908"
+          ],
+          "sha256": "b5d405f6e93b439870f0d2c30bc66fb86d4d5e93a5604af7b162b13e05fdda58"
+        },
+        "stock_count_loss_line": {
+          "ids": [
+            "47dae352-740e-4da4-9f67-2fe4ab5fef37",
+            "5f916d82-b898-4c07-b311-a3f98c9fabcb",
+            "f45207e5-f6d5-45cc-abd2-c674209c83d3"
+          ],
+          "sha256": "b6d0d7f687d7e79e4b6870c52a9926516301a977c5ef6353880321682ae84d8d"
+        },
+        "stock_count_gain": {
+          "ids": [
+            "ebcde799-0b2f-40b5-800c-03e5c712b188"
+          ],
+          "sha256": "1b831b6a63d7cca43cd9d4df09636d55ab07c9025e5cf8ae0f9b393a83208215"
+        },
+        "stock_count_loss": {
+          "ids": [
+            "77a585db-7bd9-4da1-ac15-05f050ca3058",
+            "8b67cc64-760e-439c-9e60-62e51057d914",
+            "da2a944a-737b-429f-a0d9-246332a83cb4"
+          ],
+          "sha256": "16004bffbb879597c4daaa29dbc74d9e1d6c1e76a3819cb31730a71f08a96cb3"
+        },
+        "stock_count_line": {
+          "ids": [
+            "21d5d685-71fb-4721-ae69-d425616518ae",
+            "4c79cfc8-2a96-4d37-9f0c-ae162dd2d9e7",
+            "a81a27bd-20b6-404e-a7ba-2cdab9e69982",
+            "c6ab4a15-d14b-42c0-b6b9-74fe17e0d71e"
+          ],
+          "sha256": "f87bd283044c66820cd41da1df411311830a8a9abce31d177de8367651e047a5"
+        },
+        "stock_count": {
+          "ids": [
+            "31b9c489-5235-4f14-8391-fe588635a54e",
+            "ae8566b6-6142-437b-9b94-cb6417d7144f",
+            "f66bfca2-f56b-4d9c-bb17-7cd07fbe6184"
+          ],
+          "sha256": "68a9076f29bb25bc30b7bc57f43ed1bd3ae5ef9c3e69b87ec046bb317411296c"
+        },
+        "other_stock_out_line": {
+          "ids": [
+            "1d7392f7-7780-4196-b47c-b14033fbf847",
+            "24fc3cca-cee1-4033-a816-cd6350fd97e0"
+          ],
+          "sha256": "a83b7e532c664d5b5ac59579d2a20a67036ca1a5b3d264720973f04091bfb4b1"
+        },
+        "other_stock_out": {
+          "ids": [
+            "ecaf82fb-6501-4c11-a370-1160def7834a",
+            "fd1587dc-0cee-4de6-8113-5b44e2ffec97"
+          ],
+          "sha256": "f3ad61397147765e014c9f245015cffa70b9d8d5c6e3c72a24ddfd9182ca3b7d"
+        },
+        "md_product": {
+          "ids": [
+            "0b4e6d09-7c91-46fc-a894-475fa60b13cc",
+            "5ca869af-16c1-4de0-9751-e5f6c5c4dc24",
+            "e42587cd-3397-42b4-ad81-e6c5ad831706",
+            "e72d3614-87f2-4b53-9af5-e3b8ed1195fc"
+          ],
+          "sha256": "b5af2c1cb4aa1260aaab835a8ff1b94926eaa09746e8716dbfabe746d3903de2"
+        },
+        "document_number_sequence": {
+          "ids": [
+            "9e369b55-c241-4408-a9f1-5284370d5761",
+            "f526e4f6-d8ab-4bca-8324-7610464eb335"
+          ],
+          "sha256": "b9b7182e5809b55945e7868de0a681b19cb8ceb4b683df1d3575f26ad622f473"
+        },
+        "sys_operation_log": {
+          "ids": [
+            "02ba6c12-c790-467f-8725-a4e519b7b76e",
+            "2afbfc09-8077-438b-b1b2-467e05913fbd",
+            "35954269-754f-4c86-98e2-562d5decd7e8",
+            "40089e92-192e-42e1-b9c3-6e778079d88f",
+            "42dcaa40-8bfb-4acf-af83-5505805bd1fd",
+            "4491d62a-9101-46e1-8abd-ca9179fc2abb",
+            "5381ed85-d62b-4f5d-b343-824b973a1473",
+            "60583334-cc2c-49d6-923a-47b6a0801b8a",
+            "6e14825a-357b-44c2-aef6-f1bb042d6281",
+            "708bed42-03e0-4c8e-ae06-d58cd96f94b4",
+            "79aae75a-0138-489c-b292-8ac5e0abe99b",
+            "7c850901-469e-4d97-92a5-9f510fb148d5",
+            "8255aacd-4e97-458f-ba2e-e39ab382f04b",
+            "86292097-8916-49ad-b1d2-fcdcf56baf1a",
+            "872479ba-cb9f-460c-9a52-ffc770ca3738",
+            "91090100-4730-4606-981a-290242863511",
+            "92790d4b-150c-4d66-a5e8-f8b7ce3cb2dc",
+            "9b8ea546-7344-4ccd-885c-a61222747e5b",
+            "9eba4121-de99-41a0-88ae-d8fb82a0d8ed",
+            "a93f87e8-8f60-46ab-93c9-52fe26ad1509",
+            "b0e3dc1e-c5b1-42c4-a991-585d2ab03e28",
+            "b62c48d3-c0e7-4e61-8238-2b30de832a5a",
+            "b9a7d162-ed63-4cb0-914d-5a1cb2834682",
+            "c0e82fdd-72fc-4f4d-8ad9-c42877988dc3",
+            "ca2ae831-2a33-4bc3-b5a0-cc4f67c19820",
+            "cc9b94d2-33e7-4fc2-8ace-b3230b9e8c39",
+            "d729cc91-c0b4-4976-87a8-160321e18ddd",
+            "e085dd0c-a880-42cd-842e-aa9086b8053f",
+            "e2643932-cd70-4735-b915-febf7bef2173",
+            "f1bb5a2a-992a-4711-ad41-26314eaec531",
+            "f1cb4d63-4355-494c-97e7-f724d77c185b"
+          ],
+          "sha256": "0849d465ab8d32f25fabe2d40769e1d078e5fd3df0ebb500189a63baa50f687f"
+        }
+      },
+      "identitiesClosed": true,
+      "schemaRemoved": true,
+      "errors": [],
+      "ok": true,
+      "controller": {
+        "label": "a215_main",
+        "plan": {
+          "code": "A215-A215_MAIN-182CCA53ACA34BBA",
+          "schemaName": "tenant_a215_a215_main_182cca53aca34bba",
+          "name": "A215 a215_main 182cca53aca34bba",
+          "environment": "A215 owned A215-67c47334145b765b",
+          "accountingPeriod": "2026-10",
+          "businessPeriod": "2026-10"
+        },
+        "attempted": true,
+        "ownershipVerified": true,
+        "clientsClosed": true,
+        "requestsDrained": true,
+        "identitiesClosed": true,
+        "removed": true,
+        "lastRecoveryPath": "verification/a215-owned/a215_main-182cca53aca34bba-011-closed.json",
+        "accountId": "108ae098-0a25-44d1-b386-9744f5a1fa78",
+        "schemaOid": "1612384",
+        "lifecycleTransitions": 2,
+        "ownershipRecheckPassed": true,
+        "otherAccountsUnchanged": true,
+        "sharedAdminUnchanged": true,
+        "ok": true,
+        "registeredActors": 3,
+        "drainedActors": 3,
+        "closedActors": 3,
+        "numberedDocuments": 0
+      }
+    }
+  ],
+  "coverageDependencies": [
+    "Backend targeted integration owns the complete concurrency, history, ABSENT/UNKNOWN, reservation and atomic rollback matrix; this script proves real UI, HTTP/source identity and exact posted traces."
+  ],
+  "limits": [
+    "Only one run-owned schema is writable. Four controlled SQL products use its own default warehouse; inventory facts come only from opening, formal other-stock-out and source gain/loss APIs.",
+    "Any uncontrolled unknown write, unconfirmed lifecycle, changed complete row or failed client/fence closure retains the schema; no stock correction, unlock, business retry or broad deletion is used."
+  ],
+  "recovery": {
+    "privateDirectory": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-67c47334145b765b",
+    "lastStage": {
+      "path": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/jdy-a215-67c47334145b765b/0154-protected-final.json",
+      "sha256": "652b0598e8c81591587c9acfa147b8c4e11a2ec1d340a3f46c545eaa5f65cfa5"
+    }
+  },
+  "sourcePins": [
+    {
+      "path": "scripts/a215-stock-count-baseline-regression.mjs",
+      "sha256": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c"
+    },
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de"
+    },
+    {
+      "path": "scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "sha256": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/api/DocumentLockController.java",
+      "sha256": "644dc0d03b694e493539d2baeb924bb0181e77e63486f5534e5f7b639a175e0d"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/shared/application/DocumentLockService.java",
+      "sha256": "b40f6a21b61f41d4842d7d905c033c236d7630ecfd7dcd4868195910b6f4f69f"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountAppService.java",
+      "sha256": "b0f59678a4a98fd6949b24ce75ee3ede1c906732add6b1a6831d3ea9f1655438"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountBaselineService.java",
+      "sha256": "5a3c5adc9a6d12c50bda5f724631b836e3f1365d0a5187ae48fb3ae16eb5d5bc"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountGainAppService.java",
+      "sha256": "45501c87a66034ee7f463665269ed140bb22d51cadd75e960af776b798078359"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/application/StockCountLossAppService.java",
+      "sha256": "8fc01754fc6fc2af1ae1630e04989a918d120eddd0d5af3daa9f433ddbcb8b6d"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountController.java",
+      "sha256": "64b7d0b7beb1bf57c286bb06ce2a4fd6a727ed0cf29714f39dd7bc7b6aacaf96"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountGainController.java",
+      "sha256": "0245f3014b8d6bff97bbeb2c715b6af39939d1b0c96aebfbc877fe7c35969939"
+    },
+    {
+      "path": "backend/src/main/java/com/jdy/erp/inventory/api/StockCountLossController.java",
+      "sha256": "e4a8703a50268a957870f27b517acdcd75a630943c0850202ff123b21d6b8e8a"
+    },
+    {
+      "path": "backend/src/main/resources/db/migration/V129__stock_count_baseline_registry.sql",
+      "sha256": "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4"
+    },
+    {
+      "path": "frontend/src/modules/inventory/stock-count/StockCountForm.vue",
+      "sha256": "65559a353da889c36a26cb8eca14440c21bbb17225717ec6fa725b8b451987a7"
+    },
+    {
+      "path": "frontend/src/modules/inventory/stock-count/useStockCountDocument.ts",
+      "sha256": "4a85e6cd550b5dd4b8cceafabb3aad190818297e64364b0b452b60b69aa41ad3"
+    },
+    {
+      "path": "frontend/src/modules/documents/useDocumentModule.ts",
+      "sha256": "a1ab22053f503cf69c6b9746f60fef0a891c3bfcffb68727e4d68b5b80dcf0c2"
+    },
+    {
+      "path": "frontend/src/services/documentApi.ts",
+      "sha256": "84cf8bb1d2a4f510f00ff485acb9d97d55637bed263ca3acbfa08ecdff03c79b"
+    },
+    {
+      "path": "frontend/src/app/documentModel.ts",
+      "sha256": "d60797511e48b06133b966b6b9606ebaa25f7ce65524d7d112f563382417005a"
+    },
+    {
+      "path": "frontend/src/components/DocumentForm.vue",
+      "sha256": "2d785a9a1c549cb9e9fa2b25939bf8c4d54870788a185d394b016d0fce18acf5"
+    },
+    {
+      "path": "frontend/src/components/EntryTable.vue",
+      "sha256": "a14018b5db008346000032afc53df4b27a4541aa27a91809c20be23f02306c67"
+    }
+  ],
+  "postedTraces": [
+    {
+      "id": "a7c848ca-ebbe-4931-a848-7067c3da015b",
+      "sourceBillId": "fd1587dc-0cee-4de6-8113-5b44e2ffec97",
+      "sourceLineId": "1d7392f7-7780-4196-b47c-b14033fbf847",
+      "action": "AUDIT",
+      "delta": -10,
+      "balance": 90,
+      "reversalOf": null
+    },
+    {
+      "id": "407e9550-f00e-450a-8f66-a844ba01b09e",
+      "sourceBillId": "8b67cc64-760e-439c-9e60-62e51057d914",
+      "sourceLineId": "5f916d82-b898-4c07-b311-a3f98c9fabcb",
+      "action": "AUDIT",
+      "delta": -5,
+      "balance": 85,
+      "reversalOf": null
+    },
+    {
+      "id": "4c5257b6-5f36-4839-b052-76c43948853d",
+      "sourceBillId": "ecaf82fb-6501-4c11-a370-1160def7834a",
+      "sourceLineId": "24fc3cca-cee1-4033-a816-cd6350fd97e0",
+      "action": "AUDIT",
+      "delta": -2,
+      "balance": 98,
+      "reversalOf": null
+    },
+    {
+      "id": "89734778-f3fe-4be4-956a-e0fd5dc18b3d",
+      "sourceBillId": "ebcde799-0b2f-40b5-800c-03e5c712b188",
+      "sourceLineId": "83b2b763-7bac-4eeb-9d45-a00ef0d4b908",
+      "action": "AUDIT",
+      "delta": 5,
+      "balance": 105,
+      "reversalOf": null
+    },
+    {
+      "id": "ea038d8f-8c40-453a-a409-82c25dc1816d",
+      "sourceBillId": "77a585db-7bd9-4da1-ac15-05f050ca3058",
+      "sourceLineId": "f45207e5-f6d5-45cc-abd2-c674209c83d3",
+      "action": "AUDIT",
+      "delta": -5,
+      "balance": 95,
+      "reversalOf": null
+    },
+    {
+      "id": "e836d1b0-fd52-4fcf-9db3-0badcb162955",
+      "sourceBillId": "8b67cc64-760e-439c-9e60-62e51057d914",
+      "sourceLineId": "5f916d82-b898-4c07-b311-a3f98c9fabcb",
+      "action": "REVERSE",
+      "delta": 5,
+      "balance": 90,
+      "reversalOf": "407e9550-f00e-450a-8f66-a844ba01b09e"
+    },
+    {
+      "id": "37f0a051-a351-46ea-8d07-a73cd561e90d",
+      "sourceBillId": "77a585db-7bd9-4da1-ac15-05f050ca3058",
+      "sourceLineId": "f45207e5-f6d5-45cc-abd2-c674209c83d3",
+      "action": "REVERSE",
+      "delta": 5,
+      "balance": 100,
+      "reversalOf": "ea038d8f-8c40-453a-a409-82c25dc1816d"
+    },
+    {
+      "id": "66efd723-eb92-4116-ab6c-dbbf3b5b7859",
+      "sourceBillId": "ebcde799-0b2f-40b5-800c-03e5c712b188",
+      "sourceLineId": "83b2b763-7bac-4eeb-9d45-a00ef0d4b908",
+      "action": "REVERSE",
+      "delta": -5,
+      "balance": 100,
+      "reversalOf": "89734778-f3fe-4be4-956a-e0fd5dc18b3d"
+    },
+    {
+      "id": "319709a7-035d-40a0-b44b-75e3b820e3c1",
+      "sourceBillId": "ecaf82fb-6501-4c11-a370-1160def7834a",
+      "sourceLineId": "24fc3cca-cee1-4033-a816-cd6350fd97e0",
+      "action": "REVERSE",
+      "delta": 2,
+      "balance": 100,
+      "reversalOf": "4c5257b6-5f36-4839-b052-76c43948853d"
+    },
+    {
+      "id": "5d80b4d7-5475-4f70-80c7-e2360b68a6bc",
+      "sourceBillId": "fd1587dc-0cee-4de6-8113-5b44e2ffec97",
+      "sourceLineId": "1d7392f7-7780-4196-b47c-b14033fbf847",
+      "action": "REVERSE",
+      "delta": 10,
+      "balance": 100,
+      "reversalOf": "a7c848ca-ebbe-4931-a848-7067c3da015b"
+    }
+  ],
+  "rejectedWriteAudits": [
+    {
+      "id": "e085dd0c-a880-42cd-842e-aa9086b8053f",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-counts/PD000001/audit",
+      "status": 409,
+      "sha256": "1f570681f87f9ce2e36736068ffe8ea4e5fe7ce35440033de918b91f1ea30894"
+    },
+    {
+      "id": "2afbfc09-8077-438b-b1b2-467e05913fbd",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-count-losses/PK-PD000002/audit",
+      "status": 409,
+      "sha256": "829f0d293b2bff5929747b83e6b0f1bcfac20b77fadd66a686e7816cdc5d0cff"
+    },
+    {
+      "id": "b0e3dc1e-c5b1-42c4-a991-585d2ab03e28",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-count-losses/draft",
+      "status": 409,
+      "sha256": "04d8fe96151e35d1dbc4301aa3ecdcffd8884985ff1fbe39411d980808c48f34"
+    },
+    {
+      "id": "e2643932-cd70-4735-b915-febf7bef2173",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-count-losses/draft",
+      "status": 409,
+      "sha256": "5315215bc2282e82624cc847dfe99e342d69b4ae812eca81643dad9318ed906c"
+    },
+    {
+      "id": "c0e82fdd-72fc-4f4d-8ad9-c42877988dc3",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-count-losses/draft",
+      "status": 409,
+      "sha256": "8f0ad931a04b49372b924b51d5475e0ea9971fc9d5b896a3823f935f622425dc"
+    },
+    {
+      "id": "ca2ae831-2a33-4bc3-b5a0-cc4f67c19820",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-count-losses/draft",
+      "status": 400,
+      "sha256": "0e200ccc6f51a8540c713f4ad72d97ab4b4c979bef610b99b013d0acab7b70cc"
+    },
+    {
+      "id": "872479ba-cb9f-460c-9a52-ffc770ca3738",
+      "actorId": "dc5ba824-e3c4-424c-b6fe-e87395a1ef2a",
+      "pathname": "/api/stock-counts/PD000002/recount-preview",
+      "status": 403,
+      "sha256": "3c9a5b0414a511a39aaf83e4e220e285e36fd419e5a53cea2763f0fbc624132a"
+    },
+    {
+      "id": "79aae75a-0138-489c-b292-8ac5e0abe99b",
+      "actorId": "dc5ba824-e3c4-424c-b6fe-e87395a1ef2a",
+      "pathname": "/api/stock-count-losses/PK-PD000002/audit",
+      "status": 403,
+      "sha256": "462b51dcd50dbb22bdd28e01166c48e9a2582e33146ee87b7f55ccd78507b8ca"
+    },
+    {
+      "id": "f1cb4d63-4355-494c-97e7-f724d77c185b",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-counts/PD000001/reverse",
+      "status": 409,
+      "sha256": "5f4a76647705b49d0f88e54da4ab94dc84768edc2c250a0865a2bd1150d2fcbe"
+    },
+    {
+      "id": "f1bb5a2a-992a-4711-ad41-26314eaec531",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-counts/PD000001/recount-preview",
+      "status": 409,
+      "sha256": "27aae422a21823d8f0420da723a1cd7a78d5b30c7714c1c9e967baa11609241e"
+    },
+    {
+      "id": "6e14825a-357b-44c2-aef6-f1bb042d6281",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-counts/PD000002/reverse",
+      "status": 409,
+      "sha256": "b99b58f091a54c79eab604db8106476638739ec13a397f2f1b94b852e53bd149"
+    },
+    {
+      "id": "cc9b94d2-33e7-4fc2-8ace-b3230b9e8c39",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-counts/PD000002/recount-preview",
+      "status": 409,
+      "sha256": "ae3bacda101760e6372d3911e278ebbfb31394865d93b8feba65b7a7c2678f0c"
+    },
+    {
+      "id": "8255aacd-4e97-458f-ba2e-e39ab382f04b",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-counts/PD000003/reverse",
+      "status": 409,
+      "sha256": "7f2c388e75496279a14841879023cd0f88479c4ee4d9a0292934dfc937130c8e"
+    },
+    {
+      "id": "b62c48d3-c0e7-4e61-8238-2b30de832a5a",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-counts/PD000003/recount-preview",
+      "status": 409,
+      "sha256": "8e417b4249f4546bc28f8852c62c740828d3e89c8db834997980be68c86ef1e0"
+    },
+    {
+      "id": "35954269-754f-4c86-98e2-562d5decd7e8",
+      "actorId": "e81a861b-b6d9-4dcd-9b58-bcdb4b457fed",
+      "pathname": "/api/stock-count-losses/PK-PD000001/audit",
+      "status": 409,
+      "sha256": "107b0568de38d18858b8e390e6fa2836b5f9e6a40c2ca7781076a2121ed86e8f"
+    }
+  ],
+  "businessFacts": {
+    "accountSetId": "108ae098-0a25-44d1-b386-9744f5a1fa78",
+    "scopeId": "1804974e-fe2e-3656-9af3-62203fe41ac6",
+    "schema": "tenant_a215_a215_main_182cca53aca34bba",
+    "main": {
+      "id": "ae8566b6-6142-437b-9b94-cb6417d7144f",
+      "billNo": "PD000001",
+      "type": "count"
+    },
+    "mainLoss": {
+      "id": "8b67cc64-760e-439c-9e60-62e51057d914",
+      "billNo": "PK-PD000001",
+      "type": "loss"
+    },
+    "staleLoss": {
+      "id": "da2a944a-737b-429f-a0d9-246332a83cb4",
+      "billNo": "PK-PD000002",
+      "type": "loss"
+    },
+    "mixed": {
+      "gain": {
+        "id": "ebcde799-0b2f-40b5-800c-03e5c712b188",
+        "billNo": "PY-PD000003",
+        "type": "gain"
+      },
+      "loss": {
+        "id": "77a585db-7bd9-4da1-ac15-05f050ca3058",
+        "billNo": "PK-PD000003",
+        "type": "loss"
+      }
+    },
+    "exactTableCounts": {
+      "inv_stock_txn": 14,
+      "inv_stock_opening": 4,
+      "inv_stock_balance": 4,
+      "stock_count_gain_line": 1,
+      "stock_count_loss_line": 3,
+      "stock_count_gain": 1,
+      "stock_count_loss": 3,
+      "stock_count_line": 4,
+      "stock_count": 3,
+      "other_stock_out_line": 2,
+      "other_stock_out": 2,
+      "md_product": 4,
+      "document_number_sequence": 2,
+      "sys_operation_log": 31
+    },
+    "numberingRows": [
+      {
+        "id": "9e369b55-c241-4408-a9f1-5284370d5761",
+        "type": "stockCount",
+        "lastNumber": 3,
+        "sha256": "32f4bafc5bb89d9862cb50bc0635837df609ba4e035a156bc96680895b92aa37"
+      },
+      {
+        "id": "f526e4f6-d8ab-4bca-8324-7610464eb335",
+        "type": "otherStockOut",
+        "lastNumber": 2,
+        "sha256": "e19040e41cbc435cf058827acd123dc01700575dd446eebf24a585461aee1a82"
+      }
+    ]
+  },
+  "protectedChecks": [
+    {
+      "stage": "business-complete",
+      "equal": true
+    },
+    {
+      "stage": "final",
+      "equal": true
+    }
+  ],
+  "businessComplete": true,
+  "sourcePinsUnchanged": true,
+  "unknownWrite": false,
+  "recoveryFailed": false,
+  "clientsClosed": true,
+  "endedAt": "2026-10-06T06:00:18.169Z",
+  "elapsedSeconds": 196.264
+}

@@ -1,0 +1,3401 @@
+{
+  "ok": true,
+  "runId": "7b202b9f18ac",
+  "startedAt": "2026-10-06T06:19:59.455Z",
+  "completedAt": "2026-10-06T06:21:52.853Z",
+  "sourceScript": "scripts/legacy-backup-material-return-pg-contract.mjs",
+  "migrations": [
+    {
+      "target": "123",
+      "driver": "historical filesystem SQL",
+      "history": [
+        {
+          "type": "SQL",
+          "script": "V1__baseline.sql",
+          "success": true,
+          "version": "1",
+          "checksum": 927446762,
+          "installed_rank": 1
+        },
+        {
+          "type": "SQL",
+          "script": "V2__master_data_seed.sql",
+          "success": true,
+          "version": "2",
+          "checksum": 1908587917,
+          "installed_rank": 2
+        },
+        {
+          "type": "SQL",
+          "script": "V3__sales_order_draft.sql",
+          "success": true,
+          "version": "3",
+          "checksum": -1637728693,
+          "installed_rank": 3
+        },
+        {
+          "type": "SQL",
+          "script": "V4__purchase_and_stock_documents.sql",
+          "success": true,
+          "version": "4",
+          "checksum": 2002118488,
+          "installed_rank": 4
+        },
+        {
+          "type": "SQL",
+          "script": "V5__advanced_business_closure.sql",
+          "success": true,
+          "version": "5",
+          "checksum": -1805197835,
+          "installed_rank": 5
+        },
+        {
+          "type": "SQL",
+          "script": "V6__business_closure_seed_and_indexes.sql",
+          "success": true,
+          "version": "6",
+          "checksum": 2050810144,
+          "installed_rank": 6
+        },
+        {
+          "type": "SQL",
+          "script": "V7__production_document_lines.sql",
+          "success": true,
+          "version": "7",
+          "checksum": -999560121,
+          "installed_rank": 7
+        },
+        {
+          "type": "SQL",
+          "script": "V8__source_line_trace.sql",
+          "success": true,
+          "version": "8",
+          "checksum": -1632911655,
+          "installed_rank": 8
+        },
+        {
+          "type": "SQL",
+          "script": "V9__document_line_remarks.sql",
+          "success": true,
+          "version": "9",
+          "checksum": -1893002095,
+          "installed_rank": 9
+        },
+        {
+          "type": "SQL",
+          "script": "V10__red_reversal_source_links.sql",
+          "success": true,
+          "version": "10",
+          "checksum": -1331566770,
+          "installed_rank": 10
+        },
+        {
+          "type": "SQL",
+          "script": "V11__list_filter_presets.sql",
+          "success": true,
+          "version": "11",
+          "checksum": -1319991967,
+          "installed_rank": 11
+        },
+        {
+          "type": "SQL",
+          "script": "V12__print_templates.sql",
+          "success": true,
+          "version": "12",
+          "checksum": 174940096,
+          "installed_rank": 12
+        },
+        {
+          "type": "SQL",
+          "script": "V13__list_filter_preset_defaults.sql",
+          "success": true,
+          "version": "13",
+          "checksum": -1173202205,
+          "installed_rank": 13
+        },
+        {
+          "type": "SQL",
+          "script": "V14__operation_log_default_preset_status.sql",
+          "success": true,
+          "version": "14",
+          "checksum": -1005405617,
+          "installed_rank": 14
+        },
+        {
+          "type": "SQL",
+          "script": "V15__list_filter_preset_role_scope.sql",
+          "success": true,
+          "version": "15",
+          "checksum": -453789133,
+          "installed_rank": 15
+        },
+        {
+          "type": "SQL",
+          "script": "V16__list_filter_preset_user_scope.sql",
+          "success": true,
+          "version": "16",
+          "checksum": 538126449,
+          "installed_rank": 16
+        },
+        {
+          "type": "SQL",
+          "script": "V17__print_template_role_scope.sql",
+          "success": true,
+          "version": "17",
+          "checksum": 1874953457,
+          "installed_rank": 17
+        },
+        {
+          "type": "SQL",
+          "script": "V18__production_red_source_links.sql",
+          "success": true,
+          "version": "18",
+          "checksum": -1099347457,
+          "installed_rank": 18
+        },
+        {
+          "type": "SQL",
+          "script": "V19__permission_catalog.sql",
+          "success": true,
+          "version": "19",
+          "checksum": -585432950,
+          "installed_rank": 19
+        },
+        {
+          "type": "SQL",
+          "script": "V20__local_login_users.sql",
+          "success": true,
+          "version": "20",
+          "checksum": 1886696963,
+          "installed_rank": 20
+        },
+        {
+          "type": "SQL",
+          "script": "V21__login_lock_audit.sql",
+          "success": true,
+          "version": "21",
+          "checksum": -1544384692,
+          "installed_rank": 21
+        },
+        {
+          "type": "SQL",
+          "script": "V22__print_template_page_settings.sql",
+          "success": true,
+          "version": "22",
+          "checksum": 2074279433,
+          "installed_rank": 22
+        },
+        {
+          "type": "SQL",
+          "script": "V23__password_reset_requests.sql",
+          "success": true,
+          "version": "23",
+          "checksum": 1707791539,
+          "installed_rank": 23
+        },
+        {
+          "type": "SQL",
+          "script": "V24__single_active_session.sql",
+          "success": true,
+          "version": "24",
+          "checksum": -2024679207,
+          "installed_rank": 24
+        },
+        {
+          "type": "SQL",
+          "script": "V25__security_settings.sql",
+          "success": true,
+          "version": "25",
+          "checksum": 1217604276,
+          "installed_rank": 25
+        },
+        {
+          "type": "SQL",
+          "script": "V26__session_timeout_setting.sql",
+          "success": true,
+          "version": "26",
+          "checksum": 350373178,
+          "installed_rank": 26
+        },
+        {
+          "type": "SQL",
+          "script": "V27__password_policy_settings.sql",
+          "success": true,
+          "version": "27",
+          "checksum": -802416392,
+          "installed_rank": 27
+        },
+        {
+          "type": "SQL",
+          "script": "V28__notification_outbox.sql",
+          "success": true,
+          "version": "28",
+          "checksum": 372940265,
+          "installed_rank": 28
+        },
+        {
+          "type": "SQL",
+          "script": "V29__notification_retry_fields.sql",
+          "success": true,
+          "version": "29",
+          "checksum": 1537256065,
+          "installed_rank": 29
+        },
+        {
+          "type": "SQL",
+          "script": "V30__notification_provider_receipts.sql",
+          "success": true,
+          "version": "30",
+          "checksum": 1021978011,
+          "installed_rank": 30
+        },
+        {
+          "type": "SQL",
+          "script": "V31__notification_provider_settings.sql",
+          "success": true,
+          "version": "31",
+          "checksum": 409502471,
+          "installed_rank": 31
+        },
+        {
+          "type": "SQL",
+          "script": "V32__other_stock_in_document.sql",
+          "success": true,
+          "version": "32",
+          "checksum": 955407531,
+          "installed_rank": 32
+        },
+        {
+          "type": "SQL",
+          "script": "V33__other_stock_out_document.sql",
+          "success": true,
+          "version": "33",
+          "checksum": 126816823,
+          "installed_rank": 33
+        },
+        {
+          "type": "SQL",
+          "script": "V34__stock_transfer_document.sql",
+          "success": true,
+          "version": "34",
+          "checksum": 397372256,
+          "installed_rank": 34
+        },
+        {
+          "type": "SQL",
+          "script": "V35__stock_count_document.sql",
+          "success": true,
+          "version": "35",
+          "checksum": -1382888860,
+          "installed_rank": 35
+        },
+        {
+          "type": "SQL",
+          "script": "V36__stock_count_gain_document.sql",
+          "success": true,
+          "version": "36",
+          "checksum": -1952580850,
+          "installed_rank": 36
+        },
+        {
+          "type": "SQL",
+          "script": "V37__stock_count_loss_document.sql",
+          "success": true,
+          "version": "37",
+          "checksum": -220166877,
+          "installed_rank": 37
+        },
+        {
+          "type": "SQL",
+          "script": "V38__sales_order_reverse_timestamps.sql",
+          "success": true,
+          "version": "38",
+          "checksum": -1224359837,
+          "installed_rank": 38
+        },
+        {
+          "type": "SQL",
+          "script": "V39__sales_document_fields.sql",
+          "success": true,
+          "version": "39",
+          "checksum": -1418782291,
+          "installed_rank": 39
+        },
+        {
+          "type": "SQL",
+          "script": "V40__document_tax_amounts.sql",
+          "success": true,
+          "version": "40",
+          "checksum": 969275743,
+          "installed_rank": 40
+        },
+        {
+          "type": "SQL",
+          "script": "V41__production_document_version_columns.sql",
+          "success": true,
+          "version": "41",
+          "checksum": -112465587,
+          "installed_rank": 41
+        },
+        {
+          "type": "SQL",
+          "script": "V42__production_document_updated_at_columns.sql",
+          "success": true,
+          "version": "42",
+          "checksum": -1030227230,
+          "installed_rank": 42
+        },
+        {
+          "type": "SQL",
+          "script": "V43__line_level_source_order_no.sql",
+          "success": true,
+          "version": "43",
+          "checksum": -79866326,
+          "installed_rank": 43
+        },
+        {
+          "type": "SQL",
+          "script": "V44__inventory_stock_alert_settings.sql",
+          "success": true,
+          "version": "44",
+          "checksum": 1389834633,
+          "installed_rank": 44
+        },
+        {
+          "type": "SQL",
+          "script": "V45__inventory_stock_alert_role_permissions.sql",
+          "success": true,
+          "version": "45",
+          "checksum": 1295690887,
+          "installed_rank": 45
+        },
+        {
+          "type": "SQL",
+          "script": "V46__bill_lifecycle_close_freeze_void.sql",
+          "success": true,
+          "version": "46",
+          "checksum": -1367531147,
+          "installed_rank": 46
+        },
+        {
+          "type": "SQL",
+          "script": "V47__product_default_sale_price.sql",
+          "success": true,
+          "version": "47",
+          "checksum": -1551805217,
+          "installed_rank": 47
+        },
+        {
+          "type": "SQL",
+          "script": "V48__document_edit_locks.sql",
+          "success": true,
+          "version": "48",
+          "checksum": 373561844,
+          "installed_rank": 48
+        },
+        {
+          "type": "SQL",
+          "script": "V49__delivery_notice_and_reserved_stock.sql",
+          "success": true,
+          "version": "49",
+          "checksum": -1302998725,
+          "installed_rank": 49
+        },
+        {
+          "type": "SQL",
+          "script": "V50__delivery_notice_lifecycle_columns.sql",
+          "success": true,
+          "version": "50",
+          "checksum": -1349050427,
+          "installed_rank": 50
+        },
+        {
+          "type": "SQL",
+          "script": "V51__document_number_sequence.sql",
+          "success": true,
+          "version": "51",
+          "checksum": -459386016,
+          "installed_rank": 51
+        },
+        {
+          "type": "SQL",
+          "script": "V52__sales_quote.sql",
+          "success": true,
+          "version": "52",
+          "checksum": 997956912,
+          "installed_rank": 52
+        },
+        {
+          "type": "SQL",
+          "script": "V53__sales_order_quote_source.sql",
+          "success": true,
+          "version": "53",
+          "checksum": 1109570466,
+          "installed_rank": 53
+        },
+        {
+          "type": "SQL",
+          "script": "V54__sales_quote_valid_until.sql",
+          "success": true,
+          "version": "54",
+          "checksum": 165414320,
+          "installed_rank": 54
+        },
+        {
+          "type": "SQL",
+          "script": "V55__master_data_enrichment.sql",
+          "success": true,
+          "version": "55",
+          "checksum": -1188071371,
+          "installed_rank": 55
+        },
+        {
+          "type": "SQL",
+          "script": "V56__product_material_facets.sql",
+          "success": true,
+          "version": "56",
+          "checksum": 68185758,
+          "installed_rank": 56
+        },
+        {
+          "type": "SQL",
+          "script": "V57__production_plan_and_material_snapshot.sql",
+          "success": true,
+          "version": "57",
+          "checksum": -1341072925,
+          "installed_rank": 57
+        },
+        {
+          "type": "SQL",
+          "script": "V58__production_snapshot_bom_line_nullable.sql",
+          "success": true,
+          "version": "58",
+          "checksum": 756200408,
+          "installed_rank": 58
+        },
+        {
+          "type": "SQL",
+          "script": "V59__product_default_workshop.sql",
+          "success": true,
+          "version": "59",
+          "checksum": -1055841014,
+          "installed_rank": 59
+        },
+        {
+          "type": "SQL",
+          "script": "V60__partner_product_codes_and_customer_order_no.sql",
+          "success": true,
+          "version": "60",
+          "checksum": 1083212204,
+          "installed_rank": 60
+        },
+        {
+          "type": "SQL",
+          "script": "V61__rename_customer_material_code.sql",
+          "success": true,
+          "version": "61",
+          "checksum": 1038401670,
+          "installed_rank": 61
+        },
+        {
+          "type": "SQL",
+          "script": "V62__sales_customer_order_no_restore.sql",
+          "success": true,
+          "version": "62",
+          "checksum": 1743607060,
+          "installed_rank": 62
+        },
+        {
+          "type": "SQL",
+          "script": "V63__backfill_price_tax_totals.sql",
+          "success": true,
+          "version": "63",
+          "checksum": -1427077860,
+          "installed_rank": 63
+        },
+        {
+          "type": "SQL",
+          "script": "V64__purchase_return_document.sql",
+          "success": true,
+          "version": "64",
+          "checksum": 1420069655,
+          "installed_rank": 64
+        },
+        {
+          "type": "SQL",
+          "script": "V65__purchase_order_supplier_material_and_delivery_date.sql",
+          "success": true,
+          "version": "65",
+          "checksum": 301590492,
+          "installed_rank": 65
+        },
+        {
+          "type": "SQL",
+          "script": "V66__product_display_snapshots.sql",
+          "success": true,
+          "version": "66",
+          "checksum": -289793983,
+          "installed_rank": 66
+        },
+        {
+          "type": "SQL",
+          "script": "V67__master_data_visible_system_no.sql",
+          "success": true,
+          "version": "67",
+          "checksum": -1233941137,
+          "installed_rank": 67
+        },
+        {
+          "type": "SQL",
+          "script": "V68__material_category_unit_master_data.sql",
+          "success": true,
+          "version": "68",
+          "checksum": 512342092,
+          "installed_rank": 68
+        },
+        {
+          "type": "SQL",
+          "script": "V69__product_unit_weight_snapshots.sql",
+          "success": true,
+          "version": "69",
+          "checksum": 1645568957,
+          "installed_rank": 69
+        },
+        {
+          "type": "SQL",
+          "script": "V70__master_audit_production_dept_outsourcing.sql",
+          "success": true,
+          "version": "70",
+          "checksum": 1658348287,
+          "installed_rank": 70
+        },
+        {
+          "type": "SQL",
+          "script": "V71__product_attachment_fields.sql",
+          "success": true,
+          "version": "71",
+          "checksum": -352655455,
+          "installed_rank": 71
+        },
+        {
+          "type": "SQL",
+          "script": "V72__product_master_reference_ids.sql",
+          "success": true,
+          "version": "72",
+          "checksum": -823431201,
+          "installed_rank": 72
+        },
+        {
+          "type": "SQL",
+          "script": "V73__production_plan_pushdown_purchase_requisition.sql",
+          "success": true,
+          "version": "73",
+          "checksum": -1736417084,
+          "installed_rank": 73
+        },
+        {
+          "type": "SQL",
+          "script": "V74__bom_history_constraints.sql",
+          "success": true,
+          "version": "74",
+          "checksum": -567302168,
+          "installed_rank": 74
+        },
+        {
+          "type": "SQL",
+          "script": "V75__account_sets_opening_stock_numbering_rules.sql",
+          "success": true,
+          "version": "75",
+          "checksum": 402331398,
+          "installed_rank": 75
+        },
+        {
+          "type": "SQL",
+          "script": "V76__bom_document_hardening.sql",
+          "success": true,
+          "version": "76",
+          "checksum": -1271212211,
+          "installed_rank": 76
+        },
+        {
+          "type": "SQL",
+          "script": "V77__outsourcing_document_chain.sql",
+          "success": true,
+          "version": "77",
+          "checksum": -1087809803,
+          "installed_rank": 77
+        },
+        {
+          "type": "SQL",
+          "script": "V78__account_set_user_grants.sql",
+          "success": true,
+          "version": "78",
+          "checksum": -1106161147,
+          "installed_rank": 78
+        },
+        {
+          "type": "SQL",
+          "script": "V79__account_set_operations_maintenance.sql",
+          "success": true,
+          "version": "79",
+          "checksum": 1685092943,
+          "installed_rank": 79
+        },
+        {
+          "type": "SQL",
+          "script": "V80__production_plan_draft_lifecycle.sql",
+          "success": true,
+          "version": "80",
+          "checksum": 1233763750,
+          "installed_rank": 80
+        },
+        {
+          "type": "SQL",
+          "script": "V81__sales_order_close_mode.sql",
+          "success": true,
+          "version": "81",
+          "checksum": 1526563855,
+          "installed_rank": 81
+        },
+        {
+          "type": "SQL",
+          "script": "V82__bom_last_modified_user.sql",
+          "success": true,
+          "version": "82",
+          "checksum": -1616333216,
+          "installed_rank": 82
+        },
+        {
+          "type": "SQL",
+          "script": "V83__bom_last_modified_user_backfill.sql",
+          "success": true,
+          "version": "83",
+          "checksum": 664025310,
+          "installed_rank": 83
+        },
+        {
+          "type": "SQL",
+          "script": "V84__production_task_lifecycle.sql",
+          "success": true,
+          "version": "84",
+          "checksum": 921190631,
+          "installed_rank": 84
+        },
+        {
+          "type": "SQL",
+          "script": "V85__outsourcing_work_order_source_completion.sql",
+          "success": true,
+          "version": "85",
+          "checksum": 1106043492,
+          "installed_rank": 85
+        },
+        {
+          "type": "SQL",
+          "script": "V86__drop_document_tax_inclusive_headers.sql",
+          "success": true,
+          "version": "86",
+          "checksum": 538944980,
+          "installed_rank": 86
+        },
+        {
+          "type": "SQL",
+          "script": "V87__production_task_status_lifecycle_only.sql",
+          "success": true,
+          "version": "87",
+          "checksum": -825705583,
+          "installed_rank": 87
+        },
+        {
+          "type": "SQL",
+          "script": "V88__recalculate_purchase_requisition_ordered_qty.sql",
+          "success": true,
+          "version": "88",
+          "checksum": -1737802279,
+          "installed_rank": 88
+        },
+        {
+          "type": "SQL",
+          "script": "V89__seed_factory_production_workshops.sql",
+          "success": true,
+          "version": "89",
+          "checksum": 684411450,
+          "installed_rank": 89
+        },
+        {
+          "type": "SQL",
+          "script": "V92__seed_default_workshop_warehouses.sql",
+          "success": true,
+          "version": "92",
+          "checksum": 83721576,
+          "installed_rank": 90
+        },
+        {
+          "type": "SQL",
+          "script": "V93__rename_default_workshop_warehouses.sql",
+          "success": true,
+          "version": "93",
+          "checksum": -1844501749,
+          "installed_rank": 91
+        },
+        {
+          "type": "SQL",
+          "script": "V94__retire_generic_production_department.sql",
+          "success": true,
+          "version": "94",
+          "checksum": 1941773716,
+          "installed_rank": 92
+        },
+        {
+          "type": "SQL",
+          "script": "V95__enforce_factory_workshops_across_tenants.sql",
+          "success": true,
+          "version": "95",
+          "checksum": -469635984,
+          "installed_rank": 93
+        },
+        {
+          "type": "SQL",
+          "script": "V96__password_reset_request_abuse_limits.sql",
+          "success": true,
+          "version": "96",
+          "checksum": -1673257636,
+          "installed_rank": 94
+        },
+        {
+          "type": "SQL",
+          "script": "V97__operation_log_actor_provenance.sql",
+          "success": true,
+          "version": "97",
+          "checksum": -1800791196,
+          "installed_rank": 95
+        },
+        {
+          "type": "SQL",
+          "script": "V98__tenant_schema_constraint_parity.sql",
+          "success": true,
+          "version": "98",
+          "checksum": 1143207774,
+          "installed_rank": 96
+        },
+        {
+          "type": "SQL",
+          "script": "V99__tenant_schema_exemption_runtime_guard.sql",
+          "success": true,
+          "version": "99",
+          "checksum": -1144028933,
+          "installed_rank": 97
+        },
+        {
+          "type": "SQL",
+          "script": "V100__employee_financial_account_master_data.sql",
+          "success": true,
+          "version": "100",
+          "checksum": 151253384,
+          "installed_rank": 98
+        },
+        {
+          "type": "SQL",
+          "script": "V101__session_account_scope_authority.sql",
+          "success": true,
+          "version": "101",
+          "checksum": -1668196227,
+          "installed_rank": 99
+        },
+        {
+          "type": "SQL",
+          "script": "V102__formal_receipt_payment_documents.sql",
+          "success": true,
+          "version": "102",
+          "checksum": -863740837,
+          "installed_rank": 100
+        },
+        {
+          "type": "SQL",
+          "script": "V103__sales_return_document.sql",
+          "success": true,
+          "version": "103",
+          "checksum": -1117853935,
+          "installed_rank": 101
+        },
+        {
+          "type": "SQL",
+          "script": "V104__master_data_excel_import.sql",
+          "success": true,
+          "version": "104",
+          "checksum": -824286064,
+          "installed_rank": 102
+        },
+        {
+          "type": "SQL",
+          "script": "V105__numbering_rule_reliability.sql",
+          "success": true,
+          "version": "105",
+          "checksum": -848130561,
+          "installed_rank": 103
+        },
+        {
+          "type": "SQL",
+          "script": "V106__inventory_source_trace.sql",
+          "success": true,
+          "version": "106",
+          "checksum": 1207842815,
+          "installed_rank": 104
+        },
+        {
+          "type": "SQL",
+          "script": "V107__inventory_source_trace_reaudit_fix.sql",
+          "success": true,
+          "version": "107",
+          "checksum": 1245463618,
+          "installed_rank": 105
+        },
+        {
+          "type": "SQL",
+          "script": "V108__production_material_scrap.sql",
+          "success": true,
+          "version": "108",
+          "checksum": 32021494,
+          "installed_rank": 106
+        },
+        {
+          "type": "SQL",
+          "script": "V109__cash_transfer_document.sql",
+          "success": true,
+          "version": "109",
+          "checksum": -1955046012,
+          "installed_rank": 107
+        },
+        {
+          "type": "SQL",
+          "script": "V110__production_plan_multi_line.sql",
+          "success": true,
+          "version": "110",
+          "checksum": 1117782105,
+          "installed_rank": 108
+        },
+        {
+          "type": "SQL",
+          "script": "V111__multilevel_production_purchase_planning.sql",
+          "success": true,
+          "version": "111",
+          "checksum": 1195966262,
+          "installed_rank": 109
+        },
+        {
+          "type": "SQL",
+          "script": "V112__recalculate_purchase_plan_reservations.sql",
+          "success": true,
+          "version": "112",
+          "checksum": -1613216154,
+          "installed_rank": 110
+        },
+        {
+          "type": "SQL",
+          "script": "V113__recalculate_backup_purchase_plan_reservations.sql",
+          "success": true,
+          "version": "113",
+          "checksum": -1592974444,
+          "installed_rank": 111
+        },
+        {
+          "type": "SQL",
+          "script": "V114__product_name_master_data.sql",
+          "success": true,
+          "version": "114",
+          "checksum": -393491719,
+          "installed_rank": 112
+        },
+        {
+          "type": "SQL",
+          "script": "V115__purchase_plan_to_order_source_trace.sql",
+          "success": true,
+          "version": "115",
+          "checksum": 347810640,
+          "installed_rank": 113
+        },
+        {
+          "type": "SQL",
+          "script": "V116__purchase_plan_price_snapshots.sql",
+          "success": true,
+          "version": "116",
+          "checksum": -1397696927,
+          "installed_rank": 114
+        },
+        {
+          "type": "SQL",
+          "script": "V117__uat_lifecycle_and_purchase_remark.sql",
+          "success": true,
+          "version": "117",
+          "checksum": 933516046,
+          "installed_rank": 115
+        },
+        {
+          "type": "SQL",
+          "script": "V118__harden_payable_reversal_and_transfer_version.sql",
+          "success": true,
+          "version": "118",
+          "checksum": -897697084,
+          "installed_rank": 116
+        },
+        {
+          "type": "SQL",
+          "script": "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+          "success": true,
+          "version": "119",
+          "checksum": -885484338,
+          "installed_rank": 117
+        },
+        {
+          "type": "SQL",
+          "script": "V120__red_payable_reversal_shape_guard.sql",
+          "success": true,
+          "version": "120",
+          "checksum": -1526940168,
+          "installed_rank": 118
+        },
+        {
+          "type": "SQL",
+          "script": "V121__production_inventory_header_remarks.sql",
+          "success": true,
+          "version": "121",
+          "checksum": 28478871,
+          "installed_rank": 119
+        },
+        {
+          "type": "SQL",
+          "script": "V122__standard_document_header_remarks.sql",
+          "success": true,
+          "version": "122",
+          "checksum": -708106043,
+          "installed_rank": 120
+        },
+        {
+          "type": "SQL",
+          "script": "V123__production_line_remark_snapshots.sql",
+          "success": true,
+          "version": "123",
+          "checksum": -1815489488,
+          "installed_rank": 121
+        }
+      ]
+    },
+    {
+      "target": "131",
+      "driver": "spring-boot:run / classpath:db/migration",
+      "history": [
+        {
+          "type": "SQL",
+          "script": "V1__baseline.sql",
+          "success": true,
+          "version": "1",
+          "checksum": 927446762,
+          "installed_rank": 1
+        },
+        {
+          "type": "SQL",
+          "script": "V2__master_data_seed.sql",
+          "success": true,
+          "version": "2",
+          "checksum": 1908587917,
+          "installed_rank": 2
+        },
+        {
+          "type": "SQL",
+          "script": "V3__sales_order_draft.sql",
+          "success": true,
+          "version": "3",
+          "checksum": -1637728693,
+          "installed_rank": 3
+        },
+        {
+          "type": "SQL",
+          "script": "V4__purchase_and_stock_documents.sql",
+          "success": true,
+          "version": "4",
+          "checksum": 2002118488,
+          "installed_rank": 4
+        },
+        {
+          "type": "SQL",
+          "script": "V5__advanced_business_closure.sql",
+          "success": true,
+          "version": "5",
+          "checksum": -1805197835,
+          "installed_rank": 5
+        },
+        {
+          "type": "SQL",
+          "script": "V6__business_closure_seed_and_indexes.sql",
+          "success": true,
+          "version": "6",
+          "checksum": 2050810144,
+          "installed_rank": 6
+        },
+        {
+          "type": "SQL",
+          "script": "V7__production_document_lines.sql",
+          "success": true,
+          "version": "7",
+          "checksum": -999560121,
+          "installed_rank": 7
+        },
+        {
+          "type": "SQL",
+          "script": "V8__source_line_trace.sql",
+          "success": true,
+          "version": "8",
+          "checksum": -1632911655,
+          "installed_rank": 8
+        },
+        {
+          "type": "SQL",
+          "script": "V9__document_line_remarks.sql",
+          "success": true,
+          "version": "9",
+          "checksum": -1893002095,
+          "installed_rank": 9
+        },
+        {
+          "type": "SQL",
+          "script": "V10__red_reversal_source_links.sql",
+          "success": true,
+          "version": "10",
+          "checksum": -1331566770,
+          "installed_rank": 10
+        },
+        {
+          "type": "SQL",
+          "script": "V11__list_filter_presets.sql",
+          "success": true,
+          "version": "11",
+          "checksum": -1319991967,
+          "installed_rank": 11
+        },
+        {
+          "type": "SQL",
+          "script": "V12__print_templates.sql",
+          "success": true,
+          "version": "12",
+          "checksum": 174940096,
+          "installed_rank": 12
+        },
+        {
+          "type": "SQL",
+          "script": "V13__list_filter_preset_defaults.sql",
+          "success": true,
+          "version": "13",
+          "checksum": -1173202205,
+          "installed_rank": 13
+        },
+        {
+          "type": "SQL",
+          "script": "V14__operation_log_default_preset_status.sql",
+          "success": true,
+          "version": "14",
+          "checksum": -1005405617,
+          "installed_rank": 14
+        },
+        {
+          "type": "SQL",
+          "script": "V15__list_filter_preset_role_scope.sql",
+          "success": true,
+          "version": "15",
+          "checksum": -453789133,
+          "installed_rank": 15
+        },
+        {
+          "type": "SQL",
+          "script": "V16__list_filter_preset_user_scope.sql",
+          "success": true,
+          "version": "16",
+          "checksum": 538126449,
+          "installed_rank": 16
+        },
+        {
+          "type": "SQL",
+          "script": "V17__print_template_role_scope.sql",
+          "success": true,
+          "version": "17",
+          "checksum": 1874953457,
+          "installed_rank": 17
+        },
+        {
+          "type": "SQL",
+          "script": "V18__production_red_source_links.sql",
+          "success": true,
+          "version": "18",
+          "checksum": -1099347457,
+          "installed_rank": 18
+        },
+        {
+          "type": "SQL",
+          "script": "V19__permission_catalog.sql",
+          "success": true,
+          "version": "19",
+          "checksum": -585432950,
+          "installed_rank": 19
+        },
+        {
+          "type": "SQL",
+          "script": "V20__local_login_users.sql",
+          "success": true,
+          "version": "20",
+          "checksum": 1886696963,
+          "installed_rank": 20
+        },
+        {
+          "type": "SQL",
+          "script": "V21__login_lock_audit.sql",
+          "success": true,
+          "version": "21",
+          "checksum": -1544384692,
+          "installed_rank": 21
+        },
+        {
+          "type": "SQL",
+          "script": "V22__print_template_page_settings.sql",
+          "success": true,
+          "version": "22",
+          "checksum": 2074279433,
+          "installed_rank": 22
+        },
+        {
+          "type": "SQL",
+          "script": "V23__password_reset_requests.sql",
+          "success": true,
+          "version": "23",
+          "checksum": 1707791539,
+          "installed_rank": 23
+        },
+        {
+          "type": "SQL",
+          "script": "V24__single_active_session.sql",
+          "success": true,
+          "version": "24",
+          "checksum": -2024679207,
+          "installed_rank": 24
+        },
+        {
+          "type": "SQL",
+          "script": "V25__security_settings.sql",
+          "success": true,
+          "version": "25",
+          "checksum": 1217604276,
+          "installed_rank": 25
+        },
+        {
+          "type": "SQL",
+          "script": "V26__session_timeout_setting.sql",
+          "success": true,
+          "version": "26",
+          "checksum": 350373178,
+          "installed_rank": 26
+        },
+        {
+          "type": "SQL",
+          "script": "V27__password_policy_settings.sql",
+          "success": true,
+          "version": "27",
+          "checksum": -802416392,
+          "installed_rank": 27
+        },
+        {
+          "type": "SQL",
+          "script": "V28__notification_outbox.sql",
+          "success": true,
+          "version": "28",
+          "checksum": 372940265,
+          "installed_rank": 28
+        },
+        {
+          "type": "SQL",
+          "script": "V29__notification_retry_fields.sql",
+          "success": true,
+          "version": "29",
+          "checksum": 1537256065,
+          "installed_rank": 29
+        },
+        {
+          "type": "SQL",
+          "script": "V30__notification_provider_receipts.sql",
+          "success": true,
+          "version": "30",
+          "checksum": 1021978011,
+          "installed_rank": 30
+        },
+        {
+          "type": "SQL",
+          "script": "V31__notification_provider_settings.sql",
+          "success": true,
+          "version": "31",
+          "checksum": 409502471,
+          "installed_rank": 31
+        },
+        {
+          "type": "SQL",
+          "script": "V32__other_stock_in_document.sql",
+          "success": true,
+          "version": "32",
+          "checksum": 955407531,
+          "installed_rank": 32
+        },
+        {
+          "type": "SQL",
+          "script": "V33__other_stock_out_document.sql",
+          "success": true,
+          "version": "33",
+          "checksum": 126816823,
+          "installed_rank": 33
+        },
+        {
+          "type": "SQL",
+          "script": "V34__stock_transfer_document.sql",
+          "success": true,
+          "version": "34",
+          "checksum": 397372256,
+          "installed_rank": 34
+        },
+        {
+          "type": "SQL",
+          "script": "V35__stock_count_document.sql",
+          "success": true,
+          "version": "35",
+          "checksum": -1382888860,
+          "installed_rank": 35
+        },
+        {
+          "type": "SQL",
+          "script": "V36__stock_count_gain_document.sql",
+          "success": true,
+          "version": "36",
+          "checksum": -1952580850,
+          "installed_rank": 36
+        },
+        {
+          "type": "SQL",
+          "script": "V37__stock_count_loss_document.sql",
+          "success": true,
+          "version": "37",
+          "checksum": -220166877,
+          "installed_rank": 37
+        },
+        {
+          "type": "SQL",
+          "script": "V38__sales_order_reverse_timestamps.sql",
+          "success": true,
+          "version": "38",
+          "checksum": -1224359837,
+          "installed_rank": 38
+        },
+        {
+          "type": "SQL",
+          "script": "V39__sales_document_fields.sql",
+          "success": true,
+          "version": "39",
+          "checksum": -1418782291,
+          "installed_rank": 39
+        },
+        {
+          "type": "SQL",
+          "script": "V40__document_tax_amounts.sql",
+          "success": true,
+          "version": "40",
+          "checksum": 969275743,
+          "installed_rank": 40
+        },
+        {
+          "type": "SQL",
+          "script": "V41__production_document_version_columns.sql",
+          "success": true,
+          "version": "41",
+          "checksum": -112465587,
+          "installed_rank": 41
+        },
+        {
+          "type": "SQL",
+          "script": "V42__production_document_updated_at_columns.sql",
+          "success": true,
+          "version": "42",
+          "checksum": -1030227230,
+          "installed_rank": 42
+        },
+        {
+          "type": "SQL",
+          "script": "V43__line_level_source_order_no.sql",
+          "success": true,
+          "version": "43",
+          "checksum": -79866326,
+          "installed_rank": 43
+        },
+        {
+          "type": "SQL",
+          "script": "V44__inventory_stock_alert_settings.sql",
+          "success": true,
+          "version": "44",
+          "checksum": 1389834633,
+          "installed_rank": 44
+        },
+        {
+          "type": "SQL",
+          "script": "V45__inventory_stock_alert_role_permissions.sql",
+          "success": true,
+          "version": "45",
+          "checksum": 1295690887,
+          "installed_rank": 45
+        },
+        {
+          "type": "SQL",
+          "script": "V46__bill_lifecycle_close_freeze_void.sql",
+          "success": true,
+          "version": "46",
+          "checksum": -1367531147,
+          "installed_rank": 46
+        },
+        {
+          "type": "SQL",
+          "script": "V47__product_default_sale_price.sql",
+          "success": true,
+          "version": "47",
+          "checksum": -1551805217,
+          "installed_rank": 47
+        },
+        {
+          "type": "SQL",
+          "script": "V48__document_edit_locks.sql",
+          "success": true,
+          "version": "48",
+          "checksum": 373561844,
+          "installed_rank": 48
+        },
+        {
+          "type": "SQL",
+          "script": "V49__delivery_notice_and_reserved_stock.sql",
+          "success": true,
+          "version": "49",
+          "checksum": -1302998725,
+          "installed_rank": 49
+        },
+        {
+          "type": "SQL",
+          "script": "V50__delivery_notice_lifecycle_columns.sql",
+          "success": true,
+          "version": "50",
+          "checksum": -1349050427,
+          "installed_rank": 50
+        },
+        {
+          "type": "SQL",
+          "script": "V51__document_number_sequence.sql",
+          "success": true,
+          "version": "51",
+          "checksum": -459386016,
+          "installed_rank": 51
+        },
+        {
+          "type": "SQL",
+          "script": "V52__sales_quote.sql",
+          "success": true,
+          "version": "52",
+          "checksum": 997956912,
+          "installed_rank": 52
+        },
+        {
+          "type": "SQL",
+          "script": "V53__sales_order_quote_source.sql",
+          "success": true,
+          "version": "53",
+          "checksum": 1109570466,
+          "installed_rank": 53
+        },
+        {
+          "type": "SQL",
+          "script": "V54__sales_quote_valid_until.sql",
+          "success": true,
+          "version": "54",
+          "checksum": 165414320,
+          "installed_rank": 54
+        },
+        {
+          "type": "SQL",
+          "script": "V55__master_data_enrichment.sql",
+          "success": true,
+          "version": "55",
+          "checksum": -1188071371,
+          "installed_rank": 55
+        },
+        {
+          "type": "SQL",
+          "script": "V56__product_material_facets.sql",
+          "success": true,
+          "version": "56",
+          "checksum": 68185758,
+          "installed_rank": 56
+        },
+        {
+          "type": "SQL",
+          "script": "V57__production_plan_and_material_snapshot.sql",
+          "success": true,
+          "version": "57",
+          "checksum": -1341072925,
+          "installed_rank": 57
+        },
+        {
+          "type": "SQL",
+          "script": "V58__production_snapshot_bom_line_nullable.sql",
+          "success": true,
+          "version": "58",
+          "checksum": 756200408,
+          "installed_rank": 58
+        },
+        {
+          "type": "SQL",
+          "script": "V59__product_default_workshop.sql",
+          "success": true,
+          "version": "59",
+          "checksum": -1055841014,
+          "installed_rank": 59
+        },
+        {
+          "type": "SQL",
+          "script": "V60__partner_product_codes_and_customer_order_no.sql",
+          "success": true,
+          "version": "60",
+          "checksum": 1083212204,
+          "installed_rank": 60
+        },
+        {
+          "type": "SQL",
+          "script": "V61__rename_customer_material_code.sql",
+          "success": true,
+          "version": "61",
+          "checksum": 1038401670,
+          "installed_rank": 61
+        },
+        {
+          "type": "SQL",
+          "script": "V62__sales_customer_order_no_restore.sql",
+          "success": true,
+          "version": "62",
+          "checksum": 1743607060,
+          "installed_rank": 62
+        },
+        {
+          "type": "SQL",
+          "script": "V63__backfill_price_tax_totals.sql",
+          "success": true,
+          "version": "63",
+          "checksum": -1427077860,
+          "installed_rank": 63
+        },
+        {
+          "type": "SQL",
+          "script": "V64__purchase_return_document.sql",
+          "success": true,
+          "version": "64",
+          "checksum": 1420069655,
+          "installed_rank": 64
+        },
+        {
+          "type": "SQL",
+          "script": "V65__purchase_order_supplier_material_and_delivery_date.sql",
+          "success": true,
+          "version": "65",
+          "checksum": 301590492,
+          "installed_rank": 65
+        },
+        {
+          "type": "SQL",
+          "script": "V66__product_display_snapshots.sql",
+          "success": true,
+          "version": "66",
+          "checksum": -289793983,
+          "installed_rank": 66
+        },
+        {
+          "type": "SQL",
+          "script": "V67__master_data_visible_system_no.sql",
+          "success": true,
+          "version": "67",
+          "checksum": -1233941137,
+          "installed_rank": 67
+        },
+        {
+          "type": "SQL",
+          "script": "V68__material_category_unit_master_data.sql",
+          "success": true,
+          "version": "68",
+          "checksum": 512342092,
+          "installed_rank": 68
+        },
+        {
+          "type": "SQL",
+          "script": "V69__product_unit_weight_snapshots.sql",
+          "success": true,
+          "version": "69",
+          "checksum": 1645568957,
+          "installed_rank": 69
+        },
+        {
+          "type": "SQL",
+          "script": "V70__master_audit_production_dept_outsourcing.sql",
+          "success": true,
+          "version": "70",
+          "checksum": 1658348287,
+          "installed_rank": 70
+        },
+        {
+          "type": "SQL",
+          "script": "V71__product_attachment_fields.sql",
+          "success": true,
+          "version": "71",
+          "checksum": -352655455,
+          "installed_rank": 71
+        },
+        {
+          "type": "SQL",
+          "script": "V72__product_master_reference_ids.sql",
+          "success": true,
+          "version": "72",
+          "checksum": -823431201,
+          "installed_rank": 72
+        },
+        {
+          "type": "SQL",
+          "script": "V73__production_plan_pushdown_purchase_requisition.sql",
+          "success": true,
+          "version": "73",
+          "checksum": -1736417084,
+          "installed_rank": 73
+        },
+        {
+          "type": "SQL",
+          "script": "V74__bom_history_constraints.sql",
+          "success": true,
+          "version": "74",
+          "checksum": -567302168,
+          "installed_rank": 74
+        },
+        {
+          "type": "SQL",
+          "script": "V75__account_sets_opening_stock_numbering_rules.sql",
+          "success": true,
+          "version": "75",
+          "checksum": 402331398,
+          "installed_rank": 75
+        },
+        {
+          "type": "SQL",
+          "script": "V76__bom_document_hardening.sql",
+          "success": true,
+          "version": "76",
+          "checksum": -1271212211,
+          "installed_rank": 76
+        },
+        {
+          "type": "SQL",
+          "script": "V77__outsourcing_document_chain.sql",
+          "success": true,
+          "version": "77",
+          "checksum": -1087809803,
+          "installed_rank": 77
+        },
+        {
+          "type": "SQL",
+          "script": "V78__account_set_user_grants.sql",
+          "success": true,
+          "version": "78",
+          "checksum": -1106161147,
+          "installed_rank": 78
+        },
+        {
+          "type": "SQL",
+          "script": "V79__account_set_operations_maintenance.sql",
+          "success": true,
+          "version": "79",
+          "checksum": 1685092943,
+          "installed_rank": 79
+        },
+        {
+          "type": "SQL",
+          "script": "V80__production_plan_draft_lifecycle.sql",
+          "success": true,
+          "version": "80",
+          "checksum": 1233763750,
+          "installed_rank": 80
+        },
+        {
+          "type": "SQL",
+          "script": "V81__sales_order_close_mode.sql",
+          "success": true,
+          "version": "81",
+          "checksum": 1526563855,
+          "installed_rank": 81
+        },
+        {
+          "type": "SQL",
+          "script": "V82__bom_last_modified_user.sql",
+          "success": true,
+          "version": "82",
+          "checksum": -1616333216,
+          "installed_rank": 82
+        },
+        {
+          "type": "SQL",
+          "script": "V83__bom_last_modified_user_backfill.sql",
+          "success": true,
+          "version": "83",
+          "checksum": 664025310,
+          "installed_rank": 83
+        },
+        {
+          "type": "SQL",
+          "script": "V84__production_task_lifecycle.sql",
+          "success": true,
+          "version": "84",
+          "checksum": 921190631,
+          "installed_rank": 84
+        },
+        {
+          "type": "SQL",
+          "script": "V85__outsourcing_work_order_source_completion.sql",
+          "success": true,
+          "version": "85",
+          "checksum": 1106043492,
+          "installed_rank": 85
+        },
+        {
+          "type": "SQL",
+          "script": "V86__drop_document_tax_inclusive_headers.sql",
+          "success": true,
+          "version": "86",
+          "checksum": 538944980,
+          "installed_rank": 86
+        },
+        {
+          "type": "SQL",
+          "script": "V87__production_task_status_lifecycle_only.sql",
+          "success": true,
+          "version": "87",
+          "checksum": -825705583,
+          "installed_rank": 87
+        },
+        {
+          "type": "SQL",
+          "script": "V88__recalculate_purchase_requisition_ordered_qty.sql",
+          "success": true,
+          "version": "88",
+          "checksum": -1737802279,
+          "installed_rank": 88
+        },
+        {
+          "type": "SQL",
+          "script": "V89__seed_factory_production_workshops.sql",
+          "success": true,
+          "version": "89",
+          "checksum": 684411450,
+          "installed_rank": 89
+        },
+        {
+          "type": "SQL",
+          "script": "V92__seed_default_workshop_warehouses.sql",
+          "success": true,
+          "version": "92",
+          "checksum": 83721576,
+          "installed_rank": 90
+        },
+        {
+          "type": "SQL",
+          "script": "V93__rename_default_workshop_warehouses.sql",
+          "success": true,
+          "version": "93",
+          "checksum": -1844501749,
+          "installed_rank": 91
+        },
+        {
+          "type": "SQL",
+          "script": "V94__retire_generic_production_department.sql",
+          "success": true,
+          "version": "94",
+          "checksum": 1941773716,
+          "installed_rank": 92
+        },
+        {
+          "type": "SQL",
+          "script": "V95__enforce_factory_workshops_across_tenants.sql",
+          "success": true,
+          "version": "95",
+          "checksum": -469635984,
+          "installed_rank": 93
+        },
+        {
+          "type": "SQL",
+          "script": "V96__password_reset_request_abuse_limits.sql",
+          "success": true,
+          "version": "96",
+          "checksum": -1673257636,
+          "installed_rank": 94
+        },
+        {
+          "type": "SQL",
+          "script": "V97__operation_log_actor_provenance.sql",
+          "success": true,
+          "version": "97",
+          "checksum": -1800791196,
+          "installed_rank": 95
+        },
+        {
+          "type": "SQL",
+          "script": "V98__tenant_schema_constraint_parity.sql",
+          "success": true,
+          "version": "98",
+          "checksum": 1143207774,
+          "installed_rank": 96
+        },
+        {
+          "type": "SQL",
+          "script": "V99__tenant_schema_exemption_runtime_guard.sql",
+          "success": true,
+          "version": "99",
+          "checksum": -1144028933,
+          "installed_rank": 97
+        },
+        {
+          "type": "SQL",
+          "script": "V100__employee_financial_account_master_data.sql",
+          "success": true,
+          "version": "100",
+          "checksum": 151253384,
+          "installed_rank": 98
+        },
+        {
+          "type": "SQL",
+          "script": "V101__session_account_scope_authority.sql",
+          "success": true,
+          "version": "101",
+          "checksum": -1668196227,
+          "installed_rank": 99
+        },
+        {
+          "type": "SQL",
+          "script": "V102__formal_receipt_payment_documents.sql",
+          "success": true,
+          "version": "102",
+          "checksum": -863740837,
+          "installed_rank": 100
+        },
+        {
+          "type": "SQL",
+          "script": "V103__sales_return_document.sql",
+          "success": true,
+          "version": "103",
+          "checksum": -1117853935,
+          "installed_rank": 101
+        },
+        {
+          "type": "SQL",
+          "script": "V104__master_data_excel_import.sql",
+          "success": true,
+          "version": "104",
+          "checksum": -824286064,
+          "installed_rank": 102
+        },
+        {
+          "type": "SQL",
+          "script": "V105__numbering_rule_reliability.sql",
+          "success": true,
+          "version": "105",
+          "checksum": -848130561,
+          "installed_rank": 103
+        },
+        {
+          "type": "SQL",
+          "script": "V106__inventory_source_trace.sql",
+          "success": true,
+          "version": "106",
+          "checksum": 1207842815,
+          "installed_rank": 104
+        },
+        {
+          "type": "SQL",
+          "script": "V107__inventory_source_trace_reaudit_fix.sql",
+          "success": true,
+          "version": "107",
+          "checksum": 1245463618,
+          "installed_rank": 105
+        },
+        {
+          "type": "SQL",
+          "script": "V108__production_material_scrap.sql",
+          "success": true,
+          "version": "108",
+          "checksum": 32021494,
+          "installed_rank": 106
+        },
+        {
+          "type": "SQL",
+          "script": "V109__cash_transfer_document.sql",
+          "success": true,
+          "version": "109",
+          "checksum": -1955046012,
+          "installed_rank": 107
+        },
+        {
+          "type": "SQL",
+          "script": "V110__production_plan_multi_line.sql",
+          "success": true,
+          "version": "110",
+          "checksum": 1117782105,
+          "installed_rank": 108
+        },
+        {
+          "type": "SQL",
+          "script": "V111__multilevel_production_purchase_planning.sql",
+          "success": true,
+          "version": "111",
+          "checksum": 1195966262,
+          "installed_rank": 109
+        },
+        {
+          "type": "SQL",
+          "script": "V112__recalculate_purchase_plan_reservations.sql",
+          "success": true,
+          "version": "112",
+          "checksum": -1613216154,
+          "installed_rank": 110
+        },
+        {
+          "type": "SQL",
+          "script": "V113__recalculate_backup_purchase_plan_reservations.sql",
+          "success": true,
+          "version": "113",
+          "checksum": -1592974444,
+          "installed_rank": 111
+        },
+        {
+          "type": "SQL",
+          "script": "V114__product_name_master_data.sql",
+          "success": true,
+          "version": "114",
+          "checksum": -393491719,
+          "installed_rank": 112
+        },
+        {
+          "type": "SQL",
+          "script": "V115__purchase_plan_to_order_source_trace.sql",
+          "success": true,
+          "version": "115",
+          "checksum": 347810640,
+          "installed_rank": 113
+        },
+        {
+          "type": "SQL",
+          "script": "V116__purchase_plan_price_snapshots.sql",
+          "success": true,
+          "version": "116",
+          "checksum": -1397696927,
+          "installed_rank": 114
+        },
+        {
+          "type": "SQL",
+          "script": "V117__uat_lifecycle_and_purchase_remark.sql",
+          "success": true,
+          "version": "117",
+          "checksum": 933516046,
+          "installed_rank": 115
+        },
+        {
+          "type": "SQL",
+          "script": "V118__harden_payable_reversal_and_transfer_version.sql",
+          "success": true,
+          "version": "118",
+          "checksum": -897697084,
+          "installed_rank": 116
+        },
+        {
+          "type": "SQL",
+          "script": "V119__registered_tenant_and_red_payable_reversal_hardening.sql",
+          "success": true,
+          "version": "119",
+          "checksum": -885484338,
+          "installed_rank": 117
+        },
+        {
+          "type": "SQL",
+          "script": "V120__red_payable_reversal_shape_guard.sql",
+          "success": true,
+          "version": "120",
+          "checksum": -1526940168,
+          "installed_rank": 118
+        },
+        {
+          "type": "SQL",
+          "script": "V121__production_inventory_header_remarks.sql",
+          "success": true,
+          "version": "121",
+          "checksum": 28478871,
+          "installed_rank": 119
+        },
+        {
+          "type": "SQL",
+          "script": "V122__standard_document_header_remarks.sql",
+          "success": true,
+          "version": "122",
+          "checksum": -708106043,
+          "installed_rank": 120
+        },
+        {
+          "type": "SQL",
+          "script": "V123__production_line_remark_snapshots.sql",
+          "success": true,
+          "version": "123",
+          "checksum": -1815489488,
+          "installed_rank": 121
+        },
+        {
+          "type": "JDBC",
+          "script": "db.migration.V124__secure_user_passwords",
+          "success": true,
+          "version": "124",
+          "checksum": 124196001,
+          "installed_rank": 122
+        },
+        {
+          "type": "SQL",
+          "script": "V125__production_material_return.sql",
+          "success": true,
+          "version": "125",
+          "checksum": 1018180752,
+          "installed_rank": 123
+        },
+        {
+          "type": "SQL",
+          "script": "V126__normalize_material_return_status_constraint.sql",
+          "success": true,
+          "version": "126",
+          "checksum": -859030951,
+          "installed_rank": 124
+        },
+        {
+          "type": "SQL",
+          "script": "V127__product_name_import_type.sql",
+          "success": true,
+          "version": "127",
+          "checksum": 197296285,
+          "installed_rank": 125
+        },
+        {
+          "type": "SQL",
+          "script": "V128__account_set_inventory_activation.sql",
+          "success": true,
+          "version": "128",
+          "checksum": 1818653541,
+          "installed_rank": 126
+        },
+        {
+          "type": "SQL",
+          "script": "V129__stock_count_baseline_registry.sql",
+          "success": true,
+          "version": "129",
+          "checksum": -482538685,
+          "installed_rank": 127
+        },
+        {
+          "type": "SQL",
+          "script": "V130__purchase_return_replenishment_basis.sql",
+          "success": true,
+          "version": "130",
+          "checksum": -58723461,
+          "installed_rank": 128
+        },
+        {
+          "type": "SQL",
+          "script": "V131__document_action_permissions.sql",
+          "success": true,
+          "version": "131",
+          "checksum": -585677237,
+          "installed_rank": 129
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "label": "v129-legacy-count-column-is-absent-and-current-template-nullable",
+      "ok": true,
+      "registryType": "jsonb",
+      "backupIds": [
+        "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+        "fe33dd48-5acd-47b1-82f7-1c049b22d8d1"
+      ]
+    },
+    {
+      "label": "v130-legacy-return-basis-is-absent-and-current-template-nullable",
+      "ok": true,
+      "basisType": "jsonb",
+      "backupIds": [
+        "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+        "fe33dd48-5acd-47b1-82f7-1c049b22d8d1"
+      ]
+    },
+    {
+      "label": "cli-inspect-is-review-only",
+      "ok": true,
+      "executable": false,
+      "targetCount": 8,
+      "filePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a209-r5/contract-7b202b9f18ac/cli-inspect-review.json",
+      "fileSha256": "fa158486adc9f8ba5c164bb6bb5e91f10af7720000340380403fcf8b1154dda5"
+    },
+    {
+      "label": "no-source-proof",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: independent pre-V125 source proof required\n    at validatedProofs (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:242:3)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:327:51)\n    at prepare (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:405:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:519:49\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:519:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "no-maintenance-window",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: explicit exclusive maintenance window required\n\nfalse !== true\n\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:398:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:520:55\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:520:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "normal92-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: a current 92-table backup cannot be repaired as legacy\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:312:5)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:329:3)\n    at prepare (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:405:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:87\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "damaged92-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: a current 92-table backup cannot be repaired as legacy\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:312:5)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:329:3)\n    at prepare (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:405:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:87\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "false-old90-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: exactly one independent source proof required per backup\n\n0 !== 1\n\n    at validateOrigin (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:265:10)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:314:5)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:329:3)\n    at prepare (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:405:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:87\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "sparse6-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:313:5)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:329:3)\n    at prepare (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:405:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:87\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "sparse3-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:313:5)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:329:3)\n    at prepare (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:405:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:87\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "sparse4-not-authorized-legacy",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:313:5)\n    at prepareLegacyBackupAllowlist (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:329:3)\n    at prepare (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:405:10)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:87\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:523:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "single-missing-table",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:313:5)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:528:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:525:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "30ae5d188df604a5aa2907a687c773deffdb9c079867634be9fb86f8638e1d42",
+      "afterSha256": "30ae5d188df604a5aa2907a687c773deffdb9c079867634be9fb86f8638e1d42",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 91,
+          "schemaDigest": "99140ca60ded3a12bb6909bb65e154ad6db06e185d3ff736f12303d839d7c471"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "extra-missing-table",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:313:5)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:532:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:529:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "ceda09064216f842c155507bc00a11fe02182e1acb2b8ae739afba8e39eba36b",
+      "afterSha256": "ceda09064216f842c155507bc00a11fe02182e1acb2b8ae739afba8e39eba36b",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 89,
+          "schemaDigest": "96fe7564a35255e6961f565092f83ebbc15fb8e9734e35b6c979d0b50d579b67"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "return-name-is-view",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: backup contains non-table objects\n    at checkTargets (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:211:5)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:304:3)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:536:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:533:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "621eb78d5d1245551e17aa9acf8a9a4f33967b4f352d9f71b40ece600b71b0f8",
+      "afterSha256": "621eb78d5d1245551e17aa9acf8a9a4f33967b4f352d9f71b40ece600b71b0f8",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 91,
+          "schemaDigest": "8dbbc17e9069ebef5b9c5577991810d04dfcebf8d74d0a1915b565ce9b79a7eb"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "backup-registration-drift",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: source registration backup_name drift\n    at validateOrigin (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:272:5)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:314:5)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:540:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:537:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "93c6b3d79c558ba751af511dc92b85c60b69bf209094c87c9477aada01ba837c",
+      "afterSha256": "93c6b3d79c558ba751af511dc92b85c60b69bf209094c87c9477aada01ba837c",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "public-schema-overlap",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: backup overlaps a live or system schema\n    at checkTargets (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:207:5)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:304:3)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:546:13\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:543:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "9d6d2fe399b09529cc30aa975709928d15c8a798a8c522772cfef8fda90a35af",
+      "afterSha256": "9d6d2fe399b09529cc30aa975709928d15c8a798a8c522772cfef8fda90a35af",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 112,
+          "schemaDigest": "ea164524e5d8439b29cf2b9b93e7309526aac64d14d48210e7e6aea44d264ed0"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "disabled-live-tenant-overlap",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: backup overlaps a live or system schema\n    at checkTargets (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:207:5)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:304:3)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:546:13\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:543:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "f0f5ddd89e83bf9f2d15c510f35413f2eb96585345406167dee7823c5c6a8ed1",
+      "afterSha256": "f0f5ddd89e83bf9f2d15c510f35413f2eb96585345406167dee7823c5c6a8ed1",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 92,
+          "schemaDigest": "56fd0a5992eca6b2d3c94d552459267397c1561a4b13653b123eb707eecd9507"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "schema-oid-drift",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: source schema identity drift\n    at validateOrigin (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:270:3)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:314:5)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:558:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:549:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "6d6e72790723dab8f42adb159cf636e17be21329c2e3d8c60646740dc9d918c6",
+      "afterSha256": "6d6e72790723dab8f42adb159cf636e17be21329c2e3d8c60646740dc9d918c6",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "6b42538f0d2ee6a6a9264a695664d448e7cf0e17af4a363704b5374f142ddfd7"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "old-table-structure-drift",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:412:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:562:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:559:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "222b390c0ddce6629b1f4f42e371fceecd717521e065b164031b136eb0a65469",
+      "afterSha256": "222b390c0ddce6629b1f4f42e371fceecd717521e065b164031b136eb0a65469",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "9eab043089833727b152e19b687f203abeebfad3bf3e4d39829bffd133189c13"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "old-table-data-drift",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:412:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:566:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:563:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "f5ddbab50eb1af762b60990f2fc020e9577b38425d3b3b470c89d7ebc031dd9b",
+      "afterSha256": "f5ddbab50eb1af762b60990f2fc020e9577b38425d3b3b470c89d7ebc031dd9b",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "6ce8c8ac144777c58ac89e343b9c440403507e858e79fa711b641918102909ea"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "public-template-drift",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:412:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:570:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:567:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "ab73138b3bf895c7676c7e581c229695b853aaaef660e90abd21500c27a5649a",
+      "afterSha256": "ab73138b3bf895c7676c7e581c229695b853aaaef660e90abd21500c27a5649a",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "v129-registry-default-is-not-compatible",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: V129 stock count registry column must be the reviewed trailing nullable JSONB without default\n    at legacyColumnShape (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:291:3)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:317:59)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:575:13\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:572:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "d7c2d2f59400d6cbbb8931a6000a83bd41e9b0ab8ccdd149a269760bf5d31b61",
+      "afterSha256": "d7c2d2f59400d6cbbb8931a6000a83bd41e9b0ab8ccdd149a269760bf5d31b61",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "v130-replenishment-default-is-not-compatible",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: V130 purchase return replenishment basis column must be the reviewed trailing nullable JSONB without default\n    at legacyColumnShape (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:291:3)\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:317:59)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:581:13\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:578:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "cfebec66115d7050e13cddc7c0dae299d4ba7443ad35ab67fd2ce8d936efc1ee",
+      "afterSha256": "cfebec66115d7050e13cddc7c0dae299d4ba7443ad35ab67fd2ce8d936efc1ee",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "second-target-preflight-rejection",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: backup state differs from the explicitly approved snapshot\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:412:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:586:11\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at withMutation (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:426:15)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:583:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "1ecf7491170e7297ea008a30b8267698027b86c28afc51fb23bd5ee006b2e935",
+      "afterSha256": "1ecf7491170e7297ea008a30b8267698027b86c28afc51fb23bd5ee006b2e935",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "b3212345318ba19ffb9dca140fad1655a0fb6bcbf48e184ae11f6ae3bdf88239"
+        }
+      ]
+    },
+    {
+      "label": "second-target-ddl-transaction-rollback",
+      "ok": true,
+      "rejected": true,
+      "error": "Error: Compatibility execution has no recorded success. Preserve pending evidence and verify the database before retrying; a lost SQL response does not prove rollback. Command failed: docker exec fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805 psql -X -v ON_ERROR_STOP=1 -U jdy -d jdy_a209r5_contract_7b202b9f18ac -tAq -c BEGIN; SET LOCAL lock_timeout='5s'; SET LOCAL statement_timeout='120s';\n\nSET timezone='UTC'; SET datestyle='ISO, YMD'; SET client_min_messages='warning';\nCREATE OR REPLACE FUNCTION pg_temp.jdy_backup_digest(value jsonb) RETURNS text\nLANGUAGE sql IMMUTABLE AS $fn$ SELECT encode(sha256(convert_to(value::text,'UTF8')),'hex') $fn$;\nCREATE OR REPLACE FUNCTION pg_temp.jdy_backup_columns(relation oid) RETURNS jsonb\nLANGUAGE sql STABLE AS $fn$\n SELECT coalesce(jsonb_agg(jsonb_build_object(\n  'name',a.attname,'position',a.attnum,'typeOid',a.atttypid::text,'typeMod',a.atttypmod,\n  'collation',a.attcollation::text,'notNull',a.attnotnull,'identity',a.attidentity,'generated',a.attgenerated,\n  'default',pg_get_expr(d.adbin,d.adrelid),'storage',a.attstorage,'compression',a.attcompression,\n  'acl',a.attacl,'options',a.attoptions,'statisticsTarget',a.attstattarget\n ) ORDER BY a.attnum),'[]'::jsonb)\n FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum\n WHERE a.attrelid=relation AND a.attnum>0 AND NOT a.attisdropped\n$fn$;\nCREATE OR REPLACE FUNCTION pg_temp.jdy_backup_schema(schema_name text) RETURNS jsonb\nLANGUAGE plpgsql AS $fn$\nDECLARE n record; t record; tables jsonb:='[]'; data jsonb; item jsonb; result jsonb;\nBEGIN\n SELECT oid,nspowner,nspacl INTO n FROM pg_namespace WHERE nspname=schema_name;\n IF NOT FOUND THEN RETURN NULL; END IF;\n FOR t IN SELECT c.* FROM pg_class c WHERE c.relnamespace=n.oid\n   AND c.relkind NOT IN ('i','I','t') ORDER BY c.relname COLLATE \"C\"\n LOOP\n  data:=NULL;\n  IF t.relkind='r' THEN\n   EXECUTE format('SELECT jsonb_build_object(''rowCount'',count(*)::text,''dataSha256'',encode(sha256(convert_to(coalesce(string_agg(to_jsonb(r)::text,E''\\\\n'' ORDER BY to_jsonb(r)::text COLLATE \"C\"),''''),''UTF8'')),''hex'')) FROM %I.%I r',schema_name,t.relname) INTO data;\n  END IF;\n  item:=jsonb_build_object(\n   'name',t.relname,'oid',t.oid::text,'kind',t.relkind,'owner',t.relowner::text,'acl',t.relacl,\n   'options',t.reloptions,'tablespace',t.reltablespace::text,'persistence',t.relpersistence,\n   'rowSecurity',t.relrowsecurity,'forceRowSecurity',t.relforcerowsecurity,'partition',t.relispartition,\n   'columns',pg_temp.jdy_backup_columns(t.oid),'data',data,\n   'constraints',(SELECT coalesce(jsonb_agg(to_jsonb(c) || jsonb_build_object('definition',pg_get_constraintdef(c.oid,true)) ORDER BY c.conname),'[]') FROM pg_constraint c WHERE c.conrelid=t.oid),\n   'indexes',(SELECT coalesce(jsonb_agg(to_jsonb(i) || jsonb_build_object('definition',pg_get_indexdef(i.indexrelid)) ORDER BY i.indexrelid),'[]') FROM pg_index i WHERE i.indrelid=t.oid),\n   'triggers',(SELECT coalesce(jsonb_agg(to_jsonb(g) || jsonb_build_object('definition',pg_get_triggerdef(g.oid,true)) ORDER BY g.tgname),'[]') FROM pg_trigger g WHERE g.tgrelid=t.oid),\n   'inherits',(SELECT coalesce(jsonb_agg(to_jsonb(i) ORDER BY i.inhseqno),'[]') FROM pg_inherits i WHERE i.inhrelid=t.oid OR i.inhparent=t.oid),\n   'rules',(SELECT coalesce(jsonb_agg(to_jsonb(r) ORDER BY r.rulename),'[]') FROM pg_rewrite r WHERE r.ev_class=t.oid),\n   'policies',(SELECT coalesce(jsonb_agg(to_jsonb(p) ORDER BY p.polname),'[]') FROM pg_policy p WHERE p.polrelid=t.oid)\n  );\n  tables:=tables || jsonb_build_array(item);\n END LOOP;\n result:=jsonb_build_object('name',schema_name,'oid',n.oid::text,'owner',n.nspowner::text,'acl',n.nspacl,'tables',tables);\n RETURN result || jsonb_build_object('digest',pg_temp.jdy_backup_digest(result));\nEND $fn$;\nCREATE OR REPLACE FUNCTION pg_temp.jdy_backup_state(backup_ids uuid[]) RETURNS jsonb\nLANGUAGE plpgsql AS $fn$\nDECLARE db jsonb; hist jsonb; cat jsonb; accounts jsonb; targets jsonb; templates jsonb; clients jsonb;\nBEGIN\n SELECT jsonb_build_object('name',d.datname,'oid',d.oid::text,'owner',d.datdba::text,'systemIdentifier',(SELECT system_identifier::text FROM pg_control_system())) INTO db FROM pg_database d WHERE d.datname=current_database();\n SELECT coalesce(jsonb_agg(to_jsonb(h) ORDER BY h.installed_rank),'[]') INTO hist FROM public.flyway_schema_history h;\n SELECT coalesce(jsonb_agg(to_jsonb(c) ORDER BY c.restore_order,c.table_name),'[]') INTO cat FROM public.sys_tenant_managed_table c;\n SELECT coalesce(jsonb_agg(to_jsonb(a) ORDER BY a.id),'[]') INTO accounts FROM public.sys_account_set a;\n SELECT coalesce(jsonb_agg(jsonb_build_object('name',c.table_name,'columns',pg_temp.jdy_backup_columns(to_regclass(format('public.%I',c.table_name)))) ORDER BY c.table_name),'[]') INTO templates FROM public.sys_tenant_managed_table c;\n SELECT coalesce(jsonb_agg(jsonb_build_object('backup',to_jsonb(b),'backupDigest',pg_temp.jdy_backup_digest(to_jsonb(b)),\n   'account',to_jsonb(a),'schema',pg_temp.jdy_backup_schema(b.backup_schema_name)) ORDER BY b.id),'[]') INTO targets\n   FROM public.sys_account_set_backup b LEFT JOIN public.sys_account_set a ON a.id=b.account_set_id WHERE b.id=ANY(backup_ids);\n -- A transaction otherwise reuses its first activity snapshot at the post-DDL check.\n PERFORM pg_stat_clear_snapshot();\n SELECT coalesce(jsonb_agg(jsonb_build_object('pid',pid,'applicationName',application_name,'state',state) ORDER BY pid),'[]') INTO clients\n   FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid() AND backend_type='client backend';\n RETURN jsonb_build_object('database',db,'history',hist,'historyDigest',pg_temp.jdy_backup_digest(hist),\n  'catalog',cat,'catalogDigest',pg_temp.jdy_backup_digest(cat),'accounts',accounts,'accountRegistryDigest',pg_temp.jdy_backup_digest(accounts),\n  'clientBackends',clients,'templates',templates,'templatesDigest',pg_temp.jdy_backup_digest(templates),'targets',targets);\nEND $fn$;\n\nLOCK TABLE public.sys_account_set,public.sys_account_set_backup,public.sys_tenant_managed_table,public.flyway_schema_history IN SHARE ROW EXCLUSIVE MODE;\nLOCK TABLE public.production_material_return,public.production_material_return_line IN ACCESS SHARE MODE;\nLOCK TABLE \"bk_a209r5_7b202b9f18ac_a\".\"ap_payable\",\"bk_a209r5_7b202b9f18ac_a\".\"ap_payment\",\"bk_a209r5_7b202b9f18ac_a\".\"ap_payment_allocation\",\"bk_a209r5_7b202b9f18ac_a\".\"ap_payment_fund_line\",\"bk_a209r5_7b202b9f18ac_a\".\"ar_receipt\",\"bk_a209r5_7b202b9f18ac_a\".\"ar_receipt_allocation\",\"bk_a209r5_7b202b9f18ac_a\".\"ar_receipt_fund_line\",\"bk_a209r5_7b202b9f18ac_a\".\"ar_receivable\",\"bk_a209r5_7b202b9f18ac_a\".\"cash_transfer\",\"bk_a209r5_7b202b9f18ac_a\".\"cash_transfer_fact\",\"bk_a209r5_7b202b9f18ac_a\".\"delivery_notice\",\"bk_a209r5_7b202b9f18ac_a\".\"delivery_notice_line\",\"bk_a209r5_7b202b9f18ac_a\".\"doc_edit_lock\",\"bk_a209r5_7b202b9f18ac_a\".\"document_number_sequence\",\"bk_a209r5_7b202b9f18ac_a\".\"inv_safety_stock_setting\",\"bk_a209r5_7b202b9f18ac_a\".\"inv_stock_balance\",\"bk_a209r5_7b202b9f18ac_a\".\"inv_stock_opening\",\"bk_a209r5_7b202b9f18ac_a\".\"inv_stock_txn\",\"bk_a209r5_7b202b9f18ac_a\".\"md_customer\",\"bk_a209r5_7b202b9f18ac_a\".\"md_employee\",\"bk_a209r5_7b202b9f18ac_a\".\"md_financial_account\",\"bk_a209r5_7b202b9f18ac_a\".\"md_import_batch\",\"bk_a209r5_7b202b9f18ac_a\".\"md_product\",\"bk_a209r5_7b202b9f18ac_a\".\"md_product_category\",\"bk_a209r5_7b202b9f18ac_a\".\"md_product_name\",\"bk_a209r5_7b202b9f18ac_a\".\"md_product_partner_code\",\"bk_a209r5_7b202b9f18ac_a\".\"md_production_department\",\"bk_a209r5_7b202b9f18ac_a\".\"md_supplier\",\"bk_a209r5_7b202b9f18ac_a\".\"md_unit\",\"bk_a209r5_7b202b9f18ac_a\".\"md_warehouse\",\"bk_a209r5_7b202b9f18ac_a\".\"other_stock_in\",\"bk_a209r5_7b202b9f18ac_a\".\"other_stock_in_line\",\"bk_a209r5_7b202b9f18ac_a\".\"other_stock_out\",\"bk_a209r5_7b202b9f18ac_a\".\"other_stock_out_line\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_material_issue\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_material_issue_line\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_receipt\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_receipt_line\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_return\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_return_line\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_scrap\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_scrap_line\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_surface_process\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_work_order\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_work_order_component\",\"bk_a209r5_7b202b9f18ac_a\".\"outsourcing_work_order_line\",\"bk_a209r5_7b202b9f18ac_a\".\"prod_bom\",\"bk_a209r5_7b202b9f18ac_a\".\"prod_bom_line\",\"bk_a209r5_7b202b9f18ac_a\".\"production_completion\",\"bk_a209r5_7b202b9f18ac_a\".\"production_completion_line\",\"bk_a209r5_7b202b9f18ac_a\".\"production_material_issue\",\"bk_a209r5_7b202b9f18ac_a\".\"production_material_issue_line\",\"bk_a209r5_7b202b9f18ac_a\".\"production_material_scrap\",\"bk_a209r5_7b202b9f18ac_a\".\"production_material_scrap_line\",\"bk_a209r5_7b202b9f18ac_a\".\"production_plan\",\"bk_a209r5_7b202b9f18ac_a\".\"production_plan_line\",\"bk_a209r5_7b202b9f18ac_a\".\"production_task\",\"bk_a209r5_7b202b9f18ac_a\".\"production_task_material_snapshot\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_in\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_in_line\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_order\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_order_line\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_plan\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_plan_line\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_requisition\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_requisition_line\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_return\",\"bk_a209r5_7b202b9f18ac_a\".\"purchase_return_line\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_order\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_order_line\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_out\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_out_line\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_quote\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_quote_line\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_return\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_return_finance_allocation\",\"bk_a209r5_7b202b9f18ac_a\".\"sales_return_line\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_count\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_count_gain\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_count_gain_line\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_count_line\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_count_loss\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_count_loss_line\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_transfer\",\"bk_a209r5_7b202b9f18ac_a\".\"stock_transfer_line\",\"bk_a209r5_7b202b9f18ac_a\".\"sys_list_filter_preset\",\"bk_a209r5_7b202b9f18ac_a\".\"sys_notification_outbox\",\"bk_a209r5_7b202b9f18ac_a\".\"sys_operation_log\",\"bk_a209r5_7b202b9f18ac_a\".\"sys_outbox_event\",\"bk_a209r5_7b202b9f18ac_a\".\"sys_print_template\",\"bk_a209r5_7b202b9f18ac_b\".\"ap_payable\",\"bk_a209r5_7b202b9f18ac_b\".\"ap_payment\",\"bk_a209r5_7b202b9f18ac_b\".\"ap_payment_allocation\",\"bk_a209r5_7b202b9f18ac_b\".\"ap_payment_fund_line\",\"bk_a209r5_7b202b9f18ac_b\".\"ar_receipt\",\"bk_a209r5_7b202b9f18ac_b\".\"ar_receipt_allocation\",\"bk_a209r5_7b202b9f18ac_b\".\"ar_receipt_fund_line\",\"bk_a209r5_7b202b9f18ac_b\".\"ar_receivable\",\"bk_a209r5_7b202b9f18ac_b\".\"cash_transfer\",\"bk_a209r5_7b202b9f18ac_b\".\"cash_transfer_fact\",\"bk_a209r5_7b202b9f18ac_b\".\"delivery_notice\",\"bk_a209r5_7b202b9f18ac_b\".\"delivery_notice_line\",\"bk_a209r5_7b202b9f18ac_b\".\"doc_edit_lock\",\"bk_a209r5_7b202b9f18ac_b\".\"document_number_sequence\",\"bk_a209r5_7b202b9f18ac_b\".\"inv_safety_stock_setting\",\"bk_a209r5_7b202b9f18ac_b\".\"inv_stock_balance\",\"bk_a209r5_7b202b9f18ac_b\".\"inv_stock_opening\",\"bk_a209r5_7b202b9f18ac_b\".\"inv_stock_txn\",\"bk_a209r5_7b202b9f18ac_b\".\"md_customer\",\"bk_a209r5_7b202b9f18ac_b\".\"md_employee\",\"bk_a209r5_7b202b9f18ac_b\".\"md_financial_account\",\"bk_a209r5_7b202b9f18ac_b\".\"md_import_batch\",\"bk_a209r5_7b202b9f18ac_b\".\"md_product\",\"bk_a209r5_7b202b9f18ac_b\".\"md_product_category\",\"bk_a209r5_7b202b9f18ac_b\".\"md_product_name\",\"bk_a209r5_7b202b9f18ac_b\".\"md_product_partner_code\",\"bk_a209r5_7b202b9f18ac_b\".\"md_production_department\",\"bk_a209r5_7b202b9f18ac_b\".\"md_supplier\",\"bk_a209r5_7b202b9f18ac_b\".\"md_unit\",\"bk_a209r5_7b202b9f18ac_b\".\"md_warehouse\",\"bk_a209r5_7b202b9f18ac_b\".\"other_stock_in\",\"bk_a209r5_7b202b9f18ac_b\".\"other_stock_in_line\",\"bk_a209r5_7b202b9f18ac_b\".\"other_stock_out\",\"bk_a209r5_7b202b9f18ac_b\".\"other_stock_out_line\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_material_issue\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_material_issue_line\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_receipt\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_receipt_line\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_return\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_return_line\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_scrap\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_scrap_line\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_surface_process\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_work_order\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_work_order_component\",\"bk_a209r5_7b202b9f18ac_b\".\"outsourcing_work_order_line\",\"bk_a209r5_7b202b9f18ac_b\".\"prod_bom\",\"bk_a209r5_7b202b9f18ac_b\".\"prod_bom_line\",\"bk_a209r5_7b202b9f18ac_b\".\"production_completion\",\"bk_a209r5_7b202b9f18ac_b\".\"production_completion_line\",\"bk_a209r5_7b202b9f18ac_b\".\"production_material_issue\",\"bk_a209r5_7b202b9f18ac_b\".\"production_material_issue_line\",\"bk_a209r5_7b202b9f18ac_b\".\"production_material_scrap\",\"bk_a209r5_7b202b9f18ac_b\".\"production_material_scrap_line\",\"bk_a209r5_7b202b9f18ac_b\".\"production_plan\",\"bk_a209r5_7b202b9f18ac_b\".\"production_plan_line\",\"bk_a209r5_7b202b9f18ac_b\".\"production_task\",\"bk_a209r5_7b202b9f18ac_b\".\"production_task_material_snapshot\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_in\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_in_line\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_order\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_order_line\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_plan\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_plan_line\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_requisition\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_requisition_line\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_return\",\"bk_a209r5_7b202b9f18ac_b\".\"purchase_return_line\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_order\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_order_line\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_out\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_out_line\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_quote\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_quote_line\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_return\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_return_finance_allocation\",\"bk_a209r5_7b202b9f18ac_b\".\"sales_return_line\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_count\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_count_gain\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_count_gain_line\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_count_line\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_count_loss\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_count_loss_line\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_transfer\",\"bk_a209r5_7b202b9f18ac_b\".\"stock_transfer_line\",\"bk_a209r5_7b202b9f18ac_b\".\"sys_list_filter_preset\",\"bk_a209r5_7b202b9f18ac_b\".\"sys_notification_outbox\",\"bk_a209r5_7b202b9f18ac_b\".\"sys_operation_log\",\"bk_a209r5_7b202b9f18ac_b\".\"sys_outbox_event\",\"bk_a209r5_7b202b9f18ac_b\".\"sys_print_template\" IN ACCESS EXCLUSIVE MODE;\nDO $apply$\nDECLARE s jsonb; before_state jsonb; after_state jsonb; target jsonb; old_target jsonb; tbl jsonb; template jsonb; schema_name text;\nBEGIN\n s:=pg_temp.jdy_backup_state(ARRAY['8d489b3a-db7a-42c5-9e38-93845c739d6d'::uuid,'fe33dd48-5acd-47b1-82f7-1c049b22d8d1'::uuid]);\n IF jsonb_array_length(s->'clientBackends')<>0 THEN RAISE EXCEPTION 'maintenance window has another database client'; END IF;\n IF jsonb_build_object('database',s->'database','historyDigest',s->'historyDigest','catalogDigest',s->'catalogDigest','templatesDigest',s->'templatesDigest','accountRegistryDigest',s->'accountRegistryDigest','targets',(SELECT jsonb_agg(jsonb_build_object('backupId',t->'backup'->'id','accountId',t->'account'->'id','schema',t->'schema'->'name','schemaOid',t->'schema'->'oid','backupDigest',t->'backupDigest','schemaDigest',t->'schema'->'digest') ORDER BY t->'backup'->>'id') FROM jsonb_array_elements(s->'targets') t)) IS DISTINCT FROM '{\"accountRegistryDigest\":\"25da423f3fdc908c91a8b63d8b7c8d8d7ee76c303371c74cfebcd4c976269a15\",\"catalogDigest\":\"65d5bbbfff051062e26d9a53d17f77bed82492f526161cd0d34ebf850cdd2fb6\",\"database\":{\"name\":\"jdy_a209r5_contract_7b202b9f18ac\",\"oid\":\"1624138\",\"owner\":\"10\",\"systemIdentifier\":\"7692132470695817254\"},\"historyDigest\":\"490d32e497f2c1700113f454374f9a665177fccdde224f9adf7a3ac5206fdca3\",\"targets\":[{\"accountId\":\"00000000-0000-0000-0000-000000000001\",\"backupDigest\":\"b56d5a4c23894535d1992a916c365288ce95411a347c4b20449b517e9e3277e7\",\"backupId\":\"8d489b3a-db7a-42c5-9e38-93845c739d6d\",\"schema\":\"bk_a209r5_7b202b9f18ac_a\",\"schemaDigest\":\"f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c\",\"schemaOid\":\"1627144\"},{\"accountId\":\"00000000-0000-0000-0000-000000000001\",\"backupDigest\":\"59fc3289f6cbb87092166c6cebb040c419b8e8a53ebcb90d04c59a3724e4160c\",\"backupId\":\"fe33dd48-5acd-47b1-82f7-1c049b22d8d1\",\"schema\":\"bk_a209r5_7b202b9f18ac_b\",\"schemaDigest\":\"15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150\",\"schemaOid\":\"1627577\"}],\"templatesDigest\":\"a21e144526943a1f8083237d5a78b20f6af25a5560b67e50841ec9936bc8642d\"}'::jsonb THEN RAISE EXCEPTION 'backup identity/structure/data drift after locks'; END IF;\n before_state:=s;\n -- All targets have been rechecked before the first DDL.\n FOR target IN SELECT value FROM jsonb_array_elements(s->'targets') ORDER BY value->'schema'->>'name' LOOP\n  schema_name:=target->'schema'->>'name';\n  EXECUTE format('CREATE TABLE %I.production_material_return AS TABLE public.production_material_return WITH NO DATA',schema_name);\n  EXECUTE format('CREATE TABLE %I.production_material_return_line AS TABLE public.production_material_return_line WITH NO DATA',schema_name);\n END LOOP;\n after_state:=pg_temp.jdy_backup_state(ARRAY['8d489b3a-db7a-42c5-9e38-93845c739d6d'::uuid,'fe33dd48-5acd-47b1-82f7-1c049b22d8d1'::uuid]);\n IF jsonb_array_length(after_state->'clientBackends')<>0 THEN RAISE EXCEPTION 'maintenance window lost during apply'; END IF;\n IF (after_state - ARRAY['targets','templates','clientBackends']) IS DISTINCT FROM (before_state - ARRAY['targets','templates','clientBackends']) THEN RAISE EXCEPTION 'global backup metadata changed'; END IF;\n FOR target IN SELECT value FROM jsonb_array_elements(after_state->'targets') LOOP\n  SELECT value INTO old_target FROM jsonb_array_elements(before_state->'targets') WHERE value->'backup'->>'id'=target->'backup'->>'id';\n  IF (target - 'schema') IS DISTINCT FROM (old_target - 'schema')\n     OR ((target->'schema') - ARRAY['tables','digest']) IS DISTINCT FROM ((old_target->'schema') - ARRAY['tables','digest'])\n     OR (SELECT jsonb_agg(value ORDER BY value->>'name' COLLATE \"C\") FROM jsonb_array_elements(target->'schema'->'tables') WHERE value->>'name' NOT IN ('production_material_return','production_material_return_line')) IS DISTINCT FROM old_target->'schema'->'tables'\n     OR jsonb_array_length(target->'schema'->'tables')<>92 THEN RAISE EXCEPTION 'existing backup state changed'; END IF;\n  FOR tbl IN SELECT value FROM jsonb_array_elements(target->'schema'->'tables') WHERE value->>'name' IN ('production_material_return','production_material_return_line') LOOP\n   SELECT value INTO template FROM jsonb_array_elements(after_state->'templates') WHERE value->>'name'=tbl->>'name';\n   IF tbl->>'kind'<>'r' OR tbl->'data'->>'rowCount'<>'0'\n     OR tbl->'constraints'<>'[]'::jsonb OR tbl->'indexes'<>'[]'::jsonb OR tbl->'triggers'<>'[]'::jsonb\n     OR tbl->'inherits'<>'[]'::jsonb OR tbl->'rules'<>'[]'::jsonb OR tbl->'policies'<>'[]'::jsonb\n     OR EXISTS(SELECT 1 FROM jsonb_array_elements(tbl->'columns') c WHERE c->'default'<>'null'::jsonb OR c->>'identity'<>'' OR c->>'generated'<>'' OR (c->>'notNull')::boolean)\n     OR (SELECT jsonb_agg(jsonb_build_object('name',c->'name','position',c->'position','typeOid',c->'typeOid','typeMod',c->'typeMod','collation',c->'collation') ORDER BY (c->>'position')::int) FROM jsonb_array_elements(tbl->'columns') c)\n       IS DISTINCT FROM (SELECT jsonb_agg(jsonb_build_object('name',c->'name','position',c->'position','typeOid',c->'typeOid','typeMod',c->'typeMod','collation',c->'collation') ORDER BY (c->>'position')::int) FROM jsonb_array_elements(template->'columns') c)\n   THEN RAISE EXCEPTION 'new return tables are not empty data-only copies'; END IF;\n  END LOOP;\n END LOOP;\nEND $apply$;\nSELECT pg_temp.jdy_backup_state(ARRAY['8d489b3a-db7a-42c5-9e38-93845c739d6d'::uuid,'fe33dd48-5acd-47b1-82f7-1c049b22d8d1'::uuid])::text;\nCOMMIT;\nERROR:  A209R5 deliberate second-target CTAS failure after the first target pair exists\nCONTEXT:  PL/pgSQL function a209r5_fail_second_ctas() line 9 at RAISE\nSQL statement \"CREATE TABLE bk_a209r5_7b202b9f18ac_b.production_material_return AS TABLE public.production_material_return WITH NO DATA\"\nPL/pgSQL function inline_code_block line 11 at EXECUTE\n\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:421:11)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:589:74\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:589:11)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "afterSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 90,
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 90,
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ]
+    },
+    {
+      "label": "two-proven-old-backups-repaired",
+      "driver": "actual CLI apply",
+      "ok": true,
+      "manifestSha256": "40f395789327812c58e9756222d06ec6813f2891472950d172fcfcdf50c048db",
+      "manifestFileSha256": "ac3e2d7d004fb40a69e34fa335f4772990b57799ccc89164fb94f8fe66ec72bd",
+      "receiptFileSha256": "d880acc78f65c8eb6e1ce2e4d9f3174b9d699f0384b3c8442ce353bd7a28768f",
+      "before": [
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+        }
+      ],
+      "after": [
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "schemaDigest": "d220a5ed6ab06c7cf3a76f442ea4e0343010a4e4a5782d03453e5f655a0d050c"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "schemaDigest": "397057175da4f2f968643c37890a8ff782075050e378ea810b16a183bf9ae6da"
+        }
+      ],
+      "publicUnchanged": true,
+      "liveTenantUnchanged": true,
+      "unselectedBackupCount": 6,
+      "oldTableCountPerTarget": 90,
+      "newEmptyTableCountPerTarget": 2
+    },
+    {
+      "label": "receipt-bound-repeat",
+      "driver": "actual CLI apply --repeat",
+      "ok": true,
+      "changed": false,
+      "after": [
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "schemaDigest": "d220a5ed6ab06c7cf3a76f442ea4e0343010a4e4a5782d03453e5f655a0d050c"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "schemaDigest": "397057175da4f2f968643c37890a8ff782075050e378ea810b16a183bf9ae6da"
+        }
+      ]
+    },
+    {
+      "label": "repaired-shape-without-receipt",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: only complete old 90-table backups missing exactly the return pair are supported\n    at validateCurrentOld (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:313:5)\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:411:3)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:639:64\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:639:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "342ba343afaf72396ef686cf3a453dd5f9e24b963ffdbc13392312f4a73c4b76",
+      "afterSha256": "342ba343afaf72396ef686cf3a453dd5f9e24b963ffdbc13392312f4a73c4b76",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 92,
+          "schemaDigest": "d220a5ed6ab06c7cf3a76f442ea4e0343010a4e4a5782d03453e5f655a0d050c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 92,
+          "schemaDigest": "397057175da4f2f968643c37890a8ff782075050e378ea810b16a183bf9ae6da"
+        }
+      ]
+    },
+    {
+      "label": "forged-receipt",
+      "ok": true,
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: recorded success receipt required\n    at applyLegacyBackupCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/helpers/legacy-backup-material-return-compatibility.mjs:406:5)\n    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:640:48\n    at expectRejected (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:414:9)\n    at exerciseCompatibility (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:640:9)\n    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/legacy-backup-material-return-pg-contract.mjs:693:3",
+      "beforeSha256": "342ba343afaf72396ef686cf3a453dd5f9e24b963ffdbc13392312f4a73c4b76",
+      "afterSha256": "342ba343afaf72396ef686cf3a453dd5f9e24b963ffdbc13392312f4a73c4b76",
+      "preservedTargets": [
+        {
+          "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+          "tableCount": 3,
+          "schemaDigest": "ae9d160e84f8969815aea4c4f1c3e20ef2ed7ff35d825fadf3a3c88663ffb8d4"
+        },
+        {
+          "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+          "tableCount": 90,
+          "schemaDigest": "5388a8f69e412a69415b61aa28b4db6d8f41299a28c9a01fe7d89d5e5c766006"
+        },
+        {
+          "backupId": "6e089ef9-621b-4638-9265-527280916166",
+          "tableCount": 92,
+          "schemaDigest": "4482688915ea3320e8f5c2d7beb89c1b09d0c3c066bf7978972e3b3c713cbff7"
+        },
+        {
+          "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+          "tableCount": 92,
+          "schemaDigest": "d220a5ed6ab06c7cf3a76f442ea4e0343010a4e4a5782d03453e5f655a0d050c"
+        },
+        {
+          "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+          "tableCount": 6,
+          "schemaDigest": "97ccdd5d2e6624d54cdf90fdeceec6b3faa7a69e0fc2eeed58f15bc858778abc"
+        },
+        {
+          "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+          "tableCount": 90,
+          "schemaDigest": "8688f3e7b1d37604ba04422453816f4bb5e3b096888d2fc19a0d6ab820af1750"
+        },
+        {
+          "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+          "tableCount": 4,
+          "schemaDigest": "bc238f6bbd11268056ab74b657cb3fed8d6d573178ea9a7a4666f3e4ff495dc9"
+        },
+        {
+          "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+          "tableCount": 92,
+          "schemaDigest": "397057175da4f2f968643c37890a8ff782075050e378ea810b16a183bf9ae6da"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "ok": true,
+    "errors": [],
+    "processStates": [
+      {
+        "name": "a209r5-7b202b9f18ac",
+        "pid": 76542,
+        "port": 61415,
+        "log": "verification/a209-r5/contract-7b202b9f18ac/backend-1.log",
+        "status": "closed"
+      }
+    ],
+    "databaseResidue": [],
+    "redisKeysRemaining": 0
+  },
+  "fixtureShapes": [
+    {
+      "label": "normal92",
+      "backupId": "6e089ef9-621b-4638-9265-527280916166",
+      "registeredTableCount": 92,
+      "actualTableCount": 92,
+      "returnRows": [
+        {
+          "name": "production_material_return",
+          "rowCount": "1"
+        },
+        {
+          "name": "production_material_return_line",
+          "rowCount": "1"
+        }
+      ]
+    },
+    {
+      "label": "damaged92",
+      "backupId": "c2522ac0-0e8f-4cc0-8ef1-49738c0e5205",
+      "registeredTableCount": 92,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "false_old90",
+      "backupId": "350cd14b-6ba9-430a-8e8b-9a15dd4ac853",
+      "registeredTableCount": 90,
+      "actualTableCount": 90,
+      "returnRows": []
+    },
+    {
+      "label": "sparse6",
+      "backupId": "b014b899-77ed-4671-bc13-939689e04f5d",
+      "registeredTableCount": 6,
+      "actualTableCount": 6,
+      "returnRows": []
+    },
+    {
+      "label": "sparse3",
+      "backupId": "0fbd906c-4041-451c-a846-d3dc96571ba9",
+      "registeredTableCount": 3,
+      "actualTableCount": 3,
+      "returnRows": []
+    },
+    {
+      "label": "sparse4",
+      "backupId": "f597631d-aeb4-4e04-8d5d-43243f7c0fea",
+      "registeredTableCount": 4,
+      "actualTableCount": 4,
+      "returnRows": []
+    }
+  ],
+  "manifestSha256": "40f395789327812c58e9756222d06ec6813f2891472950d172fcfcdf50c048db",
+  "accepted": {
+    "manifestSha256": "40f395789327812c58e9756222d06ec6813f2891472950d172fcfcdf50c048db",
+    "receiptPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a209-r5/contract-7b202b9f18ac/accepted-receipt.json",
+    "before": [
+      {
+        "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+        "schemaDigest": "f9d65cd8e0324929556c1270e85a390d9ad45186325d9b328bc3f2caeee1dc6c"
+      },
+      {
+        "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+        "schemaDigest": "15aa52dcf460796b789f8f50a1ce46d76d85c9aaa6190448826023d758c90150"
+      }
+    ],
+    "after": [
+      {
+        "backupId": "8d489b3a-db7a-42c5-9e38-93845c739d6d",
+        "schemaDigest": "d220a5ed6ab06c7cf3a76f442ea4e0343010a4e4a5782d03453e5f655a0d050c"
+      },
+      {
+        "backupId": "fe33dd48-5acd-47b1-82f7-1c049b22d8d1",
+        "schemaDigest": "397057175da4f2f968643c37890a8ff782075050e378ea810b16a183bf9ae6da"
+      }
+    ],
+    "protectedBeforeSha256": "86e5d243b0cbae14e32354c746f6da12ed6004d9be013f42636b949735c2b11d",
+    "protectedAfterSha256": "342ba343afaf72396ef686cf3a453dd5f9e24b963ffdbc13392312f4a73c4b76"
+  },
+  "sourcePath": "verification/a209-r5/contract-7b202b9f18ac/result.json",
+  "sourceSha256": "72cb7159904e9e0ddda4bf7e657dc4bcce8cd47fd0b02d31a447bae591e8c46c",
+  "omitted": [
+    "runtime credentials (none projected)",
+    "source proof and manifest full source snapshots",
+    "unselected fixture details"
+  ],
+  "boundary": "Owned isolated PG helper semantics only; not A151 restore/fresh or full suite."
+}

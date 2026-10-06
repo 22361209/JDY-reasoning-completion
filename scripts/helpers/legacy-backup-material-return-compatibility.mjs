@@ -10,6 +10,7 @@ const hashPattern = /^[0-9a-f]{64}$/;
 const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 // Reviewed heads retain the two-table, data-only repair. V129/V130 additionally
 // permit only their exact nullable metadata columns to be absent from old backups.
+// V131 changes only public permissions; both metadata exceptions remain exact.
 const reviewedCurrentMigrations = Object.freeze([
   Object.freeze({ version: "126", script: "V126__normalize_material_return_status_constraint.sql", checksum: -859030951,
     sourceSha256: "1648bc6f28881d5323530c6cfa0eafd7bccd76b431768a705af44c9c68fa0fc0" }),
@@ -20,7 +21,9 @@ const reviewedCurrentMigrations = Object.freeze([
   Object.freeze({ version: "129", script: "V129__stock_count_baseline_registry.sql", checksum: -482538685,
     sourceSha256: "60c4375c672103b739fc768f2d6029b23439194807afbb0ebdb79829628246d4" }),
   Object.freeze({ version: "130", script: "V130__purchase_return_replenishment_basis.sql", checksum: -58723461,
-    sourceSha256: "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2" })
+    sourceSha256: "b1875d75b6bf1f92ab830e2eacec050b7212f7922b001dd4f90303312c7006c2" }),
+  Object.freeze({ version: "131", script: "V131__document_action_permissions.sql", checksum: -585677237,
+    sourceSha256: "971405c7ec012b28a7f98c59336f075361eb537e66e3bd71f0cf3e021d309013" })
 ]);
 const fixtureSources = new Map([
   ["scripts/a141-settlement-migration-regression.mjs", { version: "101", tableCount: 74, prefix: "jdy_a141_mig_" }],
@@ -66,7 +69,7 @@ export function assertLegacyBackupReviewedHistory(history) {
   const suffix = history.slice(baseIndex);
   assert(suffix.length <= reviewedCurrentMigrations.length
     && suffix.every((row, index) => row.version === reviewedCurrentMigrations[index].version),
-    "only reviewed V126 with ordered suffix [], [127], [127,128], [127,128,129] or [127,128,129,130] is supported");
+    "only reviewed V126 with ordered suffix [], [127], [127,128], [127,128,129], [127,128,129,130] or [127,128,129,130,131] is supported");
   for (const [index, row] of suffix.entries()) {
     const reviewed = reviewedCurrentMigrations[index];
     assert.equal(row.type, "SQL", `reviewed V${row.version} must be SQL`);
@@ -277,9 +280,9 @@ function validateOrigin(state, target, proofs) {
 // Full physical metadata remains in schemaDigest and must stay unchanged during apply.
 const columnShape = (columns) => columns.map(({ name, typeOid, typeMod, collation }) => ({ name, typeOid, typeMod, collation }));
 function legacyColumnShape(template, head) {
-  const metadata = ["129", "130"].includes(head) && template.name === "stock_count"
+  const metadata = ["129", "130", "131"].includes(head) && template.name === "stock_count"
     ? { name: "baseline_registry", label: "V129 stock count registry" }
-    : head === "130" && template.name === "purchase_return"
+    : ["130", "131"].includes(head) && template.name === "purchase_return"
       ? { name: "replenishment_basis", label: "V130 purchase return replenishment basis" } : null;
   if (!metadata) return columnShape(template.columns);
   const registryColumns = template.columns.filter((column) => column.name === metadata.name);

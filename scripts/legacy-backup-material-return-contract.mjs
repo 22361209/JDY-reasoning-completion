@@ -37,7 +37,7 @@ const report = {
   cases: [],
   limitations: [
     "No database, network, browser, child process or migration is executed.",
-    "The mock uses synthetic tables, OIDs, rows and digests; only V126/V127/V128/V129/V130 use fixed reviewed checksums. Other checksums remain synthetic, and no mock row proves actual Flyway execution.",
+    "The mock uses synthetic tables, OIDs, rows and digests; only V126/V127/V128/V129/V130/V131 use fixed reviewed checksums. Other checksums remain synthetic, and no mock row proves actual Flyway execution.",
     "SQL is observed and answered by a mock. SQL ordering assertions do not prove PostgreSQL syntax, locks, CTAS shape, rollback or data preservation.",
     "Proof, pending and receipt files use the real helper filesystem path; an injected committed response followed by receipt write failure does not prove database commit behavior.",
     "Historical provenance, real restore behavior and transaction semantics require the separately authorized PostgreSQL contract and A141/A151 runs."
@@ -45,7 +45,7 @@ const report = {
 };
 
 // Only the reviewed head rows use real pins; the remaining version*17 values are deliberately synthetic.
-const reviewedChecksums = new Map([["126", -859030951], ["127", 197296285], ["128", 1818653541], ["129", -482538685], ["130", -58723461]]);
+const reviewedChecksums = new Map([["126", -859030951], ["127", 197296285], ["128", 1818653541], ["129", -482538685], ["130", -58723461], ["131", -585677237]]);
 const historyRows = [
   ...readdirSync(path.join(rootDir, "backend/src/main/resources/db/migration")).filter((name) => /^V\d+__.*\.sql$/.test(name)).map((script) => ({ script, type: "SQL" })),
   ...readdirSync(path.join(rootDir, "backend/src/main/java/db/migration")).filter((name) => /^V\d+__.*\.java$/.test(name)).map((name) => ({ script: `db.migration.${name.slice(0, -5)}`, type: "JDBC" }))
@@ -53,7 +53,7 @@ const historyRows = [
   const version = script.match(/V(\d+)__/)[1];
   return { version, description: `MOCK migration ${version}`, type, script, checksum: reviewedChecksums.get(version) ?? Number(version) * 17,
     installed_by: "mock_owner", installed_on: "2026-01-01T00:00:00", execution_time: 0, success: true };
-}).filter((row) => Number(row.version) <= 130).sort((left, right) => Number(left.version) - Number(right.version))
+}).filter((row) => Number(row.version) <= 131).sort((left, right) => Number(left.version) - Number(right.version))
   .map((row, index) => ({ installed_rank: index + 1, ...row }));
 
 function column() {
@@ -92,9 +92,9 @@ function mockState(historical = false, headVersion = 126) {
     database: { name: database, oid: "16384", owner: "10", systemIdentifier: "7414100000000000000" },
     history: clone(historyRows.filter((row) => Number(row.version) <= (historical ? 101 : headVersion))),
     catalog: catalogNames.map((table_name, index) => ({ table_name, restore_order: index + 1 })),
-    templates: [...catalogNames].sort().map((name) => ({ name, columns: !historical && [129, 130].includes(headVersion) && name === "stock_count"
+    templates: [...catalogNames].sort().map((name) => ({ name, columns: !historical && [129, 130, 131].includes(headVersion) && name === "stock_count"
       ? [column(), { ...column(), name: "baseline_registry", position: 2, typeOid: "3802", storage: "x" }]
-      : !historical && headVersion === 130 && name === "purchase_return"
+      : !historical && [130, 131].includes(headVersion) && name === "purchase_return"
         ? [column(), { ...column(), name: "replenishment_basis", position: 2, typeOid: "3802", storage: "x" }] : [column()] })),
     accounts: [account], clientBackends: [],
     targets: [{
@@ -189,7 +189,7 @@ function rejectBeforeMutation(f, runtime, overrides, expected) {
 }
 
 try {
-  for (const headVersion of [126, 127, 128, 129, 130]) run(`V${headVersion} public capture/inspect/prepare/apply and exact receipt repeat`, () => {
+  for (const headVersion of [126, 127, 128, 129, 130, 131]) run(`V${headVersion} public capture/inspect/prepare/apply and exact receipt repeat`, () => {
     const f = fixture(headVersion);
     assert.equal(privateMode(f.proof.filePath), 0o600);
     assert.equal(f.proof.sha256, sha256(readFileSync(f.proof.filePath)));
@@ -302,7 +302,7 @@ try {
     const changes = [
       ["missing V128", (s) => { s.history = s.history.filter((row) => row.version !== "128"); }, /ordered suffix/],
       ["duplicate V129", (s) => { s.history.push({ ...clone(s.history.at(-1)), installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
-      ["future V131", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "131", script: "V131__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["V131 with missing V130", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "131", script: "V131__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
       ["wrong V129 checksum", (s) => { s.history.at(-1).checksum++; }, /checksum changed/],
       ["wrong V129 script", (s) => { s.history.at(-1).script = "V129__unknown.sql"; }, /script changed/],
       ["wrong V129 type", (s) => { s.history.at(-1).type = "JDBC"; }, /must be SQL/],
@@ -325,8 +325,8 @@ try {
     }
   });
 
-  run("V130 exact head preserves both old metadata-free tables and rejects drift", () => {
-    const f = fixture(130);
+  for (const headVersion of [130, 131]) run(`V${headVersion} exact head preserves both old metadata-free tables and rejects drift`, () => {
+    const f = fixture(headVersion);
     const before = clone(f.current.targets[0].schema.tables);
     const runtime = mockSql(f.current, f.pendingPath);
     assert.equal(apply(f, runtime).ok, true);
@@ -335,12 +335,23 @@ try {
     }
     const changes = [
       ["missing V129", (s) => { s.history = s.history.filter((row) => row.version !== "129"); }, /ordered suffix/],
-      ["duplicate V130", (s) => { s.history.push({ ...clone(s.history.at(-1)), installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
-      ["future V131", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "131", script: "V131__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
-      ["wrong V130 checksum", (s) => { s.history.at(-1).checksum++; }, /checksum changed/],
-      ["wrong V130 script", (s) => { s.history.at(-1).script = "V130__unknown.sql"; }, /script changed/],
-      ["wrong V130 type", (s) => { s.history.at(-1).type = "JDBC"; }, /must be SQL/]
+      [`duplicate V${headVersion}`, (s) => { s.history.push({ ...clone(s.history.at(-1)), installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      ["future V132", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "132", script: "V132__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /ordered suffix/],
+      [`wrong V${headVersion} checksum`, (s) => { s.history.at(-1).checksum++; }, /checksum changed/],
+      [`wrong V${headVersion} script`, (s) => { s.history.at(-1).script = `V${headVersion}__unknown.sql`; }, /script changed/],
+      [`wrong V${headVersion} type`, (s) => { s.history.at(-1).type = "JDBC"; }, /must be SQL/],
+      ["failed migration", (s) => { s.history.at(-1).success = false; }, /current history has failure/],
+      ["nonboolean success", (s) => { s.history.at(-1).success = "true"; }, /current history has failure/],
+      ["string checksum", (s) => { s.history.at(-1).checksum = String(s.history.at(-1).checksum); }, /checksum changed/]
     ];
+    if (headVersion === 130) changes.push(
+      ["unreviewed V131 script", (s) => { s.history.push({ ...clone(s.history.at(-1)), version: "131", script: "V131__unknown.sql", installed_rank: s.history.at(-1).installed_rank + 1 }); }, /script changed/]
+    );
+    if (headVersion === 131) changes.push(
+      ["missing V130", (s) => { s.history = s.history.filter((row) => row.version !== "130"); }, /ordered suffix/],
+      ["reversed V130/V131", (s) => { const rows = s.history; [rows[rows.length - 2], rows[rows.length - 1]] = [rows.at(-1), rows.at(-2)]; rows.forEach((row, index) => { row.installed_rank = index + 1; }); }, /ordered suffix/],
+      ["V131 before V126", (s) => { const row = s.history.pop(); s.history.splice(s.history.findIndex((entry) => entry.version === "126"), 0, row); s.history.forEach((entry, index) => { entry.installed_rank = index + 1; }); }, /before V126/]
+    );
     for (const [name, metadata] of [["purchase_return", "replenishment_basis"], ["stock_count", "baseline_registry"]]) {
       const columns = (s) => s.templates.find((t) => t.name === name).columns;
       changes.push(
@@ -354,7 +365,7 @@ try {
       }
     }
     for (const [label, mutate, expected] of changes) {
-      const candidate = fixture(130);
+      const candidate = fixture(headVersion);
       mutate(candidate.current); refreshMockDigests(candidate.current);
       assert.throws(() => prepare(candidate), expected, label);
       rejectBeforeMutation(candidate, mockSql(candidate.current, candidate.pendingPath), {}, expected);

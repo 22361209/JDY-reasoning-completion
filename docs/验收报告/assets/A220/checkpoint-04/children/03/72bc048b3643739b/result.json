@@ -1,0 +1,1412 @@
+{
+  "batch": "1264859060",
+  "runToken": "72bc048b3643739b",
+  "startedAt": "2026-10-06T05:34:19.060Z",
+  "ok": true,
+  "barrierCases": [
+    {
+      "mode": "winner",
+      "requisitionNo": "CGSQ-A172-W-1264859060",
+      "orderNo": "CGDD000153",
+      "businessPass": true,
+      "phase": "chain-and-responses-confirmed",
+      "probes": [
+        {
+          "label": "holder-ready",
+          "elapsedMs": 560,
+          "observedAt": "2026-10-06 05:35:00.3067+00",
+          "holderCount": 1,
+          "auditCount": 0,
+          "reverseCount": 0
+        },
+        {
+          "label": "audit-wait",
+          "elapsedMs": 546,
+          "observedAt": "2026-10-06 05:35:03.364191+00",
+          "holderCount": 1,
+          "auditCount": 1,
+          "reverseCount": 0
+        }
+      ],
+      "cleanup": {
+        "allDispatchedSettled": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "holderAbsent": true,
+        "actorClosed": true,
+        "errors": [],
+        "ok": true
+      },
+      "startedAt": "2026-10-06T05:34:54.932Z",
+      "fixture": {
+        "qty": "1.0000",
+        "user": "jdy",
+        "lineId": "8ab12db7-d2c5-4981-ac6a-20664be5bade",
+        "lineNo": 1,
+        "schema": "public",
+        "orderId": "757acac0-7de7-4ed2-9da3-71e495c66b82",
+        "orderNo": "CGDD000153",
+        "database": "jdy_erp",
+        "orderQty": "1.0000",
+        "sourceNo": "CGSQ-A172-W-1264859060",
+        "orderedQty": "0.0000",
+        "planSource": null,
+        "plannedQty": "0.0000",
+        "orderStatus": "DRAFT",
+        "sourceLineNo": 1,
+        "requisitionId": "5421f2a1-6bdb-440d-8af5-514869b85ebe",
+        "requisitionNo": "CGSQ-A172-W-1264859060",
+        "orderLineCount": 1,
+        "sourceLineCount": 1,
+        "requisitionStatus": "AUDITED"
+      },
+      "fixtureHash": "55fa076ad1ec103f02289a6fe354d13d069d41bcaf83bb5da0b16a889f0ff44b",
+      "marker": "a172_72bc048b3643739b_winner",
+      "lastSnapshot": {
+        "audits": [
+          {
+            "pid": 56712,
+            "user": "jdy",
+            "state": "active",
+            "database": "jdy_erp",
+            "waitType": "Lock",
+            "queryHash": "5705b67e7b300887a266ba7256a65613",
+            "waitEvent": "transactionid",
+            "queryStart": "2026-10-06 05:35:00.532181+00",
+            "blockingPid": 99176,
+            "backendStart": "2026-10-06 05:22:29.405801+00",
+            "transactionId": "86411",
+            "applicationName": "PostgreSQL JDBC Driver",
+            "transactionStart": "2026-10-06 05:35:00.529409+00",
+            "blockingTransactionId": "86410"
+          }
+        ],
+        "holders": [
+          {
+            "pid": 99176,
+            "user": "jdy",
+            "state": "active",
+            "database": "jdy_erp",
+            "waitType": "Timeout",
+            "queryHash": "8dceb8171d24a37f65e01abba8b7dd95",
+            "waitEvent": "PgSleep",
+            "queryStart": "2026-10-06 05:34:59.752918+00",
+            "backendStart": "2026-10-06 05:34:59.752194+00",
+            "transactionId": "86410",
+            "applicationName": "a172_lock_1264859060",
+            "transactionStart": "2026-10-06 05:34:59.752918+00"
+          }
+        ],
+        "reverses": [],
+        "observedAt": "2026-10-06 05:35:03.364191+00",
+        "otherHolderWaiters": []
+      },
+      "holderIdentity": {
+        "pid": 99176,
+        "user": "jdy",
+        "state": "active",
+        "database": "jdy_erp",
+        "waitType": "Timeout",
+        "queryHash": "8dceb8171d24a37f65e01abba8b7dd95",
+        "waitEvent": "PgSleep",
+        "queryStart": "2026-10-06 05:34:59.752918+00",
+        "backendStart": "2026-10-06 05:34:59.752194+00",
+        "transactionId": "86410",
+        "applicationName": "a172_lock_1264859060",
+        "transactionStart": "2026-10-06 05:34:59.752918+00"
+      },
+      "observationDelayMs": 2502,
+      "auditIdentity": {
+        "pid": 56712,
+        "user": "jdy",
+        "state": "active",
+        "database": "jdy_erp",
+        "waitType": "Lock",
+        "queryHash": "5705b67e7b300887a266ba7256a65613",
+        "waitEvent": "transactionid",
+        "queryStart": "2026-10-06 05:35:00.532181+00",
+        "blockingPid": 99176,
+        "backendStart": "2026-10-06 05:22:29.405801+00",
+        "transactionId": "86411",
+        "applicationName": "PostgreSQL JDBC Driver",
+        "transactionStart": "2026-10-06 05:35:00.529409+00",
+        "blockingTransactionId": "86410"
+      },
+      "dispatchedWork": [
+        {
+          "label": "actor-login",
+          "state": "fulfilled",
+          "startedAt": 1791264897489,
+          "finishedAt": 1791264898283
+        },
+        {
+          "label": "freeze-fixture",
+          "state": "fulfilled",
+          "startedAt": 1791264898839,
+          "finishedAt": 1791264898844,
+          "exitCode": 0
+        },
+        {
+          "label": "holder-name-preflight",
+          "state": "fulfilled",
+          "startedAt": 1791264899390,
+          "finishedAt": 1791264899395,
+          "exitCode": 0
+        },
+        {
+          "label": "holder",
+          "state": "fulfilled",
+          "startedAt": 1791264899943,
+          "finishedAt": 1791264903658,
+          "exitCode": 0
+        },
+        {
+          "label": "holder-ready",
+          "state": "fulfilled",
+          "startedAt": 1791264900497,
+          "finishedAt": 1791264900503,
+          "exitCode": 0
+        },
+        {
+          "label": "audit",
+          "state": "fulfilled",
+          "startedAt": 1791264900505,
+          "finishedAt": 1791264903660,
+          "httpStatus": 200
+        },
+        {
+          "label": "audit-wait",
+          "state": "fulfilled",
+          "startedAt": 1791264903547,
+          "finishedAt": 1791264903552,
+          "exitCode": 0
+        },
+        {
+          "label": "reverse",
+          "state": "fulfilled",
+          "startedAt": 1791264903553,
+          "finishedAt": 1791264903660,
+          "httpStatus": 409
+        },
+        {
+          "label": "actor-drain",
+          "state": "fulfilled",
+          "startedAt": 1791264903663,
+          "finishedAt": 1791264903665
+        },
+        {
+          "label": "holder-absence",
+          "state": "fulfilled",
+          "startedAt": 1791264904227,
+          "finishedAt": 1791264904231,
+          "exitCode": 0
+        },
+        {
+          "label": "actor-cleanup",
+          "state": "fulfilled",
+          "startedAt": 1791264921337,
+          "finishedAt": 1791264921337
+        }
+      ],
+      "audit": {
+        "status": 200,
+        "elapsedMs": 3157
+      },
+      "reverse": {
+        "status": 409,
+        "elapsedMs": 107
+      },
+      "holderExit": {
+        "code": 0,
+        "signal": null,
+        "overflow": false,
+        "spawnError": false,
+        "elapsedMs": 4263
+      },
+      "receipt": {
+        "marker": "a172_72bc048b3643739b_winner",
+        "reason": "CHAIN_CONFIRMED",
+        "outcome": "PASS",
+        "version": 1,
+        "snapshot": {
+          "audits": [
+            {
+              "pid": 56712,
+              "user": "jdy",
+              "state": "active",
+              "database": "jdy_erp",
+              "waitType": "Lock",
+              "queryHash": "5705b67e7b300887a266ba7256a65613",
+              "waitEvent": "transactionid",
+              "queryStart": "2026-10-06 05:35:00.532181+00",
+              "blockingPid": 99176,
+              "backendStart": "2026-10-06 05:22:29.405801+00",
+              "transactionId": "86411",
+              "applicationName": "PostgreSQL JDBC Driver",
+              "transactionStart": "2026-10-06 05:35:00.529409+00",
+              "blockingTransactionId": "86410"
+            }
+          ],
+          "holders": [
+            {
+              "pid": 99176,
+              "user": "jdy",
+              "state": "active",
+              "database": "jdy_erp",
+              "waitType": null,
+              "queryHash": "8dceb8171d24a37f65e01abba8b7dd95",
+              "waitEvent": null,
+              "queryStart": "2026-10-06 05:34:59.752918+00",
+              "backendStart": "2026-10-06 05:34:59.752194+00",
+              "transactionId": "86410",
+              "applicationName": "a172_lock_1264859060",
+              "transactionStart": "2026-10-06 05:34:59.752918+00"
+            }
+          ],
+          "reverses": [
+            {
+              "pid": 55536,
+              "user": "jdy",
+              "state": "active",
+              "database": "jdy_erp",
+              "waitType": "Lock",
+              "queryHash": "c87449785293b53dff650fdfed32559b",
+              "waitEvent": "transactionid",
+              "queryStart": "2026-10-06 05:35:03.571392+00",
+              "blockingPid": 56712,
+              "backendStart": "2026-10-06 05:20:52.617552+00",
+              "transactionId": null,
+              "applicationName": "PostgreSQL JDBC Driver",
+              "transactionStart": "2026-10-06 05:35:03.571296+00",
+              "blockingTransactionId": "86411"
+            }
+          ],
+          "observedAt": "2026-10-06 05:35:03.642043+00",
+          "otherHolderWaiters": []
+        },
+        "sqlState": null,
+        "finishedAt": "2026-10-06 05:35:03.643725+00",
+        "fixtureHash": "55fa076ad1ec103f02289a6fe354d13d069d41bcaf83bb5da0b16a889f0ff44b",
+        "pinnedAudit": {
+          "pid": 56712,
+          "user": "jdy",
+          "state": "active",
+          "database": "jdy_erp",
+          "waitType": "Lock",
+          "queryHash": "5705b67e7b300887a266ba7256a65613",
+          "waitEvent": "transactionid",
+          "queryStart": "2026-10-06 05:35:00.532181+00",
+          "blockingPid": 99176,
+          "backendStart": "2026-10-06 05:22:29.405801+00",
+          "transactionId": "86411",
+          "applicationName": "PostgreSQL JDBC Driver",
+          "transactionStart": "2026-10-06 05:35:00.529409+00",
+          "blockingTransactionId": "86410"
+        }
+      },
+      "finishedAt": "2026-10-06T05:35:21.337Z",
+      "chainAndResponsesVerified": true,
+      "finalSnapshot": {
+        "status": "AUDITED",
+        "orderedQty": 1,
+        "plannedQty": 0,
+        "qty": 1
+      }
+    },
+    {
+      "mode": "fault",
+      "requisitionNo": "CGSQ-A172-F-1264859060",
+      "orderNo": "CGDD000154",
+      "businessPass": false,
+      "phase": "audit-wait-confirmed",
+      "probes": [
+        {
+          "label": "holder-ready",
+          "elapsedMs": 563,
+          "observedAt": "2026-10-06 05:35:29.350405+00",
+          "holderCount": 1,
+          "auditCount": 0,
+          "reverseCount": 0
+        },
+        {
+          "label": "audit-wait",
+          "elapsedMs": 567,
+          "observedAt": "2026-10-06 05:35:29.912167+00",
+          "holderCount": 1,
+          "auditCount": 0,
+          "reverseCount": 0
+        },
+        {
+          "label": "audit-wait",
+          "elapsedMs": 556,
+          "observedAt": "2026-10-06 05:35:30.57392+00",
+          "holderCount": 1,
+          "auditCount": 1,
+          "reverseCount": 0
+        }
+      ],
+      "cleanup": {
+        "allDispatchedSettled": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "holderAbsent": true,
+        "actorClosed": true,
+        "errors": [],
+        "ok": true
+      },
+      "startedAt": "2026-10-06T05:35:23.964Z",
+      "fixture": {
+        "qty": "1.0000",
+        "user": "jdy",
+        "lineId": "cffe8018-ffd6-4b5f-ae97-16919739fc81",
+        "lineNo": 1,
+        "schema": "public",
+        "orderId": "ef84b3be-d957-4dbf-9d41-11b0c37a5388",
+        "orderNo": "CGDD000154",
+        "database": "jdy_erp",
+        "orderQty": "1.0000",
+        "sourceNo": "CGSQ-A172-F-1264859060",
+        "orderedQty": "0.0000",
+        "planSource": null,
+        "plannedQty": "0.0000",
+        "orderStatus": "DRAFT",
+        "sourceLineNo": 1,
+        "requisitionId": "903d9b2a-e43b-40b3-8989-de461eda475e",
+        "requisitionNo": "CGSQ-A172-F-1264859060",
+        "orderLineCount": 1,
+        "sourceLineCount": 1,
+        "requisitionStatus": "AUDITED"
+      },
+      "fixtureHash": "773304b95df11c483f5780433b80c3d296b614ec621370380da642c1932c5555",
+      "marker": "a172_72bc048b3643739b_fault",
+      "lastSnapshot": {
+        "audits": [
+          {
+            "pid": 56061,
+            "user": "jdy",
+            "state": "active",
+            "database": "jdy_erp",
+            "waitType": "Lock",
+            "queryHash": "5705b67e7b300887a266ba7256a65613",
+            "waitEvent": "transactionid",
+            "queryStart": "2026-10-06 05:35:30.126904+00",
+            "blockingPid": 99783,
+            "backendStart": "2026-10-06 05:21:48.187336+00",
+            "transactionId": "86425",
+            "applicationName": "PostgreSQL JDBC Driver",
+            "transactionStart": "2026-10-06 05:35:30.124227+00",
+            "blockingTransactionId": "86424"
+          }
+        ],
+        "holders": [
+          {
+            "pid": 99783,
+            "user": "jdy",
+            "state": "active",
+            "database": "jdy_erp",
+            "waitType": "Timeout",
+            "queryHash": "ba069cef99ccf8af5ff1358d4fc5fe81",
+            "waitEvent": "PgSleep",
+            "queryStart": "2026-10-06 05:35:28.782517+00",
+            "backendStart": "2026-10-06 05:35:28.781743+00",
+            "transactionId": "86424",
+            "applicationName": "a172_lock_1264859060",
+            "transactionStart": "2026-10-06 05:35:28.782517+00"
+          }
+        ],
+        "reverses": [],
+        "observedAt": "2026-10-06 05:35:30.57392+00",
+        "otherHolderWaiters": []
+      },
+      "holderIdentity": {
+        "pid": 99783,
+        "user": "jdy",
+        "state": "active",
+        "database": "jdy_erp",
+        "waitType": "Timeout",
+        "queryHash": "ba069cef99ccf8af5ff1358d4fc5fe81",
+        "waitEvent": "PgSleep",
+        "queryStart": "2026-10-06 05:35:28.782517+00",
+        "backendStart": "2026-10-06 05:35:28.781743+00",
+        "transactionId": "86424",
+        "applicationName": "a172_lock_1264859060",
+        "transactionStart": "2026-10-06 05:35:28.782517+00"
+      },
+      "auditIdentity": {
+        "pid": 56061,
+        "user": "jdy",
+        "state": "active",
+        "database": "jdy_erp",
+        "waitType": "Lock",
+        "queryHash": "5705b67e7b300887a266ba7256a65613",
+        "waitEvent": "transactionid",
+        "queryStart": "2026-10-06 05:35:30.126904+00",
+        "blockingPid": 99783,
+        "backendStart": "2026-10-06 05:21:48.187336+00",
+        "transactionId": "86425",
+        "applicationName": "PostgreSQL JDBC Driver",
+        "transactionStart": "2026-10-06 05:35:30.124227+00",
+        "blockingTransactionId": "86424"
+      },
+      "primaryError": {
+        "name": "Error",
+        "message": "A172_INJECTED_AFTER_AUDIT_WAIT_BEFORE_REVERSE"
+      },
+      "dispatchedWork": [
+        {
+          "label": "actor-login",
+          "state": "fulfilled",
+          "startedAt": 1791264926518,
+          "finishedAt": 1791264927307
+        },
+        {
+          "label": "freeze-fixture",
+          "state": "fulfilled",
+          "startedAt": 1791264927866,
+          "finishedAt": 1791264927871,
+          "exitCode": 0
+        },
+        {
+          "label": "holder-name-preflight",
+          "state": "fulfilled",
+          "startedAt": 1791264928414,
+          "finishedAt": 1791264928420,
+          "exitCode": 0
+        },
+        {
+          "label": "holder",
+          "state": "fulfilled",
+          "startedAt": 1791264928976,
+          "finishedAt": 1791264948873,
+          "exitCode": 0
+        },
+        {
+          "label": "holder-ready",
+          "state": "fulfilled",
+          "startedAt": 1791264929534,
+          "finishedAt": 1791264929539,
+          "exitCode": 0
+        },
+        {
+          "label": "audit",
+          "state": "fulfilled",
+          "startedAt": 1791264929541,
+          "finishedAt": 1791264948875,
+          "httpStatus": 200
+        },
+        {
+          "label": "audit-wait",
+          "state": "fulfilled",
+          "startedAt": 1791264930103,
+          "finishedAt": 1791264930108,
+          "exitCode": 0
+        },
+        {
+          "label": "audit-wait",
+          "state": "fulfilled",
+          "startedAt": 1791264930759,
+          "finishedAt": 1791264930764,
+          "exitCode": 0
+        },
+        {
+          "label": "actor-drain",
+          "state": "fulfilled",
+          "startedAt": 1791264948878,
+          "finishedAt": 1791264948881
+        },
+        {
+          "label": "holder-absence",
+          "state": "fulfilled",
+          "startedAt": 1791264949443,
+          "finishedAt": 1791264949448,
+          "exitCode": 0
+        },
+        {
+          "label": "actor-cleanup",
+          "state": "fulfilled",
+          "startedAt": 1791264966367,
+          "finishedAt": 1791264966367
+        }
+      ],
+      "audit": {
+        "status": 200,
+        "elapsedMs": 19336
+      },
+      "holderExit": {
+        "code": 0,
+        "signal": null,
+        "overflow": false,
+        "spawnError": false,
+        "elapsedMs": 20453
+      },
+      "receipt": {
+        "marker": "a172_72bc048b3643739b_fault",
+        "reason": "BARRIER_DEADLINE",
+        "outcome": "FAIL",
+        "version": 1,
+        "snapshot": {
+          "audits": [
+            {
+              "pid": 56061,
+              "user": "jdy",
+              "state": "active",
+              "database": "jdy_erp",
+              "waitType": "Lock",
+              "queryHash": "5705b67e7b300887a266ba7256a65613",
+              "waitEvent": "transactionid",
+              "queryStart": "2026-10-06 05:35:30.126904+00",
+              "blockingPid": 99783,
+              "backendStart": "2026-10-06 05:21:48.187336+00",
+              "transactionId": "86425",
+              "applicationName": "PostgreSQL JDBC Driver",
+              "transactionStart": "2026-10-06 05:35:30.124227+00",
+              "blockingTransactionId": "86424"
+            }
+          ],
+          "holders": [
+            {
+              "pid": 99783,
+              "user": "jdy",
+              "state": "active",
+              "database": "jdy_erp",
+              "waitType": null,
+              "queryHash": "ba069cef99ccf8af5ff1358d4fc5fe81",
+              "waitEvent": null,
+              "queryStart": "2026-10-06 05:35:28.782517+00",
+              "backendStart": "2026-10-06 05:35:28.781743+00",
+              "transactionId": "86424",
+              "applicationName": "a172_lock_1264859060",
+              "transactionStart": "2026-10-06 05:35:28.782517+00"
+            }
+          ],
+          "reverses": [],
+          "observedAt": "2026-10-06 05:35:48.854252+00",
+          "otherHolderWaiters": []
+        },
+        "sqlState": null,
+        "finishedAt": "2026-10-06 05:35:48.855249+00",
+        "fixtureHash": "773304b95df11c483f5780433b80c3d296b614ec621370380da642c1932c5555",
+        "pinnedAudit": {
+          "pid": 56061,
+          "user": "jdy",
+          "state": "active",
+          "database": "jdy_erp",
+          "waitType": "Lock",
+          "queryHash": "5705b67e7b300887a266ba7256a65613",
+          "waitEvent": "transactionid",
+          "queryStart": "2026-10-06 05:35:30.126904+00",
+          "blockingPid": 99783,
+          "backendStart": "2026-10-06 05:21:48.187336+00",
+          "transactionId": "86425",
+          "applicationName": "PostgreSQL JDBC Driver",
+          "transactionStart": "2026-10-06 05:35:30.124227+00",
+          "blockingTransactionId": "86424"
+        }
+      },
+      "finishedAt": "2026-10-06T05:36:06.367Z",
+      "finalSnapshot": {
+        "status": "AUDITED",
+        "orderedQty": 1,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "expectedFailureVerified": true
+    }
+  ],
+  "overQuantityAudit": {
+    "requisitionNo": "CGSQ-A172-O-1264859060",
+    "purchaseOrderNos": [
+      "CGDD000139",
+      "CGDD000140"
+    ],
+    "results": [
+      {
+        "status": 409,
+        "elapsedMs": 29
+      },
+      {
+        "status": 200,
+        "elapsedMs": 26
+      }
+    ],
+    "snapshot": {
+      "status": "AUDITED",
+      "orderedQty": 6,
+      "plannedQty": 0,
+      "qty": 10
+    }
+  },
+  "auditReverseRaces": [
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-01",
+      "purchaseOrderNo": "CGDD000141",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-02",
+      "purchaseOrderNo": "CGDD000142",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-03",
+      "purchaseOrderNo": "CGDD000143",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-04",
+      "purchaseOrderNo": "CGDD000144",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-05",
+      "purchaseOrderNo": "CGDD000145",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-06",
+      "purchaseOrderNo": "CGDD000146",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-07",
+      "purchaseOrderNo": "CGDD000147",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-08",
+      "purchaseOrderNo": "CGDD000148",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-09",
+      "purchaseOrderNo": "CGDD000149",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-10",
+      "purchaseOrderNo": "CGDD000150",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-11",
+      "purchaseOrderNo": "CGDD000151",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    },
+    {
+      "requisitionNo": "CGSQ-A172-R-1264859060-12",
+      "purchaseOrderNo": "CGDD000152",
+      "auditStatus": 409,
+      "reverseStatus": 200,
+      "snapshot": {
+        "status": "DRAFT",
+        "orderedQty": 0,
+        "plannedQty": 0,
+        "qty": 1
+      },
+      "orderStatus": "DRAFT"
+    }
+  ],
+  "forcedAuditWinner": {
+    "requisitionNo": "CGSQ-A172-W-1264859060",
+    "purchaseOrderNo": "CGDD000153",
+    "auditStatus": 200,
+    "reverseStatus": 409,
+    "snapshot": {
+      "status": "AUDITED",
+      "orderedQty": 1,
+      "plannedQty": 0,
+      "qty": 1
+    }
+  },
+  "auditedOrderDraftSaveGuard": {
+    "requisitionNo": "CGSQ-A172-W-1264859060",
+    "purchaseOrderNo": "CGDD000153",
+    "saveStatus": 409,
+    "snapshot": {
+      "status": "AUDITED",
+      "orderedQty": 1,
+      "plannedQty": 0,
+      "qty": 1
+    }
+  },
+  "draftPlanCancellation": {
+    "requisitionNo": "CGSQ-A172-C-1264859060",
+    "deletedPlanNo": "CGJH000053",
+    "regeneratedPlanNo": "CGJH000054",
+    "directOrderNo": "CGDD000155",
+    "blockedAuditStatus": 409,
+    "deleteOperationLogCount": 1,
+    "occupiedAfterPlanAudit": {
+      "status": "AUDITED",
+      "orderedQty": 1,
+      "plannedQty": 9,
+      "qty": 10
+    },
+    "releasedAfterPlanReverse": {
+      "status": "AUDITED",
+      "orderedQty": 1,
+      "plannedQty": 0,
+      "qty": 10
+    }
+  },
+  "multiLineSerialization": {
+    "requisitionNo": "CGSQ-A172-M-1264859060",
+    "purchasePlanNo": "CGJH000055",
+    "purchaseOrderNo": "CGDD000156",
+    "planAuditStatus": 200,
+    "orderAuditStatus": 409,
+    "snapshot": {
+      "status": "AUDITED",
+      "orderedQty": 0,
+      "plannedQty": 10,
+      "qty": 10
+    }
+  },
+  "sourcePins": {
+    "scripts/a172-purchase-planning-concurrency-regression.mjs": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseOrderAppService.java": "c938af23f802b73b3679cbea7b4079b6d79af2b49a8f0f09c8067315dea59295",
+    "backend/src/main/java/com/jdy/erp/purchase/application/PurchaseRequisitionAppService.java": "5a7b2bc443f6ff5807d8f02942aeeca99f096c92f2c0cf0cf4a48f42e9f5be25"
+  },
+  "dispatchedWork": [
+    {
+      "label": "GET /api/system/session",
+      "state": "fulfilled",
+      "startedAt": 1791264859842,
+      "finishedAt": 1791264859857,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264860521,
+      "finishedAt": 1791264860562,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264860562,
+      "finishedAt": 1791264860585,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000139/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264860585,
+      "finishedAt": 1791264860614,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000140/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264860585,
+      "finishedAt": 1791264860611,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264863774,
+      "finishedAt": 1791264863805,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000141/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264863805,
+      "finishedAt": 1791264863830,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-01/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264863805,
+      "finishedAt": 1791264863826,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264866308,
+      "finishedAt": 1791264866339,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000142/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264866339,
+      "finishedAt": 1791264866363,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-02/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264866339,
+      "finishedAt": 1791264866360,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264868888,
+      "finishedAt": 1791264868919,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000143/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264868919,
+      "finishedAt": 1791264868943,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-03/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264868919,
+      "finishedAt": 1791264868941,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264871495,
+      "finishedAt": 1791264871530,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000144/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264871530,
+      "finishedAt": 1791264871555,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-04/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264871530,
+      "finishedAt": 1791264871552,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264874080,
+      "finishedAt": 1791264874111,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000145/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264874112,
+      "finishedAt": 1791264874135,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-05/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264874112,
+      "finishedAt": 1791264874133,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264876674,
+      "finishedAt": 1791264876703,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000146/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264876704,
+      "finishedAt": 1791264876727,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-06/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264876704,
+      "finishedAt": 1791264876725,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264879335,
+      "finishedAt": 1791264879367,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000147/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264879367,
+      "finishedAt": 1791264879393,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-07/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264879367,
+      "finishedAt": 1791264879390,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264881993,
+      "finishedAt": 1791264882020,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000148/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264882020,
+      "finishedAt": 1791264882047,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-08/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264882020,
+      "finishedAt": 1791264882045,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264884617,
+      "finishedAt": 1791264884648,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000149/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264884648,
+      "finishedAt": 1791264884674,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-09/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264884648,
+      "finishedAt": 1791264884672,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264887218,
+      "finishedAt": 1791264887247,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000150/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264887247,
+      "finishedAt": 1791264887273,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-10/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264887247,
+      "finishedAt": 1791264887271,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264889840,
+      "finishedAt": 1791264889874,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000151/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264889874,
+      "finishedAt": 1791264889898,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-11/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264889874,
+      "finishedAt": 1791264889896,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264892374,
+      "finishedAt": 1791264892408,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000152/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264892408,
+      "finishedAt": 1791264892429,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-R-1264859060-12/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264892408,
+      "finishedAt": 1791264892426,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264894898,
+      "finishedAt": 1791264894931,
+      "httpStatus": 201
+    },
+    {
+      "label": "barrier winner login",
+      "state": "fulfilled",
+      "startedAt": 1791264897489,
+      "finishedAt": 1791264898283
+    },
+    {
+      "label": "barrier SQL freeze-fixture",
+      "state": "fulfilled",
+      "startedAt": 1791264898839,
+      "finishedAt": 1791264898844,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier SQL holder-name-preflight",
+      "state": "fulfilled",
+      "startedAt": 1791264899390,
+      "finishedAt": 1791264899395,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier SQL holder",
+      "state": "fulfilled",
+      "startedAt": 1791264899943,
+      "finishedAt": 1791264903658,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier SQL holder-ready",
+      "state": "fulfilled",
+      "startedAt": 1791264900497,
+      "finishedAt": 1791264900503,
+      "exitCode": 0
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000153/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264900505,
+      "finishedAt": 1791264903660,
+      "httpStatus": 200
+    },
+    {
+      "label": "barrier SQL audit-wait",
+      "state": "fulfilled",
+      "startedAt": 1791264903547,
+      "finishedAt": 1791264903552,
+      "exitCode": 0
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-W-1264859060/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264903553,
+      "finishedAt": 1791264903660,
+      "httpStatus": 409
+    },
+    {
+      "label": "barrier winner drain",
+      "state": "fulfilled",
+      "startedAt": 1791264903663,
+      "finishedAt": 1791264903665
+    },
+    {
+      "label": "barrier SQL holder-absence",
+      "state": "fulfilled",
+      "startedAt": 1791264904227,
+      "finishedAt": 1791264904231,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier winner cleanup",
+      "state": "fulfilled",
+      "startedAt": 1791264921337,
+      "finishedAt": 1791264921337
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264923929,
+      "finishedAt": 1791264923964,
+      "httpStatus": 201
+    },
+    {
+      "label": "barrier fault login",
+      "state": "fulfilled",
+      "startedAt": 1791264926518,
+      "finishedAt": 1791264927307
+    },
+    {
+      "label": "barrier SQL freeze-fixture",
+      "state": "fulfilled",
+      "startedAt": 1791264927866,
+      "finishedAt": 1791264927871,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier SQL holder-name-preflight",
+      "state": "fulfilled",
+      "startedAt": 1791264928414,
+      "finishedAt": 1791264928420,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier SQL holder",
+      "state": "fulfilled",
+      "startedAt": 1791264928976,
+      "finishedAt": 1791264948873,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier SQL holder-ready",
+      "state": "fulfilled",
+      "startedAt": 1791264929534,
+      "finishedAt": 1791264929539,
+      "exitCode": 0
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000154/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264929541,
+      "finishedAt": 1791264948875,
+      "httpStatus": 200
+    },
+    {
+      "label": "barrier SQL audit-wait",
+      "state": "fulfilled",
+      "startedAt": 1791264930103,
+      "finishedAt": 1791264930108,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier SQL audit-wait",
+      "state": "fulfilled",
+      "startedAt": 1791264930759,
+      "finishedAt": 1791264930764,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier fault drain",
+      "state": "fulfilled",
+      "startedAt": 1791264948878,
+      "finishedAt": 1791264948881
+    },
+    {
+      "label": "barrier SQL holder-absence",
+      "state": "fulfilled",
+      "startedAt": 1791264949443,
+      "finishedAt": 1791264949448,
+      "exitCode": 0
+    },
+    {
+      "label": "barrier fault cleanup",
+      "state": "fulfilled",
+      "startedAt": 1791264966367,
+      "finishedAt": 1791264966367
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264968291,
+      "finishedAt": 1791264968317,
+      "httpStatus": 409
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-C-1264859060/push-down",
+      "state": "fulfilled",
+      "startedAt": 1791264970794,
+      "finishedAt": 1791264970832,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264970833,
+      "finishedAt": 1791264970861,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000155/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264970861,
+      "finishedAt": 1791264970877,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-plans/CGJH000053/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264970877,
+      "finishedAt": 1791264970894,
+      "httpStatus": 409
+    },
+    {
+      "label": "DELETE /api/purchase-plans/CGJH000053",
+      "state": "fulfilled",
+      "startedAt": 1791264970894,
+      "finishedAt": 1791264970908,
+      "httpStatus": 200
+    },
+    {
+      "label": "GET /api/purchase-plans/CGJH000053",
+      "state": "fulfilled",
+      "startedAt": 1791264971557,
+      "finishedAt": 1791264971578,
+      "httpStatus": 404
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-C-1264859060/push-down",
+      "state": "fulfilled",
+      "startedAt": 1791264971578,
+      "finishedAt": 1791264971600,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-plans/CGJH000054/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264971601,
+      "finishedAt": 1791264971617,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-plans/CGJH000054/reverse",
+      "state": "fulfilled",
+      "startedAt": 1791264972255,
+      "finishedAt": 1791264972283,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-requisitions/CGSQ-A172-M-1264859060/push-down",
+      "state": "fulfilled",
+      "startedAt": 1791264973530,
+      "finishedAt": 1791264973561,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-orders/draft",
+      "state": "fulfilled",
+      "startedAt": 1791264973561,
+      "finishedAt": 1791264973585,
+      "httpStatus": 201
+    },
+    {
+      "label": "POST /api/purchase-plans/CGJH000055/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264973585,
+      "finishedAt": 1791264973607,
+      "httpStatus": 200
+    },
+    {
+      "label": "POST /api/purchase-orders/CGDD000156/audit",
+      "state": "fulfilled",
+      "startedAt": 1791264973586,
+      "finishedAt": 1791264973611,
+      "httpStatus": 409
+    }
+  ],
+  "finishedAt": "2026-10-06T05:36:15.458Z"
+}

@@ -451,7 +451,7 @@ function removeRollbackTrigger() {
 
 async function exerciseCompatibility(proofs) {
   const initial = protectedSnapshot();
-  if (["129", "130"].includes(migrationHead.version)) {
+  if (["129", "130", "131"].includes(migrationHead.version)) {
     const registry = initial.templates.find((table) => table.name === "stock_count").columns.at(-1);
     assert.equal(registry.name, "baseline_registry");
     assert.equal(registry.typeOid, "3802");
@@ -464,7 +464,7 @@ async function exerciseCompatibility(proofs) {
     result.cases.push({ label: "v129-legacy-count-column-is-absent-and-current-template-nullable", ok: true,
       registryType: "jsonb", backupIds: candidates.map((entry) => entry.id) });
   }
-  if (migrationHead.version === "130") {
+  if (["130", "131"].includes(migrationHead.version)) {
     const basis = initial.templates.find((table) => table.name === "purchase_return").columns.at(-1);
     assert.equal(basis.name, "replenishment_basis");
     assert.equal(basis.typeOid, "3802");
@@ -568,13 +568,13 @@ async function exerciseCompatibility(proofs) {
     "ALTER TABLE public.production_material_return ALTER COLUMN remark SET DEFAULT 'A209R5 unapproved template'",
     "ALTER TABLE public.production_material_return ALTER COLUMN remark DROP DEFAULT",
     () => applyLegacyBackupCompatibility(applyOptions("public-template-drift", manifest, proofs)), /approved snapshot|drift/);
-  if (["129", "130"].includes(migrationHead.version)) {
+  if (["129", "130", "131"].includes(migrationHead.version)) {
     await withMutation("v129-registry-default-is-not-compatible",
       "ALTER TABLE public.stock_count ALTER COLUMN baseline_registry SET DEFAULT '{}'::jsonb",
       "ALTER TABLE public.stock_count ALTER COLUMN baseline_registry DROP DEFAULT",
       () => applyLegacyBackupCompatibility(applyOptions("v129-registry-default-is-not-compatible", manifest, proofs)), /trailing nullable JSONB/);
   }
-  if (migrationHead.version === "130") {
+  if (["130", "131"].includes(migrationHead.version)) {
     await withMutation("v130-replenishment-default-is-not-compatible",
       "ALTER TABLE public.purchase_return ALTER COLUMN replenishment_basis SET DEFAULT '{}'::jsonb",
       "ALTER TABLE public.purchase_return ALTER COLUMN replenishment_basis DROP DEFAULT",
@@ -664,7 +664,7 @@ try {
   assert(typeof container === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(container), "explicit verified PostgreSQL container required");
   assert(typeof redisContainer === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_.-]+$/.test(redisContainer), "explicit verified Redis container required");
   migrationHead = await currentMigrationHead(migrationDir);
-  assert(["126", "127", "128", "129", "130"].includes(migrationHead.version), "this compatibility contract supports only reviewed V126/V127/V128/V129/V130 heads");
+  assert(["126", "127", "128", "129", "130", "131"].includes(migrationHead.version), "this compatibility contract supports only reviewed V126/V127/V128/V129/V130/V131 heads");
   await persistResult();
   createDatabase();
   assert.deepEqual(redisKeys(), []);

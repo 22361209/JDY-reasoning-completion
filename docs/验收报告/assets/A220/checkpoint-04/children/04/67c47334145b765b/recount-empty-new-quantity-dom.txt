@@ -1,0 +1,140 @@
+- heading "盘点单" [level=2]
+- text: 草稿
+- button "新增" [disabled]
+- button "保存" [disabled]
+- button "审核" [disabled]
+- button "反审核" [disabled]
+- button "作废" [disabled]
+- button "删除" [disabled]
+- button "引出"
+- button "打印"
+- text: 草稿已保存 正在重新盘点，请完成或关闭重盘窗口后继续编辑。
+- strong: 账面基准在首次保存时固定
+- paragraph: 保存备注、调整顺序或删除后加回同一商品和仓库，都沿用原基准。审核前会核对库存；库存变化或历史基准未知时，须明确重新盘点。
+- list:
+  - listitem: 第 1 行 A215-67c47334145b765b-main / CK-001 的库存已变化，请重新盘点。
+- group: 查看各行基准状态与采集时间
+- button "重新盘点"
+- text: 盘点仓编码
+- textbox "盘点仓编码 整列表选择" [disabled]
+- button "整列表选择" [disabled]: ...
+- text: 盘点仓名称
+- textbox "盘点仓名称" [disabled]
+- text: 业务日期
+- textbox "业务日期" [disabled]: 2026-10-06
+- text: 单据编号
+- textbox "单据编号" [disabled]: PD000001
+- text: 部门
+- textbox "部门" [disabled]: A215
+- text: 录入人
+- textbox "录入人" [disabled]: 隔离回归系统管理员 a215_main_admin
+- text: 单据备注
+- textbox "单据备注" [disabled]: A215-67c47334145b765b重盘前待保存
+- button "列设置"
+- table:
+  - rowgroup:
+    - row "序号 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库过滤 实盘数量 实盘数量过滤 账面基准 账面基准过滤 差异 差异过滤 单价 单价过滤 金额 金额过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库过滤":
+        - text: 仓库
+        - button "仓库过滤"
+      - columnheader "实盘数量 实盘数量过滤":
+        - text: 实盘数量
+        - button "实盘数量过滤"
+      - columnheader "账面基准 账面基准过滤":
+        - text: 账面基准
+        - button "账面基准过滤"
+      - columnheader "差异 差异过滤":
+        - text: 差异
+        - button "差异过滤"
+      - columnheader "单价 单价过滤":
+        - text: 单价
+        - button "单价过滤"
+      - columnheader "金额 金额过滤":
+        - text: 金额
+        - button "金额过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 A215-67c47334145b765b-main A215-67c47334145b765b main A215 PCS CK-001 95 100 -5 1 95.00":
+      - cell "1"
+      - cell "A215-67c47334145b765b-main":
+        - textbox [disabled]: A215-67c47334145b765b-main
+      - cell "A215-67c47334145b765b main"
+      - cell "A215"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell "CK-001":
+        - textbox [disabled]: CK-001
+      - cell "95":
+        - textbox [disabled]: "95"
+      - cell "100"
+      - cell "-5"
+      - cell "1":
+        - textbox [disabled]: "1"
+      - cell "95.00"
+      - cell:
+        - textbox [disabled]
+- table:
+  - rowgroup:
+    - row "合计 95 95.00":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "95"
+      - cell
+      - cell
+      - cell
+      - cell "95.00"
+      - cell
+- dialog "重新盘点 · 2. 重新输入实盘":
+  - heading "重新盘点 · 2. 重新输入实盘" [level=3]
+  - paragraph: 本次确认会以服务端重新核对的库存建立新基准，单据仍为草稿。提交前库存或单据版本变化时，整单拒绝。
+  - table:
+    - rowgroup:
+      - row "商品 / 仓库 原账面基准 原实盘 / 差异 原基准状态 / 采集时间 当前库存 新实盘数量":
+        - columnheader "商品 / 仓库"
+        - columnheader "原账面基准"
+        - columnheader "原实盘 / 差异"
+        - columnheader "原基准状态 / 采集时间"
+        - columnheader "当前库存"
+        - columnheader "新实盘数量"
+    - rowgroup:
+      - row "A215-67c47334145b765b-main A215-67c47334145b765b main CK-001 100 95 / -5 库存已变化 2026/10/6 13:57:34 90.0000":
+        - cell "A215-67c47334145b765b-main A215-67c47334145b765b main CK-001"
+        - cell "100"
+        - cell "95 / -5"
+        - cell "库存已变化 2026/10/6 13:57:34"
+        - cell "90.0000"
+        - cell:
+          - textbox "A215-67c47334145b765b-main CK-001 新实盘数量":
+            - /placeholder: 重新输入
+  - paragraph: 请重新核实并逐行输入实盘数量，可与原数字相同；不会默认带入旧实盘或旧差额。
+  - button "关闭"
+  - button "确认重新盘点"

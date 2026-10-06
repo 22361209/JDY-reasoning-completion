@@ -1,0 +1,68 @@
+{
+  "taskId": "A220",
+  "batchId": "03",
+  "baseHead": "39f51af5e707ca5ddd238fe06ea7072a7fbe5b91",
+  "planSha256": "487e576c34d243355e2dcb19ff51322dbc4e9c9b78be707272696924377cbd2f",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:purchase",
+    "--only",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "--only",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "--only",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "--only",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "--only",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "--only",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "--only",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "--only",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "--only",
+    "scripts/a219-purchase-return-replenishment-regression.mjs"
+  ],
+  "count": 9,
+  "scripts": [
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a219-purchase-return-replenishment-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T05:26:04.327270+00:00",
+  "wrapperSha": "44d82668f38feb17d7ae5a834b582af3db360ff5ed9182b676741f62e6ca3ba6",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-purchase-selected-9-1c79fbd3ea729024-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan05-batch-03",
+  "noAutomaticRetryOrRecovery": true,
+  "parentPid": 79237,
+  "exitCode": 0,
+  "endedAt": "2026-10-06T05:42:40.443925+00:00",
+  "elapsedSeconds": 996.116165,
+  "processMetadataComplete": true,
+  "inputPinsUnchanged": true,
+  "canonicalPresent": false,
+  "latestAfter": {
+    "exists": true,
+    "sha256": "0e681897bdbdce5d27b206e0979eb0646aa8777cd7817881432aebd28eabca08",
+    "bytes": 68584,
+    "runId": "a46a9f30d4df4dadb285360ade83e244"
+  },
+  "diagnosticEvents": 9,
+  "invalidEvents": 0,
+  "logHashes": {
+    "stdout-private.log": "55808d7bc976497e2be6bf46a080a043bb77cbd7ee91645c79645b3b3e76e97a",
+    "stderr-private.log": "d398be383a7ac161d485247053dde4ae6a8e1f59dcd25580084bbd52ccc9ef16"
+  }
+}

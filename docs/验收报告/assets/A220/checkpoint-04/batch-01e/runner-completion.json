@@ -1,0 +1,44 @@
+{
+  "taskId": "A220",
+  "batchId": "01e",
+  "baseHead": "39f51af5e707ca5ddd238fe06ea7072a7fbe5b91",
+  "planSha256": "487e576c34d243355e2dcb19ff51322dbc4e9c9b78be707272696924377cbd2f",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:security",
+    "--only",
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "count": 1,
+  "scripts": [
+    "scripts/a202-backup-location-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T05:16:42.626041+00:00",
+  "wrapperSha": "44d82668f38feb17d7ae5a834b582af3db360ff5ed9182b676741f62e6ca3ba6",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-security-only-a202-backup-location-regression-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan05-batch-01e",
+  "noAutomaticRetryOrRecovery": true,
+  "parentPid": 96206,
+  "exitCode": 0,
+  "endedAt": "2026-10-06T05:18:52.612833+00:00",
+  "elapsedSeconds": 129.986082,
+  "processMetadataComplete": true,
+  "inputPinsUnchanged": true,
+  "canonicalPresent": false,
+  "latestAfter": {
+    "exists": true,
+    "sha256": "f7e5ce0742f1bc0d73725023698aca26c8559503a1a15095c9f27993579145c7",
+    "bytes": 31675,
+    "runId": "c6a5d8e23607454e939a95da41352092"
+  },
+  "diagnosticEvents": 1,
+  "invalidEvents": 0,
+  "logHashes": {
+    "stdout-private.log": "3cb118bdef774cd8dc079e532b10cae527048a0f5b46d7322ab2840082ed7b90",
+    "stderr-private.log": "a0afa779fcd40bd54127f5ea5ebfdf95740bdd4fa62ecca9c5494a79cb97db59"
+  }
+}

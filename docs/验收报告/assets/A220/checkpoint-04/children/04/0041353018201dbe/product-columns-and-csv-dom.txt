@@ -1,0 +1,5100 @@
+- heading "物料资料" [level=2]
+- text: 列表 关键字
+- textbox "关键字":
+  - /placeholder: 物料编码、物料名称、规格型号，空格分隔多条件
+  - text: A211-0041353018201dbe
+- button "查询"
+- button "重置"
+- button "新增"
+- button "编辑" [disabled]
+- button "复制" [disabled]
+- button "刷新"
+- button "审核" [disabled]
+- button "反审核" [disabled]
+- button "启用" [disabled]
+- button "禁用" [disabled]
+- button "更多"
+- text: 已选中 0 条 引出文件已生成
+- button "列设置"
+- button "更新库存"
+- button "全部物料"
+- text: 物料类别
+- button "成品总成 CPZC":
+  - strong: 成品总成
+  - text: CPZC
+- button "原材料 YCL":
+  - strong: 原材料
+  - text: YCL
+- button "自制半成品 ZZBCP":
+  - strong: 自制半成品
+  - text: ZZBCP
+- button "委外半成品 WWBCP":
+  - strong: 委外半成品
+  - text: WWBCP
+- button "冲压材料 CPCL":
+  - strong: 冲压材料
+  - text: CPCL
+- button "物料容器 WLRQ":
+  - strong: 物料容器
+  - text: WLRQ
+- button "支架 ZJ":
+  - strong: 支架
+  - text: ZJ
+- button "装配管件 ZPGJ":
+  - strong: 装配管件
+  - text: ZPGJ
+- button "摆臂 BB":
+  - strong: 摆臂
+  - text: BB
+- button "衬套 CT":
+  - strong: 衬套
+  - text: CT
+- button "球头 QT":
+  - strong: 球头
+  - text: QT
+- button "标准件 BZJ":
+  - strong: 标准件
+  - text: BZJ
+- button "包装辅料 BZFL":
+  - strong: 包装辅料
+  - text: BZFL
+- button "辅料 FL":
+  - strong: 辅料
+  - text: FL
+- button "零配件 CAT-0001":
+  - strong: 零配件
+  - text: CAT-0001
+- table:
+  - rowgroup:
+    - row "全选列表行 系统编号 系统编号过滤 物料编码 物料编码过滤 物料类别 物料类别过滤 规格型号 规格型号过滤 默认供应商 默认供应商过滤 物料名称 物料名称过滤 默认仓库 默认仓库过滤 禁用状态 禁用状态过滤 审核状态 审核状态过滤 可自制 可自制过滤 库存单位 库存单位过滤 净重 净重过滤 毛重 毛重过滤 表面处理 表面处理过滤 可采购 可采购过滤 可销售 可销售过滤 可库存 可库存过滤 可委外 可委外过滤 默认生产车间 默认生产车间过滤 最近更新时间 最近更新时间过滤":
+      - columnheader "全选列表行":
+        - checkbox "全选列表行"
+      - columnheader "系统编号 系统编号过滤":
+        - text: 系统编号
+        - button "系统编号过滤"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料类别 物料类别过滤":
+        - text: 物料类别
+        - button "物料类别过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "默认供应商 默认供应商过滤":
+        - text: 默认供应商
+        - button "默认供应商过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "默认仓库 默认仓库过滤":
+        - text: 默认仓库
+        - button "默认仓库过滤"
+      - columnheader "禁用状态 禁用状态过滤":
+        - text: 禁用状态
+        - button "禁用状态过滤"
+      - columnheader "审核状态 审核状态过滤":
+        - text: 审核状态
+        - button "审核状态过滤"
+      - columnheader "可自制 可自制过滤":
+        - text: 可自制
+        - button "可自制过滤"
+      - columnheader "库存单位 库存单位过滤":
+        - text: 库存单位
+        - button "库存单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "表面处理 表面处理过滤":
+        - text: 表面处理
+        - button "表面处理过滤"
+      - columnheader "可采购 可采购过滤":
+        - text: 可采购
+        - button "可采购过滤"
+      - columnheader "可销售 可销售过滤":
+        - text: 可销售
+        - button "可销售过滤"
+      - columnheader "可库存 可库存过滤":
+        - text: 可库存
+        - button "可库存过滤"
+      - columnheader "可委外 可委外过滤":
+        - text: 可委外
+        - button "可委外过滤"
+      - columnheader "默认生产车间 默认生产车间过滤":
+        - text: 默认生产车间
+        - button "默认生产车间过滤"
+      - columnheader "最近更新时间 最近更新时间过滤":
+        - text: 最近更新时间
+        - button "最近更新时间过滤"
+- table:
+  - rowgroup:
+    - row "选择列表行 100024106 001835435416565 原材料 历史规格 A211-0041353018201dbe-supplier A211参考材料A211-0041353018201dbe A211-0041353018201dbe-warehouse 启用 已审核 否 PCS 是 否 是 否 2026-10-06 13:51":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024106"
+      - cell "001835435416565":
+        - button "001835435416565"
+      - cell "原材料"
+      - cell "历史规格"
+      - cell "A211-0041353018201dbe-supplier"
+      - cell "A211参考材料A211-0041353018201dbe"
+      - cell "A211-0041353018201dbe-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:51"
+    - row "选择列表行 100025113 A211-0041353018201dbe-created 原材料 A211-0041353018201dbe-supplier A211参考材料A211-0041353018201dbe A211-0041353018201dbe-warehouse 启用 未审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100025113"
+      - cell "A211-0041353018201dbe-created":
+        - button "A211-0041353018201dbe-created"
+      - cell "原材料"
+      - cell
+      - cell "A211-0041353018201dbe-supplier"
+      - cell "A211参考材料A211-0041353018201dbe"
+      - cell "A211-0041353018201dbe-warehouse"
+      - cell "启用"
+      - cell "未审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100025114 A211-0041353018201dbe-createdLarge 原材料 A211-0041353018201dbe-supplier A211参考材料A211-0041353018201dbe A211-0041353018201dbe-warehouse 启用 未审核 是 PCS 否 是 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100025114"
+      - cell "A211-0041353018201dbe-createdLarge":
+        - button "A211-0041353018201dbe-createdLarge"
+      - cell "原材料"
+      - cell
+      - cell "A211-0041353018201dbe-supplier"
+      - cell "A211参考材料A211-0041353018201dbe"
+      - cell "A211-0041353018201dbe-warehouse"
+      - cell "启用"
+      - cell "未审核"
+      - cell "是"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "是"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024108 A211-0041353018201dbe-CSV-0001 原材料 A211-0041353018201dbe =1+1 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024108"
+      - cell "A211-0041353018201dbe-CSV-0001":
+        - button "A211-0041353018201dbe-CSV-0001"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "=1+1 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024109 A211-0041353018201dbe-CSV-0002 原材料 A211-0041353018201dbe +1+1 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024109"
+      - cell "A211-0041353018201dbe-CSV-0002":
+        - button "A211-0041353018201dbe-CSV-0002"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "+1+1 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024110 A211-0041353018201dbe-CSV-0003 原材料 A211-0041353018201dbe -1+1 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024110"
+      - cell "A211-0041353018201dbe-CSV-0003":
+        - button "A211-0041353018201dbe-CSV-0003"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "-1+1 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024111 A211-0041353018201dbe-CSV-0004 原材料 A211-0041353018201dbe @SUM(1) A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024111"
+      - cell "A211-0041353018201dbe-CSV-0004":
+        - button "A211-0041353018201dbe-CSV-0004"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "@SUM(1) A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024112 A211-0041353018201dbe-CSV-0005 原材料 A211-0041353018201dbe =1+1 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024112"
+      - cell "A211-0041353018201dbe-CSV-0005":
+        - button "A211-0041353018201dbe-CSV-0005"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "=1+1 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024113 A211-0041353018201dbe-CSV-0006 原材料 A211-0041353018201dbe =1+1 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024113"
+      - cell "A211-0041353018201dbe-CSV-0006":
+        - button "A211-0041353018201dbe-CSV-0006"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "=1+1 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024114 A211-0041353018201dbe-CSV-0007 原材料 A211-0041353018201dbe 中文,双\"引号 换行 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024114"
+      - cell "A211-0041353018201dbe-CSV-0007":
+        - button "A211-0041353018201dbe-CSV-0007"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "中文,双\"引号 换行 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024115 A211-0041353018201dbe-CSV-0008 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024115"
+      - cell "A211-0041353018201dbe-CSV-0008":
+        - button "A211-0041353018201dbe-CSV-0008"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024116 A211-0041353018201dbe-CSV-0009 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024116"
+      - cell "A211-0041353018201dbe-CSV-0009":
+        - button "A211-0041353018201dbe-CSV-0009"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024117 A211-0041353018201dbe-CSV-0010 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024117"
+      - cell "A211-0041353018201dbe-CSV-0010":
+        - button "A211-0041353018201dbe-CSV-0010"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024118 A211-0041353018201dbe-CSV-0011 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024118"
+      - cell "A211-0041353018201dbe-CSV-0011":
+        - button "A211-0041353018201dbe-CSV-0011"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024119 A211-0041353018201dbe-CSV-0012 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024119"
+      - cell "A211-0041353018201dbe-CSV-0012":
+        - button "A211-0041353018201dbe-CSV-0012"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024120 A211-0041353018201dbe-CSV-0013 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024120"
+      - cell "A211-0041353018201dbe-CSV-0013":
+        - button "A211-0041353018201dbe-CSV-0013"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024121 A211-0041353018201dbe-CSV-0014 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024121"
+      - cell "A211-0041353018201dbe-CSV-0014":
+        - button "A211-0041353018201dbe-CSV-0014"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024122 A211-0041353018201dbe-CSV-0015 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024122"
+      - cell "A211-0041353018201dbe-CSV-0015":
+        - button "A211-0041353018201dbe-CSV-0015"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024123 A211-0041353018201dbe-CSV-0016 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024123"
+      - cell "A211-0041353018201dbe-CSV-0016":
+        - button "A211-0041353018201dbe-CSV-0016"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024124 A211-0041353018201dbe-CSV-0017 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024124"
+      - cell "A211-0041353018201dbe-CSV-0017":
+        - button "A211-0041353018201dbe-CSV-0017"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024125 A211-0041353018201dbe-CSV-0018 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024125"
+      - cell "A211-0041353018201dbe-CSV-0018":
+        - button "A211-0041353018201dbe-CSV-0018"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024126 A211-0041353018201dbe-CSV-0019 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024126"
+      - cell "A211-0041353018201dbe-CSV-0019":
+        - button "A211-0041353018201dbe-CSV-0019"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024127 A211-0041353018201dbe-CSV-0020 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024127"
+      - cell "A211-0041353018201dbe-CSV-0020":
+        - button "A211-0041353018201dbe-CSV-0020"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024128 A211-0041353018201dbe-CSV-0021 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024128"
+      - cell "A211-0041353018201dbe-CSV-0021":
+        - button "A211-0041353018201dbe-CSV-0021"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024129 A211-0041353018201dbe-CSV-0022 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024129"
+      - cell "A211-0041353018201dbe-CSV-0022":
+        - button "A211-0041353018201dbe-CSV-0022"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024130 A211-0041353018201dbe-CSV-0023 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024130"
+      - cell "A211-0041353018201dbe-CSV-0023":
+        - button "A211-0041353018201dbe-CSV-0023"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024131 A211-0041353018201dbe-CSV-0024 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024131"
+      - cell "A211-0041353018201dbe-CSV-0024":
+        - button "A211-0041353018201dbe-CSV-0024"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024132 A211-0041353018201dbe-CSV-0025 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024132"
+      - cell "A211-0041353018201dbe-CSV-0025":
+        - button "A211-0041353018201dbe-CSV-0025"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024133 A211-0041353018201dbe-CSV-0026 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024133"
+      - cell "A211-0041353018201dbe-CSV-0026":
+        - button "A211-0041353018201dbe-CSV-0026"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024134 A211-0041353018201dbe-CSV-0027 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024134"
+      - cell "A211-0041353018201dbe-CSV-0027":
+        - button "A211-0041353018201dbe-CSV-0027"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024135 A211-0041353018201dbe-CSV-0028 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024135"
+      - cell "A211-0041353018201dbe-CSV-0028":
+        - button "A211-0041353018201dbe-CSV-0028"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024136 A211-0041353018201dbe-CSV-0029 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024136"
+      - cell "A211-0041353018201dbe-CSV-0029":
+        - button "A211-0041353018201dbe-CSV-0029"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024137 A211-0041353018201dbe-CSV-0030 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024137"
+      - cell "A211-0041353018201dbe-CSV-0030":
+        - button "A211-0041353018201dbe-CSV-0030"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024138 A211-0041353018201dbe-CSV-0031 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024138"
+      - cell "A211-0041353018201dbe-CSV-0031":
+        - button "A211-0041353018201dbe-CSV-0031"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024139 A211-0041353018201dbe-CSV-0032 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024139"
+      - cell "A211-0041353018201dbe-CSV-0032":
+        - button "A211-0041353018201dbe-CSV-0032"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024140 A211-0041353018201dbe-CSV-0033 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024140"
+      - cell "A211-0041353018201dbe-CSV-0033":
+        - button "A211-0041353018201dbe-CSV-0033"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024141 A211-0041353018201dbe-CSV-0034 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024141"
+      - cell "A211-0041353018201dbe-CSV-0034":
+        - button "A211-0041353018201dbe-CSV-0034"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024142 A211-0041353018201dbe-CSV-0035 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024142"
+      - cell "A211-0041353018201dbe-CSV-0035":
+        - button "A211-0041353018201dbe-CSV-0035"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024143 A211-0041353018201dbe-CSV-0036 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024143"
+      - cell "A211-0041353018201dbe-CSV-0036":
+        - button "A211-0041353018201dbe-CSV-0036"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024144 A211-0041353018201dbe-CSV-0037 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024144"
+      - cell "A211-0041353018201dbe-CSV-0037":
+        - button "A211-0041353018201dbe-CSV-0037"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024145 A211-0041353018201dbe-CSV-0038 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024145"
+      - cell "A211-0041353018201dbe-CSV-0038":
+        - button "A211-0041353018201dbe-CSV-0038"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024146 A211-0041353018201dbe-CSV-0039 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024146"
+      - cell "A211-0041353018201dbe-CSV-0039":
+        - button "A211-0041353018201dbe-CSV-0039"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024147 A211-0041353018201dbe-CSV-0040 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024147"
+      - cell "A211-0041353018201dbe-CSV-0040":
+        - button "A211-0041353018201dbe-CSV-0040"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024148 A211-0041353018201dbe-CSV-0041 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024148"
+      - cell "A211-0041353018201dbe-CSV-0041":
+        - button "A211-0041353018201dbe-CSV-0041"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024149 A211-0041353018201dbe-CSV-0042 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024149"
+      - cell "A211-0041353018201dbe-CSV-0042":
+        - button "A211-0041353018201dbe-CSV-0042"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024150 A211-0041353018201dbe-CSV-0043 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024150"
+      - cell "A211-0041353018201dbe-CSV-0043":
+        - button "A211-0041353018201dbe-CSV-0043"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024151 A211-0041353018201dbe-CSV-0044 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024151"
+      - cell "A211-0041353018201dbe-CSV-0044":
+        - button "A211-0041353018201dbe-CSV-0044"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024152 A211-0041353018201dbe-CSV-0045 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024152"
+      - cell "A211-0041353018201dbe-CSV-0045":
+        - button "A211-0041353018201dbe-CSV-0045"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024153 A211-0041353018201dbe-CSV-0046 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024153"
+      - cell "A211-0041353018201dbe-CSV-0046":
+        - button "A211-0041353018201dbe-CSV-0046"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024154 A211-0041353018201dbe-CSV-0047 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024154"
+      - cell "A211-0041353018201dbe-CSV-0047":
+        - button "A211-0041353018201dbe-CSV-0047"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024155 A211-0041353018201dbe-CSV-0048 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024155"
+      - cell "A211-0041353018201dbe-CSV-0048":
+        - button "A211-0041353018201dbe-CSV-0048"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024156 A211-0041353018201dbe-CSV-0049 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024156"
+      - cell "A211-0041353018201dbe-CSV-0049":
+        - button "A211-0041353018201dbe-CSV-0049"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024157 A211-0041353018201dbe-CSV-0050 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024157"
+      - cell "A211-0041353018201dbe-CSV-0050":
+        - button "A211-0041353018201dbe-CSV-0050"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024158 A211-0041353018201dbe-CSV-0051 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024158"
+      - cell "A211-0041353018201dbe-CSV-0051":
+        - button "A211-0041353018201dbe-CSV-0051"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024159 A211-0041353018201dbe-CSV-0052 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024159"
+      - cell "A211-0041353018201dbe-CSV-0052":
+        - button "A211-0041353018201dbe-CSV-0052"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024160 A211-0041353018201dbe-CSV-0053 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024160"
+      - cell "A211-0041353018201dbe-CSV-0053":
+        - button "A211-0041353018201dbe-CSV-0053"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024161 A211-0041353018201dbe-CSV-0054 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024161"
+      - cell "A211-0041353018201dbe-CSV-0054":
+        - button "A211-0041353018201dbe-CSV-0054"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024162 A211-0041353018201dbe-CSV-0055 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024162"
+      - cell "A211-0041353018201dbe-CSV-0055":
+        - button "A211-0041353018201dbe-CSV-0055"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024163 A211-0041353018201dbe-CSV-0056 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024163"
+      - cell "A211-0041353018201dbe-CSV-0056":
+        - button "A211-0041353018201dbe-CSV-0056"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024164 A211-0041353018201dbe-CSV-0057 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024164"
+      - cell "A211-0041353018201dbe-CSV-0057":
+        - button "A211-0041353018201dbe-CSV-0057"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024165 A211-0041353018201dbe-CSV-0058 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024165"
+      - cell "A211-0041353018201dbe-CSV-0058":
+        - button "A211-0041353018201dbe-CSV-0058"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024166 A211-0041353018201dbe-CSV-0059 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024166"
+      - cell "A211-0041353018201dbe-CSV-0059":
+        - button "A211-0041353018201dbe-CSV-0059"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024167 A211-0041353018201dbe-CSV-0060 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024167"
+      - cell "A211-0041353018201dbe-CSV-0060":
+        - button "A211-0041353018201dbe-CSV-0060"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024168 A211-0041353018201dbe-CSV-0061 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024168"
+      - cell "A211-0041353018201dbe-CSV-0061":
+        - button "A211-0041353018201dbe-CSV-0061"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024169 A211-0041353018201dbe-CSV-0062 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024169"
+      - cell "A211-0041353018201dbe-CSV-0062":
+        - button "A211-0041353018201dbe-CSV-0062"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024170 A211-0041353018201dbe-CSV-0063 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024170"
+      - cell "A211-0041353018201dbe-CSV-0063":
+        - button "A211-0041353018201dbe-CSV-0063"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024171 A211-0041353018201dbe-CSV-0064 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024171"
+      - cell "A211-0041353018201dbe-CSV-0064":
+        - button "A211-0041353018201dbe-CSV-0064"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024172 A211-0041353018201dbe-CSV-0065 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024172"
+      - cell "A211-0041353018201dbe-CSV-0065":
+        - button "A211-0041353018201dbe-CSV-0065"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024173 A211-0041353018201dbe-CSV-0066 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024173"
+      - cell "A211-0041353018201dbe-CSV-0066":
+        - button "A211-0041353018201dbe-CSV-0066"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024174 A211-0041353018201dbe-CSV-0067 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024174"
+      - cell "A211-0041353018201dbe-CSV-0067":
+        - button "A211-0041353018201dbe-CSV-0067"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024175 A211-0041353018201dbe-CSV-0068 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024175"
+      - cell "A211-0041353018201dbe-CSV-0068":
+        - button "A211-0041353018201dbe-CSV-0068"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024176 A211-0041353018201dbe-CSV-0069 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024176"
+      - cell "A211-0041353018201dbe-CSV-0069":
+        - button "A211-0041353018201dbe-CSV-0069"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024177 A211-0041353018201dbe-CSV-0070 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024177"
+      - cell "A211-0041353018201dbe-CSV-0070":
+        - button "A211-0041353018201dbe-CSV-0070"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024178 A211-0041353018201dbe-CSV-0071 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024178"
+      - cell "A211-0041353018201dbe-CSV-0071":
+        - button "A211-0041353018201dbe-CSV-0071"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024179 A211-0041353018201dbe-CSV-0072 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024179"
+      - cell "A211-0041353018201dbe-CSV-0072":
+        - button "A211-0041353018201dbe-CSV-0072"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024180 A211-0041353018201dbe-CSV-0073 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024180"
+      - cell "A211-0041353018201dbe-CSV-0073":
+        - button "A211-0041353018201dbe-CSV-0073"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024181 A211-0041353018201dbe-CSV-0074 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024181"
+      - cell "A211-0041353018201dbe-CSV-0074":
+        - button "A211-0041353018201dbe-CSV-0074"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024182 A211-0041353018201dbe-CSV-0075 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024182"
+      - cell "A211-0041353018201dbe-CSV-0075":
+        - button "A211-0041353018201dbe-CSV-0075"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024183 A211-0041353018201dbe-CSV-0076 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024183"
+      - cell "A211-0041353018201dbe-CSV-0076":
+        - button "A211-0041353018201dbe-CSV-0076"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024184 A211-0041353018201dbe-CSV-0077 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024184"
+      - cell "A211-0041353018201dbe-CSV-0077":
+        - button "A211-0041353018201dbe-CSV-0077"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024185 A211-0041353018201dbe-CSV-0078 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024185"
+      - cell "A211-0041353018201dbe-CSV-0078":
+        - button "A211-0041353018201dbe-CSV-0078"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024186 A211-0041353018201dbe-CSV-0079 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024186"
+      - cell "A211-0041353018201dbe-CSV-0079":
+        - button "A211-0041353018201dbe-CSV-0079"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024187 A211-0041353018201dbe-CSV-0080 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024187"
+      - cell "A211-0041353018201dbe-CSV-0080":
+        - button "A211-0041353018201dbe-CSV-0080"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024188 A211-0041353018201dbe-CSV-0081 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024188"
+      - cell "A211-0041353018201dbe-CSV-0081":
+        - button "A211-0041353018201dbe-CSV-0081"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024189 A211-0041353018201dbe-CSV-0082 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024189"
+      - cell "A211-0041353018201dbe-CSV-0082":
+        - button "A211-0041353018201dbe-CSV-0082"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024190 A211-0041353018201dbe-CSV-0083 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024190"
+      - cell "A211-0041353018201dbe-CSV-0083":
+        - button "A211-0041353018201dbe-CSV-0083"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024191 A211-0041353018201dbe-CSV-0084 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024191"
+      - cell "A211-0041353018201dbe-CSV-0084":
+        - button "A211-0041353018201dbe-CSV-0084"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024192 A211-0041353018201dbe-CSV-0085 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024192"
+      - cell "A211-0041353018201dbe-CSV-0085":
+        - button "A211-0041353018201dbe-CSV-0085"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024193 A211-0041353018201dbe-CSV-0086 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024193"
+      - cell "A211-0041353018201dbe-CSV-0086":
+        - button "A211-0041353018201dbe-CSV-0086"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024194 A211-0041353018201dbe-CSV-0087 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024194"
+      - cell "A211-0041353018201dbe-CSV-0087":
+        - button "A211-0041353018201dbe-CSV-0087"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024195 A211-0041353018201dbe-CSV-0088 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024195"
+      - cell "A211-0041353018201dbe-CSV-0088":
+        - button "A211-0041353018201dbe-CSV-0088"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024196 A211-0041353018201dbe-CSV-0089 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024196"
+      - cell "A211-0041353018201dbe-CSV-0089":
+        - button "A211-0041353018201dbe-CSV-0089"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024197 A211-0041353018201dbe-CSV-0090 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024197"
+      - cell "A211-0041353018201dbe-CSV-0090":
+        - button "A211-0041353018201dbe-CSV-0090"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024198 A211-0041353018201dbe-CSV-0091 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024198"
+      - cell "A211-0041353018201dbe-CSV-0091":
+        - button "A211-0041353018201dbe-CSV-0091"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024199 A211-0041353018201dbe-CSV-0092 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024199"
+      - cell "A211-0041353018201dbe-CSV-0092":
+        - button "A211-0041353018201dbe-CSV-0092"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024200 A211-0041353018201dbe-CSV-0093 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024200"
+      - cell "A211-0041353018201dbe-CSV-0093":
+        - button "A211-0041353018201dbe-CSV-0093"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024201 A211-0041353018201dbe-CSV-0094 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024201"
+      - cell "A211-0041353018201dbe-CSV-0094":
+        - button "A211-0041353018201dbe-CSV-0094"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024202 A211-0041353018201dbe-CSV-0095 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024202"
+      - cell "A211-0041353018201dbe-CSV-0095":
+        - button "A211-0041353018201dbe-CSV-0095"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024203 A211-0041353018201dbe-CSV-0096 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024203"
+      - cell "A211-0041353018201dbe-CSV-0096":
+        - button "A211-0041353018201dbe-CSV-0096"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024204 A211-0041353018201dbe-CSV-0097 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024204"
+      - cell "A211-0041353018201dbe-CSV-0097":
+        - button "A211-0041353018201dbe-CSV-0097"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024205 A211-0041353018201dbe-CSV-0098 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024205"
+      - cell "A211-0041353018201dbe-CSV-0098":
+        - button "A211-0041353018201dbe-CSV-0098"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024206 A211-0041353018201dbe-CSV-0099 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024206"
+      - cell "A211-0041353018201dbe-CSV-0099":
+        - button "A211-0041353018201dbe-CSV-0099"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024207 A211-0041353018201dbe-CSV-0100 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024207"
+      - cell "A211-0041353018201dbe-CSV-0100":
+        - button "A211-0041353018201dbe-CSV-0100"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024208 A211-0041353018201dbe-CSV-0101 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024208"
+      - cell "A211-0041353018201dbe-CSV-0101":
+        - button "A211-0041353018201dbe-CSV-0101"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024209 A211-0041353018201dbe-CSV-0102 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024209"
+      - cell "A211-0041353018201dbe-CSV-0102":
+        - button "A211-0041353018201dbe-CSV-0102"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024210 A211-0041353018201dbe-CSV-0103 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024210"
+      - cell "A211-0041353018201dbe-CSV-0103":
+        - button "A211-0041353018201dbe-CSV-0103"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024211 A211-0041353018201dbe-CSV-0104 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024211"
+      - cell "A211-0041353018201dbe-CSV-0104":
+        - button "A211-0041353018201dbe-CSV-0104"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024212 A211-0041353018201dbe-CSV-0105 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024212"
+      - cell "A211-0041353018201dbe-CSV-0105":
+        - button "A211-0041353018201dbe-CSV-0105"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024213 A211-0041353018201dbe-CSV-0106 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024213"
+      - cell "A211-0041353018201dbe-CSV-0106":
+        - button "A211-0041353018201dbe-CSV-0106"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024214 A211-0041353018201dbe-CSV-0107 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024214"
+      - cell "A211-0041353018201dbe-CSV-0107":
+        - button "A211-0041353018201dbe-CSV-0107"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024215 A211-0041353018201dbe-CSV-0108 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024215"
+      - cell "A211-0041353018201dbe-CSV-0108":
+        - button "A211-0041353018201dbe-CSV-0108"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024216 A211-0041353018201dbe-CSV-0109 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024216"
+      - cell "A211-0041353018201dbe-CSV-0109":
+        - button "A211-0041353018201dbe-CSV-0109"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024217 A211-0041353018201dbe-CSV-0110 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024217"
+      - cell "A211-0041353018201dbe-CSV-0110":
+        - button "A211-0041353018201dbe-CSV-0110"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024218 A211-0041353018201dbe-CSV-0111 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024218"
+      - cell "A211-0041353018201dbe-CSV-0111":
+        - button "A211-0041353018201dbe-CSV-0111"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024219 A211-0041353018201dbe-CSV-0112 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024219"
+      - cell "A211-0041353018201dbe-CSV-0112":
+        - button "A211-0041353018201dbe-CSV-0112"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024220 A211-0041353018201dbe-CSV-0113 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024220"
+      - cell "A211-0041353018201dbe-CSV-0113":
+        - button "A211-0041353018201dbe-CSV-0113"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024221 A211-0041353018201dbe-CSV-0114 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024221"
+      - cell "A211-0041353018201dbe-CSV-0114":
+        - button "A211-0041353018201dbe-CSV-0114"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024222 A211-0041353018201dbe-CSV-0115 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024222"
+      - cell "A211-0041353018201dbe-CSV-0115":
+        - button "A211-0041353018201dbe-CSV-0115"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024223 A211-0041353018201dbe-CSV-0116 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024223"
+      - cell "A211-0041353018201dbe-CSV-0116":
+        - button "A211-0041353018201dbe-CSV-0116"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024224 A211-0041353018201dbe-CSV-0117 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024224"
+      - cell "A211-0041353018201dbe-CSV-0117":
+        - button "A211-0041353018201dbe-CSV-0117"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024225 A211-0041353018201dbe-CSV-0118 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024225"
+      - cell "A211-0041353018201dbe-CSV-0118":
+        - button "A211-0041353018201dbe-CSV-0118"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024226 A211-0041353018201dbe-CSV-0119 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024226"
+      - cell "A211-0041353018201dbe-CSV-0119":
+        - button "A211-0041353018201dbe-CSV-0119"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024227 A211-0041353018201dbe-CSV-0120 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024227"
+      - cell "A211-0041353018201dbe-CSV-0120":
+        - button "A211-0041353018201dbe-CSV-0120"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024228 A211-0041353018201dbe-CSV-0121 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024228"
+      - cell "A211-0041353018201dbe-CSV-0121":
+        - button "A211-0041353018201dbe-CSV-0121"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024229 A211-0041353018201dbe-CSV-0122 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024229"
+      - cell "A211-0041353018201dbe-CSV-0122":
+        - button "A211-0041353018201dbe-CSV-0122"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024230 A211-0041353018201dbe-CSV-0123 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024230"
+      - cell "A211-0041353018201dbe-CSV-0123":
+        - button "A211-0041353018201dbe-CSV-0123"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024231 A211-0041353018201dbe-CSV-0124 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024231"
+      - cell "A211-0041353018201dbe-CSV-0124":
+        - button "A211-0041353018201dbe-CSV-0124"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024232 A211-0041353018201dbe-CSV-0125 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024232"
+      - cell "A211-0041353018201dbe-CSV-0125":
+        - button "A211-0041353018201dbe-CSV-0125"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024233 A211-0041353018201dbe-CSV-0126 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024233"
+      - cell "A211-0041353018201dbe-CSV-0126":
+        - button "A211-0041353018201dbe-CSV-0126"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024234 A211-0041353018201dbe-CSV-0127 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024234"
+      - cell "A211-0041353018201dbe-CSV-0127":
+        - button "A211-0041353018201dbe-CSV-0127"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024235 A211-0041353018201dbe-CSV-0128 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024235"
+      - cell "A211-0041353018201dbe-CSV-0128":
+        - button "A211-0041353018201dbe-CSV-0128"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024236 A211-0041353018201dbe-CSV-0129 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024236"
+      - cell "A211-0041353018201dbe-CSV-0129":
+        - button "A211-0041353018201dbe-CSV-0129"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024237 A211-0041353018201dbe-CSV-0130 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024237"
+      - cell "A211-0041353018201dbe-CSV-0130":
+        - button "A211-0041353018201dbe-CSV-0130"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024238 A211-0041353018201dbe-CSV-0131 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024238"
+      - cell "A211-0041353018201dbe-CSV-0131":
+        - button "A211-0041353018201dbe-CSV-0131"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024239 A211-0041353018201dbe-CSV-0132 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024239"
+      - cell "A211-0041353018201dbe-CSV-0132":
+        - button "A211-0041353018201dbe-CSV-0132"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024240 A211-0041353018201dbe-CSV-0133 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024240"
+      - cell "A211-0041353018201dbe-CSV-0133":
+        - button "A211-0041353018201dbe-CSV-0133"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024241 A211-0041353018201dbe-CSV-0134 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024241"
+      - cell "A211-0041353018201dbe-CSV-0134":
+        - button "A211-0041353018201dbe-CSV-0134"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024242 A211-0041353018201dbe-CSV-0135 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024242"
+      - cell "A211-0041353018201dbe-CSV-0135":
+        - button "A211-0041353018201dbe-CSV-0135"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024243 A211-0041353018201dbe-CSV-0136 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024243"
+      - cell "A211-0041353018201dbe-CSV-0136":
+        - button "A211-0041353018201dbe-CSV-0136"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024244 A211-0041353018201dbe-CSV-0137 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024244"
+      - cell "A211-0041353018201dbe-CSV-0137":
+        - button "A211-0041353018201dbe-CSV-0137"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024245 A211-0041353018201dbe-CSV-0138 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024245"
+      - cell "A211-0041353018201dbe-CSV-0138":
+        - button "A211-0041353018201dbe-CSV-0138"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024246 A211-0041353018201dbe-CSV-0139 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024246"
+      - cell "A211-0041353018201dbe-CSV-0139":
+        - button "A211-0041353018201dbe-CSV-0139"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024247 A211-0041353018201dbe-CSV-0140 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024247"
+      - cell "A211-0041353018201dbe-CSV-0140":
+        - button "A211-0041353018201dbe-CSV-0140"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024248 A211-0041353018201dbe-CSV-0141 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024248"
+      - cell "A211-0041353018201dbe-CSV-0141":
+        - button "A211-0041353018201dbe-CSV-0141"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024249 A211-0041353018201dbe-CSV-0142 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024249"
+      - cell "A211-0041353018201dbe-CSV-0142":
+        - button "A211-0041353018201dbe-CSV-0142"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024250 A211-0041353018201dbe-CSV-0143 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024250"
+      - cell "A211-0041353018201dbe-CSV-0143":
+        - button "A211-0041353018201dbe-CSV-0143"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024251 A211-0041353018201dbe-CSV-0144 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024251"
+      - cell "A211-0041353018201dbe-CSV-0144":
+        - button "A211-0041353018201dbe-CSV-0144"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024252 A211-0041353018201dbe-CSV-0145 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024252"
+      - cell "A211-0041353018201dbe-CSV-0145":
+        - button "A211-0041353018201dbe-CSV-0145"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024253 A211-0041353018201dbe-CSV-0146 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024253"
+      - cell "A211-0041353018201dbe-CSV-0146":
+        - button "A211-0041353018201dbe-CSV-0146"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024254 A211-0041353018201dbe-CSV-0147 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024254"
+      - cell "A211-0041353018201dbe-CSV-0147":
+        - button "A211-0041353018201dbe-CSV-0147"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024255 A211-0041353018201dbe-CSV-0148 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024255"
+      - cell "A211-0041353018201dbe-CSV-0148":
+        - button "A211-0041353018201dbe-CSV-0148"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024256 A211-0041353018201dbe-CSV-0149 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024256"
+      - cell "A211-0041353018201dbe-CSV-0149":
+        - button "A211-0041353018201dbe-CSV-0149"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024257 A211-0041353018201dbe-CSV-0150 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024257"
+      - cell "A211-0041353018201dbe-CSV-0150":
+        - button "A211-0041353018201dbe-CSV-0150"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024258 A211-0041353018201dbe-CSV-0151 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024258"
+      - cell "A211-0041353018201dbe-CSV-0151":
+        - button "A211-0041353018201dbe-CSV-0151"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024259 A211-0041353018201dbe-CSV-0152 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024259"
+      - cell "A211-0041353018201dbe-CSV-0152":
+        - button "A211-0041353018201dbe-CSV-0152"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024260 A211-0041353018201dbe-CSV-0153 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024260"
+      - cell "A211-0041353018201dbe-CSV-0153":
+        - button "A211-0041353018201dbe-CSV-0153"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024261 A211-0041353018201dbe-CSV-0154 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024261"
+      - cell "A211-0041353018201dbe-CSV-0154":
+        - button "A211-0041353018201dbe-CSV-0154"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024262 A211-0041353018201dbe-CSV-0155 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024262"
+      - cell "A211-0041353018201dbe-CSV-0155":
+        - button "A211-0041353018201dbe-CSV-0155"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024263 A211-0041353018201dbe-CSV-0156 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024263"
+      - cell "A211-0041353018201dbe-CSV-0156":
+        - button "A211-0041353018201dbe-CSV-0156"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024264 A211-0041353018201dbe-CSV-0157 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024264"
+      - cell "A211-0041353018201dbe-CSV-0157":
+        - button "A211-0041353018201dbe-CSV-0157"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024265 A211-0041353018201dbe-CSV-0158 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024265"
+      - cell "A211-0041353018201dbe-CSV-0158":
+        - button "A211-0041353018201dbe-CSV-0158"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024266 A211-0041353018201dbe-CSV-0159 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024266"
+      - cell "A211-0041353018201dbe-CSV-0159":
+        - button "A211-0041353018201dbe-CSV-0159"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024267 A211-0041353018201dbe-CSV-0160 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024267"
+      - cell "A211-0041353018201dbe-CSV-0160":
+        - button "A211-0041353018201dbe-CSV-0160"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024268 A211-0041353018201dbe-CSV-0161 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024268"
+      - cell "A211-0041353018201dbe-CSV-0161":
+        - button "A211-0041353018201dbe-CSV-0161"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024269 A211-0041353018201dbe-CSV-0162 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024269"
+      - cell "A211-0041353018201dbe-CSV-0162":
+        - button "A211-0041353018201dbe-CSV-0162"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024270 A211-0041353018201dbe-CSV-0163 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024270"
+      - cell "A211-0041353018201dbe-CSV-0163":
+        - button "A211-0041353018201dbe-CSV-0163"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024271 A211-0041353018201dbe-CSV-0164 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024271"
+      - cell "A211-0041353018201dbe-CSV-0164":
+        - button "A211-0041353018201dbe-CSV-0164"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024272 A211-0041353018201dbe-CSV-0165 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024272"
+      - cell "A211-0041353018201dbe-CSV-0165":
+        - button "A211-0041353018201dbe-CSV-0165"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024273 A211-0041353018201dbe-CSV-0166 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024273"
+      - cell "A211-0041353018201dbe-CSV-0166":
+        - button "A211-0041353018201dbe-CSV-0166"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024274 A211-0041353018201dbe-CSV-0167 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024274"
+      - cell "A211-0041353018201dbe-CSV-0167":
+        - button "A211-0041353018201dbe-CSV-0167"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024275 A211-0041353018201dbe-CSV-0168 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024275"
+      - cell "A211-0041353018201dbe-CSV-0168":
+        - button "A211-0041353018201dbe-CSV-0168"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024276 A211-0041353018201dbe-CSV-0169 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024276"
+      - cell "A211-0041353018201dbe-CSV-0169":
+        - button "A211-0041353018201dbe-CSV-0169"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024277 A211-0041353018201dbe-CSV-0170 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024277"
+      - cell "A211-0041353018201dbe-CSV-0170":
+        - button "A211-0041353018201dbe-CSV-0170"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024278 A211-0041353018201dbe-CSV-0171 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024278"
+      - cell "A211-0041353018201dbe-CSV-0171":
+        - button "A211-0041353018201dbe-CSV-0171"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024279 A211-0041353018201dbe-CSV-0172 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024279"
+      - cell "A211-0041353018201dbe-CSV-0172":
+        - button "A211-0041353018201dbe-CSV-0172"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024280 A211-0041353018201dbe-CSV-0173 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024280"
+      - cell "A211-0041353018201dbe-CSV-0173":
+        - button "A211-0041353018201dbe-CSV-0173"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024281 A211-0041353018201dbe-CSV-0174 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024281"
+      - cell "A211-0041353018201dbe-CSV-0174":
+        - button "A211-0041353018201dbe-CSV-0174"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024282 A211-0041353018201dbe-CSV-0175 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024282"
+      - cell "A211-0041353018201dbe-CSV-0175":
+        - button "A211-0041353018201dbe-CSV-0175"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024283 A211-0041353018201dbe-CSV-0176 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024283"
+      - cell "A211-0041353018201dbe-CSV-0176":
+        - button "A211-0041353018201dbe-CSV-0176"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024284 A211-0041353018201dbe-CSV-0177 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024284"
+      - cell "A211-0041353018201dbe-CSV-0177":
+        - button "A211-0041353018201dbe-CSV-0177"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024285 A211-0041353018201dbe-CSV-0178 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024285"
+      - cell "A211-0041353018201dbe-CSV-0178":
+        - button "A211-0041353018201dbe-CSV-0178"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024286 A211-0041353018201dbe-CSV-0179 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024286"
+      - cell "A211-0041353018201dbe-CSV-0179":
+        - button "A211-0041353018201dbe-CSV-0179"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024287 A211-0041353018201dbe-CSV-0180 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024287"
+      - cell "A211-0041353018201dbe-CSV-0180":
+        - button "A211-0041353018201dbe-CSV-0180"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024288 A211-0041353018201dbe-CSV-0181 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024288"
+      - cell "A211-0041353018201dbe-CSV-0181":
+        - button "A211-0041353018201dbe-CSV-0181"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024289 A211-0041353018201dbe-CSV-0182 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024289"
+      - cell "A211-0041353018201dbe-CSV-0182":
+        - button "A211-0041353018201dbe-CSV-0182"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024290 A211-0041353018201dbe-CSV-0183 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024290"
+      - cell "A211-0041353018201dbe-CSV-0183":
+        - button "A211-0041353018201dbe-CSV-0183"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024291 A211-0041353018201dbe-CSV-0184 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024291"
+      - cell "A211-0041353018201dbe-CSV-0184":
+        - button "A211-0041353018201dbe-CSV-0184"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024292 A211-0041353018201dbe-CSV-0185 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024292"
+      - cell "A211-0041353018201dbe-CSV-0185":
+        - button "A211-0041353018201dbe-CSV-0185"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024293 A211-0041353018201dbe-CSV-0186 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024293"
+      - cell "A211-0041353018201dbe-CSV-0186":
+        - button "A211-0041353018201dbe-CSV-0186"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024294 A211-0041353018201dbe-CSV-0187 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024294"
+      - cell "A211-0041353018201dbe-CSV-0187":
+        - button "A211-0041353018201dbe-CSV-0187"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024295 A211-0041353018201dbe-CSV-0188 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024295"
+      - cell "A211-0041353018201dbe-CSV-0188":
+        - button "A211-0041353018201dbe-CSV-0188"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024296 A211-0041353018201dbe-CSV-0189 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024296"
+      - cell "A211-0041353018201dbe-CSV-0189":
+        - button "A211-0041353018201dbe-CSV-0189"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024297 A211-0041353018201dbe-CSV-0190 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024297"
+      - cell "A211-0041353018201dbe-CSV-0190":
+        - button "A211-0041353018201dbe-CSV-0190"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024298 A211-0041353018201dbe-CSV-0191 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024298"
+      - cell "A211-0041353018201dbe-CSV-0191":
+        - button "A211-0041353018201dbe-CSV-0191"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024299 A211-0041353018201dbe-CSV-0192 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024299"
+      - cell "A211-0041353018201dbe-CSV-0192":
+        - button "A211-0041353018201dbe-CSV-0192"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024300 A211-0041353018201dbe-CSV-0193 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024300"
+      - cell "A211-0041353018201dbe-CSV-0193":
+        - button "A211-0041353018201dbe-CSV-0193"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024301 A211-0041353018201dbe-CSV-0194 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024301"
+      - cell "A211-0041353018201dbe-CSV-0194":
+        - button "A211-0041353018201dbe-CSV-0194"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024302 A211-0041353018201dbe-CSV-0195 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024302"
+      - cell "A211-0041353018201dbe-CSV-0195":
+        - button "A211-0041353018201dbe-CSV-0195"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024303 A211-0041353018201dbe-CSV-0196 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024303"
+      - cell "A211-0041353018201dbe-CSV-0196":
+        - button "A211-0041353018201dbe-CSV-0196"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+    - row "选择列表行 100024304 A211-0041353018201dbe-CSV-0197 原材料 A211-0041353018201dbe 批量物料 A211-0041353018201dbe 启用 已审核 否 PCS 否 否 是 否 2026-10-06 13:50":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100024304"
+      - cell "A211-0041353018201dbe-CSV-0197":
+        - button "A211-0041353018201dbe-CSV-0197"
+      - cell "原材料"
+      - cell "A211-0041353018201dbe"
+      - cell
+      - cell "批量物料 A211-0041353018201dbe"
+      - cell
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell
+      - cell "否"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-06 13:50"
+- text: 共 1009 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 页
+- button "下一页"
+- heading "列设置" [level=3]
+- checkbox "系统编号" [checked]
+- text: 系统编号
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "物料编码" [checked]
+- text: 物料编码
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "物料类别" [checked]
+- text: 物料类别
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "规格型号" [checked]
+- text: 规格型号
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "默认供应商" [checked]
+- text: 默认供应商
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "物料名称" [checked]
+- text: 物料名称
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "默认仓库" [checked]
+- text: 默认仓库
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "禁用状态" [checked]
+- text: 禁用状态
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "审核状态" [checked]
+- text: 审核状态
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "可自制" [checked]
+- text: 可自制
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "库存单位" [checked]
+- text: 库存单位
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "净重" [checked]
+- text: 净重
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "毛重" [checked]
+- text: 毛重
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "表面处理" [checked]
+- text: 表面处理
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "进项税率"
+- text: 进项税率
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "可采购" [checked]
+- text: 可采购
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "可销售" [checked]
+- text: 可销售
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "可库存" [checked]
+- text: 可库存
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "可委外" [checked]
+- text: 可委外
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "默认生产车间" [checked]
+- text: 默认生产车间
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "采购价"
+- text: 采购价
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "参考成本"
+- text: 参考成本
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "最低销售价"
+- text: 最低销售价
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "图纸"
+- text: 图纸
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "图片"
+- text: 图片
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- checkbox "最近更新时间" [checked]
+- text: 最近更新时间
+- combobox:
+  - option "不固定" [selected]
+  - option "固定左侧"
+  - option "固定右侧"
+- button "恢复默认"
+- button "确定"

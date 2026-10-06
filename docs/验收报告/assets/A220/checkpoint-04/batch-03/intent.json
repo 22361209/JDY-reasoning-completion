@@ -1,0 +1,49 @@
+{
+  "taskId": "A220",
+  "batchId": "03",
+  "baseHead": "39f51af5e707ca5ddd238fe06ea7072a7fbe5b91",
+  "planSha256": "487e576c34d243355e2dcb19ff51322dbc4e9c9b78be707272696924377cbd2f",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:purchase",
+    "--only",
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "--only",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "--only",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "--only",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "--only",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "--only",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "--only",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "--only",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "--only",
+    "scripts/a219-purchase-return-replenishment-regression.mjs"
+  ],
+  "count": 9,
+  "scripts": [
+    "scripts/a116-production-plan-pushdown-regression.mjs",
+    "scripts/a116b-production-source-chain-regression.mjs",
+    "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+    "scripts/a162-purchase-publication-regression.mjs",
+    "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+    "scripts/a170-multilevel-production-procurement-regression.mjs",
+    "scripts/a172-purchase-planning-concurrency-regression.mjs",
+    "scripts/a176-purchase-plan-order-closure-regression.mjs",
+    "scripts/a219-purchase-return-replenishment-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T05:26:04.327270+00:00",
+  "wrapperSha": "44d82668f38feb17d7ae5a834b582af3db360ff5ed9182b676741f62e6ca3ba6",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-purchase-selected-9-1c79fbd3ea729024-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan05-batch-03",
+  "noAutomaticRetryOrRecovery": true
+}

@@ -1,0 +1,23 @@
+{
+  "taskId": "A220",
+  "kind": "standalone-owned-pg-contract",
+  "startedAt": "2026-10-06T06:19:59.406115+00:00",
+  "argv": [
+    "node",
+    "scripts/legacy-backup-material-return-pg-contract.mjs"
+  ],
+  "containers": {
+    "postgres": "fe49138667130d145117696b7c76e5acb52471483e780e8324cd3be8c5a5c805",
+    "redis": "27264ef79529e92116d8b7129f93b9ca8e181433b1ca528ee9556e4d44dc6189"
+  },
+  "a207": {
+    "phase": "ready",
+    "runId": "7463523f02fc4b7dbffcb2f2c59a71a4",
+    "statePath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a207/isolated-runtime-state.json",
+    "verified": true,
+    "pending": null
+  },
+  "wrapperSha256": "b0fc547dd43c9b3917f35ab891d3d47e02e6720b39528d9259221603d19f0dce",
+  "inputCount": 1041,
+  "noAutomaticRetry": true
+}

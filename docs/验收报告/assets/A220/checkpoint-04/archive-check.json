@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T06:28:53.299923+00:00",
+  "indexedAssets": 134,
+  "totalCandidateFilesChecked": 140,
+  "sourceCopiesAndHashesVerified": true,
+  "derivedOriginalHashesVerified": true,
+  "coverage82UniqueVerified": true,
+  "oldProductionFailurePreserved": true,
+  "offline22AndPG29Verified": true,
+  "sensitiveFindings": 0,
+  "boundary": "Single new-checkpoint integrity and sensitive-text scan. Existing independent visual reviews retained; old closed reports not rewritten. This is not final A220 acceptance."
+}

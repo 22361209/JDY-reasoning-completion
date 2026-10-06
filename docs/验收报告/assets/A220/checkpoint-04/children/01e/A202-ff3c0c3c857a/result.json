@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "run": "A202-ff3c0c3c857a",
+  "startedAt": "2026-10-06T05:17:34.870Z",
+  "assertions": [
+    "匿名读取位置拒绝",
+    "匿名修改位置拒绝",
+    "仓库角色读取位置拒绝",
+    "仓库角色修改位置拒绝",
+    "无效目录显示错误且不改变设置",
+    "页面保存到持久平台设置",
+    "位置变更记录真实操作员和目录",
+    "刷新页面后回读默认位置",
+    "重新加载恢复已保存值",
+    "备份位置原设置整行或原始无行状态精确还原",
+    "测试设置归还且无测试身份引用"
+  ],
+  "cleanup": true,
+  "runResultPath": "verification/a202/A202-ff3c0c3c857a/result.json",
+  "settingRecovery": {
+    "path": "verification/a202/A202-ff3c0c3c857a/setting-recovery.json",
+    "sha256": "6fb49d27a45e236f220a9e8a934294ffd85c2bfc30b8f3802e03b125d160d39e"
+  },
+  "clientsClosed": true,
+  "requestsDrained": true,
+  "settingRestored": true,
+  "directoryRemoved": true,
+  "settingWriteAttempted": true,
+  "recoveryRetained": true,
+  "recoveryRequired": false,
+  "completedAt": "2026-10-06T05:18:29.770Z"
+}

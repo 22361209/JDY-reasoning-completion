@@ -1,0 +1,72 @@
+- heading "账套管理" [level=2]
+- paragraph: 当前采用共用应用容器，切换账套会刷新业务页签并绑定新的账套上下文；正式多库隔离会在后续迁移。
+- button "切换账套" [disabled]
+- button "初始化本账套" [disabled]
+- heading "账套列表" [level=3]
+- radio "博莱德机械测试账套 BLD-TEST / 本地开发 / public 已初始化" [checked]
+- strong: 博莱德机械测试账套
+- emphasis: BLD-TEST / 本地开发 / public
+- text: 已初始化
+- heading "当前账套正式启用" [level=3]
+- paragraph: 当前账套：博莱德机械测试账套（BLD-TEST）
+- paragraph:
+  - strong: 已正式启用 · 期初已锁定
+- paragraph: 已有正式库存记录，期初已锁定
+- paragraph: 锁定时间：2026-10-02T18:16:02.098429Z
+- paragraph: 期初库存已永久锁定，不能再保存任何期初修改（包括备注）或初始化本账套。后续请通过正常库存单据调整库存。
+- button "正式启用当前账套" [disabled]
+- button "重新加载状态"
+- heading "状态与资源" [level=3]
+- paragraph: 共用应用容器，数据按账套 schema 隔离；附件和 Redis 使用账套前缀。
+- term: 账套
+- definition: 博莱德机械测试账套（BLD-TEST）
+- term: 状态
+- definition: 启用 / 已初始化
+- term: 数据 schema
+- definition: public
+- term: 附件目录
+- definition: account-sets/BLD-TEST
+- term: Redis 前缀
+- definition: BLD-TEST
+- button "启用" [disabled]
+- button "禁用" [disabled]
+- textbox "状态变更原因，可空"
+- heading "备份与恢复" [level=3]
+- paragraph: 这里的备份保存在当前数据库，用于当前账套回退。防范数据库或主机故障，还需由运维人员另存完整备份。
+- button "备份当前账套"
+- button "恢复所选备份" [disabled]
+- combobox [disabled]:
+  - option "选择备份" [selected]
+- list
+- heading "完整备份文件" [level=3]
+- paragraph: 设置完整备份文件在服务器上的默认保存位置，适用于全部账套。运维工具未指定目录时使用此位置。
+- text: 默认保存位置
+- textbox "默认保存位置":
+  - /placeholder: 服务器上已创建的目录绝对路径
+  - text: /Users/linzhenyue/Projects/JDY 推理补完/verification/a202/A202-ff3c0c3c857a/directory-jhJApK
+- paragraph: 目录须由服务用户所有、权限为0700。这是服务器目录；与项目同盘保存无法防范整台主机故障。
+- button "保存默认位置"
+- button "重新加载"
+- heading "新建账套" [level=3]
+- paragraph: 新账套会创建独立 tenant schema；用户和权限仍由平台统一管理。
+- text: 账套编码
+- textbox "账套编码":
+  - /placeholder: 如 TEST2026
+- text: 账套名称
+- textbox "账套名称":
+  - /placeholder: 如 测试账套
+- text: 环境说明
+- textbox "环境说明": 本地开发
+- text: 会计期间
+- textbox "会计期间": 2026-06
+- text: 业务期间
+- textbox "业务期间": 2026-06
+- button "新建账套"
+- heading "本账套初始化" [level=3]
+- paragraph: 当前账套：博莱德机械测试账套（BLD-TEST）
+- paragraph: 仅未正式启用、没有正式库存记录的独立账套可初始化。勾选清空业务数据后，会清空当前账套的业务单据、库存余额、库存期初和编号流水，保留主数据、用户、权限、账套配置和 BOM。
+- paragraph: 共享 public 或未配置独立数据空间的账套不支持初始化，取消勾选清空业务数据也不能绕过此限制。
+- status: 当前账套使用共享 public 或未配置独立数据空间，禁止初始化。
+- checkbox "清空开发期业务数据" [checked] [disabled]
+- text: 清空开发期业务数据
+- textbox "输入 初始化 确认执行" [disabled]
