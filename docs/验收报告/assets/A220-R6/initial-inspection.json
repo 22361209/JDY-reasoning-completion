@@ -1,0 +1,101 @@
+{
+  "ok": true,
+  "inspectionReadOnly": true,
+  "runId": "554e500eaa3b48348f084105176db0b7",
+  "checkedAt": "2026-10-06T01:59:50.993Z",
+  "recordSha": "202386d17e38fb1005530982f61f1587a92cecdc791f210cc92ea5aa89dbe431",
+  "scriptSha": "50fcccbe6e3eeef785bec593cb9dc36e7086855de8f5b76e253996fb2f3a5b62",
+  "claimEpoch": 1,
+  "controllerPid": 90606,
+  "a196": {
+    "identityMatches": true,
+    "oid": "1561147",
+    "connections": 0,
+    "tablePresence": {
+      "users": true,
+      "scopes": true
+    },
+    "sessions": {
+      "active": 0,
+      "scopes": 0
+    },
+    "redisCounts": [
+      0,
+      0
+    ],
+    "listenerAbsent": true,
+    "healthUncertainOriginal": true,
+    "dropAttempted": false
+  },
+  "a200": {
+    "counts": {
+      "boms": 1,
+      "locks": 0,
+      "plans": 1,
+      "tasks": 1,
+      "issues": 1,
+      "returns": 1,
+      "balances": 1,
+      "products": 1,
+      "snapshots": 1,
+      "issueLines": 1,
+      "warehouses": 1,
+      "returnLines": 1,
+      "transactions": 2
+    },
+    "issueStates": [
+      {
+        "id": "25518442-efa0-4dcf-ab88-8433404e7d02",
+        "billNo": "SOUT000081",
+        "status": "AUDITED"
+      }
+    ],
+    "returnStates": [
+      {
+        "id": "2d873099-dae1-4e1c-9724-adeadfd81fba",
+        "billNo": "SCTL000006",
+        "status": "AUDITED"
+      }
+    ],
+    "stock": [
+      {
+        "accountSetId": "00000000-0000-0000-0000-000000000001",
+        "qtyOnHand": 43,
+        "qtyAvailable": 43
+      }
+    ],
+    "ownershipValidation": {
+      "ok": false,
+      "message": "A200 issues lacks the run owner's save provenance"
+    },
+    "knownIdentityCount": 1,
+    "knownIdentities": [
+      {
+        "id": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+        "roles": 0,
+        "active": false,
+        "grants": 0,
+        "scopes": 0,
+        "enabled": false,
+        "generation": 1174
+      }
+    ],
+    "a200IdentityCandidates": 0,
+    "logs": 0,
+    "publicTablesDigested": 105,
+    "foreignKeyCount": 98,
+    "incomingReferencesReview": "pending"
+  },
+  "processScan": {
+    "historicalPidsAbsent": [
+      24006,
+      61925,
+      62128,
+      32754
+    ],
+    "memberCount": 1,
+    "matchedLiveProcesses": 0
+  },
+  "containerIdentitiesMatch": true,
+  "canonicalRetained": true
+}

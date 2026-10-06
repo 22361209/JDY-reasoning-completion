@@ -1,0 +1,16 @@
+[
+  {
+    "attempt": "business-inspect-01",
+    "result": "REFUSED",
+    "reason": "UNEXPECTED_TOPOLOGY_REQUIRES_REVIEW",
+    "writes": 0,
+    "resolution": "actual INSERT/UPDATE-only trigger definitions reviewed; no DELETE trigger"
+  },
+  {
+    "attempt": "business-inspect-02",
+    "result": "SQL_ERROR",
+    "reason": "sequence relation has no composite type",
+    "writes": 0,
+    "resolution": "explicit last_value/is_called/log_cnt projection in attempt03"
+  }
+]

@@ -1,0 +1,7 @@
+import path from 'node:path';import {pathToFileURL} from 'node:url';
+import {C,verifyClaim,save,need} from './a220-r6-context.mjs';
+try{const c=await verifyClaim();const {cleanupRegressionDockerLeaseIntents}=await import(pathToFileURL(path.join(C.root,'scripts/helpers/regression-docker-lease.mjs')));
+save('/tmp/a220-r6-control-01/lease-close-intent.json',{runId:C.run,claimEpoch:c.claim.epoch,intentIds:c.ledger.dockerIntents.map(x=>x.id),createdAt:new Date().toISOString()});
+const result=await cleanupRegressionDockerLeaseIntents({intents:c.ledger.dockerIntents,runId:C.run,guardToken:c.owner.childProcessGuardToken});
+save('/tmp/a220-r6-control-01/lease-close-private.json',result);need(result.ok&&result.cleaned.length===24&&result.errors.length===0,'OWNED_LEASE_CLOSURE_FAILED');await verifyClaim();const safe={ok:true,runId:C.run,exactLeasesClosed:24,errors:0,canonicalRetained:true,checkedAt:new Date().toISOString()};save('/tmp/a220-r6-control-01/lease-close-safe.json',safe);process.stdout.write(JSON.stringify(safe)+'\n');
+}catch(e){try{save('/tmp/a220-r6-control-01/lease-failure-private.json',{message:e.message,stack:e.stack});}catch{}process.stdout.write('{"ok":false,"code":"EXACT_LEASE_CLOSE_FAILED"}\n');process.exitCode=1;}

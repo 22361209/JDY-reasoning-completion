@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
+import {readFileSync,lstatSync,readdirSync,writeFileSync,mkdirSync,realpathSync} from 'node:fs';
+import {createInterface} from 'node:readline';
+import os from 'node:os';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+const ROOT='/Users/linzhenyue/Projects/JDY 推理补完';
+const mod=n=>import(pathToFileURL(path.join(ROOT,'scripts/helpers',n+'.mjs')));
+const suite=await mod('regression-suite-lock'), integrity=await mod('regression-execution-integrity'), detached=await mod('regression-detached-spawn-ledger'), docker=await mod('regression-docker-lease');
+export const C={root:ROOT,run:'554e500eaa3b48348f084105176db0b7',lock:path.join(os.tmpdir(),'jdy-erp-regression-suite.lock'),ownerSha:'51379fb23e2f2a22138c247f86195982d0b3eaf398f64180da38d04705fc8334',dir:'/tmp/a220-r6-control-01'};
+export const sha=b=>createHash('sha256').update(b).digest('hex');
+export function need(v,code){if(!v)throw Object.assign(new Error(code),{safeCode:code});}
+export function alive(pid){try{process.kill(pid,0);return true;}catch(e){need(e.code==='ESRCH','PROCESS_LIVENESS_UNKNOWN');return false;}}
+export function fingerprint(pid){return sha(execFileSync('/bin/ps',['-p',String(pid),'-o','lstart=','-o','command='],{encoding:'utf8',timeout:5000}).trim());}
+export function priv(p,expected){const s=lstatSync(p);need(s.isFile()&&!s.isSymbolicLink()&&s.nlink===1&&s.uid===process.getuid()&&(s.mode&0o077)===0,'UNSAFE_PRIVATE_SOURCE');const b=readFileSync(p);need(!expected||sha(b)===expected,'SOURCE_BYTES_CHANGED');return b;}
+export function save(p,v){const b=JSON.stringify(v,null,2)+'\n';writeFileSync(p,b,{flag:'wx',mode:0o600});return sha(b);}
+export async function observe(){
+ need(!process.env.NODE_OPTIONS&&!process.env.NODE_PATH,'NODE_INJECTION');
+ const owner=JSON.parse(priv(path.join(C.lock,'owner.json'),C.ownerSha));
+ need(owner.runId===C.run&&owner.pid===24006&&owner.childPid===61925&&owner.ownerRevision===3418&&owner.state==='process-ownership-incomplete','OWNER_SCOPE_CHANGED');
+ const b=integrity.readPersistedRegressionExecutionBaselineSync({lockDir:C.lock,reference:owner.executionBaseline,rootDir:ROOT,expectedRunId:C.run});
+ // Exactly the existing stale-recovery clean-commit fallback; no new executable scripts allowed.
+ try{integrity.assertRegressionExecutionBaselineSync({rootDir:ROOT,baseline:b});}
+ catch(e){integrity.assertRegressionExecutionSourcesTrackedSync({rootDir:ROOT,baseline:b});need(execFileSync('git',['status','--porcelain=v1','-z','--untracked-files=all'],{cwd:ROOT}).length===0,'CURRENT_TREE_NOT_CLEAN');}
+ const ledger=detached.readRegressionDetachedSpawnLedger({secretDir:owner.secretDir,reference:owner.childDetachedSpawnLedger,expectedParentPid:61925,requireClosed:false});
+ need(ledger.safeSummary.sha256==='f17d240e1076bb1d6469b54c7fdf07a5c8b08c616785604d7b949d4e6a0d0dc2'&&!ledger.hasPartialRecord&&ledger.pendingIntentIds.length===0&&ledger.pendingDockerIntents.length===0&&ledger.dockerIntents.length===24,'LEDGER_SCOPE_CHANGED');
+ const ackBytes=priv(path.join(owner.secretDir,'007.docker-watchdog.ack'),'13175a95a88b33aad466e043d13f81b4e44874604edfd89157f86c31ac31c0f3');
+ const ack=docker.readRegressionDockerWatchdogAck({payload:ackBytes.toString(),ledgerFile:owner.childDetachedSpawnLedger.file,runId:C.run,guardToken:owner.childProcessGuardToken,expectedIntentIds:ledger.dockerIntents.map(x=>x.id),expectedCompletedIds:ledger.completedDockerIntentIds,requireSealed:false});
+ const historical=[24006,61925,62128,32754];for(const pid of historical)need(!alive(pid),'HISTORICAL_PROCESS_PID_PRESENT_REQUIRES_REVIEW');
+ const processText=execFileSync('/bin/ps',['-axo','pid=,ppid=,pgid=,lstart=,command='],{encoding:'utf8',maxBuffer:16*1024*1024,timeout:10000});
+ const processRows=processText.split('\n').filter(Boolean).map(line=>{const m=line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/);return m?{pid:+m[1],ppid:+m[2],pgid:+m[3],description:m[4]}:null;}).filter(Boolean);
+ need(processRows.filter(r=>r.pid!==process.pid&&r.pid!==process.ppid).every(r=>!historical.includes(r.ppid)&&!historical.includes(r.pgid)&&!r.description.includes('A200-872027363530')&&!r.description.includes('82bd86548147')&&!r.description.includes('jdy-erp-regression-suite.lock/private')&&!r.description.includes('scripts/a200-material-return-regression.mjs')),'POTENTIAL_WRITER_REQUIRES_REVIEW');
+ const ownership=docker.captureRegressionDockerOwnershipSync({execFileSync});
+ for(const i of ledger.dockerIntents){const c=ownership.containers[i.container];need(c&&c.id===i.containerId&&c.startedAt===i.containerStartedAt&&c.imageId===i.imageId&&ownership.daemonId===i.daemonId&&ownership.endpointFingerprint===i.endpointFingerprint,'DOCKER_IDENTITY_CHANGED');}
+ await suite.assertRegressionSuiteOwnerSnapshotMatches(await suite.readRegressionSuiteOwner(path.join(C.lock,'owner.json')),owner);
+ return {owner,ledger,ack,ownership,executionDigest:b.rootDigest,checkedAt:new Date().toISOString(),processScan:{historicalPidsAbsent:historical,memberCount:ledger.members.length,matchedLiveProcesses:0}};
+}
+export async function verifyClaim(){
+ const o=await observe();const names=readdirSync(C.lock).filter(n=>/^recovery\.claim\./.test(n)).sort();need(names.length&&names.every(n=>/^recovery\.claim\.\d{6}$/.test(n)),'CLAIM_MISSING');
+ const claim=JSON.parse(priv(path.join(C.lock,names.at(-1),'claim.json')));need(alive(claim.pid)&&fingerprint(claim.pid)===claim.parentProcessFingerprint,'CLAIM_NOT_LIVE');suite.assertRegressionSuiteOwnerSnapshotMatches(claim.staleOwner,o.owner);
+ const state=JSON.parse(priv(path.join(C.dir,'context.json')));need(claim.pid===state.claim.pid&&claim.epoch===state.claim.epoch&&claim.token===state.claim.token,'CLAIM_CHANGED');need(state.contextSourceSha===sha(readFileSync('/tmp/a220-r6-context.mjs')),'CONTEXT_SOURCE_CHANGED');
+ return {...o,claim};
+}
+async function main(){
+ process.umask(0o077);const o=await observe();mkdirSync(C.dir,{mode:0o700});
+ const claim=await suite.acquireRegressionSuiteRecoveryClaim({lockDir:C.lock,staleOwner:o.owner,fixtureTargets:[{userId:o.owner.userId,username:o.owner.username,generation:o.owner.requestFenceGeneration}],claimantPid:process.pid,claimantFingerprint:fingerprint(process.pid),processIsAlive:alive,processIdentityFingerprint:fingerprint});
+ save(path.join(C.dir,'context.json'),{...o,claim,contextSourceSha:sha(readFileSync('/tmp/a220-r6-context.mjs'))});
+ save(path.join(C.dir,'ready-safe.json'),{ok:true,runId:C.run,pid:process.pid,claimEpoch:claim.epoch,processScan:o.processScan,ledger:o.ledger.safeSummary,containerIdentitiesMatch:true,businessInspected:false,canonicalRetained:true,checkedAt:o.checkedAt});
+ process.stdout.write(JSON.stringify({ok:true,state:'ready',runId:C.run,pid:process.pid,claimEpoch:claim.epoch,directory:C.dir})+'\n');
+ const input=createInterface({input:process.stdin,terminal:false});for await(const line of input){const c=JSON.parse(line);if(c.mode==='stop'){process.stdout.write('{"state":"stopped","canonicalRetained":true}\n');input.close();process.stdin.destroy();return;}need(c.mode==='verify','UNKNOWN_COMMAND');await verifyClaim();process.stdout.write('{"ok":true,"state":"verified"}\n');}
+}
+if(process.argv[1]&&pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url)main().catch(e=>{try{save(path.join(C.dir,'failure-private.json'),{code:e.safeCode||'CONTEXT_FAILURE',message:String(e.message),stack:e.stack});}catch{}process.stdout.write(JSON.stringify({ok:false,code:e.safeCode||'CONTEXT_FAILURE',canonicalRetained:true})+'\n');process.stdin.destroy();process.exitCode=1;});

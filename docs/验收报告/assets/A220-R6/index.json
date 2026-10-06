@@ -1,0 +1,219 @@
+{
+  "taskId": "A220-R6",
+  "status": "RECOVERED",
+  "generatedAt": "2026-10-06T02:21:33.098312+00:00",
+  "files": [
+    {
+      "file": "activation-review.md",
+      "source": "/tmp/a220-r6-activation-review.md",
+      "sha256": "02c7a46c3b2e69ffd57a61f0a564bab361d2fe71aa5e13b78c8b36d494db02dd",
+      "bytes": 4786
+    },
+    {
+      "file": "a196-inspection-review.md",
+      "source": "/tmp/a220-r6-a196-inspection-review.md",
+      "sha256": "cf3f2d2654fc5e9aa3d44a887e1c5e50d5d36a4f30a772e4705a04fba4e9ff94",
+      "bytes": 7010
+    },
+    {
+      "file": "a200-inspection-review.md",
+      "source": "/tmp/a220-r6-a200-inspection-review.md",
+      "sha256": "215db7f5218c4cbfe6cd5509a58d432e3c527d946fba4a2b0b14ab3977d3f2c3",
+      "bytes": 10298
+    },
+    {
+      "file": "business-recovery-review.md",
+      "source": "/tmp/a220-r6-business-recovery-review.md",
+      "sha256": "394171ed5b631bbc4b2c77ea272874eb4f604a0a26501a7606e2a405edcc19dd",
+      "bytes": 10064
+    },
+    {
+      "file": "database-recovery-review.md",
+      "source": "/tmp/a220-r6-database-recovery-review.md",
+      "sha256": "3e5587336b991fcf7992d51effb0c8bcf1b9c278147149fd65b0ca0023d47bfa",
+      "bytes": 4417
+    },
+    {
+      "file": "suite-closure-review.md",
+      "source": "/tmp/a220-r6-suite-closure-review.md",
+      "sha256": "9db54746e7e4bcc0fddc2a2e3309371b393c8de0bf227f7d6287737b06fdbc82",
+      "bytes": 2774
+    },
+    {
+      "file": "business-final-review.md",
+      "source": "/tmp/a220-r6-business-final-review.md",
+      "sha256": "47e57d8cb16191c8f000501872eb224fa6a099ea7f738c81fb55b426cd60e2bf",
+      "bytes": 2802
+    },
+    {
+      "file": "database-final-review.md",
+      "source": "/tmp/a220-r6-database-final-review.md",
+      "sha256": "0517b1235727a82bbf8b85af2d2a54094ddd3f58a7bd03375b079cb312660d19",
+      "bytes": 3679
+    },
+    {
+      "file": "suite-final-review.md",
+      "source": "/tmp/a220-r6-suite-final-review.md",
+      "sha256": "70cade331085bd9ee62786e47e5ca718d680e5e32c0295409dfcb098c72c152a",
+      "bytes": 3210
+    },
+    {
+      "file": "initial-inspection.json",
+      "source": "/tmp/a220-r6-inspect-01/safe-summary.json",
+      "sha256": "36cfcc39e44a05163e9aad3ff1ec30098555b0aec236d9134aafce54617c89f9",
+      "bytes": 2262
+    },
+    {
+      "file": "business-inspection.json",
+      "source": "/tmp/a220-r6-business-inspect-03/safe-summary.json",
+      "sha256": "9cbd4408f39e396b5bca1b8fe9cc91fa5e163c45c1a0d1c76a43aac240ea25ff",
+      "bytes": 1528
+    },
+    {
+      "file": "business-binding.json",
+      "source": "/tmp/a220-r6-business-bind-02/binding.json",
+      "sha256": "11f049ef3f2b19e1c5a82ed55cbca42205c29f925087b2ff3d0148c37a252134",
+      "bytes": 540
+    },
+    {
+      "file": "business-rollback.json",
+      "source": "/tmp/a220-r6-business-rollback-01/receipt.json",
+      "sha256": "9fd3a6d98f503ab37491ff9f14d3e69413ec672382aedc68bb323a8f1292717d",
+      "bytes": 794
+    },
+    {
+      "file": "business-commit.json",
+      "source": "/tmp/a220-r6-business-commit-01/receipt.json",
+      "sha256": "ac70e396b315a13adbdf5deabe08c777dbe6f4111e093235883fd071ef426fe6",
+      "bytes": 792
+    },
+    {
+      "file": "database-drop.json",
+      "source": "/tmp/a220-r6-database-drop-01/receipt.json",
+      "sha256": "4b977c8d7c74d3d2a8c5ed1a38378d3858e22e0530ba2768ff1753b611805f4c",
+      "bytes": 881
+    },
+    {
+      "file": "suite-recovered.json",
+      "source": "/tmp/a220-r6-suite-close-01/receipt.json",
+      "sha256": "0be62860004ced383a948457b400065aad3c4fe9354149d8f14e9ca39cbaa17b",
+      "bytes": 1158
+    },
+    {
+      "file": "filesystem-final.json",
+      "source": "/tmp/a220-r6-suite-close-01/independent-filesystem-safe.json",
+      "sha256": "3e3c8dd709267e3206544ce7458ef0d2a846b3fb666b58c0774a1b8be819c637",
+      "bytes": 186
+    },
+    {
+      "file": "artifact-secret.json",
+      "source": "/tmp/a220-r6-suite-close-01/secret-safe.json",
+      "sha256": "faec21698642336ce668fa6142b0329df5160fa989005d0b48bbb4da0bea6872",
+      "bytes": 190
+    },
+    {
+      "file": "ledger-removed.json",
+      "source": "/tmp/a220-r6-suite-close-01/ledger-removed.json",
+      "sha256": "cd2bbad23678c1400887b2af96af4df4a9e64d28cccbe72ecb6037752041dd6a",
+      "bytes": 149
+    },
+    {
+      "file": "ack-removed.json",
+      "source": "/tmp/a220-r6-suite-close-01/ack-removed.json",
+      "sha256": "b77de38e8f155c72c447e2718f3fadbc05dc28e28f5ce0c112e1e9a5132a7253",
+      "bytes": 69
+    },
+    {
+      "file": "parent-fence.json",
+      "source": "/tmp/a220-r6-control-01/parent-fence-safe.json",
+      "sha256": "e8e6495b13b9a9c71920e519dc8bcf336806b3c91b970a0fcbfcf209c517bfdb",
+      "bytes": 339
+    },
+    {
+      "file": "docker-leases.json",
+      "source": "/tmp/a220-r6-control-01/lease-close-safe.json",
+      "sha256": "6a2f0a44521a10a1cd487b33c6548680309ec2fada1d1aea5c97459da98a7426",
+      "bytes": 178
+    },
+    {
+      "file": "original-resources.json",
+      "source": "/tmp/a220-r6-control-01/original-resources-safe.json",
+      "sha256": "26f870205742af2a187834c86f2ca0e324a450793e6f8c7daaff8ac7ad09695f",
+      "bytes": 229
+    },
+    {
+      "file": "runtime-final.json",
+      "source": "/tmp/a220-r6-runtime-final-safe.json",
+      "sha256": "df5c8b46ca8c992a5830764122a56a8ceb18bb42c35d94118225004dd515233d",
+      "bytes": 841
+    },
+    {
+      "file": "context.mjs.txt",
+      "source": "/tmp/a220-r6-context.mjs",
+      "sha256": "8a7679495347905683c06d431d1c54421924289582f546fcfcab73084f5bf881",
+      "bytes": 7683
+    },
+    {
+      "file": "inspect.mjs.txt",
+      "source": "/tmp/a220-r6-inspect.mjs",
+      "sha256": "50fcccbe6e3eeef785bec593cb9dc36e7086855de8f5b76e253996fb2f3a5b62",
+      "bytes": 12743
+    },
+    {
+      "file": "business.mjs.txt",
+      "source": "/tmp/a220-r6-business.mjs",
+      "sha256": "47b35abcad8b901480311d936f5b1bb97b9fb7a8175b7a7a01a49d019ea0d774",
+      "bytes": 9491
+    },
+    {
+      "file": "restore-business.mjs.txt",
+      "source": "/tmp/a220-r6-restore-business.mjs",
+      "sha256": "f6513daab44db8b5707634b644fc20097d4267eb6e3d456abda8a9d1d15c6f0e",
+      "bytes": 8543
+    },
+    {
+      "file": "drop-owned-database.mjs.txt",
+      "source": "/tmp/a220-r6-drop-owned-database.mjs",
+      "sha256": "00d14e749c58987fadec4c16326cef84d30568b3d6ba6c5298af3c9728bb8426",
+      "bytes": 8551
+    },
+    {
+      "file": "close-original-fence.mjs.txt",
+      "source": "/tmp/a220-r6-close-original-fence.mjs",
+      "sha256": "61b0ccbf9084d426fa8e5a810fb5a2bd2979a871627c35a0987b14ae387b10b9",
+      "bytes": 1171
+    },
+    {
+      "file": "close-owned-leases.mjs.txt",
+      "source": "/tmp/a220-r6-close-owned-leases.mjs",
+      "sha256": "e1fd0324ae7603b85da598fdb1da5ecc6dda7ba3b29e43d302ff688f660e4a4d",
+      "bytes": 1244
+    },
+    {
+      "file": "preserve-artifact-delta.mjs.txt",
+      "source": "/tmp/a220-r6-preserve-artifact-delta.mjs",
+      "sha256": "1a127d351d761e00c5bf0ac4057c712c95af5ba66189f050d081c0392682289b",
+      "bytes": 1805
+    },
+    {
+      "file": "close-suite.mjs.txt",
+      "source": "/tmp/a220-r6-close-suite.mjs",
+      "sha256": "21888899521eedd68be4cc111e5c07e523eea0efcc446e557a970fed888573d1",
+      "bytes": 11885
+    },
+    {
+      "file": "readonly-attempts.json",
+      "source": "root bounded projection of private failures",
+      "sha256": "9efcf0e045f4b21c6e3c2804053d56e22a1fbf7124c27f2baf9a9fee012796f3",
+      "bytes": 469
+    }
+  ],
+  "privateExcluded": [
+    "owner/claim/raw ledger/ACK",
+    "raw A196 marker and private recovery inputs",
+    "raw business rows/identity hashes",
+    "runtime passwords",
+    "full private artifact copies"
+  ],
+  "originalRun": "554e500eaa3b48348f084105176db0b7"
+}

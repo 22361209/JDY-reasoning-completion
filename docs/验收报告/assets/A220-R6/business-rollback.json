@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "mode": "rollback",
+  "runId": "554e500eaa3b48348f084105176db0b7",
+  "bindingSha": "11f049ef3f2b19e1c5a82ed55cbca42205c29f925087b2ff3d0148c37a252134",
+  "reviewSha": "394171ed5b631bbc4b2c77ea272874eb4f604a0a26501a7606e2a405edcc19dd",
+  "programSha": "f6513daab44db8b5707634b644fc20097d4267eb6e3d456abda8a9d1d15c6f0e",
+  "snapshotSha": "3e03065cf051125d9bd8dd01f39f2bb482571ebda09494ec310700cc604d0d86",
+  "queriesSha": "98ff82c17a624aef6d8ae7103f7a8398a07e8f19980c51b1c80c7a6f1b637ac1",
+  "sqlBytes": 118910,
+  "deletedRows": 13,
+  "independentReadbackMatches": true,
+  "protectedTables": 105,
+  "protectedSequences": 7,
+  "afterSha": "cb3c82fc8552ec1f8e326f37e25bf0575c250c6bbc92066856e8c9391e2180ea",
+  "canonicalRetained": true,
+  "checkedAt": "2026-10-06T02:16:39.603Z"
+}

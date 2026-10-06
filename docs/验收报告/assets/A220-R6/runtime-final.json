@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "expectedFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+  "observations": {
+    "backendHealth": {
+      "status": 200
+    },
+    "backendIdentity": {
+      "status": 200,
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    "frontendIdentity": {
+      "status": 200,
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    "frontendPage": {
+      "status": 200
+    }
+  },
+  "listeners": {
+    "8080": {
+      "pid": 8707,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend"
+    },
+    "5173": {
+      "pid": 9005,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend"
+    }
+  },
+  "restarted": false,
+  "checkedAt": "2026-10-06T02:19:43.868663+00:00"
+}

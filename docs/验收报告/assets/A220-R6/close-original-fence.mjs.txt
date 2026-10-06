@@ -1,0 +1,10 @@
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {C,verifyClaim,save,need} from './a220-r6-context.mjs';
+try{
+ const c=await verifyClaim();const {manageRegressionRequestFence}=await import(pathToFileURL(path.join(C.root,'scripts/helpers/regression-auth.mjs')));
+ const response=await manageRegressionRequestFence('http://127.0.0.1:8080',{userId:c.owner.userId,username:c.owner.username,generation:c.owner.requestFenceGeneration},'CLOSE_AND_DRAIN',c.claim.token);
+ need(response.state==='CLOSED'&&response.activeCount===0,'FENCE_NOT_CLOSED');await verifyClaim();
+ const evidence={ok:true,runId:C.run,userId:c.owner.userId,generation:c.owner.requestFenceGeneration,claimEpoch:c.claim.epoch,response,checkedAt:new Date().toISOString(),scope:'exact original suite generation; no login/open/new identity'};
+ save('/tmp/a220-r6-control-01/parent-fence-safe.json',evidence);process.stdout.write(JSON.stringify(evidence)+'\n');
+}catch(e){try{save('/tmp/a220-r6-control-01/fence-failure-private.json',{message:e.message,stack:e.stack});}catch{}process.stdout.write('{"ok":false,"code":"FENCE_CLOSE_FAILED_PRIVATE_DIAGNOSTICS"}\n');process.exitCode=1;}

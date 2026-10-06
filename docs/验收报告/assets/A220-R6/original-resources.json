@@ -1,0 +1,8 @@
+{
+  "ok": true,
+  "baselineSha256": "fcd903261cb63dcaec2dbd31e98e396695ed5b04569d33576ae6bda1edde6adf",
+  "originalContainersUnchanged": 8,
+  "originalVolumesUnchanged": 11,
+  "daemonMatches": true,
+  "unexpectedContainers": 0
+}

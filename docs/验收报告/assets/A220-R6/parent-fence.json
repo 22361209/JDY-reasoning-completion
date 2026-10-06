@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "runId": "554e500eaa3b48348f084105176db0b7",
+  "userId": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+  "generation": 1172,
+  "claimEpoch": 1,
+  "response": {
+    "state": "CLOSED",
+    "activeCount": 0
+  },
+  "checkedAt": "2026-10-06T02:06:29.271Z",
+  "scope": "exact original suite generation; no login/open/new identity"
+}

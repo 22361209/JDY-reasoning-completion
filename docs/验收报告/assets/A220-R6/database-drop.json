@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "runId": "554e500eaa3b48348f084105176db0b7",
+  "database": "jdy_a196_fresh_82bd86548147",
+  "oid": "1561147",
+  "programSha": "00d14e749c58987fadec4c16326cef84d30568b3d6ba6c5298af3c9728bb8426",
+  "reviewSha": "3e5587336b991fcf7992d51effb0c8bcf1b9c278147149fd65b0ca0023d47bfa",
+  "a200ReceiptSha": "ac70e396b315a13adbdf5deabe08c777dbe6f4111e093235883fd071ef426fe6",
+  "dropAttempts": 1,
+  "receiptConfirmed": true,
+  "nameCount": 0,
+  "oidCount": 0,
+  "connections": 0,
+  "originalSessionCounts": {
+    "active": 0,
+    "scopes": 0
+  },
+  "redisCounts": [
+    0,
+    0
+  ],
+  "redisWrites": 0,
+  "otherDatabasesUnchanged": true,
+  "originalHealthUncertain": true,
+  "originalMigrationResult": "FAIL remains",
+  "afterSha": "b2886666e234af26f0d55ee6d6d4ffd4b5f83c02eb0c6e630c2a159fcae622ae",
+  "canonicalRetained": true,
+  "checkedAt": "2026-10-06T02:17:04.776Z"
+}
