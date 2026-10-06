@@ -1,0 +1,32 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: JDY_GUARD_CONTRACT_STAGE {"stage":"child-start","elapsedMs":2}
+JDY_GUARD_CONTRACT_STAGE {"stage":"auth-ready","elapsedMs":13}
+JDY_GUARD_CONTRACT_STAGE {"stage":"guard-import-start","elapsedMs":13}
+JDY_GUARD_CONTRACT_STAGE {"stage":"guard-ready","elapsedMs":1285}
+JDY_GUARD_CONTRACT_STAGE {"stage":"descriptor-cases-start","elapsedMs":3126}
+file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/[eval1]:185
+    if (!rejected) throw new Error("descriptor mutation was admitted: " + label);
+                         ^
+
+Error: descriptor mutation was admitted: writeSync:3
+    at requireGuardRejection (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/[eval1]:185:26)
+    at async file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/[eval1]:218:7
+
+Node.js v26.5.1
+
+
+1 !== 0
+
+    at file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/regression-child-process-guard-contract.mjs:1399:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.5.1

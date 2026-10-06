@@ -1,0 +1,28 @@
+{
+  "label": "guard-02",
+  "command": [
+    "node",
+    "scripts/regression-child-process-guard-contract.mjs"
+  ],
+  "head": "77f91bb4d4bac69d6e5cb40f23641c75ef8aa9c9",
+  "startedAt": "2026-10-06T03:49:30.929351+00:00",
+  "completedAt": "2026-10-06T03:49:41.162912+00:00",
+  "seconds": 10.234,
+  "exitCode": 0,
+  "pinsBefore": {
+    "scripts/helpers/regression-child-process-guard.mjs": "f7ed04ec1a499e89b32d8cd1bd6619a138807ecf0623e2ba4cc5ac9d8a147c27",
+    "scripts/helpers/regression-auth.mjs": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+    "scripts/regression-child-process-guard-contract.mjs": "80e9b4b677192703b20651936c6ffc415aced0b016cde1fe4e8f84e5f39781b9",
+    "scripts/tests/a220-protected-descriptor.test.mjs": "5f47bdc2b63c70018b21c6f83067057a285ec88c0ef986e18dd15a087cfb7382",
+    "scripts/tests/a220-readonly-integrity.test.mjs": "fe9a6026604493df8c3a79c49f7c37f756d1c5c5395031c346856c591b103ebd"
+  },
+  "pinsAfter": {
+    "scripts/helpers/regression-child-process-guard.mjs": "f7ed04ec1a499e89b32d8cd1bd6619a138807ecf0623e2ba4cc5ac9d8a147c27",
+    "scripts/helpers/regression-auth.mjs": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+    "scripts/regression-child-process-guard-contract.mjs": "80e9b4b677192703b20651936c6ffc415aced0b016cde1fe4e8f84e5f39781b9",
+    "scripts/tests/a220-protected-descriptor.test.mjs": "5f47bdc2b63c70018b21c6f83067057a285ec88c0ef986e18dd15a087cfb7382",
+    "scripts/tests/a220-readonly-integrity.test.mjs": "fe9a6026604493df8c3a79c49f7c37f756d1c5c5395031c346856c591b103ebd"
+  },
+  "pinsUnchanged": true,
+  "logSha256": "c2e12b12637326e416f5e2c3e43e39e8fe07ef4f4d96d28ee7ba55468fe32648"
+}

@@ -1,0 +1,52 @@
+{
+  "kind": "native-special-fd-identities",
+  "code": 0,
+  "records": [
+    {
+      "fd": 0,
+      "dev": "1778824320",
+      "ino": "336",
+      "mode": "8630",
+      "file": false,
+      "socket": false,
+      "fifo": false
+    },
+    {
+      "fd": 1,
+      "dev": "-1",
+      "ino": "2324593",
+      "mode": "49590",
+      "file": false,
+      "socket": true,
+      "fifo": false
+    },
+    {
+      "fd": 2,
+      "dev": "-1",
+      "ino": "2324594",
+      "mode": "49590",
+      "file": false,
+      "socket": true,
+      "fifo": false
+    },
+    {
+      "fd": 3,
+      "dev": "-1",
+      "ino": "2324595",
+      "mode": "49590",
+      "file": false,
+      "socket": true,
+      "fifo": false
+    },
+    {
+      "fd": 4,
+      "dev": "-1",
+      "ino": "2324596",
+      "mode": "49590",
+      "file": false,
+      "socket": true,
+      "fifo": false
+    }
+  ],
+  "error": ""
+}

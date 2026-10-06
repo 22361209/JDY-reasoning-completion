@@ -1,0 +1,13 @@
+import subprocess, time, json, hashlib, pathlib, datetime, sys, os
+root=pathlib.Path('/Users/linzhenyue/Projects/JDY 推理补完')
+label=sys.argv[1]; script=sys.argv[2]
+paths=['scripts/helpers/regression-child-process-guard.mjs','scripts/helpers/regression-auth.mjs','scripts/regression-child-process-guard-contract.mjs','scripts/tests/a220-protected-descriptor.test.mjs','scripts/tests/a220-readonly-integrity.test.mjs']
+def pins(): return {p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths}
+start=time.monotonic(); before=pins(); started=datetime.datetime.now(datetime.timezone.utc).isoformat(); head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+log=pathlib.Path('/tmp/a220-r9-'+label+'.log')
+with log.open('wb') as f:
+ os.chmod(log,0o600)
+ p=subprocess.run(['node',script],cwd=root,stdout=f,stderr=subprocess.STDOUT)
+result={'label':label,'command':['node',script],'head':head,'startedAt':started,'completedAt':datetime.datetime.now(datetime.timezone.utc).isoformat(),'seconds':round(time.monotonic()-start,3),'exitCode':p.returncode,'pinsBefore':before,'pinsAfter':pins(),'pinsUnchanged':before==pins(),'logSha256':hashlib.sha256(log.read_bytes()).hexdigest()}
+pathlib.Path('/tmp/a220-r9-'+label+'-result.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps(result));sys.exit(p.returncode)

@@ -1,0 +1,55 @@
+▶ A220-R9 protected descriptor boundary on native filesystem
+  ✔ preopened protected native closeSync rejects (0.571083ms)
+  ✔ preopened protected native writeSync rejects (0.116708ms)
+  ✔ preopened protected native ftruncateSync rejects (0.073417ms)
+  ✔ preopened protected native fchmodSync rejects (0.069833ms)
+  ✔ protected close rejects before native operation (0.185334ms)
+  ✔ protected closeSync rejects before native operation (0.0925ms)
+  ✔ protected write rejects before native operation (0.081084ms)
+  ✔ protected writeSync rejects before native operation (0.080291ms)
+  ✔ protected writev rejects before native operation (0.09925ms)
+  ✔ protected writevSync rejects before native operation (0.099792ms)
+  ✔ protected fchmod rejects before native operation (0.068084ms)
+  ✔ protected fchmodSync rejects before native operation (0.059458ms)
+  ✔ protected fchown rejects before native operation (0.0865ms)
+  ✔ protected fchownSync rejects before native operation (0.067583ms)
+  ✔ protected ftruncate rejects before native operation (0.07175ms)
+  ✔ protected ftruncateSync rejects before native operation (0.054375ms)
+  ✔ protected futimes rejects before native operation (0.06025ms)
+  ✔ protected futimesSync rejects before native operation (0.049542ms)
+  ✔ protected fsync rejects before native operation (0.055125ms)
+  ✔ protected fsyncSync rejects before native operation (0.056708ms)
+  ✔ protected fdatasync rejects before native operation (0.047958ms)
+  ✔ protected fdatasyncSync rejects before native operation (0.041917ms)
+  ✔ explicit control proof protects outside pathname; unknown inherited file/directory fail closed (0.088791ms)
+  ✔ descriptor aliases and hardlink through symlink cannot truncate before rejection (0.536417ms)
+  ✔ ordinary sync/callback opens support descriptor mutations and close (18.016166ms)
+  ✔ unknown fstat fault rejects; invalid/closed FDs retain native errors (0.556333ms)
+  ✔ same number new inode is not stale allow or deny authority (0.639917ms)
+  ✔ ordinary directory FD and unlinked ordinary FD remain owned and closable (3.973417ms)
+  ✔ stream FD options reject protected identity/accessors and support ordinary null path (1.998208ms)
+  ✔ ordinary FileHandle writes, syncs, directories, streams and close remain supported (7.894375ms)
+  ✔ FileHandle constructor, own fd and option-getter substitution cannot reach protected FD (0.685959ms)
+  ✔ FileHandle symbol slot drift across native reads/async chunks rejects (0.792875ms)
+  ✔ ESM wrappers remain immutable and do not expose raw registration authority (0.360584ms)
+✔ A220-R9 protected descriptor boundary on native filesystem (45.107334ms)
+ℹ production guard source sha256=bb72a9a7e335626668c72a566bf1ebe7ead533f77f7ae2d65cb57220f8d909e7
+▶ A220-R7 private readonly integrity with real production FS boundary
+  ✔ full before/after checks read every file readonly without reentering mutation boundary (110.271208ms)
+  ✔ same-inode equal-length content drift rejects and closes its opened descriptor (145.361667ms)
+  ✔ symlink replacement rejects (140.324833ms)
+  ✔ hardlink replacement rejects (144.350291ms)
+  ✔ inode-replacement replacement rejects (138.010458ms)
+  ✔ public mutation wrappers and protected write-open remain guarded (0.270833ms)
+  ✔ persist and capability write paths still cross the protected filesystem boundary (54.5495ms)
+  ✔ public exports do not expose raw filesystem capabilities (57.72875ms)
+✔ A220-R7 private readonly integrity with real production FS boundary (920.757291ms)
+ℹ production guard source sha256=bb72a9a7e335626668c72a566bf1ebe7ead533f77f7ae2d65cb57220f8d909e7
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 968.465083

@@ -1,6 +1,6 @@
 ---
-reportCount: 279
-reportFileListSha256: 69f086358db3e002f6d50c8ddb96f54ccc6b3cfe27f690a3c2550087438ea78e
+reportCount: 280
+reportFileListSha256: d28691daa130c0974b10e8436496f358946ab9b425ca627957f55a00b7553525
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 69f086358db3e002f6d50c8ddb96f54ccc6b3cfe27f690a3c255008743
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R9 受保护描述符边界验收](验收报告-A220-R9-受保护文件描述符边界-20261006.md)：原生FD与FileHandle保护、正常I/O及完整guard收尾通过。
 
 - [A220-R8 迁移健康检查验收](验收报告-A220-R8-A196迁移健康检查可靠性-20261006.md)：启动请求关闭后有界等待，两次真实迁移、幂等与完整清理通过。
 

@@ -1,0 +1,69 @@
+{
+  "purpose": "owned temporary fixture only; native FileHandle reachability, no guard installed",
+  "node": "v26.5.1",
+  "platform": "darwin",
+  "cases": [
+    {
+      "mode": "constructor",
+      "creationSucceeded": true,
+      "operations": [
+        {
+          "operation": "write",
+          "success": true,
+          "ordinaryBytes": "ordinary-seed",
+          "targetBytes": "Xrotected-fixture",
+          "ordinaryFDOpen": true,
+          "targetFDOpen": true
+        },
+        {
+          "operation": "truncate",
+          "success": true,
+          "ordinaryBytes": "ordinary-seed",
+          "targetBytes": "X",
+          "ordinaryFDOpen": true,
+          "targetFDOpen": true
+        },
+        {
+          "operation": "close",
+          "success": false,
+          "error": "this[kHandle].close is not a function",
+          "ordinaryBytes": "ordinary-seed",
+          "targetBytes": "X",
+          "ordinaryFDOpen": true,
+          "targetFDOpen": true
+        }
+      ]
+    },
+    {
+      "mode": "fd-override",
+      "creationSucceeded": true,
+      "operations": [
+        {
+          "operation": "write",
+          "success": true,
+          "ordinaryBytes": "ordinary-seed",
+          "targetBytes": "Xrotected-fixture",
+          "ordinaryFDOpen": true,
+          "targetFDOpen": true
+        },
+        {
+          "operation": "truncate",
+          "success": true,
+          "ordinaryBytes": "ordinary-seed",
+          "targetBytes": "X",
+          "ordinaryFDOpen": true,
+          "targetFDOpen": true
+        },
+        {
+          "operation": "close",
+          "success": true,
+          "ordinaryBytes": "ordinary-seed",
+          "targetBytes": "X",
+          "ordinaryFDOpen": false,
+          "targetFDOpen": true
+        }
+      ]
+    }
+  ],
+  "ownedFixtureRemoved": true
+}

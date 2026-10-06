@@ -1,0 +1,86 @@
+▶ A220-R9 protected descriptor boundary on native filesystem
+  ✔ preopened protected native closeSync rejects (0.534458ms)
+  ✔ preopened protected native writeSync rejects (0.107917ms)
+  ✔ preopened protected native ftruncateSync rejects (0.072625ms)
+  ✔ preopened protected native fchmodSync rejects (0.068375ms)
+  ✔ protected close rejects before native operation (0.17975ms)
+  ✔ protected closeSync rejects before native operation (0.092209ms)
+  ✔ protected write rejects before native operation (0.079083ms)
+  ✔ protected writeSync rejects before native operation (0.079667ms)
+  ✔ protected writev rejects before native operation (0.103875ms)
+  ✔ protected writevSync rejects before native operation (0.110042ms)
+  ✔ protected fchmod rejects before native operation (0.06875ms)
+  ✔ protected fchmodSync rejects before native operation (0.055959ms)
+  ✔ protected fchown rejects before native operation (0.101ms)
+  ✔ protected fchownSync rejects before native operation (0.066125ms)
+  ✔ protected ftruncate rejects before native operation (0.068583ms)
+  ✔ protected ftruncateSync rejects before native operation (0.074792ms)
+  ✔ protected futimes rejects before native operation (0.059916ms)
+  ✔ protected futimesSync rejects before native operation (0.049709ms)
+  ✔ protected fsync rejects before native operation (0.069416ms)
+  ✔ protected fsyncSync rejects before native operation (0.055875ms)
+  ✔ protected fdatasync rejects before native operation (0.055ms)
+  ✔ protected fdatasyncSync rejects before native operation (0.040125ms)
+  ✔ explicit control proof protects outside pathname; unknown inherited file/directory fail closed (0.077875ms)
+  ✔ descriptor aliases and hardlink through symlink cannot truncate before rejection (0.472541ms)
+  ✔ ordinary sync/callback opens support descriptor mutations and close (20.153291ms)
+  ✔ unknown fstat fault rejects; invalid/closed FDs retain native errors (1.024542ms)
+  ✔ same number new inode is not stale allow or deny authority (0.670333ms)
+  ✖ ordinary directory FD and unlinked ordinary FD remain owned and closable (0.1325ms)
+  ✔ stream FD options reject protected identity/accessors and support ordinary null path (2.295ms)
+  ✖ ordinary FileHandle writes, syncs, directories, streams and close remain supported (6.701541ms)
+  ✔ FileHandle constructor, own fd and option-getter substitution cannot reach protected FD (0.807875ms)
+  ✔ FileHandle symbol slot drift across native reads/async chunks rejects (0.77075ms)
+  ✔ ESM wrappers remain immutable and do not expose raw registration authority (0.30925ms)
+✖ A220-R9 protected descriptor boundary on native filesystem (42.155333ms)
+ℹ production guard source sha256=2540442123172f23313e2084a4e9deb5cd63437390e05ba9fd2b51488bd2d2a7
+▶ A220-R7 private readonly integrity with real production FS boundary
+  ✔ full before/after checks read every file readonly without reentering mutation boundary (113.988375ms)
+  ✔ same-inode equal-length content drift rejects and closes its opened descriptor (143.232167ms)
+  ✔ symlink replacement rejects (141.143541ms)
+  ✔ hardlink replacement rejects (143.651708ms)
+  ✔ inode-replacement replacement rejects (142.4165ms)
+  ✔ public mutation wrappers and protected write-open remain guarded (0.264708ms)
+  ✔ persist and capability write paths still cross the protected filesystem boundary (57.9785ms)
+  ✔ public exports do not expose raw filesystem capabilities (53.631417ms)
+✔ A220-R7 private readonly integrity with real production FS boundary (927.195834ms)
+ℹ production guard source sha256=2540442123172f23313e2084a4e9deb5cd63437390e05ba9fd2b51488bd2d2a7
+ℹ tests 43
+ℹ suites 0
+ℹ pass 40
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 973.066375
+
+✖ failing tests:
+
+test at scripts/tests/a220-protected-descriptor.test.mjs:158:11
+✖ ordinary directory FD and unlinked ordinary FD remain owned and closable (0.1325ms)
+  Error: regression child process guard rejected execution: filesystem openSync cannot mutate protected regression state
+      at fail (evalmachine.<anonymous>:2:17)
+      at Object.guardedFilesystemMutation (evalmachine.<anonymous>:281:11)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:159:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:158:11)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'REGRESSION_CHILD_PROCESS_GUARD_REJECTED'
+  }
+
+test at scripts/tests/a220-protected-descriptor.test.mjs:173:11
+✖ ordinary FileHandle writes, syncs, directories, streams and close remain supported (6.701541ms)
+  Error: regression child process guard rejected execution: filesystem open cannot mutate protected regression state
+      at fail (evalmachine.<anonymous>:2:17)
+      at Object.guardedFilesystemMutation (evalmachine.<anonymous>:281:11)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:179:31)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:173:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'REGRESSION_CHILD_PROCESS_GUARD_REJECTED'
+  }

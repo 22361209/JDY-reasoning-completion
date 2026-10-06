@@ -1,0 +1,17 @@
+{
+  "kind": "native-special-fd-number-versus-bigint",
+  "code": 0,
+  "result": {
+    "number": {
+      "dev": "18446744073709552000",
+      "ino": "2325100",
+      "mode": "49590"
+    },
+    "bigint": {
+      "dev": "-1",
+      "ino": "2325100",
+      "mode": "49590"
+    }
+  },
+  "error": ""
+}

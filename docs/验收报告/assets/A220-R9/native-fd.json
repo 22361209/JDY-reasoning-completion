@@ -1,0 +1,12 @@
+{
+  "kind": "A220-R9-native-descriptor-resolution",
+  "at": "2026-10-06T03:34:26.691Z",
+  "platform": "darwin",
+  "node": "v26.5.1",
+  "nativeRealpathIsDescriptorAlias": false,
+  "nativeRealpathIsFile": false,
+  "descriptorAndFileSameInode": true,
+  "nlink": 1,
+  "unlinkedDescriptorStillIdentifiable": true,
+  "unlinkedDescriptorRealpathStillAlias": false
+}

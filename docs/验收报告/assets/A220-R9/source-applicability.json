@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "at": "2026-10-06T03:51:25.182804+00:00",
+  "componentRun": "extended-after-02",
+  "componentGuardSha256": "bb72a9a7e335626668c72a566bf1ebe7ead533f77f7ae2d65cb57220f8d909e7",
+  "currentGuardSha256": "f7ed04ec1a499e89b32d8cd1bd6619a138807ecf0623e2ba4cc5ac9d8a147c27",
+  "boundaryRegionUnchanged": true,
+  "boundaryRegionSha256": "63aab2b7fb69f5eb113cc0367544da50d5652d8d4f629df2eb3d7cdc4e51d547",
+  "outsideRegionChange": "descriptorIdentity converts trusted fstat to bigint; covered by actual guard-02, not by the source-extracted component",
+  "unchangedFiles": [
+    {
+      "path": "scripts/helpers/regression-auth.mjs",
+      "sha256": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de"
+    },
+    {
+      "path": "scripts/tests/a220-protected-descriptor.test.mjs",
+      "sha256": "5f47bdc2b63c70018b21c6f83067057a285ec88c0ef986e18dd15a087cfb7382"
+    },
+    {
+      "path": "scripts/tests/a220-readonly-integrity.test.mjs",
+      "sha256": "fe9a6026604493df8c3a79c49f7c37f756d1c5c5395031c346856c591b103ebd"
+    },
+    {
+      "path": "scripts/regression-admin-credential-contract.mjs",
+      "sha256": "01aa4d62a0e1416a14d87ca39dee229f004d31fbb5c23546d535c68077bc4fa6"
+    },
+    {
+      "path": "scripts/helpers/regression-preflight.mjs",
+      "sha256": "1d1977c83184e081e64b9de93ed7b8fe676fb904936c44850da64e8a3eeb6c7f"
+    }
+  ]
+}

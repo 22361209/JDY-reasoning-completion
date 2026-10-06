@@ -1,0 +1,91 @@
+▶ A220-R9 protected descriptor boundary on native filesystem
+  ✖ preopened protected native closeSync rejects (0.621875ms)
+  ✖ preopened protected native writeSync rejects (0.137916ms)
+  ✖ preopened protected native ftruncateSync rejects (0.146458ms)
+  ✖ preopened protected native fchmodSync rejects (0.118917ms)
+✖ A220-R9 protected descriptor boundary on native filesystem (5.471667ms)
+ℹ production guard source sha256=9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 50.525584
+
+✖ failing tests:
+
+test at scripts/tests/a220-protected-descriptor.test.mjs:63:50
+✖ preopened protected native closeSync rejects (0.621875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (rejected).
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:66:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:63:50)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts/tests/a220-protected-descriptor.test.mjs:63:50
+✖ preopened protected native writeSync rejects (0.137916ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (rejected).
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:66:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:63:50)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts/tests/a220-protected-descriptor.test.mjs:63:50
+✖ preopened protected native ftruncateSync rejects (0.146458ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (rejected).
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:66:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:63:50)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts/tests/a220-protected-descriptor.test.mjs:63:50
+✖ preopened protected native fchmodSync rejects (0.118917ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (rejected).
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:66:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-protected-descriptor.test.mjs:63:50)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,26 @@
+▶ A220-R9 protected descriptor boundary on native filesystem
+  ✔ preopened protected native closeSync rejects (0.476542ms)
+  ✔ preopened protected native writeSync rejects (0.092834ms)
+  ✔ preopened protected native ftruncateSync rejects (0.062958ms)
+  ✔ preopened protected native fchmodSync rejects (0.071084ms)
+✔ A220-R9 protected descriptor boundary on native filesystem (5.094125ms)
+ℹ production guard source sha256=2c8da626fad5995495d53af2c29c0f68bd392f9e8efd07b58e36e19056b16102
+▶ A220-R7 private readonly integrity with real production FS boundary
+  ✔ full before/after checks read every file readonly without reentering mutation boundary (113.819375ms)
+  ✔ same-inode equal-length content drift rejects and closes its opened descriptor (143.292916ms)
+  ✔ symlink replacement rejects (144.405ms)
+  ✔ hardlink replacement rejects (147.12575ms)
+  ✔ inode-replacement replacement rejects (141.274125ms)
+  ✔ public mutation wrappers and protected write-open remain guarded (0.2595ms)
+  ✔ persist and capability write paths still cross the protected filesystem boundary (55.84975ms)
+  ✔ public exports do not expose raw filesystem capabilities (56.536291ms)
+✔ A220-R7 private readonly integrity with real production FS boundary (925.220333ms)
+ℹ production guard source sha256=2c8da626fad5995495d53af2c29c0f68bd392f9e8efd07b58e36e19056b16102
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 972.418834

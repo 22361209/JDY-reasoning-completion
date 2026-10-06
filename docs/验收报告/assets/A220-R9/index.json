@@ -1,0 +1,148 @@
+{
+  "taskId": "A220-R9",
+  "status": "PASS",
+  "executionHead": "77f91bb4d4bac69d6e5cb40f23641c75ef8aa9c9",
+  "generatedAt": "2026-10-06T03:53:03.837669+00:00",
+  "files": [
+    {
+      "file": "native-fd.json",
+      "source": "/private/tmp/a220-r9-native-fd.json",
+      "bytes": 359,
+      "sha256": "07e16ccce11186143f401adcc175d3e7d8e2fe22b63bb1899e6a32ae36abf101"
+    },
+    {
+      "file": "native-special-fd.json",
+      "source": "/private/tmp/a220-r9-special-fd.json",
+      "bytes": 881,
+      "sha256": "4a7f1b3ba386652215cde9db81154397b5e9f412dc012b27de2f45969393805f"
+    },
+    {
+      "file": "native-number-bigint.json",
+      "source": "/private/tmp/a220-r9-special-fd-number.json",
+      "bytes": 295,
+      "sha256": "d4fad9e76c6a020d363772f56bf1de77534290829a91fda4c9d67f9012d3a35f"
+    },
+    {
+      "file": "native-filehandle-reachability.json",
+      "source": "/private/tmp/a220-r9-filehandle-reachability.json",
+      "bytes": 1815,
+      "sha256": "de3f5fe2a625763959a259acf4381606dc7bac86888b60794cdc5b71172d3197"
+    },
+    {
+      "file": "descriptor-before.tap",
+      "source": "/private/tmp/a220-r9-descriptor-before.tap",
+      "bytes": 4950,
+      "sha256": "844ba07d8b5f32ca3254d513dbbd8f50790c7bb8aa16ed3cbc1c9feb180695d2"
+    },
+    {
+      "file": "initial-after.tap",
+      "source": "/private/tmp/a220-r9-initial-after.tap",
+      "bytes": 1497,
+      "sha256": "ab154414f425c2f6ac116d1f5b565cbbdcc8bcd12bbc011db11ce79d4c834479"
+    },
+    {
+      "file": "extended-after-01.tap",
+      "source": "/private/tmp/a220-r9-extended-after-01.tap",
+      "bytes": 6021,
+      "sha256": "99964abeff4fa7b6f41052546350157a05f4a5c70d76e53c7c4cf04002c548fa"
+    },
+    {
+      "file": "extended-after-02.tap",
+      "source": "/private/tmp/a220-r9-extended-after-02.tap",
+      "bytes": 3819,
+      "sha256": "b1f13683c6dae2898d5bd68f07e31850fdb7dae0437ec12e5198ff839dc9fb41"
+    },
+    {
+      "file": "guard-01.log",
+      "source": "/private/tmp/a220-r9-guard-01.log",
+      "bytes": 1240,
+      "sha256": "ae15f8a5f869f2c2b2c745e275fd7bdfdf594d8df26df71b34ab2b7c4f6f1ea2"
+    },
+    {
+      "file": "guard-01-result.json",
+      "source": "/private/tmp/a220-r9-guard-01-result.json",
+      "bytes": 1682,
+      "sha256": "026e72de24da7850c408ff992aa39e69f37b62de7a7939383f730fb8fd206b99"
+    },
+    {
+      "file": "guard-02.log",
+      "source": "/private/tmp/a220-r9-guard-02.log",
+      "bytes": 1888,
+      "sha256": "c2e12b12637326e416f5e2c3e43e39e8fe07ef4f4d96d28ee7ba55468fe32648"
+    },
+    {
+      "file": "guard-02-result.json",
+      "source": "/private/tmp/a220-r9-guard-02-result.json",
+      "bytes": 1683,
+      "sha256": "e248e2e4ae1ceebaa4ddf38ee90faacc1e01220802710e82b55708baac3827ec"
+    },
+    {
+      "file": "credential-01.log",
+      "source": "/private/tmp/a220-r9-credential-01.log",
+      "bytes": 170,
+      "sha256": "03f6b72f8cd29b0e9ba69226ee7e8ab7ed33a464497d1ecbd8431d3a4bca404c"
+    },
+    {
+      "file": "credential-01-result.json",
+      "source": "/private/tmp/a220-r9-credential-01-result.json",
+      "bytes": 1684,
+      "sha256": "d722a359ce69376ffa046abed57fcb565cd8d7dc8f71d9829ddbb696e7501b81"
+    },
+    {
+      "file": "runtime-final.json",
+      "source": "/private/tmp/a220-r9-runtime-final.json",
+      "bytes": 1200,
+      "sha256": "910e5a061c5c53278c53a4c3e3e69f0edb6569b5374732432cc8b4368e4e434b"
+    },
+    {
+      "file": "source-applicability.json",
+      "source": "/private/tmp/a220-r9-source-applicability.json",
+      "bytes": 1375,
+      "sha256": "af1dbdd7500bbb98bb2658c7639a37a5f30f5a0900612022d50844514dbc5277"
+    },
+    {
+      "file": "design.md",
+      "source": "/private/tmp/a220-r9-design.md",
+      "bytes": 7741,
+      "sha256": "c0d4162e6b46cf6ac7f4dc737f960b32d865b7cf3efa7f9ac1ce3d3decfddc20"
+    },
+    {
+      "file": "contract-plan.md",
+      "source": "/private/tmp/a220-r9-contract-plan.md",
+      "bytes": 13799,
+      "sha256": "282df4134c5f4d87ac0e6739a0ce5ea3261a0ba6e8f77ae0f0b4ba35a90a7b99"
+    },
+    {
+      "file": "code-review.md",
+      "source": "/private/tmp/a220-r9-code-review.md",
+      "bytes": 14331,
+      "sha256": "50979a024a59e2ea3adae5cabf0dbaf2e24f7b0199a5f7e8947aa3623f0b0223"
+    },
+    {
+      "file": "executed-wrapper.py.txt",
+      "source": "/private/tmp/a220-r9-run-contract.py",
+      "bytes": 1362,
+      "sha256": "f8f55b8e725f415e7ba285a1bb1fc0de0be4fa0f58c669137be330b8f2c51e7c"
+    },
+    {
+      "file": "executed-task.md",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md",
+      "bytes": 7600,
+      "sha256": "737ed54a5507795feded01acfd7dafad0eaa70c98ea3bd914ee88b34e3ba890e",
+      "sourceRevision": "77f91bb4d4bac69d6e5cb40f23641c75ef8aa9c9"
+    }
+  ],
+  "fullGateRuns": 0,
+  "componentEvidence": "33 descriptor and 8 readonly subtests plus 2 parent test cases; boundary range unchanged after bigint proof fix",
+  "actualGuardEvidence": "54 protected cases, 4 ordinary cases, real headless browser and HTTP, signed ledger/ACK close; auth page state modeled but real module writes actual FD3",
+  "privateExcluded": [
+    "runtime credentials",
+    "business data",
+    "private recovery records"
+  ],
+  "failuresPreserved": [
+    "old guard 4 native descriptor gaps plus parent failure",
+    "extended-01 ordinary directory fixture mistaken for protected ancestor",
+    "guard-01 native Number/bigint control identity mismatch"
+  ]
+}
