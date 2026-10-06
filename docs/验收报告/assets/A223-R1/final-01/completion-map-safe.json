@@ -1,0 +1,71 @@
+{
+  "taskId": "A223-R1",
+  "ok": true,
+  "kind": "Final conditional review prerequisites now fulfilled; package closure pending commit",
+  "checkedAt": "2026-10-06T15:13:41.844504+00:00",
+  "acceptedR3FinalCommit": "02b5cf3fb7109f60128074e627fc60f4a2c90672",
+  "actualFrozenHead": "42bc9ea2add93199fc4088f3583d3d5329525de9",
+  "actualParentRunId": "76b4252019334e28b9ed73d5b6bc745b",
+  "actualChildRunId": "18c7034ba76f4c3e98b818d0d68fba39",
+  "sourcePins": {
+    "scripts/a58-user-management-regression.mjs": "b2d545cdb828f8b1cc2f5efe48a3343f0eac5edf4ddf644f83c130c2958bbc02",
+    "scripts/helpers/a58-owned-user-fixture.mjs": "51cf534ec50867df013c3ff0c6708fc9424d4681f382669b62428f75930ff63d",
+    "scripts/a58-owned-user-fixture-contract.mjs": "2111ad29eb9dcf3c8e2596daedb360c8d7f238b23db691b8fa9a01f831f8e2cc"
+  },
+  "references": [
+    {
+      "path": "docs/验收报告/assets/A223-R1/checkpoint-01/old-recovery/result-safe.json",
+      "sha256": "39d730d43536100918d7de3567e86db27ae409dea912a009610c186d1418991e",
+      "bytes": 533
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R1/checkpoint-02/current-recovery/result-safe.json",
+      "sha256": "d56bbce2a2f28979354018be34f08f253554b0687940d83b178b78b23163fc3e",
+      "bytes": 569
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R1/checkpoint-03/reset-recovery/result-safe.json",
+      "sha256": "b7cae00852a431b82358eb626ea69facf55cddf49474adfcd899c3244239d7ab",
+      "bytes": 598
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R1/checkpoint-02/direct-contracts/owned-user-contract-result.json",
+      "sha256": "92aaefb4ce296f114a2c2e5ff50bfdfbd47764b6835bb14f3717d9e6cf7eeeec",
+      "bytes": 987
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R1/checkpoint-03/direct-contract/result-safe.json",
+      "sha256": "72a1c24af7e3656b079f3205f33cea4296f77d895e3db38edb63dae5d552bb67",
+      "bytes": 749
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R3/source-checkpoint-01/direct-build/direct-final-safe.json",
+      "sha256": "52dd38a8ebfcae06d64b54f0798fd1bec71b5f99380c92690f2f7b3f8c719caf",
+      "bytes": 654
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R3/final-01/actual-parent/closure-review.json",
+      "sha256": "85fb39ee72ca2e51c71146129f04ff5ac3a65f14bdb8da442a14d249644cde26",
+      "bytes": 2025
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R3/final-01/actual-child/result.json",
+      "sha256": "d35676b2e678db0295170fc826458948da07020f1380d4892e3b7b243c013ccf",
+      "bytes": 27171
+    },
+    {
+      "path": "docs/验收报告/assets/A223-R3/final-01/reviews/actual-final-review.md",
+      "sha256": "0be111a3050860ef40224de793139e63c90178aa6429275d7b7007fc5b3638a0",
+      "bytes": 10885
+    }
+  ],
+  "sourceApplicable": true,
+  "R3ActualIndependentReviewPassed": true,
+  "R3FinalCommitted": true,
+  "additionalR1Launches": 0,
+  "standardFullRunsUsed": 0,
+  "originalMainPackagesCompleted": 12,
+  "parentA220FullUsed": 1,
+  "parentA220FullAllowed": 1,
+  "boundary": "Same actual result adoption, no repeated business run. Old missing receipts, launcher01 static rejection, launcher02/03 actualFAIL, prior full50PASS/1FAIL/121unexecuted retained. Extra full proposal remains pending direct user authorization."
+}

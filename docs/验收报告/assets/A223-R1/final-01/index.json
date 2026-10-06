@@ -1,0 +1,20 @@
+{
+  "taskId": "A223-R1",
+  "kind": "Final adoption; immutable earlier evidence linked by hashes",
+  "createdAt": "2026-10-06T15:13:41.845312+00:00",
+  "count": 2,
+  "entries": [
+    {
+      "path": "completion-map-safe.json",
+      "originalPath": "/tmp/a223-r1-final-completion-map-safe.json",
+      "sha256": "88edc558a1652a0287ee9933289bd7a2863f887652b36076933c1250f370eb59",
+      "bytes": 3275
+    },
+    {
+      "path": "reviews/final-adoption-review.md",
+      "originalPath": "/tmp/a223-r1-final-adoption-review.md",
+      "sha256": "15e14337038647e7a2df2b9739b219d5557131283b62324dba23df9e9bdb746b",
+      "bytes": 8708
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "taskId": "A223-R1",
+  "ok": true,
+  "kind": "Final two-new-asset integrity and exact-secret check; prior accepted evidence hash applicability",
+  "checkedAt": "2026-10-06T15:14:46.090Z",
+  "indexedAssets": 2,
+  "indexSha256": "5920175a63e16bad3038f6b6227a40b2a925dd53b22ac5c02c2dd574317a0d4c",
+  "assetBytes": 11983,
+  "acceptedReferenceHashesMatch": 9,
+  "sensitiveFindings": [],
+  "acceptedR3Commit": "02b5cf3fb7109f60128074e627fc60f4a2c90672",
+  "boundary": "Private values handled only in memory. No repeated business run or scan of unchanged large prior asset sets. Full quota remains1; pending final transition is not authorized extra full."
+}

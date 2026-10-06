@@ -1,6 +1,6 @@
 ---
-reportCount: 292
-reportFileListSha256: ee0985de4022d6cec0e537958fc57f5466f091976805de8f80f1c5dfbce36279
+reportCount: 293
+reportFileListSha256: 38b7e2a4d0812d0d7164d89ddfeca7e484025cb7c3d37252be2e98386a4ef5df
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: ee0985de4022d6cec0e537958fc57f5466f091976805de8f80f1c5dfbc
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A223-R1 用户管理验证身份与阶段诊断最终验收](验收报告-A223-R1-用户管理验证身份与阶段诊断最终验收-20261006.md)：三次精确恢复和同源13断言/4图承接，准备关闭和A220交接，额外full仍待确认。
 
 - [A223-R3 密码重置成功响应完整读取](验收报告-A223-R3-密码重置成功响应完整读取-20261006.md)：13断言/4图实际全链及普通身份/父资源闭合通过，恢复R1收口。
 
