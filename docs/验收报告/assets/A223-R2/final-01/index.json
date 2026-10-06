@@ -1,0 +1,92 @@
+{
+  "taskId": "A223-R2",
+  "createdAt": "2026-10-06T14:25:42.078720+00:00",
+  "count": 14,
+  "entries": [
+    {
+      "path": "direct-contracts/admin-contract-process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/admin-contract-process.json",
+      "sha256": "1a9e4ed3dae1a24827f405ea477a2653a141230606d64492fc66f80ab76028c1",
+      "bytes": 157
+    },
+    {
+      "path": "direct-contracts/admin-contract-result.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/admin-contract-result.json",
+      "sha256": "267b5e7bc714611ee4b93fe2a539e623009487a031c44fac859a2b589c21f98d",
+      "bytes": 235
+    },
+    {
+      "path": "direct-contracts/admin-contract-terminal.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/admin-contract-terminal.json",
+      "sha256": "60822af39c703f5a34440b970faafd9796edc4b11565bb17a39a365c24d07332",
+      "bytes": 436
+    },
+    {
+      "path": "direct-contracts/artifact-contract-process.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/artifact-contract-process.json",
+      "sha256": "36ae0108559eee7ac907aedde4998dff2524a4a4f6db590d77402555dba15e0d",
+      "bytes": 156
+    },
+    {
+      "path": "direct-contracts/artifact-contract-result.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/artifact-contract-result.json",
+      "sha256": "a3301ee8fe771ae5f1ac550dd3a5ceed963004db8b8a48b75f45a5b7229de542",
+      "bytes": 560
+    },
+    {
+      "path": "direct-contracts/artifact-contract-terminal.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/artifact-contract-terminal.json",
+      "sha256": "77c6c3ce1db372dacbb626d1958dc6e682e5d4e34e19dd3529ef8ca534f6f817",
+      "bytes": 440
+    },
+    {
+      "path": "direct-contracts/executed-wrapper.py",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/executed-wrapper.py",
+      "sha256": "1de4f495cce01a72dfdce71fbea2bde25fa90c2926e24899dcdc7b524aa01695",
+      "bytes": 2953
+    },
+    {
+      "path": "direct-contracts/frozen-source.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/frozen-source.json",
+      "sha256": "6f9d89bed7651fc6b2ad3312c38f004f229bb07e22decd99e4f3c1c9e15f3e84",
+      "bytes": 146451
+    },
+    {
+      "path": "direct-contracts/result-safe.json",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a223-r2/direct-contracts-01/result-safe.json",
+      "sha256": "d09b8d14f676320f9418f71cdf2386a382e76c7cde3525020f7de309dc2945c1",
+      "bytes": 1230
+    },
+    {
+      "path": "direct-contracts/frozen-task.md",
+      "originalPath": "/Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md",
+      "sha256": "b2bc17a8c8f6c93e6170a86d8d5d4c639e7ebf0bcb0523476c3c9f11de349bc9",
+      "bytes": 4999
+    },
+    {
+      "path": "reviews/initial-diagnosis.md",
+      "originalPath": "/tmp/a223-r2-import-registration-diagnosis.md",
+      "sha256": "98a76db6b8f6cf8a97e4d17c8fde1780fbb5f38cc09d18f8fdb4ad6555ac2ca1",
+      "bytes": 9975
+    },
+    {
+      "path": "reviews/independent-final-review.md",
+      "originalPath": "/tmp/a223-r2-independent-review.md",
+      "sha256": "9f1f3d5b903919de2a64d406bb2c0e37ba8e5883830a834fb61ad8db6d1d7d24",
+      "bytes": 9541
+    },
+    {
+      "path": "reviews/predecessor-checkpoint-review.md",
+      "originalPath": "/tmp/a223-r1-checkpoint-final-review.md",
+      "sha256": "7702bc463fff821faf246094b848024b5f51d97863032d2af726c500e45dc54b",
+      "bytes": 4374
+    },
+    {
+      "path": "source-pins.json",
+      "originalPath": "actual current source hash projection",
+      "sha256": "e0d32a5b3d8a23df98494b3922f44dc905df54000fa46e86a827e5f93cfaa481",
+      "bytes": 1220
+    }
+  ],
+  "boundary": "Actual direct/offline contracts and exact source/review pins; no original/private rows, secrets or full/A58 result invented."
+}

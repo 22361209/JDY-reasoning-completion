@@ -6,7 +6,7 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createIsolatedAdminSessionFixture, loginAs, logout, captureRedisSessionForCookie,
   verifyRedisSessionReleased, captureUserSessionInvariant, logoutApiSession } from './helpers/regression-auth.mjs';
-import { regressionArtifactPayloadContainsSecret } from './helpers/regression-artifact-safety.mjs';
+import { regressionArtifactPayloadContainsSecret } from './helpers/regression-artifact-secret-detection.mjs';
 import { createA58OwnedUserFixture, createA58OperationTracker } from './helpers/a58-owned-user-fixture.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');

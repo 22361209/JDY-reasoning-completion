@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "scannedScripts": 172,
+  "mainCredentialScripts": 141,
+  "isolatedBackendExclusions": 7,
+  "adversarialCases": 266,
+  "a136AdversarialCases": 48,
+  "a58RestrictedNegativeCases": 16,
+  "auditedLocalDependencies": 23
+}

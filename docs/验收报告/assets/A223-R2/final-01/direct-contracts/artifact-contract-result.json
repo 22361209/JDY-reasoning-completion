@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "sharedPureDetectorIdentityVerified": true,
+  "originalSecretVariantSemanticsVerified": true,
+  "remediatedSecretArtifacts": 4,
+  "purgedOnIncompleteSidecar": 1,
+  "bestEffortCleanupVerified": true,
+  "classificationFailureCleanupVerified": true,
+  "unreadableDirectoryContinuationVerified": true,
+  "hardlinkContainmentVerified": true,
+  "digestBaselineVerified": true,
+  "persistedBaselineRoundTripVerified": true,
+  "rootIdentityEscapeBlocked": true,
+  "baselineDeletionFailClosedVerified": true,
+  "emptyDirectoryResidueVerified": true
+}

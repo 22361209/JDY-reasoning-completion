@@ -1,0 +1,8 @@
+{
+  "pid": 36986,
+  "command": [
+    "node",
+    "scripts/regression-artifact-safety-contract.mjs"
+  ],
+  "startedAt": "2026-10-06T14:22:55.784650+00:00"
+}

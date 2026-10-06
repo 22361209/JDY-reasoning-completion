@@ -1,0 +1,10 @@
+{
+  "label": "admin-contract",
+  "script": "scripts/regression-admin-credential-contract.mjs",
+  "exitCode": 0,
+  "finishedAt": "2026-10-06T14:22:57.178599+00:00",
+  "elapsedSeconds": 1.39549091598019,
+  "stdoutSha256": "a47366b410af7eed25e133b4799bc21692c4e89a6670050a409821af24a54bf0",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "privateLogs": "/tmp/a223-r2-direct-contracts-private-01"
+}

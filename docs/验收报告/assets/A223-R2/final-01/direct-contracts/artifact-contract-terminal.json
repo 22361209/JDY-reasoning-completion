@@ -1,0 +1,10 @@
+{
+  "label": "artifact-contract",
+  "script": "scripts/regression-artifact-safety-contract.mjs",
+  "exitCode": 0,
+  "finishedAt": "2026-10-06T14:22:57.178930+00:00",
+  "elapsedSeconds": 1.3942967919865623,
+  "stdoutSha256": "9e395185308dc7301efa262aba0277558fca58010284c1b050ab424f85ce236d",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "privateLogs": "/tmp/a223-r2-direct-contracts-private-01"
+}

@@ -1,0 +1,13 @@
+{
+  "taskId": "A223-R2",
+  "kind": "one final asset integrity and exact-secret scan",
+  "ok": true,
+  "checkedAt": "2026-10-06T14:28:43.301Z",
+  "indexedAssets": 14,
+  "assetBytes": 182727,
+  "indexSha256": "184177706a378339b8b49b35e90e942cb8c4cec0eac61a30c1f17f5143f06eb0",
+  "originalAssetHashesMatch": true,
+  "frozenTaskMatchesActualDirectGatePin": true,
+  "sensitiveFindings": [],
+  "boundary": "Private original credentials/hash inspected only in memory; task source matches the actual frozen direct-gate pin, while current task intentionally restores R1. No actual A58/full result asserted."
+}

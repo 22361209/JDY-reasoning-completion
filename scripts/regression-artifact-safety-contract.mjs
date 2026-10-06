@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import {
+  regressionArtifactPayloadContainsSecret,
   deserializeRegressionArtifactBaseline,
   persistRegressionArtifactBaseline,
   persistRegressionArtifactBaselineBackup,
@@ -18,6 +19,26 @@ import {
   serializeRegressionArtifactBaseline,
   snapshotRegressionArtifacts
 } from "./helpers/regression-artifact-safety.mjs";
+
+import { regressionArtifactPayloadContainsSecret as pureSecretDetector, secretVariants as pureSecretVariants } from "./helpers/regression-artifact-secret-detection.mjs";
+
+assert.equal(regressionArtifactPayloadContainsSecret, pureSecretDetector,
+  "parent artifact safety and manifest child must use the exact same detector function");
+const detectorSecret = "A223 R2 private:密钥/0001";
+const detectorVariants = [detectorSecret, Buffer.from(detectorSecret).toString("base64"),
+  Buffer.from(detectorSecret).toString("base64url"), encodeURIComponent(detectorSecret)];
+assert.deepEqual(pureSecretVariants(detectorSecret), [...new Set(detectorVariants)],
+  "the scanner and payload detector preserve all original secret variants");
+for (const variant of detectorVariants) {
+  assert(pureSecretDetector(`prefix ${variant} suffix`, { exactSecrets: [detectorSecret] }));
+  assert(pureSecretDetector(Buffer.from(variant), { password: detectorSecret }));
+}
+for (const payload of ["SESSION=artifact-contract-cookie-0001", "spring:session:sessions:expires:artifact-contract-cookie-0001",
+  "spring:session:expirations:1791000000000", 'sessionToken: "artifact-contract-token-0001"',
+  "Set-Cookie: SESSION=artifact-contract-cookie-0001; HttpOnly"]) assert(pureSecretDetector(payload));
+for (const payload of ['{"sessionTokenDigest":"' + "a".repeat(64) + '"}', "safe generated evidence", "short"]) {
+  assert.equal(pureSecretDetector(payload), false);
+}
 
 const workspaceRoot = path.resolve(import.meta.dirname, "..");
 const verificationRoot = path.join(workspaceRoot, "verification");
@@ -390,6 +411,8 @@ try {
 
   console.log(JSON.stringify({
     ok: true,
+    sharedPureDetectorIdentityVerified: true,
+    originalSecretVariantSemanticsVerified: true,
     remediatedSecretArtifacts: remediated.remediatedFiles.length
       + digestScan.remediatedFiles.length
       + symlinkScan.remediatedFiles.length

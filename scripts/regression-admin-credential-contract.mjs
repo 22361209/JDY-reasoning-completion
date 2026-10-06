@@ -911,6 +911,39 @@ for (const importer of ["scripts/a62-other-regression.mjs", "scripts/a196-other-
   assertA208Blocked("Ordinary session inspection retains exact reviewed importers", importer, a62SessionImport, "export");
   adversarialCases += 1;
 }
+// A223-R2 audits the real ordinary-user cleanup and pure output detector.
+const a58Entry = "scripts/a58-user-management-regression.mjs";
+const a58OwnedImport = 'import { createA58OwnedUserFixture } from "./helpers/a58-owned-user-fixture.mjs";';
+const a58DetectorImport = 'import { regressionArtifactPayloadContainsSecret } from "./helpers/regression-artifact-secret-detection.mjs";';
+assert.deepEqual(classify(a58Entry, await readFile(path.join(rootDir, a58Entry), "utf8")).violations, [],
+  "the complete A58 source retains the reviewed creator and ordinary-user boundaries");
+for (const importer of ["scripts/a58-other-regression.mjs", "scripts/a58-user-management-regression-copy.mjs", "scripts/unknown-a58-regression.mjs"]) {
+  for (const source of [a62SessionImport, a58OwnedImport, a58DetectorImport]) {
+    assertA208Blocked("A58 read/cleanup/pure detector imports are exact", importer, source,
+      source === a62SessionImport ? "export" : "audited static regression module set");
+    adversarialCases += 1;
+  }
+}
+for (const source of [
+  'export * from "./a58-owned-user-fixture.mjs";',
+  'export * from "./regression-artifact-secret-detection.mjs";'
+]) {
+  assertA208Blocked("another helper cannot forward A58 audited modules", "scripts/helpers/contract-a58-proxy.mjs", source,
+    "audited static regression module set");
+  adversarialCases += 1;
+}
+for (const source of [
+  'import { regressionArtifactPayloadContainsSecret } from "./helpers/regression-artifact-safety.mjs";',
+  'import { regressionArtifactPayloadContainsSecret } from "./helpers/regression-artifact-secret-detection.mjs?bypass";',
+  'import { createA58OwnedUserFixture } from "./helpers/a58-owned-user-fixture.mjs#bypass";',
+  'const detector = await import("./helpers/regression-artifact-secret-detection.mjs");',
+  'const detector = require("./helpers/regression-artifact-secret-detection.mjs");'
+]) {
+  assertA208Blocked("A58 still cannot load privileged, modified-path or runtime modules", a58Entry, source,
+    "audited static regression module set");
+  adversarialCases += 1;
+}
+
 const a119SnapshotEntry = "scripts/a119-account-set-switch-ui-regression.mjs";
 assert.deepEqual(classify(a119SnapshotEntry, await readFile(path.join(rootDir, a119SnapshotEntry), "utf8")).violations, [],
   "A119 snapshot aggregation must preserve the full entry credential boundary");
@@ -1067,6 +1100,14 @@ assert(!manifestResult.mainCredentialScripts.includes(a208EntryScript),
 assert(manifestResult.spawnedBackendExclusions.includes(a136EntryScript), "the actual A136 source must prove its isolated origin");
 assert(!manifestResult.mainCredentialScripts.includes(a136EntryScript), "the actual A136 source must not receive main-instance credentials");
 const auditedDependencySources = await loadAuditedRegressionLocalDependencySources(rootDir);
+const a58AuditedHelperPaths = ["scripts/helpers/a58-owned-user-fixture.mjs", "scripts/helpers/regression-artifact-secret-detection.mjs"];
+assert.deepEqual(auditedDependencySources.filter(({ script }) => a58AuditedHelperPaths.includes(script)).map(({ script }) => script).sort(),
+  [...a58AuditedHelperPaths].sort(), "both actual A58 helpers must be in the audited source closure");
+assert.deepEqual(classifyRunScopedAdminUsage(auditedDependencySources).violations, [],
+  "the complete real helper closure keeps all auth, import and child-process restrictions");
+assert(!auditedDependencySources.some(({ script }) => script === "scripts/helpers/regression-artifact-safety.mjs"),
+  "parent artifact restoration/deletion is not a manifest capability");
+
 const auditedA208Sources = auditedDependencySources.filter(({ script }) =>
   a208Helpers.some((helper) => script === `scripts/helpers/${helper}.mjs`));
 assert.deepEqual(auditedA208Sources.map(({ script }) => script).sort(),
@@ -1086,5 +1127,6 @@ console.log(JSON.stringify({
   isolatedBackendExclusions: manifestResult.spawnedBackendExclusions.length,
   adversarialCases,
   a136AdversarialCases,
+  a58RestrictedNegativeCases: 16,
   auditedLocalDependencies: auditedDependencySources.length
 }));

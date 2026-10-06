@@ -1,0 +1,15 @@
+{
+  "taskId": "A223-R2",
+  "pins": {
+    "scripts/a58-user-management-regression.mjs": "c1d035e1bcc1130a54c9d4028ad3dead4301356c8e250ddda70ad246b47d60ac",
+    "scripts/helpers/regression-artifact-safety.mjs": "5a31ec39a06bd9ae59f7fa4beedfad2869729aa0a3877a8ee12226f6b934f6f5",
+    "scripts/helpers/regression-artifact-secret-detection.mjs": "22ac4e14a9b9927d0b33ba5f186d83c40ce316d0a6b83c8f2a0fae3f3d7e8676",
+    "scripts/helpers/regression-preflight.mjs": "c1aca5da7dbfcaf7b0e9f73b3b95f0598e74a2dcaaeafb969bcde10fa4f86e47",
+    "scripts/regression-admin-credential-contract.mjs": "6ff9d9ee092b5e3a35084172526ce5686f19466d55447da64e51ad3442c63698",
+    "scripts/regression-artifact-safety-contract.mjs": "75087d9d0be6a3fb7d150a2cde3b3bc6f810f215dcf80ba7976bb630a01298bd",
+    "scripts/helpers/a58-owned-user-fixture.mjs": "23278f335bc5ed416f1b6effa252857de6e5b9f74d3f41ceffd110264145b2f5",
+    "scripts/helpers/regression-auth.mjs": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+    "scripts/run-regression-tier.mjs": "4ef2e291f0b20df394bb74c92fa922f456f03d49c840d78095914983750b7d89",
+    "config/regression-manifest.json": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e"
+  }
+}

@@ -54,6 +54,8 @@ const isProhibitedDynamicExecutionModule = (specifier) => (
   prohibitedDynamicExecutionModules.has(String(specifier || "").replace(/^node:/, ""))
 );
 const approvedRegressionLocalModulePaths = new Set([
+  "scripts/helpers/a58-owned-user-fixture.mjs",
+  "scripts/helpers/regression-artifact-secret-detection.mjs",
   "scripts/helpers/a119-owned-account-snapshot.mjs",
   "frontend/node_modules/typescript/lib/typescript.js",
   "scripts/helpers/a126-fixture-cleanup.mjs",
@@ -79,6 +81,10 @@ const approvedRegressionLocalModulePaths = new Set([
   "scripts/validate-regression-manifest.mjs"
 ]);
 const restrictedRegressionLocalModuleImporters = new Map([
+  ["scripts/helpers/a58-owned-user-fixture.mjs", new Set(["scripts/a58-user-management-regression.mjs"])],
+  ["scripts/helpers/regression-artifact-secret-detection.mjs", new Set([
+    "scripts/a58-user-management-regression.mjs", "scripts/helpers/regression-artifact-safety.mjs"
+  ])],
   ["scripts/helpers/regression-health-request.mjs", new Set([
     "scripts/a196-password-migration-regression.mjs"
   ])],
@@ -162,6 +168,7 @@ const regressionAuthAllowedManifestExports = new Set([
 ]);
 const regressionAuthRestrictedManifestExports = new Map([
   ["captureUserSessionInvariant", new Set([
+    "scripts/a58-user-management-regression.mjs",
     "scripts/a62-user-unlock-regression.mjs",
     "scripts/a196-password-security-regression.mjs"
   ])]
