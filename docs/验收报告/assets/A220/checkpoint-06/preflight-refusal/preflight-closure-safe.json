@@ -1,0 +1,30 @@
+{
+  "taskId": "A220",
+  "phase": "runtime-fingerprint-preflight-rejection",
+  "observedAt": "2026-10-06T07:16:47.583741+00:00",
+  "baseHead": "9fd582a411c618a91116fc683b90a16032628600",
+  "planSha256": "58fd2f9af2a4555badf20c1f501e4821b0b2e15ab347654dedfcd95890514f91",
+  "parentPid": 57561,
+  "parentPIDAbsent": true,
+  "parentRunId": null,
+  "formalParentPublished": false,
+  "exitCode": 1,
+  "elapsedSeconds": 50.000904,
+  "scriptsPlanned": [
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "executedBusinessScripts": 0,
+  "diagnosticEvents": 0,
+  "latestPresent": false,
+  "canonicalLockAbsent": true,
+  "unchangedFrozenInputs": true,
+  "runtimeBeforeAfterPreserved": true,
+  "stderrExact": "Regression preflight failed: Regression backend was not built from the current workspace: running=2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726, expected=2df54ed2362a9aa488a387476ffd1ef7f5e91dd2ad212986c4807b6293c5e887",
+  "stderrSha256": "ca38ff741fe9c2509818d3f3840dfadb86d0c0e719aa92002a38220dbf667cba",
+  "stdoutBytes": 0,
+  "safeToContinue": true,
+  "allPassed": false,
+  "correctiveAction": "Restart registered A207 applications through the project isolated launcher after identity checks; preserve exact Docker/container/volume identity, bind new application PIDs/fingerprint, then use a distinct attempt. Preserve source and old failure; no full consumed.",
+  "boundary": "Failure in runtime fingerprint check before readSharedRegressionBaseline and business children. Parent ledger/recovery branch released canonical without reported errors. No formal parent or standard ten-closure report exists. Neither A217 nor A218 executed; do not assign business PASS/FAIL."
+}

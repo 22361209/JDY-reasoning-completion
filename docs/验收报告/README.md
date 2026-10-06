@@ -1,6 +1,6 @@
 ---
-reportCount: 285
-reportFileListSha256: 8aaaf6f941752c7033f85148cda1fa1fe68ec0cead019e35bc089c15e460954d
+reportCount: 286
+reportFileListSha256: a078df10fdd6933ca456be62d35a74a05c8c4864e94c553f7f4caf657072deb2
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 8aaaf6f941752c7033f85148cda1fa1fe68ec0cead019e35bc089c15e4
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220 来源投影隔离合同与区域续验检查点](验收报告-A220-来源投影隔离合同与区域续验检查点-20261006.md)：必要95/97；修后隔离及A140待验，7/10提交预算汇报，full0/1。
 
 - [A220 产品入库来源数量与续跑检查点](验收报告-A220-产品入库来源数量与续跑检查点-20261006.md)：必要88/97；A151补验通过，A217投影字段窄修5/5，余9与最终full待验。
 

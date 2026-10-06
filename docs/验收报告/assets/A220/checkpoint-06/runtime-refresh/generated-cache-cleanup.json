@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "reason": "Project isolated application launcher generated untracked Python bytecode; retained exact new bytes privately and removed only that invocation-owned file. Source unchanged; restart not repeated.",
+  "files": [
+    {
+      "path": "scripts/__pycache__/erp-isolated-runtime.cpython-311.pyc",
+      "sha256": "b8895478ac137cded8209ba900f9bebd273ecac3be33e90f2b91ada3852d52a7",
+      "bytes": 48631,
+      "createdInRestartWindow": true
+    }
+  ]
+}

@@ -168,7 +168,8 @@ class TenantSalesChainIsolationTest {
         assertQuoteSelectable("A119 账套A销售物料", quoteNoA);
         var orderNoA = saveAndAuditOrder(new BigDecimal("6"), quoteNoA);
         assertQuoteConsumed();
-        assertOrderSelectableStock("A119 账套A销售物料", orderNoA, "20.0000", "0.0000", "20.0000");
+        assertOrderSelectable("A119 账套A销售物料", orderNoA, "6.0000");
+        assertOrderDetailStock(orderNoA, "20.0000", "0.0000", "20.0000");
         var noticeNoA = saveAndAuditDeliveryNotice(new BigDecimal("4"), orderNoA);
         assertExactLifecycle(
             jdbcTemplate,
@@ -214,7 +215,8 @@ class TenantSalesChainIsolationTest {
         var quoteNoB = saveAndAuditQuote("A119 账套B报价");
         assertQuoteSelectable("A119 账套B销售物料", quoteNoB);
         var orderNoB = saveAndAuditOrder(new BigDecimal("2"), quoteNoB);
-        assertOrderSelectableStock("A119 账套B销售物料", orderNoB, "7.0000", "0.0000", "7.0000");
+        assertOrderSelectable("A119 账套B销售物料", orderNoB, "2.0000");
+        assertOrderDetailStock(orderNoB, "7.0000", "0.0000", "7.0000");
         var noticeNoB = saveAndAuditDeliveryNotice(new BigDecimal("2"), orderNoB);
         assertExactLifecycle(
             jdbcTemplate,
@@ -713,16 +715,15 @@ class TenantSalesChainIsolationTest {
         assertThat(linesOf(salesQuoteAppService.selectableLines(CUSTOMER_CODE))).isEmpty();
     }
 
-    private void assertOrderSelectableStock(String productName, String orderNo, String onHand, String reserved, String available) {
+    private void assertOrderSelectable(String productName, String orderNo, String remainingQty) {
         var lines = linesOf(salesOrderAppService.selectableLines(CUSTOMER_CODE));
         assertThat(lines)
             .singleElement()
             .satisfies(row -> {
                 assertThat(row.get("billNo")).isEqualTo(orderNo);
                 assertThat(row.get("productName")).isEqualTo(productName);
-                assertDecimal(row.get("stockOnHand"), onHand);
-                assertDecimal(row.get("stockReserved"), reserved);
-                assertDecimal(row.get("stockAvailable"), available);
+                assertDecimal(row.get("remainingQty"), remainingQty);
+                assertThat(row).doesNotContainKeys("ownerName", "stockOnHand", "stockReserved", "stockAvailable", "stockInTransit");
             });
     }
 

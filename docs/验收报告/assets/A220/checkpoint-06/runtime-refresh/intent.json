@@ -1,0 +1,24 @@
+{
+  "taskId": "A220",
+  "startedAt": "2026-10-06T07:18:03.176642+00:00",
+  "baseHead": "9fd582a411c618a91116fc683b90a16032628600",
+  "wrapperSha256": "1654f109d7dc4e58a90fef47ee1a31c1c3efb3295dadefc3818c553c03acf8f4",
+  "planSha256": "58fd2f9af2a4555badf20c1f501e4821b0b2e15ab347654dedfcd95890514f91",
+  "oldApplicationStateSha256": "8f9cc1201fd0bf04d63a4a8954901c1d41e467fe3510262d0233a4a7343ccafc",
+  "isolatedRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "oldFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+  "expectedNewFingerprint": "2df54ed2362a9aa488a387476ffd1ef7f5e91dd2ad212986c4807b6293c5e887",
+  "commands": [
+    [
+      "bash",
+      "scripts/dev-down.sh",
+      "--isolated"
+    ],
+    [
+      "bash",
+      "scripts/dev-up.sh",
+      "--isolated"
+    ]
+  ],
+  "boundary": "Only registered A207 applications restart. Existing Docker instances, mounted volumes and original business data remain protected. No automatic restart retry."
+}

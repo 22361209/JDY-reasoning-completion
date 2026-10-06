@@ -1,0 +1,55 @@
+{
+  "taskId": "A220",
+  "batchId": "05d",
+  "runId": "28639dd92a1a4ba98b1a7c9031090380",
+  "planSha256": "08ad39a85eb829b78e2ac88cbb855246bd08a4dd7e5727f0c3e3bc820b74c8d2",
+  "baseHead": "9fd582a411c618a91116fc683b90a16032628600",
+  "checkedAt": "2026-10-06T07:32:20.458659+00:00",
+  "parentResultPath": "verification/regression-tier-area-production-selected-2-b5f767b6f2b820ef-latest.json",
+  "parentResultSHA": "941e6ee6e591611253278f780cf891937ffb45290255131d9e8d956a1fbee507",
+  "wrapperExitCode": 0,
+  "elapsedSeconds": 384.842879,
+  "expected": 2,
+  "passed": [
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "failed": [],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a218-task-net-material-demand-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": true,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

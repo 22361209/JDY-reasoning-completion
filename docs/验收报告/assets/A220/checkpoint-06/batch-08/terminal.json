@@ -1,0 +1,36 @@
+{
+  "taskId": "A220",
+  "batchId": "08",
+  "baseHead": "9fd582a411c618a91116fc683b90a16032628600",
+  "planSha256": "08ad39a85eb829b78e2ac88cbb855246bd08a4dd7e5727f0c3e3bc820b74c8d2",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:system",
+    "--only",
+    "scripts/a119-account-set-switch-ui-regression.mjs",
+    "--only",
+    "scripts/a119-full-isolation-regression.mjs",
+    "--only",
+    "scripts/a140-employee-financial-account-regression.mjs"
+  ],
+  "count": 3,
+  "scripts": [
+    "scripts/a119-account-set-switch-ui-regression.mjs",
+    "scripts/a119-full-isolation-regression.mjs",
+    "scripts/a140-employee-financial-account-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T07:43:35.030160+00:00",
+  "wrapperSha": "a4ed106d7d16d8c74ee2a390e93a5246395af2726a61519c77b2d15340dbeb83",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-system-selected-3-ecf61f0f60bedf63-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan09-batch-08",
+  "noAutomaticRetryOrRecovery": true,
+  "parentPid": 15253,
+  "exitCode": 1,
+  "endedAt": "2026-10-06T07:47:08.268389+00:00",
+  "elapsedSeconds": 213.23744,
+  "processMetadataComplete": true
+}

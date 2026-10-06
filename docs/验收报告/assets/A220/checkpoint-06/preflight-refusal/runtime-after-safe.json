@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "originalContainersUnchanged": 8,
+  "originalVolumesUnchanged": 11,
+  "originalListenersUnchanged": true,
+  "originalFingerprintUnchanged": true,
+  "http": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "status": 200
+    }
+  ],
+  "checkedAt": "2026-10-06T07:13:51.549560+00:00"
+}

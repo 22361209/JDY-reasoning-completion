@@ -277,11 +277,19 @@ class TenantProductionChainIsolationTest {
         @SuppressWarnings("unchecked")
         var previewDocument = (Map<String, Object>) materialIssueAppService.previewFromTask(taskBillNo).get("document");
         assertThat(previewDocument)
-            .containsEntry("billNo", taskBillNo)
+            .containsOnlyKeys("sourceOrderNo", "billDate", "department")
             .containsEntry("sourceOrderNo", taskBillNo)
+            .containsEntry("department", DEPARTMENT_CODE);
+        assertThat(previewDocument.get("billDate"))
+            .isEqualTo(jdbcTemplate.queryForObject("SELECT to_char(CURRENT_DATE, 'YYYY-MM-DD')", String.class));
+
+        @SuppressWarnings("unchecked")
+        var taskDocument = (Map<String, Object>) productionTaskAppService.taskDetail(taskBillNo).get("document");
+        assertThat(taskDocument)
+            .containsEntry("billNo", taskBillNo)
             .containsEntry("planNo", planNo)
             .containsEntry("sourceKind", "PLAN_ROOT");
-        assertThat(previewDocument.get("planLineNo")).isEqualTo(1);
+        assertThat(taskDocument.get("planLineNo")).isEqualTo(1);
 
         var savedIssue = materialIssueAppService.saveDraft(new MaterialIssueAppService.IssueDraftRequest(
             null,

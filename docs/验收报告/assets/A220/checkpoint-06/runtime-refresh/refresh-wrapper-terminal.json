@@ -1,0 +1,9 @@
+{
+  "exitCode": 1,
+  "reason": "Postcheck refused scripts/__pycache__/ created during launcher; no source mutation",
+  "downUpCommandsExitCodes": [
+    0,
+    0
+  ],
+  "restartRepeated": false
+}

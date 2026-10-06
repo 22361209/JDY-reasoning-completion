@@ -1,0 +1,28 @@
+{
+  "taskId": "A220",
+  "batchId": "05d",
+  "baseHead": "9fd582a411c618a91116fc683b90a16032628600",
+  "planSha256": "08ad39a85eb829b78e2ac88cbb855246bd08a4dd7e5727f0c3e3bc820b74c8d2",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "area:production",
+    "--only",
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "--only",
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "count": 2,
+  "scripts": [
+    "scripts/a217-partial-completion-material-return-regression.mjs",
+    "scripts/a218-task-net-material-demand-regression.mjs"
+  ],
+  "startedAt": "2026-10-06T07:25:14.349216+00:00",
+  "wrapperSha": "a4ed106d7d16d8c74ee2a390e93a5246395af2726a61519c77b2d15340dbeb83",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-area-production-selected-2-b5f767b6f2b820ef-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-plan09-batch-05d",
+  "noAutomaticRetryOrRecovery": true
+}

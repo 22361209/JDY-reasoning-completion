@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T07:55:42.425927+00:00",
+  "indexedAssets": 107,
+  "totalCandidateFilesChecked": 113,
+  "sourceCopiesAndHashesVerified": true,
+  "derivedOriginalHashesVerified": true,
+  "coverage95UniqueVerified": true,
+  "originalIsolationFailurePreserved": true,
+  "newImages": 19,
+  "fixedOldPDFsExcluded": true,
+  "sensitiveFindings": 0,
+  "boundary": "Single new-checkpoint integrity and sensitive-text scan. Existing independent visual reviews retained. Test fix has static review only; targeted execution remains pending. Not final A220 acceptance."
+}

@@ -1,0 +1,55 @@
+{
+  "taskId": "A220",
+  "batchId": "06",
+  "runId": "c06dd05676a045f9ad897f00d41f6216",
+  "planSha256": "08ad39a85eb829b78e2ac88cbb855246bd08a4dd7e5727f0c3e3bc820b74c8d2",
+  "baseHead": "9fd582a411c618a91116fc683b90a16032628600",
+  "checkedAt": "2026-10-06T07:36:37.235298+00:00",
+  "parentResultPath": "verification/regression-tier-area-lifecycle-selected-2-feaa25b75f673933-latest.json",
+  "parentResultSHA": "37aa8ec8032fcc83052d67317a35a0251f2c2bec9a8fa71c53fcdf0203eddcb6",
+  "wrapperExitCode": 0,
+  "elapsedSeconds": 201.032399,
+  "expected": 2,
+  "passed": [
+    "scripts/a95-lifecycle-workbench-regression.mjs",
+    "scripts/a104-document-lock-regression.mjs"
+  ],
+  "failed": [],
+  "diagnosticObservations": [
+    {
+      "script": "scripts/a95-lifecycle-workbench-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    },
+    {
+      "script": "scripts/a104-document-lock-regression.mjs",
+      "rawChildStatus": 0,
+      "formalStatus": 0,
+      "outputReason": null,
+      "matchesFormalStatus": true
+    }
+  ],
+  "unexecuted": [],
+  "closureChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "safeToContinue": true,
+  "allPassed": true,
+  "unchangedFrozenInputs": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "strictCleanOptionEnabled": false,
+  "actualWorkingTreeCleanVerified": true,
+  "boundary": "This batch only; not full or main package acceptance. Original historical failures unchanged."
+}

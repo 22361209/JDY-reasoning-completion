@@ -1,0 +1,112 @@
+{
+  "sourcePath": "verification/a220/remaining-v9-batch-07/parent-result.json",
+  "sourceSha256": "c811f598025514e5a5b7e887ded7b5844f584dc293507a9400df0c1f32a9fa7b",
+  "script": "scripts/a39-core-document-pdf-regression.mjs",
+  "stdoutTailSha256": "3609c8d69f37d9d0450b0bd98610f772c29ba75e5762d8691f3d051bcc1dd65b",
+  "value": {
+    "batch": "20261006073817",
+    "generatedAt": "2026-10-06T07:38:24.347Z",
+    "expectedTotal": "124.30",
+    "pdfChecks": [
+      {
+        "name": "销售订单",
+        "documentType": "sales-order",
+        "billNo": "XSDD000703",
+        "pdfPath": "verification/a39-sales-order-print.pdf",
+        "pdfSize": 4467,
+        "checks": {
+          "contentType": "application/pdf",
+          "startsWithPdf": true,
+          "hasCatalog": true,
+          "hasChineseFont": true,
+          "hasTitle": true,
+          "hasBillNo": true,
+          "hasRemarks": true,
+          "hasTotalAmount": true
+        }
+      },
+      {
+        "name": "采购订单",
+        "documentType": "purchase-order",
+        "billNo": "CGDD000158",
+        "pdfPath": "verification/a39-purchase-order-print.pdf",
+        "pdfSize": 4471,
+        "checks": {
+          "contentType": "application/pdf",
+          "startsWithPdf": true,
+          "hasCatalog": true,
+          "hasChineseFont": true,
+          "hasTitle": true,
+          "hasBillNo": true,
+          "hasRemarks": true,
+          "hasTotalAmount": true
+        }
+      },
+      {
+        "name": "销售出库单",
+        "documentType": "sales-out",
+        "billNo": "XSCKD000336",
+        "pdfPath": "verification/a39-sales-out-print.pdf",
+        "pdfSize": 4607,
+        "checks": {
+          "contentType": "application/pdf",
+          "startsWithPdf": true,
+          "hasCatalog": true,
+          "hasChineseFont": true,
+          "hasTitle": true,
+          "hasBillNo": true,
+          "hasRemarks": true,
+          "hasTotalAmount": true
+        }
+      },
+      {
+        "name": "采购入库单",
+        "documentType": "purchase-in",
+        "billNo": "CGRK000202",
+        "pdfPath": "verification/a39-purchase-in-print.pdf",
+        "pdfSize": 4487,
+        "checks": {
+          "contentType": "application/pdf",
+          "startsWithPdf": true,
+          "hasCatalog": true,
+          "hasChineseFont": true,
+          "hasTitle": true,
+          "hasBillNo": true,
+          "hasRemarks": true,
+          "hasTotalAmount": true
+        }
+      }
+    ],
+    "frontendChecks": [
+      {
+        "name": "销售订单",
+        "billNo": "XSDD000703",
+        "rowCount": 3,
+        "total": "124.30",
+        "screenshot": "verification/playwright/a39-sales-order-pdf-print-20261006073817.png"
+      },
+      {
+        "name": "采购订单",
+        "billNo": "CGDD000158",
+        "rowCount": 3,
+        "total": "124.30",
+        "screenshot": "verification/playwright/a39-purchase-order-pdf-print-20261006073817.png"
+      },
+      {
+        "name": "销售出库单",
+        "billNo": "XSCKD000336",
+        "rowCount": 3,
+        "total": "124.30",
+        "screenshot": "verification/playwright/a39-sales-out-pdf-print-20261006073817.png"
+      },
+      {
+        "name": "采购入库单",
+        "billNo": "CGRK000202",
+        "rowCount": 3,
+        "total": "124.30",
+        "screenshot": "verification/playwright/a39-purchase-in-pdf-print-20261006073817.png"
+      }
+    ]
+  },
+  "boundary": "Exact complete JSON from current formal parent tail, not restored canonical JSON. PDF binaries were restored and are excluded; print screenshots prove the entry, not PDF rendering."
+}

@@ -1,0 +1,114 @@
+{
+  "sourcePath": "verification/a220/remaining-v9-batch-07/parent-result.json",
+  "sourceSha256": "c811f598025514e5a5b7e887ded7b5844f584dc293507a9400df0c1f32a9fa7b",
+  "script": "scripts/a38-document-pdf-output-regression.mjs",
+  "stdoutTailSha256": "4aff71f8fd868b68348294bc84150f16da140a8b6e3e2263f15ce2826c220814",
+  "value": {
+    "ok": true,
+    "runId": "9446e949-6620-480c-87b2-52364c327dfd",
+    "runToken": "9446E9496620",
+    "fixtureKey": "A38-9446E9496620",
+    "generatedAt": "2026-10-06T07:38:04.355Z",
+    "environment": {
+      "apiBase": "http://127.0.0.1:8080",
+      "frontendUrl": "http://127.0.0.1:5173/",
+      "accountSet": {
+        "id": "00000000-0000-0000-0000-000000000001",
+        "code": "BLD-TEST",
+        "schemaName": "public"
+      },
+      "actor": {
+        "id": "9cf799bc-ee01-4dad-9174-1683663aa2d4",
+        "username": "r_full_000000000000000000000000"
+      }
+    },
+    "order": {
+      "id": "3fda6221-7235-46b8-98e2-80d082b30e31",
+      "billNo": "XSDD000702",
+      "response": {
+        "id": "3fda6221-7235-46b8-98e2-80d082b30e31",
+        "billNo": "XSDD000702",
+        "totalAmount": 67.8,
+        "currency": "CNY"
+      },
+      "systemGenerated": true
+    },
+    "outputs": {
+      "pdfPath": "verification/a38-sales-order-print.pdf",
+      "pdfSize": 4631,
+      "screenshots": [
+        "verification/playwright/a38-sales-order-pdf-print-9446E9496620.png"
+      ]
+    },
+    "checks": {
+      "contentType": "application/pdf",
+      "startsWithPdf": true,
+      "hasCatalog": true,
+      "hasChineseFont": true,
+      "hasBillNo": true,
+      "hasRemarks": true,
+      "hasTotalAmount": true,
+      "uiToast": true,
+      "screenshotCount": 1
+    },
+    "snapshots": [
+      {
+        "phase": "after-create",
+        "sha256": "b60ff0526e7685fad3523b969767db02de1720af1a0963212181e509c80ed6ce",
+        "headerId": "3fda6221-7235-46b8-98e2-80d082b30e31",
+        "billNo": "XSDD000702",
+        "lineIds": [
+          "7a185d64-14bc-4490-864b-c689075aa9bf",
+          "76a297eb-730d-4482-92a0-0dee0ba48e7f",
+          "32e384d6-914d-47a7-9e5b-cf87f4486fa8"
+        ],
+        "lockCount": 0,
+        "relatedLogCount": 0
+      },
+      {
+        "phase": "after-pdf-ui-checks",
+        "sha256": "5501b994e55fd4ca6212511269d620a36b3d48c9a99e57cb4c9c90759f51f0c4",
+        "headerId": "3fda6221-7235-46b8-98e2-80d082b30e31",
+        "billNo": "XSDD000702",
+        "lineIds": [
+          "7a185d64-14bc-4490-864b-c689075aa9bf",
+          "76a297eb-730d-4482-92a0-0dee0ba48e7f",
+          "32e384d6-914d-47a7-9e5b-cf87f4486fa8"
+        ],
+        "lockCount": 1,
+        "relatedLogCount": 0
+      }
+    ],
+    "fault": {
+      "requested": null,
+      "reached": false,
+      "injected": false
+    },
+    "cleanup": {
+      "attempted": true,
+      "browserClosed": true,
+      "browserLogoutStatus": 200,
+      "apiLogoutStatus": 200,
+      "deleted": {
+        "lines": 3,
+        "locks": 1,
+        "headers": 1
+      },
+      "residue": {
+        "lines": 0,
+        "locks": 0,
+        "headers": 0,
+        "outboxEvents": 0,
+        "operationLogs": 0,
+        "salesOutLines": 0,
+        "salesOutHeaders": 0,
+        "deliveryNoticeLines": 0,
+        "inventoryTransactions": 0,
+        "salesOrderSourceLines": 0
+      },
+      "errors": []
+    },
+    "failure": null
+  },
+  "boundary": "Exact complete JSON from current formal parent tail, not restored canonical JSON. PDF binaries were restored and are excluded; print screenshots prove the entry, not PDF rendering."
+}

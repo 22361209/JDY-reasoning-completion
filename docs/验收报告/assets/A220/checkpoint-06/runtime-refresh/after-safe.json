@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T07:19:48.340137+00:00",
+  "containerCount": 8,
+  "volumeCount": 11,
+  "daemonContainersMountsVolumesUnchanged": true,
+  "listeners": [
+    {
+      "role": "backend",
+      "port": 8080,
+      "pid": 66436,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/backend"
+    },
+    {
+      "role": "frontend",
+      "port": 5173,
+      "pid": 66825,
+      "cwd": "/Users/linzhenyue/Projects/JDY 推理补完/frontend"
+    }
+  ],
+  "fingerprint": "2df54ed2362a9aa488a387476ffd1ef7f5e91dd2ad212986c4807b6293c5e887",
+  "http": [
+    {
+      "url": "http://127.0.0.1:8080/actuator/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:8080/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/system/health",
+      "status": 200
+    },
+    {
+      "url": "http://127.0.0.1:5173/",
+      "status": 200
+    }
+  ],
+  "applicationStateSha256": "ca229fedf368065b19c7fd5d7dcf8e8d2b77e6f24bab19872207b65f24e41763",
+  "isolatedRuntimeStateSha256": "38e9612503d5141378f4864e18819d5d246ec62621ef80a80704c15ef0ed0d3d",
+  "unchangedFrozenInputs": true,
+  "canonicalLockAbsent": true,
+  "refreshWrapperExitCode": 1,
+  "applicationRestartCommandsPassed": true,
+  "observationAfterGeneratedCacheRemoval": true,
+  "generatedCacheCleanupSha256": "4e74662a38db75ab40f74ea03161806eaebfa6fd91f867ff9c5d2067f9166a58",
+  "boundary": "Down/up commands succeeded once. Original wrapper postcheck refused generated untracked bytecode; preserved privately then removed only the newly generated cache. This is a fresh read-only final observation, not a restart retry or a rewrite of wrapper exit."
+}

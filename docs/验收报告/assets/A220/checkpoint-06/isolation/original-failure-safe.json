@@ -1,0 +1,125 @@
+{
+  "parentRunId": "9661f4ec33a443948d990ed06eec8ab7",
+  "state": "ORIGINAL_FAIL_PRESERVED",
+  "suites": [
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.application.AccountSetManagementServiceTest.xml",
+      "sourceSha256": "e3606c1bbb662911e3305f0d92b914c4aef1bd03b700d7c62a98d91e5c0d1e2a",
+      "sourceMtime": "2026-10-06T07:46:44.004593+00:00",
+      "suite": "com.jdy.erp.system.application.AccountSetManagementServiceTest",
+      "counts": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": []
+    },
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest.xml",
+      "sourceSha256": "0e233e3521d43556c2dafecf4f2f714d5747116bec04f437b763bf421f225805",
+      "sourceMtime": "2026-10-06T07:46:38.135334+00:00",
+      "suite": "com.jdy.erp.system.tenant.TenantMasterDataBomNumberingIsolationTest",
+      "counts": {
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": []
+    },
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantInventoryIsolationTest.xml",
+      "sourceSha256": "8ca05c54d22743a2a037130456205766374273110f79cb72a3cff4b239df518a",
+      "sourceMtime": "2026-10-06T07:46:06.142491+00:00",
+      "suite": "com.jdy.erp.system.tenant.TenantInventoryIsolationTest",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": []
+    },
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantSalesChainIsolationTest.xml",
+      "sourceSha256": "bb802a4a5136c1fba95702102fe96be93146cd7e6be5465ea0ea8df23028c26f",
+      "sourceMtime": "2026-10-06T07:46:18.649647+00:00",
+      "suite": "com.jdy.erp.system.tenant.TenantSalesChainIsolationTest",
+      "counts": {
+        "tests": 2,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": [
+        {
+          "name": "salesDocumentsSourceSelectionListsAndInventoryReadsAreTenantScoped",
+          "kind": "failure",
+          "type": "org.assertj.core.error.AssertJMultipleFailuresError",
+          "message": "\n[List check single element] (1 failure)\n-- failure 1 --\nExpecting actual not to be null\nat TenantSalesChainIsolationTest.assertDecimal(TenantSalesChainIsolationTest.java:812)"
+        }
+      ]
+    },
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest.xml",
+      "sourceSha256": "9e873bf1a7f11097f33827da68f259222d503482369af1a76f93b481684b2443",
+      "sourceMtime": "2026-10-06T07:46:22.090910+00:00",
+      "suite": "com.jdy.erp.system.tenant.TenantPurchaseChainIsolationTest",
+      "counts": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": []
+    },
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantProductionChainIsolationTest.xml",
+      "sourceSha256": "58cad4133eb141c116c0a1fa916e60dd773b13672a419865e1128a544b76499f",
+      "sourceMtime": "2026-10-06T07:46:32.768820+00:00",
+      "suite": "com.jdy.erp.system.tenant.TenantProductionChainIsolationTest",
+      "counts": {
+        "tests": 10,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": [
+        {
+          "name": "materialIssueDraftKeepsRequestedQtyAndShowsTaskContext",
+          "kind": "failure",
+          "type": "java.lang.AssertionError",
+          "message": "\nExpecting map:\n  {\"billDate\"=\"2026-10-06\", \"department\"=\"A119-PROD-DEPT\", \"sourceOrderNo\"=\"SCRW000001\"}\nto contain entries:\n  [\"billNo\"=\"SCRW000001\"]\nbut could not find the following map entries:\n  [\"billNo\"=\"SCRW000001\"]"
+        }
+      ]
+    },
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest.xml",
+      "sourceSha256": "fd693c686ee2ba006f2de46cccb5b768802612be70c63c4e667fb79913f41c2a",
+      "sourceMtime": "2026-10-06T07:46:15.815191+00:00",
+      "suite": "com.jdy.erp.system.tenant.TenantOutsourcingChainIsolationTest",
+      "counts": {
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": []
+    },
+    {
+      "sourcePath": "backend/target/surefire-reports/TEST-com.jdy.erp.system.tenant.TenantReportingIsolationTest.xml",
+      "sourceSha256": "47d43c9ba6f36e726e7afc68ba454c3739f410dd6bd10df405cd35b59b28388a",
+      "sourceMtime": "2026-10-06T07:46:09.220483+00:00",
+      "suite": "com.jdy.erp.system.tenant.TenantReportingIsolationTest",
+      "counts": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failedCases": []
+    }
+  ],
+  "boundary": "Safe current XML projection excludes JVM/environment/raw logs; original canonical script JSON was restored and is not used."
+}

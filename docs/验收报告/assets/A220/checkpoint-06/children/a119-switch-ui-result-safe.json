@@ -1,0 +1,76 @@
+{
+  "runId": "def8659b32f39009",
+  "ok": true,
+  "startedAt": "2026-10-06T07:44:31.339Z",
+  "snapshotPsqlCalls": 8,
+  "cases": [
+    {
+      "label": "normal",
+      "plan": {
+        "code": "A119-DEF8659B32F39009-NORMAL",
+        "schemaName": "tenant_a119_def8659b32f39009_normal",
+        "name": "A119 隔离切换 def8659b32f39009_normal",
+        "environment": "A119 owned def8659b32f39009_normal"
+      },
+      "ok": true,
+      "cleanup": {
+        "clientsClosed": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "requestsDrained": true,
+        "ownershipVerified": true,
+        "identityClosed": true,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true
+      },
+      "createdAccountId": "4725e2e1-2a05-4e8f-b3f6-db95844cd5f2",
+      "cancelDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 隔离切换 def8659b32f39009_normal」吗？",
+      "acceptDialogMessage": "当前有未保存页签：销售订单。切换账套会关闭并刷新业务页签，未保存内容不会保留。确定切换到「A119 隔离切换 def8659b32f39009_normal」吗？",
+      "assertions": {
+        "cancelKeepsDirtySalesOrderTab": true,
+        "cancelKeepsOriginalAccountSet": true,
+        "acceptRefreshesBusinessTabsToHome": true,
+        "homeShowsTargetAccountSet": true
+      },
+      "screenshots": [
+        "verification/playwright/a119-account-set-switch-dirty-def8659b32f39009_normal.png",
+        "verification/playwright/a119-account-set-switch-target-def8659b32f39009_normal.png"
+      ]
+    },
+    {
+      "label": "fault",
+      "plan": {
+        "code": "A119-DEF8659B32F39009-FAULT",
+        "schemaName": "tenant_a119_def8659b32f39009_fault",
+        "name": "A119 隔离切换 def8659b32f39009_fault",
+        "environment": "A119 owned def8659b32f39009_fault"
+      },
+      "ok": true,
+      "cleanup": {
+        "clientsClosed": true,
+        "requestFence": {
+          "state": "CLOSED",
+          "activeCount": 0
+        },
+        "requestsDrained": true,
+        "ownershipVerified": true,
+        "identityClosed": true,
+        "remaining": 0,
+        "otherAccountsUnchanged": true,
+        "sharedAdminDatabaseUnchanged": true
+      },
+      "createdAccountId": "82ceb3db-3c11-4bb3-9079-bd96d500e895",
+      "controlledAfterCreateFaultObserved": true
+    }
+  ],
+  "finishedAt": "2026-10-06T07:45:49.631Z",
+  "sourcePath": "verification/a119-def8659b32f39009-result.json",
+  "sourceSha256": "a853a0d1db764ada28ddc35e8bb2b9fb2de9a02bc1e27fa9bbbbc0042fe7fe88",
+  "omitted": [
+    "recoveryPath",
+    "ownershipPath"
+  ]
+}

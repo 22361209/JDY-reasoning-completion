@@ -1,0 +1,81 @@
+{
+  "sourcePath": "verification/a220/remaining-v9-batch-06/parent-result.json",
+  "sourceSha256": "37aa8ec8032fcc83052d67317a35a0251f2c2bec9a8fa71c53fcdf0203eddcb6",
+  "script": "scripts/a104-document-lock-regression.mjs",
+  "stdoutTailSha256": "7e57b5942427a76aa2b9d387ae2d483ea2cc6d23db346ca97302925373b51ed0",
+  "value": {
+    "batch": "20261006073547",
+    "generatedAt": "2026-10-06T07:35:58.794Z",
+    "ok": true,
+    "billNo": "XSDD000701",
+    "users": {
+      "editorA": "a104a20261006073547f1a49bb2",
+      "editorB": "a104b20261006073547f1a49bb2"
+    },
+    "assertions": [
+      "B 打开被 A 持锁单据进入只读",
+      "只读模式禁用保存/审核/删除等写动作",
+      "管理员拥有 document.lock.override 时可踢走并夺锁",
+      "被踢者再写入返回 423 并提示锁已被夺",
+      "释放后其他用户可重新取锁编辑"
+    ],
+    "api": {
+      "acquireA": {
+        "mode": "editable",
+        "locked": false,
+        "readOnly": false,
+        "holderName": "A104编辑A",
+        "holderUsername": "a104a20261006073547f1a49bb2",
+        "expiresAt": "2026-10-06T08:05:51.620+00:00",
+        "canOverride": true,
+        "overridden": false
+      },
+      "acquireB": {
+        "mode": "readonly",
+        "locked": true,
+        "readOnly": true,
+        "holderName": "A104编辑A",
+        "holderUsername": "a104a20261006073547f1a49bb2",
+        "expiresAt": "2026-10-06T08:05:51.620+00:00",
+        "canOverride": true,
+        "overridden": false
+      },
+      "blockedSaveStatus": 423,
+      "kickedAuditStatus": 423,
+      "releaseAdmin": {
+        "released": true,
+        "ok": true
+      },
+      "reacquireB": {
+        "mode": "editable",
+        "locked": false,
+        "readOnly": false,
+        "holderName": "A104编辑B",
+        "holderUsername": "a104b20261006073547f1a49bb2",
+        "expiresAt": "2026-10-06T08:05:58.757+00:00",
+        "canOverride": true,
+        "overridden": false
+      },
+      "releaseB": {
+        "released": true,
+        "ok": true
+      }
+    },
+    "cleanup": {
+      "lockClear": true,
+      "loggedOutUsers": [
+        "a104a20261006073547f1a49bb2",
+        "a104b20261006073547f1a49bb2"
+      ],
+      "disabledUsers": [
+        "a104a20261006073547f1a49bb2",
+        "a104b20261006073547f1a49bb2"
+      ]
+    },
+    "screenshots": [
+      "verification/playwright/a104-readonly-20261006073547.png",
+      "verification/playwright/a104-override-20261006073547.png"
+    ]
+  },
+  "boundary": "Exact complete JSON from current formal parent tail, not restored canonical JSON. PDF binaries were restored and are excluded; print screenshots prove the entry, not PDF rendering."
+}
