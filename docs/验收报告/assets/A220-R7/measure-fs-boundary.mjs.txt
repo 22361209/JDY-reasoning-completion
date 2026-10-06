@@ -1,0 +1,173 @@
+// A220-R7 diagnostic only. No guard bootstrap, suite, capability, DB or browser.
+// The parent runs this one-shot process; filesystem wrappers are immutable until exit.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash, randomUUID } from 'node:crypto';
+import * as fsNamespace from 'node:fs';
+import { createRequire, syncBuiltinESMExports } from 'node:module';
+import { homedir, tmpdir } from 'node:os';
+import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { types as utilTypes } from 'node:util';
+import vm from 'node:vm';
+
+const rootDir = '/Users/linzhenyue/Projects/JDY 推理补完';
+const guardFile = path.join(rootDir, 'scripts/helpers/regression-child-process-guard.mjs');
+const requireFromRepo = createRequire(path.join(rootDir, 'package.json'));
+const fsModule = requireFromRepo('node:fs');
+const fsPromisesModule = requireFromRepo('node:fs/promises');
+const rawRealpathSync = (fsModule.realpathSync.native || fsModule.realpathSync).bind(null);
+const rawWriteFileSync = fsModule.writeFileSync.bind(fsModule);
+const rawReadFileSync = fsModule.readFileSync.bind(fsModule);
+const rawLstatSync = fsModule.lstatSync.bind(fsModule);
+const rawOpenSync = fsModule.openSync;
+const rawCloseSync = fsModule.closeSync;
+const source = rawReadFileSync(guardFile, 'utf8');
+const sha256 = text => createHash('sha256').update(text).digest('hex');
+const sourceSha256 = sha256(source);
+const canonicalSuiteLock = path.join(tmpdir(), 'jdy-erp-regression-suite.lock');
+assert(!fsModule.existsSync(canonicalSuiteLock), 'active suite lock: abort component probe');
+
+// This private diagnostic directory is not a suite or capability directory.
+// The nonexistent boundary path only provides the production function's required
+// absolute comparison target. No canonical suite owner/ledger/capability is created.
+const outputDir = fsModule.mkdtempSync(path.join(tmpdir(), 'a220-r7-fs-component-'));
+fsModule.chmodSync(outputDir, 0o700);
+const outputPath = path.join(outputDir, 'result.json');
+const protectedComparisonPath = path.join(rawRealpathSync(outputDir), `uncreated-protected-comparison-${randomUUID()}`);
+const result = {
+  kind: 'A220-R7-production-fs-boundary-component-timing',
+  diagnosticOnly: true,
+  startedAt: new Date().toISOString(),
+  mode: 'Exact source-extracted production filesystem boundary installed on real node:fs/fs-promises with syncBuiltinESMExports. Not a full guard, suite, capability, anonymous navigation, or business acceptance.',
+  guardSourceSha256: sourceSha256,
+  baseline: null,
+  extraction: [],
+  bindings: null,
+  samples: [],
+  failure: null
+};
+function extract(startMarker, endMarker) {
+  const start = source.indexOf(startMarker);
+  assert(start >= 0 && source.indexOf(startMarker, start + 1) === -1, `nonunique source start: ${startMarker}`);
+  const end = source.indexOf(endMarker, start + startMarker.length);
+  assert(end > start, `missing source end: ${endMarker}`);
+  const text = source.slice(start, end);
+  result.extraction.push({ firstLine: source.slice(0, start).split('\n').length,
+    lastLine: source.slice(0, end).split('\n').length - 1, sha256: sha256(text) });
+  return text;
+}
+const fsBoundarySource = extract('function normalizedFilesystemPath(value) {', '\nfunction prepareRegressionDockerInvocation(');
+for (const name of [
+  'normalizedFilesystemPath', 'filesystemMutationThreatensSuiteLock',
+  'filesystemMutationThreatensTrustedRuntime', 'filesystemDescriptorThreatensProtectedState',
+  'snapshotFilesystemPath', 'installSuiteLockFilesystemBoundary'
+]) assert(fsBoundarySource.includes(`function ${name}(`), `production function missing: ${name}`);
+const resolveBrowserSource = extract('function resolveExpectedPlaywrightExecutable(headed = false) {', '\nconst expectedPlaywrightExecutable =');
+const failSource = extract('function fail(message, admittedCount = null) {', '\nfunction childGuardTokenDigest(');
+
+function timed(fn) {
+  const startedMs = performance.now();
+  const cpu = process.cpuUsage();
+  const value = fn();
+  return { value, wallMs: performance.now() - startedMs, cpuMicros: process.cpuUsage(cpu) };
+}
+let activeGit = [];
+function timedGit(...args) {
+  const start = performance.now();
+  try { return execFileSync(...args); }
+  finally { activeGit.push(performance.now() - start); }
+}
+const integrity = await import(pathToFileURL(path.join(rootDir, 'scripts/helpers/regression-execution-integrity.mjs')).href);
+let baseline;
+async function sample(label) {
+  // One scheduled turn lets the previous sample finish and provides one measured
+  // 50 ms callback. This is observation, not a production poll interval change.
+  await new Promise(resolve => setTimeout(resolve, 100));
+  activeGit = [];
+  const expectedTick = performance.now() + 50;
+  const tick = new Promise(resolve => setTimeout(() => resolve(performance.now() - expectedTick), 50));
+  const check = () => integrity.assertRegressionExecutionBaselineSync({ rootDir, baseline, execFileSync: timedGit });
+  const before = timed(check);
+  let ps, after;
+  try {
+    ps = timed(() => execFileSync('ps', ['-ww', '-axo', 'pid=,ppid=,state=,lstart=,comm='],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+  } finally { after = timed(check); }
+  const timerDelayMs = await tick;
+  result.samples.push({ label,
+    before: { wallMs: before.wallMs, cpuMicros: before.cpuMicros },
+    ps: { wallMs: ps.wallMs, cpuMicros: ps.cpuMicros, rows: ps.value.trim().split(/\r?\n/).filter(Boolean).length },
+    after: { wallMs: after.wallMs, cpuMicros: after.cpuMicros },
+    pairWallMs: before.wallMs + ps.wallMs + after.wallMs,
+    gitCalls: activeGit.length, gitWallMs: activeGit.reduce((sum, value) => sum + value, 0), timerDelayMs });
+}
+try {
+  const captured = timed(() => integrity.captureRegressionExecutionBaselineSync({ rootDir, strictClean: true }));
+  baseline = captured.value;
+  result.baseline = { head: baseline.head, files: baseline.entries.length, totalBytes: baseline.totalBytes,
+    rootDigest: baseline.rootDigest, captureWallMs: captured.wallMs, captureCpuMicros: captured.cpuMicros };
+  // Exactly one contemporaneous control and one boundary-installed sample.
+  // The second sample gets warmer file caches; no browser/Vite requests occur.
+  await sample('baseline-functions-before-fs-boundary');
+
+  const context = {
+    process, fsModule, fsPromisesModule, syncBuiltinESMExports,
+    require: requireFromRepo, homedir,
+    readFileSync: rawReadFileSync, lstatSync: rawLstatSync,
+    TrustedURL: URL, TrustedError: Error,
+    trustedPathResolve: path.resolve.bind(path), trustedPathJoin: path.join.bind(path),
+    trustedPathDirname: path.dirname.bind(path), trustedPathBasename: path.basename.bind(path),
+    trustedPathIsAbsolute: path.isAbsolute.bind(path), trustedPathSeparator: path.sep,
+    trustedFileURLToPath: fileURLToPath,
+    trustedBufferIsBuffer: Buffer.isBuffer.bind(Buffer),
+    trustedBufferToString: Function.call.bind(Buffer.prototype.toString),
+    trustedRealpathSync: rawRealpathSync,
+    trustedString: String,
+    trustedStringStartsWith: Function.call.bind(String.prototype.startsWith),
+    trustedNumberIsInteger: Number.isInteger.bind(Number),
+    trustedIsProxy: utilTypes.isProxy.bind(utilTypes),
+    trustedReflectApply: Reflect.apply.bind(Reflect),
+    objectDefineProperty: Object.defineProperty.bind(Object),
+    trustedJsonParse: JSON.parse.bind(JSON),
+    trustedRegExpTest: Function.call.bind(RegExp.prototype.test),
+    maximumDockerIntents: 1024,
+    regressionProtectedSuiteLockDir: protectedComparisonPath,
+    trustedNodeExecutable: rawRealpathSync(process.execPath),
+    trustedJavaHome: rawRealpathSync('/opt/homebrew/opt/openjdk@21')
+  };
+  const installText = `${failSource}\n${resolveBrowserSource}\nconst expectedPlaywrightExecutable = resolveExpectedPlaywrightExecutable();\n${fsBoundarySource}\ninstallSuiteLockFilesystemBoundary();`;
+  result.extractedInstallationSha256 = sha256(installText);
+  const install = timed(() => new vm.Script(installText, { filename: 'a220-r7-source-extracted-fs-boundary.js' })
+    .runInNewContext(context, { timeout: 10000 }));
+  result.installWallMs = install.wallMs;
+  result.bindings = {
+    actualFsOpenReplaced: fsModule.openSync !== rawOpenSync,
+    actualFsCloseReplaced: fsModule.closeSync !== rawCloseSync,
+    namedOpenBindingMatchesRealFs: fsNamespace.openSync === fsModule.openSync,
+    namedCloseBindingMatchesRealFs: fsNamespace.closeSync === fsModule.closeSync,
+    openWrapperName: fsNamespace.openSync.name,
+    closeWrapperName: fsNamespace.closeSync.name,
+    openNonconfigurable: Object.getOwnPropertyDescriptor(fsModule, 'openSync').configurable === false,
+    closeNonconfigurable: Object.getOwnPropertyDescriptor(fsModule, 'closeSync').configurable === false,
+    uncreatedComparisonStillAbsent: !fsModule.existsSync(protectedComparisonPath),
+    canonicalSuiteStillAbsent: !fsModule.existsSync(canonicalSuiteLock)
+  };
+  assert(Object.entries(result.bindings).every(([key, value]) => key.endsWith('Name') || value === true),
+    'production boundary failed to bind actual filesystem and ESM exports');
+  await sample('baseline-functions-with-production-fs-boundary');
+  assert.equal(sha256(rawReadFileSync(guardFile, 'utf8')), sourceSha256, 'guard source drift during probe');
+  assert(!fsModule.existsSync(canonicalSuiteLock), 'suite appeared during component probe');
+} catch (error) {
+  result.failure = { name: String(error?.name || 'Error'), code: error?.code ?? null,
+    message: String(error?.message || error) };
+  process.exitCode = 1;
+} finally {
+  result.completedAt = new Date().toISOString();
+  // Only this private result is written; no baseline payload or ps command line is saved.
+  rawWriteFileSync(outputPath, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: 'wx' });
+  console.log(JSON.stringify({ resultPath: outputPath, failed: result.failure !== null,
+    diagnosticOnly: true, sampleSummary: result.samples.map(({ label, pairWallMs, gitWallMs, timerDelayMs }) =>
+      ({ label, pairWallMs, gitWallMs, timerDelayMs })) }));
+}

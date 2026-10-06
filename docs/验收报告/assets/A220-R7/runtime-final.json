@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-06T02:53:02.852993+00:00",
+  "expectedFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726",
+  "observations": {
+    "backendHealth": {
+      "status": 200
+    },
+    "backendIdentity": {
+      "status": 200,
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    "frontendIdentity": {
+      "status": 200,
+      "devBuildFingerprint": "2daf7c07f7c6369039e1614f705a03b85b76667a672bd720d238b60ac535c726"
+    },
+    "frontendPage": {
+      "status": 200
+    }
+  },
+  "listeners": {
+    "8080": {
+      "pid": 8707,
+      "cwd": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/backend"
+    },
+    "5173": {
+      "pid": 9005,
+      "cwd": "/Users/linzhenyue/Projects/JDY \u63a8\u7406\u8865\u5b8c/frontend"
+    }
+  },
+  "restarted": false
+}

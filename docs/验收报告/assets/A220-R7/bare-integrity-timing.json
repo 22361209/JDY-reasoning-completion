@@ -1,0 +1,99 @@
+{
+  "kind": "A220-R7-read-only-component-timing",
+  "startedAt": "2026-10-06T02:29:01.896Z",
+  "mode": "production baseline functions, manually composed guard pre/ps/post; not a guarded child or business acceptance",
+  "samples": [
+    {
+      "before": {
+        "wallMs": 253.72670900000014,
+        "cpuMicros": {
+          "user": 149291,
+          "system": 74621
+        }
+      },
+      "ps": {
+        "wallMs": 22.131124999999884,
+        "cpuMicros": {
+          "user": 292,
+          "system": 827
+        },
+        "rows": 683
+      },
+      "after": {
+        "wallMs": 238.304083,
+        "cpuMicros": {
+          "user": 132947,
+          "system": 73170
+        }
+      },
+      "pairWallMs": 514.161917,
+      "gitCalls": 14,
+      "gitWallMs": 136.22149899999965,
+      "timerDelayMs": 464.4780830000001
+    },
+    {
+      "before": {
+        "wallMs": 234.56008300000008,
+        "cpuMicros": {
+          "user": 127592,
+          "system": 70893
+        }
+      },
+      "ps": {
+        "wallMs": 20.96049999999991,
+        "cpuMicros": {
+          "user": 264,
+          "system": 648
+        },
+        "rows": 682
+      },
+      "after": {
+        "wallMs": 219.44433299999992,
+        "cpuMicros": {
+          "user": 118483,
+          "system": 68867
+        }
+      },
+      "pairWallMs": 474.9649159999999,
+      "gitCalls": 14,
+      "gitWallMs": 124.43999899999994,
+      "timerDelayMs": 425.3566250000001
+    },
+    {
+      "before": {
+        "wallMs": 226.19716700000004,
+        "cpuMicros": {
+          "user": 107919,
+          "system": 70217
+        }
+      },
+      "ps": {
+        "wallMs": 20.384000000000015,
+        "cpuMicros": {
+          "user": 259,
+          "system": 657
+        },
+        "rows": 682
+      },
+      "after": {
+        "wallMs": 218.12579199999982,
+        "cpuMicros": {
+          "user": 110523,
+          "system": 68665
+        }
+      },
+      "pairWallMs": 464.70695899999987,
+      "gitCalls": 14,
+      "gitWallMs": 130.36558699999978,
+      "timerDelayMs": 414.8971250000004
+    }
+  ],
+  "baseline": {
+    "head": "2435873fc934de2989ce9d3466696617da0318b4",
+    "files": 4187,
+    "totalBytes": 140097849,
+    "rootDigest": "1fe4c32641c376831c18e69dae6cf3adf82b5089fd03c10c673b02cf68d65590",
+    "captureMs": 733.044666
+  },
+  "completedAt": "2026-10-06T02:29:04.390Z"
+}

@@ -1,0 +1,29 @@
+import { execFileSync } from 'node:child_process';
+import { writeFileSync, existsSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import os from 'node:os';
+import path from 'node:path';
+import { captureRegressionExecutionBaselineSync, assertRegressionExecutionBaselineSync } from '/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/regression-execution-integrity.mjs';
+const rootDir='/Users/linzhenyue/Projects/JDY 推理补完';
+if(existsSync(path.join(os.tmpdir(),'jdy-erp-regression-suite.lock'))) throw new Error('unexpected suite lock');
+const result={kind:'A220-R7-read-only-component-timing',startedAt:new Date().toISOString(),mode:'production baseline functions, manually composed guard pre/ps/post; not a guarded child or business acceptance',samples:[]};
+function timed(fn){const start=performance.now(),cpu=process.cpuUsage(); const value=fn(); return {value,wallMs:performance.now()-start,cpuMicros:process.cpuUsage(cpu)};}
+const capture=timed(()=>captureRegressionExecutionBaselineSync({rootDir,strictClean:true}));
+const baseline=capture.value;
+result.baseline={head:baseline.head,files:baseline.entries.length,totalBytes:baseline.totalBytes,rootDigest:baseline.rootDigest,captureMs:capture.wallMs};
+let activeGit=[];
+function git(...args){ const start=performance.now();try{return execFileSync(...args);}finally{activeGit.push({wallMs:performance.now()-start});}}
+for(let i=0;i<3;i++){
+ await new Promise(r=>setTimeout(r,100));
+ const expectedTick=performance.now()+50;
+ const tick=new Promise(resolve=>setTimeout(()=>resolve(performance.now()-expectedTick),50));
+ activeGit=[];
+ const before=timed(()=>assertRegressionExecutionBaselineSync({rootDir,baseline,execFileSync:git}));
+ const ps=timed(()=>execFileSync('ps',['-ww','-axo','pid=,ppid=,state=,lstart=,comm='],{encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+ const after=timed(()=>assertRegressionExecutionBaselineSync({rootDir,baseline,execFileSync:git}));
+ const timerDelayMs=await tick;
+ result.samples.push({before:{wallMs:before.wallMs,cpuMicros:before.cpuMicros},ps:{wallMs:ps.wallMs,cpuMicros:ps.cpuMicros,rows:ps.value.trim().split('\n').length},after:{wallMs:after.wallMs,cpuMicros:after.cpuMicros},pairWallMs:before.wallMs+ps.wallMs+after.wallMs,gitCalls:activeGit.length,gitWallMs:activeGit.reduce((s,x)=>s+x.wallMs,0),timerDelayMs});
+}
+result.completedAt=new Date().toISOString();
+writeFileSync('/tmp/a220-r7-integrity-timing.json',JSON.stringify(result,null,2)+'\n',{mode:0o600,flag:'wx'});
+console.log(JSON.stringify(result));

@@ -1,0 +1,199 @@
+#!/usr/bin/env node
+// Prepared only; not executed by the author. This is a diagnostic, never a suite PASS.
+// On a post-spawn failure this parent remains alive, retaining owner FD9 for root review.
+import assert from 'node:assert/strict';
+import { createHash, randomBytes } from 'node:crypto';
+import { execFileSync, spawn } from 'node:child_process';
+import { chmodSync, closeSync, existsSync, mkdtempSync, openSync, readFileSync, writeFileSync, writeSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const rootDir = '/Users/linzhenyue/Projects/JDY 推理补完';
+assert(!existsSync(path.join(tmpdir(), 'jdy-erp-regression-suite.lock')), 'unexpected suite lock');
+const startedAt = new Date().toISOString();
+const helper = name => pathToFileURL(path.join(rootDir, 'scripts/helpers', name)).href;
+const { captureRegressionExecutionBaselineSync, createRegressionExecutionBaselineCapability } =
+  await import(helper('regression-execution-integrity.mjs'));
+const { initializeRegressionDetachedSpawnLedger, readRegressionDetachedSpawnLedger } =
+  await import(helper('regression-detached-spawn-ledger.mjs'));
+const { readRegressionDockerWatchdogAck } = await import(helper('regression-docker-lease.mjs'));
+const guardPath = path.join(rootDir, 'scripts/helpers/regression-child-process-guard.mjs');
+const authPath = path.join(rootDir, 'scripts/helpers/regression-auth.mjs');
+const runId = randomBytes(16).toString('hex'), token = randomBytes(16).toString('hex');
+const secretDir = mkdtempSync(path.join(tmpdir(), 'a220-r7-guard-timing-'));
+chmodSync(secretDir, 0o700);
+const save = (name, value) => writeFileSync(path.join(secretDir, name),
+  typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
+const childPath = path.join(secretDir, 'diagnostic-child.mjs');
+const childSource = String.raw`
+import { pathToFileURL } from 'node:url';
+import { performance } from 'node:perf_hooks';
+const round = value => Number(value.toFixed(3));
+try {
+  await import(pathToFileURL(process.argv[3]).href);
+  process.env.JDY_REGRESSION_SECRET_REPORT_FD = '3';
+  const installAt = performance.now();
+  const guard = await import(pathToFileURL(process.argv[2]).href);
+  guard.assertRegressionChildProcessGuardInstalled(process.env.JDY_REGRESSION_CHILD_GUARD_TOKEN);
+  process.stdout.write(JSON.stringify({ installMs: round(performance.now() - installAt) }) + '\n');
+  const { execFileSync } = await import('node:child_process');
+  for (let index = 1; index <= 3; index++) {
+    const timerAt = performance.now();
+    const timer = new Promise(resolve => setTimeout(() => resolve(Math.max(0, performance.now() - timerAt - 50)), 50));
+    const cpuAt = process.cpuUsage(), wallAt = performance.now();
+    let output = '', failure;
+    try {
+      output = execFileSync('ps', ['-ww', '-axo', 'pid=,ppid=,state=,lstart=,comm='], {
+        encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']
+      });
+    } catch (error) { failure = error; }
+    const wallMs = performance.now() - wallAt, cpu = process.cpuUsage(cpuAt);
+    const timerStallMs = await timer;
+    process.stdout.write(JSON.stringify({ index, ok: failure ? 0 : 1, wallMs: round(wallMs),
+      cpuUserMs: round(cpu.user / 1000), cpuSystemMs: round(cpu.system / 1000),
+      timerStallMs: round(timerStallMs), outputBytes: Buffer.byteLength(output) }) + '\n');
+    if (failure) throw failure;
+  }
+} catch (error) {
+  process.stderr.write(String(error?.stack || error) + '\n');
+  process.exitCode = 1;
+}
+`;
+save('diagnostic-child.mjs', childSource);
+const sourceSha256 = createHash('sha256').update(childSource).digest('hex');
+const parentSourceSha256 = createHash('sha256').update(readFileSync(import.meta.filename)).digest('hex');
+let child, capability, ledger, exitObserved = false, controlClosed = false, closeObserved = false;
+let ownerReleased = false, ackClosed = false, stdout = '', stderrBytes = 0, ack = '';
+const heldDescriptors = [];
+function identity(pid) {
+  let output;
+  try { output = execFileSync('ps', ['-ww', '-p', String(pid), '-o', 'pid=,ppid=,pgid=,lstart=,command='],
+    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
+  catch (error) { if (error.status === 1 && !String(error.stdout || '').trim()) return null; throw error; }
+  const match = output.trim().match(/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+\s+\S+\s+\d+\s+\S+\s+\d+)\s+([\s\S]+)$/);
+  assert(match, 'diagnostic identity could not be parsed');
+  return { pid: Number(match[1]), parentPid: Number(match[2]), pgid: Number(match[3]),
+    lstart: match[4].replace(/\s+/g, ' '), commandFingerprint: createHash('sha256').update(match[5]).digest('hex') };
+}
+async function bounded(promise, milliseconds, label) {
+  let timer;
+  try { return await Promise.race([promise, new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error(label), { code: 'DIAGNOSTIC_TIMEOUT' })), milliseconds);
+  })]); } finally { clearTimeout(timer); }
+}
+function closed(stream, update) {
+  const promise = new Promise((resolve, reject) => {
+    stream.once('close', () => { update(); resolve(); });
+    stream.once('error', reject);
+  });
+  promise.catch(() => {});
+  return promise;
+}
+function safeReport(fields) {
+  const result = { kind: 'a220-r7-real-guard-diagnostic', runId, privateDir: secretDir, ...fields };
+  save('public-result.json', result);
+  process.stdout.write(JSON.stringify(result) + '\n');
+}
+
+try {
+  save('owner.json', { version: 1, runId, rootDir, parentIdentity: identity(process.pid),
+    actualChildPath: childPath, sourceSha256, parentSourceSha256,
+    harnessSource: 'scripts/regression-child-process-guard-contract.mjs', diagnosticOnly: true });
+  const baseline = captureRegressionExecutionBaselineSync({ rootDir, strictClean: true });
+  save('execution-baseline.json', baseline);
+  capability = createRegressionExecutionBaselineCapability({ secretDir, baseline, rootDir });
+  heldDescriptors.push(capability.descriptor);
+  ledger = initializeRegressionDetachedSpawnLedger({ secretDir, index: 1, runId,
+    childScript: 'scripts/regression-child-process-guard-contract.mjs', guardToken: token });
+  heldDescriptors.push(ledger.descriptor, ledger.signingKeyDescriptor);
+  save('private-reference.json', { reference: ledger.reference, actualChildPath: childPath,
+    note: 'Ledger childScript is the reused contract harness label; no A153 or business entry runs.' });
+  child = spawn(process.execPath, ['--no-addons', childPath, guardPath, authPath], {
+    cwd: rootDir, detached: process.platform !== 'win32',
+    env: { ...process.env,
+      JDY_REGRESSION_CHILD_GUARD_TOKEN: token, JDY_REGRESSION_SECRET_REPORT_FD: '3',
+      JDY_REGRESSION_DETACHED_SPAWN_LEDGER_FD: '4', JDY_REGRESSION_DETACHED_SPAWN_SIGNING_KEY_FD: '5',
+      JDY_REGRESSION_DETACHED_SPAWN_LEDGER_PATH: ledger.path,
+      JDY_REGRESSION_DETACHED_SPAWN_LEDGER_REFERENCE: JSON.stringify(ledger.reference),
+      JDY_REGRESSION_DOCKER_WATCHDOG_PATH: path.join(rootDir, 'scripts/helpers/regression-docker-lease-watchdog.mjs'),
+      JDY_REGRESSION_DOCKER_WATCHDOG_ACK_FD: '7', JDY_REGRESSION_EXECUTION_BASELINE_FD: '8',
+      JDY_REGRESSION_DOCKER_WATCHDOG_OWNER_FD: '9' },
+    stdio: ['ignore', 'pipe', 'pipe', 'pipe', ledger.descriptor, ledger.signingKeyDescriptor,
+      'pipe', 'pipe', capability.descriptor, 'pipe']
+  });
+  const exitPromise = new Promise((resolve, reject) => {
+    child.once('exit', () => { exitObserved = true; resolve(); }); child.once('error', reject);
+  });
+  exitPromise.catch(() => {});
+  const controlPromise = closed(child.stdio[3], () => { controlClosed = true; });
+  child.stdio[3].resume();
+  const ackPromise = closed(child.stdio[7], () => { ackClosed = true; });
+  const childClosePromise = new Promise(resolve => child.once('close', () => { closeObserved = true; resolve(); }));
+  for (const [stream, filename, collect] of [
+    [child.stdout, 'child.stdout', data => { stdout += data; }],
+    [child.stderr, 'child.stderr', data => { stderrBytes += Buffer.byteLength(data); }],
+    [child.stdio[7], 'watchdog.pipe.ack', data => { ack += data; }]
+  ]) {
+    const descriptor = openSync(path.join(secretDir, filename), 'wx', 0o600);
+    heldDescriptors.push(descriptor);
+    stream.on('data', chunk => { writeSync(descriptor, chunk); collect(chunk.toString()); });
+  }
+  save('child-identity.json', { observedAt: new Date().toISOString(), identity: identity(child.pid) });
+  await bounded(Promise.all([exitPromise, controlPromise]), 60_000, 'guard diagnostic child/control closure timed out');
+  child.stdio[9].destroy(); ownerReleased = true;
+  await bounded(Promise.all([ackPromise, childClosePromise]), 30_000, 'guard diagnostic watchdog/channel closure timed out');
+  const signedLedger = readRegressionDetachedSpawnLedger({ secretDir, reference: ledger.reference,
+    expectedParentPid: child.pid, requireClosed: true });
+  assert.equal(signedLedger.sealed, true);
+  assert.equal(signedLedger.pendingIntentIds.length, 0);
+  assert.equal(signedLedger.members.length, 1);
+  assert.equal(signedLedger.dockerIntents.length, 0);
+  assert.equal(signedLedger.pendingDockerIntents.length, 0);
+  if (ack.length === 0) ack = readFileSync(path.join(secretDir, '001.docker-watchdog.ack'), 'utf8');
+  readRegressionDockerWatchdogAck({ payload: ack, ledgerFile: ledger.reference.file, runId,
+    guardToken: token, expectedIntentIds: [], expectedCompletedIds: [], requireSealed: true });
+  const watchdog = signedLedger.members[0];
+  let observedWatchdog = identity(watchdog.pid);
+  for (let attempt = 0; observedWatchdog && attempt < 20; attempt++) {
+    assert.equal(observedWatchdog.lstart, watchdog.lstart, 'watchdog PID drift after ACK; preserve for review');
+    assert.equal(observedWatchdog.commandFingerprint, watchdog.commandFingerprint, 'watchdog command drift after ACK');
+    await sleep(50); observedWatchdog = identity(watchdog.pid);
+  }
+  assert.equal(observedWatchdog, null, 'watchdog remained alive after verified ACK');
+  assert(exitObserved && controlClosed && closeObserved && ackClosed && ownerReleased);
+  save('closure.json', { childExitCode: child.exitCode, childSignalCode: child.signalCode,
+    childExitObserved: true, controlClosed: true, childCloseObserved: true, ackVerified: true,
+    ledgerSealed: true, pendingSpawnIntents: 0, dockerIntents: 0, watchdogExited: true });
+  assert.equal(child.exitCode, 0, 'guard measurement child failed; private stderr retained');
+  assert.equal(child.signalCode, null);
+  const rows = stdout.trim().split(/\r?\n/).map(line => JSON.parse(line));
+  assert.equal(rows.length, 4);
+  assert.equal(Object.keys(rows[0]).join(','), 'installMs');
+  assert(Number.isFinite(rows[0].installMs) && rows[0].installMs >= 0);
+  const sampleKeys = 'cpuSystemMs,cpuUserMs,index,ok,outputBytes,timerStallMs,wallMs';
+  for (const [index, row] of rows.slice(1).entries()) {
+    assert.equal(Object.keys(row).sort().join(','), sampleKeys);
+    assert(Object.values(row).every(value => typeof value === 'number' && Number.isFinite(value) && value >= 0));
+    assert.equal(row.index, index + 1); assert.equal(row.ok, 1);
+    assert(Number.isInteger(row.outputBytes) && row.outputBytes > 0);
+  }
+  for (const descriptor of heldDescriptors.splice(0)) closeSync(descriptor);
+  safeReport({ diagnosticCompleted: 1, businessPass: 0, startedAt, completedAt: new Date().toISOString(), baseline: { head: baseline.head, rootDigest: baseline.rootDigest, files: baseline.entries.length, totalBytes: baseline.totalBytes }, installMs: rows[0].installMs,
+    samples: rows.slice(1), childExitObserved: 1, controlClosed: 1, watchdogAckVerified: 1,
+    ledgerSealed: 1, pendingSpawnIntents: 0, dockerIntents: 0, watchdogExited: 1, privateDescriptorsClosed: 1 });
+} catch (error) {
+  save('failure.json', { occurredAt: new Date().toISOString(), code: error?.code || null,
+    message: String(error?.message || error), stack: String(error?.stack || error), parentPid: process.pid,
+    childPid: child?.pid || null, childExitCode: child?.exitCode ?? null,
+    childSignalCode: child?.signalCode ?? null, exitObserved, controlClosed, closeObserved, ownerReleased,
+    ackClosed, stdoutBytes: Buffer.byteLength(stdout), stderrBytes, ackBytes: Buffer.byteLength(ack) });
+  safeReport({ diagnosticCompleted: 0, businessPass: 0, timedOut: error?.code === 'DIAGNOSTIC_TIMEOUT' ? 1 : 0,
+    parentPid: process.pid, childPid: child?.pid || 0, childExitObserved: Number(exitObserved),
+    controlClosed: Number(controlClosed), ownerReleased: Number(ownerReleased), ackClosed: Number(ackClosed),
+    parentRetainedForExactReview: child?.pid ? 1 : 0 });
+  process.exitCode = 1;
+  if (child?.pid) await new Promise(() => setInterval(() => {}, 60_000));
+  for (const descriptor of heldDescriptors.splice(0)) closeSync(descriptor);
+}

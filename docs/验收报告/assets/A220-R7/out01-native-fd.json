@@ -1,0 +1,8 @@
+{
+  "kind": "A220-R7-OUT-01-native-descriptor-resolution",
+  "platform": "darwin",
+  "at": "2026-10-06T02:42:12.798Z",
+  "nativeRealpathSucceeded": true,
+  "resolvedKind": "other",
+  "descriptorStillOpen": true
+}

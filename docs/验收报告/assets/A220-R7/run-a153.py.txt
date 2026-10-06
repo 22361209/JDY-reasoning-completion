@@ -1,0 +1,28 @@
+from pathlib import Path
+import datetime, hashlib, json, os, subprocess, sys, tempfile
+root=Path('/Users/linzhenyue/Projects/JDY 推理补完')
+assert not (Path(tempfile.gettempdir())/'jdy-erp-regression-suite.lock').exists()
+assert subprocess.check_output(['git','status','--porcelain'],cwd=root,text=True)==''
+head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+assert head.startswith('f80936c4')
+assert '\ntaskId: A220-R7\n' in (root/'docs/12-当前批次验收清单.md').read_text()
+command=['node','scripts/run-regression-tier.mjs','area:system','--only','scripts/a153-6e-closure-regression.mjs']
+paths=['docs/12-当前批次验收清单.md','config/regression-manifest.json','scripts/a153-6e-closure-regression.mjs','scripts/helpers/a208-current-browser.mjs','scripts/helpers/regression-process-tree.mjs','scripts/helpers/regression-execution-integrity.mjs','scripts/helpers/regression-child-process-guard.mjs','scripts/tests/a220-readonly-integrity.test.mjs']
+pins={p:hashlib.sha256((root/p).read_bytes()).hexdigest() for p in paths}
+start=datetime.datetime.now(datetime.timezone.utc)
+out=root/'verification/a220-r7/actual-01';out.mkdir(parents=True,exist_ok=False)
+intent={'taskId':'A220-R7','startedAt':start.isoformat(),'baseHead':head,'command':command,'expectedEntries':1,'mode':'selected fail-fast; A153 complete fault and formal; full budget unchanged','pins':pins}
+(out/'intent.json').write_text(json.dumps(intent,indent=2)+'\n')
+(out/'executed-wrapper.py').write_bytes(Path(__file__).read_bytes())
+log=Path('/tmp/a220-r7-a153-actual-01.log')
+with log.open('x') as stream:
+ log.chmod(0o600)
+ child=subprocess.Popen(command,cwd=root,stdout=stream,stderr=subprocess.STDOUT)
+ (out/'process.json').write_text(json.dumps({'pid':child.pid,'privateLog':str(log),'startedAt':start.isoformat()},indent=2)+'\n')
+ code=child.wait()
+end=datetime.datetime.now(datetime.timezone.utc)
+changes=[p for p,sha in pins.items() if hashlib.sha256((root/p).read_bytes()).hexdigest()!=sha]
+result={**intent,'endedAt':end.isoformat(),'elapsedSeconds':(end-start).total_seconds(),'exitCode':code,'pinnedSourceChanges':changes}
+(out/'runner-completion.json').write_text(json.dumps(result,indent=2)+'\n')
+print(json.dumps({k:result[k] for k in ['taskId','elapsedSeconds','exitCode','pinnedSourceChanges']}),flush=True)
+sys.exit(code if code else 1 if changes else 0)

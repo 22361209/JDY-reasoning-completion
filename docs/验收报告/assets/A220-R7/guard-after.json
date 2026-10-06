@@ -1,0 +1,53 @@
+{
+  "kind": "a220-r7-real-guard-diagnostic",
+  "runId": "f203952e4efc28c8542ce580a59af664",
+  "privateDir": "/var/folders/97/7tqts6sx2hl16hrmyjjzmy6m0000gn/T/a220-r7-guard-timing-V8lm94",
+  "diagnosticCompleted": 1,
+  "businessPass": 0,
+  "startedAt": "2026-10-06T02:44:31.571Z",
+  "completedAt": "2026-10-06T02:44:34.174Z",
+  "baseline": {
+    "head": "f80936c42a22a521b7ecff52fb4882430e6a823b",
+    "rootDigest": "399eb2799d0c9ff1c33390705016ecf90133d104e2fde25d0ff8e487087ee300",
+    "files": 4189,
+    "totalBytes": 140114359
+  },
+  "installMs": 778.314,
+  "samples": [
+    {
+      "index": 1,
+      "ok": 1,
+      "wallMs": 478.055,
+      "cpuUserMs": 245.136,
+      "cpuSystemMs": 144.953,
+      "timerStallMs": 428.678,
+      "outputBytes": 86840
+    },
+    {
+      "index": 2,
+      "ok": 1,
+      "wallMs": 461.02,
+      "cpuUserMs": 218.719,
+      "cpuSystemMs": 140.434,
+      "timerStallMs": 411.203,
+      "outputBytes": 86738
+    },
+    {
+      "index": 3,
+      "ok": 1,
+      "wallMs": 468.863,
+      "cpuUserMs": 241.797,
+      "cpuSystemMs": 141.44,
+      "timerStallMs": 419.125,
+      "outputBytes": 86738
+    }
+  ],
+  "childExitObserved": 1,
+  "controlClosed": 1,
+  "watchdogAckVerified": 1,
+  "ledgerSealed": 1,
+  "pendingSpawnIntents": 0,
+  "dockerIntents": 0,
+  "watchdogExited": 1,
+  "privateDescriptorsClosed": 1
+}

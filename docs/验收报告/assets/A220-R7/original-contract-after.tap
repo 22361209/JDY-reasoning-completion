@@ -1,0 +1,39 @@
+▶ A220-R7 private readonly integrity with real production FS boundary
+  ✔ full before/after checks read every file readonly without reentering mutation boundary (113.307875ms)
+  ✔ same-inode equal-length content drift rejects and closes its opened descriptor (144.18625ms)
+  ✔ symlink replacement rejects (148.268666ms)
+  ✔ hardlink replacement rejects (146.869958ms)
+  ✔ inode-replacement replacement rejects (144.277792ms)
+  ✖ external protected write-open and protected descriptor close remain rejected (0.565958ms)
+  ✔ persist and capability write paths still cross the protected filesystem boundary (56.529917ms)
+  ✔ public exports do not expose raw filesystem capabilities (56.744375ms)
+✖ A220-R7 private readonly integrity with real production FS boundary (928.357875ms)
+ℹ production guard source sha256=9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e
+ℹ tests 9
+ℹ suites 0
+ℹ pass 7
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 974.116
+
+✖ failing tests:
+
+test at scripts/tests/a220-readonly-integrity.test.mjs:123:11
+✖ external protected write-open and protected descriptor close remain rejected (0.565958ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (rejected).
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-readonly-integrity.test.mjs:130:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at TestContext.test (node:internal/test_runner/test:394:20)
+      at TestContext.<anonymous> (file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/tests/a220-readonly-integrity.test.mjs:123:11)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

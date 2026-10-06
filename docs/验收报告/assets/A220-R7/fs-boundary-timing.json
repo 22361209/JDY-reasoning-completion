@@ -1,0 +1,111 @@
+{
+  "kind": "A220-R7-production-fs-boundary-component-timing",
+  "diagnosticOnly": true,
+  "startedAt": "2026-10-06T02:33:42.616Z",
+  "mode": "Exact source-extracted production filesystem boundary installed on real node:fs/fs-promises with syncBuiltinESMExports. Not a full guard, suite, capability, anonymous navigation, or business acceptance.",
+  "guardSourceSha256": "9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e",
+  "baseline": {
+    "head": "2435873fc934de2989ce9d3466696617da0318b4",
+    "files": 4187,
+    "totalBytes": 140097849,
+    "rootDigest": "1fe4c32641c376831c18e69dae6cf3adf82b5089fd03c10c673b02cf68d65590",
+    "captureWallMs": 288.76099999999997,
+    "captureCpuMicros": {
+      "user": 143783,
+      "system": 93637
+    }
+  },
+  "extraction": [
+    {
+      "firstLine": 1744,
+      "lastLine": 1885,
+      "sha256": "a8f41105a02745d664da99c09e028c642193ea968db4c4cb994adf1d3b7e6871"
+    },
+    {
+      "firstLine": 1007,
+      "lastLine": 1051,
+      "sha256": "b2c3574666a7122ce3e70765a8ba8e057f62a3252058f1bf9516be7af5ee70a1"
+    },
+    {
+      "firstLine": 382,
+      "lastLine": 392,
+      "sha256": "16e6e7df2799fd630c1714325f73ba310afe328cb30d09349533482c298b6cd2"
+    }
+  ],
+  "bindings": {
+    "actualFsOpenReplaced": true,
+    "actualFsCloseReplaced": true,
+    "namedOpenBindingMatchesRealFs": true,
+    "namedCloseBindingMatchesRealFs": true,
+    "openWrapperName": "guardedFilesystemMutation",
+    "closeWrapperName": "guardedFilesystemDescriptorMutation",
+    "openNonconfigurable": true,
+    "closeNonconfigurable": true,
+    "uncreatedComparisonStillAbsent": true,
+    "canonicalSuiteStillAbsent": true
+  },
+  "samples": [
+    {
+      "label": "baseline-functions-before-fs-boundary",
+      "before": {
+        "wallMs": 249.16737499999994,
+        "cpuMicros": {
+          "user": 148211,
+          "system": 76094
+        }
+      },
+      "ps": {
+        "wallMs": 21.246000000000095,
+        "cpuMicros": {
+          "user": 280,
+          "system": 714
+        },
+        "rows": 680
+      },
+      "after": {
+        "wallMs": 232.01325000000008,
+        "cpuMicros": {
+          "user": 124855,
+          "system": 73919
+        }
+      },
+      "pairWallMs": 502.4266250000001,
+      "gitCalls": 14,
+      "gitWallMs": 130.06337399999984,
+      "timerDelayMs": 452.72270899999995
+    },
+    {
+      "label": "baseline-functions-with-production-fs-boundary",
+      "before": {
+        "wallMs": 507.53704199999993,
+        "cpuMicros": {
+          "user": 243170,
+          "system": 226877
+        }
+      },
+      "ps": {
+        "wallMs": 21.24850000000015,
+        "cpuMicros": {
+          "user": 274,
+          "system": 698
+        },
+        "rows": 680
+      },
+      "after": {
+        "wallMs": 478.92999999999984,
+        "cpuMicros": {
+          "user": 226350,
+          "system": 221105
+        }
+      },
+      "pairWallMs": 1007.7155419999999,
+      "gitCalls": 14,
+      "gitWallMs": 130.61108400000057,
+      "timerDelayMs": 957.917917
+    }
+  ],
+  "failure": null,
+  "extractedInstallationSha256": "5afac683c5951529df47dc8dc9fc1eb8f97eb8ee89075a27c3bba9ea0cd32e2f",
+  "installWallMs": 3.552874999999972,
+  "completedAt": "2026-10-06T02:33:44.624Z"
+}

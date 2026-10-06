@@ -1,0 +1,19 @@
+▶ A220-R7 private readonly integrity with real production FS boundary
+  ✔ full before/after checks read every file readonly without reentering mutation boundary (109.130875ms)
+  ✔ same-inode equal-length content drift rejects and closes its opened descriptor (141.625ms)
+  ✔ symlink replacement rejects (151.525875ms)
+  ✔ hardlink replacement rejects (140.534375ms)
+  ✔ inode-replacement replacement rejects (138.327041ms)
+  ✔ public mutation wrappers and protected write-open remain guarded (0.228958ms)
+  ✔ persist and capability write paths still cross the protected filesystem boundary (55.950167ms)
+  ✔ public exports do not expose raw filesystem capabilities (52.324875ms)
+✔ A220-R7 private readonly integrity with real production FS boundary (909.456625ms)
+ℹ production guard source sha256=9778b8f404a7eaa890460c433ce214060bcd9eb011b7deeced4d35e4a20c953e
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 955.017958
