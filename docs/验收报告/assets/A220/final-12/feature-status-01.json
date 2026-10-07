@@ -1,0 +1,64 @@
+{
+  "ok": true,
+  "effectiveFeatureCount": 95,
+  "catalogEntryCount": 66,
+  "catalogOwnedEntryCount": 59,
+  "catalogExceptionCount": 7,
+  "remediationRoadmap": {
+    "itemCount": 15,
+    "gateCount": 1,
+    "currentTaskKind": "governance",
+    "currentItemIds": [],
+    "currentGateId": null
+  },
+  "capabilities": {
+    "entry": {
+      "verified": 53,
+      "unverified": 4,
+      "not_applicable": 38
+    },
+    "backend": {
+      "verified": 52,
+      "unverified": 43,
+      "not_applicable": 0
+    },
+    "permission": {
+      "verified": 50,
+      "unverified": 45,
+      "not_applicable": 0
+    },
+    "auditLog": {
+      "verified": 24,
+      "unverified": 70,
+      "not_applicable": 1
+    },
+    "automation": {
+      "verified": 27,
+      "unverified": 68,
+      "not_applicable": 0
+    },
+    "browser": {
+      "verified": 53,
+      "unverified": 4,
+      "not_applicable": 38
+    }
+  },
+  "states": {
+    "verified": 53,
+    "unverified": 22,
+    "deferred": 20
+  },
+  "exposures": {
+    "published": 50,
+    "hold": 7,
+    "deferred": 19,
+    "hidden": 19
+  },
+  "levels": {
+    "A1": 5,
+    "A3": 43,
+    "A0": 3,
+    "A4": 7,
+    "A2": 3
+  }
+}

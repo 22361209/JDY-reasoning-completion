@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "taskId": "A220",
+  "stage": "concrete-terminal-material-ready-for-extra-save-approval",
+  "checkedAt": "2026-10-07T15:43:03.956954+00:00",
+  "copies": 7,
+  "references": 3,
+  "indexSha256": "ebe818c27e7e57792947be95b239f8bc4893c3a17e064f285613d37f321b86b4",
+  "availableRuntimeSecretValuesChecked": 1,
+  "genericAndAvailableRuntimeSecretScan": true,
+  "requestedExtraCommits": 1,
+  "requestedExtraFull": 0,
+  "approvalStillPending": true,
+  "mainAccepted": false
+}

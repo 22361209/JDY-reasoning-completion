@@ -1,0 +1,26 @@
+{
+  "taskId": "A220",
+  "state": "pending_user_approval",
+  "createdAt": "2026-10-07T15:39:01.161757+00:00",
+  "mainCommitsUsed": 11,
+  "requestedExtraMainCommits": 1,
+  "proposedMainMaxCommits": 12,
+  "standardFullUsed": 4,
+  "requestedExtraFull": 0,
+  "afterSave": "pause_entire_goal_no_next_package",
+  "scope": [
+    "docs/验收报告/验收报告-A220-岗位权限与172来源最终验收-20261007.md",
+    "docs/验收报告/assets/A220/final-12",
+    "config/feature-delivery-status.json:F095.evidence+knownGaps_only",
+    "docs/09-交接清单.md",
+    "docs/12-当前批次验收清单.md",
+    "docs/plans/erp-delivery-remediation.md",
+    "docs/验收报告/README.md",
+    "docs/plans/erp-remediation-20261007-main-terminal-12-authorization.md"
+  ],
+  "F095_state_level_exposure_capabilityChecks_unchanged": true,
+  "noPushOrDeployment": true,
+  "reportSha256": "26b7542464946298774ac641ec64ed05d01ac21b0ce1c03127d8cc85b4503615",
+  "R18AcceptanceCommit": "59610439d938fabdcc405564f5e73ef6c53aad19",
+  "R20AcceptanceCommit": "05f968c608fee473768de682a9bf3a36ff6445a2"
+}

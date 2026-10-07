@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "taskId": "A220",
+  "checkedAt": "2026-10-07T15:50:30.400153+00:00",
+  "authorization": "user_authorized_20261007_a220_terminal_commit_12",
+  "primaryCopies": 12,
+  "references": 3,
+  "indexSha256BeforeValidationReceipt": "e857b797ae61f646d21468f85719efcf9db49afb285d7c4a1b2bce5a37e50a64",
+  "old8CopiesUnchanged": true,
+  "newMaterialSecretScan": true,
+  "newMaterialFilesScanned": 5,
+  "availableRuntimeSecretValuesChecked": 1,
+  "F095OnlyReviewedFieldsUnchangedAfterScan": true,
+  "mainCommitToExecute": 12,
+  "newFull": 0
+}

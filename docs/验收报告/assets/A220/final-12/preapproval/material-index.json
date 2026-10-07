@@ -1,0 +1,77 @@
+{
+  "taskId": "A220",
+  "stage": "technical-acceptance-ready-terminal-save-pending",
+  "createdAt": "2026-10-07T15:39:55.334557+00:00",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220/final-12/terminal-save-proposal.json",
+      "source": "verification/a220/main-terminal-12-proposal.json",
+      "sha256": "12692008cf33164a68693d9fb8460f8b1e84874cc5602cc3f916bb9b81a5f6dc",
+      "bytes": 1082
+    },
+    {
+      "path": "docs/验收报告/assets/A220/final-12/r18-local-save.json",
+      "source": "verification/a220-r18/local-acceptance-save-03.json",
+      "sha256": "8af586fdaec39f53511b3123b3b41bad54bab621af4aed21f0345167f4ec7706",
+      "bytes": 306
+    },
+    {
+      "path": "docs/验收报告/assets/A220/final-12/r20-local-save.json",
+      "source": "verification/a220-r20/local-acceptance-save-01.json",
+      "sha256": "9ce717f74754f1239882d0e2d93def322b42d0f375a3731e1121cfde39c4882e",
+      "bytes": 281
+    },
+    {
+      "path": "docs/验收报告/assets/A220/final-12/F095-proof-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/main-terminal-F095-proof-01.json",
+      "sha256": "fc6b481a5ea27a42dd84fe84ac3b835e2a0749a7734e90a8a4e67585b9dc2bd1",
+      "bytes": 2470
+    },
+    {
+      "path": "docs/验收报告/assets/A220/final-12/feature-status-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/main-terminal-feature-status-01.json",
+      "sha256": "dee0332790e7bcea9cac1ec4e76cf85165880801f59f652741ff892f9690b625",
+      "bytes": 1162
+    },
+    {
+      "path": "docs/验收报告/assets/A220/final-12/governance-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/main-terminal-governance-01.json",
+      "sha256": "cd3b4273b970991278a498d391253570992fa0488a27c394b373707ea62d1581",
+      "bytes": 181
+    },
+    {
+      "path": "docs/验收报告/assets/A220/final-12/review/terminal-material-ready-review.md",
+      "source": "/tmp/a220-main-terminal-ready-review.md",
+      "sha256": "2f8ae0dc80788330be1ea23b6140b6bce6ac1e16cebedeeaccbda454cf56bc61",
+      "bytes": 6645
+    },
+    {
+      "path": "docs/验收报告/assets/A220/final-12/validation/ready-archive-check-01.json",
+      "source": "verification/a220/main-terminal-ready-archive-check-01.json",
+      "sha256": "c834506c6f0643590c49db5a27fecb8d617cd1cbb112a0830582c941ea890eff",
+      "bytes": 484
+    }
+  ],
+  "references": [
+    {
+      "path": "docs/验收报告/assets/A220-R18/final-03/index.json",
+      "sha256": "7b5078f8443a7c900f4b3272aced9c1e48105672c8e986a13a32dbe5acc1617b"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R20/final-01/index.json",
+      "sha256": "1841d8ddc5afb8829279d0bb714c541f36089d0f2172bf140ab126f0cf498744"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/full-04-checkpoint-11/index.json",
+      "sha256": "2a1f2b0f6849e79b81116927838b91cf49746d6e31f44fdebee48525f5fee1d9"
+    }
+  ],
+  "requestedMainCommits": 1,
+  "requestedExtraFull": 0,
+  "mainCommitsAlreadyUsed": 11,
+  "mainAcceptanceSaved": false,
+  "afterAuthorizedSave": "pause_goal_no_further_package",
+  "independentMaterialReviewSha256": "2f8ae0dc80788330be1ea23b6140b6bce6ac1e16cebedeeaccbda454cf56bc61",
+  "approvalStillPending": true,
+  "indexSha256BeforeValidationReceipt": "ebe818c27e7e57792947be95b239f8bc4893c3a17e064f285613d37f321b86b4"
+}

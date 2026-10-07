@@ -1,0 +1,17 @@
+{
+  "taskId": "A220",
+  "userMessage": "授权你提交",
+  "recordedAt": "2026-10-07T15:49:33.583801+00:00",
+  "authorization": "user_authorized_20261007_a220_terminal_commit_12",
+  "mainCommitsUsedBefore": 11,
+  "additionalMainCommitsAuthorized": 1,
+  "mainCommitsAllowed": 12,
+  "additionalFullAuthorized": 0,
+  "fullUsed": 4,
+  "purpose": "save_exact_prepared_terminal_acceptance_material_locally",
+  "afterSave": "pause_entire_goal",
+  "noPushOrDeployment": true,
+  "proposalPath": "verification/a220/main-terminal-12-proposal.json",
+  "proposalSha256": "12692008cf33164a68693d9fb8460f8b1e84874cc5602cc3f916bb9b81a5f6dc",
+  "originalReviewedReportSha256": "26b7542464946298774ac641ec64ed05d01ac21b0ce1c03127d8cc85b4503615"
+}
