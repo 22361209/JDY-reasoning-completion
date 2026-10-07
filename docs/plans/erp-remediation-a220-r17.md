@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: in_progress
+taskState: completed
 taskId: A220-R17
 title: A210-R8模型与既有生命周期闭包对齐
 timeBudgetMinutes: unbounded
@@ -21,6 +21,9 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 # A220-R17 A210-R8模型与既有生命周期闭包对齐
 
 ## 当前状态、授权与预算
+
+第1验收保存74e03150已提交并干净；本次第2/10仅关闭及恢复R16纯治理，142来源不变，无门禁重跑、full0。
+
 
 R17源码与本次142离线合同独立审查通过，当前治理/新归档检查后准备第1/10验收保存；真实selected未执行，R16未验收，主full4/4/11提交及18包12/18保持。
 

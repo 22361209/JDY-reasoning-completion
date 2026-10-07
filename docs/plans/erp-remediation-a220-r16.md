@@ -22,6 +22,10 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 
 ## 当前状态
 
+唯一活动R16恢复。R17实际142离线及独立审查已74e03150验收，原101/R16新增39/依赖2的最终来源承接，不重复门禁；R16仍1/10、full0，真实selected未执行。接下来冻结干净HEAD/全部输入及运行保护，单次A163标准selected。主第11终态/full4/4及18包12/18保持，无自动第五full/主第12。
+
+以下为本包未验收实现检查点。
+
 R16源码与直接合同模型增量已实现，本次第1/10未验收检查点；首次contract-01真实FAIL，尚未到原101及新39通过，未启动selected。独立静态review无新增阻断；下一独立A220-R17处理旧VM的lifecycleIntent及sanitizeOwnedCleanupDiagnostic绑定，原失败保留。
 
 唯一活动A220-R16，激活2026-10-07T10:36:27.792903+00:00。主A220第11失败终态已9a69d929提交并证明干净：119PASS/A163FAIL/52未执行，full4/4、主11/11耗尽；主未验收，原18包12/18。原四FAIL/原close null及false保存；本依赖不重跑full、不借专项升级主验收。[实际失败检查点](../验收报告/验收报告-A220-第四全量失败与A163基线检查点-20261007.md)。
