@@ -1,0 +1,113 @@
+{
+  "taskId": "A220-R18",
+  "stage": "final-cross-run-coverage-adoption",
+  "createdAt": "2026-10-07T15:36:54.769336+00:00",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R18/final-03/manifest-coverage-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r20/manifest-coverage-01.json",
+      "sha256": "8534e3329eaae5ac0ce3acaaaa959ef084bbdf2d414d8d4af45fe3f7ee408d28",
+      "bytes": 82077
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/final-03/source-adoption-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r18/final-source-adoption-01.json",
+      "sha256": "571f789f141ccbe65ae56b50c52e17544cb393a501b3676f093be610cfe1f296",
+      "bytes": 440
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/final-03/r20-local-save-01.json",
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r20/local-acceptance-save-01.json",
+      "sha256": "9ce717f74754f1239882d0e2d93def322b42d0f375a3731e1121cfde39c4882e",
+      "bytes": 281
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/final-03/review/final-coverage-adoption-review.md",
+      "source": "/tmp/a220-r18-final-coverage-adoption-review.md",
+      "sha256": "945a512c4ebdae058cf244fee0e5adbb5ad32b4f29606f1e08a38758d70b8ca9",
+      "bytes": 10982
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/final-03/validation/final-archive-check-03.json",
+      "source": "verification/a220-r18/final-archive-check-03.json",
+      "sha256": "0cecd8b225e4e9234a80175dd92cdc605b31dbab7c5ccf923ae9a6115c6d1326",
+      "bytes": 343
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/final-03/validation/final-governance-03.json",
+      "source": "verification/a220-r18/final-governance-03.json",
+      "sha256": "e8b82f019b75a85b555c1b44b793d460f10cb27865c54f2b4fa046ea3b4a6466",
+      "bytes": 181
+    }
+  ],
+  "references": [
+    {
+      "path": "docs/验收报告/assets/A220/full-04-checkpoint-11/full-04/parent-result.json",
+      "sha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/full-04-checkpoint-11/full-04/frozen-plan.json",
+      "sha256": "3930631e8480cc3c1dc5ae4c3973a0e27fbdc594283f85c9cf2a573932ab840a",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R16/final-01/selected/parent-result.json",
+      "sha256": "2e4b2e89d34e797196a6463ae854438ff8668a08734ef52b24a88f06037aa6b0",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R16/final-01/selected/frozen-plan.json",
+      "sha256": "22844d41294c9dcd3ea662ec3ead5b82d871731b520df9f228e6e6d5d8c39102",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/failed-01/selected/parent-result.json",
+      "sha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/failed-01/selected/frozen-plan.json",
+      "sha256": "a37437af78ebfbc79309575d96c195586529ea61730e6a82a4bbbec26c9a0a83",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R19/final-01/selected/parent-result.json",
+      "sha256": "244cf54748650dfaf50a373d912fb759bf739a7d50149f02775b91949a02fa80",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R19/final-01/selected/frozen-plan.json",
+      "sha256": "fd785360355582c755ecfd4ecaad2bd67b579497328c0799898963f162ff01eb",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/failed-02/selected/parent-result.json",
+      "sha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/failed-02/selected/frozen-plan.json",
+      "sha256": "f9bc23af429caea3e1172c086665e02febb958b66873b89c11e92554692fac24",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R20/final-01/selected/parent-result.json",
+      "sha256": "5b88487f34877b80754f1ba1a913443bc86859f1ba184477fb4d0eca7b825a60",
+      "kind": "durable-run-source"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R20/final-01/selected/frozen-plan.json",
+      "sha256": "be48e5a9928d00f53a5e84aa35631d570160369244f00fc8fdd95db701325801",
+      "kind": "durable-run-source"
+    }
+  ],
+  "sourceCount": 172,
+  "necessary97SubsetVerified": true,
+  "originalFailuresPreserved": true,
+  "standardFullAdded": 0,
+  "mainA220Accepted": false,
+  "primaryArchiveIndexSha256BeforeValidation": "a3f4cc58a78d588387e44502ceb436e9901f58c8803ddcbd0c0e2b2899fe89fc",
+  "primaryArchiveCopies": 4,
+  "validationCopies": 2
+}

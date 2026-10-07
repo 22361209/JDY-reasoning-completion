@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "taskId": "A220-R18",
+  "checkedAt": "2026-10-07T15:32:56.874926+00:00",
+  "acceptedSourceHead": "31a4d8acbecb98a95b8424450b21e857b6ed6e6f",
+  "sourcePinsTotal": 1050,
+  "currentMatching": 1049,
+  "changedOnlyCurrentTaskDocument": [
+    "docs/12-\u5f53\u524d\u6279\u6b21\u9a8c\u6536\u6e05\u5355.md"
+  ],
+  "newBusinessRuns": 0,
+  "newStandardFull": 0,
+  "R20AcceptanceCommit": "05f968c608fee473768de682a9bf3a36ff6445a2"
+}

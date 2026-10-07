@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: waiting_dependency
+taskState: completed
 taskId: A220-R18
 title: 上轮未执行52项补验与来源覆盖闭包
 timeBudgetMinutes: unbounded
@@ -21,6 +21,10 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 # A220-R18 上轮未执行52项补验与来源覆盖闭包
 
 ## 当前状态
+
+**172/172跨run来源覆盖已独立接受，R18准备第5/10最终归档保存关闭。** R20已05f968c6验收，原两次R18与四full FAIL保持。本阶段新业务0/full0；主11/11/原18包12/18，主12尚待具体批准。A220后Goal暂停。[最终报告](../验收报告/验收报告-A220-R18-172来源覆盖差集最终收束-20261007.md)。
+
+以下为等待依赖阶段原记录。
 
 A220-R18余10项已终结：9PASS/A220FAIL，44分15.841秒；真实岗位11/28，19PNG（18正常+1失败）、6CSV、3打印响应事实。父安全和失败自有清理独立接受，原closure03 false保持；当前171/172来源通过，最后A220未验收。第4/10保存失败检查点后等待必要R20后台完整Chromium与菜单交互依赖；主11/11/full4/4、18包12/18保持，新增full0。用户要求后台不抢窗口，A220完成后Goal暂停，不启动A221/A210/A213-R1等后续包；无主12授权，不push上线。
 

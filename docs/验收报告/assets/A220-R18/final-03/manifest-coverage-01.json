@@ -1,0 +1,1691 @@
+{
+  "ok": true,
+  "taskId": "A220-R20",
+  "createdAt": "2026-10-07T15:29:36.085516+00:00",
+  "baseHead": "31a4d8acbecb98a95b8424450b21e857b6ed6e6f",
+  "coverageMethod": "source-bound-pass-reuse-with-narrow-guard-applicability-plus-failed-role-delta",
+  "count": 172,
+  "isSingleFullPass": false,
+  "newStandardFull": false,
+  "standardFullRunsUsed": 4,
+  "finalSelectedRunId": "0dfe0674eca745d3a8b398226fefd25d",
+  "closurePath": "verification/a220-r20/selected-01/closure-review-02.json",
+  "closureSha256": "453cdb7ce0409ca536fc2ef87c9ab6cc00f5848fb9e9e2c51405f5f3854c45e1",
+  "groups": [
+    {
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "planPath": "verification/a220/final-full-04/frozen-plan.json",
+      "planSha256": "3930631e8480cc3c1dc5ae4c3973a0e27fbdc594283f85c9cf2a573932ab840a",
+      "originalParentOk": false,
+      "passedCount": 119,
+      "changedPaths": [
+        "docs/12-当前批次验收清单.md",
+        "scripts/a163-cash-transfer-regression.mjs",
+        "scripts/a210-material-capability-regression.mjs",
+        "scripts/a210-r8-cleanup-contract.mjs",
+        "scripts/a220-document-role-regression.mjs",
+        "scripts/helpers/regression-child-process-guard.mjs",
+        "scripts/helpers/regression-preflight.mjs",
+        "scripts/regression-admin-credential-contract.mjs",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "passedEntrySourcesUnchanged": true,
+      "productionAuthRunnerManifestUnchanged": true,
+      "changedSharedGuardDirectlyReviewedAndTested": true
+    },
+    {
+      "runId": "52562aa817bf4906833dfc53c3dfbfb9",
+      "parentPath": "verification/a220-r16/selected-01/parent-result.json",
+      "parentSha256": "2e4b2e89d34e797196a6463ae854438ff8668a08734ef52b24a88f06037aa6b0",
+      "planPath": "verification/a220-r16/selected-01/frozen-plan.json",
+      "planSha256": "22844d41294c9dcd3ea662ec3ead5b82d871731b520df9f228e6e6d5d8c39102",
+      "originalParentOk": true,
+      "passedCount": 1,
+      "changedPaths": [
+        "docs/12-当前批次验收清单.md",
+        "scripts/a210-material-capability-regression.mjs",
+        "scripts/a220-document-role-regression.mjs",
+        "scripts/helpers/regression-child-process-guard.mjs",
+        "scripts/helpers/regression-preflight.mjs",
+        "scripts/regression-admin-credential-contract.mjs",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "passedEntrySourcesUnchanged": true,
+      "productionAuthRunnerManifestUnchanged": true,
+      "changedSharedGuardDirectlyReviewedAndTested": true
+    },
+    {
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "planPath": "verification/a220-r18/selected-01/frozen-plan.json",
+      "planSha256": "a37437af78ebfbc79309575d96c195586529ea61730e6a82a4bbbec26c9a0a83",
+      "originalParentOk": false,
+      "passedCount": 41,
+      "changedPaths": [
+        "docs/12-当前批次验收清单.md",
+        "scripts/a210-material-capability-regression.mjs",
+        "scripts/a220-document-role-regression.mjs",
+        "scripts/helpers/regression-child-process-guard.mjs",
+        "scripts/helpers/regression-preflight.mjs",
+        "scripts/regression-admin-credential-contract.mjs",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "passedEntrySourcesUnchanged": true,
+      "productionAuthRunnerManifestUnchanged": true,
+      "changedSharedGuardDirectlyReviewedAndTested": true
+    },
+    {
+      "runId": "5460e8b3215c4f32b6bd0db0168ad943",
+      "parentPath": "verification/a220-r19/selected-01/parent-result.json",
+      "parentSha256": "244cf54748650dfaf50a373d912fb759bf739a7d50149f02775b91949a02fa80",
+      "planPath": "verification/a220-r19/selected-01/frozen-plan.json",
+      "planSha256": "fd785360355582c755ecfd4ecaad2bd67b579497328c0799898963f162ff01eb",
+      "originalParentOk": true,
+      "passedCount": 1,
+      "changedPaths": [
+        "docs/12-当前批次验收清单.md",
+        "scripts/a220-document-role-regression.mjs",
+        "scripts/helpers/regression-child-process-guard.mjs",
+        "scripts/helpers/regression-preflight.mjs",
+        "scripts/regression-admin-credential-contract.mjs",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "passedEntrySourcesUnchanged": true,
+      "productionAuthRunnerManifestUnchanged": true,
+      "changedSharedGuardDirectlyReviewedAndTested": true
+    },
+    {
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "planPath": "verification/a220-r18/selected-02/frozen-plan.json",
+      "planSha256": "f9bc23af429caea3e1172c086665e02febb958b66873b89c11e92554692fac24",
+      "originalParentOk": false,
+      "passedCount": 9,
+      "changedPaths": [
+        "docs/12-当前批次验收清单.md",
+        "scripts/a220-document-role-regression.mjs",
+        "scripts/helpers/regression-child-process-guard.mjs",
+        "scripts/helpers/regression-preflight.mjs",
+        "scripts/regression-admin-credential-contract.mjs",
+        "scripts/regression-child-process-guard-contract.mjs"
+      ],
+      "passedEntrySourcesUnchanged": true,
+      "productionAuthRunnerManifestUnchanged": true,
+      "changedSharedGuardDirectlyReviewedAndTested": true
+    },
+    {
+      "runId": "0dfe0674eca745d3a8b398226fefd25d",
+      "parentPath": "verification/a220-r20/selected-01/parent-result.json",
+      "parentSha256": "5b88487f34877b80754f1ba1a913443bc86859f1ba184477fb4d0eca7b825a60",
+      "planPath": "verification/a220-r20/selected-01/frozen-plan.json",
+      "planSha256": "be48e5a9928d00f53a5e84aa35631d570160369244f00fc8fdd95db701325801",
+      "originalParentOk": true,
+      "passedCount": 1,
+      "changedPaths": [],
+      "passedEntrySourcesUnchanged": true,
+      "productionAuthRunnerManifestUnchanged": true,
+      "changedSharedGuardDirectlyReviewedAndTested": true
+    }
+  ],
+  "entries": [
+    {
+      "script": "scripts/a2-a7-multiline-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "608b91e6cf71a35b0949df017a55e3221d593a26e7fe1f878d1e0dc2dd925282",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a9-partial-pushdown-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "5bd3aa07f4da0507784e2cde9618d26e1c5e4fc7af745965fe08d60d4c1440b8",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a10-entry-efficiency-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c156ca586bee5e1e4e405223cdad6a746d8c6332cac9ac5f091ab512e905dd5a",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a11-push-confirm-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "38b588e2f184cfc32336d63c15ac588500082a9ace9ebd0f5dd81e3b7c8118a9",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a12-execution-columns-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "cff3ce8a2f660c673acbb711a99841b50c1033ebace9bc08ac7f5d189f9232c9",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a13-entry-row-reorder-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "4842babbbed75977e6fd8cf3138754f3383690f7369817d726d4e44f9b187143",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a14-push-confirm-bulk-tools-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "11e66fb6e581cd823f545fe76099a265347b98f2062a675d47a3e3f1f5aeb4c0",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a15-source-trace-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "6a122c14045223891436b8b0bc3de33b152d6ad928c3e8afc83ebef2e412cbde",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a16-source-line-trace-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "0581ff0ede0322b1384270ac9f0d426077f990c11c7fe8cec9f1c14e5d9fae54",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a17-entry-excel-paste-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "1cf7f8d27d4ea2f949fbad45095697b881d47858e9a671f13a86dc8e4b4d4774",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a18-push-confirm-selected-lines-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "aeef619acfdedc99d7bdad14417c10774d723c40ae1afd19ad166553e0db791a",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a19-source-line-focus-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "05b9f8a38b74990fa625bc63c099e56bde4dde81f05990f44a43c61ba2e8a110",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a20-entry-name-spec-paste-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "d0995b01d2ed2fc307ea1b4167d989ac89cffdb590998f5350efb062677077ec",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a21-push-confirm-bidirectional-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "a19bd759c770d9df3e2f6f0f725faee4ce05e4c6a92be693817a3c7167106d8b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a22-source-line-downstream-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c519d235ae62edbe89d4a8af170e11dfd1808a43e5e9591760090d09e77bcfaa",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a23-entry-paste-conflict-candidates-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "9ccba780f54720db181f4e3fe942e713d65e5d24f0eafdbd4a92c584eb98cd12",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a24-push-confirm-selected-warehouse-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "74031b545f646e4771f8087014fc85cbe9bec8ca15b85ce7870bafb52d31a426",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a25-entry-paste-conflict-keyboard-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "9e83e4dc2b0a2e44e23c5cec91ed667f08ad69be5ffda326a783d8785a275331",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a26-selector-next-field-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "9ad11dfc8dca1eedbd0047f660ba77ea596f140caedd667a9f79c19f72c5796e",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a27-entry-enter-next-line-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "411283b724e1968d0ec278039a815310ed0d395f052f692d94813e20128648c9",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a28-entry-new-line-inherit-warehouse-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "605416767eb03765a9599245c838f6072ea130316d02840c30f6f97b4fc25004",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a29-entry-save-validation-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "9adb13dd52000d3128591504ae0e62d26fe10325edbb6b989887d8d1c6477aeb",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a30-entry-zero-value-confirm-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "748216d89f392f02c4fadb89b1cd8f5956b779402a848fc9b0636ba903055b31",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a31-zero-value-reason-remark-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "ba2a0346c0420b45008ea16eac14fed09012d2552346e728ce7fa67e284689f3",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a32-line-remark-output-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c47d9292c46408f7b6376edde202361dc6a3e9fbfdda70e6a7bb61d997221ccb",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a33-downstream-impact-chain-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "282f293614e56ea68cf0ab2eaf9f0bf28a5b3e8fbd409561f59e4c69ae3f8fd8",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a34-risky-action-confirm-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "cc4334094c8251df976b9ff4bf244b78f7b939ef94638d58ba9acd055be3e471",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a35-red-reverse-backlink-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "fd394d3a6ec026edd3df25b109dc1c27c1483fca9ced598aa7ece705deefe221",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a36-red-source-backlink-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "a458a50c84f2c480249551758c3cbfeb0f85c626d9ec2d6404fff78d2e1567a3",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a37-operation-log-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c012f6b2a3336e55fbcbbf121e191c90a230582776b96024c8b956b7bc45a6e1",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a38-document-pdf-output-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c14b1d92ef2815b0d80229136bf893dc8de29bdee0ce3524a7ec00e654c1268f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a39-core-document-pdf-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "5b2266c7784ad6ac3de3c5a99990a0f3116b03ff68f1df166200379614224f46",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a40-production-document-pdf-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "2cf92dad15c5dab004cbc35018d7d4f6dfbc095c401708f60524645079202cce",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a41-operation-log-composite-filter-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "e1688abe6dd06f095d477647dacecede30c0137566105651510bafa0787b6b26",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a42-operation-log-operator-target-filter-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "23543030ca721c9dd9096ea73c6cbff25c7a6bd0ec59a65591b7a47c8dba7f8e",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a43-operation-log-export-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "b1612215bb942f7dfa1f4d24d1d81be3b74bde4b6773482f57b0c3acb19beaf8",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a44-operation-log-filter-preset-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "8106c1951977f1f86595e457f0be09a7a7965d0d1e9e2f69a64f0dec1a31539f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a45-operation-log-shared-preset-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "09cb7d13c22e21c3529cc1c27cdcd7d89c4efadf7e9413bdc723fd652b9f5cde",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a46-document-print-template-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "80ee506c7e65a90fa9e3a900e14714f0f9f0de8e41967aa875000b2bfc702c97",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a47-print-template-settings-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "76fa35bb903cf5cfeff305d432cb4f48e7b20017e063b82203b1eea6650e99f4",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a48-print-template-copy-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "70cd0e0c3344f6c6857a4c10f25ee3965bf1992f9472915435da34c5240069af",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a49-operation-log-default-readonly-preset-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "f8a1bd0143248c919dbaa98ae2e4c5a38bf23d1a0dd513a03a1f73ce5f836015",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a50-operation-log-role-scoped-preset-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "91546ca93414c2663ab3f471120a5c959840aab079ab26a692041324600d8ebc",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a51-operation-log-user-preset-override-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "4a1da2baed49434ae2b3a9bda33cd0c953ef478457be1fb4f7ae72e749eb1e4f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a52-print-template-role-default-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "a5128c78e11d6dc6419ede618db0bca46bba2b1a2036c44e5d9db93abb7d6652",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a53-production-red-source-print-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "d40e463c5aa0d8714ab7ea5ad51f05285c5e11edfe1ea03a5a17ab4f4fb5445c",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a54-role-permission-matrix-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "7afc8aa5210b0d03d038e5c103baba6442c415df1fc2b99bf94d91d06b7436ad",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a55-permission-driven-ui-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "7420501aeab2083d8f3aa70a9961b74ef894fd54d30929f8a813b5bb88431445",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a56-backend-permission-guard-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "16bd40ef720e0ad37e5c2892a04b6abdb6ad2d96f8848c1729224ba05ccd4000",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a57-session-user-switch-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "a6c2dd15376510ddb3c862ecacc2d0f2cc93487276f62361b44d3bc8807b3f86",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a58-user-management-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "b2d545cdb828f8b1cc2f5efe48a3343f0eac5edf4ddf644f83c130c2958bbc02",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a59-formal-login-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "555a19b4b70d79a986bd42ee8b8e5a82afb811e0c647ce0b6808cd64ebcd7d4f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a60-password-session-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "1e731f231156b71e2598082aebb445eaec56121c72370ebe0a7a7f80a8402d38",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a61-login-lock-audit-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "eb7a98415647f456f065d732667b61c32a75566fc4316ea5d59fa16f3ce63f6f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a62-user-unlock-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "048522d129ae03c94130694932161d849a9f5fc23aeb9772b06deafbe9ebe1f7",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a63-print-page-settings-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "41c36132455bee9aee0b1639647a8d4a60b4c4f7d59f5886ca63aa1220103989",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a64-production-red-source-ui-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "122ee8e21676221c3a23618df3258d11eeff6783b92a7a5d8949b50c17d26b9b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a65-password-reset-request-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "225fd220bc59678b3088a4f2fdbe11e58473215fc2bf61537027555d33e78a6b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a67-cross-tab-session-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "2211d3a406ba166e9d60c5c0127596fce6c946c82e4e536b1fe9eb46f7349e35",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a68-single-active-session-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "dcc01a793baf2a1c9211952039bd316d35b88b490b19314f61488491e960c859",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a69-security-settings-policy-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "855cc3c71d69f9849a2c158ff28a6d35b90c751d9ab1646013c64d6c4ab08ab4",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a70-session-timeout-settings-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "4ea61b450e61c19b3b7534179bbf881ba5d95564ad59c6e9167ec870038e649f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a71-password-policy-settings-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "989e2c2c5798ca40cae31cfae675931668f69c7a32caf36b4013d30f65bd4dc8",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a72-security-settings-password-confirm-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c3380c700f7936d36d87c1cf04e1c5d124ce845aef523300da550c325dc709c6",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a73-password-reset-notification-outbox-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "d2cb25723efe19842242d10a14cf99a5b4fa8bc94ffff9568f0969355c1ec83c",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a74-notification-retry-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "0c7d9e01e7f278db675861220bc9266a6edaae196425636637dcd854baf64691",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a75-notification-auto-retry-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "90d4ea8f13e34875fdf7c244d8120520e51249c4d300c94467b5ab17bb239d0d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a76-notification-receipt-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "208d559e53e6ef88cda2220427174eee2dcc4d7ae65cea1cbd5db0195def248b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a77-notification-provider-settings-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c4ff137e114e33c8afbb2db087d81e80fe6b78c9ebe2b42cdff910a023fa3349",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a85-finance-posting-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "ef6c41b67d1d46fb7857131b2c4fd9b494682f022850c7eaefc61b3731ba9e13",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a86-other-stock-in-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "9dfd6abc3a5683844ca7f3131e9f5d827e5d07ffc08ffc92456c49398175a84e",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a87-other-stock-out-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "597cd4aec7f1a32ff4a6cee93955524f7a718c5b2161eef4049eb7d140799724",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a87-stock-transfer-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "f59fff29892a6a4bc860189c5a31cb959c097ebf01a64a421afb1d55b64016c2",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a88-stock-count-gain-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "1fe0b1fd2475a9ed9f78db358d8db15bf89a9b8b2b5fb63f11bb909d3d31b28d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a88-stock-count-loss-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "af27e0be6bbf2d33c3fb0171a8bf41292a4e86c529e6d8b8660b6ff8f6a56ee6",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a88-stock-count-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "da8ec71a24211971b344ad32d2dd474239e86beb8a7a28e34725da644521300d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a89-sales-order-detail-pushdown-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "82bb812ae0d17147fe7ea311dd27ed5ee110cca3bedb014b6c82ea7cf1a3afb8",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a90-numbering-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "2f518e7830b059cd5b92257f26aa1633c781bda7ee90c2b8980ca3374f45851e",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a91-frontend-ux-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "4ffd621b77547ae50478f3ef5cd6670886e58e1595fa0b70cf7d69c7c87728b9",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a92-sales-document-fields-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "bcc46313c4b1f023a116a91aa1d4ba1813a803f971f05788a16b399e8defafcd",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a93-sales-out-source-selection-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "79ca321e571b1c1dd6e9c72d1ea6dc71dd822fc8ddec5cbae7de12aca24af0c6",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a94-tax-amount-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "ee51c35c94b236552ca475f5c3254d05f9d43a32df380ea45cdaa68831036ac8",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a95-lifecycle-workbench-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "e68607f57b9bafafb97c00d3078c673848a2819e556956df9eec68be84b49b6f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a96-master-selector-dialog-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "402d647f82421f67c9ffc28b58519d8444f2f28a541df7b2bd8a8d45b372e8aa",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a97-entry-table-ux-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "4f36b36e90173f476951ad31ce0c47b7006cc78f5837adbdb90b9e5b1966aff0",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a98-line-level-source-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "984affde50b3262ed85acc67dd95ad7c9bcccf35a491aa72057b414703c73bc6",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a99-density-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "25ffa3afaf637afc96dbd407a832320273234be523c76b80145ba36fde143575",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a100-purchase-direct-push-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "2de88c1595277e399f719ac061d59d74612fbfac0379499e30e726eb70869ef4",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a101-stock-alert-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "962b36637f9aaff17b8b3790d2e94020380f7fbc850cc1a7e8a0e2bae26ff201",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a102-core-flow-ui-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "4ca6147708ba16892414ec4444b9e884021ae6dd631eeddc627eaeee56696ae1",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a103-price-memory-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "3599f681d52a2fd1b27be4643baeb9725e122ff074066f5976127ea3ef640cfd",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a104-document-lock-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "6bd6efc2933396cf2a3dd7ea1279d360b9bfe4c614f1f818a44372910283da8d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a105-bill-lifecycle-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "eb8297fc2c295a0ea35ea7113870467031bc5934840ae75fc53593a00dec80fc",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a106-detail-view-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "e149659bd775c8199cf5c99331396f8b40bb97fbd84cdc275ccb8904c5b8f91f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a107-table-structure-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "2c3655b0ec81eb3c24c0eeeed16accda366d43ea46232cb2e0f7802ef11ef105",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a108-delivery-notice-reservation-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "5136aa5a1b32d1f642e0d11214cc8c5f998ee9632e2324fbec634fad461b69f5",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a110-table-display-brand-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "0e9d5cc37d13bda5e3565433cd525e4f53a38ef5edd4469cae28d568938d8ede",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a112-table-core-scroll-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "0abe7572abb40f3c5dbdcb2a4c87901e11f4e784167bc62fb6f7b223d67db6ff",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a113b-unit-price-bulk-fill-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "6edada8b38cacd48d74080f226e14950992e909f05a81b7279f04518eaa472f0",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a114-production-plan-snapshot-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "8c306cc5e9a4b1b6a224a9fc5f0b823d29aff3501d1c3c28d587eb1aed4704b3",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a115-metadata-definition-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a116-production-plan-pushdown-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c3da87ae3883f7330a1eb78ea13e317db9c7077f27c5cd8c7015386024241f39",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a116b-production-source-chain-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c04a7ad38fd21c4b02c4f1779e6d6c358010cb20d96c16c330e50638309b6bbd",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a118-outsourcing-chain-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "69fcb9c0dbf9596bf079c21851ccf38ed511878a539eb64f704b67897fbed703",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a119-account-set-switch-ui-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "ae6fd9cbdc260f1f9bcf55111cea960840d0bea0d263804ccf32d8ff56c13166",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a119-full-isolation-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "b7dfb8c6fd85a51395bb515ba952c1bacedd337af4683d522547679753ae03e9",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a126-sales-daily-usability-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "33343e388796d034298ba0d6e4a075d0c2b5e039c09eae7a74893d4fa498cbec",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a128-list-query-unification-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "1d030ca8ad9d3ba5287cf0aa19b9a93050314c60bc5eff708c8e052db6cf13c1",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a129-purchase-requisition-order-lifecycle-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "cfdd3ccd4575fb6289e25e01caff034aa0056d5e4fe6d06ef6369f88f8760381",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a134-security-boundary-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "9765593fb1e1d438caddd850a7023f101fab1d63814ac0e6aa1b040f8e6bed58",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a135-public-security-boundary-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "dea43371bec71a74adfdd964c93bc2d6aba4616b30ee76f40409e1a411b46a76",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a136-operation-log-actor-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "912bd7cc4d460f30b097baf800f50ff94b7ec8698a7b34f8ce9492eb7f094582",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a137-tenant-schema-constraint-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "6cede3b966dbdc32deaa795d1c55c240a0e03ce4bd0ce93c2ce582dc135f1305",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a138-master-data-sparse-patch-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "91c36ac4f00652b5d510564308853a91a1dba5a4c646996c1586ed82b6e06a1d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a160-master-data-publication-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "690094152bcd747ad1c045374ab09ed4a626a3452fbf7d6294ac1358298ce8cf",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a139-list-fail-closed-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "1039ce93e58a0a4677034251026fc4bda86a9089e45e1e8bd33aa42c281788a2",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a140-employee-financial-account-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "c2d367b46256916b11e128634c4a71e8d28ab7f3819884bd9e815fa3cfe8025b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a141-formal-settlement-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "dfab7a63f286cea5b94e614ef82b67278355c60c55a81fd2f4f2b6c00e5acefd",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a141-settlement-migration-regression.mjs",
+      "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+      "parentPath": "verification/a220/final-full-04/parent-result.json",
+      "parentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+      "scriptSha256": "284a18a016d8998382f681de4294f79748a4451a938db0022e0e8696683a2e5a",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a163-cash-transfer-regression.mjs",
+      "runId": "52562aa817bf4906833dfc53c3dfbfb9",
+      "parentPath": "verification/a220-r16/selected-01/parent-result.json",
+      "parentSha256": "2e4b2e89d34e797196a6463ae854438ff8668a08734ef52b24a88f06037aa6b0",
+      "scriptSha256": "ad7ad2e1e1ebd72bcbef5afc68182feb48368bf5f86ef70326b4dc185e4dc44f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a142-sales-return-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "7dcc752e7c8d2d13cf7ee11da2554f1a05f3c18586a3e4ae61c98de4fb844973",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a142-sales-return-migration-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "dffe9a9f470f3cc8ab22d99ae53cd7aded33d58966b3bf7e18e7a383d2303441",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a143-master-data-import-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "7af10386687985f9b285d783fb1fb7092f18b2380bfd92bc864c2f650db9d668",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a143-master-data-import-migration-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "629db10eacccbaa15ea657d25e089c6f10b3260fc37a5ebfa92d09de37545bcf",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a145-report-query-foundation-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "4bd57257370e24a6af4acee30909df299532d84587f73695ea219c9cbe554d31",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a146-numbering-rule-closure-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "b0cd7dec6cd1d4f90af04c4414e6623c5cb59d9ac159e88ccb403cef9490f4d1",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a146-numbering-rule-migration-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "844d953053c0dbcb11463081d8b93bf0c163e66eedec4c2a16d1d19e77a51122",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "baf8694625a13ca7b3adc1b99dc1ef4f1979153865c8f8796d144777fded87cf",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a147-inventory-source-trace-migration-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "9982ca85907d10ea800e62d137781bc90d60a75717cbdb9d1a7ded43c8a6a686",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a148-inventory-movement-report-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "39265ea7e7c490284592409f6c010f5da3284da7d2559c495a754da66247509b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a149-sales-report-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "08a895f5004bc4267262ae0c58701276bffc83cee73f5cfda2652be5c2fa8b2b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a150-finance-report-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "2fd1c5bc1785fd90db73acdaefd264a6807f863f189efe7b146020f9248a3a88",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a151-material-scrap-backend-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "6c066885960ffa55f15510eafd1e4e707eb3135f5cee20cb9349a241def1e49d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a151-material-scrap-migration-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "d60b803570711df78f2f13d4d101d0d08009cf0b1084d38b45cf710aba3df253",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a152-material-scrap-ui-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "949fc9736ec1eae5836986eb9d0b7348e861e0b6c013349205c665bf9008bf1b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a153-6e-closure-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "e456263d2aa157806bfd73af2273d946dd8265b162515833492b624f65347580",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a162-purchase-publication-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "e6b7dda42b3dbd9dfa9421260cb34cb054ba24400742b8a9b1b95bfe85ae8808",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a167-production-plan-multi-line-migration-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "0e4581cb08fa63913b598e33f0c925dba9adbfd08b39557243f3f143bec163f5",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a167-production-multi-model-chain-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "4c604507aa6b4b3f635ed153a5550861a0fc72a0803b22e2f8658bf4047e380c",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a168-production-plan-entry-ux-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "a5fb1254d9328eedba63fdb7159460b5a20f6d089f3bf9c85c7499dd5e7cd316",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a169-list-density-alignment-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "69af730c2d019047b5fc9e6a1eab2204cda518b53c009bbfc7df42de9765579d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a170-multilevel-production-procurement-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "a04d55ecc141fd0d9b905647099838663a426c81c9ccc15e511f50afef88ce99",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a172-purchase-planning-concurrency-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "f7e8d3f5eeb2b563c50016c06f9ab6182c83a4d8096aae07ad978bd0d0a59244",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a176-purchase-plan-order-closure-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "95ed09cc07f63ccdc64b7808a131eac7070a55c46c4d8de71c460934b3983e0e",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a176-uat-defects-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "a244594dd3a531a5bf242ea2430881d8c195b45e6aee21d3744f2679ca14550d",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a179-warehouse-selector-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "c4393c480a75479df24e4884271e3df8d164342077b7089dfe3649697655952a",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a180-warehouse-selector-initial-filter-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "8ecf5ff2e54fb2822968c6ba248a11861565c8d6fe25b22e277fef6a016dba1f",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a184-a166-usability-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "eb1746638f8f1334bcd1ac8f6ca50e7ede29444901ba0443e0e564eea13d8f93",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a186-selector-bom-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "a59c9f103a0a386353813669d69ca217f2d94e1c2b9e9576bf8008e3adee0bac",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a186-permission-masterdata-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "70a00c82a9be85b3ad53ad45ed9f1dcd613e05a5e1f80b7c121704936e7f5067",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a186-production-output-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "15af9f95a56bf4c3fc0b48a4c354c558c66d1540ddaee555f42ad4c93e9af1eb",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a187-standard-document-header-remark-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "8ed88df707f446a44243cd2b53e077245957f6519b88d5ec3d1de4724f775b18",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a188-production-line-remark-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "877e646fefce26a3535dd5685a2f00a2f4175f8a360cabec4065ee7954129d25",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a196-password-security-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "33b89ed336351b145fe2e15ed40c39a39ca2da6fb53ddebed540b3d69836c678",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a196-password-migration-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "443f8c39c5df8e6a0e81655b9941b14993069049ea3ae7c6acc901dd48179da0",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a197-kit-analysis-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "041eece7006706ccffc637779a2a30c7771e1b7b51e3f045d204776d1617b6c3",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a198-database-pagination-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "4cf1ffbbd98c290077afa562cdc8999569e967ee6eeb4fa3cf34c7260eefc18b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a199-backup-restore-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "4f8d67dabd8bdfc164ba6eedb135b01cbaea3fbd0e027237255fc254d9b3cacb",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a200-material-return-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "5d912ab3d4569b4eb93d4cb6e21f6d22bba6b9172812ed28f75884d2f42d2b24",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a202-backup-location-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "97a99dea03228573498ad36611a784832ab9f2009f48e5a26ceedcc33c3cca42",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a209-master-maintenance-regression.mjs",
+      "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+      "parentPath": "verification/a220-r18/selected-01/parent-result.json",
+      "parentSha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+      "scriptSha256": "d19c73a1f61814b6bbbfc4d22026ad86bb75b7bfd877e1bed727356ecc4de073",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a210-material-capability-regression.mjs",
+      "runId": "5460e8b3215c4f32b6bd0db0168ad943",
+      "parentPath": "verification/a220-r19/selected-01/parent-result.json",
+      "parentSha256": "244cf54748650dfaf50a373d912fb759bf739a7d50149f02775b91949a02fa80",
+      "scriptSha256": "55f9a0905222245359fa3e2fef860387e3eeebc3203d9c59c9122b3a08d1e176",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a211-product-master-usability-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "3f4e526afafb777ab6dcf87accb7467798c5bc53dc13f1cb9103bfa2e64ca7de",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a212-product-attachments-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "70112d48e415fdf5f215ce05851b31ea3971c4520888996530928016c7efb6f8",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a213-master-batch-name-import-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "d7ff7f10b142149b80e0acc28738c789f426c6a974e084197b0af66837107cd2",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a214-opening-activation-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "a120407c3c56f6f1eb3ec39239de2484996a8640cebbf072f14892cfaf8da241",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a215-stock-count-baseline-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "793b1c71426db5d3ca43a3c1ff5fa71cddf7fe6070b3e980b2add99cbfa3848c",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a216-selective-issue-task-quantity-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "d6f499ede02756e9624d412d785fbbe489587705228b749e3af853b716763c03",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a217-partial-completion-material-return-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "774318384eefd5038f0297fcf0ee5d121eb784c4821a18d5e0071c22f96f7ffb",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a218-task-net-material-demand-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "200897d176127191b24bd618ec33ccb1a62a43a715ceefc983dc7d4475223e6b",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a219-purchase-return-replenishment-regression.mjs",
+      "runId": "483d502bf56b4b3b8a4c3f5843c7de66",
+      "parentPath": "verification/a220-r18/selected-02/parent-result.json",
+      "parentSha256": "4e9acba61359c535e9248949fa5609c06dc65ceda527c0fb0d49e1b8a0124849",
+      "scriptSha256": "9533c681d68c0ed74f71ac227d644e9352f176952e2f15e1f7f2de010e0542de",
+      "status": 0,
+      "sourceApplicable": true
+    },
+    {
+      "script": "scripts/a220-document-role-regression.mjs",
+      "runId": "0dfe0674eca745d3a8b398226fefd25d",
+      "parentPath": "verification/a220-r20/selected-01/parent-result.json",
+      "parentSha256": "5b88487f34877b80754f1ba1a913443bc86859f1ba184477fb4d0eca7b825a60",
+      "scriptSha256": "041ed0e5611dca046ea23653cee8b19c2e6689a11466c79954ae402af1672c36",
+      "status": 0,
+      "sourceApplicable": true
+    }
+  ],
+  "limits": [
+    "Original four full FAIL records and first52 FAIL remain unchanged.",
+    "R16 complete native missing; its separately accepted recovery/formal-footer proof is retained, not reconstructed.",
+    "Invocation pending counts of legacy entries do not uniformly equal zero; accepted original lease/runtime closure limits remain.",
+    "A213 current visible toolbar count discrepancy is a separately recorded pending product UI fix.",
+    "New role images/DOM/CSV/print-facts remain subject to actual independent review; source coverage alone is not package acceptance."
+  ]
+}

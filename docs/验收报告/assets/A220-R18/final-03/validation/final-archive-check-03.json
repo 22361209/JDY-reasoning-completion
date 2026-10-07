@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "taskId": "A220-R18",
+  "copies": 4,
+  "durableParentAndPlanRefs": 12,
+  "indexSha256": "a3f4cc58a78d588387e44502ceb436e9901f58c8803ddcbd0c0e2b2899fe89fc",
+  "coverage172": true,
+  "necessary97Subset": true,
+  "newBusinessRuns": 0,
+  "standardFullAdded": 0,
+  "genericSecretScan": true,
+  "originalFailuresPreserved": true
+}
