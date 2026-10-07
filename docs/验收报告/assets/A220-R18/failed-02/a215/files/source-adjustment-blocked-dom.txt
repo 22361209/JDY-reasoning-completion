@@ -1,0 +1,101 @@
+- heading "盘亏单" [level=2]
+- text: 草稿
+- button "新增"
+- button "保存"
+- button "审核"
+- button "反审核" [disabled]
+- button "作废"
+- button "删除" [disabled]
+- button "引出"
+- button "打印"
+- text: 盘点基准未知或库存已变化，请重新盘点；已有盈亏单时请新建盘点单
+- strong: 来源盘点差异已固定
+- paragraph: 商品、仓库、数量和来源行不能修改；日期、部门、人员、备注及成本可维护。审核时将再次核对本单对应的盘点基准；库存已变化时请保留原单并新增盘点单。
+- text: 盘点仓编码
+- textbox "盘点仓编码 整列表选择"
+- button "整列表选择": ...
+- text: 盘点仓名称
+- textbox "盘点仓名称"
+- text: 业务日期
+- textbox "业务日期": 2026-10-07
+- text: 单据编号
+- textbox "单据编号": PK-PD000002
+- text: 部门
+- textbox "部门": A215
+- text: 录入人
+- textbox "录入人": A215
+- text: 单据备注
+- textbox "单据备注"
+- button "列设置"
+- table:
+  - rowgroup:
+    - row "序号 物料编码 物料编码过滤 物料名称 物料名称过滤 规格型号 规格型号过滤 单位 单位过滤 净重 净重过滤 毛重 毛重过滤 仓库 仓库过滤 数量 数量过滤 单价 单价过滤 金额 金额过滤 行备注 行备注过滤":
+      - columnheader "序号"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "仓库 仓库过滤":
+        - text: 仓库
+        - button "仓库过滤"
+      - columnheader "数量 数量过滤":
+        - text: 数量
+        - button "数量过滤"
+      - columnheader "单价 单价过滤":
+        - text: 单价
+        - button "单价过滤"
+      - columnheader "金额 金额过滤":
+        - text: 金额
+        - button "金额过滤"
+      - columnheader "行备注 行备注过滤":
+        - text: 行备注
+        - button "行备注过滤"
+- table:
+  - rowgroup:
+    - row "1 A215-3bcb8ee442cd9241-stale A215-3bcb8ee442cd9241 stale A215 PCS CK-001 5 1 5.00 A215-3bcb8ee442cd9241":
+      - cell "1"
+      - cell "A215-3bcb8ee442cd9241-stale":
+        - textbox [disabled]: A215-3bcb8ee442cd9241-stale
+      - cell "A215-3bcb8ee442cd9241 stale"
+      - cell "A215"
+      - cell "PCS"
+      - cell
+      - cell
+      - cell "CK-001":
+        - textbox [disabled]: CK-001
+      - cell "5":
+        - textbox [disabled]: "5"
+      - cell "1":
+        - textbox: "1"
+      - cell "5.00"
+      - cell "A215-3bcb8ee442cd9241":
+        - textbox: A215-3bcb8ee442cd9241
+- table:
+  - rowgroup:
+    - row "合计 5 5.00":
+      - cell
+      - cell "合计"
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell
+      - cell "5"
+      - cell
+      - cell "5.00"
+      - cell

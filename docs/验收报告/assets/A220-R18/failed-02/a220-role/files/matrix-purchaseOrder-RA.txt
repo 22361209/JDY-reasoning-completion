@@ -1,0 +1,206 @@
+- heading "权限矩阵" [level=2]
+- paragraph: 按岗位分配读取、录单、审核、反审核和删除权限。
+- text: 设置
+- button "新增"
+- button "保存"
+- button "刷新"
+- complementary "角色":
+  - button "系统管理员 ADMIN / 启用":
+    - strong: 系统管理员
+    - text: ADMIN / 启用
+  - button "仓库员 WAREHOUSE / 启用":
+    - strong: 仓库员
+    - text: WAREHOUSE / 启用
+  - button "财务员 FINANCE / 启用":
+    - strong: 财务员
+    - text: FINANCE / 启用
+  - button "A220 4d84ad0d8e01160a EMPTY A220_4D84AD0D8E01160A_EMPTY / 启用":
+    - strong: A220 4d84ad0d8e01160a EMPTY
+    - text: A220_4D84AD0D8E01160A_EMPTY / 启用
+  - button "A220 4d84ad0d8e01160a R A220_4D84AD0D8E01160A_R / 启用":
+    - strong: A220 4d84ad0d8e01160a R
+    - text: A220_4D84AD0D8E01160A_R / 启用
+  - button "A220 4d84ad0d8e01160a RA A220_4D84AD0D8E01160A_RA / 启用":
+    - strong: A220 4d84ad0d8e01160a RA
+    - text: A220_4D84AD0D8E01160A_RA / 启用
+  - button "A220 4d84ad0d8e01160a RC A220_4D84AD0D8E01160A_RC / 启用":
+    - strong: A220 4d84ad0d8e01160a RC
+    - text: A220_4D84AD0D8E01160A_RC / 启用
+  - button "A220 4d84ad0d8e01160a RD A220_4D84AD0D8E01160A_RD / 启用":
+    - strong: A220 4d84ad0d8e01160a RD
+    - text: A220_4D84AD0D8E01160A_RD / 启用
+  - button "A220 4d84ad0d8e01160a RV A220_4D84AD0D8E01160A_RV / 启用":
+    - strong: A220 4d84ad0d8e01160a RV
+    - text: A220_4D84AD0D8E01160A_RV / 启用
+- strong: A220 4d84ad0d8e01160a RA
+- text: A220_4D84AD0D8E01160A_RA
+- emphasis: 已勾选 2 项权限
+- heading "销售管理" [level=3]
+- checkbox "销售订单审核 sales.order.audit"
+- text: 销售订单审核 sales.order.audit
+- checkbox "销售报价/订单录单（新增/编辑草稿） sales.order.create"
+- text: 销售报价/订单录单（新增/编辑草稿） sales.order.create
+- checkbox "销售报价/订单删除/作废 sales.order.delete"
+- text: 销售报价/订单删除/作废 sales.order.delete
+- checkbox "销售报价/订单读取 sales.order.read"
+- text: 销售报价/订单读取 sales.order.read
+- checkbox "销售报价/订单反审核/红冲 sales.order.reverse"
+- text: 销售报价/订单反审核/红冲 sales.order.reverse
+- checkbox "销售出库审核 sales.out.audit"
+- text: 销售出库审核 sales.out.audit
+- checkbox "发货通知/销售出库/退货录单（新增/编辑草稿） sales.out.create"
+- text: 发货通知/销售出库/退货录单（新增/编辑草稿） sales.out.create
+- checkbox "发货通知/销售出库/退货删除/作废 sales.out.delete"
+- text: 发货通知/销售出库/退货删除/作废 sales.out.delete
+- checkbox "发货通知/销售出库/退货读取 sales.out.read"
+- text: 发货通知/销售出库/退货读取 sales.out.read
+- checkbox "发货通知/销售出库/退货反审核/红冲 sales.out.reverse"
+- text: 发货通知/销售出库/退货反审核/红冲 sales.out.reverse
+- heading "系统设置" [level=3]
+- checkbox "账套管理 system.account_set.manage"
+- text: 账套管理 system.account_set.manage
+- checkbox "单据编号规则 system.numbering_rule.manage"
+- text: 单据编号规则 system.numbering_rule.manage
+- checkbox "操作日志查看 system.audit_log.view"
+- text: 操作日志查看 system.audit_log.view
+- checkbox "打印模板维护 system.print_template.manage"
+- text: 打印模板维护 system.print_template.manage
+- checkbox "角色权限维护 system.role_permission.manage"
+- text: 角色权限维护 system.role_permission.manage
+- checkbox "单据编辑锁强制解锁 document.lock.override"
+- text: 单据编辑锁强制解锁 document.lock.override
+- checkbox "安全设置维护 system.security.manage"
+- text: 安全设置维护 system.security.manage
+- checkbox "通知供应商维护 system.notification_provider.manage"
+- text: 通知供应商维护 system.notification_provider.manage
+- heading "采购管理" [level=3]
+- checkbox "采购订单审核 purchase.order.audit" [checked]
+- text: 采购订单审核 purchase.order.audit
+- checkbox "采购申请/计划/订单录单（新增/编辑草稿） purchase.order.create"
+- text: 采购申请/计划/订单录单（新增/编辑草稿） purchase.order.create
+- checkbox "采购申请/计划/订单删除/作废 purchase.order.delete"
+- text: 采购申请/计划/订单删除/作废 purchase.order.delete
+- checkbox "采购申请/计划/订单读取 purchase.order.read" [checked]
+- text: 采购申请/计划/订单读取 purchase.order.read
+- checkbox "采购申请/计划/订单反审核/红冲 purchase.order.reverse"
+- text: 采购申请/计划/订单反审核/红冲 purchase.order.reverse
+- checkbox "采购入库审核 purchase.in.audit"
+- text: 采购入库审核 purchase.in.audit
+- checkbox "采购入库录单（新增/编辑草稿） purchase.in.create"
+- text: 采购入库录单（新增/编辑草稿） purchase.in.create
+- checkbox "采购入库删除/作废 purchase.in.delete"
+- text: 采购入库删除/作废 purchase.in.delete
+- checkbox "采购入库读取 purchase.in.read"
+- text: 采购入库读取 purchase.in.read
+- checkbox "采购入库反审核/红冲 purchase.in.reverse"
+- text: 采购入库反审核/红冲 purchase.in.reverse
+- checkbox "采购退货审核 purchase.return.audit"
+- text: 采购退货审核 purchase.return.audit
+- checkbox "采购退货录单（新增/编辑草稿） purchase.return.create"
+- text: 采购退货录单（新增/编辑草稿） purchase.return.create
+- checkbox "采购退货删除/作废 purchase.return.delete"
+- text: 采购退货删除/作废 purchase.return.delete
+- checkbox "采购退货读取 purchase.return.read"
+- text: 采购退货读取 purchase.return.read
+- checkbox "采购退货反审核/红冲 purchase.return.reverse"
+- text: 采购退货反审核/红冲 purchase.return.reverse
+- heading "库存管理" [level=3]
+- checkbox "库存查询 inventory.stock.view"
+- text: 库存查询 inventory.stock.view
+- checkbox "库存期初数维护 inventory.opening_stock.manage"
+- text: 库存期初数维护 inventory.opening_stock.manage
+- checkbox "其他入库审核 inventory.other_stock_in.audit"
+- text: 其他入库审核 inventory.other_stock_in.audit
+- checkbox "其他出库审核 inventory.other_stock_out.audit"
+- text: 其他出库审核 inventory.other_stock_out.audit
+- checkbox "调拨单审核 inventory.stock_transfer.audit"
+- text: 调拨单审核 inventory.stock_transfer.audit
+- checkbox "盘点单审核 inventory.stock_count.audit"
+- text: 盘点单审核 inventory.stock_count.audit
+- checkbox "盘盈单审核 inventory.stock_count_gain.audit"
+- text: 盘盈单审核 inventory.stock_count_gain.audit
+- checkbox "盘亏单审核 inventory.stock_count_loss.audit"
+- text: 盘亏单审核 inventory.stock_count_loss.audit
+- checkbox "库存预警设置 inventory.stock_alert.manage"
+- text: 库存预警设置 inventory.stock_alert.manage
+- checkbox "其他入库录单（新增/编辑草稿） inventory.other_stock_in.create"
+- text: 其他入库录单（新增/编辑草稿） inventory.other_stock_in.create
+- checkbox "其他入库删除/作废 inventory.other_stock_in.delete"
+- text: 其他入库删除/作废 inventory.other_stock_in.delete
+- checkbox "其他入库读取 inventory.other_stock_in.read"
+- text: 其他入库读取 inventory.other_stock_in.read
+- checkbox "其他入库反审核/红冲 inventory.other_stock_in.reverse"
+- text: 其他入库反审核/红冲 inventory.other_stock_in.reverse
+- checkbox "其他出库录单（新增/编辑草稿） inventory.other_stock_out.create"
+- text: 其他出库录单（新增/编辑草稿） inventory.other_stock_out.create
+- checkbox "其他出库删除/作废 inventory.other_stock_out.delete"
+- text: 其他出库删除/作废 inventory.other_stock_out.delete
+- checkbox "其他出库读取 inventory.other_stock_out.read"
+- text: 其他出库读取 inventory.other_stock_out.read
+- checkbox "其他出库反审核/红冲 inventory.other_stock_out.reverse"
+- text: 其他出库反审核/红冲 inventory.other_stock_out.reverse
+- checkbox "调拨录单（新增/编辑草稿） inventory.stock_transfer.create"
+- text: 调拨录单（新增/编辑草稿） inventory.stock_transfer.create
+- checkbox "调拨删除/作废 inventory.stock_transfer.delete"
+- text: 调拨删除/作废 inventory.stock_transfer.delete
+- checkbox "调拨读取 inventory.stock_transfer.read"
+- text: 调拨读取 inventory.stock_transfer.read
+- checkbox "调拨反审核/红冲 inventory.stock_transfer.reverse"
+- text: 调拨反审核/红冲 inventory.stock_transfer.reverse
+- checkbox "盘点录单（新增/编辑草稿） inventory.stock_count.create"
+- text: 盘点录单（新增/编辑草稿） inventory.stock_count.create
+- checkbox "盘点删除/作废 inventory.stock_count.delete"
+- text: 盘点删除/作废 inventory.stock_count.delete
+- checkbox "盘点读取 inventory.stock_count.read"
+- text: 盘点读取 inventory.stock_count.read
+- checkbox "盘点反审核/红冲 inventory.stock_count.reverse"
+- text: 盘点反审核/红冲 inventory.stock_count.reverse
+- checkbox "盘盈录单（新增/编辑草稿） inventory.stock_count_gain.create"
+- text: 盘盈录单（新增/编辑草稿） inventory.stock_count_gain.create
+- checkbox "盘盈删除/作废 inventory.stock_count_gain.delete"
+- text: 盘盈删除/作废 inventory.stock_count_gain.delete
+- checkbox "盘盈读取 inventory.stock_count_gain.read"
+- text: 盘盈读取 inventory.stock_count_gain.read
+- checkbox "盘盈反审核/红冲 inventory.stock_count_gain.reverse"
+- text: 盘盈反审核/红冲 inventory.stock_count_gain.reverse
+- checkbox "盘亏录单（新增/编辑草稿） inventory.stock_count_loss.create"
+- text: 盘亏录单（新增/编辑草稿） inventory.stock_count_loss.create
+- checkbox "盘亏删除/作废 inventory.stock_count_loss.delete"
+- text: 盘亏删除/作废 inventory.stock_count_loss.delete
+- checkbox "盘亏读取 inventory.stock_count_loss.read"
+- text: 盘亏读取 inventory.stock_count_loss.read
+- checkbox "盘亏反审核/红冲 inventory.stock_count_loss.reverse"
+- text: 盘亏反审核/红冲 inventory.stock_count_loss.reverse
+- heading "应收应付" [level=3]
+- checkbox "收付款核销 finance.settle"
+- text: 收付款核销 finance.settle
+- checkbox "资金转账审核 finance.cash_transfer.audit"
+- text: 资金转账审核 finance.cash_transfer.audit
+- checkbox "往来报表查看 finance.report.view"
+- text: 往来报表查看 finance.report.view
+- heading "生产管理" [level=3]
+- checkbox "生产任务审核 production.task.audit"
+- text: 生产任务审核 production.task.audit
+- checkbox "生产计划/任务录单（新增/编辑草稿） production.task.create"
+- text: 生产计划/任务录单（新增/编辑草稿） production.task.create
+- checkbox "生产计划/任务删除/作废 production.task.delete"
+- text: 生产计划/任务删除/作废 production.task.delete
+- checkbox "生产计划/任务读取 production.task.read"
+- text: 生产计划/任务读取 production.task.read
+- checkbox "生产计划/任务反审核/红冲 production.task.reverse"
+- text: 生产计划/任务反审核/红冲 production.task.reverse
+- checkbox "生产领料/入库审核 production.document.audit"
+- text: 生产领料/入库审核 production.document.audit
+- checkbox "生产业务单据录单（新增/编辑草稿） production.document.create"
+- text: 生产业务单据录单（新增/编辑草稿） production.document.create
+- checkbox "生产业务单据删除/作废 production.document.delete"
+- text: 生产业务单据删除/作废 production.document.delete
+- checkbox "生产业务单据读取 production.document.read"
+- text: 生产业务单据读取 production.document.read
+- checkbox "生产业务单据反审核/红冲 production.document.reverse"
+- text: 生产业务单据反审核/红冲 production.document.reverse
+- heading "基础资料" [level=3]
+- checkbox "基础资料维护 master.data.manage"
+- text: 基础资料维护 master.data.manage
+- paragraph: 录单、审核、反审核和删除都需要对应的读取权限。各动作独立勾选，审核权限不会附带其他写权限。
+- paragraph: 权限矩阵已保存

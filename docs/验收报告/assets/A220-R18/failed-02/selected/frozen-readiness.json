@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "taskId": "A220-R18",
+  "baseHead": "9c3059f8d62f58eb6c421dbc1f632fe5c07293e8",
+  "planSha256": "f9bc23af429caea3e1172c086665e02febb958b66873b89c11e92554692fac24",
+  "createdAt": "2026-10-07T13:42:03.068442+00:00",
+  "independentConcreteReviewAccepted": true,
+  "reviewPins": [
+    {
+      "path": "verification/a220-r18/selected-prep-02/wrapper-plan-review.md",
+      "sha256": "86df0eb02dcec06cc880bbac458572526a19a18d365391273d979ec3dfb57d29"
+    }
+  ],
+  "runWrapperSha256": "2aa2f2bedae902540b201bf64f578b522be31ea0d0ecc6dc2adb725e74b20792",
+  "closeWrapperSha256": "604c9e7fa4875054633c5e70287237e09a1f723a9fb0fb8054ecfee89edb76f9",
+  "targetedOnly": true,
+  "count": 10,
+  "standardFullRunsUsed": 4,
+  "standardFullRunsAllowed": 4,
+  "noAdditionalStandardFull": true,
+  "noAutomaticRetry": true,
+  "freshRuntimeBeforeAfterEnforcedByRunWrapper": true,
+  "main12Authorized": false,
+  "originalBlockedReadinessPreserved": {
+    "path": "verification/a220-r18/selected-prep-02/readiness-review-blocked-01.md",
+    "sha256": "2e84e743a25fbed0365f12771d812375224a72c00eb986c53990cfb90305ecd7"
+  }
+}

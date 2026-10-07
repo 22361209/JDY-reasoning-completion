@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "taskId": "A220-R18",
+  "createdAt": "2026-10-07T14:29:55.463975+00:00",
+  "baseHead": "9c3059f8d62f58eb6c421dbc1f632fe5c07293e8",
+  "planSha256": "f9bc23af429caea3e1172c086665e02febb958b66873b89c11e92554692fac24",
+  "frozenReadinessSha256": "379070035939677a3409c6966f1052671630075e3784faea5a616eeafbea5537",
+  "originalCloseWrapperNotExecuted": true,
+  "originalCloseWrapperSha256": "604c9e7fa4875054633c5e70287237e09a1f723a9fb0fb8054ecfee89edb76f9",
+  "assessmentWrapperSha256": "a577b4358c13493156c43a55664ceb95e248d9e1a3412f1a1b97f49fb7314f5e",
+  "independentConcreteReviewAccepted": true,
+  "reviewPins": [
+    {
+      "path": "verification/a220-r18/selected-prep-02/native-directory-selector-review.md",
+      "sha256": "0c7ec3a325eb0e12ec22ca142d66f783bf63a7758a9cb87d8a95804ab20b685b"
+    }
+  ],
+  "targetedOnly": true,
+  "standardFullAdded": 0,
+  "noBusinessRerun": true
+}

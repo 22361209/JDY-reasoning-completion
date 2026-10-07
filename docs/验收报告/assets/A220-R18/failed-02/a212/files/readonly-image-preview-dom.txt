@@ -1,0 +1,113 @@
+- heading "查看物料资料" [level=2]
+- text: 启用 / 已审核
+- button "新增" [disabled]
+- button "维护" [disabled]
+- button "保存" [disabled]
+- button "审核" [disabled]
+- button "反审核" [disabled]
+- button "删除" [disabled]
+- button "禁用" [disabled]
+- button "库存预警"
+- button "取消"
+- paragraph: 此物料已审核，可维护参考价格、默认仓库、默认供应商和附件；编码、名称、规格、计量等其他资料保持只读。保存后仍为已审核，不改变历史单据和已冻结 BOM。
+- heading "基本信息" [level=3]
+- text: 系统编号
+- textbox "系统编号" [disabled]:
+  - /placeholder: 保存后自动生成
+  - text: "100027886"
+- text: "*物料编码"
+- textbox "*物料编码" [disabled]:
+  - /placeholder: 如 QD8029-1
+  - text: A212-78083e6b27a557eb-material
+- text: "*物料名称 *"
+- textbox "*物料名称 *" [disabled]:
+  - /placeholder: 输入关键字选择名称
+  - text: A212-78083e6b27a557eb附件材料
+- text: "*物料类别 *"
+- textbox "*物料类别 *" [disabled]:
+  - /placeholder: 输入类别编码或名称
+  - text: 原材料
+- text: 规格型号
+- textbox "规格型号" [disabled]:
+  - /placeholder: 规格/位置/颜色/处理方式
+  - text: 附件维护历史规格
+- text: "*计量单位 *"
+- textbox "*计量单位 *" [disabled]:
+  - /placeholder: 输入单位名称
+  - text: PCS
+- text: 净重
+- spinbutton "净重" [disabled]
+- text: 毛重
+- spinbutton "毛重" [disabled]
+- text: 表面处理
+- textbox "表面处理" [disabled]:
+  - /placeholder: 输入关键字选择处理方式
+- heading "商品特性" [level=3]
+- text: 可销售
+- checkbox "可销售" [disabled]
+- text: 可采购
+- checkbox "可采购" [checked] [disabled]
+- text: 可库存
+- checkbox "可库存" [checked] [disabled]
+- text: 可自制
+- checkbox "可自制" [disabled]
+- text: 可委外
+- checkbox "可委外" [disabled]
+- heading "价格设置" [level=3]
+- paragraph: 三项价格均为参考值，最多保留六位小数；参考成本不参与成本核算，最低销售价不触发审批。
+- text: 采购价
+- spinbutton "采购价" [disabled]: "17.123456"
+- text: 参考成本
+- spinbutton "参考成本" [disabled]
+- text: 最低销售价
+- spinbutton "最低销售价" [disabled]
+- text: 进项/销项税率(%)
+- spinbutton "进项/销项税率(%)" [disabled]: "13"
+- heading "生产信息" [level=3]
+- text: 默认生产车间
+- textbox "默认生产车间" [disabled]:
+  - /placeholder: 输入部门编码或名称
+- heading "其他信息" [level=3]
+- text: 默认仓库
+- textbox "默认仓库" [disabled]:
+  - /placeholder: 输入仓库编码或名称
+  - text: A212-78083e6b27a557eb-warehouse
+- text: 默认供应商
+- textbox "默认供应商" [disabled]:
+  - /placeholder: 输入供应商编码或名称
+  - text: A212-78083e6b27a557eb-supplier
+- heading "附件" [level=3]
+- paragraph: 图纸最多1份PDF，图片最多5张PNG/JPEG；单文件不超过10MiB，全部附件合计不超过11MiB。图片不超过2500万像素、单边16384像素。选择文件将替换当前组，保存后生效。
+- text: 图纸(PDF)
+- button "图纸(PDF)" [disabled]
+- text: 选择1份PDF，将替换当前图纸
+- list:
+  - listitem:
+    - text: 装配图纸一.pdf 1 KiB
+    - button "预览"
+    - link "下载":
+      - /url: blob:http://127.0.0.1:5173/b3c4b8ed-a1dd-46d9-b06d-97667979373b
+    - button "移除" [disabled]
+- text: 图片
+- button "图片" [disabled]
+- text: 选择最多5张PNG/JPEG，将替换当前图片组
+- list:
+  - listitem:
+    - text: 部件正面.png 5 KiB
+    - button "预览"
+    - link "下载":
+      - /url: blob:http://127.0.0.1:5173/5c923225-1409-421e-bce3-2955f6a459eb
+    - button "移除" [disabled]
+  - listitem:
+    - text: 部件侧面.jpeg 6 KiB
+    - button "预览"
+    - link "下载":
+      - /url: blob:http://127.0.0.1:5173/b9b51997-fdd4-4ea1-a566-b8fee2740632
+    - button "移除" [disabled]
+- button "保存" [disabled]
+- button "删除" [disabled]
+- heading "部件正面.png" [level=3]
+- button "关闭"
+- img "部件正面.png"
+- link "下载原文件":
+  - /url: blob:http://127.0.0.1:5173/5c923225-1409-421e-bce3-2955f6a459eb

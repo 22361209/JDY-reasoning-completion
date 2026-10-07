@@ -1,0 +1,397 @@
+- heading "物料资料" [level=2]
+- text: 列表 关键字
+- textbox "关键字":
+  - /placeholder: 物料编码、物料名称、规格型号，空格分隔多条件
+  - text: A213-4322478ece77d477-P00
+- button "查询"
+- button "重置"
+- button "新增"
+- button "编辑" [disabled]
+- button "复制" [disabled]
+- button "刷新"
+- button "审核" [disabled]
+- button "反审核" [disabled]
+- button "启用" [disabled]
+- button "禁用" [disabled]
+- button "更多"
+- text: 已选中 3 条 禁用：成功 0，确定失败 0，结果未确认 1，待执行 2。
+- button "列设置"
+- button "更新库存"
+- heading "本次禁用结果" [level=3]
+- status: 共 3 项 · 成功 0 · 确定失败 0 · 未确认 1 · 执行中 0 · 待执行 2
+- button "仅重试确定失败" [disabled]
+- button "继续未执行" [disabled]
+- button "只读核实未确认项"
+- button "结束本次结果" [disabled]
+- paragraph: 列表刷新、筛选或进入详情修正后，本次结果仍保留。重试只处理下方确定失败项，与当前勾选无关；退出登录或刷新浏览器将结束本次记录。
+- paragraph: 有请求结果未确认，已暂停后续操作。核实到旧状态不能证明原请求未提交，请勿重复操作。
+- table:
+  - rowgroup:
+    - row "编码 / 名称 结果 提交次数 说明":
+      - columnheader "编码 / 名称"
+      - columnheader "结果"
+      - columnheader "提交次数"
+      - columnheader "说明"
+  - rowgroup:
+    - row "A213-4322478ece77d477-P001 A213-4322478ece77d477批量材料 结果未确认 1 请求或响应未完成，结果未确认；请先核实，不要重复提交。":
+      - cell "A213-4322478ece77d477-P001 A213-4322478ece77d477批量材料":
+        - strong: A213-4322478ece77d477-P001
+        - text: A213-4322478ece77d477批量材料
+      - cell "结果未确认"
+      - cell "1"
+      - cell "请求或响应未完成，结果未确认；请先核实，不要重复提交。"
+    - row "A213-4322478ece77d477-P002 A213-4322478ece77d477批量材料 待执行 0 等待执行":
+      - cell "A213-4322478ece77d477-P002 A213-4322478ece77d477批量材料":
+        - strong: A213-4322478ece77d477-P002
+        - text: A213-4322478ece77d477批量材料
+      - cell "待执行"
+      - cell "0"
+      - cell "等待执行"
+    - row "A213-4322478ece77d477-P003 A213-4322478ece77d477批量材料 待执行 0 等待执行":
+      - cell "A213-4322478ece77d477-P003 A213-4322478ece77d477批量材料":
+        - strong: A213-4322478ece77d477-P003
+        - text: A213-4322478ece77d477批量材料
+      - cell "待执行"
+      - cell "0"
+      - cell "等待执行"
+- button "全部物料"
+- text: 物料类别
+- button "A213-4322478ece77d477类别 A213-4322478ece77d477-category":
+  - strong: A213-4322478ece77d477类别
+  - text: A213-4322478ece77d477-category
+- button "成品总成 CPZC":
+  - strong: 成品总成
+  - text: CPZC
+- button "原材料 YCL":
+  - strong: 原材料
+  - text: YCL
+- button "自制半成品 ZZBCP":
+  - strong: 自制半成品
+  - text: ZZBCP
+- button "委外半成品 WWBCP":
+  - strong: 委外半成品
+  - text: WWBCP
+- button "冲压材料 CPCL":
+  - strong: 冲压材料
+  - text: CPCL
+- button "物料容器 WLRQ":
+  - strong: 物料容器
+  - text: WLRQ
+- button "支架 ZJ":
+  - strong: 支架
+  - text: ZJ
+- button "装配管件 ZPGJ":
+  - strong: 装配管件
+  - text: ZPGJ
+- button "摆臂 BB":
+  - strong: 摆臂
+  - text: BB
+- button "衬套 CT":
+  - strong: 衬套
+  - text: CT
+- button "球头 QT":
+  - strong: 球头
+  - text: QT
+- button "标准件 BZJ":
+  - strong: 标准件
+  - text: BZJ
+- button "包装辅料 BZFL":
+  - strong: 包装辅料
+  - text: BZFL
+- button "辅料 FL":
+  - strong: 辅料
+  - text: FL
+- button "零配件 CAT-0001":
+  - strong: 零配件
+  - text: CAT-0001
+- table:
+  - rowgroup:
+    - row "全选列表行 系统编号 系统编号过滤 物料编码 物料编码过滤 物料类别 物料类别过滤 规格型号 规格型号过滤 默认供应商 默认供应商过滤 物料名称 物料名称过滤 默认仓库 默认仓库过滤 禁用状态 禁用状态过滤 审核状态 审核状态过滤 可自制 可自制过滤 库存单位 库存单位过滤 净重 净重过滤 毛重 毛重过滤 表面处理 表面处理过滤 可采购 可采购过滤 可销售 可销售过滤 可库存 可库存过滤 可委外 可委外过滤 默认生产车间 默认生产车间过滤 最近更新时间 最近更新时间过滤":
+      - columnheader "全选列表行":
+        - checkbox "全选列表行"
+      - columnheader "系统编号 系统编号过滤":
+        - text: 系统编号
+        - button "系统编号过滤"
+      - columnheader "物料编码 物料编码过滤":
+        - text: 物料编码
+        - button "物料编码过滤"
+      - columnheader "物料类别 物料类别过滤":
+        - text: 物料类别
+        - button "物料类别过滤"
+      - columnheader "规格型号 规格型号过滤":
+        - text: 规格型号
+        - button "规格型号过滤"
+      - columnheader "默认供应商 默认供应商过滤":
+        - text: 默认供应商
+        - button "默认供应商过滤"
+      - columnheader "物料名称 物料名称过滤":
+        - text: 物料名称
+        - button "物料名称过滤"
+      - columnheader "默认仓库 默认仓库过滤":
+        - text: 默认仓库
+        - button "默认仓库过滤"
+      - columnheader "禁用状态 禁用状态过滤":
+        - text: 禁用状态
+        - button "禁用状态过滤"
+      - columnheader "审核状态 审核状态过滤":
+        - text: 审核状态
+        - button "审核状态过滤"
+      - columnheader "可自制 可自制过滤":
+        - text: 可自制
+        - button "可自制过滤"
+      - columnheader "库存单位 库存单位过滤":
+        - text: 库存单位
+        - button "库存单位过滤"
+      - columnheader "净重 净重过滤":
+        - text: 净重
+        - button "净重过滤"
+      - columnheader "毛重 毛重过滤":
+        - text: 毛重
+        - button "毛重过滤"
+      - columnheader "表面处理 表面处理过滤":
+        - text: 表面处理
+        - button "表面处理过滤"
+      - columnheader "可采购 可采购过滤":
+        - text: 可采购
+        - button "可采购过滤"
+      - columnheader "可销售 可销售过滤":
+        - text: 可销售
+        - button "可销售过滤"
+      - columnheader "可库存 可库存过滤":
+        - text: 可库存
+        - button "可库存过滤"
+      - columnheader "可委外 可委外过滤":
+        - text: 可委外
+        - button "可委外过滤"
+      - columnheader "默认生产车间 默认生产车间过滤":
+        - text: 默认生产车间
+        - button "默认生产车间过滤"
+      - columnheader "最近更新时间 最近更新时间过滤":
+        - text: 最近更新时间
+        - button "最近更新时间过滤"
+- table:
+  - rowgroup:
+    - row "选择列表行 100027890 A213-4322478ece77d477-P001 A213-4322478ece77d477类别 批量资料-0 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 禁用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:48":
+      - cell "选择列表行":
+        - checkbox "选择列表行" [checked]
+      - cell "100027890"
+      - cell "A213-4322478ece77d477-P001":
+        - button "A213-4322478ece77d477-P001"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-0"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "禁用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:48"
+    - row "选择列表行 100027891 A213-4322478ece77d477-P002 A213-4322478ece77d477类别 批量资料-1 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:47":
+      - cell "选择列表行":
+        - checkbox "选择列表行" [checked]
+      - cell "100027891"
+      - cell "A213-4322478ece77d477-P002":
+        - button "A213-4322478ece77d477-P002"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-1"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:47"
+    - row "选择列表行 100027892 A213-4322478ece77d477-P003 A213-4322478ece77d477类别 批量资料-2 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:47":
+      - cell "选择列表行":
+        - checkbox "选择列表行" [checked]
+      - cell "100027892"
+      - cell "A213-4322478ece77d477-P003":
+        - button "A213-4322478ece77d477-P003"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-2"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:47"
+    - row "选择列表行 100027893 A213-4322478ece77d477-P004 A213-4322478ece77d477类别 批量资料-3 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:48":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100027893"
+      - cell "A213-4322478ece77d477-P004":
+        - button "A213-4322478ece77d477-P004"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-3"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:48"
+    - row "选择列表行 100027894 A213-4322478ece77d477-P005 A213-4322478ece77d477类别 批量资料-4 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:48":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100027894"
+      - cell "A213-4322478ece77d477-P005":
+        - button "A213-4322478ece77d477-P005"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-4"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:48"
+    - row "选择列表行 100027895 A213-4322478ece77d477-P006 A213-4322478ece77d477类别 批量资料-5 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:48":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100027895"
+      - cell "A213-4322478ece77d477-P006":
+        - button "A213-4322478ece77d477-P006"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-5"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:48"
+    - row "选择列表行 100027896 A213-4322478ece77d477-P007 A213-4322478ece77d477类别 批量资料-6 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:47":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100027896"
+      - cell "A213-4322478ece77d477-P007":
+        - button "A213-4322478ece77d477-P007"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-6"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:47"
+    - row "选择列表行 100027897 A213-4322478ece77d477-P008 A213-4322478ece77d477类别 批量资料-7 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:47":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100027897"
+      - cell "A213-4322478ece77d477-P008":
+        - button "A213-4322478ece77d477-P008"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-7"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:47"
+    - row "选择列表行 100027898 A213-4322478ece77d477-P009 A213-4322478ece77d477类别 批量资料-8 A213-4322478ece77d477批量材料 A213-4322478ece77d477-warehouse 启用 已审核 否 U213-4322478ece77d477 是 否 是 否 2026-10-07 21:47":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "100027898"
+      - cell "A213-4322478ece77d477-P009":
+        - button "A213-4322478ece77d477-P009"
+      - cell "A213-4322478ece77d477类别"
+      - cell "批量资料-8"
+      - cell
+      - cell "A213-4322478ece77d477批量材料"
+      - cell "A213-4322478ece77d477-warehouse"
+      - cell "启用"
+      - cell "已审核"
+      - cell "否"
+      - cell "U213-4322478ece77d477"
+      - cell
+      - cell
+      - cell
+      - cell "是"
+      - cell "否"
+      - cell "是"
+      - cell "否"
+      - cell
+      - cell "2026-10-07 21:47"
+- text: 共 9 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 页
+- button "下一页" [disabled]

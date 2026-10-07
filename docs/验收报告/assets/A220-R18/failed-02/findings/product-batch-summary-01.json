@@ -1,0 +1,37 @@
+{
+  "observedAt": "2026-10-07T13:55:34.525201+00:00",
+  "currentTask": "A220-R18",
+  "finding": "Master batch toolbar summary retains prior unknown counts after successful read-only verification while retained result panel correctly shows success1 unknown0.",
+  "png": {
+    "path": "verification/a213/4322478ece77d477/lost-response-readonly-confirmed.png",
+    "sha256": "d0bcdfd97ef65a0500bc59016025ccb39e03071a77ae17c7b186874212213d2f",
+    "actuallyViewedByRoot": true
+  },
+  "dom": {
+    "path": "verification/a213/4322478ece77d477/lost-response-readonly-confirmed-dom.txt",
+    "sha256": "5eba4ba59aa8fc0c1e723e21b9a0a02f671950f7c3c4221c2865a416b865bbc9"
+  },
+  "sourceReferences": [
+    {
+      "path": "frontend/src/components/DataListPage.vue",
+      "lines": [
+        123,
+        140,
+        2307
+      ],
+      "sha256": "76c361841e90b996ce701a45f89e766abbba6508e72a310dc44807168da361da"
+    },
+    {
+      "path": "frontend/src/modules/master-data/useMasterDataMaintenance.ts",
+      "lines": [
+        104,
+        236
+      ],
+      "sha256": "f0b0a2963ef7ee24297155ac2a6cd36809a43763581bd4e2cf5d62f3b752a2f7"
+    }
+  ],
+  "inference": "Toolbar displays copied batchMessage from initial submit. verifyUnknown updates live receipt.message but does not update that copy. This is not evidence of repeated writes; real A213 source assertions show read-only verification and exact write counts.",
+  "businessSafetyClaimUnchanged": true,
+  "currentExecutionSourceUnchanged": true,
+  "followupDisposition": "Independent pending product UI fix before final ERP delivery; do not modify current frozen test source or invalidate running gate."
+}

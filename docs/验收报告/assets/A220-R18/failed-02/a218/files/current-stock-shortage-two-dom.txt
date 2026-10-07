@@ -1,0 +1,83 @@
+- heading "齐套分析" [level=2]
+- paragraph: 净未领 = 任务总需 − 净已领；已审核退料会减少净已领。相同子件、发料仓合并后与当前可用库存比较。
+- text: 列表
+- region "齐套分析口径":
+  - group "分析口径":
+    - button "任务净未领" [pressed]
+    - button "计划总需求估算"
+  - checkbox "只看缺料"
+  - text: 只看缺料
+  - paragraph: 按任务审核时的用料统计，仅包含已审核且未关闭、未冻结的任务及用料行；未下推为任务的计划不计入。不预留或分配库存，不代表各任务已获供料保证。
+- text: 关键字
+- textbox "关键字":
+  - /placeholder: 任务单号、计划单号、成品、子件、发料仓库，空格分隔多条件
+- button "查询"
+- button "重置"
+- button "刷新"
+- button "更多"
+- text: 已选中 0 条
+- button "列设置"
+- button "更新库存"
+- table:
+  - rowgroup:
+    - row "全选列表行 子件编码 子件编码过滤 子件名称 子件名称过滤 单位 单位过滤 发料仓库 发料仓库过滤 任务总需 任务总需过滤 净已领 净已领过滤 净未领 净未领过滤 可用库存 可用库存过滤 缺料数量 缺料数量过滤 齐套状态 齐套状态过滤 需求来源 需求来源过滤":
+      - columnheader "全选列表行":
+        - checkbox "全选列表行"
+      - columnheader "子件编码 子件编码过滤":
+        - text: 子件编码
+        - button "子件编码过滤"
+      - columnheader "子件名称 子件名称过滤":
+        - text: 子件名称
+        - button "子件名称过滤"
+      - columnheader "单位 单位过滤":
+        - text: 单位
+        - button "单位过滤"
+      - columnheader "发料仓库 发料仓库过滤":
+        - text: 发料仓库
+        - button "发料仓库过滤"
+      - columnheader "任务总需 任务总需过滤":
+        - text: 任务总需
+        - button "任务总需过滤"
+      - columnheader "净已领 净已领过滤":
+        - text: 净已领
+        - button "净已领过滤"
+      - columnheader "净未领 净未领过滤":
+        - text: 净未领
+        - button "净未领过滤"
+      - columnheader "可用库存 可用库存过滤":
+        - text: 可用库存
+        - button "可用库存过滤"
+      - columnheader "缺料数量 缺料数量过滤":
+        - text: 缺料数量
+        - button "缺料数量过滤"
+      - columnheader "齐套状态 齐套状态过滤":
+        - text: 齐套状态
+        - button "齐套状态过滤"
+      - columnheader "需求来源 需求来源过滤":
+        - text: 需求来源
+        - button "需求来源过滤"
+- table:
+  - rowgroup:
+    - row "选择列表行 A218-377f93502dba2c86-A A218-377f93502dba2c86 A PCS 冲压区材料仓 12 10 2 0 2 缺料 查看需求来源，共 3 个任务、3 条用料分录":
+      - cell "选择列表行":
+        - checkbox "选择列表行"
+      - cell "A218-377f93502dba2c86-A"
+      - cell "A218-377f93502dba2c86 A"
+      - cell "PCS"
+      - cell "冲压区材料仓"
+      - cell "12"
+      - cell "10"
+      - cell "2"
+      - cell "0"
+      - cell "2"
+      - cell "缺料"
+      - cell "查看需求来源，共 3 个任务、3 条用料分录":
+        - button "查看需求来源，共 3 个任务、3 条用料分录": 3 个任务 / 3 条
+- text: 共 1 条
+- combobox:
+  - option "200条/页" [selected]
+  - option "500条/页"
+  - option "1000条/页"
+- button "上一页" [disabled]
+- text: 第 1 页
+- button "下一页" [disabled]
