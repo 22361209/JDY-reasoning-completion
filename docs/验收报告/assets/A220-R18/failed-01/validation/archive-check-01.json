@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-07T12:47:36.690026+00:00",
+  "copies": 42,
+  "references": 1059,
+  "genericAndAvailableRuntimeSecretScan": true,
+  "availableRuntimeSecretsChecked": 1,
+  "a142AndFailedA210OriginalTailBound": true,
+  "originalCloseUnchanged": true,
+  "selected52Accepted": false
+}

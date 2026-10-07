@@ -1,0 +1,22 @@
+{
+  "taskId": "A220-R18",
+  "reviewAcceptedCheckpointOnly": true,
+  "selectedBusinessAccepted": false,
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R18/failed-01/validation/docs-governance-01.json",
+      "sha256": "fcc7fc7546471185188164bcae58132fa67e8782d56a5c5d37b0a63762be5a51",
+      "bytes": 181
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/failed-01/validation/archive-check-01.json",
+      "sha256": "6de186f1f7a80a2fcc82edcbeb281f519f9e2029e06904593694a4d963350581",
+      "bytes": 304
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R18/failed-01/validation/failure-checkpoint-final-review.md",
+      "sha256": "53dfa1371eb25584e6a8ef07d61883badf85b62fef88a0f398faa4e9dc5ef12c",
+      "bytes": 5545
+    }
+  ]
+}

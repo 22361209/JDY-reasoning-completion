@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "taskId": "A220-R18",
+  "baseHead": "e0cc021aa2c4ded88d35b1bb9eb2f33924c20e9f",
+  "planSha256": "a37437af78ebfbc79309575d96c195586529ea61730e6a82a4bbbec26c9a0a83",
+  "createdAt": "2026-10-07T11:50:41.729634+00:00",
+  "independentConcreteReviewAccepted": true,
+  "reviewPins": [
+    {
+      "path": "verification/a220-r18/selected-prep-01/wrapper-plan-review.md",
+      "sha256": "1452f24b3c9e65cf1e9ce4ff87a5e40132dbb3acf80cba768b9ae2c84edebf24"
+    },
+    {
+      "path": "verification/a220-r18/fresh-runtime-prelaunch.json",
+      "sha256": "849a0cc2ebe6ad807c4b93e5ff53285e2649a72308caf0d5bda9ae0f30748d24"
+    }
+  ],
+  "runWrapperSha256": "676d80e88ee176daf302a3e53705fea94b1e8aee3ca106a2b6598e24549a0df0",
+  "closeWrapperSha256": "ea27ace20944172efd1d286dc0dbfc9f69d1ae924efa74b661cba02dbc104aa5",
+  "targetedOnly": true,
+  "count": 52,
+  "standardFullRunsUsed": 4,
+  "standardFullRunsAllowed": 4,
+  "noAdditionalStandardFull": true,
+  "noAutomaticRetry": true,
+  "freshRuntimeReference": {
+    "path": "verification/a220-r18/fresh-runtime-prelaunch.json",
+    "sha256": "849a0cc2ebe6ad807c4b93e5ff53285e2649a72308caf0d5bda9ae0f30748d24",
+    "freshBeforeAfterEnforcedByRunWrapper": true
+  },
+  "main12Authorized": false
+}

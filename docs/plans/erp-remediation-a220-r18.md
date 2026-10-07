@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: in_progress
+taskState: waiting_dependency
 taskId: A220-R18
 title: 上轮未执行52项补验与来源覆盖闭包
 timeBudgetMinutes: unbounded
@@ -21,6 +21,10 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 # A220-R18 上轮未执行52项补验与来源覆盖闭包
 
 ## 当前状态
+
+**A220-R18差集失败检查点已独立复核，本次第2/10本地保存，当前收束后无活动实现包。** 实际41PASS/A210FAIL/10未执行，47分03秒；父十项/来源/runtime保持，失败定义自有夹具已独立闭合，原close null/false保留。下一R19仅对齐500兼容边界测试，之后只补失败+余10，不重复已过161来源候选。主11/11/full4/4、18包12/18保持，无第五或主12、不push上线。
+
+以下为实际52启动前合同。
 
 唯一活动A220-R18，激活2026-10-07T11:39:08.986534+00:00，本次准备检查点第1/10提交、完整full0/0，预计45—75分钟、置信度中；墙钟时间/Goal tokens/累计子代理/压缩不限。R16已6fd92c77独立验收保存、2/10关闭，实际修后A163 1/1/279.063秒和142来源承接。主A220仍未验收，原18包12/18、主提交11/11与标准full4/4保持；本包不转移或清零主成本。
 

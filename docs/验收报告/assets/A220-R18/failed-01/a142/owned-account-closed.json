@@ -1,0 +1,39 @@
+{
+  "runId": "20261007115254-f7a13b3f",
+  "plan": {
+    "code": "A209R6-A142_MAIN-DCAE63532EA8FCA7",
+    "schemaName": "tenant_r6_a142_main_dcae63532ea8fca7",
+    "name": "R6 a142_main dcae63532ea8fca7",
+    "environment": "R6 owned 20261007115254-f7a13b3f",
+    "accountingPeriod": "2026-10",
+    "businessPeriod": "2026-10"
+  },
+  "owner": {
+    "userId": "8d233fce-1318-4fdd-ba23-6a9ced8c9ebb",
+    "username": "r_a142_create_d3e796438d8b9050"
+  },
+  "facts": {
+    "label": "a142_main",
+    "plan": {
+      "code": "A209R6-A142_MAIN-DCAE63532EA8FCA7",
+      "schemaName": "tenant_r6_a142_main_dcae63532ea8fca7",
+      "name": "R6 a142_main dcae63532ea8fca7",
+      "environment": "R6 owned 20261007115254-f7a13b3f",
+      "accountingPeriod": "2026-10",
+      "businessPeriod": "2026-10"
+    },
+    "attempted": true,
+    "ownershipVerified": true,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "identitiesClosed": true,
+    "removed": true,
+    "lastRecoveryPath": "verification/a209-r6/a142_main-dcae63532ea8fca7-008-before-drop.json",
+    "accountId": "929be7ef-133c-469c-b2e3-c5a7640e9c72",
+    "schemaOid": "2072491",
+    "ownershipRecheckPassed": true,
+    "otherAccountsUnchanged": true,
+    "sharedAdminUnchanged": true,
+    "ok": true
+  }
+}

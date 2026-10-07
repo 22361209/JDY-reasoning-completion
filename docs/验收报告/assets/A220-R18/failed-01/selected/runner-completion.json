@@ -1,0 +1,25 @@
+{
+  "ok": false,
+  "taskId": "A220-R18",
+  "parentPid": 98158,
+  "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+  "exitCode": 1,
+  "endedAt": "2026-10-07T12:38:54.039255+00:00",
+  "elapsedSeconds": 2823.062748,
+  "processMetadataComplete": true,
+  "inputPinsUnchanged": true,
+  "canonicalLockAbsent": true,
+  "latestAfter": {
+    "sha256": "e334c4057bec32d9421ede54b524b9fa7aa3f1de578d70ef34043bc6f9e9a711",
+    "runId": "f568918fe8564c699b19ae2e5c5e3a28",
+    "bytes": 214553
+  },
+  "diagnosticEvents": 42,
+  "logHashes": {
+    "stdout-private.log": "26768c66c3c39372c1643ccd00b97e5fff04bfd9fc22aa212e984906e03b8144",
+    "stderr-private.log": "8637480538dcea15a8b1457df70ba2fe1ce1a0e38cee2ee791121a8e8d41d871"
+  },
+  "targetedOnly": true,
+  "standardFullRunsUsed": 4,
+  "newStandardFull": false
+}
