@@ -1,6 +1,6 @@
 ---
-reportCount: 299
-reportFileListSha256: 0f5f2b9a1078bf2d766c3a08134a8f40640ac009530030265ee3efca6f4d069c
+reportCount: 300
+reportFileListSha256: 3d23b99af2ce8ae4ac03dab1a4b51f329d3a87d0c905b76f6232b4116fcf14f9
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 0f5f2b9a1078bf2d766c3a08134a8f40640ac009530030265ee3efca6f
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220 第四全量失败与A163基线检查点](验收报告-A220-第四全量失败与A163基线检查点-20261007.md)：119PASS/A163FAIL/52未执行，full4/4；本次第11真实失败终态保存，父及A58/A112闭合通过，A163未进入自有setup；主未验收，下一独立R16。
 
 - [A220-R15 第四全量与第11终态提交精确预算校验](验收报告-A220-R15-第四全量与第11终态提交精确预算校验-20261007.md)：baseline4/156合同、26字段唯一正文/成对4与11精确授权；无自动5/12，第四未运行。
 

@@ -1,0 +1,15 @@
+{
+  "kind": "Separate post-candidate validation receipts; original66-copy index unchanged",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220/full-04-checkpoint-11/validation/a220-full04-checkpoint-docs-governance.json",
+      "source": "/tmp/a220-full04-checkpoint-docs-governance.json",
+      "sha256": "b5b64b802c64e7040037ead10cf4fda69c915c9cc3f3ad000bc6d17e8f2bac63"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/full-04-checkpoint-11/validation/a220-full04-checkpoint-archive-check.json",
+      "source": "/tmp/a220-full04-checkpoint-archive-check.json",
+      "sha256": "d40d8ffc03c462f897f695dee54b4e4d801400cc590a03d7ddbbf425ca284d04"
+    }
+  ]
+}

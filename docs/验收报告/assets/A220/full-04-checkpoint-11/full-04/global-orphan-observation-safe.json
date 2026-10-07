@@ -1,0 +1,27 @@
+{
+  "kind": "post-fourth-full-read-only-global-orphan-observation",
+  "capturedAt": "2026-10-07T10:26:20.911918+00:00",
+  "readOnlyTransaction": true,
+  "querySha256": "14e5b0978a461f798fde1060f685e9386cb1988d25e9e5163bddf43b08995582",
+  "originalRowPayloadSha256": "1b2a35ef4c50e2900c7eef642dafad4a21cbc3bc094fb17be2be6b656cb5f888",
+  "count": 1,
+  "rows": [
+    {
+      "id": "7c51221c-bf6e-40fd-ae1e-e6664d3e02ba",
+      "module_code": "SYSTEM",
+      "action_code": "LOGIN",
+      "target_type": "sys_user",
+      "target_id": "52131d55-3935-430c-b304-37fd5f4fa3b5",
+      "success": true,
+      "operated_by": "52131d55-3935-430c-b304-37fd5f4fa3b5",
+      "operated_at": "2026-10-04T14:23:03.08372+00:00",
+      "account_set_id": null,
+      "account_set_code": "platform",
+      "actor_type": "USER",
+      "actor_username": "a58u142257",
+      "target_no": "",
+      "completeRowCanonicalSha256": "b4fffe7c99c53815ed4059799ccbe0f249da16c0e5515faff1c7ebc6a9b10f43"
+    }
+  ],
+  "boundary": "Fresh observation after terminal; no before-full origin or attribution proven; complete rows retained only in private0700/0600, no mutations."
+}

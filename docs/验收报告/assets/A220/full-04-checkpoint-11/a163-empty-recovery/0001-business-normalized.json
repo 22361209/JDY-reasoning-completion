@@ -1,0 +1,35 @@
+{
+  "batch": "20261007101727-7ce9b0d7",
+  "stage": "business-normalized",
+  "capturedAt": "2026-10-07T10:17:28.253Z",
+  "ownedAccount": null,
+  "ownedController": null,
+  "actors": {},
+  "transferOnlyFixture": {
+    "roleCode": "A163CT-20261007101727-7CE9B0D7",
+    "roleId": "490f2da9-d43d-4ce0-a465-d57eef51d2db",
+    "permissionId": "a52354bd-2700-4740-a4d7-245849fadacc"
+  },
+  "roleAttempted": false,
+  "roleSnapshot": null,
+  "publicAccounts": [],
+  "tenantAccounts": [],
+  "transferIntents": [],
+  "tenantRestoreSnapshot": null,
+  "transferOnlyLogSnapshot": null,
+  "ownedNumberRecorded": false,
+  "requestOutcomeUncertain": false,
+  "clientClosureFailed": false,
+  "cleanupSqlUncertain": false,
+  "cleanup": {
+    "attempted": true,
+    "disabledAccounts": [],
+    "phaseErrors": [],
+    "requestsDrained": false,
+    "identitiesClosed": false,
+    "businessRestored": false,
+    "publicBusinessRetained": true,
+    "tenantBusinessRestored": false,
+    "recoveryPath": "verification/a210-r8-recovery/20261007101727-7ce9b0d7/business-recovery/0000-before-cleanup.json"
+  }
+}

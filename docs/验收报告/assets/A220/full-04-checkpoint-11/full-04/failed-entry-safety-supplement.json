@@ -1,0 +1,86 @@
+{
+  "taskId": "A220",
+  "kind": "Separate source-bound A163 pre-setup failure safety supplement; original closure immutable",
+  "recordedAt": "2026-10-07T10:28:39.852761+00:00",
+  "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+  "executionHead": "be77ba297f564a83d191c8c8a0f28c7e551a8325",
+  "script": "scripts/a163-cash-transfer-regression.mjs",
+  "originalParentSha256": "0cb9ca7a96030b2b7f47ac3cb0c3bbb12a51d30e2ea81821b693a5c209ee1c17",
+  "originalClosureSha256": "5c1db0656a290c9bd6043a19d2923c0ea60aea8cc9167585ab3616f7c16f2ba0",
+  "sourcePins": {
+    "scripts/a163-cash-transfer-regression.mjs": "5e06b072d54a248b74ef9b44273e50ab0d7d95aade06158b9f4179703978dcc0",
+    "scripts/a210-r8-cleanup-contract.mjs": "c2e22a6f7196bd4e602d90e82db212818392a8067107d998212c8975e91db04e",
+    "scripts/helpers/regression-auth.mjs": "7bd3192921e5b2723d2099a4cf60e08fd7e4a1e4b48e6e22befc01dc44cfa1de",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8"
+  },
+  "independentEvidence": [
+    {
+      "path": "/tmp/a220-full04-a163-failure-diagnosis.md",
+      "sha256": "c2cf5499d84440aa76077b43a8ffb0e519546d2c8c8772dbe3e19f2a40b285a0"
+    },
+    {
+      "path": "/tmp/a220-full04-orphan-observation-review.md",
+      "sha256": "194735ba7e29e6b6ee0e5bcf84c8650a899d8aa695b2f1498e9b9058d7fa61c2"
+    },
+    {
+      "path": "/tmp/a220-full04-actual-parent-child-review.md",
+      "sha256": "8cd6cb2bb95ae4ef759c7525e02be06c8853e4e648d4bbeb1f8255867da3e5eb"
+    },
+    {
+      "path": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220/final-full-04/global-orphan-observation-safe.json",
+      "sha256": "cc624ede60b2ac603eff52381c0cbfa71c7ef68585e552f519b6c310d3b31e3d"
+    }
+  ],
+  "sealedInvocationEvidence": {
+    "runId": "eafab1a46f3147f5ab80a5b03748f8ea",
+    "childScript": "scripts/a163-cash-transfer-regression.mjs",
+    "available": true,
+    "bytes": 3616,
+    "sha256": "910cdfeb6c05782e3a159ab8dbacb76060e5c69d9b38bce516f74dec4703ac5f",
+    "sealed": true,
+    "partial": false,
+    "docker": {
+      "intent": 2,
+      "active": 2,
+      "completed": 2,
+      "aborted": 0,
+      "pending": 0,
+      "tools": {
+        "psql": 2,
+        "redis-cli": 0,
+        "pg_dump": 0,
+        "createdb": 0,
+        "dropdb": 0
+      }
+    },
+    "spawn": {
+      "intent": 1,
+      "spawned": 1,
+      "failed": 0,
+      "pending": 0
+    }
+  },
+  "entryWindow": {
+    "startedAt": "2026-10-07T10:17:25.551Z",
+    "finishedAt": "2026-10-07T10:17:33.391Z",
+    "durationMs": 7840
+  },
+  "parentTenChecksAccepted": true,
+  "a58AndA112DedicatedClosureAccepted": true,
+  "failedBeforeAnyOwnedActorOrBusinessSetup": true,
+  "setupProof": "Actual baseline assertion before creator/controller/tenant/role/account factories; sealed2psql0pending and3empty creation snapshots agree. Original scalar commands not retained as independently readable per-ID native ledger after suite closure.",
+  "safeForNecessarySourceDependencyWork": true,
+  "freshOrphanObservationCount": 1,
+  "orphanOriginBeforeFullProven": false,
+  "orphanOriginalCountSameDoesNotProveOriginalRows": true,
+  "existingOrphanDeclaredValid": false,
+  "historicalLogDeletedOrReclassified": false,
+  "originalFailedEntryBusinessClosureProven": null,
+  "originalSafeToContinue": false,
+  "fullPassed": false,
+  "fullRunsUsed": 4,
+  "fullRunsAllowed": 4,
+  "fifthFullAuthorized": false,
+  "globalDatabaseZeroResidueClaim": false,
+  "boundary": "Only A163 did not enter owned setup; permits separate narrow source repair protecting exact external baseline plus existing own cleanup. Does not prove full-wide no writes, legacy audit validity/origin, original orphan row unchanged over full, or authorize fifth full/main12."
+}
