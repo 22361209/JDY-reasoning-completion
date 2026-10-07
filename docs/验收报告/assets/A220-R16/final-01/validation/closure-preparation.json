@@ -1,0 +1,20 @@
+{
+  "taskId": "A220-R16",
+  "state": "INDEPENDENTLY_ACCEPTED_LOCAL_COMMIT_2_PENDING",
+  "closedAt": "2026-10-07T11:28:32.520126+00:00",
+  "activationToClosePreparationSeconds": 3124.727223,
+  "selectedExecutionSeconds": 279.062963,
+  "commitsBefore": 1,
+  "commitBeingSaved": 2,
+  "maxCommits": 10,
+  "fullGateRuns": 0,
+  "mainFullUsed": 4,
+  "mainCommitsUsed": 11,
+  "mainCompletedPackages": 12,
+  "mainTotalPackages": 18,
+  "finalReviewSha256": "fe1867aec8730d99aa69b3319299b6adc26c3e73d6f0e9030310bbb960ef6ba0",
+  "completeNativeAvailable": false,
+  "originalNativeAssessmentFailPreserved": true,
+  "originalFourFullFailuresPreserved": true,
+  "noPushDeploymentOrOriginalDataOverwrite": true
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 301
-reportFileListSha256: 96a7a40653c58b9128e5942a11c4e3532cb6fd0413db56c28536ecb5ddd6af95
+reportCount: 302
+reportFileListSha256: 21bbe54f4add67c13ed51cd3b5aab7792bf8d5815e237d7b3ea67f7530c49c26
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 96a7a40653c58b9128e5942a11c4e3532cb6fd0413db56c28536ecb5dd
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R16 A163外部基线保护与真实专项验收](验收报告-A220-R16-A163外部基线保护与真实专项验收-20261007.md)：142来源承接、实际1/1和独立recovery/父后缀/两新图；原native复核FAIL和详细telemetry缺失保留，主仍未验收。
 
 - [A220-R17 实际源码模型闭包对齐](验收报告-A220-R17-实际源码模型闭包对齐-20261007.md)：原101/R16新增39/本包2，142实际离线PASS，真实selected未执行；恢复R16继续验收。
 

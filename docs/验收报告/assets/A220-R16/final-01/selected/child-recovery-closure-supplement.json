@@ -1,0 +1,85 @@
+{
+  "taskId": "A220-R16",
+  "kind": "independent terminal recovery and formal parent suffix supplement",
+  "ok": true,
+  "checkedAt": "2026-10-07T11:20:40.108516+00:00",
+  "parentRunId": "52562aa817bf4906833dfc53c3dfbfb9",
+  "childBatch": "20261007110950-88f3f680",
+  "executionHead": "8fb1df1736fc4fb9db4a3f76d37cf9a2fd8b41a1",
+  "parentSha256": "2e4b2e89d34e797196a6463ae854438ff8668a08734ef52b24a88f06037aa6b0",
+  "originalClosureSha256": "e9617d6fdefae74c40c0def739c770ed63b8fe6e846ef0b3c3e7ccfb2b3e83ba",
+  "originalClosurePreserved": true,
+  "originalNativeBindingFailed": true,
+  "completeNativeResultAvailable": false,
+  "completeNativeReconstructed": false,
+  "cleanupProofCarrier": {
+    "source": "verification/a210-r8-recovery/20261007110950-88f3f680/business-recovery/0038-final.json",
+    "path": "verification/a220-r16/selected-01/original-final-recovery.json",
+    "sha256": "a6ea6b81e42ee14e315bdf25d90c4ab315a5968cc93e360102ed087a6abdf5c1",
+    "capturedAt": "2026-10-07T11:12:53.094Z"
+  },
+  "formalStdoutSuffixCharacters": 4000,
+  "formalStdoutSuffixSha256": "27311db59a95d6dc0e31ed3e18b5ca94b805ee4109ae315bf4ecc47dd5649d51",
+  "exactSourceDerivedFooterMatches": true,
+  "originalStdoutGeneratedAt": "2026-10-07T11:12:53.095Z",
+  "topLevelSuccessProof": "formal entry exit0 and unchanged source failure exit contract; not top-level native ok in truncated tail",
+  "cleanupChecks": {
+    "attempted": true,
+    "requestsDrained": true,
+    "identitiesClosed": true,
+    "businessRestored": true,
+    "publicBusinessRetained": true,
+    "tenantBusinessRestored": true,
+    "sessionsLoggedOut": true,
+    "clientsClosed": true,
+    "roleRemoved": true,
+    "noPhaseErrors": true,
+    "knownWrites": true,
+    "noPending": true,
+    "exactOwnedRestore": true,
+    "exactOwnLogs": true,
+    "ownedController": true,
+    "externalCompleteSetPreserved": true,
+    "postSelectedOwnedPGAbsent": true,
+    "independentExternalRowPreserved": true
+  },
+  "externalAuditBaseline": {
+    "baseline": 1,
+    "final": 1,
+    "baselineSha256": "b5c1775c3ce0bc9b3778b8b6b008f3adc4cd9fd4795599751b31c117aa817891",
+    "finalSha256": "b5c1775c3ce0bc9b3778b8b6b008f3adc4cd9fd4795599751b31c117aa817891",
+    "originalRowsPreserved": true
+  },
+  "postSelectedReadOnlyObservationSha256": "96d9ec60b8d467dad403f42cec0af395aeef482b1fa33c1f18cf72a3e6202ff0",
+  "independentReviewSha256": "e01f35eb815e4ab98bf5a4c6225e63f19bcc6468f46491deb3c616b4b181674c",
+  "screenshots": [
+    {
+      "path": "verification/playwright/a163-wide-cash-transfer-20261007110950-88f3f680.png",
+      "sha256": "d47b714c7d0743f5ab892582be4d374f0341e28488ca7a9d87591e38cda04ffd",
+      "bytes": 90276,
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "path": "verification/playwright/a163-narrow-cash-transfer-20261007110950-88f3f680.png",
+      "sha256": "e57536555789502df8e228c03c7cebb3bd1b4140ef2a9031df1fb37c261c4ee8",
+      "bytes": 53177,
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "rootAndIndependentImagesViewed": true,
+  "wideVisual": "actual batch ZJZZ000010 CNY12.5 draft/v4 and reverse-success after two audit/reverse cycles",
+  "narrowVisual": "empty draft/v0 with real candidate-loading source assertions; right edge clipped, not complete mobile lifecycle or responsive acceptance",
+  "missingNativeTelemetry": [
+    "browser.session",
+    "selectorHttp",
+    "snapshotPaging",
+    "permissions",
+    "deniedWrites"
+  ],
+  "specificCleanupAndImageContractAccepted": true,
+  "standardFullRunsUsed": 4,
+  "newStandardFull": false,
+  "boundary": "Original selected PASS and wrapper assessment FAIL are preserved. New recovery-based proof only; no native reconstruction, full acceptance, external anomaly legitimacy, all-database zero-business or sequence rollback claim."
+}

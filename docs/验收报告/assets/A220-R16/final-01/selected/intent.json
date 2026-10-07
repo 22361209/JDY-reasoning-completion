@@ -1,0 +1,30 @@
+{
+  "taskId": "A220-R16",
+  "kind": "A163 selected only, no additional standard full",
+  "baseHead": "8fb1df1736fc4fb9db4a3f76d37cf9a2fd8b41a1",
+  "startedAt": "2026-10-07T11:08:48.006229+00:00",
+  "command": [
+    "node",
+    "scripts/run-regression-tier.mjs",
+    "full",
+    "--only",
+    "scripts/a163-cash-transfer-regression.mjs"
+  ],
+  "scripts": [
+    "scripts/a163-cash-transfer-regression.mjs"
+  ],
+  "count": 1,
+  "targetedOnly": true,
+  "standardFullRunsUsed": 4,
+  "wrapperSha256": "3151c38d21e2adf80ffc3e61c94d23b5a228fd6000c9d6bc879a2ca5bf6f0347",
+  "planSha256": "22844d41294c9dcd3ea662ec3ead5b82d871731b520df9f228e6e6d5d8c39102",
+  "readinessSha256": "716eea15362c3128214b092b59e1a1ee10a4a3bf8f8d01c59124746adb640644",
+  "latestBefore": {
+    "exists": false
+  },
+  "latestPath": "verification/regression-tier-full-only-a163-cash-transfer-regression-latest.json",
+  "privateEvidenceDirectory": "/tmp/a220-r16-selected-private-01",
+  "noAutomaticRetry": true,
+  "newStandardFull": false,
+  "authorization": "existing_A220_R16_targeted_scope"
+}

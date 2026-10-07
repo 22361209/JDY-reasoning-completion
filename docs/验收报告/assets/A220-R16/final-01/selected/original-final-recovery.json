@@ -1,0 +1,640 @@
+{
+  "batch": "20261007110950-88f3f680",
+  "stage": "final",
+  "capturedAt": "2026-10-07T11:12:53.094Z",
+  "ownedAccount": {
+    "id": "63419f8b-7d77-4aff-80c9-87e358f47370",
+    "code": "A209R6-A163_MAIN-7E0BD94352AC9EDD",
+    "name": "R6 a163_main 7e0bd94352ac9edd",
+    "schemaName": "tenant_r6_a163_main_7e0bd94352ac9edd",
+    "enabled": true
+  },
+  "ownedController": {
+    "label": "a163_main",
+    "plan": {
+      "code": "A209R6-A163_MAIN-7E0BD94352AC9EDD",
+      "schemaName": "tenant_r6_a163_main_7e0bd94352ac9edd",
+      "name": "R6 a163_main 7e0bd94352ac9edd",
+      "environment": "R6 owned 20261007110950-88f3f680",
+      "accountingPeriod": "2026-10",
+      "businessPeriod": "2026-10"
+    },
+    "attempted": true,
+    "ownershipVerified": true,
+    "clientsClosed": true,
+    "requestsDrained": true,
+    "identitiesClosed": true,
+    "removed": true,
+    "lastRecoveryPath": "verification/a209-r6/a163_main-7e0bd94352ac9edd-009-closed.json",
+    "accountId": "63419f8b-7d77-4aff-80c9-87e358f47370",
+    "schemaOid": "2069765",
+    "ownershipRecheckPassed": true,
+    "otherAccountsUnchanged": true,
+    "sharedAdminUnchanged": true,
+    "ok": true,
+    "registeredActors": 4,
+    "drainedActors": 4,
+    "closedActors": 4,
+    "numberedDocuments": 1
+  },
+  "actors": {
+    "creator": {
+      "userId": "5bd40f3b-ed54-4b81-8f9d-f5e4ad825c3e",
+      "username": "r_a163_create_e675d48f97137d09",
+      "roleCode": "ADMIN",
+      "generation": 0,
+      "registered": true
+    },
+    "admin": {
+      "userId": "e3911f6a-15c3-455d-b8b3-16ad57c874f2",
+      "username": "r_a163_admin_0e435b0b1a745db3",
+      "roleCode": "ADMIN",
+      "generation": 0,
+      "registered": true
+    },
+    "warehouse": {
+      "userId": "40ba9d4c-4a02-49df-929e-5d3bde5a9143",
+      "username": "r_a163_warehouse_55ed9876a948114d",
+      "roleCode": "WAREHOUSE",
+      "generation": 0,
+      "registered": true
+    },
+    "transferOnly": {
+      "userId": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "username": "r_a163_cash_b95a4ebddf58a322",
+      "roleCode": "A163CT-20261007110950-88F3F680",
+      "generation": 0,
+      "registered": true
+    }
+  },
+  "transferOnlyFixture": {
+    "roleCode": "A163CT-20261007110950-88F3F680",
+    "roleId": "5bf7a9a6-62dc-4d75-b291-acee9063fdcb",
+    "permissionId": "72561174-1175-4eb2-9de0-5f50420b7f74"
+  },
+  "roleAttempted": true,
+  "roleSnapshot": {
+    "roles": [
+      {
+        "id": "5bf7a9a6-62dc-4d75-b291-acee9063fdcb",
+        "code": "A163CT-20261007110950-88F3F680",
+        "name": "A163 资金转账最小权限",
+        "enabled": true
+      }
+    ],
+    "permissions": [
+      {
+        "id": "72561174-1175-4eb2-9de0-5f50420b7f74",
+        "enabled": true,
+        "role_id": "5bf7a9a6-62dc-4d75-b291-acee9063fdcb",
+        "permission_code": "finance.cash_transfer.audit"
+      }
+    ]
+  },
+  "publicAccounts": [
+    [
+      "A163-CNY-S-20261007110950-88f3f680",
+      {
+        "id": "c9299eee-8534-47a4-a713-0bbf4523ea98",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A163-CNY-S-20261007110950-88f3f680",
+        "name": "A163 CNY 转出",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "public"
+      }
+    ],
+    [
+      "A163-CNY-T-20261007110950-88f3f680",
+      {
+        "id": "218b8384-208d-4f95-99db-6ccba1ed8b9b",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A163-CNY-T-20261007110950-88f3f680",
+        "name": "A163 CNY 转入",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "public"
+      }
+    ],
+    [
+      "A163-USD-20261007110950-88f3f680",
+      {
+        "id": "fbb0c371-f4c9-4e45-9709-b016764ffac5",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A163-USD-20261007110950-88f3f680",
+        "name": "A163 USD 账户",
+        "currency": "USD",
+        "accountType": "CASH",
+        "schema": "public"
+      }
+    ],
+    [
+      "A184-SNAP-20261007110950-88f3f680-A",
+      {
+        "id": "bd4978d5-7ee5-4470-9f6e-d8501ba6062f",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A184-SNAP-20261007110950-88f3f680-A",
+        "name": "A184 快照账户 A",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "public"
+      }
+    ],
+    [
+      "A184-SNAP-20261007110950-88f3f680-B",
+      {
+        "id": "376398c7-e63d-412b-9c56-01d2ee659e53",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A184-SNAP-20261007110950-88f3f680-B",
+        "name": "A184 快照账户 B",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "public"
+      }
+    ],
+    [
+      "A184-SNAP-20261007110950-88f3f680-C",
+      {
+        "id": "6fe2dfef-075e-4764-9876-2417b9dbdb0a",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A184-SNAP-20261007110950-88f3f680-C",
+        "name": "A184 快照账户 C",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "public"
+      }
+    ],
+    [
+      "A184-SNAP-20261007110950-88f3f680-D",
+      {
+        "id": "8a9bf118-c715-4741-b6a1-20fa5370d073",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A184-SNAP-20261007110950-88f3f680-D",
+        "name": "A184 快照账户 D",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "public"
+      }
+    ]
+  ],
+  "tenantAccounts": [
+    [
+      "A163-T-S-20261007110950-88f3f680",
+      {
+        "id": "ef53b0c5-5e99-4a9c-936a-df41dfb9ac6f",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A163-T-S-20261007110950-88f3f680",
+        "name": "A163 tenant CNY 转出",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "tenant_r6_a163_main_7e0bd94352ac9edd"
+      }
+    ],
+    [
+      "A163-T-T-20261007110950-88f3f680",
+      {
+        "id": "0028642e-4aaf-4940-a393-69a2430dff5e",
+        "remark": "A163 20261007110950-88f3f680",
+        "code": "A163-T-T-20261007110950-88f3f680",
+        "name": "A163 tenant CNY 转入",
+        "currency": "CNY",
+        "accountType": "CASH",
+        "schema": "tenant_r6_a163_main_7e0bd94352ac9edd"
+      }
+    ]
+  ],
+  "transferIntents": [
+    {
+      "billDate": "2026-07-16",
+      "sourceAccountId": "c9299eee-8534-47a4-a713-0bbf4523ea98",
+      "targetAccountId": "218b8384-208d-4f95-99db-6ccba1ed8b9b",
+      "amount": 2.5,
+      "remark": "A183 transfer-only 20261007110950-88f3f680",
+      "schema": "public",
+      "id": "b249e4ca-ddc9-47d4-8e39-83519b3cc27b",
+      "billNo": "ZJZZ000006"
+    },
+    {
+      "billDate": "2026-07-16",
+      "sourceAccountId": "c9299eee-8534-47a4-a713-0bbf4523ea98",
+      "targetAccountId": "218b8384-208d-4f95-99db-6ccba1ed8b9b",
+      "amount": 0,
+      "remark": "A163 zero 20261007110950-88f3f680",
+      "schema": "public",
+      "id": "f9ca6df5-e8dd-408c-bcd3-6b197848064b",
+      "billNo": "ZJZZ000007"
+    },
+    {
+      "billDate": "2026-07-16",
+      "sourceAccountId": "c9299eee-8534-47a4-a713-0bbf4523ea98",
+      "targetAccountId": "218b8384-208d-4f95-99db-6ccba1ed8b9b",
+      "amount": 12.5,
+      "remark": "A163 transfer 20261007110950-88f3f680",
+      "schema": "public",
+      "id": "402f0461-37f0-4244-b991-89fb81c1ecc1",
+      "billNo": "ZJZZ000008"
+    },
+    {
+      "billDate": "2026-07-16",
+      "sourceAccountId": "c9299eee-8534-47a4-a713-0bbf4523ea98",
+      "targetAccountId": "218b8384-208d-4f95-99db-6ccba1ed8b9b",
+      "amount": 7,
+      "remark": "A163 concurrent 20261007110950-88f3f680",
+      "schema": "public",
+      "id": "6073f004-1e50-40eb-af6b-6f65a184b080",
+      "billNo": "ZJZZ000009"
+    },
+    {
+      "billDate": "2026-07-16",
+      "sourceAccountId": "ef53b0c5-5e99-4a9c-936a-df41dfb9ac6f",
+      "targetAccountId": "0028642e-4aaf-4940-a393-69a2430dff5e",
+      "amount": 3,
+      "remark": "A163 tenant 20261007110950-88f3f680",
+      "schema": "tenant_r6_a163_main_7e0bd94352ac9edd",
+      "id": "06442e8c-4905-4286-9995-be9a5705b774",
+      "billNo": "ZJZZ000001"
+    },
+    {
+      "billNo": "ZJZZ000010",
+      "billDate": "2026-10-07",
+      "sourceAccountId": "c9299eee-8534-47a4-a713-0bbf4523ea98",
+      "targetAccountId": "218b8384-208d-4f95-99db-6ccba1ed8b9b",
+      "amount": "12.50",
+      "remark": "A163 browser lifecycle 20261007110950-88f3f680",
+      "schema": "public",
+      "id": "f109388c-c577-41e4-bde0-77ebcade3e5f"
+    }
+  ],
+  "tenantRestoreSnapshot": {
+    "schema": "tenant_r6_a163_main_7e0bd94352ac9edd",
+    "accounts": [
+      {
+        "id": "0028642e-4aaf-4940-a393-69a2430dff5e",
+        "code": "A163-T-T-20261007110950-88f3f680",
+        "name": "A163 tenant CNY 转入",
+        "remark": "A163 20261007110950-88f3f680",
+        "enabled": false,
+        "version": 2,
+        "currency": "CNY",
+        "bank_name": null,
+        "system_no": 700000231,
+        "account_no": null,
+        "created_at": "2026-10-07T11:10:38.014334+00:00",
+        "updated_at": "2026-10-07T11:11:04.028124+00:00",
+        "account_type": "CASH",
+        "audit_status": "AUDITED",
+        "account_holder": null
+      },
+      {
+        "id": "ef53b0c5-5e99-4a9c-936a-df41dfb9ac6f",
+        "code": "A163-T-S-20261007110950-88f3f680",
+        "name": "A163 tenant CNY 转出",
+        "remark": "A163 20261007110950-88f3f680",
+        "enabled": false,
+        "version": 2,
+        "currency": "CNY",
+        "bank_name": null,
+        "system_no": 700000230,
+        "account_no": null,
+        "created_at": "2026-10-07T11:10:37.261232+00:00",
+        "updated_at": "2026-10-07T11:11:04.044676+00:00",
+        "account_type": "CASH",
+        "audit_status": "AUDITED",
+        "account_holder": null
+      }
+    ],
+    "transfers": [
+      {
+        "id": "06442e8c-4905-4286-9995-be9a5705b774",
+        "amount": 3,
+        "remark": "A163 tenant 20261007110950-88f3f680",
+        "status": "DRAFT",
+        "bill_no": "ZJZZ000001",
+        "version": 2,
+        "currency": "CNY",
+        "bill_date": "2026-07-16",
+        "audited_at": null,
+        "created_at": "2026-10-07T11:10:38.040401+00:00",
+        "updated_at": "2026-10-07T11:10:40.275299+00:00",
+        "reversed_at": null,
+        "source_account_id": "ef53b0c5-5e99-4a9c-936a-df41dfb9ac6f",
+        "target_account_id": "0028642e-4aaf-4940-a393-69a2430dff5e"
+      }
+    ],
+    "facts": [
+      {
+        "id": "04aa21d8-074d-4756-9745-a4afe3b281ca",
+        "currency": "CNY",
+        "account_id": "0028642e-4aaf-4940-a393-69a2430dff5e",
+        "created_at": "2026-10-07T11:10:38.800866+00:00",
+        "amount_delta": 3,
+        "posting_action": "AUDIT",
+        "posting_version": 1,
+        "cash_transfer_id": "06442e8c-4905-4286-9995-be9a5705b774"
+      },
+      {
+        "id": "598644a5-1415-4402-8f50-14b1c94e7f20",
+        "currency": "CNY",
+        "account_id": "ef53b0c5-5e99-4a9c-936a-df41dfb9ac6f",
+        "created_at": "2026-10-07T11:10:40.275299+00:00",
+        "amount_delta": 3,
+        "posting_action": "REVERSE",
+        "posting_version": 2,
+        "cash_transfer_id": "06442e8c-4905-4286-9995-be9a5705b774"
+      },
+      {
+        "id": "d5254a94-5c21-46b8-aa79-17e6b0937293",
+        "currency": "CNY",
+        "account_id": "0028642e-4aaf-4940-a393-69a2430dff5e",
+        "created_at": "2026-10-07T11:10:40.275299+00:00",
+        "amount_delta": -3,
+        "posting_action": "REVERSE",
+        "posting_version": 2,
+        "cash_transfer_id": "06442e8c-4905-4286-9995-be9a5705b774"
+      },
+      {
+        "id": "f101aa7e-f0dc-46bc-96e3-d4d21c43b89f",
+        "currency": "CNY",
+        "account_id": "ef53b0c5-5e99-4a9c-936a-df41dfb9ac6f",
+        "created_at": "2026-10-07T11:10:38.800866+00:00",
+        "amount_delta": -3,
+        "posting_action": "AUDIT",
+        "posting_version": 1,
+        "cash_transfer_id": "06442e8c-4905-4286-9995-be9a5705b774"
+      }
+    ]
+  },
+  "transferOnlyLogSnapshot": [
+    {
+      "id": "2d469764-f639-4067-855e-5380b3d9105d",
+      "success": false,
+      "target_id": null,
+      "target_no": "POST /api/master-data/{type}",
+      "actor_type": "USER",
+      "action_code": "WRITE_DENIED",
+      "after_state": null,
+      "module_code": "SECURITY",
+      "operated_at": "2026-10-07T11:10:27.272352+00:00",
+      "operated_by": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_type": "http_endpoint",
+      "before_state": null,
+      "account_set_id": "00000000-0000-0000-0000-000000000001",
+      "actor_username": "r_a163_cash_b95a4ebddf58a322",
+      "failure_reason": "当前角色无权执行该操作：master.data.manage",
+      "account_set_code": "BLD-TEST",
+      "account_set_name": "博莱德机械测试账套",
+      "actor_display_name": "隔离回归A163 资金转账最小权限 a163_cash"
+    },
+    {
+      "id": "510c29c1-cc89-49f8-97be-d039e1b87949",
+      "success": true,
+      "target_id": "b249e4ca-ddc9-47d4-8e39-83519b3cc27b",
+      "target_no": "ZJZZ000006",
+      "actor_type": "USER",
+      "action_code": "AUDIT",
+      "after_state": {
+        "status": "AUDITED"
+      },
+      "module_code": "FINANCE",
+      "operated_at": "2026-10-07T11:10:28.078815+00:00",
+      "operated_by": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_type": "cash_transfer",
+      "before_state": {
+        "status": "DRAFT"
+      },
+      "account_set_id": "00000000-0000-0000-0000-000000000001",
+      "actor_username": "r_a163_cash_b95a4ebddf58a322",
+      "failure_reason": null,
+      "account_set_code": "BLD-TEST",
+      "account_set_name": "博莱德机械测试账套",
+      "actor_display_name": "隔离回归A163 资金转账最小权限 a163_cash"
+    },
+    {
+      "id": "65e15c22-1e39-4c0d-98e9-f3ac8cabb270",
+      "success": false,
+      "target_id": null,
+      "target_no": "POST /api/master-data/{type}/{code}/audit",
+      "actor_type": "USER",
+      "action_code": "WRITE_DENIED",
+      "after_state": null,
+      "module_code": "SECURITY",
+      "operated_at": "2026-10-07T11:10:27.29616+00:00",
+      "operated_by": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_type": "http_endpoint",
+      "before_state": null,
+      "account_set_id": "00000000-0000-0000-0000-000000000001",
+      "actor_username": "r_a163_cash_b95a4ebddf58a322",
+      "failure_reason": "当前角色无权执行该操作：master.data.manage",
+      "account_set_code": "BLD-TEST",
+      "account_set_name": "博莱德机械测试账套",
+      "actor_display_name": "隔离回归A163 资金转账最小权限 a163_cash"
+    },
+    {
+      "id": "783ef738-903e-43d5-9a86-3010ae63ea7f",
+      "success": true,
+      "target_id": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_no": "",
+      "actor_type": "USER",
+      "action_code": "LOGIN",
+      "after_state": null,
+      "module_code": "SYSTEM",
+      "operated_at": "2026-10-07T11:10:21.601351+00:00",
+      "operated_by": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_type": "sys_user",
+      "before_state": null,
+      "account_set_id": null,
+      "actor_username": "r_a163_cash_b95a4ebddf58a322",
+      "failure_reason": null,
+      "account_set_code": "platform",
+      "account_set_name": "平台",
+      "actor_display_name": "隔离回归A163 资金转账最小权限 a163_cash"
+    },
+    {
+      "id": "80983395-2ea8-43ec-9933-3e71c53a1ece",
+      "success": false,
+      "target_id": null,
+      "target_no": "PATCH /api/master-data/{type}/{code}/status",
+      "actor_type": "USER",
+      "action_code": "WRITE_DENIED",
+      "after_state": null,
+      "module_code": "SECURITY",
+      "operated_at": "2026-10-07T11:10:27.310512+00:00",
+      "operated_by": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_type": "http_endpoint",
+      "before_state": null,
+      "account_set_id": "00000000-0000-0000-0000-000000000001",
+      "actor_username": "r_a163_cash_b95a4ebddf58a322",
+      "failure_reason": "当前角色无权执行该操作：master.data.manage",
+      "account_set_code": "BLD-TEST",
+      "account_set_name": "博莱德机械测试账套",
+      "actor_display_name": "隔离回归A163 资金转账最小权限 a163_cash"
+    },
+    {
+      "id": "a1c6caa0-7b51-4247-967b-49f0d61423f3",
+      "success": false,
+      "target_id": null,
+      "target_no": "PATCH /api/master-data/{type}/{code}",
+      "actor_type": "USER",
+      "action_code": "WRITE_DENIED",
+      "after_state": null,
+      "module_code": "SECURITY",
+      "operated_at": "2026-10-07T11:10:27.285588+00:00",
+      "operated_by": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_type": "http_endpoint",
+      "before_state": null,
+      "account_set_id": "00000000-0000-0000-0000-000000000001",
+      "actor_username": "r_a163_cash_b95a4ebddf58a322",
+      "failure_reason": "当前角色无权执行该操作：master.data.manage",
+      "account_set_code": "BLD-TEST",
+      "account_set_name": "博莱德机械测试账套",
+      "actor_display_name": "隔离回归A163 资金转账最小权限 a163_cash"
+    },
+    {
+      "id": "a30d18c8-b48b-42bd-8f58-039bf38a861e",
+      "success": true,
+      "target_id": "b249e4ca-ddc9-47d4-8e39-83519b3cc27b",
+      "target_no": "ZJZZ000006",
+      "actor_type": "USER",
+      "action_code": "REVERSE",
+      "after_state": {
+        "status": "DRAFT"
+      },
+      "module_code": "FINANCE",
+      "operated_at": "2026-10-07T11:10:28.128158+00:00",
+      "operated_by": "6a2c4946-5c68-417e-9185-33b641adf568",
+      "target_type": "cash_transfer",
+      "before_state": {
+        "status": "AUDITED"
+      },
+      "account_set_id": "00000000-0000-0000-0000-000000000001",
+      "actor_username": "r_a163_cash_b95a4ebddf58a322",
+      "failure_reason": null,
+      "account_set_code": "BLD-TEST",
+      "account_set_name": "博莱德机械测试账套",
+      "actor_display_name": "隔离回归A163 资金转账最小权限 a163_cash"
+    }
+  ],
+  "ownedNumberRecorded": true,
+  "requestOutcomeUncertain": false,
+  "clientClosureFailed": false,
+  "cleanupSqlUncertain": false,
+  "cleanup": {
+    "attempted": true,
+    "disabledAccounts": [
+      "A163-CNY-T-20261007110950-88f3f680",
+      "A184-SNAP-20261007110950-88f3f680-B",
+      "A184-SNAP-20261007110950-88f3f680-C",
+      "A184-SNAP-20261007110950-88f3f680-D",
+      "A184-SNAP-20261007110950-88f3f680-A",
+      "A163-CNY-S-20261007110950-88f3f680",
+      "A163-USD-20261007110950-88f3f680",
+      "A163-T-T-20261007110950-88f3f680",
+      "A163-T-S-20261007110950-88f3f680"
+    ],
+    "phaseErrors": [],
+    "requestsDrained": true,
+    "identitiesClosed": true,
+    "businessRestored": true,
+    "publicBusinessRetained": true,
+    "tenantBusinessRestored": true,
+    "globalActorOrphans": {
+      "baseline": 1,
+      "final": 1,
+      "baselineSha256": "b5c1775c3ce0bc9b3778b8b6b008f3adc4cd9fd4795599751b31c117aa817891",
+      "finalSha256": "b5c1775c3ce0bc9b3778b8b6b008f3adc4cd9fd4795599751b31c117aa817891",
+      "originalRowsPreserved": true
+    },
+    "recoveryPath": "verification/a210-r8-recovery/20261007110950-88f3f680/business-recovery/0037-before-role-cleanup.json",
+    "sessionsLoggedOut": true,
+    "ownedExactRestore": {
+      "tables": {
+        "cash_transfer_fact": {
+          "count": 4,
+          "ids": [
+            "04aa21d8-074d-4756-9745-a4afe3b281ca",
+            "598644a5-1415-4402-8f50-14b1c94e7f20",
+            "d5254a94-5c21-46b8-aa79-17e6b0937293",
+            "f101aa7e-f0dc-46bc-96e3-d4d21c43b89f"
+          ],
+          "sha256": "f8ca3667a2d2f72fd057de6d873613b91141996d42b146a665ce0bebb045df18"
+        },
+        "cash_transfer": {
+          "count": 1,
+          "ids": [
+            "06442e8c-4905-4286-9995-be9a5705b774"
+          ],
+          "sha256": "2697b758bfd4b2c4bfb7d3c0905309d5304b161d8b47bb51746ad326973fd55c"
+        },
+        "md_financial_account": {
+          "count": 2,
+          "ids": [
+            "0028642e-4aaf-4940-a393-69a2430dff5e",
+            "ef53b0c5-5e99-4a9c-936a-df41dfb9ac6f"
+          ],
+          "sha256": "7390962c8791734e8fae3ef4f95f62ae359a90030254c2555879fa662c5db478"
+        }
+      },
+      "fullRowsComparedUnderLock": true,
+      "exactFactSetCompared": true,
+      "deletionOrder": [
+        "cash_transfer_fact",
+        "cash_transfer",
+        "md_financial_account"
+      ],
+      "unknownDependenciesRejected": true,
+      "independentReadbackEmpty": true,
+      "numberingRetainedForController": true
+    },
+    "transferOnlyOperationLogs": {
+      "capturedIds": [
+        "2d469764-f639-4067-855e-5380b3d9105d",
+        "510c29c1-cc89-49f8-97be-d039e1b87949",
+        "65e15c22-1e39-4c0d-98e9-f3ac8cabb270",
+        "783ef738-903e-43d5-9a86-3010ae63ea7f",
+        "80983395-2ea8-43ec-9933-3e71c53a1ece",
+        "a1c6caa0-7b51-4247-967b-49f0d61423f3",
+        "a30d18c8-b48b-42bd-8f58-039bf38a861e"
+      ],
+      "capturedCount": 7,
+      "capturedAfterLogout": true,
+      "capturedAfterDrain": true,
+      "exactIdsAbsent": true,
+      "actorRowsAbsent": true,
+      "removedCapturedCount": 7,
+      "removalEvidence": "captured exact ID set and actor rows absent after auth fixture cleanup"
+    },
+    "roleRemoved": true,
+    "requestOutcomeUncertain": false,
+    "pendingRequests": 0,
+    "pendingBrowserWrites": 0,
+    "clientsClosed": true,
+    "ownedAccountSet": {
+      "label": "a163_main",
+      "plan": {
+        "code": "A209R6-A163_MAIN-7E0BD94352AC9EDD",
+        "schemaName": "tenant_r6_a163_main_7e0bd94352ac9edd",
+        "name": "R6 a163_main 7e0bd94352ac9edd",
+        "environment": "R6 owned 20261007110950-88f3f680",
+        "accountingPeriod": "2026-10",
+        "businessPeriod": "2026-10"
+      },
+      "attempted": true,
+      "ownershipVerified": true,
+      "clientsClosed": true,
+      "requestsDrained": true,
+      "identitiesClosed": true,
+      "removed": true,
+      "lastRecoveryPath": "verification/a209-r6/a163_main-7e0bd94352ac9edd-009-closed.json",
+      "accountId": "63419f8b-7d77-4aff-80c9-87e358f47370",
+      "schemaOid": "2069765",
+      "ownershipRecheckPassed": true,
+      "otherAccountsUnchanged": true,
+      "sharedAdminUnchanged": true,
+      "ok": true,
+      "registeredActors": 4,
+      "drainedActors": 4,
+      "closedActors": 4,
+      "numberedDocuments": 1
+    }
+  }
+}

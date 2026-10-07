@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-07T11:23:21.325713+00:00",
+  "indexedCopies": 30,
+  "frozenReferences": 1059,
+  "candidateFilesChecked": 37,
+  "byteHashesAndSourcesMatched": true,
+  "frozenTaskSourceComparedToExecutionHead": true,
+  "originalClosureFailurePreserved": true,
+  "recoverySupplementAndNativeLimitExplicit": true,
+  "parentSelected1of1Passed": true,
+  "genericAndAvailableRuntimeSecretFindings": 0,
+  "newStandardFullRuns": 0,
+  "boundary": "Generic/available runtime secret archive scan only; not complete discarded original child secrets or lost native telemetry restoration."
+}

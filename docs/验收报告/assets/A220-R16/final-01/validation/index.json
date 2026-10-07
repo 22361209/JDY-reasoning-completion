@@ -1,0 +1,17 @@
+{
+  "kind": "actual final validation receipts, separate from initial 30-copy index",
+  "files": [
+    {
+      "source": "/tmp/a220-r16-final-docs-governance-01.json",
+      "path": "docs/验收报告/assets/A220-R16/final-01/validation/docs-governance-01.json",
+      "sha256": "f02b0143e07ac8438a3f732364f2688e6a965551aa5d25756de9d33f472ce29a",
+      "bytes": 183
+    },
+    {
+      "source": "/tmp/a220-r16-final-archive-check-01.json",
+      "path": "docs/验收报告/assets/A220-R16/final-01/validation/archive-check-01.json",
+      "sha256": "3a45fe9f25a3b80f7b15818132178f345fda8443bd2bace4252831eb0bb738d9",
+      "bytes": 601
+    }
+  ]
+}

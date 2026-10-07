@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "checkedAt": "2026-10-07T11:17:31.799983+00:00",
+  "readOnlyTransaction": true,
+  "childBatch": "20261007110950-88f3f680",
+  "parentRunId": "52562aa817bf4906833dfc53c3dfbfb9",
+  "originalContainersMatched": true,
+  "exactActorCount": 4,
+  "exactOwnedZeroCounts": {
+    "role": 0,
+    "users": 0,
+    "grants": 0,
+    "account": 0,
+    "actorLogs": 0,
+    "namespace": 0,
+    "permission": 0,
+    "rolesLinks": 0,
+    "accountGrants": 0,
+    "sessionScopes": 0
+  },
+  "externalRows": {
+    "count": 1,
+    "wholeRowsEqualEarlierPrivateObservation": true,
+    "rowSha256": "b4fffe7c99c53815ed4059799ccbe0f249da16c0e5515faff1c7ebc6a9b10f43",
+    "observationOrigin": "comparison to 2026-10-07T10:26:20.911918Z read-only observation; not proof of pre-fourth-full origin or legitimacy"
+  },
+  "noOriginalWrites": true,
+  "boundary": "New post-selected PG observation only; not lost native-result restoration, Redis-session proof, or whole-database zero-business claim."
+}

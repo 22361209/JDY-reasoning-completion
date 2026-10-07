@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: in_progress
+taskState: completed
 taskId: A220-R16
 title: A163外部审计基线与自有清理不变量
 timeBudgetMinutes: unbounded
@@ -21,6 +21,14 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 # A220-R16 A163外部审计基线与自有清理不变量
 
 ## 当前状态
+
+**专项独立验收完成，准备本次第2/10保存并关闭。** 最终review fe1867ae…0阻断，当前治理47/302/新归档检查通过，实际1/1和recovery/父后缀/两图证明承接；完整native缺失、原close FAIL和窄屏裁切保持。主11/11/full4/4与18包12/18仍未验收，等待新的第五full/第12额度，无自动启动。
+
+以下为保存前状态。
+
+R16实际专项1/1 PASS，279.062963秒；父十项及独立完整recovery/原父后缀/两新图清理证明通过，原native绑定复核FAIL保持、完整native缺失及窄屏裁切明确保留。当前治理/新归档及独立终审后第2/10验收保存，主11/11/full4/4与18包12/18仍未验收，无第五full/主第12授权。
+
+以下为真实专项启动前快照。
 
 唯一活动R16恢复。R17实际142离线及独立审查已74e03150验收，原101/R16新增39/依赖2的最终来源承接，不重复门禁；R16仍1/10、full0，真实selected未执行。接下来冻结干净HEAD/全部输入及运行保护，单次A163标准selected。主第11终态/full4/4及18包12/18保持，无自动第五full/主第12。
 

@@ -1,0 +1,33 @@
+{
+  "taskId": "A220-R16",
+  "runId": "52562aa817bf4906833dfc53c3dfbfb9",
+  "executionHead": "8fb1df1736fc4fb9db4a3f76d37cf9a2fd8b41a1",
+  "parentSha256": "2e4b2e89d34e797196a6463ae854438ff8668a08734ef52b24a88f06037aa6b0",
+  "targetedOnly": true,
+  "newStandardFull": false,
+  "standardFullRunsUsed": 4,
+  "exitCode": 0,
+  "elapsedSeconds": 279.062963,
+  "allPassed": false,
+  "parentSafe": true,
+  "childClosureProven": null,
+  "safeToContinue": false,
+  "originalFourFullFailuresPreserved": true,
+  "boundary": "One selected entry only. External anomalous baseline preserved, not declared valid. Original public disabled fixtures and numbering advancement are intentional; no full-wide zero-residue claim.",
+  "parentTenChecks": {
+    "preflight": true,
+    "postflight": true,
+    "auxiliaryFixtures": true,
+    "processOwnership": true,
+    "dockerLeaseClosure": true,
+    "executionIntegrity": true,
+    "suiteLock": true,
+    "suiteIdentity": true,
+    "secretScan": true,
+    "perEntryOriginalState": true
+  },
+  "sourcePinsUnchanged": true,
+  "parentPIDAbsent": true,
+  "canonicalLockAbsent": true,
+  "bindingOrClosureErrorType": "AssertionError"
+}

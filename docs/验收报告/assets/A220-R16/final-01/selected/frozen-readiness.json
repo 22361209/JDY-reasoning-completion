@@ -1,0 +1,27 @@
+{
+  "ok": true,
+  "taskId": "A220-R16",
+  "baseHead": "8fb1df1736fc4fb9db4a3f76d37cf9a2fd8b41a1",
+  "planSha256": "22844d41294c9dcd3ea662ec3ead5b82d871731b520df9f228e6e6d5d8c39102",
+  "createdAt": "2026-10-07T11:08:42.627176+00:00",
+  "independentConcreteReviewAccepted": true,
+  "reviewPins": [
+    {
+      "path": "verification/a220-r16/selected-prep-01/wrapper-final-review.md",
+      "sha256": "0c651420b9a17aa3b3918f9107db77d14f7ce6d1cf766f76104b2dc1bd1e50dd"
+    }
+  ],
+  "runWrapperSha256": "3151c38d21e2adf80ffc3e61c94d23b5a228fd6000c9d6bc879a2ca5bf6f0347",
+  "closeWrapperSha256": "222cb367a8ba71df76944a8635fdaa8fc0009e163655a7d453a4b0bb70a4908c",
+  "targetedOnly": true,
+  "count": 1,
+  "standardFullRunsUsed": 4,
+  "standardFullRunsAllowed": 4,
+  "noAdditionalStandardFull": true,
+  "noAutomaticRetry": true,
+  "freshRuntimeReference": {
+    "path": "verification/a220-r16/fresh-runtime-prelaunch.json",
+    "sha256": "14fceabdcf936bb3516374ee27034d361f9046cb8bbbcd56d1f8a72051530ced",
+    "freshBeforeAfterEnforcedByRunWrapper": true
+  }
+}
