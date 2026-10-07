@@ -1,0 +1,58 @@
+{
+  "taskId": "A220-R17",
+  "state": "SOURCE_AND_OFFLINE_ACCEPTED_NO_ACTUAL_SELECTED",
+  "directCases": 142,
+  "originalCases": 101,
+  "r16Cases": 39,
+  "r17Cases": 2,
+  "files": [
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a210-r8-cleanup-contract.mjs",
+      "path": "docs/验收报告/assets/A220-R17/final-01/a210-r8-cleanup-contract.mjs",
+      "sha256": "862625a7ec6052b8593176f3a72f404172f7440074234c8f3a70c629416f4bc7",
+      "bytes": 55179
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a163-cash-transfer-regression.mjs",
+      "path": "docs/验收报告/assets/A220-R17/final-01/a163-cash-transfer-regression.mjs",
+      "sha256": "ad7ad2e1e1ebd72bcbef5afc68182feb48368bf5f86ef70326b4dc185e4dc44f",
+      "bytes": 72707
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/helpers/regression-owned-account-set-fixture.mjs",
+      "path": "docs/验收报告/assets/A220-R17/final-01/regression-owned-account-set-fixture.mjs",
+      "sha256": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8",
+      "bytes": 39153
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r17/contract-01.json",
+      "path": "docs/验收报告/assets/A220-R17/final-01/contract-01.json",
+      "sha256": "02a6c6d74689f15a7e700f23b0f641f6e4b4e5fd2d8458c16471110119d02405",
+      "bytes": 160522
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r17/contract-01.stderr.txt",
+      "path": "docs/验收报告/assets/A220-R17/final-01/contract-01.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r17/contract-01-receipt.json",
+      "path": "docs/验收报告/assets/A220-R17/final-01/contract-01-receipt.json",
+      "sha256": "76b41957c68191daf5e7ee4d7653b0666b2353b0814d12e7b1a015bbece524ff",
+      "bytes": 595
+    },
+    {
+      "source": "/private/tmp/a220-r17-final-source-review.md",
+      "path": "docs/验收报告/assets/A220-R17/final-01/a220-r17-final-source-review.md",
+      "sha256": "80284ec8a0734a14e9002d1d5d1bfe7ad0f7b3aab9b0e88f2805cfd18a458d71",
+      "bytes": 5940
+    },
+    {
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/docs/12-当前批次验收清单.md",
+      "path": "docs/验收报告/assets/A220-R17/final-01/12-当前批次验收清单.md",
+      "sha256": "13f05ee637add61e8ed9ed320e874800d1c48bd0f07a690b22c6b947bc9000e6",
+      "bytes": 3903
+    }
+  ]
+}

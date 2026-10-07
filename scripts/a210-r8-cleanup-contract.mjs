@@ -98,7 +98,8 @@ const compiled = new vm.Script(stateSource + "\n" + names.map(name => extract(so
 const sharedFunctions = ["registerActor", "drain", "cleanupIdentities", "evidence"];
 const hasActorSource = /hasActor:\s*(actor\s*=>\s*actors\.get\(actor\.userId\)\s*===\s*actor)/.exec(ownedSource)?.[1];
 assert(hasActorSource, "actual helper hasActor identity contract required");
-const sharedCompiled = new vm.Script(sharedFunctions.map(name => extract(ownedSource, name, "  ")).join("\n")
+const sharedCompiled = new vm.Script(extract(ownedSource, "sanitizeOwnedCleanupDiagnostic") + "\n"
+  + sharedFunctions.map(name => extract(ownedSource, name, "  ")).join("\n")
   + `\n({${sharedFunctions.join(",")}, hasActor: ${hasActorSource}})`, { filename: "actual-owned-r8-contract.vm" });
 
 function uuid(index) { return `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`; }
@@ -108,7 +109,7 @@ function makeController(owner, harness) {
   const facts = { attempted: false, ownershipVerified: false, clientsClosed: false,
     requestsDrained: false, identitiesClosed: false, removed: false, schemaOid: "314159" };
   const context = vm.createContext({ assert, Error, Number, Array, Object, Map, Set, JSON,
-    actors, drained, closed, numbers, facts, cleanupStarted: false,
+    actors, drained, closed, numbers, facts, cleanupStarted: false, lifecycleIntent: harness.options.lifecycleIntent ?? null,
     assertActor: actor => { assert(actor?.userId); assert.equal(typeof actor.cleanup, "function"); },
     proveCreation: () => { harness.event("controller.readback"); return harness.account; },
     journal: (stage, data) => {
@@ -205,6 +206,12 @@ function fixture(options = {}) {
         harness.event(`identity:${key}`);
         actor.cleanupCalls += 1;
         if (actor.cleanupCalls > 1) return { cleaned: true }; // No second closed receipt may be invented.
+        if (options.identityDiagnostic?.actor === key) {
+          const error = new Error(options.identityDiagnostic.rawError);
+          error.cleanup = { closed: false, principalDeleted: false, errorCount: 1,
+            diagnostics: [options.identityDiagnostic.value] };
+          throw error;
+        }
         if (key === "transferOnly" && !options.retainActorLogs) database.logs = [];
         if (key === "transferOnly" && options.logAfter) options.logAfter(database.logs, actor);
         actor.principalRemoved = true;
@@ -872,10 +879,30 @@ await check("nonzero external baseline cannot bypass the existing unknown-write 
   assert.equal(h.state().requestOutcomeUncertain, true); noExternalPayload(h);
 });
 
+await check("actual shared drain rejects a modeled pending lifecycle intent before ownership readback", async () => {
+  const h = fixture({ lifecycleIntent: { action: "CLOSE", resolved: false } }); await runTop(h); failed(h);
+  assert(!h.events.some(event => event.name === "controller.readback")); noBusinessDeletion(h);
+  assert.equal(h.controller.model.facts.ownershipRecheckPassed, undefined);
+  assert(h.result.cleanup.phaseErrors.some(error => error.phase === "owned actor drain and creation readback"));
+});
+await check("actual shared identity diagnostics use the original sanitizer and preserve FAIL without getters or raw payload", async () => {
+  const sentinel = "PRIVATE_DIAGNOSTIC_PAYLOAD_805bbc"; let getterReads = 0;
+  const value = { tool: "PSQL", category: "SUBPROCESS_EXIT", code: "UNKNOWN", status: 3, message: sentinel };
+  Object.defineProperty(value, "stage", { get() { getterReads++; throw new Error(sentinel); } });
+  const h = fixture({ identityDiagnostic: { actor: "transferOnly", rawError: sentinel, value } }); await runTop(h); failed(h);
+  assert.equal(getterReads, 0); assert.equal(h.result.cleanup.identitiesClosed, false);
+  assert(!h.events.some(event => event.name === "controller.drop")); identitiesOnce(h);
+  const error = h.result.cleanup.phaseErrors.find(error => error.phase === "registered identity cleanup");
+  assert(error && error.message.includes('"stage":"UNKNOWN"') && error.message.includes('"tool":"PSQL"')
+    && error.message.includes('"status":3'), "actual pure sanitizer must produce safe structured diagnostics");
+  assert(!JSON.stringify({ result: h.result, recovery: h.recovery,
+    console: h.events.filter(event => event.name.startsWith("console.")) }).includes(sentinel));
+});
+
 console.log(JSON.stringify({ ok: true, contract: "A210-R8 actual-source cleanup with A220-R16 external baseline protection", count: cases.length, cases,
   sourceDigests: { "scripts/a163-cash-transfer-regression.mjs": sha256(source),
     "scripts/helpers/regression-owned-account-set-fixture.mjs": sha256(ownedSource) },
-  actualFunctions: names, actualSharedFunctions: sharedFunctions,
+  actualFunctions: names, actualSharedFunctions: [...sharedFunctions, "sanitizeOwnedCleanupDiagnostic"],
   modes: models.map(h => ({ case: h.caseName, injectedAt: h.options.fail ?? null, injectionHit: h.injectionHit,
     modeledCasRefusalHit: Boolean(h.modelRefusalHit), actualResultOk: h.result?.ok ?? null,
     businessStarted: h.events.some(event => event.name === "business:start"),

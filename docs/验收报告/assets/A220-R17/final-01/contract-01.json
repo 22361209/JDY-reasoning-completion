@@ -1,0 +1,5739 @@
+{
+  "ok": true,
+  "contract": "A210-R8 actual-source cleanup with A220-R16 external baseline protection",
+  "count": 142,
+  "cases": [
+    "actual module driver closes the normal initialized run and retains public business",
+    "actual initialization interruption at mkdir:screenshots reaches finally and never starts business",
+    "actual initialization interruption at factory:creator reaches finally and never starts business",
+    "actual initialization interruption at controller.construct reaches finally and never starts business",
+    "actual initialization interruption at persist:before-account-create reaches finally and never starts business",
+    "actual initialization interruption at controller.create reaches finally and never starts business",
+    "actual initialization interruption at open:creator reaches finally and never starts business",
+    "actual initialization interruption at login:creator reaches finally and never starts business",
+    "actual initialization interruption at controller.created reaches finally and never starts business",
+    "actual initialization interruption at sql:role-create reaches finally and never starts business",
+    "actual initialization interruption at sql:role-created reaches finally and never starts business",
+    "actual initialization interruption at persist:role-intent reaches finally and never starts business",
+    "actual initialization interruption at persist:role-created reaches finally and never starts business",
+    "actual initialization interruption at factory:admin reaches finally and never starts business",
+    "actual initialization interruption at factory:warehouse reaches finally and never starts business",
+    "actual initialization interruption at factory:transferOnly reaches finally and never starts business",
+    "actual initialization interruption at register.before:admin reaches finally and never starts business",
+    "actual initialization interruption at journal:actor:admin reaches finally and never starts business",
+    "actual initialization interruption at open:admin reaches finally and never starts business",
+    "actual initialization interruption at login:admin reaches finally and never starts business",
+    "actual initialization interruption at register.before:warehouse reaches finally and never starts business",
+    "actual initialization interruption at journal:actor:warehouse reaches finally and never starts business",
+    "actual initialization interruption at open:warehouse reaches finally and never starts business",
+    "actual initialization interruption at login:warehouse reaches finally and never starts business",
+    "actual initialization interruption at register.before:transferOnly reaches finally and never starts business",
+    "actual initialization interruption at journal:actor:transferOnly reaches finally and never starts business",
+    "actual initialization interruption at open:transferOnly reaches finally and never starts business",
+    "actual initialization interruption at login:transferOnly reaches finally and never starts business",
+    "actual initialization interruption at persist:initialized reaches finally and never starts business",
+    "http:fetch write outcome stays unknown after successful logout and is not retried",
+    "http:committed write outcome stays unknown after successful logout and is not retried",
+    "http:body write outcome stays unknown after successful logout and is not retried",
+    "actual API write HTTP 503 remains unknown and cannot authorize recovery",
+    "actual API write invalid response JSON remains unknown and cannot authorize recovery",
+    "browser close failure remains FAIL and never authorizes owned business deletion",
+    "durable recovery failure remains FAIL and never authorizes owned business deletion",
+    "fence drain rejection remains FAIL and never authorizes owned business deletion",
+    "UNMANAGED fence remains FAIL and never authorizes owned business deletion",
+    "nonzero active fence remains FAIL and never authorizes owned business deletion",
+    "logout transport failure remains FAIL and never authorizes owned business deletion",
+    "one identity cleanup failure still attempts the other identities and never invents closed",
+    "actual source-set validation rejects missing versioned leg before modeled CAS",
+    "actual source-set validation rejects extra same-parent fact before modeled CAS",
+    "actual source-set validation rejects changed posting version before modeled CAS",
+    "actual source-set validation rejects net-zero but wrong opposing legs before modeled CAS",
+    "actual source-set validation rejects changed source account before modeled CAS",
+    "actual pending-operation drain prevents restoration until the request settles",
+    "actual browser write tracking retains a failed in-flight write",
+    "actual browser response-body-loss tracking stays uncertain after requestfinished",
+    "actual browser server-503 tracking stays uncertain after requestfinished",
+    "browser write timeout is an actual cleanup failure, not a successful drain",
+    "actual whole-row SQL binds accounts.id; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.code; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.name; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.currency; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.remark; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.enabled; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.audit_status; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.version; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.created_at; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds accounts.updated_at; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.id; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.bill_no; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.source_account_id; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.target_account_id; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.currency; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.amount; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.remark; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.status; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.version; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds transfers.created_at; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.id; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.cash_transfer_id; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.account_id; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.currency; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.amount_delta; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.posting_action; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.posting_version; modeled drift propagates and retains tenant",
+    "actual whole-row SQL binds facts.created_at; modeled drift propagates and retains tenant",
+    "same-parent new fact is not swallowed by parent-id or net-zero deletion",
+    "same-count replacement fact is not swallowed by parent-id or net-zero deletion",
+    "unknown tenant account is not swallowed by parent-id or net-zero deletion",
+    "unknown tenant transfer is not swallowed by parent-id or net-zero deletion",
+    "unknown inbound reference is not swallowed by parent-id or net-zero deletion",
+    "role whole-row drift is refused by the actual role cleanup boundary",
+    "permission same-ID field drift is refused by the actual role cleanup boundary",
+    "extra permission is refused by the actual role cleanup boundary",
+    "role remains referenced is refused by the actual role cleanup boundary",
+    "actual seven-log capture rejects six logs",
+    "actual seven-log capture rejects eight logs",
+    "actual seven-log capture rejects duplicate log UUID",
+    "actual seven-log capture rejects wrong actor UUID",
+    "actual seven-log capture rejects wrong actor username",
+    "actual seven-log capture rejects non-USER actor",
+    "actual post-cleanup ID-and-actor proof rejects same captured ID with changed attribution",
+    "actual post-cleanup ID-and-actor proof rejects new ID with original actor UUID",
+    "actual post-cleanup ID-and-actor proof rejects new ID with original actor username",
+    "actual post-cleanup ID-and-actor proof rejects helper closed receipt with remaining logs",
+    "actual post-cleanup ID-and-actor proof rejects post-cleanup query failure",
+    "before-cleanup log query failure cannot manufacture exact removal evidence",
+    "interrupted business preserves the actual captured set without fabricating seven logs",
+    "nonzero external orphan baseline is preserved without declaring it valid or deleting it",
+    "external envelope key order changes preserve the canonical digest and lossless row text",
+    "external complete-row proof rejects same count different row ID",
+    "external complete-row proof rejects changed actor reference",
+    "external complete-row proof rejects changed arbitrary complete row column",
+    "external complete-row proof rejects changed nested JSON content",
+    "external complete-row proof rejects changed nested array order",
+    "external complete-row proof rejects new external orphan",
+    "external complete-row proof rejects old orphan removed or its user reference recreated",
+    "lossless PG row text rejects integer outside JS precision even when JS Numbers are equal",
+    "lossless PG row text rejects high precision decimal even when JS Numbers are equal",
+    "external snapshot initial read safely rejects SQL error",
+    "external snapshot initial read safely rejects invalid JSON",
+    "external snapshot initial read safely rejects null collection",
+    "external snapshot initial read safely rejects non-array collection",
+    "external snapshot initial read safely rejects null row",
+    "external snapshot initial read safely rejects non-object row",
+    "external snapshot initial read safely rejects invalid ID",
+    "external snapshot initial read safely rejects missing actor reference",
+    "external snapshot initial read safely rejects duplicate IDs",
+    "external snapshot initial read safely rejects wrong row order",
+    "external snapshot initial read safely rejects missing complete row text",
+    "external snapshot initial read safely rejects empty or partial row text",
+    "external snapshot initial read safely rejects unexpected envelope payload",
+    "external snapshot final read safely rejects SQL error",
+    "external snapshot final read safely rejects invalid JSON",
+    "external snapshot final read safely rejects null collection",
+    "external snapshot final read safely rejects non-array collection",
+    "external snapshot final read safely rejects null row",
+    "external snapshot final read safely rejects non-object row",
+    "external snapshot final read safely rejects invalid ID",
+    "external snapshot final read safely rejects missing actor reference",
+    "external snapshot final read safely rejects duplicate IDs",
+    "external snapshot final read safely rejects wrong row order",
+    "external snapshot final read safely rejects missing complete row text",
+    "external snapshot final read safely rejects empty or partial row text",
+    "external snapshot final read safely rejects unexpected envelope payload",
+    "nonzero external baseline cannot hide newly orphaned own actor logs",
+    "nonzero external baseline cannot bypass the existing unknown-write boundary",
+    "actual shared drain rejects a modeled pending lifecycle intent before ownership readback",
+    "actual shared identity diagnostics use the original sanitizer and preserve FAIL without getters or raw payload"
+  ],
+  "sourceDigests": {
+    "scripts/a163-cash-transfer-regression.mjs": "ad7ad2e1e1ebd72bcbef5afc68182feb48368bf5f86ef70326b4dc185e4dc44f",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8"
+  },
+  "actualFunctions": [
+    "safeError",
+    "persistRecovery",
+    "trackOperation",
+    "settlePendingRequests",
+    "rememberActor",
+    "trackBrowserContext",
+    "settleBrowserWrites",
+    "closeBrowserClients",
+    "assert",
+    "request",
+    "admin",
+    "scalar",
+    "sqlLiteral",
+    "schemaIdentifier",
+    "tenantScalar",
+    "requireOk",
+    "createAuditedAccount",
+    "lifecycleLog",
+    "jsonSql",
+    "tableRowsSql",
+    "roleStateSql",
+    "createTransferRole",
+    "captureGlobalActorOrphans",
+    "actorOrphanDigest",
+    "initializeFixtures",
+    "canonicalJson",
+    "sameJson",
+    "idsSql",
+    "accountRows",
+    "transferState",
+    "normalizeBusiness",
+    "logoutSessions",
+    "captureTransferOnlyLogs",
+    "verifyTransferOnlyLogs",
+    "restoreOwnedBusiness",
+    "cleanupTransferRole",
+    "cleanup",
+    "run"
+  ],
+  "actualSharedFunctions": [
+    "registerActor",
+    "drain",
+    "cleanupIdentities",
+    "evidence",
+    "sanitizeOwnedCleanupDiagnostic"
+  ],
+  "modes": [
+    {
+      "case": "actual module driver closes the normal initialized run and retains public business",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": true,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at mkdir:screenshots reaches finally and never starts business",
+      "injectedAt": "mkdir:screenshots",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at factory:creator reaches finally and never starts business",
+      "injectedAt": "factory:creator",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at controller.construct reaches finally and never starts business",
+      "injectedAt": "controller.construct",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at persist:before-account-create reaches finally and never starts business",
+      "injectedAt": "persist:before-account-create",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at controller.create reaches finally and never starts business",
+      "injectedAt": "controller.create",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-account-create",
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at open:creator reaches finally and never starts business",
+      "injectedAt": "open:creator",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-account-create",
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at login:creator reaches finally and never starts business",
+      "injectedAt": "login:creator",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-account-create",
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at controller.created reaches finally and never starts business",
+      "injectedAt": "controller.created",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at sql:role-create reaches finally and never starts business",
+      "injectedAt": "sql:role-create",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at sql:role-created reaches finally and never starts business",
+      "injectedAt": "sql:role-created",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "role-source-readback",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at persist:role-intent reaches finally and never starts business",
+      "injectedAt": "persist:role-intent",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at persist:role-created reaches finally and never starts business",
+      "injectedAt": "persist:role-created",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at factory:admin reaches finally and never starts business",
+      "injectedAt": "factory:admin",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at factory:warehouse reaches finally and never starts business",
+      "injectedAt": "factory:warehouse",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at factory:transferOnly reaches finally and never starts business",
+      "injectedAt": "factory:transferOnly",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at register.before:admin reaches finally and never starts business",
+      "injectedAt": "register.before:admin",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at journal:actor:admin reaches finally and never starts business",
+      "injectedAt": "journal:actor:admin",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at open:admin reaches finally and never starts business",
+      "injectedAt": "open:admin",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at login:admin reaches finally and never starts business",
+      "injectedAt": "login:admin",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at register.before:warehouse reaches finally and never starts business",
+      "injectedAt": "register.before:warehouse",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at journal:actor:warehouse reaches finally and never starts business",
+      "injectedAt": "journal:actor:warehouse",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at open:warehouse reaches finally and never starts business",
+      "injectedAt": "open:warehouse",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at login:warehouse reaches finally and never starts business",
+      "injectedAt": "login:warehouse",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at register.before:transferOnly reaches finally and never starts business",
+      "injectedAt": "register.before:transferOnly",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at journal:actor:transferOnly reaches finally and never starts business",
+      "injectedAt": "journal:actor:transferOnly",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at open:transferOnly reaches finally and never starts business",
+      "injectedAt": "open:transferOnly",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at login:transferOnly reaches finally and never starts business",
+      "injectedAt": "login:transferOnly",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual initialization interruption at persist:initialized reaches finally and never starts business",
+      "injectedAt": "persist:initialized",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "before-cleanup",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "http:fetch write outcome stays unknown after successful logout and is not retried",
+      "injectedAt": "http:fetch",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "http:committed write outcome stays unknown after successful logout and is not retried",
+      "injectedAt": "http:committed",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "http:body write outcome stays unknown after successful logout and is not retried",
+      "injectedAt": "http:body",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual API write HTTP 503 remains unknown and cannot authorize recovery",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual API write invalid response JSON remains unknown and cannot authorize recovery",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "browser close failure remains FAIL and never authorizes owned business deletion",
+      "injectedAt": "browser:close",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "durable recovery failure remains FAIL and never authorizes owned business deletion",
+      "injectedAt": "persist:before-cleanup",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "fence drain rejection remains FAIL and never authorizes owned business deletion",
+      "injectedAt": "drain:admin",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "UNMANAGED fence remains FAIL and never authorizes owned business deletion",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "nonzero active fence remains FAIL and never authorizes owned business deletion",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "logout transport failure remains FAIL and never authorizes owned business deletion",
+      "injectedAt": "logout:creator",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "one identity cleanup failure still attempts the other identities and never invents closed",
+      "injectedAt": "identity:transferOnly",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 0
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "final"
+      ]
+    },
+    {
+      "case": "actual source-set validation rejects missing versioned leg before modeled CAS",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual source-set validation rejects extra same-parent fact before modeled CAS",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual source-set validation rejects changed posting version before modeled CAS",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual source-set validation rejects net-zero but wrong opposing legs before modeled CAS",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual source-set validation rejects changed source account before modeled CAS",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual pending-operation drain prevents restoration until the request settles",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual browser write tracking retains a failed in-flight write",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual browser response-body-loss tracking stays uncertain after requestfinished",
+      "injectedAt": "browser:body",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual browser server-503 tracking stays uncertain after requestfinished",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "browser write timeout is an actual cleanup failure, not a successful drain",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.id; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.code; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.name; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.currency; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.remark; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.enabled; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.audit_status; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.version; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.created_at; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds accounts.updated_at; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.id; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.bill_no; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.source_account_id; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.target_account_id; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.currency; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.amount; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.remark; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.status; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.version; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds transfers.created_at; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.id; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.cash_transfer_id; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.account_id; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.currency; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.amount_delta; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.posting_action; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.posting_version; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual whole-row SQL binds facts.created_at; modeled drift propagates and retains tenant",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "same-parent new fact is not swallowed by parent-id or net-zero deletion",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "same-count replacement fact is not swallowed by parent-id or net-zero deletion",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "unknown tenant account is not swallowed by parent-id or net-zero deletion",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "unknown tenant transfer is not swallowed by parent-id or net-zero deletion",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "unknown inbound reference is not swallowed by parent-id or net-zero deletion",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-restore-unknown",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "role whole-row drift is refused by the actual role cleanup boundary",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "permission same-ID field drift is refused by the actual role cleanup boundary",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "extra permission is refused by the actual role cleanup boundary",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "role remains referenced is refused by the actual role cleanup boundary",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": true,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual seven-log capture rejects six logs",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual seven-log capture rejects eight logs",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual seven-log capture rejects duplicate log UUID",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual seven-log capture rejects wrong actor UUID",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual seven-log capture rejects wrong actor username",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual seven-log capture rejects non-USER actor",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual post-cleanup ID-and-actor proof rejects same captured ID with changed attribution",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual post-cleanup ID-and-actor proof rejects new ID with original actor UUID",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual post-cleanup ID-and-actor proof rejects new ID with original actor username",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual post-cleanup ID-and-actor proof rejects helper closed receipt with remaining logs",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual post-cleanup ID-and-actor proof rejects post-cleanup query failure",
+      "injectedAt": "logs:after",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "before-cleanup log query failure cannot manufacture exact removal evidence",
+      "injectedAt": "logs:before",
+      "injectionHit": true,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "interrupted business preserves the actual captured set without fabricating seven logs",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "nonzero external orphan baseline is preserved without declaring it valid or deleting it",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": true,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external envelope key order changes preserve the canonical digest and lossless row text",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": true,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external complete-row proof rejects same count different row ID",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external complete-row proof rejects changed actor reference",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external complete-row proof rejects changed arbitrary complete row column",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external complete-row proof rejects changed nested JSON content",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external complete-row proof rejects changed nested array order",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external complete-row proof rejects new external orphan",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external complete-row proof rejects old orphan removed or its user reference recreated",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "lossless PG row text rejects integer outside JS precision even when JS Numbers are equal",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "lossless PG row text rejects high precision decimal even when JS Numbers are equal",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects SQL error",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects invalid JSON",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects null collection",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects non-array collection",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects null row",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects non-object row",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects invalid ID",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects missing actor reference",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects duplicate IDs",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects wrong row order",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects missing complete row text",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects empty or partial row text",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot initial read safely rejects unexpected envelope payload",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": false,
+      "actors": [],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 0,
+      "recoveryStages": [
+        "before-cleanup",
+        "business-normalized",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects SQL error",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects invalid JSON",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects null collection",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects non-array collection",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects null row",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects non-object row",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects invalid ID",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects missing actor reference",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects duplicate IDs",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects wrong row order",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects missing complete row text",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects empty or partial row text",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "external snapshot final read safely rejects unexpected envelope payload",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "nonzero external baseline cannot hide newly orphaned own actor logs",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": true,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "nonzero external baseline cannot bypass the existing unknown-write boundary",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual shared drain rejects a modeled pending lifecycle intent before ownership readback",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": false,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "before-role-cleanup",
+        "final"
+      ]
+    },
+    {
+      "case": "actual shared identity diagnostics use the original sanitizer and preserve FAIL without getters or raw payload",
+      "injectedAt": null,
+      "injectionHit": false,
+      "modeledCasRefusalHit": false,
+      "actualResultOk": false,
+      "businessStarted": true,
+      "actors": [
+        {
+          "key": "creator",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "admin",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "warehouse",
+          "cleanupCalls": 1
+        },
+        {
+          "key": "transferOnly",
+          "cleanupCalls": 1
+        }
+      ],
+      "ownedRestoreAccepted": true,
+      "modeledAccountRemoved": false,
+      "maximumConcurrentLogouts": 1,
+      "recoveryStages": [
+        "before-account-create",
+        "role-intent",
+        "role-created",
+        "initialized",
+        "before-cleanup",
+        "before-business-normalization",
+        "before-business-normalization",
+        "business-normalized",
+        "before-owned-restore",
+        "owned-business-restored",
+        "operation-logs-before-identity-cleanup",
+        "operation-log-ids",
+        "final"
+      ]
+    }
+  ],
+  "limits": [
+    "Actual A163 initialization, request tracking, cleanup, SQL builders, log checks and top-level catch/finally execute in a VM; external I/O is an explicit memory model.",
+    "The long cash-transfer/browser business scenario is modeled at its runBusiness boundary. The real two-viewport scenario belongs to the standard targeted runner.",
+    "SQL text invariants and rejection propagation are checked. No PostgreSQL statement is executed; this does not prove row locks, transactions, foreign keys or real concurrent CAS behavior.",
+    "The shared owned-account helper contract separately proves creation-response loss, source readback and namespace/registry ownership. Modeled controller responses here do not replace that proof.",
+    "Faults must be reached and the run must fail. A retained recovery record or attempted cleanup is never reported as successful resource restoration."
+  ]
+}

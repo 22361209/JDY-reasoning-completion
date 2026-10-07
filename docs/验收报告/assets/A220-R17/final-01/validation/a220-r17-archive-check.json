@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "copies": 8,
+  "directCases": 142,
+  "sourceMatched": true,
+  "frozenInitialTaskPreserved": true,
+  "scan": "generic only",
+  "realSelectedStarted": false
+}

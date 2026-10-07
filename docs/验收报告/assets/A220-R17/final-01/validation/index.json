@@ -1,0 +1,13 @@
+{
+  "files": [
+    {
+      "file": "a220-r17-docs-governance-02.json",
+      "sha256": "d38c464de6b5ae50dac2c9b86adea332b93b9b6034c1ee894634d311e544ee18"
+    },
+    {
+      "file": "a220-r17-archive-check.json",
+      "sha256": "167656217a4f17908ceb2ea2a4c7d34dee3004227a55bfbde146196981980712"
+    }
+  ],
+  "boundary": "actual docs and archive receipts after final candidate"
+}

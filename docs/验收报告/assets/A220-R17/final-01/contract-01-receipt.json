@@ -1,0 +1,15 @@
+{
+  "exitCode": 0,
+  "elapsedSeconds": 0.285765,
+  "stdoutSha256": "02a6c6d74689f15a7e700f23b0f641f6e4b4e5fd2d8458c16471110119d02405",
+  "sourceSha256": {
+    "scripts/a163-cash-transfer-regression.mjs": "ad7ad2e1e1ebd72bcbef5afc68182feb48368bf5f86ef70326b4dc185e4dc44f",
+    "scripts/a210-r8-cleanup-contract.mjs": "862625a7ec6052b8593176f3a72f404172f7440074234c8f3a70c629416f4bc7",
+    "scripts/helpers/regression-owned-account-set-fixture.mjs": "bc1c8e0efe18c2e6f4fed60501964ee33e347f2a71081a5111ec576a7fd525b8"
+  },
+  "ok": true,
+  "count": 142,
+  "original": 101,
+  "r16": 39,
+  "r17": 2
+}
