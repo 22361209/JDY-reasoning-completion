@@ -1,0 +1,56 @@
+{
+  "taskId": "A220-R14",
+  "kind": "Pure governance handoff2",
+  "baseHead": "7a99bf788043e655f006fb397561ab2c177c275f",
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R14/handoff-02/a220-fourth-authorized-handoff-review.md",
+      "sha256": "161ccc6109e9ce9fa888f53d9b7af790c6234f526d9db03dfd21f3aed292f798"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/handoff-02/a220-fourth-handoff-state.json",
+      "sha256": "4ff4788a615d9a8269f7b77ac5de21e14f341dde093fc59cdcf3eff44c626fb8"
+    }
+  ],
+  "referencePins": [
+    {
+      "path": "docs/12-当前批次验收清单.md",
+      "sha256": "b19291f5a798054af46af309c246bcfa0c2c784f645591ada98831471d522d04"
+    },
+    {
+      "path": "docs/archive/2026-10-07-A220-R14-验收与第四授权治理交接.md",
+      "sha256": "ea6d58150de9e32e402350b267258d49ead285ed9d946f13348443e191332032"
+    },
+    {
+      "path": "docs/plans/erp-remediation-20261007-fourth-full-authorization.md",
+      "sha256": "4adc6923c6877fdfbc06a7bf3b0319952d5d8c879cbe0725010ea58cd7e6c5ff"
+    },
+    {
+      "path": "scripts/a115-metadata-definition-regression.mjs",
+      "sha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca"
+    },
+    {
+      "path": "scripts/docs-governance-check.mjs",
+      "sha256": "2b2a60ac0a25ddb854f4a4c656dc82bd2cee5d1b5be7a9204bea4644d6fc3618"
+    },
+    {
+      "path": "scripts/docs-governance-fourth-budget-contract.mjs",
+      "sha256": "bac64be5b470b74c2cd7e05c4e882521f1c4139cfd9e08b8031e1446021326b7"
+    },
+    {
+      "path": "verification/a220/final-full-03/parent-result.json",
+      "sha256": "e19efb147f2273fdff3f2890f1cbc1c2eb277f0080c787c4186b928244c50db9"
+    },
+    {
+      "path": "verification/a220/final-full-03/closure-review.json",
+      "sha256": "c14a67546322dba795d467505d7410328ace428fb1c05761e7d82a13a86f3505"
+    }
+  ],
+  "r14CommitsUsedBefore": 1,
+  "r14CommitPending": 2,
+  "mainCommitsUsed": 10,
+  "mainCommitsAllowed": 11,
+  "fullUsed": 3,
+  "fullAllowed": 4,
+  "fullNotStarted": true
+}

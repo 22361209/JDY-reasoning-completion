@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: in_progress
+taskState: completed
 taskId: A220-R14
 title: A115采购数量列静态合同对齐
 timeBudgetMinutes: unbounded
@@ -21,6 +21,10 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 # A220-R14 A115采购数量列静态合同对齐
 
 ## 当前状态与来源
+
+R14第1专项验收d510a7b7保持；本次第2/10仅纯治理交接关闭，无源码或业务运行。用户直接“确认追加”已批准第四full3→4和第11主终态保存，R15已独立7a99bf78第1验收，主仍10/11、已用3/4、第四未运行，原18包12/18。[实际授权](erp-remediation-20261007-fourth-full-authorization.md)。此段替代下列未授权的历史时点；主第11不用于本次治理成本。
+
+以下为原专项保存前快照。
 
 唯一活动A220-R14，静态实现/直接03/独立review已通过，本次第1/10验收保存后正式包保留至纯治理交接。主A220第三full真实100PASS/A115FAIL/71未执行、full3/3及第10失败检查点保持，主未验收，原18包12/18。R14本包开始0/10、full0/0；只处理已证明的既有静态标题合同缺口，不消耗/转移主A220 full。用户record-and-package持续授权必要独立依赖，未授权第四full或主第11提交。
 

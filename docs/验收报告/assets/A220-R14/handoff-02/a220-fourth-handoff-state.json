@@ -1,0 +1,12 @@
+{
+  "taskId": "A220",
+  "recordedAt": "2026-10-07T08:57:29.446632+00:00",
+  "r14Commits": 2,
+  "r15AcceptanceCommit": "7a99bf788043e655f006fb397561ab2c177c275f",
+  "mainCommitsUsed": 10,
+  "mainCommitsAllowed": 11,
+  "fullUsed": 3,
+  "fullAllowed": 4,
+  "fullNotStarted": true,
+  "mainAccepted": false
+}

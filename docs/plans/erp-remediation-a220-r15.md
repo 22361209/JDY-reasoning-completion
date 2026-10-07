@@ -2,7 +2,7 @@
 taskKind: governance
 roadmapItemIds: []
 roadmapGateId: null
-taskState: in_progress
+taskState: completed
 taskId: A220-R15
 title: 第四全量与第11终态提交精确预算校验
 timeBudgetMinutes: unbounded
@@ -21,6 +21,8 @@ outOfScopeAuthorization: user_authorized_20261003_out_of_scope_continuation
 # A220-R15 第四全量与第11终态提交精确预算校验
 
 ## 当前状态
+
+R15已经本地7a99bf788043e655f006fb397561ab2c177c275f验收保存并关闭，独立第1/10、full0/0；156合同/独立review/治理45文档与299报告/11复制7引用归档扫描真实通过。以下为验收保存前快照。
 
 用户本会话直接“确认追加”已批准第四完整172项full累计3→4及恰好第11次主终态保存。记录时间2026-10-07T08:44:34.210682+00:00。本依赖开始0/10、full0/0；主A220仍10/11、已用3/4、未验收，原18包12/18。R14专项已d510a7b7第1提交验收，正式包仅待治理交接；当前仅R15活动，不运行full。[实际授权](erp-remediation-20261007-fourth-full-authorization.md)。
 

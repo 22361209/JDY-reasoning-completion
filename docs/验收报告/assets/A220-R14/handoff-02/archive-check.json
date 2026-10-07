@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "pinsVerified": 10,
+  "filesScanned": 10,
+  "bytesScanned": 226588,
+  "sourceConfigUnchanged": true,
+  "mainCommit11NotConsumed": true,
+  "fourthFullNotStarted": true,
+  "scanBoundary": "General session/capability patterns only",
+  "checkedAt": "2026-10-07T08:59:52.985Z"
+}
