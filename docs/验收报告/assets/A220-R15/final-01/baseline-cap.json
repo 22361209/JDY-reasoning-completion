@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "baselineOnly": true,
+  "sourceSha256": "45317202b7fee62068cb3362c6e999c2eafa57a3ab4da922e5a516c434377242",
+  "checks": [
+    {
+      "name": "existing second-full contract remains accepted",
+      "passed": true
+    },
+    {
+      "name": "existing exact third full remains accepted before change",
+      "passed": true
+    },
+    {
+      "name": "exact authorized fourth still refused before change",
+      "passed": true
+    },
+    {
+      "name": "eleventh commit still refused before change",
+      "passed": true
+    }
+  ],
+  "count": 4,
+  "actualFunctionExercised": "checkTaskAndSnapshot",
+  "documentReadStubs": 2,
+  "businessOrRuntimeCalls": 0,
+  "standardFullRuns": 0
+}

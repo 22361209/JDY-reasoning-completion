@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "currentDocCount": 45,
+  "taskState": "active",
+  "reportCount": 299,
+  "reportFileListSha256": "0f5f2b9a1078bf2d766c3a08134a8f40640ac009530030265ee3efca6f4d069c",
+  "actualInvocation": "node scripts/docs-governance-check.mjs",
+  "exitCode": 0,
+  "receiptBoundary": "Tool output witnessed once; timestamp is receipt record time",
+  "recordedAt": "2026-10-07T08:56:22.476047+00:00"
+}

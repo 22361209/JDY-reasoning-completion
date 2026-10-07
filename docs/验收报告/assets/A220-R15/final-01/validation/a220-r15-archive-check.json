@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "pinnedCopies": 11,
+  "referencePins": 7,
+  "filesScanned": 24,
+  "bytesScanned": 376229,
+  "baselineChecks": 4,
+  "finalChecks": 156,
+  "sourceReviewAccepted": true,
+  "mainFailureAndProductConfigUnchanged": true,
+  "fullRunsUsed": 0,
+  "fourthFullNotStarted": true,
+  "initialTaskSourceBoundary": "Initial-task is immutable activation snapshot, not current document",
+  "scanBoundary": "Generic session/capability patterns only; pure governance created no credentials/business data",
+  "checkedAt": "2026-10-07T08:56:04.409Z"
+}

@@ -1,6 +1,6 @@
 ---
-reportCount: 298
-reportFileListSha256: 027ac067fb3916bcb019f537f42356c2979bccdfef38d6dd56cae2893c660d2f
+reportCount: 299
+reportFileListSha256: 0f5f2b9a1078bf2d766c3a08134a8f40640ac009530030265ee3efca6f4d069c
 ---
 
 # 验收报告索引
@@ -10,6 +10,8 @@ reportFileListSha256: 027ac067fb3916bcb019f537f42356c2979bccdfef38d6dd56cae2893c
 `reportCount` 和 `reportFileListSha256` 由 `node scripts/docs-governance-check.mjs` 校验，覆盖本目录除本索引外的全部 Markdown 文件名。新增、删除或重命名报告后，必须在同一提交更新这两个字段。
 
 ## 优先阅读
+
+- [A220-R15 第四全量与第11终态提交精确预算校验](验收报告-A220-R15-第四全量与第11终态提交精确预算校验-20261007.md)：baseline4/156合同、26字段唯一正文/成对4与11精确授权；无自动5/12，第四未运行。
 
 - [A220-R14 A115采购数量列静态合同对齐](验收报告-A220-R14-A115采购数量列静态合同对齐-20261007.md)：最终16列/39合法AST反例及整脚本静态PASS，原两直接FAIL保留；只修测试，主full3/3及未验收保持。
 

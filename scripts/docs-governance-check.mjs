@@ -74,6 +74,49 @@ function checkAuthorizedThirdFull(task, taskBody) {
   }
 }
 
+function checkAuthorizedFourthFull(task, taskBody) {
+  // Only the recorded fourth full and eleventh terminal commit are paired exceptions.
+  const approved = {
+    "taskId": "A220",
+    "maxFullGateRuns": "4",
+    "maxCommits": "11",
+    "fullGateAuthorization": "user_authorized_20261007_a220_fourth_full",
+    "commitBudgetAuthorization": "user_authorized_20261007_a220_terminal_commit_11",
+    "firstFullGateRunId": "feed1155f5d743b3abf9b5a45310daaa",
+    "firstFullGateExecutedScripts": "51",
+    "firstFullGateSummarySha256": "7b82a931684d8e0495344fffd88c5d912447efc389504b1806829ac1f41fa038",
+    "secondFullGateAuthorization": "user_authorized_20261007_a220_second_full",
+    "secondFullGateRunId": "5c16e44b2f09466f99f10de69cb26e61",
+    "secondFullGateExecutedScripts": "98",
+    "secondFullGateSummarySha256": "8c414b227b7c2e2ebca1539c9f998fad5bf86bf344b4900c37b1c5e4af566d1d",
+    "thirdFullGateAuthorization": "user_authorized_20261007_a220_third_full",
+    "thirdFullGateRunId": "fc122319306d4a38a772893b066425ed",
+    "thirdFullGateExecutedScripts": "101",
+    "thirdFullGateSummarySha256": "e19efb147f2273fdff3f2890f1cbc1c2eb277f0080c787c4186b928244c50db9",
+    "fourthFullGateRepairScope": "a220-r14-a115-owned-column-contract",
+    "fourthFullGateRepairCommit": "d510a7b7258c17646e317f6047ab567f2d1af0f3",
+    "fourthFullGateRepairSourceSha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+    "fourthFullGateNonRepeat": "no_fifth_full_without_new_authorization",
+    "extraTerminalCommitNonRepeat": "no_twelfth_main_commit_without_new_authorization",
+    "mainCommitsUsedBefore": "10",
+    "mainExtraCommitPurpose": "terminal_acceptance_or_failure_checkpoint_only",
+    "fullGateRunsUsedBefore": "3",
+    "fullGateTotalScripts": "172",
+    "fullGateCommand": "node scripts/run-regression-tier.mjs full"
+};
+  const sections = [...taskBody.matchAll(/^## 本次第四轮精确合同\n/gm)];
+  expect(sections.length === 1, "fourth full body section must exist exactly once");
+  const section = sections[0];
+  const block = section ? taskBody.slice(section.index + section[0].length).split(/\n## /, 1)[0] : "";
+  const lines = block.split("\n").filter((line) => line !== "");
+  expect(lines.length === Object.keys(approved).length, "fourth full body line count must match the exact paired contract");
+  for (const [key, value] of Object.entries(approved)) {
+    expect(task[key] === value, "fourth full " + key + " must match the specific recorded A220 approval");
+    expect(lines.filter((line) => line === key + "=" + value).length === 1,
+      "fourth full body " + key + " must uniquely bind the exact approved value");
+  }
+}
+
 async function checkCurrentLinks() {
   const currentFiles = (await markdownFiles(docsDir)).filter((filePath) => (
     !filePath.includes(`${path.sep}archive${path.sep}`)
@@ -132,11 +175,14 @@ async function checkTaskAndSnapshot() {
     expect(taskBody.includes(task.goalTokenAuthorization || "__missing_goal_authorization__"),
       "an unbounded Goal token budget requires its authorization token in the task body");
   }
-  integerInRange(task.maxCommits, "maxCommits", 1, 10);
+  if (task.maxCommits === "11" || task.maxFullGateRuns === "4") checkAuthorizedFourthFull(task, taskBody);
+  if (task.maxCommits !== "11") integerInRange(task.maxCommits, "maxCommits", 1, 10);
   integerInRange(task.maxConcurrentSubagents, "maxConcurrentSubagents", 0, 3);
   integerOrUnbounded(task.maxTotalSubagents, "maxTotalSubagents", 0, Number.MAX_SAFE_INTEGER);
-  if (task.maxFullGateRuns === "3") checkAuthorizedThirdFull(task, taskBody);
-  else integerOrUnbounded(task.maxFullGateRuns, "maxFullGateRuns", 0, 2);
+  if (task.maxFullGateRuns !== "4") {
+    if (task.maxFullGateRuns === "3") checkAuthorizedThirdFull(task, taskBody);
+    else integerOrUnbounded(task.maxFullGateRuns, "maxFullGateRuns", 0, 2);
+  }
   if (task.maxFullGateRuns === "unbounded") {
     expect(/^user_authorized_[a-z0-9_-]+$/i.test(task.fullGateAuthorization || ""),
       "an unbounded full gate requires an explicit recorded user authorization");

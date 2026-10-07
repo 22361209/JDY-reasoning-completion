@@ -109,3 +109,7 @@ owner: project-governance
 
 
 2026-10-07用户再次直接回复“确认”，授权`user_authorized_20261007_a220_third_full`仅本次A220恰好第三次全部原有序172标准full，累计上限2→3、启动父即消费、无自动重试或第四次。前两轮50PASS/A58FAIL/121未执行、97PASS/A112FAIL/74未执行与run/executed/SHA保持，第三窄scope仅R12已验收修复；[实际授权](../plans/erp-remediation-20261007-third-full-authorization.md)冻结完整绑定。R13治理源码独立验收，用户确认R12第8仅纯治理授权交接，主A220仍9/10、最后第10真实终态。此为本次精确例外，不改变其他包默认额度、提交10上限或业务/原数据/push边界。
+
+## 本次A220第四全量与第11终态保存精确例外
+
+2026-10-07用户本会话直接“确认追加”，授权user_authorized_20261007_a220_fourth_full及user_authorized_20261007_a220_terminal_commit_11：仅A220完整原有序172项标准full累计3→4及恰好一次主终态保存10→11。原三FAIL保持，第11只能实际最终验收或失败检查点，不能继续功能实现，无自动第五full/第12主提交。R15校验26字段和唯一正文区块；默认其他任务cap不变，R14仅在其原包内纯治理交接，不转移主成本。详情见[实际授权](../plans/erp-remediation-20261007-fourth-full-authorization.md)。

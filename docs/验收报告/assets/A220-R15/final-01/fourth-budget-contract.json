@@ -1,0 +1,636 @@
+{
+  "ok": true,
+  "baselineOnly": false,
+  "sourceSha256": "2b2a60ac0a25ddb854f4a4c656dc82bd2cee5d1b5be7a9204bea4644d6fc3618",
+  "checks": [
+    {
+      "name": "existing second-full contract remains accepted",
+      "passed": true
+    },
+    {
+      "name": "existing finite 0 remains accepted",
+      "passed": true
+    },
+    {
+      "name": "existing finite 1 remains accepted",
+      "passed": true
+    },
+    {
+      "name": "exact authorized A220 third full accepted",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract missing firstFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing firstFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract missing firstFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing firstFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract missing firstFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing firstFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract missing secondFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing secondFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "third contract missing thirdFullGateRepairScope",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing thirdFullGateRepairScope",
+      "passed": true
+    },
+    {
+      "name": "third contract missing thirdFullGateNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing thirdFullGateNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateRunsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateRunsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateTotalScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateTotalScripts",
+      "passed": true
+    },
+    {
+      "name": "third contract missing fullGateCommand",
+      "passed": true
+    },
+    {
+      "name": "third contract body missing fullGateCommand",
+      "passed": true
+    },
+    {
+      "name": "another task cannot inherit A220 third authorization",
+      "passed": true
+    },
+    {
+      "name": "second authorization cannot stand in for third",
+      "passed": true
+    },
+    {
+      "name": "different second run refused",
+      "passed": true
+    },
+    {
+      "name": "different executed count refused",
+      "passed": true
+    },
+    {
+      "name": "different second summary refused",
+      "passed": true
+    },
+    {
+      "name": "different repair scope refused",
+      "passed": true
+    },
+    {
+      "name": "missing used-two binding refused",
+      "passed": true
+    },
+    {
+      "name": "partial total refused",
+      "passed": true
+    },
+    {
+      "name": "selected command refused",
+      "passed": true
+    },
+    {
+      "name": "automatic continue refused",
+      "passed": true
+    },
+    {
+      "name": "automatic fourth refused",
+      "passed": true
+    },
+    {
+      "name": "old third fields cannot authorize fourth",
+      "passed": true
+    },
+    {
+      "name": "noncanonical third budget refused",
+      "passed": true
+    },
+    {
+      "name": "body suffix cannot substitute exact command",
+      "passed": true
+    },
+    {
+      "name": "first full binding still required with third",
+      "passed": true
+    },
+    {
+      "name": "third full cannot reuse first-preflight shortcut",
+      "passed": true
+    },
+    {
+      "name": "existing second first-preflight exception remains accepted",
+      "passed": true
+    },
+    {
+      "name": "third body must identify its task",
+      "passed": true
+    },
+    {
+      "name": "third body must identify its literal budget",
+      "passed": true
+    },
+    {
+      "name": "general task headings remain required with third",
+      "passed": true
+    },
+    {
+      "name": "general snapshot identity remains required with third",
+      "passed": true
+    },
+    {
+      "name": "original second repair scope still required",
+      "passed": true
+    },
+    {
+      "name": "original second nonrepeat still required",
+      "passed": true
+    },
+    {
+      "name": "original second authorization required",
+      "passed": true
+    },
+    {
+      "name": "existing explicitly recorded unbounded branch unchanged",
+      "passed": true
+    },
+    {
+      "name": "existing unbounded scope requirement unchanged",
+      "passed": true
+    },
+    {
+      "name": "existing unbounded authorization requirement unchanged",
+      "passed": true
+    },
+    {
+      "name": "exact authorized fourth and eleventh terminal commit accepted",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing taskId",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong taskId",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing taskId",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing maxFullGateRuns",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong maxFullGateRuns",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing maxFullGateRuns",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing maxCommits",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong maxCommits",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing maxCommits",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing commitBudgetAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong commitBudgetAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing commitBudgetAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing firstFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong firstFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing firstFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing firstFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong firstFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing firstFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing firstFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong firstFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing firstFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing secondFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong secondFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing secondFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing secondFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong secondFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing secondFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing secondFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong secondFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing secondFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing secondFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong secondFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing secondFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing thirdFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong thirdFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing thirdFullGateAuthorization",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing thirdFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong thirdFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing thirdFullGateRunId",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing thirdFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong thirdFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing thirdFullGateExecutedScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing thirdFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong thirdFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing thirdFullGateSummarySha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fourthFullGateRepairScope",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fourthFullGateRepairScope",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fourthFullGateRepairScope",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fourthFullGateRepairCommit",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fourthFullGateRepairCommit",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fourthFullGateRepairCommit",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fourthFullGateRepairSourceSha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fourthFullGateRepairSourceSha256",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fourthFullGateRepairSourceSha256",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fourthFullGateNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fourthFullGateNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fourthFullGateNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing extraTerminalCommitNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong extraTerminalCommitNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing extraTerminalCommitNonRepeat",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing mainCommitsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong mainCommitsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing mainCommitsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing mainExtraCommitPurpose",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong mainExtraCommitPurpose",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing mainExtraCommitPurpose",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fullGateRunsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fullGateRunsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fullGateRunsUsedBefore",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fullGateTotalScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fullGateTotalScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fullGateTotalScripts",
+      "passed": true
+    },
+    {
+      "name": "fourth front missing fullGateCommand",
+      "passed": true
+    },
+    {
+      "name": "fourth front wrong fullGateCommand",
+      "passed": true
+    },
+    {
+      "name": "fourth body missing fullGateCommand",
+      "passed": true
+    },
+    {
+      "name": "different task cannot inherit fourth and eleventh",
+      "passed": true
+    },
+    {
+      "name": "fourth without eleventh pair refused",
+      "passed": true
+    },
+    {
+      "name": "eleventh without fourth pair refused",
+      "passed": true
+    },
+    {
+      "name": "unrelated eleventh commit refused",
+      "passed": true
+    },
+    {
+      "name": "fifth finite budget refused",
+      "passed": true
+    },
+    {
+      "name": "twelfth commit refused",
+      "passed": true
+    },
+    {
+      "name": "noncanonical fourth refused",
+      "passed": true
+    },
+    {
+      "name": "noncanonical eleventh refused",
+      "passed": true
+    },
+    {
+      "name": "selected fourth command refused",
+      "passed": true
+    },
+    {
+      "name": "continuation fourth command refused",
+      "passed": true
+    },
+    {
+      "name": "fourth cannot reuse first-preflight history shortcut",
+      "passed": true
+    },
+    {
+      "name": "wrong repair SHA refused",
+      "passed": true
+    },
+    {
+      "name": "wrong final commit purpose refused",
+      "passed": true
+    },
+    {
+      "name": "fourth contract section required",
+      "passed": true
+    },
+    {
+      "name": "fourth contract section unique",
+      "passed": true
+    },
+    {
+      "name": "duplicate active budget line refused",
+      "passed": true
+    },
+    {
+      "name": "conflicting active budget line refused",
+      "passed": true
+    },
+    {
+      "name": "header-only historical body fields cannot substitute current block",
+      "passed": true
+    },
+    {
+      "name": "general headings still required with fourth",
+      "passed": true
+    },
+    {
+      "name": "general snapshot identity still required with fourth",
+      "passed": true
+    }
+  ],
+  "count": 156,
+  "actualFunctionExercised": "checkTaskAndSnapshot",
+  "documentReadStubs": 2,
+  "businessOrRuntimeCalls": 0,
+  "standardFullRuns": 0
+}
