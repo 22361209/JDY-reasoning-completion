@@ -1,0 +1,19 @@
+{
+  "taskId": "A220-R14",
+  "finishedChecksAt": "2026-10-07T00:13:55.526919+00:00",
+  "actualElapsedSeconds": 487.387236,
+  "sourceSha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+  "masterCurrentRowUpdatedAfterArchiveScan": true,
+  "masterAfterSha256": "3618a8115cceeaebc95d7af7643af4b9fa18001920041951c1cffcd97d81d3fc",
+  "currentGovernancePass": true,
+  "directGateSourceUnchanged": true,
+  "localAcceptanceCommitOrdinal": 1,
+  "maxCommits": 10,
+  "fullUsed": 0,
+  "maxFull": 0,
+  "mainFullUsed": 3,
+  "mainFullAllowed": 3,
+  "mainCommitUsed": 10,
+  "mainCommitAllowed": 10,
+  "extraMainBudgetAuthorized": false
+}

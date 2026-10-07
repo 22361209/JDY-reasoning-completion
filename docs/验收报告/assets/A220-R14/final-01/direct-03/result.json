@@ -1,0 +1,17 @@
+{
+  "taskId": "A220-R14",
+  "kind": "Corrected narrow root leading masterDefinitions shape; no suite/business fixtures",
+  "startedAt": "2026-10-07T00:08:49.616607+00:00",
+  "finishedAt": "2026-10-07T00:08:49.989758+00:00",
+  "elapsedSeconds": 0.37300525000318885,
+  "command": [
+    "node",
+    "scripts/a115-metadata-definition-regression.mjs"
+  ],
+  "exitCode": 0,
+  "ok": true,
+  "sourceSha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+  "stdout": "A115 metadata definition regression passed; purchase column ownership negatives=39\n",
+  "stderr": "",
+  "fullGateRunsUsed": 0
+}

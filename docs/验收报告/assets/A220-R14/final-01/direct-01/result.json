@@ -1,0 +1,17 @@
+{
+  "taskId": "A220-R14",
+  "kind": "One direct static gate; no suite or business fixtures",
+  "startedAt": "2026-10-07T00:07:26.498979+00:00",
+  "finishedAt": "2026-10-07T00:07:26.535385+00:00",
+  "elapsedSeconds": 0.036285041947849095,
+  "command": [
+    "node",
+    "scripts/a115-metadata-definition-regression.mjs"
+  ],
+  "exitCode": 1,
+  "ok": false,
+  "sourceSha256": "c2143175b1cd6c9b3768661ff407f3e804f954ae2c98676c44b697fb288a9234",
+  "stdout": "",
+  "stderr": "file:///Users/linzhenyue/Projects/JDY%20%E6%8E%A8%E7%90%86%E8%A1%A5%E5%AE%8C/scripts/a115-metadata-definition-regression.mjs:1024\nconst dataListDefinitionSource = readFileSync(\"frontend/src/components/list/useDataListDefinition.ts\", \"utf8\");\n      ^\n\nSyntaxError: Identifier 'dataListDefinitionSource' has already been declared\n    at compileSourceTextModule (node:internal/modules/esm/utils:355:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:90:18)\n    at #translate (node:internal/modules/esm/loader:441:20)\n    at afterLoad (node:internal/modules/esm/loader:509:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:514:12)\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:567:36)\n    at afterResolve (node:internal/modules/esm/loader:614:52)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:620:12)\n    at node:internal/modules/esm/loader:639:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:539:22)\n\nNode.js v26.5.1\n",
+  "fullGateRunsUsed": 0
+}

@@ -990,9 +990,10 @@ const entryTable = [
   "frontend/src/components/entry-table/useEntryTableTestIds.ts"
 ].map((path) => readFileSync(path, "utf8")).join("\n");
 const dataListPageComponent = readFileSync("frontend/src/components/DataListPage.vue", "utf8");
+const dataListDefinitionSource = readFileSync("frontend/src/components/list/useDataListDefinition.ts", "utf8");
 const dataListPage = [
   dataListPageComponent,
-  "frontend/src/components/list/useDataListDefinition.ts",
+  dataListDefinitionSource,
   "frontend/src/components/list/useDataListColumnPreferences.ts",
   "frontend/src/components/list/useDataListSelection.ts",
   "frontend/src/components/list/useDataListSummary.ts"
@@ -1020,7 +1021,6 @@ const supplierMasterFields = readFileSync("frontend/src/modules/master-data/supp
 const warehouseMasterFields = readFileSync("frontend/src/modules/master-data/warehouse/fields.ts", "utf8");
 const moduleCatalogSource = readFileSync("frontend/src/modules/catalog.ts", "utf8");
 const stockAlertCatalogSource = readFileSync("frontend/src/modules/inventory/stock-alert/definition.ts", "utf8");
-const dataListDefinitionSource = readFileSync("frontend/src/components/list/useDataListDefinition.ts", "utf8");
 const reportRegistrySource = readFileSync("frontend/src/modules/reports/reportRegistry.ts", "utf8");
 const registeredReportDefinitionIds = collectRegisteredReportIds(
   reportRegistrySource,
@@ -1103,6 +1103,183 @@ function assertTrue(condition, message) {
   if (!condition) {
     throw new Error(message);
   }
+}
+
+const PURCHASE_COLUMN_CONTRACTS = Object.freeze({
+  "purchase-order-form-list": [
+    ["qty", "数量"], ["receivedQty", "订单净已入库"], ["remainingQty", "可继续入库"],
+    ["amount", "金额"], ["priceTaxTotal", "含税金额"]
+  ],
+  "purchase-return-form-list": [["qty", "退货数量"], ["amount", "金额"], ["priceTaxTotal", "含税金额"]],
+  "purchase-in-list": [["qty", "入库数量"], ["amount", "金额"], ["priceTaxTotal", "含税金额"]]
+});
+
+function onePurchaseNode(nodes, label) {
+  assertTrue(nodes.length === 1, label + " 必须存在且唯一");
+  return nodes[0];
+}
+
+function purchaseObjectProperties(expression, label, allowLeadingMasterDefinitions = false) {
+  const object = unwrapDataExpression(expression);
+  assertTrue(ts.isObjectLiteralExpression(object), label + " 必须为对象字面量");
+  const properties = new Map();
+  let masterSpreadSeen = false;
+  for (const property of object.properties) {
+    if (allowLeadingMasterDefinitions && ts.isSpreadAssignment(property)) {
+      assertTrue(!masterSpreadSeen && properties.size === 0 && exactIdentifier(property.expression, "masterListDefinitions"), label + " 只允许首位masterListDefinitions展开");
+      masterSpreadSeen = true;
+      continue;
+    }
+    assertTrue(ts.isPropertyAssignment(property) && !ts.isComputedPropertyName(property.name), label + " 属性必须静态");
+    const name = staticPropertyName(property.name);
+    assertTrue(name !== null && !properties.has(name), label + " 属性必须唯一");
+    properties.set(name, property.initializer);
+  }
+  return properties;
+}
+
+function purchaseArray(expression, label) {
+  const array = unwrapDataExpression(expression);
+  assertTrue(ts.isArrayLiteralExpression(array), label + " 必须为数组字面量");
+  return array;
+}
+
+function isPurchaseDetailCondition(expression) {
+  const condition = unwrapDataExpression(expression);
+  return ts.isBinaryExpression(condition)
+    && condition.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken
+    && ts.isCallExpression(condition.left)
+    && exactIdentifier(condition.left.expression, "listKey")
+    && condition.left.arguments.length === 0
+    && ts.isStringLiteral(condition.right)
+    && condition.right.text === "purchase-order-form-list";
+}
+
+function purchaseColumnScopes(sourceText) {
+  const sourceFile = parseTypeScript("useDataListDefinition.ts", sourceText);
+  const bindings = sourceFile.statements.filter(ts.isVariableStatement)
+    .filter((statement) => isConstDeclarationList(statement.declarationList))
+    .flatMap((statement) => [...statement.declarationList.declarations]);
+  const raw = onePurchaseNode(bindings.filter((node) => exactIdentifier(node.name, "rawDefinitions")), "rawDefinitions");
+  const definitions = purchaseObjectProperties(raw.initializer, "rawDefinitions", true);
+  const headers = new Map();
+  for (const listKey of Object.keys(PURCHASE_COLUMN_CONTRACTS)) {
+    assertTrue(definitions.has(listKey), listKey + " 必须有自己的定义");
+    const definition = purchaseObjectProperties(definitions.get(listKey), listKey);
+    assertTrue(definition.has("columns"), listKey + " 必须有自己的columns");
+    headers.set(listKey, purchaseArray(definition.get("columns"), listKey + ".columns"));
+  }
+  const owner = onePurchaseNode(sourceFile.statements.filter((node) => ts.isFunctionDeclaration(node)
+    && node.name?.text === "useDataListDefinition"), "useDataListDefinition");
+  assertTrue(Boolean(owner.body), "useDataListDefinition 必须有函数体");
+  const detail = onePurchaseNode(owner.body.statements.filter((node) => ts.isFunctionDeclaration(node)
+    && node.name?.text === "detailColumnsForList"), "所属detailColumnsForList");
+  assertTrue(Boolean(detail.body), "detailColumnsForList 必须有函数体");
+  const returned = onePurchaseNode(detail.body.statements.filter(ts.isReturnStatement), "明细fallback直接return");
+  const common = purchaseArray(returned.expression, "明细fallback");
+  const branches = common.elements.filter(ts.isSpreadElement)
+    .map((node) => unwrapDataExpression(node.expression))
+    .filter((node) => ts.isConditionalExpression(node) && isPurchaseDetailCondition(node.condition));
+  const branch = onePurchaseNode(branches, "采购订单明细精确分支");
+  assertTrue(purchaseArray(branch.whenFalse, "非采购订单分支").elements.length === 0, "采购订单专用列不得泄露到其他分支");
+  return { sourceFile, raw: unwrapDataExpression(raw.initializer), headers, common, detail: purchaseArray(branch.whenTrue, "采购订单明细专用列"), branch };
+}
+
+function purchaseColumnNodes(array, label, allowSpreads = false) {
+  const columns = new Map();
+  for (const element of array.elements) {
+    if (allowSpreads && ts.isSpreadElement(element)) continue;
+    const properties = purchaseObjectProperties(element, label);
+    const field = properties.get("field");
+    assertTrue(Boolean(field) && ts.isStringLiteral(field), label + " field必须为字符串字面量");
+    assertTrue(!columns.has(field.text), label + " 不得重复字段 " + field.text);
+    columns.set(field.text, { node: element, properties });
+  }
+  return columns;
+}
+
+function assertPurchaseVisibleColumns(columns, contract, label) {
+  for (const [field, title] of contract) {
+    const column = columns.get(field);
+    assertTrue(Boolean(column), label + " 缺少 " + field);
+    const actualTitle = column.properties.get("title"), visible = column.properties.get("visible");
+    assertTrue(Boolean(actualTitle) && ts.isStringLiteral(actualTitle) && actualTitle.text === title, label + " 标题必须为 " + title);
+    assertTrue(visible?.kind === ts.SyntaxKind.TrueKeyword, label + " 必须显示 " + field);
+  }
+}
+
+function assertPurchaseQuantityColumns(sourceText) {
+  const scopes = purchaseColumnScopes(sourceText);
+  for (const [listKey, contract] of Object.entries(PURCHASE_COLUMN_CONTRACTS)) {
+    assertPurchaseVisibleColumns(purchaseColumnNodes(scopes.headers.get(listKey), listKey), contract, listKey);
+  }
+  const common = purchaseColumnNodes(scopes.common, "明细通用列", true);
+  const detail = purchaseColumnNodes(scopes.detail, "采购订单明细专用列");
+  assertTrue([...detail.keys()].every((field) => !common.has(field)), "采购订单明细不得以重复字段覆盖通用列");
+  assertPurchaseVisibleColumns(common, [["qty", "数量"], ["amount", "金额"], ["priceTaxTotal", "含税金额"]], "明细通用列");
+  assertPurchaseVisibleColumns(detail, [["receivedQty", "订单净已入库"], ["remainingQty", "可继续入库"]], "采购订单明细");
+}
+
+function assertPurchaseColumnParserRejects(sourceText, label) {
+  // Malformed mutation text must fail the gate rather than count as a useful contract negative.
+  parseTypeScript("purchase-column-negative.ts", sourceText);
+  let rejected = false;
+  try { assertPurchaseQuantityColumns(sourceText); } catch { rejected = true; }
+  assertTrue(rejected, "采购列反例未拒绝：" + label);
+}
+
+function verifyPurchaseColumnOwnershipNegatives(sourceText) {
+  const scopes = purchaseColumnScopes(sourceText);
+  const replacements = [];
+  const replaceNode = (node, replacement) => sourceText.slice(0, node.getStart(scopes.sourceFile))
+    + replacement + sourceText.slice(node.getEnd());
+  for (const [label, array, fields] of [
+    ["订单主表", scopes.headers.get("purchase-order-form-list"), ["receivedQty", "remainingQty"]],
+    ["订单明细", scopes.detail, ["receivedQty", "remainingQty"]]
+  ]) {
+    const columns = purchaseColumnNodes(array, label);
+    for (const field of fields) {
+      const { node, properties } = columns.get(field);
+      const title = properties.get("title"), visible = properties.get("visible");
+      replacements.push([label + field + "缺失", replaceNode(node, '{ field: "unrelatedQty", title: "无关", visible: true }')]);
+      replacements.push([label + field + "隐藏", replaceNode(visible, "false")]);
+      replacements.push([label + field + "错字段", replaceNode(properties.get("field"), '"wrongQty"')]);
+      replacements.push([label + field + "旧标题", replaceNode(title, JSON.stringify(field === "receivedQty" ? "已入库数量" : "未入库数量"))]);
+    }
+  }
+  for (const [listKey, contract] of Object.entries(PURCHASE_COLUMN_CONTRACTS)) {
+    const columns = purchaseColumnNodes(scopes.headers.get(listKey), listKey);
+    for (const [field] of contract.filter(([field]) => !["receivedQty", "remainingQty"].includes(field))) {
+      replacements.push([listKey + field + "缺失", replaceNode(columns.get(field).node, '{ field: "unrelatedQty", title: "无关", visible: true }')]);
+    }
+  }
+  const common = purchaseColumnNodes(scopes.common, "明细通用列", true);
+  for (const field of ["qty", "amount", "priceTaxTotal"]) {
+    replacements.push(["明细通用" + field + "不得借主表列", replaceNode(common.get(field).node, '{ field: "unrelatedQty", title: "无关", visible: true }')]);
+  }
+  const received = purchaseColumnNodes(scopes.headers.get("purchase-order-form-list"), "订单主表").get("receivedQty");
+  const returned = scopes.headers.get("purchase-return-form-list");
+  const insertion = returned.getStart(scopes.sourceFile) + 1;
+  replacements.push(["别的列表有列不能弥补订单缺列", sourceText.slice(0, received.node.getStart(scopes.sourceFile))
+    + '{ field: "unrelatedQty", title: "无关", visible: true }' + sourceText.slice(received.node.getEnd(), insertion)
+    + received.node.getText(scopes.sourceFile) + "," + sourceText.slice(insertion)]);
+  replacements.push(["明细错listKey不得借主表", replaceNode(scopes.branch.condition.right, '"sales-order-form-list"')]);
+  replacements.push(["明细非精确比较", replaceNode(scopes.branch.condition, 'listKey() == "purchase-order-form-list"')]);
+  replacements.push(["主表重复同字段", replaceNode(received.node, received.node.getText(scopes.sourceFile) + "," + received.node.getText(scopes.sourceFile))]);
+  const branchSpread = onePurchaseNode([...scopes.common.elements].filter((node) => ts.isSpreadElement(node)
+    && unwrapDataExpression(node.expression) === scopes.branch), "采购订单spread");
+  replacements.push(["明细重复采购分支", replaceNode(branchSpread, branchSpread.getText(scopes.sourceFile) + "," + branchSpread.getText(scopes.sourceFile))]);
+  replacements.push(["标题runtime表达式", replaceNode(received.properties.get("title"), 'getTitle()')]);
+  replacements.push(["visible runtime表达式", replaceNode(received.properties.get("visible"), 'Boolean(true)')]);
+  replacements.push(["别的函数同名分支不能代替真实owner", replaceNode(scopes.branch.condition.right, '"wrong-list"')
+    + '\nfunction decoy() { return [...(listKey() === "purchase-order-form-list" ? [{field:"receivedQty",title:"订单净已入库",visible:true},{field:"remainingQty",title:"可继续入库",visible:true}] : [])]; }']);
+  replacements.push(["其他列表不能获得专用列", replaceNode(scopes.branch.whenFalse, '[{field:"receivedQty",title:"订单净已入库",visible:true}]')]);
+  const masterSpread = onePurchaseNode([...scopes.raw.properties].filter(ts.isSpreadAssignment), "主数据前缀spread");
+  replacements.push(["未知来源spread", replaceNode(masterSpread, "...otherDefinitions")]);
+  const rawEnd = scopes.raw.getEnd() - 1;
+  replacements.push(["后置spread不得覆盖采购定义", sourceText.slice(0, rawEnd) + ", ...masterListDefinitions" + sourceText.slice(rawEnd)]);
+  for (const [label, changedSource] of replacements) assertPurchaseColumnParserRejects(changedSource, label);
+  return replacements.length;
 }
 
 assertContains(
@@ -1215,16 +1392,8 @@ assertContains(
   /detailColumnsForList[\s\S]*?field:\s*"unit",\s*title:\s*"单位"[\s\S]*?field:\s*"netWeight",\s*title:\s*"净重"[\s\S]*?field:\s*"grossWeight",\s*title:\s*"毛重"[\s\S]*?field:\s*"warehouse"/,
   "列表明细视图通用列必须带出物料单位、净重和毛重"
 );
-assertContains(
-  dataListPage,
-  /"purchase-order-form-list"[\s\S]*?field:\s*"qty",\s*title:\s*"数量"[\s\S]*?field:\s*"receivedQty",\s*title:\s*"已入库数量"[\s\S]*?field:\s*"remainingQty",\s*title:\s*"未入库数量"[\s\S]*?field:\s*"amount",\s*title:\s*"金额"[\s\S]*?field:\s*"priceTaxTotal",\s*title:\s*"含税金额"[\s\S]*?"purchase-return-form-list"[\s\S]*?field:\s*"qty",\s*title:\s*"退货数量"[\s\S]*?field:\s*"priceTaxTotal",\s*title:\s*"含税金额"[\s\S]*?"purchase-in-list"[\s\S]*?field:\s*"qty",\s*title:\s*"入库数量"[\s\S]*?field:\s*"amount",\s*title:\s*"金额"[\s\S]*?field:\s*"priceTaxTotal",\s*title:\s*"含税金额"/,
-  "采购订单列表必须显示数量/已入库/未入库，采购入库和采购退货列表必须显示数量/金额/含税金额"
-);
-assertContains(
-  dataListPage,
-  /props\.listKey\s*===\s*"purchase-order-form-list"[\s\S]*?field:\s*"receivedQty",\s*title:\s*"已入库数量"[\s\S]*?field:\s*"remainingQty",\s*title:\s*"未入库数量"/,
-  "采购订单明细视图必须显示已入库数量和未入库数量"
-);
+assertPurchaseQuantityColumns(dataListDefinitionSource);
+const purchaseColumnNegativeCount = verifyPurchaseColumnOwnershipNegatives(dataListDefinitionSource);
 assertContains(
   dataListPage,
   /props\.listKey\s*===\s*"purchase-order-form-list"[\s\S]*?field:\s*"supplierMaterialCode",\s*title:\s*"供应商物料编码"[\s\S]*?field:\s*"planDeliveryDate",\s*title:\s*"预计交期"/,
@@ -1912,4 +2081,4 @@ assertContains(documentPermissionPolicySource,
   /return permission \+ switch \(action\) \{\s*case READ -> "\.read";/,
   "共享 READ 动作必须解析为对应权限组的 .read 码");
 
-console.log("A115 metadata definition regression passed");
+console.log("A115 metadata definition regression passed; purchase column ownership negatives=" + purchaseColumnNegativeCount);

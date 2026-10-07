@@ -1,0 +1,144 @@
+{
+  "taskId": "A220-R14",
+  "kind": "Current static contract direct evidence; original failures preserved",
+  "recordedAt": "2026-10-07T00:09:36.321262+00:00",
+  "baseHead": "e0b695b818547a8a48845c0489b997272208090d",
+  "currentSourceSha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+  "requiredColumns": 16,
+  "negativeCases": 39,
+  "directInvocations": 3,
+  "successfulFinalInvocations": 1,
+  "firstTwoFailuresPreserved": true,
+  "fullRunsUsed": 0,
+  "files": [
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/direct-01/result.json",
+      "sha256": "7694e0406691b62d87e4c26cafd30d709b7ff213334028d02b3fb9faf22b19d5",
+      "bytes": 1561,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r14/direct-01/result.json"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/direct-01/source.mjs",
+      "sha256": "c2143175b1cd6c9b3768661ff407f3e804f954ae2c98676c44b697fb288a9234",
+      "bytes": 107871,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r14/direct-01/source.mjs"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/direct-02/result.json",
+      "sha256": "0bbf25c969fc6354b168f8fb1b4a021f3c712ca0129a3b63162365db1283aec0",
+      "bytes": 1787,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r14/direct-02/result.json"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/direct-02/source.mjs",
+      "sha256": "970ad2bfbd734844a98488cd17a158b0049e79c4b641125a6f24dcff07b8cdae",
+      "bytes": 107759,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r14/direct-02/source.mjs"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/direct-03/result.json",
+      "sha256": "f5665020f6c69af04b5305cc1bb78f3ca094f6c0cd4c8331592eb07de50cd892",
+      "bytes": 610,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r14/direct-03/result.json"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/direct-03/source.mjs",
+      "sha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+      "bytes": 108601,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/verification/a220-r14/direct-03/source.mjs"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/activation.json",
+      "sha256": "ed57c0bb6e30adce5ef3602ebffeb17a7bd2ea1f9c0814b1ea7720b6381c25a4",
+      "bytes": 276,
+      "source": "/tmp/a220-r14-activation.json"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/source/a115-current.mjs",
+      "sha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+      "bytes": 108601,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/scripts/a115-metadata-definition-regression.mjs"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/source/useDataListDefinition.ts",
+      "sha256": "0d263970572207059cd3d3561b6b1ab3e39460b1086f2508e1441cbb6e77e130",
+      "bytes": 71487,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/frontend/src/components/list/useDataListDefinition.ts"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/source/a115-before.mjs",
+      "sha256": "91c0ecdcf5b27875d1fb3fb2e94dcf54d667fd049f13987628f41f06493f7c4a",
+      "bytes": 97832,
+      "gitSource": "e0b695b8:scripts/a115-metadata-definition-regression.mjs"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/independent-review.md",
+      "sha256": "56f537a633658863c46dfef7a342945a58ec712c16f3332455f5baafdc5aee90",
+      "bytes": 6220,
+      "source": "/tmp/a220-r14-source-review.md"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/frozen-task.md",
+      "sha256": "68375073fc7fbcbe35a3f9c3c6a3d0cf6f7a5e0d4eea4eaac574e37cbb067d2e",
+      "bytes": 5691,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/docs/archive/2026-10-07-A220-R14-最终验收任务包.md"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/archive-check.mjs",
+      "sha256": "ce7f6e25beddf6ac52bc9d7b9752af7d5ce81340aad4bc22a9efd9fee2d35712",
+      "bytes": 2988,
+      "source": "/tmp/a220-r14-archive-check.mjs"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/frozen-task-governance-corrected.md",
+      "sha256": "15ea5ffbe7fd1d9977927377da6e6eefd958c2f79b9c24cde2198142b56ae384",
+      "bytes": 6056,
+      "source": "/Users/linzhenyue/Projects/JDY 推理补完/docs/archive/2026-10-07-A220-R14-治理修正后验收任务包.md"
+    },
+    {
+      "path": "docs/验收报告/assets/A220-R14/final-01/docs-governance-first-failure.json",
+      "sha256": "f0bdff721ed6ce166d6df49808fcd03ea37c1976c0ea405063525c0c9f5b5e91",
+      "bytes": 500
+    }
+  ],
+  "references": [
+    {
+      "path": "docs/验收报告/验收报告-A220-第三全量失败与A115静态合同检查点-20261007.md",
+      "sha256": "7f708e44f1648974fe04aa334e59d5d2c5b1e194a053bdcda03522951233e041"
+    },
+    {
+      "path": "docs/验收报告/assets/A220/full-03-checkpoint-10/index.json",
+      "sha256": "b23bb51f4b928006dac3a1e618ee49da64d31011f828cecdc95d4ca4bb2b2f22"
+    },
+    {
+      "path": "verification/a220/final-full-03/parent-result.json",
+      "sha256": "e19efb147f2273fdff3f2890f1cbc1c2eb277f0080c787c4186b928244c50db9"
+    },
+    {
+      "path": "verification/a220/final-full-03/closure-review.json",
+      "sha256": "c14a67546322dba795d467505d7410328ace428fb1c05761e7d82a13a86f3505"
+    },
+    {
+      "path": "verification/a220/final-full-03/failed-entry-safety-supplement.json",
+      "sha256": "e1d324b3d3001ae49f8920643165c9662deac561e41408a0fe242bdc06822127"
+    },
+    {
+      "path": "config/feature-delivery-status.json",
+      "sha256": "21ef87adccd5ec1f3715970dd5772dbf55e22d5a5bc4de468595313657d97da3"
+    },
+    {
+      "path": "config/regression-manifest.json",
+      "sha256": "a3a9367fec560d838551e2bf69d214f3a4062f24afabe76d33a10d4c06bd703e"
+    },
+    {
+      "path": "config/effective-feature-scope.json",
+      "sha256": "8c104f0d8541c066bdcbf1c5dfcd4466f5c1c8f1a824f01cd6dcb032e33ef82b"
+    }
+  ],
+  "productUnchanged": true,
+  "mainAcceptance": false,
+  "reportRecordedAt": "2026-10-07T00:12:29.613289+00:00",
+  "elapsedSecondsToReport": 401.473606,
+  "independentSourceReviewAccepted": true,
+  "firstGovernanceFailurePreserved": true
+}

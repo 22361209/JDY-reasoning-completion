@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "pinnedCopies": 15,
+  "referencePins": 8,
+  "filesScanned": 25,
+  "bytesScanned": 991261,
+  "currentSourceSha256": "dc5e2266625ca24cc23ecc967b58bf1c74346a5ba8f05cfb80d16b5b720c49ca",
+  "negativeCases": 39,
+  "directInvocations": 3,
+  "firstTwoFailuresPreserved": true,
+  "mainFullFailureUnchanged": true,
+  "productAndConfigUnchanged": true,
+  "fullRunsUsed": 0,
+  "scanBoundary": "Generic session/capability patterns; pure static test did not create credentials/business data",
+  "checkedAt": "2026-10-07T00:13:14.866Z"
+}

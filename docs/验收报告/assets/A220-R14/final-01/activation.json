@@ -1,0 +1,8 @@
+{
+  "taskId": "A220-R14",
+  "activatedAt": "2026-10-07T00:05:48.139683+00:00",
+  "baseHead": "e0b695b818547a8a48845c0489b997272208090d",
+  "oldTaskArchiveSha256": "1a77e7585cff5dc4268daad1407dd628166bdb928a35e5e9b82cd6b69a519b73",
+  "fullRunsAllowed": 0,
+  "maxCommits": 10
+}
