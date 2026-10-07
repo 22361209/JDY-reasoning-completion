@@ -865,8 +865,10 @@ function analyzeAdminCredentialSource(script, source) {
     // A220 exercises the actual PDF viewer in a fresh, runner-owned Chromium profile.
     // The matching runtime guard proves the executable and complete default argv separately.
     if (script === "scripts/a220-document-role-regression.mjs"
-      && properties.size === 1
-      && properties.get("headless")?.kind === ts.SyntaxKind.FalseKeyword) return true;
+      && properties.size === 2
+      && properties.get("headless")?.kind === ts.SyntaxKind.TrueKeyword
+      && properties.get("channel")?.kind === ts.SyntaxKind.StringLiteral
+      && properties.get("channel").text === "chromium") return true;
     if (properties.get("headless")?.kind !== ts.SyntaxKind.TrueKeyword) return false;
     if ([...properties.keys()].some((name) => !["headless", "args"].includes(name))) return false;
     if (!properties.has("args")) return properties.size === 1;

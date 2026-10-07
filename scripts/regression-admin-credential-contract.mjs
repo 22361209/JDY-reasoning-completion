@@ -135,11 +135,33 @@ assertBlocked("unsafe-playwright-environment", `
 
 const a220BrowserScript = "scripts/a220-document-role-regression.mjs";
 const browserLaunchSource = (options) => `import { chromium } from "playwright"; await chromium.launch(${options});`;
-assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: false }")).violations, [],
-  "only the reviewed A220 entry may use the plain headed PDF viewer");
+assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: true, channel: 'chromium' }")).violations, [],
+  "only the reviewed A220 entry may use full Chromium in new headless mode");
 assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: true }")).violations, [],
   "the existing canonical headless launch remains valid");
+assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ channel: 'chromium', headless: true }")).violations, [],
+  "property order does not change the exact full headless capability");
 const rejectedHeadedLaunches = [
+  [a220BrowserScript, "{ headless: false }"],
+  ["scripts/contract-other-browser.mjs", "{ headless: true, channel: 'chromium' }"],
+  ["scripts/a220-document-role-regression-copy.mjs", "{ headless: true, channel: 'chromium' }"],
+  ["scripts/../scripts/a220-document-role-regression.mjs", "{ headless: true, channel: 'chromium' }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chrome' }"],
+  [a220BrowserScript, "{ headless: false, channel: 'chromium' }"],
+  [a220BrowserScript, "{ channel: 'chromium' }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chromium', args: [] }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chromium', executablePath: '/tmp/chromium' }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chromium', env: {} }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chromium', ignoreDefaultArgs: true }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chromium', userDataDir: '/tmp/profile' }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chromium', devtools: true }"],
+  [a220BrowserScript, "{ headless: true, channel: 'chromium', channel: 'chromium' }"],
+  [a220BrowserScript, "{ ['headless']: true, channel: 'chromium' }"],
+  [a220BrowserScript, "{ ...{ headless: true }, channel: 'chromium' }"],
+  [a220BrowserScript, "{ headless: !false, channel: 'chromium' }"],
+  [a220BrowserScript, "{ headless: true, headless: true, channel: 'chromium' }"],
+  [a220BrowserScript, "{ headless: true, ['channel']: 'chromium' }"],
+  [a220BrowserScript, "{ headless: true, channel: `chromium` }"],
   ["scripts/contract-other-browser.mjs", "{ headless: false }"],
   ["scripts/a220-document-role-regression-copy.mjs", "{ headless: false }"],
   ["scripts/../scripts/a220-document-role-regression.mjs", "{ headless: false }"],
@@ -159,7 +181,7 @@ const rejectedHeadedLaunches = [
 for (const [script, options] of rejectedHeadedLaunches) {
   assert(classify(script, browserLaunchSource(options)).violations.some((v) =>
     v.reason.includes("canonical Playwright launch options")),
-  `headed exception must reject ${script}: ${options}`);
+  `full headless exception must reject ${script}: ${options}`);
   adversarialCases += 1;
 }
 

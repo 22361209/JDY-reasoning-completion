@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "actualToolFailurePreserved": true,
+  "errors": [
+    "active task must contain ## 明确不做"
+  ]
+}

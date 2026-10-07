@@ -521,7 +521,7 @@ for (const argv of [
   assert.equal(a208Vm.gitAllowed(argv), false, "the private A208 getter must not widen the public Git whitelist");
   a208IdentityPolicyCases += 1;
 }
-// A220 adds one headed entry. Exercise the real import-time proof, registry,
+// A220 adds one full Chromium entry in strict headless mode. Exercise the real import-time proof, registry,
 // argv, executable-identity and environment functions with virtual external I/O.
 // This does not launch a browser or give the real contract process an A220 entry;
 // the unchanged signed-lease/headless fixture below still verifies installation.
@@ -537,11 +537,11 @@ const a220BrowserFunctions = [
 ].map(name => a220GuardSource(new RegExp(`^function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?^\\}`), name)).join("\n");
 const a220BrowserConstants = [
   [/^const a208InvocationProof = trustedObjectFreeze\(\{[\s\S]*?^\}\);/, "import proof"],
-  [/^const a220HeadedChromiumIsProven = [\s\S]*?;/, "headed entry proof"],
+  [/^const a220FullChromiumIsProven = [\s\S]*?;/, "full Chromium entry proof"],
   [/^const playwrightDefaultChromiumArguments = Object.freeze\(\[[\s\S]*?^\]\);/, "headless argv"],
-  [/^const playwrightA220HeadedChromiumArguments = Object.freeze\([\s\S]*?^\);/, "headed argv"],
+  [/^const playwrightA220FullChromiumArguments = Object.freeze\([\s\S]*?^\);/, "full headless argv"],
   [/^const expectedPlaywrightExecutable = [^\n]+/, "headless executable"],
-  [/^const expectedA220HeadedPlaywrightExecutable = [\s\S]*?;/, "headed executable"],
+  [/^const expectedA220FullPlaywrightExecutable = [\s\S]*?;/, "full Chromium executable"],
   [/^const trustedExecutableIdentities = trustedObjectFreeze\(\{[\s\S]*?^\}\);/, "executable identities"],
   [/^const controlEnvironmentNames = \[[\s\S]*?^\];/, "control environment"],
   [/^const injectionEnvironmentNames = \[[\s\S]*?^\];/, "injection environment"]
@@ -570,7 +570,7 @@ const a220ExpectedHeadlessArguments = [...a220ExpectedHeadedArguments.slice(0, -
   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4", "--no-sandbox"];
 const a220Entry = path.join(rootDir, "scripts/a220-document-role-regression.mjs");
 const a220Bootstrap = path.join(rootDir, "scripts/helpers/regression-child-bootstrap.mjs");
-let a220HeadedPolicyCases = 0;
+let a220FullPolicyCases = 0;
 function a220BrowserFixture({ entry = a220Entry, bootstrap = a220Bootstrap, regularInstalled = true,
   platform = "darwin", arch = "arm64", registryRevision = "1234", environment = {} } = {}) {
   const home = "/fixture/home", temporary = "/fixture/tmp", packageRoot = "/fixture/playwright-core";
@@ -636,16 +636,16 @@ function a220BrowserFixture({ entry = a220Entry, bootstrap = a220Bootstrap, regu
   };
   const vm = runInNewContext(`${a220EnvironmentConstants}\n${a220BrowserFunctions}\n${a220BrowserConstants}\n({
     allowed: playwrightBrowserLaunchIsAllowed, environment: guardedEnvironment,
-    proof: a208InvocationProof, proven: a220HeadedChromiumIsProven,
-    regular: expectedA220HeadedPlaywrightExecutable, headless: expectedPlaywrightExecutable
+    proof: a208InvocationProof, proven: a220FullChromiumIsProven,
+    regular: expectedA220FullPlaywrightExecutable, headless: expectedPlaywrightExecutable
   })`, scope, { timeout: 1_000 });
   const options = { cwd: rootDir, detached: true, stdio: ["ignore", "pipe", "pipe", "pipe", "pipe"] };
-  const argv = (headed = true, extra = []) => [...(headed ? a220ExpectedHeadedArguments : a220ExpectedHeadlessArguments),
+  const argv = (headed = false, extra = []) => [...(headed ? a220ExpectedHeadedArguments : a220ExpectedHeadlessArguments),
     ...extra, `--user-data-dir=${profile}`, "--remote-debugging-pipe", "--no-startup-window"];
   return { vm, fakeProcess, files, descriptors, realpaths, profile, profileState, regular, headless, argv, options,
     identityReads: () => identityReads };
 }
-function a220BrowserCase(label, exercise) { exercise(); a220HeadedPolicyCases++; }
+function a220BrowserCase(label, exercise) { exercise(); a220FullPolicyCases++; }
 for (const [platform, arch] of [["darwin", "arm64"], ["darwin", "x64"], ["linux", "x64"], ["linux", "arm64"]]) {
   a220BrowserCase(`canonical ${platform}/${arch}`, () => {
     const f = a220BrowserFixture({ platform, arch });
@@ -653,7 +653,7 @@ for (const [platform, arch] of [["darwin", "arm64"], ["darwin", "x64"], ["linux"
     assert.equal(f.vm.regular, f.regular); assert.equal(f.vm.headless, f.headless);
     const before = f.identityReads();
     assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), true);
-    assert.equal(f.identityReads(), before + 1, "headed admission must rehash the pinned executable");
+    assert.equal(f.identityReads(), before + 1, "full headless admission must rehash the pinned executable");
     assert.equal(f.vm.allowed(f.headless, f.argv(false), f.options), true);
     assert.equal(f.vm.allowed(f.headless, f.argv(false, ["--disable-gpu"]), f.options), true,
       "the existing A140/headless disable-GPU allowance remains");
@@ -685,38 +685,44 @@ a220BrowserCase("captured proof does not consult later argv/env", () => {
 for (const registryRevision of ["", "../../1234", "12", "1234567", "1234\n", "not-a-revision"])
   a220BrowserCase("invalid regular registry revision", () => assert.throws(() => a220BrowserFixture({ registryRevision }), /revision|unavailable/));
 a220BrowserCase("missing approved regular executable", () => assert.throws(() => a220BrowserFixture({ regularInstalled: false }), /canonical Playwright Chromium executable/));
+for (const missing of ["--headless", "--hide-scrollbars", "--mute-audio",
+  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"])
+  a220BrowserCase("full Chromium requires every headless flag", () => {
+    const f = a220BrowserFixture();
+    assert.equal(f.vm.allowed(f.regular, f.argv().filter(argument => argument !== missing), f.options), false);
+  });
 for (const extra of [["--disable-gpu"], ["--headless"], ["--remote-debugging-port=9222"], ["--load-extension=/foreign"], ["--no-sandbox"]])
-  a220BrowserCase("headed exact argv rejects appended option", () => {
+  a220BrowserCase("full headless exact argv rejects appended option", () => {
     const f = a220BrowserFixture(), before = f.identityReads();
-    assert.equal(f.vm.allowed(f.regular, f.argv(true, extra), f.options), false); assert.equal(f.identityReads(), before);
+    assert.equal(f.vm.allowed(f.regular, f.argv(false, extra), f.options), false); assert.equal(f.identityReads(), before);
   });
 for (const mutate of [
   argv => argv.slice(1), argv => { [argv[0], argv[1]] = [argv[1], argv[0]]; return argv; },
   argv => [...argv, "https://example.invalid"], argv => [...argv.slice(0, -2), "--remote-debugging-port=0", "--no-startup-window"],
   argv => [...argv.slice(0, -1), "about:blank"], argv => [...argv.slice(0, -3), "--user-data-dir=/foreign/profile", ...argv.slice(-2)],
   argv => [...argv.slice(0, -3), "--user-data-dir=/fixture/tmp/playwright_chromiumdev_profile-A", ...argv.slice(-2)]
-]) a220BrowserCase("headed exact tail/order/profile", () => {
+]) a220BrowserCase("full headless exact tail/order/profile", () => {
   const f = a220BrowserFixture(); assert.equal(f.vm.allowed(f.regular, mutate(f.argv()), f.options), false);
 });
 for (const patch of [{ mode: 0o755 }, { uid: 502 }, { directory: false }, { symlink: true }, { missing: true }])
-  a220BrowserCase("headed private profile identity", () => {
+  a220BrowserCase("full headless private profile identity", () => {
     const f = a220BrowserFixture(); Object.assign(f.profileState, patch); assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), false);
   });
 a220BrowserCase("profile cannot resolve outside temp", () => {
   const f = a220BrowserFixture(); f.realpaths.set(f.profile, "/foreign/profile"); assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), false);
 });
 for (const options of [{ cwd: "/foreign" }, { detached: false }, { stdio: ["ignore", "pipe", "pipe"] }])
-  a220BrowserCase("headed existing process envelope", () => {
+  a220BrowserCase("full headless existing process envelope", () => {
     const f = a220BrowserFixture(); assert.equal(f.vm.allowed(f.regular, f.argv(), { ...f.options, ...options }), false);
   });
-for (const kind of ["alias", "realpath", "different-revision", "headless-argv", "regular-argv"])
+for (const kind of ["alias", "realpath", "different-revision", "headed-argv", "shell-headed-argv"])
   a220BrowserCase("cannot substitute browser path or mode", () => {
     const f = a220BrowserFixture(); let executable = f.regular, argv = f.argv();
     if (kind === "alias") { executable = "/foreign/chromium"; f.realpaths.set(executable, f.regular); }
     if (kind === "realpath") f.realpaths.set(executable, "/foreign/replaced-chromium");
     if (kind === "different-revision") executable = executable.replace("chromium-1234/", "chromium-1235/");
-    if (kind === "headless-argv") argv = f.argv(false);
-    if (kind === "regular-argv") executable = f.headless;
+    if (kind === "headed-argv") argv = f.argv(true);
+    if (kind === "shell-headed-argv") { executable = f.headless; argv = f.argv(true); }
     assert.equal(f.vm.allowed(executable, argv, f.options), false);
   });
 for (const mutate of [
@@ -1480,14 +1486,14 @@ try {
     a196DockerPolicyCases,
     a196FlywayPolicyCases,
     a208IdentityPolicyCases,
-    a220HeadedPolicyCases,
+    a220FullPolicyCases,
     protectedDescriptorCases: report.protectedDescriptorCases,
     ordinaryDescriptorCases: report.ordinaryDescriptorCases,
     ownedDescriptorSentinelUnchanged: true,
     authSecretReportCompatible: report.authSecretReportCompatible,
     authSecretReportValues: secretReport.values.length,
     authSecretReportMode: "virtual-page-session-oracle-real-auth-fd-write",
-    a220HeadedPolicyMode: "actual-guard-functions-with-virtual-external-io-no-headed-launch",
+    a220FullPolicyMode: "actual-guard-functions-with-virtual-external-io-no-browser-launch",
     fixedChildStderr: fixedGuardContractDiagnostics(stderr),
     a208ForgedEntryBlocked: report.a208ForgedEntryBlocked,
     a208OtherExecutableBlocked: report.a208OtherExecutableBlocked,

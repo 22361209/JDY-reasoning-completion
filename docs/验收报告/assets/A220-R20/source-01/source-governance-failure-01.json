@@ -1,0 +1,11 @@
+{
+  "ok": false,
+  "actualToolFailurePreserved": true,
+  "errors": [
+    "active task must contain ## 允许路径",
+    "active task must contain ## 明确不做",
+    "active task must declare stopping conditions",
+    "active task must declare whether JDY is a reference",
+    "current snapshot must name the active task"
+  ]
+}

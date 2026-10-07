@@ -409,7 +409,8 @@ async function closeContext(fixture, actor) {
   await releaseLocks(fixture, actor);
 }
 async function openAdminPermissionPage() {
-  await page.getByTestId('module-系统设置').hover(); await page.getByTestId('entry-role-permission-settings').click();
+  await page.getByTestId('module-系统设置').click(); await page.getByTestId('module-panel').waitFor({ state: 'visible' });
+  await page.getByTestId('entry-role-permission-settings').click();
   await page.getByTestId('role-permission-summary').waitFor(); await drainClients();
 }
 async function browserAction(actor, method, pathname, action, status = 200) {
@@ -420,7 +421,8 @@ async function browserAction(actor, method, pathname, action, status = 200) {
   assert.equal(receipt.status, status, `${method} ${pathname}`); return receipt;
 }
 async function openDocument(config, doc) {
-  await page.getByTestId(`module-${config.module}`).hover(); await page.getByTestId(`query-${config.form}`).click();
+  await page.getByTestId(`module-${config.module}`).click(); await page.getByTestId('module-panel').waitFor({ state: 'visible' });
+  await page.getByTestId(`query-${config.form}`).waitFor({ state: 'visible' }); await page.getByTestId(`query-${config.form}`).click();
   await page.getByTestId(`tab-${config.form}-list`).waitFor(); await page.getByTestId('list-keyword').fill(doc.billNo); await page.getByTestId('list-query').click();
   await page.getByTestId(`open-document-${doc.billNo}`).click();
   await page.waitForFunction(({ id, billNo }) => document.querySelector(`[data-testid="${id}"]`)?.value === billNo, { id: `${config.test}-bill-no`, billNo: doc.billNo });
@@ -521,7 +523,8 @@ async function readMatrix(fixture, config, actor, actions, draft) {
   await drainClients(); assert.deepEqual(snapshot(fixture), before); check(true, `${config.documentType}/${actor.roleCode}: list/detail/CSV/HTML and real browser direct API URL require R`);
 }
 async function outputUi(fixture, config, actor, draft, label) {
-  await page.getByTestId(`module-${config.module}`).hover(); await page.getByTestId(`query-${config.form}`).click();
+  await page.getByTestId(`module-${config.module}`).click(); await page.getByTestId('module-panel').waitFor({ state: 'visible' });
+  await page.getByTestId(`query-${config.form}`).waitFor({ state: 'visible' }); await page.getByTestId(`query-${config.form}`).click();
   await page.getByTestId('list-keyword').fill(draft.billNo); await page.getByTestId('list-query').click(); await page.getByTestId(`open-document-${draft.billNo}`).waitFor();
   await page.getByTestId('list-more-actions').hover();
   const listDownload = page.waitForEvent('download'); listDownload.catch(() => {}); await page.getByTestId('list-export').click();
@@ -843,8 +846,8 @@ try {
   protectedBefore = protectedSnapshot(); publicLogBaseline = jsonSql(tableRowsSql('public', 'sys_operation_log'));
   initialRoleMetadata = jsonSql(roleMetadataSql()); assertRoleMetadata(initialRoleMetadata); await persist('plan');
   const fixture = await createFixture('main'); await initializeFixture(fixture); await seedMasters(fixture); await productionPrerequisites(fixture);
-  // This acceptance includes the real PDF viewer, which the default headless shell cannot navigate.
-  browser = await chromium.launch({ headless: false }); await browserSetup(fixture.admin); await createRoles(fixture); await closeContext(fixture, fixture.admin);
+  // New headless uses full Chromium for the real PDF viewer without a foreground window.
+  browser = await chromium.launch({ headless: true, channel: 'chromium' }); await browserSetup(fixture.admin); await createRoles(fixture); await closeContext(fixture, fixture.admin);
   for (const [name, config] of Object.entries(types)) await exerciseDomain(fixture, name, config);
   assert.equal(result.matrix.length, 28); assert.deepEqual(result.matrix.map(item => `${item.domain}/${item.role}`).sort(), Object.keys(types).flatMap(domain => [...Object.keys(roles), 'ADMIN'].map(role => `${domain}/${role}`)).sort());
   await assertProtected('business-complete'); result.businessComplete = true;

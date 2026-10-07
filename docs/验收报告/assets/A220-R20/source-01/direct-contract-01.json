@@ -1,0 +1,25 @@
+{
+  "script": "scripts/regression-admin-credential-contract.mjs",
+  "exitCode": 0,
+  "startedAt": "2026-10-07T14:46:45.824247+00:00",
+  "endedAt": "2026-10-07T14:46:47.215001+00:00",
+  "stdoutSha256": "8b6a5faf4d150ea4444a2f4e7b0c975ff4a1969562ce1097ced66b49123ade1b",
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "ok": true,
+    "scannedScripts": 172,
+    "mainCredentialScripts": 141,
+    "isolatedBackendExclusions": 7,
+    "adversarialCases": 286,
+    "a136AdversarialCases": 48,
+    "a58RestrictedNegativeCases": 16,
+    "auditedLocalDependencies": 24
+  },
+  "sourcePins": {
+    "scripts/a220-document-role-regression.mjs": "041ed0e5611dca046ea23653cee8b19c2e6689a11466c79954ae402af1672c36",
+    "scripts/helpers/regression-preflight.mjs": "916441a269fa6d132cb6e5b1fbbed8bd1ac3825550e61451985c26e3b8c5b026",
+    "scripts/helpers/regression-child-process-guard.mjs": "31e149ef85bd32f1a93245509b8c66055e201ae29e5bd56ee9c0e46b83e7d364",
+    "scripts/regression-admin-credential-contract.mjs": "33651096ef2755840ef76772beb5f99ceb79a9a623f80a5d8ebc0009690443be",
+    "scripts/regression-child-process-guard-contract.mjs": "07612d5f3ea025fd88d696014eedcfa3203d007a8e5071b18e645aad763ac4a0"
+  }
+}

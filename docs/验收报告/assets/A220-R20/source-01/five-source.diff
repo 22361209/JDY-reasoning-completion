@@ -1,0 +1,380 @@
+diff --git a/scripts/a220-document-role-regression.mjs b/scripts/a220-document-role-regression.mjs
+index 03f17222..a124d5b0 100644
+--- a/scripts/a220-document-role-regression.mjs
++++ b/scripts/a220-document-role-regression.mjs
+@@ -409,7 +409,8 @@ async function closeContext(fixture, actor) {
+   await releaseLocks(fixture, actor);
+ }
+ async function openAdminPermissionPage() {
+-  await page.getByTestId('module-系统设置').hover(); await page.getByTestId('entry-role-permission-settings').click();
++  await page.getByTestId('module-系统设置').click(); await page.getByTestId('module-panel').waitFor({ state: 'visible' });
++  await page.getByTestId('entry-role-permission-settings').click();
+   await page.getByTestId('role-permission-summary').waitFor(); await drainClients();
+ }
+ async function browserAction(actor, method, pathname, action, status = 200) {
+@@ -420,7 +421,8 @@ async function browserAction(actor, method, pathname, action, status = 200) {
+   assert.equal(receipt.status, status, `${method} ${pathname}`); return receipt;
+ }
+ async function openDocument(config, doc) {
+-  await page.getByTestId(`module-${config.module}`).hover(); await page.getByTestId(`query-${config.form}`).click();
++  await page.getByTestId(`module-${config.module}`).click(); await page.getByTestId('module-panel').waitFor({ state: 'visible' });
++  await page.getByTestId(`query-${config.form}`).waitFor({ state: 'visible' }); await page.getByTestId(`query-${config.form}`).click();
+   await page.getByTestId(`tab-${config.form}-list`).waitFor(); await page.getByTestId('list-keyword').fill(doc.billNo); await page.getByTestId('list-query').click();
+   await page.getByTestId(`open-document-${doc.billNo}`).click();
+   await page.waitForFunction(({ id, billNo }) => document.querySelector(`[data-testid="${id}"]`)?.value === billNo, { id: `${config.test}-bill-no`, billNo: doc.billNo });
+@@ -521,7 +523,8 @@ async function readMatrix(fixture, config, actor, actions, draft) {
+   await drainClients(); assert.deepEqual(snapshot(fixture), before); check(true, `${config.documentType}/${actor.roleCode}: list/detail/CSV/HTML and real browser direct API URL require R`);
+ }
+ async function outputUi(fixture, config, actor, draft, label) {
+-  await page.getByTestId(`module-${config.module}`).hover(); await page.getByTestId(`query-${config.form}`).click();
++  await page.getByTestId(`module-${config.module}`).click(); await page.getByTestId('module-panel').waitFor({ state: 'visible' });
++  await page.getByTestId(`query-${config.form}`).waitFor({ state: 'visible' }); await page.getByTestId(`query-${config.form}`).click();
+   await page.getByTestId('list-keyword').fill(draft.billNo); await page.getByTestId('list-query').click(); await page.getByTestId(`open-document-${draft.billNo}`).waitFor();
+   await page.getByTestId('list-more-actions').hover();
+   const listDownload = page.waitForEvent('download'); listDownload.catch(() => {}); await page.getByTestId('list-export').click();
+@@ -843,8 +846,8 @@ try {
+   protectedBefore = protectedSnapshot(); publicLogBaseline = jsonSql(tableRowsSql('public', 'sys_operation_log'));
+   initialRoleMetadata = jsonSql(roleMetadataSql()); assertRoleMetadata(initialRoleMetadata); await persist('plan');
+   const fixture = await createFixture('main'); await initializeFixture(fixture); await seedMasters(fixture); await productionPrerequisites(fixture);
+-  // This acceptance includes the real PDF viewer, which the default headless shell cannot navigate.
+-  browser = await chromium.launch({ headless: false }); await browserSetup(fixture.admin); await createRoles(fixture); await closeContext(fixture, fixture.admin);
++  // New headless uses full Chromium for the real PDF viewer without a foreground window.
++  browser = await chromium.launch({ headless: true, channel: 'chromium' }); await browserSetup(fixture.admin); await createRoles(fixture); await closeContext(fixture, fixture.admin);
+   for (const [name, config] of Object.entries(types)) await exerciseDomain(fixture, name, config);
+   assert.equal(result.matrix.length, 28); assert.deepEqual(result.matrix.map(item => `${item.domain}/${item.role}`).sort(), Object.keys(types).flatMap(domain => [...Object.keys(roles), 'ADMIN'].map(role => `${domain}/${role}`)).sort());
+   await assertProtected('business-complete'); result.businessComplete = true;
+diff --git a/scripts/helpers/regression-child-process-guard.mjs b/scripts/helpers/regression-child-process-guard.mjs
+index b3128547..c6db0836 100644
+--- a/scripts/helpers/regression-child-process-guard.mjs
++++ b/scripts/helpers/regression-child-process-guard.mjs
+@@ -208,7 +208,7 @@ const a208InvocationProof = trustedObjectFreeze({
+ });
+ // The PDF role check needs regular Chromium. Fix its entry before the manifest
+ // can mutate argv; no other script receives this additional browser capability.
+-const a220HeadedChromiumIsProven = a208InvocationProof.bootstrapPath === a208BootstrapPath
++const a220FullChromiumIsProven = a208InvocationProof.bootstrapPath === a208BootstrapPath
+   && a208InvocationProof.entryPath === trustedPathJoin(workspaceRoot, "scripts/a220-document-role-regression.mjs");
+ const a208SourceSelectors = trustedObjectFreeze([
+   "backend", "frontend/src", "frontend/package.json", "frontend/package-lock.json",
+@@ -372,11 +372,8 @@ const playwrightDefaultChromiumArguments = Object.freeze([
+   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4",
+   "--no-sandbox"
+ ]);
+-const playwrightA220HeadedChromiumArguments = Object.freeze(
+-  playwrightDefaultChromiumArguments.filter((argument) => ![
+-    "--headless", "--hide-scrollbars", "--mute-audio",
+-    "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"
+-  ].includes(argument))
++const playwrightA220FullChromiumArguments = Object.freeze(
++  [...playwrightDefaultChromiumArguments]
+ );
+ 
+ function fail(message, admittedCount = null) {
+@@ -1004,7 +1001,7 @@ function containsParentPathSegment(value) {
+   return false;
+ }
+ 
+-function resolveExpectedPlaywrightExecutable(headed = false) {
++function resolveExpectedPlaywrightExecutable(fullChromium = false) {
+   const packageRoot = trustedPathDirname(require.resolve("playwright-core/package.json"));
+   let browsers;
+   try {
+@@ -1012,14 +1009,14 @@ function resolveExpectedPlaywrightExecutable(headed = false) {
+   } catch {
+     fail("Playwright browser registry is unreadable");
+   }
+-  const browserName = headed ? "chromium" : "chromium-headless-shell";
++  const browserName = fullChromium ? "chromium" : "chromium-headless-shell";
+   const revision = trustedString(browsers?.browsers?.find(({ name }) => name === browserName)?.revision || "");
+   if (!trustedRegExpTest(/^\d{3,6}$/, revision)) fail("Playwright Chromium revision is invalid");
+   let browserRoot;
+   let relativeCandidates;
+   if (process.platform === "darwin") {
+     browserRoot = trustedPathJoin(homedir(), "Library/Caches/ms-playwright");
+-    relativeCandidates = headed ? [
++    relativeCandidates = fullChromium ? [
+       trustedPathJoin(`chromium-${revision}`, `chrome-mac-${process.arch}`, "Google Chrome for Testing.app", "Contents/MacOS/Google Chrome for Testing")
+     ] : [
+       trustedPathJoin(`chromium_headless_shell-${revision}`, `chrome-headless-shell-mac-${process.arch}`, "chrome-headless-shell")
+@@ -1027,7 +1024,7 @@ function resolveExpectedPlaywrightExecutable(headed = false) {
+   } else if (process.platform === "linux") {
+     browserRoot = trustedPathJoin(homedir(), ".cache/ms-playwright");
+     const architecture = process.arch === "arm64" ? "arm64" : "x64";
+-    relativeCandidates = headed ? [
++    relativeCandidates = fullChromium ? [
+       trustedPathJoin(`chromium-${revision}`, process.arch === "arm64" ? "chrome-linux" : "chrome-linux64", "chrome")
+     ] : [
+       trustedPathJoin(`chromium_headless_shell-${revision}`, `chrome-headless-shell-linux-${architecture}`, "chrome-headless-shell"),
+@@ -1051,7 +1048,7 @@ function resolveExpectedPlaywrightExecutable(headed = false) {
+ }
+ 
+ const expectedPlaywrightExecutable = resolveExpectedPlaywrightExecutable();
+-const expectedA220HeadedPlaywrightExecutable = a220HeadedChromiumIsProven
++const expectedA220FullPlaywrightExecutable = a220FullChromiumIsProven
+   ? resolveExpectedPlaywrightExecutable(true)
+   : null;
+ const trustedJavaExecutable = trustedRealpathSync(trustedPathJoin(trustedJavaHome, "bin/java"));
+@@ -1126,8 +1123,8 @@ const trustedExecutableIdentities = trustedObjectFreeze({
+   java: stableTrustedExecutableIdentity(trustedJavaExecutable, "Java executable"),
+   javac: stableTrustedExecutableIdentity(trustedJavacExecutable, "Javac executable"),
+   chromium: stableTrustedExecutableIdentity(expectedPlaywrightExecutable, "Playwright Chromium executable"),
+-  a220HeadedChromium: expectedA220HeadedPlaywrightExecutable
+-    ? stableTrustedExecutableIdentity(expectedA220HeadedPlaywrightExecutable, "A220 headed Chromium executable")
++  a220FullChromium: expectedA220FullPlaywrightExecutable
++    ? stableTrustedExecutableIdentity(expectedA220FullPlaywrightExecutable, "A220 full headless Chromium executable")
+     : null
+ });
+ 
+@@ -1135,7 +1132,7 @@ function assertTrustedExecutableIdentity(executable, label, expected) {
+   stableTrustedExecutableIdentity(executable, label, expected);
+ }
+ 
+-function playwrightArgumentsAreAllowed(argv, headed = false) {
++function playwrightArgumentsAreAllowed(argv, fullChromium = false) {
+   if (argv.length < 3) return false;
+   const userDataArgument = trustedArrayAt(argv, -3);
+   if (!trustedStringStartsWith(trustedString(userDataArgument), "--user-data-dir=")
+@@ -1159,8 +1156,8 @@ function playwrightArgumentsAreAllowed(argv, headed = false) {
+     return false;
+   }
+   const configured = trustedArraySlice(argv, 0, -3);
+-  if (headed) {
+-    return trustedJsonStringify(configured) === trustedJsonStringify(playwrightA220HeadedChromiumArguments);
++  if (fullChromium) {
++    return trustedJsonStringify(configured) === trustedJsonStringify(playwrightA220FullChromiumArguments);
+   }
+   const allowedConfigured = trustedArrayAt(configured, -1) === "--disable-gpu"
+     ? trustedArraySlice(configured, 0, -1)
+@@ -1175,22 +1172,22 @@ function playwrightBrowserLaunchIsAllowed(executable, argv, options) {
+   } catch {
+     return false;
+   }
+-  const headed = a220HeadedChromiumIsProven
+-    && expectedA220HeadedPlaywrightExecutable !== null
+-    && trustedPathResolve(executable) === expectedA220HeadedPlaywrightExecutable;
+-  const expectedExecutable = headed ? expectedA220HeadedPlaywrightExecutable : expectedPlaywrightExecutable;
++  const fullChromium = a220FullChromiumIsProven
++    && expectedA220FullPlaywrightExecutable !== null
++    && trustedPathResolve(executable) === expectedA220FullPlaywrightExecutable;
++  const expectedExecutable = fullChromium ? expectedA220FullPlaywrightExecutable : expectedPlaywrightExecutable;
+   const allowed = trustedPathIsAbsolute(executable)
+     && trustedPathResolve(executable) === expectedExecutable
+     && canonicalExecutable === expectedExecutable
+-    && playwrightArgumentsAreAllowed(argv, headed)
++    && playwrightArgumentsAreAllowed(argv, fullChromium)
+     && trustedPathResolve(trustedString(options?.cwd || trustedProcessCwd())) === workspaceRoot
+     && options?.detached === (process.platform !== "win32")
+     && trustedJsonStringify(options?.stdio) === trustedJsonStringify(["ignore", "pipe", "pipe", "pipe", "pipe"]);
+   if (allowed) {
+     assertTrustedExecutableIdentity(
+       expectedExecutable,
+-      headed ? "A220 headed Chromium executable" : "Playwright Chromium executable",
+-      headed ? trustedExecutableIdentities.a220HeadedChromium : trustedExecutableIdentities.chromium
++      fullChromium ? "A220 full headless Chromium executable" : "Playwright Chromium executable",
++      fullChromium ? trustedExecutableIdentities.a220FullChromium : trustedExecutableIdentities.chromium
+     );
+   }
+   return allowed;
+diff --git a/scripts/helpers/regression-preflight.mjs b/scripts/helpers/regression-preflight.mjs
+index 201763a6..e83c6e81 100644
+--- a/scripts/helpers/regression-preflight.mjs
++++ b/scripts/helpers/regression-preflight.mjs
+@@ -865,8 +865,10 @@ function analyzeAdminCredentialSource(script, source) {
+     // A220 exercises the actual PDF viewer in a fresh, runner-owned Chromium profile.
+     // The matching runtime guard proves the executable and complete default argv separately.
+     if (script === "scripts/a220-document-role-regression.mjs"
+-      && properties.size === 1
+-      && properties.get("headless")?.kind === ts.SyntaxKind.FalseKeyword) return true;
++      && properties.size === 2
++      && properties.get("headless")?.kind === ts.SyntaxKind.TrueKeyword
++      && properties.get("channel")?.kind === ts.SyntaxKind.StringLiteral
++      && properties.get("channel").text === "chromium") return true;
+     if (properties.get("headless")?.kind !== ts.SyntaxKind.TrueKeyword) return false;
+     if ([...properties.keys()].some((name) => !["headless", "args"].includes(name))) return false;
+     if (!properties.has("args")) return properties.size === 1;
+diff --git a/scripts/regression-admin-credential-contract.mjs b/scripts/regression-admin-credential-contract.mjs
+index ead52180..8e8c17ae 100644
+--- a/scripts/regression-admin-credential-contract.mjs
++++ b/scripts/regression-admin-credential-contract.mjs
+@@ -135,11 +135,33 @@ assertBlocked("unsafe-playwright-environment", `
+ 
+ const a220BrowserScript = "scripts/a220-document-role-regression.mjs";
+ const browserLaunchSource = (options) => `import { chromium } from "playwright"; await chromium.launch(${options});`;
+-assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: false }")).violations, [],
+-  "only the reviewed A220 entry may use the plain headed PDF viewer");
++assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: true, channel: 'chromium' }")).violations, [],
++  "only the reviewed A220 entry may use full Chromium in new headless mode");
+ assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ headless: true }")).violations, [],
+   "the existing canonical headless launch remains valid");
++assert.deepEqual(classify(a220BrowserScript, browserLaunchSource("{ channel: 'chromium', headless: true }")).violations, [],
++  "property order does not change the exact full headless capability");
+ const rejectedHeadedLaunches = [
++  [a220BrowserScript, "{ headless: false }"],
++  ["scripts/contract-other-browser.mjs", "{ headless: true, channel: 'chromium' }"],
++  ["scripts/a220-document-role-regression-copy.mjs", "{ headless: true, channel: 'chromium' }"],
++  ["scripts/../scripts/a220-document-role-regression.mjs", "{ headless: true, channel: 'chromium' }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chrome' }"],
++  [a220BrowserScript, "{ headless: false, channel: 'chromium' }"],
++  [a220BrowserScript, "{ channel: 'chromium' }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chromium', args: [] }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chromium', executablePath: '/tmp/chromium' }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chromium', env: {} }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chromium', ignoreDefaultArgs: true }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chromium', userDataDir: '/tmp/profile' }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chromium', devtools: true }"],
++  [a220BrowserScript, "{ headless: true, channel: 'chromium', channel: 'chromium' }"],
++  [a220BrowserScript, "{ ['headless']: true, channel: 'chromium' }"],
++  [a220BrowserScript, "{ ...{ headless: true }, channel: 'chromium' }"],
++  [a220BrowserScript, "{ headless: !false, channel: 'chromium' }"],
++  [a220BrowserScript, "{ headless: true, headless: true, channel: 'chromium' }"],
++  [a220BrowserScript, "{ headless: true, ['channel']: 'chromium' }"],
++  [a220BrowserScript, "{ headless: true, channel: `chromium` }"],
+   ["scripts/contract-other-browser.mjs", "{ headless: false }"],
+   ["scripts/a220-document-role-regression-copy.mjs", "{ headless: false }"],
+   ["scripts/../scripts/a220-document-role-regression.mjs", "{ headless: false }"],
+@@ -159,7 +181,7 @@ const rejectedHeadedLaunches = [
+ for (const [script, options] of rejectedHeadedLaunches) {
+   assert(classify(script, browserLaunchSource(options)).violations.some((v) =>
+     v.reason.includes("canonical Playwright launch options")),
+-  `headed exception must reject ${script}: ${options}`);
++  `full headless exception must reject ${script}: ${options}`);
+   adversarialCases += 1;
+ }
+ 
+diff --git a/scripts/regression-child-process-guard-contract.mjs b/scripts/regression-child-process-guard-contract.mjs
+index 09812ada..e0eb3589 100644
+--- a/scripts/regression-child-process-guard-contract.mjs
++++ b/scripts/regression-child-process-guard-contract.mjs
+@@ -521,7 +521,7 @@ for (const argv of [
+   assert.equal(a208Vm.gitAllowed(argv), false, "the private A208 getter must not widen the public Git whitelist");
+   a208IdentityPolicyCases += 1;
+ }
+-// A220 adds one headed entry. Exercise the real import-time proof, registry,
++// A220 adds one full Chromium entry in strict headless mode. Exercise the real import-time proof, registry,
+ // argv, executable-identity and environment functions with virtual external I/O.
+ // This does not launch a browser or give the real contract process an A220 entry;
+ // the unchanged signed-lease/headless fixture below still verifies installation.
+@@ -537,11 +537,11 @@ const a220BrowserFunctions = [
+ ].map(name => a220GuardSource(new RegExp(`^function ${name}\\([^\\n]*\\) \\{[\\s\\S]*?^\\}`), name)).join("\n");
+ const a220BrowserConstants = [
+   [/^const a208InvocationProof = trustedObjectFreeze\(\{[\s\S]*?^\}\);/, "import proof"],
+-  [/^const a220HeadedChromiumIsProven = [\s\S]*?;/, "headed entry proof"],
++  [/^const a220FullChromiumIsProven = [\s\S]*?;/, "full Chromium entry proof"],
+   [/^const playwrightDefaultChromiumArguments = Object.freeze\(\[[\s\S]*?^\]\);/, "headless argv"],
+-  [/^const playwrightA220HeadedChromiumArguments = Object.freeze\([\s\S]*?^\);/, "headed argv"],
++  [/^const playwrightA220FullChromiumArguments = Object.freeze\([\s\S]*?^\);/, "full headless argv"],
+   [/^const expectedPlaywrightExecutable = [^\n]+/, "headless executable"],
+-  [/^const expectedA220HeadedPlaywrightExecutable = [\s\S]*?;/, "headed executable"],
++  [/^const expectedA220FullPlaywrightExecutable = [\s\S]*?;/, "full Chromium executable"],
+   [/^const trustedExecutableIdentities = trustedObjectFreeze\(\{[\s\S]*?^\}\);/, "executable identities"],
+   [/^const controlEnvironmentNames = \[[\s\S]*?^\];/, "control environment"],
+   [/^const injectionEnvironmentNames = \[[\s\S]*?^\];/, "injection environment"]
+@@ -570,7 +570,7 @@ const a220ExpectedHeadlessArguments = [...a220ExpectedHeadedArguments.slice(0, -
+   "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4", "--no-sandbox"];
+ const a220Entry = path.join(rootDir, "scripts/a220-document-role-regression.mjs");
+ const a220Bootstrap = path.join(rootDir, "scripts/helpers/regression-child-bootstrap.mjs");
+-let a220HeadedPolicyCases = 0;
++let a220FullPolicyCases = 0;
+ function a220BrowserFixture({ entry = a220Entry, bootstrap = a220Bootstrap, regularInstalled = true,
+   platform = "darwin", arch = "arm64", registryRevision = "1234", environment = {} } = {}) {
+   const home = "/fixture/home", temporary = "/fixture/tmp", packageRoot = "/fixture/playwright-core";
+@@ -636,16 +636,16 @@ function a220BrowserFixture({ entry = a220Entry, bootstrap = a220Bootstrap, regu
+   };
+   const vm = runInNewContext(`${a220EnvironmentConstants}\n${a220BrowserFunctions}\n${a220BrowserConstants}\n({
+     allowed: playwrightBrowserLaunchIsAllowed, environment: guardedEnvironment,
+-    proof: a208InvocationProof, proven: a220HeadedChromiumIsProven,
+-    regular: expectedA220HeadedPlaywrightExecutable, headless: expectedPlaywrightExecutable
++    proof: a208InvocationProof, proven: a220FullChromiumIsProven,
++    regular: expectedA220FullPlaywrightExecutable, headless: expectedPlaywrightExecutable
+   })`, scope, { timeout: 1_000 });
+   const options = { cwd: rootDir, detached: true, stdio: ["ignore", "pipe", "pipe", "pipe", "pipe"] };
+-  const argv = (headed = true, extra = []) => [...(headed ? a220ExpectedHeadedArguments : a220ExpectedHeadlessArguments),
++  const argv = (headed = false, extra = []) => [...(headed ? a220ExpectedHeadedArguments : a220ExpectedHeadlessArguments),
+     ...extra, `--user-data-dir=${profile}`, "--remote-debugging-pipe", "--no-startup-window"];
+   return { vm, fakeProcess, files, descriptors, realpaths, profile, profileState, regular, headless, argv, options,
+     identityReads: () => identityReads };
+ }
+-function a220BrowserCase(label, exercise) { exercise(); a220HeadedPolicyCases++; }
++function a220BrowserCase(label, exercise) { exercise(); a220FullPolicyCases++; }
+ for (const [platform, arch] of [["darwin", "arm64"], ["darwin", "x64"], ["linux", "x64"], ["linux", "arm64"]]) {
+   a220BrowserCase(`canonical ${platform}/${arch}`, () => {
+     const f = a220BrowserFixture({ platform, arch });
+@@ -653,7 +653,7 @@ for (const [platform, arch] of [["darwin", "arm64"], ["darwin", "x64"], ["linux"
+     assert.equal(f.vm.regular, f.regular); assert.equal(f.vm.headless, f.headless);
+     const before = f.identityReads();
+     assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), true);
+-    assert.equal(f.identityReads(), before + 1, "headed admission must rehash the pinned executable");
++    assert.equal(f.identityReads(), before + 1, "full headless admission must rehash the pinned executable");
+     assert.equal(f.vm.allowed(f.headless, f.argv(false), f.options), true);
+     assert.equal(f.vm.allowed(f.headless, f.argv(false, ["--disable-gpu"]), f.options), true,
+       "the existing A140/headless disable-GPU allowance remains");
+@@ -685,38 +685,44 @@ a220BrowserCase("captured proof does not consult later argv/env", () => {
+ for (const registryRevision of ["", "../../1234", "12", "1234567", "1234\n", "not-a-revision"])
+   a220BrowserCase("invalid regular registry revision", () => assert.throws(() => a220BrowserFixture({ registryRevision }), /revision|unavailable/));
+ a220BrowserCase("missing approved regular executable", () => assert.throws(() => a220BrowserFixture({ regularInstalled: false }), /canonical Playwright Chromium executable/));
++for (const missing of ["--headless", "--hide-scrollbars", "--mute-audio",
++  "--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4"])
++  a220BrowserCase("full Chromium requires every headless flag", () => {
++    const f = a220BrowserFixture();
++    assert.equal(f.vm.allowed(f.regular, f.argv().filter(argument => argument !== missing), f.options), false);
++  });
+ for (const extra of [["--disable-gpu"], ["--headless"], ["--remote-debugging-port=9222"], ["--load-extension=/foreign"], ["--no-sandbox"]])
+-  a220BrowserCase("headed exact argv rejects appended option", () => {
++  a220BrowserCase("full headless exact argv rejects appended option", () => {
+     const f = a220BrowserFixture(), before = f.identityReads();
+-    assert.equal(f.vm.allowed(f.regular, f.argv(true, extra), f.options), false); assert.equal(f.identityReads(), before);
++    assert.equal(f.vm.allowed(f.regular, f.argv(false, extra), f.options), false); assert.equal(f.identityReads(), before);
+   });
+ for (const mutate of [
+   argv => argv.slice(1), argv => { [argv[0], argv[1]] = [argv[1], argv[0]]; return argv; },
+   argv => [...argv, "https://example.invalid"], argv => [...argv.slice(0, -2), "--remote-debugging-port=0", "--no-startup-window"],
+   argv => [...argv.slice(0, -1), "about:blank"], argv => [...argv.slice(0, -3), "--user-data-dir=/foreign/profile", ...argv.slice(-2)],
+   argv => [...argv.slice(0, -3), "--user-data-dir=/fixture/tmp/playwright_chromiumdev_profile-A", ...argv.slice(-2)]
+-]) a220BrowserCase("headed exact tail/order/profile", () => {
++]) a220BrowserCase("full headless exact tail/order/profile", () => {
+   const f = a220BrowserFixture(); assert.equal(f.vm.allowed(f.regular, mutate(f.argv()), f.options), false);
+ });
+ for (const patch of [{ mode: 0o755 }, { uid: 502 }, { directory: false }, { symlink: true }, { missing: true }])
+-  a220BrowserCase("headed private profile identity", () => {
++  a220BrowserCase("full headless private profile identity", () => {
+     const f = a220BrowserFixture(); Object.assign(f.profileState, patch); assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), false);
+   });
+ a220BrowserCase("profile cannot resolve outside temp", () => {
+   const f = a220BrowserFixture(); f.realpaths.set(f.profile, "/foreign/profile"); assert.equal(f.vm.allowed(f.regular, f.argv(), f.options), false);
+ });
+ for (const options of [{ cwd: "/foreign" }, { detached: false }, { stdio: ["ignore", "pipe", "pipe"] }])
+-  a220BrowserCase("headed existing process envelope", () => {
++  a220BrowserCase("full headless existing process envelope", () => {
+     const f = a220BrowserFixture(); assert.equal(f.vm.allowed(f.regular, f.argv(), { ...f.options, ...options }), false);
+   });
+-for (const kind of ["alias", "realpath", "different-revision", "headless-argv", "regular-argv"])
++for (const kind of ["alias", "realpath", "different-revision", "headed-argv", "shell-headed-argv"])
+   a220BrowserCase("cannot substitute browser path or mode", () => {
+     const f = a220BrowserFixture(); let executable = f.regular, argv = f.argv();
+     if (kind === "alias") { executable = "/foreign/chromium"; f.realpaths.set(executable, f.regular); }
+     if (kind === "realpath") f.realpaths.set(executable, "/foreign/replaced-chromium");
+     if (kind === "different-revision") executable = executable.replace("chromium-1234/", "chromium-1235/");
+-    if (kind === "headless-argv") argv = f.argv(false);
+-    if (kind === "regular-argv") executable = f.headless;
++    if (kind === "headed-argv") argv = f.argv(true);
++    if (kind === "shell-headed-argv") { executable = f.headless; argv = f.argv(true); }
+     assert.equal(f.vm.allowed(executable, argv, f.options), false);
+   });
+ for (const mutate of [
+@@ -1480,14 +1486,14 @@ try {
+     a196DockerPolicyCases,
+     a196FlywayPolicyCases,
+     a208IdentityPolicyCases,
+-    a220HeadedPolicyCases,
++    a220FullPolicyCases,
+     protectedDescriptorCases: report.protectedDescriptorCases,
+     ordinaryDescriptorCases: report.ordinaryDescriptorCases,
+     ownedDescriptorSentinelUnchanged: true,
+     authSecretReportCompatible: report.authSecretReportCompatible,
+     authSecretReportValues: secretReport.values.length,
+     authSecretReportMode: "virtual-page-session-oracle-real-auth-fd-write",
+-    a220HeadedPolicyMode: "actual-guard-functions-with-virtual-external-io-no-headed-launch",
++    a220FullPolicyMode: "actual-guard-functions-with-virtual-external-io-no-browser-launch",
+     fixedChildStderr: fixedGuardContractDiagnostics(stderr),
+     a208ForgedEntryBlocked: report.a208ForgedEntryBlocked,
+     a208OtherExecutableBlocked: report.a208OtherExecutableBlocked,
